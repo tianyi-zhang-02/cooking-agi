@@ -9130,6 +9130,10 @@
       "title": {
         "zh": "物理基础",
         "en": "Physical foundations"
+      },
+      "short": {
+        "zh": "物理",
+        "en": "Physical"
       }
     },
     {
@@ -9137,6 +9141,10 @@
       "title": {
         "zh": "软件与系统",
         "en": "Software and systems"
+      },
+      "short": {
+        "zh": "软件",
+        "en": "Software"
       }
     },
     {
@@ -9144,6 +9152,10 @@
       "title": {
         "zh": "方法与证据",
         "en": "Methods and evidence"
+      },
+      "short": {
+        "zh": "方法",
+        "en": "Methods"
       }
     },
     {
@@ -9151,6 +9163,10 @@
       "title": {
         "zh": "应用与人",
         "en": "Applications and people"
+      },
+      "short": {
+        "zh": "应用",
+        "en": "Applications"
       }
     }
   ],

@@ -13,6 +13,8 @@
   const items = $$('.ch-spine > li');
   const eraItems = new Map(eras.map(era => [era.dataset.era, [...era.querySelectorAll('.ch-spine > li')]]));
   const chips = $$('[data-field]');
+  const dots = $$('.ch-plate-dot');
+  const nexts = $$('[data-next]');
   const reset = root.querySelector('[data-filter-reset]');
   const empty = root.querySelector('[data-filter-empty]');
   const articles = new Map($$('.chronicle-work').map(article => [article.id.replace(/^event-/, ''), article]));
@@ -67,6 +69,10 @@
       }
     });
     if (empty) empty.hidden = !field || items.some(item => !item.hidden);
+    // With a field picked, the plates keep every square but dim the other fields, and "next period" links
+    // (which may point at a period the filter hides) step aside.
+    dots.forEach(dot => dot.classList.toggle('is-dim', Boolean(field) && dot.dataset.topic !== field));
+    nexts.forEach(link => { link.hidden = Boolean(field); });
   }
   function setField(name, remember = true) {
     if (remember && current) closePanel({write: false, refocus: false});
@@ -188,6 +194,52 @@
     openNode(id);
   });
 
+  /* ------------------------------------------------------------ period headers */
+  // A period header (with its plate) pins just under the filter bar, whose height depends on how its
+  // chips wrap, and only while it fits on the screen.
+  const filterBar = root.querySelector('.ch-bar');
+  function pin() {
+    if (!filterBar || typeof getComputedStyle !== 'function' || typeof innerHeight !== 'number') return;
+    const below = (parseFloat(getComputedStyle(filterBar).top) || 0) + filterBar.offsetHeight + 16;
+    root.style.setProperty('--ch-pin', `${Math.round(below)}px`);
+    eras.forEach(era => {
+      const head = era.querySelector('.ch-era-head');
+      if (head) head.classList.toggle('is-tall', head.offsetHeight + below > innerHeight - 16);
+    });
+  }
+  pin();
+  addEventListener('resize', pin);
+  if (filterBar && typeof ResizeObserver !== 'undefined') new ResizeObserver(pin).observe(filterBar);
+
+  /* ------------------------------------------------------------ period plates */
+  // Pointing at a square names it in the plate's readout; pointing at a row, or focusing it, lights its square.
+  // Clicking a square is an ordinary #event- link, so the click handler above opens it.
+  const readouts = $$('[data-plate-readout]');
+  const rest = () => readouts.forEach(readout => { readout.textContent = readout.dataset.hint || ''; });
+  readouts.forEach(readout => { readout.hidden = false; });
+  rest();
+  let lit = null;
+  function light(target) {
+    const id = target ? target.dataset.node : null;
+    if (id === lit) return;
+    root.querySelectorAll('.is-lit').forEach(element => element.classList.remove('is-lit'));
+    rest();
+    lit = id;
+    if (!id) return;
+    root.querySelectorAll(`[data-node="${id}"]`).forEach(element => element.classList.add('is-lit'));
+    const plate = target.closest && target.closest('[data-plate]');
+    const readout = plate && plate.querySelector('[data-plate-readout]');
+    if (readout && target.dataset.label) readout.textContent = target.dataset.label;
+  }
+  const pointed = event => (event.target && event.target.closest ? event.target.closest('.ch-plate-dot, .ch-item') : null);
+  root.addEventListener('pointerover', event => light(pointed(event)));
+  root.addEventListener('pointerout', event => {
+    const from = pointed(event);
+    if (from && !(event.relatedTarget && from.contains(event.relatedTarget))) light(null);
+  });
+  root.addEventListener('focusin', event => light(pointed(event)));
+  root.addEventListener('focusout', () => light(null));
+
   /* ------------------------------------------------------------ routes, old links included */
   function route() {
     const params = new URLSearchParams(location.search);
@@ -241,12 +293,12 @@
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     const qpoint = (b, u) => [(1 - u) * (1 - u) * b.x + 2 * (1 - u) * u * b.cx + u * u * b.x1, (1 - u) * (1 - u) * b.y + 2 * (1 - u) * u * b.cy + u * u * b.y1];
 
-    // The opening space ends where the first screen ends, so the filter bar sits on the bottom edge
-    // and the tree grows from just above it.
+    // The opening space ends where the first screen ends, so the period index and the filter bar sit on
+    // the bottom edge and the tree grows from just above them.
     function fitStage() {
-      const bar = root.querySelector('.ch-bar');
+      const bar = root.querySelector('.ch-bar'), index = root.querySelector('.ch-index');
       const top = stage.getBoundingClientRect().top + scrollY;
-      stage.style.height = `${Math.max(220, innerHeight - top - (bar ? bar.offsetHeight : 64))}px`;
+      stage.style.height = `${Math.max(220, innerHeight - top - (bar ? bar.offsetHeight : 64) - (index ? index.offsetHeight : 0))}px`;
       return stage.getBoundingClientRect().bottom + scrollY;
     }
     function build() {

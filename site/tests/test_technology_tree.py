@@ -134,7 +134,11 @@ class TechnologyTreeTests(unittest.TestCase):
                 works = [name for branch in era["branches"] for name in branch["works"]]
                 section = output[output.index(f'id="era-{era["id"]}"'):]
                 section = section[:section.index("</section>")]
-                self.assertEqual(section.count("data-key"), min(3, len(works)))
+                self.assertEqual(len(re.findall(r'<li [^>]*data-key>', section)), min(3, len(works)))
+                # the plate rings the same three squares the spine shows first
+                shown = set(re.findall(r'<li [^>]*data-key><a class="ch-item" href="#event-([a-z0-9-]+)"', section))
+                ringed = set(re.findall(r'class="ch-plate-dot" href="#event-([a-z0-9-]+)"[^>]*data-key>', section))
+                self.assertEqual(ringed, shown)
                 self.assertEqual("data-more " in section, len(works) > 3)
     def test_tracks_are_declared_and_used(self):
         original = json.loads(technology_chronicle.DATA.read_text())
@@ -200,8 +204,10 @@ class TechnologyTreeTests(unittest.TestCase):
                 self.assertNotIn(escape(topic["next"][language]), output)
                 self.assertIn(f'data-field="{topic["id"]}" aria-pressed="false" aria-controls="chronicle-content" disabled', output)
             self.assertIn('id="event-software-linux-kernel-1991"', output)
-            self.assertIn('class="chronicle-connections"', output)
-            self.assertIn('class="ch-links"', output)
+            # every milestone has a receipt, and every link shows in the receipts at both of its ends
+            self.assertEqual(output.count('class="ch-receipt-full"'), len(data["nodes"]))
+            self.assertEqual(output.count("data-node-link="), 2 * len(data["connections"]))
+            self.assertNotIn('class="ch-links"', output)
         self.assertEqual(data["eras"][0]["start"], 1882)
 
     def test_era_branches_explain_their_period_instead_of_repeating_topic_copy(self):
@@ -217,11 +223,12 @@ class TechnologyTreeTests(unittest.TestCase):
         for language in ("zh", "en"):
             output = technology_chronicle.render(data, language)
             markup = TreeMarkup(output)
-            for class_name in ("chronicle-more", "chronicle-references"):
-                disclosures = [attributes for tag, attributes in markup.elements
-                               if tag == "details" and attributes.get("class") == class_name]
-                self.assertEqual(len(disclosures), len(data["nodes"]))
-                self.assertTrue(all("open" not in attributes for attributes in disclosures))
+            # only the longer explanations fold away; "Left open" and the sources are in the open
+            disclosures = [attributes for tag, attributes in markup.elements if tag == "details"]
+            self.assertEqual([attributes.get("class") for attributes in disclosures],
+                             ["chronicle-more"] * sum("detail" in node for node in data["nodes"]))
+            self.assertTrue(all("open" not in attributes for attributes in disclosures))
+            self.assertEqual(output.count('class="ch-open-label"'), len(data["nodes"]))
             self.assertEqual(output.count('class="chronicle-lead"'), len(data["nodes"]))
             self.assertNotIn("chronicle-work-meta", output)
             for node in data["nodes"]:
@@ -343,6 +350,100 @@ class TechnologyTreeTests(unittest.TestCase):
             # The featured milestones are the ones a period shows before it is opened.
             shown = {name for name in re.findall(r'data-key><a class="ch-item" href="#event-([a-z0-9-]+)"', output)}
             self.assertTrue({name for era in data["eras"] for name in era["featured"]}.issubset(shown))
+
+    def test_period_index_and_next_links_walk_every_period_in_order(self):
+        data = json.loads(technology_chronicle.DATA.read_text())
+        eras = [era["id"] for era in data["eras"]]
+        year, month = int(data["reviewed"][:4]), int(data["reviewed"][5:7])
+        for language in ("zh", "en"):
+            output = technology_chronicle.render(data, language)
+            index = output[output.index('<nav class="ch-index"'):]
+            self.assertEqual(re.findall(r'href="#era-([a-z0-9-]+)"', index[:index.index("</nav>")]), eras)
+            for number, era in enumerate(data["eras"], 1):
+                section = output[output.index(f'<section class="ch-era" id="era-{era["id"]}"'):]
+                section = section[:section.index("</section>")]
+                self.assertIn(f"第 {number} 个年代" if language == "zh" else f"Period {number} of {len(eras)}", section)
+                if number < len(eras):
+                    self.assertEqual(re.findall(r'class="ch-next" href="#era-([a-z0-9-]+)"', section), [eras[number]])
+                else:
+                    self.assertNotIn('class="ch-next"', section)
+                    self.assertIn('class="ch-end"', section)
+                    self.assertIn(f"{year} 年 {month} 月" if language == "zh" else f"{technology_chronicle.MONTHS[month - 1]} {year}", section)
+
+    def test_plates_place_every_milestone_once_by_layer_and_year(self):
+        data = json.loads(technology_chronicle.DATA.read_text())
+        nodes = {node["id"]: node for node in data["nodes"]}
+        layer_of = {topic["id"]: topic["layer"] for topic in data["topics"]}
+        width = technology_chronicle.SQUARE / (technology_chronicle.STRIP - technology_chronicle.SQUARE)
+        for language in ("zh", "en"):
+            output = technology_chronicle.render(data, language)
+            for era in data["eras"]:
+                section = output[output.index(f'<section class="ch-era" id="era-{era["id"]}"'):]
+                plate = section[section.index('<figure class="ch-plate"'):section.index("</figure>")]
+                self.assertRegex(plate, r'role="img" aria-label="[^"]+"')
+                self.assertEqual(sorted(re.findall(r'class="ch-plate-dot" href="#event-([a-z0-9-]+)"', plate)),
+                                 sorted(name for branch in era["branches"] for name in branch["works"]))
+                for layer in data["layers"]:
+                    row = re.search(rf'<span class="ch-plate-strip" data-layer="{layer["id"]}" aria-hidden="true">(.*?)</span>'
+                                    r'<span class="ch-plate-count">(\d+)</span>', plate)
+                    squares = re.findall(r'href="#event-([a-z0-9-]+)"[^>]*style="--x:([0-9.]+)"', row.group(1))
+                    self.assertEqual(int(row.group(2)), len(squares))
+                    self.assertTrue(all(layer_of[nodes[name]["topic"]] == layer["id"] for name, _ in squares))
+                    years = [nodes[name]["year"] for name, _ in squares]
+                    places = [float(place) for _, place in squares]
+                    self.assertEqual(years, sorted(years))
+                    self.assertTrue(all(0 <= place <= 1 for place in places))
+                    # neighbouring squares never overlap
+                    self.assertTrue(all(b - a >= width - 1e-4 for a, b in zip(places, places[1:])))
+
+    def test_plate_spacing_nudges_neighbours_apart_inside_the_strip(self):
+        spread = technology_chronicle.spread
+        room = technology_chronicle.STRIP - technology_chronicle.SQUARE
+        self.assertEqual(spread([2000], 2000, 2000), [.5])
+        places = spread([2010] * 6, 2000, 2010)
+        self.assertEqual(places[-1], 1)
+        self.assertTrue(all(abs((b - a) * room - technology_chronicle.GAP) < 1e-9 for a, b in zip(places, places[1:])))
+        crowded = spread([2000] * 40, 2000, 2010)
+        self.assertAlmostEqual(crowded[0], 0)
+        self.assertAlmostEqual(crowded[-1], 1)
+        self.assertTrue(all(b > a for a, b in zip(crowded, crowded[1:])))
+
+    def test_timeline_rows_carry_a_receipt_of_source_and_use(self):
+        data = json.loads(technology_chronicle.DATA.read_text())
+        nodes = {node["id"]: node for node in data["nodes"]}
+        name_of = lambda node, language: escape(technology_chronicle.split_title(node["title"][language])[0])
+        for language in ("zh", "en"):
+            output = technology_chronicle.render(data, language)
+            rows = re.findall(r'<a class="ch-item" href="#event-([a-z0-9-]+)"[^>]*>(?:(?!</a>).)*?<span class="ch-receipt" aria-hidden="true">(.*?)</a>', output)
+            self.assertEqual(sorted(name for name, _ in rows), sorted(nodes))
+            for name, receipt in rows:
+                node = nodes[name]
+                source, _, relation = receipt.partition("ch-receipt-rel")
+                self.assertIn(escape(node["sources"][0][0]), source)
+                self.assertEqual("ch-receipt-more" in source, len(node["sources"]) > 1)
+                self.assertTrue(relation)  # every milestone has at least one link
+                users = [nodes[c["from"]] for c in data["connections"] if c["to"] == name and c["type"] != "complements"]
+                if users:
+                    self.assertIn("被用于" if language == "zh" else "Used by", relation)
+                    earliest = min(user["year"] for user in users)
+                    self.assertTrue(any(f'{name_of(user, language)} {user["year"]}' in relation for user in users if user["year"] == earliest))
+
+    def test_every_link_shows_at_both_ends_with_its_sentence_and_source(self):
+        data = json.loads(technology_chronicle.DATA.read_text())
+        for language in ("zh", "en"):
+            output = technology_chronicle.render(data, language)
+            articles = {match.group(1): match.group(0) for match in
+                        re.finditer(r'<article class="chronicle-work" id="event-([a-z0-9-]+)".*?</article>', output, re.S)}
+            self.assertEqual(len(articles), len(data["nodes"]))
+            for connection in data["connections"]:
+                for here, there in ((connection["from"], connection["to"]), (connection["to"], connection["from"])):
+                    article = articles[here]
+                    self.assertIn(f'data-node-link="{there}"', article)
+                    self.assertIn(escape(connection["description"][language]), article)
+                    self.assertIn(f'class="ch-receipt-cite" href="{escape(connection["source"], quote=True)}"', article)
+            for node in data["nodes"]:
+                for _, url in node["sources"]:
+                    self.assertIn(f'<a href="{escape(url, quote=True)}">', articles[node["id"]])
 
     def test_chronicle_script_stays_local_and_parses(self):
         names = ("chronicle.js", "chronicle-designs.js", "chronicle-artifacts.js", "chronicle-starmap.js")

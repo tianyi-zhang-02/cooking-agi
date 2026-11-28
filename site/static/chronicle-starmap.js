@@ -28,7 +28,7 @@
     field: article.dataset.workTopic, layer: article.dataset.layer, era: article.dataset.era,
     year: Number(article.querySelector('.ch-work-meta time')?.textContent) || 0,
     name: article.querySelector('.ch-name')?.textContent || '',
-    links: [...article.querySelectorAll('.ch-links [data-node-link]')].map((a) => a.dataset.nodeLink),
+    links: [...article.querySelectorAll('.ch-receipt-full [data-node-link]')].map((a) => a.dataset.nodeLink),
   }));
   const byId = new Map(stars.map((s) => [s.id, s]));
   const pairs = [];
