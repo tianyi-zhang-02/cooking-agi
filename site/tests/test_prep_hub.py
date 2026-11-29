@@ -34,9 +34,10 @@ class PrepHubTests(unittest.TestCase):
             for source in sources:
                 self.assertFalse(paritycheck.source_issues(source))
 
-    def test_landing_is_a_plain_directory(self):
+    def test_landing_starts_from_the_readers_situation_then_the_rounds(self):
         # The quick-review / study-plan tabs and the familiarity picker were removed on
-        # 2026-10-14: readers pick the part they need themselves.
+        # 2026-10-14; since round 4 (2026-11) the landing opens on three ways in (time, plan,
+        # role), then the interview rounds as tracks and the question bank.
         for suffix in ("", ".en"):
             source = (ROOT / f"interview/README{suffix}.md").read_text()
             body, _ = build.render_markdown(source)
@@ -44,11 +45,15 @@ class PrepHubTests(unittest.TestCase):
             self.assertFalse([attrs for _, attrs in markup.elements if "data-prep-tab" in attrs or "data-prep-panel" in attrs])
             identifiers = [attrs['id'] for _, attrs in markup.elements if 'id' in attrs]
             self.assertEqual(len(identifiers), len(set(identifiers)))
+            self.assertEqual(sum(1 for tag, attrs in markup.elements if tag == 'section'), 3)
             links = [attrs['href'] for tag, attrs in markup.elements if tag == 'a']
-            for target in (f'basics/README{suffix}.md', f'../learn/ml-exercises/README{suffix}.md', f'leetcode{suffix}.md',
-                           f'code-comprehension{suffix}.md', f'../learn/system-design/README{suffix}.md',
-                           f'ai-roles-prep{suffix}.md', f'core-chapters{suffix}.md'):
+            for target in (f'speedrun{suffix}.md', f'study-plan{suffix}.md', f'speedrun-start{suffix}.md',
+                           f'ai-roles-prep{suffix}.md', f'core-chapters{suffix}.md', f'../practice/README{suffix}.md'):
                 self.assertIn(target, links)
+            for anchor in ('two-hours', 'six-hours', 'twelve-hours'):
+                self.assertIn(f'speedrun{suffix}.md#{anchor}', links)
+            self.assertIn('<!-- widget:track-map -->', source)
+            self.assertIn('<!-- widget:bank-summary -->', source)
             self.assertFalse([link for link in links if link.startswith('../career/')])
 
     def test_core_chapters_link_to_bilingual_notes_and_existing_anchors(self):
@@ -97,29 +102,29 @@ class PrepHubTests(unittest.TestCase):
                 self.assertIn(anchor, identifiers)
 
     def test_hub_controls_do_not_get_inline_glossary_chips(self):
-        source = '<div class="prep-hub"><p>梯度</p></div><p>梯度</p>'
+        source = '<div class="area-start"><p>梯度</p></div><p>梯度</p>'
         result, _ = build.annotate(source, [('梯度', 'gradient', '变化方向')])
-        self.assertTrue(result.startswith('<div class="prep-hub"><p>梯度</p></div>'))
+        self.assertTrue(result.startswith('<div class="area-start"><p>梯度</p></div>'))
         self.assertEqual(result.count('class="term"'), 1)
 
-    def test_only_the_hub_gets_the_hub_layout_and_assets(self):
+    def test_only_the_area_homes_get_the_wide_layout_and_its_assets(self):
         with patch.dict(build.NAV), patch.dict(build.BY_SRC):
             navigation = build.load_nav()
             pages, sections = build.discover(navigation)
             urls = {page.url for page in pages}
             template = (ROOT / 'site/template.html').read_text()
             self.assertEqual(sum(area['id'] == 'interview' for area in navigation['category']), 1)
-            for chapter in ('README', 'study-plan', 'speedrun'):
+            for chapter in ('interview/README', 'interview/study-plan', 'interview/speedrun', 'practice/README', 'learn/README'):
                 for language in ('zh', 'en'):
-                    page = build.BY_SRC[f'interview/{chapter}.md'][language]
+                    page = build.BY_SRC[f'{chapter}.md'][language]
                     build.build_page(page, [], navigation['site']['repo'], urls)
                     result = build.assemble(page, sections, navigation, 'test', template)
-                    self.assertEqual('page-prep-hub' in result, chapter == 'README')
-                    self.assertNotIn('static/prep-hub.js', result)
-                    self.assertEqual('static/prep-hub.css' in result, chapter == 'README')
-                    if chapter == 'README':
+                    home = chapter in ('interview/README', 'practice/README')
+                    self.assertEqual('page-area-home' in result, home)
+                    self.assertEqual('static/area-home.css' in result, home)
+                    if home:
                         self.assertNotIn('class="page-turn"', result)
-                    self.assertNotIn('.md"', page.body)
+                    self.assertNotRegex(page.body, r'href="(?!https?:)[^"]*\.md[#"]')   # every site link points at a page
 
 if __name__ == '__main__':
     unittest.main()

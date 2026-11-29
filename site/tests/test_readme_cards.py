@@ -52,7 +52,7 @@ class ReadmeCardTests(unittest.TestCase):
                 self.assertIsNone(CJK.search(svg), name)
 
     def test_overview_covers_every_zone_and_marks_drafts(self):
-        zones = [zone for zone in build.NAV["zone"]]
+        zones = [zone for zone in build.NAV["zone"] if zone.get("category", "learn") == "learn"]   # the card shows Foundations
         self.assertEqual(len(self.topics["zones"]), len(zones))
         lines = " ".join(re.findall(r">([^<]+)</text>", self.cards[("overview", "en", "dark")]))
         for zone in zones:  # one bar per zone, named without its number

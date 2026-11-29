@@ -13,6 +13,10 @@
 
 基础区的 `zone` 是七条学习线（模型怎么读输入、怎么学、怎么被教会做事、怎么检查它、怎么跑起来、怎么用外部世界、不止文字），后面是延伸阅读和还在变化两块。每条学习线用 `stops` 按阅读顺序列出主线上的几篇笔记，每站带中英文短名，可选 `needs` 写上一站之外还要先读的文章。基础区首页的线路图（`<!-- widget:track-map -->`）、文章顶部的「第几站 · 先读 · 下一站」和网站首页的六步主线都从 `stops` 生成；不在主线上的笔记照常留在各自的 group 和 section 里，地址不变。代码与题解由独立的面试准备入口组织，系统设计放在工程实践，不再把所有内容都塞回基础区。`zone` 是导航分区，不再多加一层折叠；文章顶部只显示同一区的入口，避免一长排按钮。一个主题只有一章时，不重复显示同名标题；一章只有一篇时，直接显示文章。不要为了增加层级而增加层级。
 
+面试准备和工程实践也排成学习线，写法相同，多一个 `category`（不写就是基础区）。面试准备按面试轮次分四条：概念问答、ML Coding、Python 与算法、读代码改代码；工程实践十条，用 `part` 分成两组：跟着项目走（推荐、RAG、后训练、小项目）和模型周围的系统（完整 ML 系统、Production ML、AI Infra、运行链路、源码拆解、系统设计）。两个首页用 `<!-- widget:track-map -->`（本板块的线）和 `<!-- widget:track-map-projects -->`、`<!-- widget:track-map-systems -->`（工程实践的两组）。一条线只属于一个板块；`also` 让它也出现在别的板块首页上（系统设计也列在面试准备，标明「在工程实践里」），文章顶部的「第几站」仍链回它自己的板块。`home` 是线名链到的总览页，它不算一站。这两个板块的 group 和线一一对应，侧栏顺序就是站的顺序。
+
+两个板块首页（`interview/README`、`practice/README`）在开头段落上带 `data-area-home`，用 `static/area-home.css` 的宽版面：不显示右侧目录，三条路线一行、线路图、症状列表和题库概览。题库（`interview/questions`）由 `<!-- widget:question-bank -->` 从笔记里抽题，按基础区的学习线分组；抽题规则和给 AI 用的 `api/v1/bank.json` 共用 `agent_api.questions`，中英文题数一致。
+
 新增文章放进对应目录，在 section 的 `order` 里安排顺序；需要短标题时用 `label`。新章节增加 `[[section]]`，挂到已有 group。真的出现新的长期主题，再增加 group，并更新 `site/collaboration.toml` 的审核归属和生成的 CODEOWNERS。已有文章跨目录归类可以用 `include`，不改公开 URL。
 
 ## 让阅读顺序和文件夹解耦
@@ -66,4 +70,4 @@ python site/build.py
 
 ## Maintenance summary
 
-`nav.toml` remains the single navigation source: category → group → chapter → note. Keep URLs stable, use `include` for cross-folder placement, and map groups to reviewers in `collaboration.toml`. Top navigation switches categories; the sidebar provides folding, bookmarks, and recently opened notes. Chapter links work without JavaScript. Reading positions are local, language-specific, and restored only on request. Bookmark backups contain source IDs only and merge against the current catalog, never imported URLs. Test both languages, keyboard use, storage failures, and narrow screens.
+`nav.toml` remains the single navigation source: category → group → chapter → note. Tracks (`[[zone]]` with `stops`) give Foundations, Interview prep and Engineering practice their reading order; a track belongs to one area (`category`), may show on another (`also`), and the question bank groups every question the notes hold by the Foundations tracks. Keep URLs stable, use `include` for cross-folder placement, and map groups to reviewers in `collaboration.toml`. Top navigation switches categories; the sidebar provides folding, bookmarks, and recently opened notes. Chapter links work without JavaScript. Reading positions are local, language-specific, and restored only on request. Bookmark backups contain source IDs only and merge against the current catalog, never imported URLs. Test both languages, keyboard use, storage failures, and narrow screens.

@@ -204,7 +204,7 @@ class SpeedrunContentTests(unittest.TestCase):
             self.assertIn("LeetCode", main)
             landing = (ROOT / f"interview/README{suffix}.md").read_text()
             self.assertIn(f'speedrun{suffix}.md', landing)
-            self.assertIn(f'code-comprehension{suffix}.md', landing)
+            self.assertIn('<!-- widget:track-map -->', landing)       # code comprehension is a track there
 
     def test_interview_policy_claims_keep_evidence_and_scope(self):
         for suffix in ("", ".en"):

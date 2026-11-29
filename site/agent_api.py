@@ -113,19 +113,29 @@ def note_title(text: str, fallback: str) -> str:
     return m.group(1).strip() if m else fallback
 
 
-def note_questions(text: str):
-    """(kind, section heading, question, answer markdown) for every question a note contains."""
+INTERVIEW = re.compile(r"interview|面试", re.I)
+QUICK = re.compile(r"quick (learning|review)|快速学习", re.I)
+# fold-outs that sit beside the questions but are not questions: deep dives, code, full derivations
+NOT_A_QUESTION = re.compile(r"(deep dive|deeper|further detail|code|show|full|derivation|worked example|深挖|进阶|完整|代码|推导|展开|算例)", re.I)
+
+
+def questions(text: str):
+    """(kind, section heading, section anchor, question, answer markdown as written) for every
+    question a note contains, in either language: the Q&A in its interview sections (kind
+    "interview"), the summary cards of a quick-learning section ("concept") and the items of its
+    self-check box ("self-check", no answer)."""
     out, seen = [], set()
     parts = re.split(r"(?m)^(#{2,3} .*)$", text)
     sections = [("", parts[0])] + [(parts[i], parts[i + 1]) for i in range(1, len(parts), 2)]
     for head, body in sections:
         h = re.sub(r"\s*\{#.*", "", head.lstrip("# ")).strip()
-        is_interview = bool(re.search(r"interview", h, re.I))
-        is_quick = bool(re.search(r"quick (learning|review)", h, re.I))
+        anchor = (re.search(r"\{#([^}\s]+)\}", head) or [None, ""])[1]
+        is_interview = bool(INTERVIEW.search(h))
+        is_quick = bool(QUICK.search(h))
         for tag, q, answer in top_level_details(body):
-            if not q or re.match(r"(deep dive|deeper|code|show|full|derivation|worked example)", q, re.I):
+            if not q or NOT_A_QUESTION.match(q):
                 continue
-            if is_quick or q.lower().startswith("quick learning"):  # summary cards ("Match, normalize, aggregate ..."), not questions
+            if is_quick or re.match(r"quick (learning|review)|快速学习|快速复习", q, re.I):  # summary cards ("Match, normalize, aggregate ..."), not questions
                 kind = "concept"
             elif 'class="interview"' in tag or 'class="qa"' in tag or is_interview:
                 kind = "interview"
@@ -134,15 +144,21 @@ def note_questions(text: str):
             q = re.sub(r"^(Q?\d+[.、:)]|Q:)\s*", "", q)
             if q not in seen:
                 seen.add(q)
-                out.append((kind, h, q, clean_md(answer)))
-    box = re.search(r'<div class="taste-check[^"]*">(.*?)</div>', text, flags=re.S)
-    if box:
-        for li in re.findall(r"<li>(.*?)</li>", box.group(1), flags=re.S):
-            q = text_of(li)
-            if q and q not in seen:
-                seen.add(q)
-                out.append(("self-check", "Self-check", q, ""))
+                out.append((kind, h, anchor, q, answer))
+        box = re.search(r'<div class="taste-check[^"]*">(.*?)</div>', body, flags=re.S)
+        if box:
+            for li in re.findall(r"<li>(.*?)</li>", box.group(1), flags=re.S):
+                q = text_of(li)
+                if q and q not in seen:
+                    seen.add(q)
+                    out.append(("self-check", h or "Self-check", anchor, q, ""))
     return out
+
+
+def note_questions(text: str):
+    """(kind, section heading, question, answer markdown) for every question a note contains."""
+    return [(kind, "Self-check" if kind == "self-check" else h, q, clean_md(answer) if answer else "")
+            for kind, h, _, q, answer in questions(text)]
 
 
 def site_path(rel: str) -> str:

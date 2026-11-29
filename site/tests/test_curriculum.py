@@ -110,8 +110,8 @@ class CurriculumTests(unittest.TestCase):
                  for section in self.sections for pair in section['pages']}
         stops = [stop['note'] for zone in self.navigation['zone'] for stop in zone.get('stops', [])]
         self.assertEqual(len(stops), len(set(stops)))
+        self.assertEqual(len(curriculum.tracks(self.navigation)), 7)          # Foundations; the other areas have their own
         tracks = [zone for zone in self.navigation['zone'] if zone.get('stops')]
-        self.assertEqual(len(tracks), 7)
         for zone in tracks:
             for stop in zone['stops']:
                 self.assertIn(stop['note'], study)
@@ -128,7 +128,7 @@ class CurriculumTests(unittest.TestCase):
             rendered = build.rewrite_links(markup, page, 'tianyi-zhang-02/cooking-agi', {note.url for note in self.pages})
             self.assertNotIn('.md"', rendered)
             for zone in self.navigation['zone']:
-                if not zone.get('stops'):
+                if not zone.get('stops') or curriculum.zone_category(zone) != 'learn':
                     self.assertNotIn(f'id="track-{zone["id"]}"', markup)
                     continue
                 self.assertEqual(markup.count(f'id="track-{zone["id"]}"'), 1)

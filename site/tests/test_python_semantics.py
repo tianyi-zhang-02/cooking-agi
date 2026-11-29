@@ -196,7 +196,7 @@ class PythonSemanticsTests(unittest.TestCase):
 
     def test_navigation_and_evidence_status(self):
         navigation = tomllib.loads((ROOT / "site/nav.toml").read_text())
-        section = next(section for section in navigation["section"] if section["dir"] == "interview")
+        section = next(section for section in navigation["section"] if section["dir"] == "interview/algorithms")   # the Python and algorithms track
         self.assertLess(section["order"].index("python.md"), section["order"].index("python-objects.md"))
         evidence = tomllib.loads((ROOT / "site/appendix-coverage.toml").read_text())
         topic = next(topic for chapter in evidence["chapter"] for topic in chapter["topics"]

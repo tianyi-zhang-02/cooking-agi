@@ -97,14 +97,14 @@ class ReadingLayoutTests(unittest.TestCase):
         self.assertIn(":root .page-reading .shell { --side-w: 212px; --rail-w: 212px; }", READING)
         self.assertNotRegex(READING, r":root \.page-reading \{[^}]*--side-w")
 
-    def test_the_interview_home_title_clears_its_rule(self):
-        prep = (ROOT / "site/static/prep-hub.css").read_text()
-        head = re.search(r"\.page-prep-hub \.article-head \{([^}]*)\}", prep)[1]
+    def test_the_area_home_titles_clear_their_rule(self):
+        area = (ROOT / "site/static/area-home.css").read_text()
+        head = re.search(r"\.page-area-home \.article-head \{([^}]*)\}", area)[1]
         left = re.search(r"padding: \S+ \S+ \S+ (\S+?);", head)
         self.assertIsNotNone(left, head)                 # a left padding keeps the title off the ember rule
         self.assertNotEqual(left[1], "0")
-        # its section heading keeps its own spacing under the reading layer's h2 margin
-        self.assertIn(":root .page-reading .prose .prep-directory h2 { margin: 0; }", READING)
+        # wider than a note, so a track's stops fit on a line or two
+        self.assertIn(":root .page-reading.page-area-home article.prose { max-width: 1040px; }", area)
 
 
 if __name__ == "__main__":

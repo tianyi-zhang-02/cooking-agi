@@ -9,9 +9,9 @@ When you are new to ML, terms such as parameters, loss, gradients, and training 
 Skip familiar steps. If one example takes the evening, do not chase the schedule. Aim to understand a little more and know where to resume. Readers focused on SWE can use just the Python, algorithm, and code-reading parts.
 
 <nav class="study-route speedrun-route" aria-label="Stages of the starter route">
-<a href="#first-two"><small>TRY 2 HOURS FIRST</small><strong>A function and a prediction</strong><span>Inputs, outputs, and how to notice a wrong result</span></a>
-<a href="#next-four"><small>ADD 4 HOURS</small><strong>How error changes a parameter</strong><span>Some algorithms, one update, data, and evaluation</span></a>
-<a href="#next-six"><small>ADD 6 HOURS</small><strong>Connect models and systems</strong><span>One manageable path, not an entire ML project at once</span></a>
+<a href="#first-two"><small>Try 2 hours first</small><strong>A function and a prediction</strong><span>Inputs, outputs, and how to notice a wrong result</span></a>
+<a href="#next-four"><small>Add 4 hours</small><strong>How error changes a parameter</strong><span>Some algorithms, one update, data, and evaluation</span></a>
+<a href="#next-six"><small>Add 6 hours</small><strong>Connect models and systems</strong><span>One manageable path, not an entire ML project at once</span></a>
 </nav>
 
 ## Start from something you can connect to {#starting-point}

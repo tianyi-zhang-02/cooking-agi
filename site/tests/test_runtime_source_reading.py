@@ -55,7 +55,7 @@ class RuntimeSourceReadingTests(unittest.TestCase):
         with patch.dict(build.NAV), patch.dict(build.BY_SRC):
             pages, sections = build.discover(build.load_nav())
             section = next(item for item in sections if item["dir"] == "practice/runtime-reading")
-            self.assertEqual(section["group"], "ml-systems")
+            self.assertEqual(section["group"], "runtime-reading")
             self.assertEqual([pair["zh"].src.stem for pair in section["pages"]], list(CHAPTERS))
             catalog = prep_progress.catalog(build.BY_SRC)["notes"]
             for chapter in CHAPTERS:

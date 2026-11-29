@@ -105,11 +105,11 @@ class InterviewPreparationTests(unittest.TestCase):
         previous_nav, previous_sources = build.NAV.copy(), build.BY_SRC.copy()
         try:
             pages, _ = build.discover(build.load_nav())
-            for name in ("ai-roles-prep", "coding-checks"):
+            for name, group in (("ai-roles-prep", "coding"), ("coding-checks", "code-reading")):
                 for suffix in ("", ".en"):
                     matches = [page for page in pages if page.src == ROOT / f"interview/{name}{suffix}.md"]
                     self.assertEqual(len(matches), 1)
-                    self.assertEqual(matches[0].section["group"], "coding")
+                    self.assertEqual(matches[0].section["group"], group)
         finally:
             build.NAV.clear()
             build.NAV.update(previous_nav)

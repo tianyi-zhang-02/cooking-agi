@@ -13,16 +13,16 @@ Know your next round but unsure which notes to choose? The [core chapter index](
 To come back to a note, choose “Save this page” under its title and find it under “My reading” at the top right. Before switching devices or clearing your browser, [export a backup](study-plan.en.md#backups).
 
 <nav class="study-route goal-route" aria-label="Choose a route for your starting point">
-<a href="speedrun-start.en.md"><small>BUILD IT UP GRADUALLY</small><strong>I need the foundations first</strong><span>Start with a function and a prediction, with more explanation before attention</span></a>
-<a href="#two-hours"><small>PICK UP WHAT YOU KNOW</small><strong>I want a focused review</strong><span>Use small exercises to find gaps and skip familiar material</span></a>
+<a href="speedrun-start.en.md"><small>Build it up gradually</small><strong>I need the foundations first</strong><span>Start with a function and a prediction, with more explanation before attention</span></a>
+<a href="#two-hours"><small>Pick up what you know</small><strong>I want a focused review</strong><span>Use small exercises to find gaps and skip familiar material</span></a>
 </nav>
 
 Choose by familiarity, not years of employment. If you know Python but not ML, use just the model part of the starter route. Below is the **review route**, organized into suggested 2 / 6 / 12-hour budgets. Stay with a difficult idea longer rather than turning the page to keep up.
 
 <nav class="study-route speedrun-route" aria-label="Choose your available practice time">
-<a href="#two-hours"><small>2 HOURS</small><strong>Focus on your next round</strong><span>One algorithm, one code reading, one concept, one project</span></a>
-<a href="#six-hours"><small>6 HOURS</small><strong>Work on the likely sticking points</strong><span>Add an ML implementation, concepts, and a rehearsal</span></a>
-<a href="#twelve-hours"><small>12 HOURS</small><strong>Practice again under different conditions</strong><span>Add system tradeoffs, experiment checks, and another debugging pass</span></a>
+<a href="#two-hours"><small>2 hours</small><strong>Focus on your next round</strong><span>One algorithm, one code reading, one concept, one project</span></a>
+<a href="#six-hours"><small>6 hours</small><strong>Work on the likely sticking points</strong><span>Add an ML implementation, concepts, and a rehearsal</span></a>
+<a href="#twelve-hours"><small>12 hours</small><strong>Practice again under different conditions</strong><span>Add system tradeoffs, experiment checks, and another debugging pass</span></a>
 </nav>
 
 <span id="google"></span>

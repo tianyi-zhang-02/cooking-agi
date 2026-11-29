@@ -64,6 +64,7 @@
 /practice/rag/ @tianyi-zhang-02
 /practice/post-training/ @tianyi-zhang-02
 /interview/algorithms/ @tianyi-zhang-02
+/interview/code-reading/ @tianyi-zhang-02
 /05-post-training/deep-rl/basics/ @tianyi-zhang-02
 /05-post-training/deep-rl/algorithms/ @tianyi-zhang-02
 /05-post-training/deep-rl/extensions/ @tianyi-zhang-02
@@ -189,6 +190,14 @@
 /06-systems/async-rl.en.md @tianyi-zhang-02
 /interview/leetcode.md @tianyi-zhang-02
 /interview/leetcode.en.md @tianyi-zhang-02
+/interview/python.md @tianyi-zhang-02
+/interview/python.en.md @tianyi-zhang-02
+/interview/python-objects.md @tianyi-zhang-02
+/interview/python-objects.en.md @tianyi-zhang-02
+/interview/code-comprehension.md @tianyi-zhang-02
+/interview/code-comprehension.en.md @tianyi-zhang-02
+/interview/coding-checks.md @tianyi-zhang-02
+/interview/coding-checks.en.md @tianyi-zhang-02
 /05-post-training/deep-rl/mdp-bellman.md @tianyi-zhang-02
 /05-post-training/deep-rl/mdp-bellman.en.md @tianyi-zhang-02
 /05-post-training/deep-rl/returns-and-td.md @tianyi-zhang-02

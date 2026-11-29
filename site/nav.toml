@@ -219,6 +219,243 @@ en = "Still moving"
 summary_zh = "变化快、还没定型的方向：先分清说的是哪件事，再看证据走到了哪一步。"
 summary_en = "Fast-moving directions that have not settled: pin down what is meant, then see how far the evidence goes."
 
+# 面试准备和工程实践也排成学习线，样子和概念区一样：一条线是一组按顺序排的站。
+# category 写这条线属于哪个大类（不写就是概念区）；part 把工程实践的线分成“跟着项目走”和“模型周围的系统”两组；
+# also 让一条线也出现在另一个大类的首页上，文章顶部的“第几站”仍然链回它自己的大类；
+# home 是线名链到的总览页（不是一站）。
+[[zone]]
+id = "concepts"
+category = "interview"
+zh = "概念问答"
+en = "Concept questions"
+summary_zh = "先讲清机制，再说前提、例子和取舍。"
+summary_en = "Explain the mechanism, then its assumptions, an example and the trade-off."
+stops = [
+  { note = "interview/basics/README.md", zh = "基础问答怎么复习", en = "Fundamentals review" },
+  { note = "00-foundations/interview-basics.md", zh = "面试基础题", en = "Interview basics" },
+  { note = "00-foundations/ml-math-interview.md", zh = "ML 数学", en = "ML maths" },
+  { note = "interview/transformer-followups.md", zh = "Transformer 追问", en = "Transformer follow-ups" },
+  { note = "interview/questions.md", zh = "题库", en = "Question bank" },
+]
+
+[[zone]]
+id = "ml-coding"
+category = "interview"
+home = "learn/ml-exercises/README.md"
+zh = "ML Coding"
+en = "ML coding"
+summary_zh = "写成测试能抓到错的样子：shape、梯度、mask。"
+summary_en = "Write it so a test can catch the mistake: shapes, gradients, masks."
+stops = [
+  { note = "00-foundations/pytorch/README.md", zh = "从公式到代码", en = "Equations to code" },
+  { note = "00-foundations/pytorch/tensors-and-storage.md", zh = "张量与存储", en = "Tensors & storage" },
+  { note = "00-foundations/pytorch/operations-and-shapes.md", zh = "运算与维度", en = "Ops & shapes" },
+  { note = "00-foundations/pytorch/cross-entropy.md", zh = "交叉熵", en = "Cross-entropy" },
+  { note = "00-foundations/pytorch/autograd.md", zh = "自动求导", en = "Autograd" },
+  { note = "00-foundations/pytorch/training-loop.md", zh = "训练循环", en = "Training loop" },
+  { note = "00-foundations/hand-write-kit.md", zh = "手写 7 个模块", en = "Seven modules by hand" },
+  { note = "learn/ml-exercises/attention-ladder.md", zh = "attention 的五种写法", en = "One attention, five ways" },
+]
+
+[[zone]]
+id = "algorithms"
+category = "interview"
+home = "interview/leetcode.md"
+zh = "Python 与算法"
+en = "Python and algorithms"
+summary_zh = "按能迁移的方法练，重点是 Easy / Medium，不背答案。"
+summary_en = "Reusable patterns, mostly Easy and Medium, not memorised answers."
+stops = [
+  { note = "interview/python.md", zh = "刷题用的 Python", en = "Python for problems" },
+  { note = "interview/python-objects.md", zh = "变量与拷贝", en = "Names & copies" },
+  { note = "interview/algorithms/complexity-and-tools.md", zh = "复杂度与工具", en = "Complexity & tools" },
+  { note = "interview/algorithms/hash-and-prefix.md", zh = "哈希与前缀和", en = "Hash & prefix" },
+  { note = "interview/algorithms/pointers-and-search.md", zh = "双指针与二分", en = "Pointers & search" },
+  { note = "interview/algorithms/string-matching.md", zh = "字符串匹配", en = "String matching" },
+  { note = "interview/algorithms/traversal.md", zh = "DFS / BFS", en = "DFS / BFS" },
+  { note = "interview/algorithms/binary-search-trees.md", zh = "BST", en = "BSTs" },
+  { note = "interview/algorithms/stack-heap-links.md", zh = "栈、堆与链表", en = "Stacks & heaps" },
+  { note = "interview/algorithms/monotonic-queue.md", zh = "单调队列", en = "Monotonic queue" },
+  { note = "interview/algorithms/backtracking-and-dp.md", zh = "回溯与 DP", en = "Backtracking & DP" },
+  { note = "interview/algorithms/knapsack.md", zh = "背包 DP", en = "Knapsack" },
+  { note = "interview/algorithms/sequence-dp.md", zh = "序列 DP", en = "Sequence DP" },
+  { note = "interview/algorithms/state-machine-dp.md", zh = "状态机 DP", en = "State-machine DP" },
+  { note = "interview/algorithms/sorting-and-greedy.md", zh = "排序与贪心", en = "Sorting & greedy" },
+  { note = "interview/algorithms/primes-and-sieves.md", zh = "质数与筛法", en = "Primes & sieves" },
+]
+
+[[zone]]
+id = "code-reading"
+category = "interview"
+zh = "读代码、改代码"
+en = "Reading and fixing code"
+summary_zh = "先跟着调用读懂，再动手改，最后留下一个测试。"
+summary_en = "Trace the calls before you change anything, then leave a test behind."
+stops = [
+  { note = "interview/code-comprehension.md", zh = "代码理解", en = "Code comprehension" },
+  { note = "interview/coding-checks.md", zh = "五组短练习", en = "Five short exercises" },
+]
+
+[[zone]]
+id = "recsys"
+category = "practice"
+part = "projects"
+zh = "推荐系统拆解"
+en = "Inside recommender systems"
+summary_zh = "在公开代码上走一遍 Feed 刷新，从召回一直到服务出错。"
+summary_en = "One feed refresh on public code, from retrieval to serving failures."
+stops = [
+  { note = "practice/recommender-systems/README.md", zh = "总览", en = "Overview" },
+  { note = "practice/recommender-systems/00-architecture.md", zh = "整体架构", en = "Architecture" },
+  { note = "practice/recommender-systems/01-feed-pipeline.md", zh = "一次刷新", en = "One refresh" },
+  { note = "practice/recommender-systems/02-candidate-retrieval.md", zh = "召回", en = "Retrieval" },
+  { note = "practice/recommender-systems/03-ranking-and-diversity.md", zh = "排序", en = "Ranking" },
+  { note = "practice/recommender-systems/04-modern-recsys.md", zh = "现代推荐", en = "Modern recsys" },
+  { note = "practice/recommender-systems/05-evaluation-lab.md", zh = "评估", en = "Evaluation" },
+  { note = "practice/recommender-systems/06-why-two-towers.md", zh = "为什么用双塔", en = "Two towers" },
+  { note = "practice/recommender-systems/07-component-choices.md", zh = "组件怎么选", en = "Component choices" },
+  { note = "practice/recommender-systems/08-serving-lifecycle.md", zh = "上线之后", en = "Serving lifecycle" },
+]
+
+[[zone]]
+id = "rag"
+category = "practice"
+part = "projects"
+zh = "RAG 知识库"
+en = "A RAG knowledge assistant"
+summary_zh = "做一个会引用资料的助手，再检查资料是不是真的这么说。"
+summary_en = "An assistant that cites its sources, then checks the sources say so."
+stops = [
+  { note = "practice/rag/README.md", zh = "会引用的助手", en = "The assistant" },
+  { note = "practice/rag/data-and-retrieval.md", zh = "从文档到证据", en = "Documents to evidence" },
+  { note = "practice/rag/evidence-and-evaluation.md", zh = "引用不等于证明", en = "A citation isn’t proof" },
+]
+
+[[zone]]
+id = "posttraining"
+category = "practice"
+part = "projects"
+zh = "后训练实验"
+en = "Post-training experiments"
+summary_zh = "从一个具体错误开始，再训练、比较、上线。"
+summary_en = "Start from a concrete failure, then train, compare and release."
+stops = [
+  { note = "practice/post-training/README.md", zh = "从一个错误开始", en = "Start from a failure" },
+  { note = "practice/post-training/training-plan.md", zh = "SFT 要改什么", en = "What SFT should change" },
+  { note = "practice/post-training/data-pipeline.md", zh = "从示范到 batch", en = "Demonstration to batch" },
+  { note = "practice/post-training/data-and-objectives.md", zh = "模型在学什么", en = "What is it learning?" },
+  { note = "practice/post-training/distributed-training.md", zh = "多卡怎么选", en = "Multi-GPU choices" },
+  { note = "practice/post-training/checkpoint-and-resume.md", zh = "能接着训", en = "Resumable runs" },
+  { note = "practice/post-training/experiments-and-release.md", zh = "比较与替换", en = "Compare & release" },
+  { note = "practice/post-training/rl-batch-audit.md", zh = "审一个 RL batch", en = "Audit an RL batch" },
+]
+
+[[zone]]
+id = "web"
+category = "practice"
+part = "projects"
+zh = "小项目入门"
+en = "Build something small"
+summary_zh = "先看这个网站怎么构建和发布，再做阅读清单和接上 CI 的评估报告。"
+summary_en = "This site’s build and release, then a reading list and an eval report behind a CI gate."
+stops = [
+  { note = "practice/web-lab/README.md", zh = "这个网站怎么搭", en = "How this site is built" },
+  { note = "practice/web-lab/static-and-ci.md", zh = "从改笔记到上线", en = "Edit to deploy" },
+  { note = "practice/web-lab/reading-list.md", zh = "阅读清单", en = "A reading list" },
+  { note = "practice/web-lab/eval-report.md", zh = "评估报告", en = "An eval report" },
+  { note = "practice/web-lab/next-projects.md", zh = "下一个小功能", en = "Your next feature" },
+]
+
+[[zone]]
+id = "ml-system"
+category = "practice"
+part = "systems"
+zh = "完整 ML 系统"
+en = "An ML system end to end"
+summary_zh = "内容更新、训练和线上请求三条线，以及谁把什么交给谁。"
+summary_en = "Content updates, training and live requests, and who hands what to whom."
+stops = [
+  { note = "practice/ml-system/README.md", zh = "从数据到用户", en = "Data to users" },
+  { note = "practice/ml-system/data-to-model.md", zh = "从数据到模型", en = "Data to model" },
+  { note = "practice/ml-system/serving-and-feedback.md", zh = "服务与反馈", en = "Serving & feedback" },
+]
+
+[[zone]]
+id = "production-ml"
+category = "practice"
+part = "systems"
+zh = "Production ML 与推荐"
+en = "Production ML & recommendation"
+summary_zh = "从模型到线上结果：请求、数据时间、实验切片。"
+summary_en = "From a model to live results: requests, data timing, experiment slices."
+stops = [
+  { note = "14-production-ml-and-recs/README.md", zh = "从模型到线上", en = "Model to results" },
+  { note = "14-production-ml-and-recs/ranking-system.md", zh = "一次推荐请求", en = "One request" },
+  { note = "14-production-ml-and-recs/data-and-experiments.md", zh = "数据与实验", en = "Data & experiments" },
+]
+
+[[zone]]
+id = "ai-infra"
+category = "practice"
+part = "systems"
+zh = "AI Infra 与分布式系统"
+en = "AI Infra & distributed systems"
+summary_zh = "有压力时的服务和训练：缓存、排队、容量、故障。"
+summary_en = "Serving and training under load: cache, queues, capacity, failures."
+stops = [
+  { note = "15-ai-infrastructure-and-distributed-systems/README.md", zh = "稳定运行", en = "Running reliably" },
+  { note = "15-ai-infrastructure-and-distributed-systems/serving-system.md", zh = "从请求到 GPU", en = "Request to GPU" },
+  { note = "15-ai-infrastructure-and-distributed-systems/queues-and-failures.md", zh = "排队与故障", en = "Queues & failures" },
+]
+
+[[zone]]
+id = "llm-runtime"
+category = "practice"
+part = "systems"
+zh = "ML / LLM 运行链路"
+en = "ML / LLM runtime"
+summary_zh = "先看计算和任务怎么跑，再看多卡训练、集群和 RL。"
+summary_en = "How computation and tasks run, then multi-GPU training, clusters and RL."
+stops = [
+  { note = "06-systems/mlsys-llmsys-map.md", zh = "系统地图", en = "The systems map" },
+  { note = "06-systems/execution-boundaries.md", zh = "从 worker 到 GPU", en = "Workers to GPUs" },
+  { note = "06-systems/megatron-basics.md", zh = "Megatron 基础", en = "Megatron basics" },
+  { note = "06-systems/rl-systems.md", zh = "一次 RL 更新", en = "One RL update" },
+  { note = "06-systems/async-rl.md", zh = "异步 RL", en = "Async RL" },
+]
+
+[[zone]]
+id = "source-reading"
+category = "practice"
+part = "systems"
+zh = "源码拆解"
+en = "Source walkthroughs"
+summary_zh = "在 vLLM、SGLang 和 NeMo RL 的源码里读 prefill、decode 和训练更新。"
+summary_en = "Prefill, decode and training updates, read in vLLM, SGLang and NeMo RL."
+stops = [
+  { note = "practice/runtime-reading/README.md", zh = "从算法到源码", en = "Algorithms to source" },
+  { note = "practice/runtime-reading/prefill-decode.md", zh = "Prefill 与 decode", en = "Prefill & decode" },
+  { note = "practice/runtime-reading/nemo-rl.md", zh = "NeMo RL", en = "NeMo RL" },
+  { note = "practice/runtime-reading/training-stability.md", zh = "训练稳定性", en = "Training stability" },
+]
+
+[[zone]]
+id = "system-design"
+category = "practice"
+part = "systems"
+also = ["interview"]
+zh = "系统设计"
+en = "System design"
+summary_zh = "先写需求和预算，再给出一个说得清理由的设计。"
+summary_en = "Requirements and budgets first, then a design you can defend."
+stops = [
+  { note = "learn/system-design/README.md", zh = "一题多解", en = "Several answers" },
+  { note = "learn/system-design/feed.md", zh = "Feed", en = "Feed" },
+  { note = "learn/system-design/rag.md", zh = "知识库 RAG", en = "Knowledge-base RAG" },
+  { note = "learn/system-design/memory.md", zh = "长期记忆", en = "Memory" },
+  { note = "interview/system-design.md", zh = "阅读与取舍", en = "Reading & trade-offs" },
+]
+
 [[group]]
 id = "start"
 zh = "开始"
@@ -377,14 +614,14 @@ category = "interview"
 zh = "开始准备"
 en = "Start here"
 home = "interview/README.md"
-summary_zh = "先把容器、复杂度和常用写法用顺，再把公式写成可检查的小函数。"
-summary_en = "Get comfortable with containers and complexity, then turn formulas into testable functions."
+summary_zh = "按手上的时间选路线：速通、学习计划，或先看岗位考什么。"
+summary_en = "Pick a route by the time you have: a speedrun, a study plan, or what your role tests."
 
 [[group]]
 id = "interview-basics"
 category = "interview"
-zh = "ML / LLM 基础问答"
-en = "ML / LLM fundamentals"
+zh = "概念问答"
+en = "Concept questions"
 home = "interview/basics/README.md"
 summary_zh = "从问题检查理解：先讲机制，再说明假设、例子和取舍。"
 summary_en = "Use questions to check mechanisms, assumptions, examples, and tradeoffs."
@@ -401,11 +638,20 @@ summary_en = "Connect explanations to implementations through shapes, gradients,
 [[group]]
 id = "algorithms"
 category = "interview"
-zh = "LeetCode 方法"
-en = "Algorithm patterns"
+zh = "Python 与算法"
+en = "Python and algorithms"
 home = "interview/leetcode.md"
-summary_zh = "按能迁移的方法复习，不按题号背答案。重点是 Easy / Medium。"
-summary_en = "Review reusable patterns rather than memorized answers, mostly through Easy / Medium problems."
+summary_zh = "先把 Python 和复杂度用顺，再按能迁移的方法复习，不按题号背答案。重点是 Easy / Medium。"
+summary_en = "Get comfortable with Python and complexity, then review reusable patterns rather than memorized answers, mostly through Easy / Medium problems."
+
+[[group]]
+id = "code-reading"
+category = "interview"
+zh = "读代码、改代码"
+en = "Reading and fixing code"
+home = "interview/code-comprehension.md"
+summary_zh = "读懂一段已有的实现，找到问题，改完再用测试确认。"
+summary_en = "Read an implementation, find the problem, and confirm the fix with a test."
 
 [[group]]
 id = "practice"
@@ -413,6 +659,36 @@ category = "practice"
 zh = "实践导读"
 en = "Start here"
 home = "practice/README.md"
+
+[[group]]
+id = "recsys"
+category = "practice"
+zh = "推荐系统拆解"
+en = "Inside recommender systems"
+home = "practice/recommender-systems/README.md"
+
+[[group]]
+id = "rag-practice"
+category = "practice"
+zh = "RAG 知识库"
+en = "A RAG knowledge assistant"
+home = "practice/rag/README.md"
+
+[[group]]
+id = "posttraining-practice"
+category = "practice"
+zh = "后训练实验"
+en = "Post-training experiments"
+home = "practice/post-training/README.md"
+
+[[group]]
+id = "web-practice"
+category = "practice"
+zh = "小项目入门"
+en = "Build something small"
+home = "practice/web-lab/README.md"
+summary_zh = "用本站理解构建与发布，再做阅读清单和能接入 CI 的评估报告。"
+summary_en = "Follow this site's build and release, then build a reading list and an evaluation report with a CI gate."
 
 [[group]]
 id = "ml-systems"
@@ -442,13 +718,22 @@ summary_zh = "拆开服务与训练，复算缓存、排队、扩容和故障预
 summary_en = "Trace serving and training, then calculate cache, queue, capacity, and failure budgets."
 
 [[group]]
-id = "web-practice"
+id = "llm-runtime"
 category = "practice"
-zh = "小项目入门"
-en = "Build something small"
-home = "practice/web-lab/README.md"
-summary_zh = "用本站理解构建与发布，再做阅读清单和能接入 CI 的评估报告。"
-summary_en = "Follow this site's build and release, then build a reading list and an evaluation report with a CI gate."
+zh = "ML / LLM 运行链路"
+en = "ML / LLM runtime"
+home = "06-systems/mlsys-llmsys-map.md"
+summary_zh = "先理解一次计算和任务怎样运行，再看多卡训练、集群与 RL 的数据流。"
+summary_en = "Start with computation and task execution, then connect multi-GPU training, clusters, and RL data flow."
+
+[[group]]
+id = "runtime-reading"
+category = "practice"
+zh = "源码拆解"
+en = "Source walkthroughs"
+home = "practice/runtime-reading/README.md"
+summary_zh = "先用小例子理解 prefill、decode 和训练目标，再沿 vLLM、SGLang、NeMo RL 的源码检查调度、更新与稳定性。"
+summary_en = "Connect prefill, decode, and learning objectives to scheduling, updates, and stability in vLLM, SGLang, and NeMo RL."
 
 [[group]]
 id = "system-design"
@@ -458,27 +743,6 @@ en = "System design"
 home = "learn/system-design/README.md"
 summary_zh = "拿明确的需求和预算，推演 Feed、RAG 与长期记忆的取舍。"
 summary_en = "Work through Feed, RAG, and memory designs with explicit requirements and budgets."
-
-[[group]]
-id = "recsys"
-category = "practice"
-zh = "推荐系统拆解"
-en = "Inside recommender systems"
-home = "practice/recommender-systems/README.md"
-
-[[group]]
-id = "rag-practice"
-category = "practice"
-zh = "RAG 知识库"
-en = "A RAG knowledge assistant"
-home = "practice/rag/README.md"
-
-[[group]]
-id = "posttraining-practice"
-category = "practice"
-zh = "后训练实验"
-en = "Post-training experiments"
-home = "practice/post-training/README.md"
 
 [[group]]
 id = "history"
@@ -938,7 +1202,7 @@ dir     = "interview"
 group   = "coding"
 zh      = "复习入口"
 en      = "Preparation guide"
-order   = ["README.md", "core-chapters.md", "speedrun.md", "speedrun-start.md", "study-plan.md", "ai-roles-prep.md", "code-comprehension.md", "coding-checks.md", "python.md", "python-objects.md"]
+order   = ["README.md", "core-chapters.md", "speedrun.md", "speedrun-start.md", "study-plan.md", "ai-roles-prep.md"]
 
 [[section]]
 dir = "interview/basics"
@@ -985,8 +1249,7 @@ order = ["README.md", "data-to-model.md", "serving-and-feedback.md"]
 
 [[section]]
 dir = "practice/llm-runtime"
-group = "ml-systems"
-sequence = 2
+group = "llm-runtime"
 zh = "ML / LLM 运行链路"
 en = "ML / LLM runtime walkthroughs"
 home = "06-systems/mlsys-llmsys-map.md"
@@ -997,8 +1260,7 @@ order = ["mlsys-llmsys-map.md", "execution-boundaries.md", "megatron-basics.md",
 
 [[section]]
 dir = "practice/runtime-reading"
-group = "ml-systems"
-sequence = 3
+group = "runtime-reading"
 zh = "源码拆解：生成与训练"
 en = "Source walkthroughs: generation & training"
 home = "practice/runtime-reading/README.md"
@@ -1042,11 +1304,19 @@ dir     = "interview/algorithms"
 group   = "algorithms"
 zh      = "LeetCode · 方法复习"
 en      = "LeetCode · Patterns"
-order   = ["leetcode.md", "complexity-and-tools.md", "hash-and-prefix.md", "pointers-and-search.md",
+order   = ["leetcode.md", "python.md", "python-objects.md", "complexity-and-tools.md", "hash-and-prefix.md", "pointers-and-search.md",
            "string-matching.md", "traversal.md", "binary-search-trees.md", "stack-heap-links.md",
            "monotonic-queue.md", "backtracking-and-dp.md", "knapsack.md", "sequence-dp.md",
            "state-machine-dp.md", "sorting-and-greedy.md", "primes-and-sieves.md"]
-include = ["interview/leetcode.md"]
+include = ["interview/leetcode.md", "interview/python.md", "interview/python-objects.md"]
+
+[[section]]
+dir     = "interview/code-reading"
+group   = "code-reading"
+zh      = "读代码、改代码"
+en      = "Reading and fixing code"
+order   = ["code-comprehension.md", "coding-checks.md"]
+include = ["interview/code-comprehension.md", "interview/coding-checks.md"]
 
 [[section]]
 dir = "papers"

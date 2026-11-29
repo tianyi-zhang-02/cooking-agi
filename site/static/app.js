@@ -412,23 +412,52 @@
     paint();
   });
 
-  /* ---- quick-review question bank: open all, close all, draw one at random ---- */
+  /* ---- track maps: the connector after the last stop on a wrapped line would point at nothing ---- */
+  $$(".track-stops").forEach(function (list) {
+    var stops = $$(":scope > li", list);
+    function mark() {
+      stops.forEach(function (stop, i) {
+        var next = stops[i + 1];
+        stop.classList.toggle("is-line-end", !next || next.offsetTop > stop.offsetTop + 4);
+      });
+    }
+    mark();
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(mark).observe(list);
+  });
+
+  /* ---- quick-review question bank: show all / answered / ask-yourself, open or close all, draw one at random ---- */
   $$("[data-qbank-tools]").forEach(function (bar) {
-    var cards = $$("details.qa");
+    var root = bar.parentNode;
+    var cards = $$("details.qa", root);
+    var asks = $$(".qa-ask li", root);
+    var shows = $$("[data-qb-show]", bar);
+    bar.hidden = false;                           // the controls need this script; without it every question is listed
+    function show(which) {
+      root.setAttribute("data-qb-showing", which);
+      shows.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-qb-show") === which)); });
+    }
+    function draw() {
+      var which = root.getAttribute("data-qb-showing") || "all";
+      var pool = which === "ask" ? asks : which === "answered" ? cards : cards.concat(asks);
+      if (!pool.length) return;
+      cards.concat(asks).forEach(function (c) { c.classList.remove("is-picked"); });
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick.tagName === "DETAILS") pick.open = false;   // answer in your head first
+      pick.classList.add("is-picked");
+      pick.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      var focus = pick.querySelector("summary, a");
+      if (focus) focus.focus({ preventScroll: true });
+    }
     bar.addEventListener("click", function (e) {
-      var action = e.target.getAttribute && e.target.getAttribute("data-qb");
-      if (!action) return;
-      if (action === "random") {
-        if (!cards.length) return;
-        cards.forEach(function (c) { c.classList.remove("is-picked"); });
-        var pick = cards[Math.floor(Math.random() * cards.length)];
-        pick.open = false;                        // answer in your head first
-        pick.classList.add("is-picked");
-        pick.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        return;
-      }
-      cards.forEach(function (c) { c.open = action === "open"; });
+      var target = e.target.closest ? e.target.closest("button") : null;
+      if (!target) return;
+      if (target.hasAttribute("data-qb-show")) return show(target.getAttribute("data-qb-show"));
+      var action = target.getAttribute("data-qb");
+      if (action === "random") return draw();
+      if (action === "open" || action === "close") cards.forEach(function (c) { c.open = action === "open"; });
     });
+    show("all");
+    if (location.hash === "#random") draw();       // "Random question" on the Interview prep home lands here
   });
 
   /* ---- block tabs: on a narrow screen the strip scrolls, so bring the current block into view ---- */

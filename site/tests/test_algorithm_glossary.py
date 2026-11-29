@@ -89,7 +89,7 @@ class AlgorithmGlossaryTests(unittest.TestCase):
             pages, _ = build.discover(nav)
             known = {page.url for page in pages}
             selected = [page for page in pages if page.section["group"] == "algorithms"]
-            self.assertEqual(len(selected), 30)
+            self.assertEqual(len(selected), 34)          # 15 pattern notes and the 2 Python notes, in two languages
             for page in selected:
                 with self.subTest(page=page.url):
                     build.build_page(page, self.general, nav["site"]["repo"], known)

@@ -54,14 +54,14 @@ reviewers = ["tianyi-zhang-02"]
 id = "practice"
 zh = "工程实践与开源"
 en = "Practice & open source"
-groups = ["practice", "ml-systems", "production-ml", "ai-platforms", "web-practice", "system-design", "recsys", "rag-practice", "posttraining-practice"]
+groups = ["practice", "recsys", "rag-practice", "posttraining-practice", "web-practice", "ml-systems", "production-ml", "ai-platforms", "llm-runtime", "runtime-reading", "system-design"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]
 id = "exercises"
 zh = "面试准备"
 en = "Interview preparation"
-groups = ["coding", "interview-basics", "algorithms", "ml-exercises"]
+groups = ["coding", "interview-basics", "ml-exercises", "algorithms", "code-reading"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]

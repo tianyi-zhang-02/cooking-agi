@@ -111,23 +111,53 @@ def stop_label(navigation, source, language):
     return None
 
 
-def track_map(page, navigation, catalog):
-    """The Foundations landing: every track as a line of stops, in reading order."""
+def zone_category(zone):
+    """The area a track belongs to; a zone without one is a Foundations track."""
+    return zone.get('category', 'learn')
+
+
+def tracks(navigation, category='learn', part=None):
+    """The tracks (zones with stops) shown on one area's home, in nav.toml order. A track lives in
+    one area; `also` lists other areas whose home shows it too. `part` picks one set of an area's tracks."""
+    return [zone for zone in navigation.get('zone', []) if zone.get('stops')
+            and (zone_category(zone) == category or category in zone.get('also', []))
+            and (part is None or zone.get('part') == part)]
+
+
+def area_home(navigation, catalog, category, language):
+    """The published home page of an area (a [[category]] in nav.toml), or None."""
+    for area in navigation.get('category', []):
+        if area['id'] == category:
+            return catalog.get(area.get('home', ''), {}).get(language)
+    return None
+
+
+def track_map(page, navigation, catalog, category='learn', part=None):
+    """An area's tracks, each a line of stops in reading order. A track that lives in another
+    area says where, and its name links to that area's map."""
     chinese = page.lang == 'zh'
-    tracks = []
-    for zone in navigation.get('zone', []):
-        stops = zone.get('stops', [])
-        if not stops:
-            continue
+    rows = []
+    for zone in tracks(navigation, category, part):
+        stops = zone['stops']
         anchor = f"track-{html.escape(zone['id'], quote=True)}"
         items = ''.join(f'<li>{note_link(page, stop["note"], catalog, stop[page.lang])}</li>' for stop in stops)
         count = f'{len(stops)} 站' if chinese else f'{len(stops)} stops'
-        tracks.append(f'<section class="track" id="{anchor}" aria-labelledby="{anchor}-title">'
-                      f'<header><h3 id="{anchor}-title">{html.escape(zone[page.lang])}</h3>'
-                      f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small>{count}</small></header>'
-                      f'<ol class="track-stops">{items}</ol></section>')
+        title = (note_link(page, zone['home'], catalog, zone[page.lang]) if zone.get('home')
+                 else html.escape(zone[page.lang]))
+        home = zone_category(zone)
+        if home != category:
+            target = area_home(navigation, catalog, home, page.lang)
+            area = next(a for a in navigation['category'] if a['id'] == home)
+            if target:   # a source path, like every link in a widget: the build turns it into the page's URL
+                destination = os.path.relpath(target.src, page.src.parent).replace(os.sep, '/')
+                title = f'<a href="{html.escape(destination, quote=True)}#{anchor}">{title}</a>'
+            count += (f' · 在{html.escape(area["zh"])}里' if chinese else f' · in {html.escape(area["en"])}')
+        rows.append(f'<section class="track" id="{anchor}" aria-labelledby="{anchor}-title">'
+                    f'<header><h3 id="{anchor}-title">{title}</h3>'
+                    f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small>{count}</small></header>'
+                    f'<ol class="track-stops">{items}</ol></section>')
     label = '学习线' if chinese else 'Tracks'
-    return f'<div class="track-map" aria-label="{label}">{"".join(tracks)}</div>'
+    return f'<div class="track-map" aria-label="{label}">{"".join(rows)}</div>'
 
 
 def track_context(page, navigation, catalog):
@@ -149,7 +179,7 @@ def track_context(page, navigation, catalog):
         text = stop_label(navigation, note, page.lang) or target.title
         return f'<a href="{html.escape(page.rel(target.url), quote=True)}">{html.escape(text)}</a>'
 
-    home = catalog.get('learn/README.md', {}).get(page.lang)
+    home = area_home(navigation, catalog, zone_category(zone), page.lang)
     name = html.escape(zone[page.lang])
     if home:
         name = (f'<a href="{html.escape(page.rel(home.url), quote=True)}#track-{html.escape(zone["id"], quote=True)}">'
