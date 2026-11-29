@@ -17,7 +17,8 @@
 <meta name="twitter:title" content="{{document_title}}">
 <meta name="twitter:description" content="{{description}}">
 {{social_image}}
-<meta name="theme-color" content="#0C0A08">
+<meta name="theme-color" content="#15120F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Cpath d=%27M4.5 6.5h6.8c1.5 0 2.7 1.2 2.7 2.7v12.3c0-1.5-1.2-2.7-2.7-2.7H4.5z%27 fill=%27none%27 stroke=%27%23E8A672%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M23.5 6.5h-6.8c-1.5 0-2.7 1.2-2.7 2.7v12.3c0-1.5 1.2-2.7 2.7-2.7h6.8z%27 fill=%27none%27 stroke=%27%23E8A672%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{prefix}}static/style.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/language.css?v={{built}}">
@@ -39,8 +40,15 @@
   // set the theme before first paint so there is no flash
   (function () {
     try {
-      var t = localStorage.getItem("theme");
+      // a pinned choice wins; otherwise follow the system, and keep following it
+      var t = localStorage.getItem("theme"), system = window.matchMedia && matchMedia("(prefers-color-scheme: light)");
+      if (!t && system) t = system.matches ? "light" : "dark";
       if (t) document.documentElement.dataset.theme = t;
+      if (system && system.addEventListener) system.addEventListener("change", function (event) {
+        if (localStorage.getItem("theme")) return;
+        document.documentElement.dataset.theme = event.matches ? "light" : "dark";
+        window.dispatchEvent(new CustomEvent("themechange"));
+      });
       var p = localStorage.getItem("palette");
       if (p && /^[a-z]+$/.test(p)) document.documentElement.dataset.palette = p;
       var s = localStorage.getItem("text-size");
@@ -103,6 +111,11 @@
 {{hero}}
 
 <div class="shell">
+
+  <button type="button" class="side-open" data-side-open aria-controls="side" aria-expanded="false" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    {{menu_text}}
+  </button>
 
   <aside class="side" id="side">
     <div class="side-primary">{{tabs}}<button type="button" class="side-search" data-search-open hidden>{{search_ph}}</button></div>

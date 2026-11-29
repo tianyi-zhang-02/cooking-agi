@@ -93,9 +93,12 @@ class ReadingLayoutTests(unittest.TestCase):
         self.assertGreater(READING.index(":root .page-reading .term { border-bottom: 0; }"), hover)
 
     def test_the_top_bar_does_not_move_between_the_cover_and_a_note(self):
-        # the top bar's first column is var(--side-w); the narrower reading columns must not reach it
-        self.assertIn(":root .page-reading .shell { --side-w: 212px; --rail-w: 212px; }", READING)
+        # the top bar's first column is var(--side-w); the reading layout must not reach it,
+        # so the directory button sits in the page's left margin, not in the bar
         self.assertNotRegex(READING, r":root \.page-reading \{[^}]*--side-w")
+        self.assertNotRegex(READING, r"\.page-reading \.topbar[^{]*\{[^}]*(?<![\w-])(display|grid-template-columns|order)\s*:")
+        self.assertIn(":root .page-reading .shell > .side-open:not([hidden])", READING)
+        self.assertIn('class="side-open" data-side-open aria-controls="side"', TEMPLATE)
 
     def test_the_interview_home_title_clears_its_rule(self):
         prep = (ROOT / "site/static/prep-hub.css").read_text()

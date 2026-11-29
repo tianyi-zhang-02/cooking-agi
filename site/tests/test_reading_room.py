@@ -66,7 +66,7 @@ class ReadingRoomTests(unittest.TestCase):
         self.assertIn('--site-header-height: 64px', self.styles)
         self.assertIn('body .topbar-brand .brand-full { position: static;', self.styles)
         self.assertIn('grid-template-columns: repeat(2, minmax(0, 1fr))', self.styles)
-        self.assertIn('var(--text-scale, 1)', self.styles)
+        self.assertIn('var(--text-scale, 1)', (build.SITE / 'static/reading.css').read_text())   # the note text moved there
         self.assertIn('height: auto; min-height: var(--home-cover-height)', self.styles)
         self.assertNotIn('localStorage', self.styles)
         self.assertNotIn('text-overflow', self.styles)

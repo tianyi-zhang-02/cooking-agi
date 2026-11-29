@@ -138,19 +138,33 @@ class CurriculumTests(unittest.TestCase):
 
     def test_track_context_names_the_position_the_reading_before_and_the_next_stop(self):
         kv = self.catalog['00-foundations/deep-dives/kv-cache-and-inference.md']
+        name, position = curriculum.track_position(kv['en'], self.navigation, self.catalog)
+        self.assertIn('#track-runs">How a model runs</a>', name)
+        self.assertEqual(position, 'Stop 2 of 7')
+        self.assertEqual(curriculum.track_position(kv['zh'], self.navigation, self.catalog)[1], '第 2 站，共 7 站')
         english = curriculum.track_context(kv['en'], self.navigation, self.catalog)
-        self.assertIn('How a model runs</a> · stop 2 of 7', english)
         self.assertIn('>Decoding</a>', english)
         self.assertIn('>Attention</a>', english)
         self.assertIn('Next stop <a href="../../06-systems/llm-serving.en.html">Serving</a>', english)
-        chinese = curriculum.track_context(kv['zh'], self.navigation, self.catalog)
-        self.assertIn('第 2 站，共 7 站', chinese)
-        first = curriculum.track_context(self.catalog['00-foundations/from-linear-to-neural.md']['en'],
-                                         self.navigation, self.catalog)
-        self.assertIn('stop 1 of 9', first)
-        self.assertNotIn('Needs', first)
-        self.assertEqual(curriculum.track_context(self.catalog['05-post-training/rloo.md']['en'],
-                                                  self.navigation, self.catalog), '')
+        first = self.catalog['00-foundations/from-linear-to-neural.md']['en']
+        self.assertEqual(curriculum.track_position(first, self.navigation, self.catalog)[1], 'Stop 1 of 9')
+        self.assertNotIn('Needs', curriculum.track_context(first, self.navigation, self.catalog))
+        rloo = self.catalog['05-post-training/rloo.md']['en']
+        self.assertIsNone(curriculum.track_position(rloo, self.navigation, self.catalog))
+        self.assertEqual(curriculum.track_context(rloo, self.navigation, self.catalog), '')
+
+    def test_a_stop_names_its_track_above_the_title_and_its_position_below(self):
+        build.NAV.clear()
+        build.NAV.update(self.navigation)
+        kv = self.catalog['00-foundations/deep-dives/kv-cache-and-inference.md']['zh']
+        head = build.page_header_html(kv)
+        self.assertIn('<span>基础与原理</span>', head)
+        self.assertIn('#track-runs">模型怎么跑起来</a>', head)
+        self.assertLess(head.index('<h1>'), head.index('第 2 站，共 7 站'))
+        self.assertLess(head.index('第 2 站，共 7 站'), head.index('class="track-context"'))
+        other = build.page_header_html(self.catalog['05-post-training/rloo.md']['zh'])
+        self.assertNotIn('track-context', other)
+        self.assertNotIn('站，共', other)
 
     def test_subject_overviews_keep_their_chapters_open(self):
         for source in ('learn/pretraining/README.md', 'learn/inference/README.md'):

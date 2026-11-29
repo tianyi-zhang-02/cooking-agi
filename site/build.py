@@ -63,7 +63,7 @@ PROTECTED = {"code", "pre", "a", "script", "style", "abbr",
 # inside one splits a word in half and breaks the grid, so they are skipped
 # wholesale -- the annotation belongs in running prose, not in a summary card.
 NOGLOSS_CLASSES = {"lesson-recipe", "taste-check", "widget", "mermaid", "topic-coverage",
-                   "study-atlas", "study-route", "chapter-context", "track-map", "track-context", "worked-update", "engine-map", "technology-tree", "tree-eras", "rl-budget", "prep-hub", "prep-progress", "prep-note", "study-workspace",
+                   "study-atlas", "study-route", "track-map", "track-context", "worked-update", "engine-map", "technology-tree", "tree-eras", "rl-budget", "prep-hub", "prep-progress", "prep-note", "study-workspace",
                    "home-block", "term", "curriculum-card", "curriculum-hero",
                    "learning-path", "lab-matrix", "bilingual-intro",
                    "drl-flow", "drl-paths", "drl-lab", "interview-roles", "method-map",
@@ -2311,14 +2311,21 @@ def hero_html(page) -> str:
             f'</div></section>')
 
 
+def toc_label(name):
+    """A section's short name for the contents: the part before the colon, when there is one."""
+    head = re.split(r"[：:]", name, maxsplit=1)[0].strip()
+    return head if len(head) >= 2 and head != name.strip() else name.strip()
+
+
 def toc_html(page):
+    """The page's contents: one line per section, by its short name (the full title on hover)."""
     if not page.toc:
         return ""
     li = []
     for t in page.toc:
-        li.append(f'<li><a href="#{t["id"]}">{html.escape(t["name"])}</a></li>')
-        for c in t["children"]:
-            li.append(f'<li class="l3"><a href="#{c["id"]}">{html.escape(c["name"])}</a></li>')
+        short = toc_label(t["name"])
+        title = f' title="{html.escape(t["name"], quote=True)}"' if short != t["name"].strip() else ""
+        li.append(f'<li><a href="#{t["id"]}"{title}>{html.escape(short)}</a></li>')
     return f'<ul>{"".join(li)}</ul>'
 
 
@@ -2348,6 +2355,11 @@ def chapter_home(page):
         if target and target.src.name in {"README.md", "README.en.md"}:
             return target
     return None
+
+
+def is_reading_page(page):
+    """Every page except the cover and the technology chronicle reads as a note (reading.css)."""
+    return page.kind != "home" and 'data-technology-tree' not in page.body
 
 
 def page_header_html(page):
@@ -2387,13 +2399,25 @@ def page_header_html(page):
                  f'<button type="button" data-side-save aria-pressed="false">{"收藏本页" if zh else "Save this page"}</button>'
                  '<a class="note-resume" data-note-resume hidden></a>'
                  f'<span class="note-tool-status" role="status" aria-live="polite"></span></div>')
+    kicker = f'<span>{html.escape(labels[page.kind])}</span>\n    <i>{section_label}</i>'
+    source = page.src.relative_to(ROOT).as_posix().replace(".en.md", ".md")
+    stop = curriculum.track_position(page, NAV, BY_SRC, source)
+    if stop:   # a stop on a track: name the track above the title, the position below it
+        track_name, stop_position = stop
+        category = {c["id"]: c for c in NAV.get("category", [])}.get(page_category(page), {})
+        kicker = (f'<span>{html.escape(category.get("zh" if zh else "en", labels[page.kind]))}</span>\n'
+                  f'    <i>{track_name}</i>')
+        bits.insert(0, f'<span class="stop-position">{html.escape(stop_position)}</span>')
+    track = curriculum.track_context(page, NAV, BY_SRC, source)
     return f"""
 <header class="article-head">
-  <div class="article-kicker"><span>{html.escape(labels[page.kind])}</span>
-    <i>{section_label}</i></div>
+  <div class="article-kicker">{kicker}</div>
   <h1>{html.escape(page.title)}</h1>
-  <div class="article-meta">{'<b aria-hidden="true"></b>'.join(bits)}</div>
-  {tools}
+  <div class="article-line">
+    <div class="article-meta">{'<b aria-hidden="true"></b>'.join(bits)}</div>
+    {tools}
+    {track}
+  </div>
 </header>"""
 
 
@@ -2611,13 +2635,14 @@ def assemble(page, sections, nav, built, template):
     twitter_card = "summary_large_image"
     description = share_description(page) or site["tagline_zh" if zh else "tagline_en"]
     has_learning_views = learning_views.supports(page, ROOT)
-    content = curriculum.track_context(page, NAV, BY_SRC) + curriculum.chapter_context(page, BY_SRC) + (
-        learning_views.render(page.lang, page.body) if has_learning_views else page.body)
+    content = learning_views.render(page.lang, page.body) if has_learning_views else page.body
     if has_learning_views:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/learning-views.css?v={built}">\n<script defer src="{prefix}static/learning-views.js?v={built}"></script>\n</head>')
     is_prep_hub = 'data-prep-hub' in page.body
-    # the reader's own records (saved notes, reading history, positions), the reading drawer and the study buddy
-    template = template.replace('</head>', f'<script defer src="{prefix}static/prep-progress-store.js?v={built}"></script>\n<script defer src="{prefix}static/prep-library-state.js?v={built}"></script>\n<script defer src="{prefix}static/prep-progress.js?v={built}"></script>\n<link rel="stylesheet" href="{prefix}static/reader-hub.css?v={built}">\n<script defer src="{prefix}static/reader-hub.js?v={built}"></script>\n<link rel="stylesheet" href="{prefix}static/study-buddy.css?v={built}">\n<script defer src="{prefix}static/study-buddy.js?v={built}"></script>\n</head>')
+    # the reader's own records (saved notes, reading history, positions) and the reading drawer
+    template = template.replace('</head>', f'<script defer src="{prefix}static/prep-progress-store.js?v={built}"></script>\n<script defer src="{prefix}static/prep-library-state.js?v={built}"></script>\n<script defer src="{prefix}static/prep-progress.js?v={built}"></script>\n<link rel="stylesheet" href="{prefix}static/reader-hub.css?v={built}">\n<script defer src="{prefix}static/reader-hub.js?v={built}"></script>\n</head>')
+    if not is_reading_page(page):   # the study buddy stays off the notes, where it sat over the text
+        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/study-buddy.css?v={built}">\n<script defer src="{prefix}static/study-buddy.js?v={built}"></script>\n</head>')
     if 'class="topic-coverage"' in page.body:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/topic-coverage.css?v={built}">\n</head>')
     if is_prep_hub:
@@ -2654,7 +2679,7 @@ def assemble(page, sections, nav, built, template):
         page_class += " page-prep-hub"
     if 'data-technology-tree' in page.body:
         page_class += " page-technology-tree"
-    elif page.kind != "home":
+    elif is_reading_page(page):
         page_class += " page-reading"
     output = (template
             .replace("{{lang}}", html_lang)
@@ -2681,6 +2706,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{toc_label}}", "本页目录" if zh else "On this page")
             .replace("{{skip_label}}", "跳到正文" if zh else "Skip to content")
             .replace("{{menu_label}}", "打开目录" if zh else "Open navigation")
+            .replace("{{menu_text}}", "全部笔记" if zh else "All notes")
             .replace("{{theme_label}}", "切换明暗主题" if zh else "Toggle color theme")
             .replace("{{search_ph}}", "搜索笔记" if zh else "Search notes")
             .replace("{{search_close}}", "关闭搜索" if zh else "Close search")

@@ -132,7 +132,7 @@
     linear-gradient(to top, color-mix(in srgb, var(--ember) 8%, transparent), color-mix(in srgb, var(--ember) 3%, transparent) 48%, transparent);
 }
 /* swatches in the settings list: paper, then accent */
-.reader-hub-palette[data-palette-option="night"] .reader-hub-swatch { background: linear-gradient(90deg, #0C0A08 0 64%, #E8A672 64% 100%); }
+.reader-hub-palette[data-palette-option="night"] .reader-hub-swatch { background: linear-gradient(90deg, #15120F 0 64%, #E8A672 64% 100%); }
 .reader-hub-palette[data-palette-option="eyecare"] .reader-hub-swatch { background: linear-gradient(90deg, #DFEEDC 0 64%, #7A4E26 64% 100%); }
 .reader-hub-palette[data-palette-option="sepia"] .reader-hub-swatch { background: linear-gradient(90deg, #F8F1E3 0 64%, #A44868 64% 100%); }
 .reader-hub-palette[data-palette-option="morandi"] .reader-hub-swatch { background: linear-gradient(90deg, #1E1D1C 0 64%, #C9A7A0 64% 100%); }

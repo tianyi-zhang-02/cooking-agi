@@ -54,10 +54,15 @@ class LightThemeTests(unittest.TestCase):
             for token in ("--ink", "--muted"):
                 self.assertGreaterEqual(contrast(tokens[token], color), 4.5)
 
-    def test_dark_theme_keeps_its_existing_palette_and_cover(self):
+    def test_dark_theme_is_a_lifted_near_black_with_one_reading_colour(self):
         tokens = declarations(STYLE, ":root")
-        self.assertEqual(tokens["--paper"], "#0C0A08")
-        self.assertEqual(tokens["--ink"], "#EFE6DA")
+        self.assertEqual(tokens["--paper"], "#15120F")    # lifted from #0C0A08: less glare around the text
+        self.assertEqual(tokens["--ink-soft"], "#D8CFC2")
+        for theme in (":root", ':root[data-theme="light"]'):
+            values = declarations(STYLE, theme)
+            ratio = contrast(values["--ink-soft"], values["--paper"])
+            self.assertGreaterEqual(ratio, 11)              # the reading text: strong, but not glaring
+            self.assertLessEqual(ratio, 13)
         self.assertEqual(declarations(STYLE, ".hero-title")["color"], "#F7F1E8")
         self.assertIn("rgba(0,0,0,.62)", declarations(STYLE, ".hero::before")["background"])
 

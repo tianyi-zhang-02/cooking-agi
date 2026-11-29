@@ -24,7 +24,10 @@ Used as a classifier, its decision surface is
 
 $$\{\mathbf{x} : \mathbf{w}^\top \mathbf{x} + b = 0\}$$
 
-a hyperplane: a line in two dimensions, a plane in three. This is **the only shape a linear model can draw**.
+a **hyperplane**: a line in two dimensions, a plane in three.
+
+The only shape a linear model can draw is a hyperplane.
+{: .keypoint }
 
 ## Is it still linear once you add interaction terms? {#is-it-still-linear-once-you-add-interaction-terms}
 
@@ -210,7 +213,8 @@ LM head                    → vocabulary Softmax: distribution over the next to
 Vanilla Transformer FFN    → ReLU; modern models mostly use GELU / SiLU / SwiGLU
 ```
 
-One-line memory aid: **Sigmoid compresses each input independently, Softmax normalizes a set of scores into probabilities, ReLU sets negative values to zero, and Tanh compresses signed states into $(-1,1)$.**
+Sigmoid compresses each input independently, Softmax normalizes a set of scores into probabilities, ReLU sets negative values to zero, and Tanh compresses signed states into $(-1,1)$.
+{: .keypoint }
 
 ## What a neural network really adds: learning $\phi$ {#what-a-neural-network-really-adds-learning-phi}
 

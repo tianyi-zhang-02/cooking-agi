@@ -49,7 +49,7 @@ class InterfaceTests(unittest.TestCase):
 
     def test_boxes_become_one_left_rule(self):
         line = "border-left: 2px solid color-mix(in srgb, var(--ember) 45%, var(--rule))"
-        self.assertIn(line, rule(css("curriculum.css"), ".chapter-context"))
+        self.assertNotIn(".chapter-context", css("curriculum.css"))   # the chapter note left the notes
         self.assertIn(line, rule(css("style.css"), ".prose blockquote"))
         self.assertIn("background: none", rule(css("style.css"), ".article-body blockquote"))
         self.assertEqual(rule(css("style.css"), ".rail-inner").strip(), "position: relative; padding: 0;")

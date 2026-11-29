@@ -24,7 +24,10 @@ $$\nabla_{\mathbf{w}}\mathcal{L} = X^\top(X\mathbf{w} - \mathbf{y}) = 0 \;\Longr
 
 $$\{\mathbf{x} : \mathbf{w}^\top \mathbf{x} + b = 0\}$$
 
-一个超平面。二维是直线，三维是平面。这是**线性模型能画出的唯一形状**。
+一个**超平面**。二维是直线，三维是平面。
+
+线性模型能画出的唯一形状，就是超平面。
+{: .keypoint }
 
 ## 加入交互项后还算线性吗？ {#_4}
 
@@ -210,7 +213,8 @@ LM head                    → vocabulary Softmax：下一个 token 的分布
 Vanilla Transformer FFN    → ReLU；现代模型多用 GELU / SiLU / SwiGLU
 ```
 
-一句话记忆：**Sigmoid 独立压缩每个输入，Softmax 把一组分数归一化为概率，ReLU 将负值置零，Tanh 把有正负之分的状态压缩到 $(-1,1)$。**
+Sigmoid 独立压缩每个输入，Softmax 把一组分数归一化为概率，ReLU 将负值置零，Tanh 把有正负之分的状态压缩到 $(-1,1)$。
+{: .keypoint }
 
 ## 神经网络真正多做的事：把 $\phi$ 学出来 {#phi}
 

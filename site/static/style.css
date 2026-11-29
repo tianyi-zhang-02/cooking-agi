@@ -12,16 +12,17 @@
    Colour: Dawn. The design language is the night sky behind the page (static/sky.js),
    large quiet type and hairlines. Black on white was tiring to read for long, so the whole
    palette is warmed a step towards first light: a warm near-black, unbleached ink, an amber
-   accent. Dark is the site's own look; light is the pinned alternative, the same page in
-   daylight. */
+   accent. Night is the site's own look and Daylight the same page in daylight; a first visit
+   gets whichever the reader's system asks for (template.html). Reading text is one colour,
+   --ink-soft, in both: headings, bold and tables differ by weight and size, not brightness. */
 :root {
   color-scheme: dark;
-  --paper: #0C0A08; --panel: #14110E;
-  --ink: #EFE6DA; --ink-soft: #D6CCBF; --muted: #A59A8C; --faint: #6F665C;
-  --rule: #27221D; --rule-soft: #1B1714;
+  --paper: #15120F; --panel: #1B1814;
+  --ink: #E6DDD0; --ink-soft: #D8CFC2; --muted: #A59A8C; --faint: #776E63;
+  --rule: #2A2520; --rule-soft: #211D19;
   --link: #F2C39A; --link-hover: #FFD9B8;
   --ember: #E8A672; --ember-bg: rgba(232, 166, 114, .10);
-  --code-bg: #17130F; --mark: rgba(242, 195, 154, .22);
+  --code-bg: #1C1915; --mark: rgba(242, 195, 154, .22);
   /* states, the same in both themes: a wrong step in a widget, an open question, a star */
   --bad: #d6455a; --warn: #e9a23b; --star: #f5b83d;
   --shadow: none;
@@ -40,12 +41,12 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #F5F5F2; --panel: #FDFDFB;
-  --ink: #252A2D; --ink-soft: #414A50; --muted: #606A70; --faint: #636C71;
-  --rule: #D9DEDD; --rule-soft: #E7EBE9;
+  --paper: #F7F5F0; --panel: #FDFCF9;
+  --ink: #23282B; --ink-soft: #2E3235; --muted: #5E6467; --faint: #5F6569;
+  --rule: #E2DED5; --rule-soft: #ECE9E2;
   --link: #99512C; --link-hover: #773C20;
   --ember: #98512B; --ember-bg: rgba(152, 81, 43, .08);
-  --code-bg: #ECEFEC; --mark: rgba(152, 81, 43, .14);
+  --code-bg: #EFECE5; --mark: rgba(152, 81, 43, .14);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   --elev-search: 0 16px 56px rgba(37, 42, 45, .14);
   --elev-3: 0 30px 70px -28px rgba(20, 16, 8, .28);
@@ -165,6 +166,7 @@ a:hover { color: var(--link-hover); }
 }
 
 /* ---------------------------------------------------------------- sidebar */
+.side-open { display: none; }   /* reading pages show it in the left margin (reading.css) */
 .side {
   position: sticky; top: 52px;
   height: calc(100dvh - 52px);

@@ -45,14 +45,11 @@
 .worked-update figcaption { padding: .8rem 1rem; font: var(--fs-12)/1.8 var(--body); color: var(--muted); }
 .prose .worked-table table { min-width: 0; }
 .prose .worked-table th { white-space: normal; text-transform: none; letter-spacing: normal; }
-.chapter-context { margin: 0 0 1.8rem; padding: .15rem 0 .15rem 1.1rem; border-left: 2px solid color-mix(in srgb, var(--ember) 45%, var(--rule)); }   /* the same left rule as a quote */
-.chapter-context strong { font: 500 var(--fs-12)/1.5 var(--body); color: var(--muted); }
 .prose .appendix-topics { list-style: none; padding: 0 1rem; margin: 0; }
 .prose .appendix-topics li { padding: 1rem 0; margin: 0; border-bottom: 1px solid var(--rule-soft); scroll-margin-top: 7rem; }
 .prose .appendix-topics li:last-child { border-bottom: 0; }
 .prose .appendix-topics p { margin: .45rem 0; font-size: var(--fs-14); }
 .appendix-topics .coverage-status, .appendix-topics small { display: block; color: var(--muted); font: var(--fs-12)/1.8 var(--body); }
-.prose .chapter-context p { margin: .3rem 0 0; font-size: var(--fs-14); line-height: 1.8; }
 /* routes: open cells under a rule each, like the home page's entries */
 .study-route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; margin: 1.7rem 0 2rem; }
 .study-route a { display: block; min-width: 0; padding: 1rem 0 1.15rem; color: var(--ink); text-decoration: none; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }

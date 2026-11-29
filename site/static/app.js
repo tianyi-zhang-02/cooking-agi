@@ -103,25 +103,30 @@
     window.dispatchEvent(new CustomEvent("themechange"));
   });
 
-  /* ---------------------------------------------------------- mobile drawer */
-  var side = $("#side"), scrim = $(".side-scrim"), menu = $(".icon-btn.menu");
+  /* ---------------------------------------------------------- the directory drawer */
+  // Small screens open it from the menu button in the top bar. Reading pages keep it in a drawer at
+  // every width too, opened from the "全部笔记 / All notes" button in the left margin.
+  var side = $("#side"), scrim = $(".side-scrim"), menu = $(".icon-btn.menu"), opener = $("[data-side-open]");
   var drawerScreen = matchMedia("(max-width: 1080px)");
+  var drawerAlways = !!(document.body && document.body.classList.contains("page-reading"));
+  var trigger = menu;
+  function drawerMode() { return drawerAlways || drawerScreen.matches; }
   function drawer(open) {
     if (!side) return;
-    open = open && drawerScreen.matches;
-    if (!open && side.contains(document.activeElement) && menu) menu.focus();
+    open = open && drawerMode();
+    if (!open && side.contains(document.activeElement) && trigger) trigger.focus();
     side.classList.toggle("open", open);
     root.classList.toggle("drawer-is-open", open);
-    side.inert = drawerScreen.matches && !open;
+    side.inert = drawerMode() && !open;
     if (scrim) scrim.hidden = !open;
+    if (opener) opener.setAttribute("aria-expanded", String(open));
     if (menu) {
       menu.setAttribute("aria-expanded", String(open));
       menu.setAttribute("aria-label", LANG === "en" ? (open ? "Close navigation" : "Open navigation") : (open ? "关闭目录" : "打开目录"));
     }
   }
-  drawer(false);
-  drawerScreen.addEventListener("change", function () { drawer(false); });
-  if (menu) menu.addEventListener("click", function () {
+  function toggle(button) {
+    trigger = button;
     drawer(!side.classList.contains("open"));
     if (side.classList.contains("open")) {
       var firstControl = $$('button, summary, a[href]', side).find(function (element) {
@@ -129,7 +134,14 @@
       });
       if (firstControl) firstControl.focus();
     }
-  });
+  }
+  drawer(false);
+  drawerScreen.addEventListener("change", function () { drawer(false); });
+  if (menu) menu.addEventListener("click", function () { toggle(menu); });
+  if (opener && drawerAlways) {
+    opener.hidden = false;
+    opener.addEventListener("click", function () { toggle(opener); });
+  }
   if (scrim) scrim.addEventListener("click", function () { drawer(false); });
   if (side) side.addEventListener("click", function (event) {
     if (event.target.closest("a[href]")) drawer(false);
@@ -139,7 +151,7 @@
     if (!side || !side.classList.contains("open")) return;
     if (e.key === "Escape") drawer(false);
     if (e.key === "Tab") {
-      var focusable = [menu].concat($$('a[href], button:not([disabled]), input, select, summary', side))
+      var focusable = [trigger].concat($$('a[href], button:not([disabled]), input, select, summary', side))
         .filter(function (element) { return element && element.getClientRects().length; });
       var first = focusable[0], last = focusable[focusable.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }

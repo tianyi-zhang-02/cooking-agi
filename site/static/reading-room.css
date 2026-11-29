@@ -79,38 +79,16 @@ html.lang-zh .page-home .hero-title { font-size: 58px; line-height: 1.3; font-we
 .page-home .home-notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
 .page-home .home-foot { border-top: 1px solid var(--rule); padding-top: 24px; }
 
-:root .page-reading article.prose { max-width: 760px; }
 :root .page-reading { background: var(--paper); }
 :root .page-reading > .sky { display: none; }
-:root .page-reading .prose .article-head h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem); line-height: 1.2; }
-:root .page-reading:lang(zh) .prose .article-head h1 { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.65rem); font-weight: 500; line-height: 1.4; }
-:root .page-reading .article-kicker { font-size: 14px; line-height: 1.65; letter-spacing: 0; text-transform: none; display: flex; flex-wrap: wrap; gap: 8px 14px; }
-:root .page-reading .article-kicker > span { background: none; border: 0; border-radius: 0; padding: 0; color: var(--muted); }
-:root .page-reading .article-kicker i { font-style: normal; }
-:root .page-reading .article-head { border-bottom: 1px solid var(--rule); padding: 0 0 22px; margin-bottom: 24px; background: none; }
-:root .page-reading .article-head::before, :root .page-reading .article-head::after { content: none; }
-:root .page-reading .article-meta { font-size: 14px; line-height: 1.7; flex-wrap: wrap; gap: 8px; }
-:root .page-reading .article-body > p:first-of-type { font-size: calc(20px * var(--text-scale, 1)); line-height: 1.85; color: var(--ink); }
-:root .page-reading:lang(en) .article-body > p:first-of-type { line-height: 1.7; }
-:root .page-reading .prose h2 { font-family: var(--display); font-size: 28px; line-height: 1.5; font-weight: 500; }
-:root .page-reading .prose h2::before { content: none; }
-:root .page-reading .prose .mobile-toc { margin-bottom: 24px; }
-:root .page-reading .side :is(.nav .chapter-pages > li > a, .nav details[data-chapter] > summary) { font-size: 14px; line-height: 1.65; }
-:root .page-reading .rail .toc a { font-size: 14px; line-height: 1.7; padding-block: 8px; }
-:root .page-reading .side .nav .chapter-pages > li > a.active { background: var(--panel); color: var(--ember); font-weight: 500; }
+/* the reading page itself (column, type, blocks, the directory drawer) lives in reading.css */
 @media (min-width: 1081px) {
   .topbar > .menu { display: none; }
-  :root .page-reading .shell { --side-w: 212px; --rail-w: 182px; max-width: 1440px; padding-inline: 40px; gap: 0 43px; }
-  :root .page-reading .side, :root .page-reading .rail { top: var(--site-header-height); }
-  :root .page-reading .side { height: calc(100dvh - var(--site-header-height)); }
-  :root[data-bar-hidden] .page-reading .side, :root[data-bar-hidden] .page-reading .rail { top: 0; }
-  :root[data-bar-hidden] .page-reading .side { height: 100dvh; }
 }
 @media (max-width: 1250px) and (min-width: 1081px) {
   body .topbar { gap: 20px; padding-inline: 24px; }
   .topbar .topbar-tabs { gap: 18px; }
   .topbar .repo-btn { display: none; }
-  :root .page-reading .shell { --side-w: 190px; --rail-w: 155px; gap: 0 28px; padding-inline: 28px; }
 }
 @media (max-width: 1080px) {
   :root { --site-header-height: 64px; }
@@ -164,11 +142,6 @@ html.lang-zh .page-home .hero-title { font-size: 58px; line-height: 1.3; font-we
   .page-home .home-route .home-steps a { min-height: 44px; }
   .page-home .prose .home-block + .home-block { margin-top: 38px; }
   :root .page-reading .shell { padding-inline: 22px; }
-  :root .page-reading .prose .article-head h1 { font-size: 34px; line-height: 1.22; }
-  :root .page-reading:lang(zh) .prose .article-head h1 { font-size: 32px; line-height: 1.45; }
-  :root .page-reading .article-meta { font-size: 13px; }
-  :root .page-reading .prose h2 { font-size: 26px; }
-  :root .page-reading .article-body > p:first-of-type { font-size: calc(19px * var(--text-scale, 1)); }
 }
 @media (max-width: 360px) {
   .page-home:lang(en) { --home-cover-height: 580px; }
