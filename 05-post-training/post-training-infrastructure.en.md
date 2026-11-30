@@ -186,7 +186,6 @@ Nor are these changes all objective-preserving. Changing truncated-response rewa
 
 - [Experiments and debugging](deep-rl/experiments.en.md): check the loop with small experiments.
 - [An RL update end to end](../06-systems/rl-systems.en.md): connect rollout, learning, and weight publication in NeMo RL, verl, and AReaL, then examine queues and policy lag in [async RL](../06-systems/async-rl.en.md).
-- [Checkpoints and resuming](../practice/post-training/checkpoint-and-resume.en.md): verify the next update, not merely file loading.
 - [Distillation](distillation.en.md): connect student rollouts to teacher supervision.
 - [The same base, different post-training](same-base-different-posttraining.en.md): algorithm and system changes in a specific report.
 

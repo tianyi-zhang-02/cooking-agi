@@ -154,4 +154,4 @@ Do not use an evaluation set indefinitely as development data. Record which exam
 
 See [LLM-as-a-Judge](llm-as-a-judge/README.en.md) for concrete biases. If the failure could be in retrieval, context selection, or generation, use the [evaluation stack](evaluation-stack.en.md) to locate it first.
 
-For a runnable project, continue to [evaluation reports and CI](../practice/web-lab/eval-report.en.md). Its gate catches regressions against rules chosen in advance; a green CI result does not certify that the model is better overall.
+A CI gate built on these checks catches regressions only against rules chosen in advance; a green CI result does not certify that the model is better overall.

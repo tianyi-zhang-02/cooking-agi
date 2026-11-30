@@ -51,17 +51,10 @@ groups = ["frontier"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]
-id = "practice"
-zh = "工程实践与开源"
-en = "Practice & open source"
-groups = ["practice", "ml-systems", "production-ml", "ai-platforms", "web-practice", "system-design", "recsys", "rag-practice", "posttraining-practice"]
-reviewers = ["tianyi-zhang-02"]
-
-[[area]]
-id = "exercises"
-zh = "面试准备"
-en = "Interview preparation"
-groups = ["coding", "interview-basics", "algorithms", "ml-exercises"]
+id = "build-and-run"
+zh = "搭起来、跑起来"
+en = "Building and running models"
+groups = ["ml-exercises", "ml-systems", "production-ml", "ai-platforms", "runtime", "system-design"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]

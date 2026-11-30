@@ -68,7 +68,7 @@ $$
 
 反过来，如果不评分、不筛选，只把模型刚采出的回答全部当作同权重 SFT 目标，**在采样策略与待更新策略相同的起点**，平均对数似然上升方向是 $0.3\times0.7+0.7\times(-0.3)=0$。有限批次仍可能产生更新，反复拟合同一批数据也会改变分布；零期望不是“训练永远不动”，而是这种起点上的自我模仿没有加入区分好坏的信号。筛选后的 SFT 会改变目标数据分布，见[拒绝采样](../rejection-sampling.md#filtered-sft)，不能与这里的无筛选情形混为一谈。
 
-实际实现还要把梯度落到正确位置：prompt、工具观察和 padding 不属于本轮采样动作，但 prompt 与工具观察仍要作为后续动作的条件。不要把动作 mask 当成 attention mask；移位与 EOS 的完整检查见[一批回答的对齐实验](../../practice/post-training/rl-batch-audit.md#alignment)。上面的算例不包括 baseline、KL、clipping 或旧数据复用；它只核对最基本的奖励梯度。
+实际实现还要把梯度落到正确位置：prompt、工具观察和 padding 不属于本轮采样动作，但 prompt 与工具观察仍要作为后续动作的条件。不要把动作 mask 当成 attention mask。上面的算例不包括 baseline、KL、clipping 或旧数据复用；它只核对最基本的奖励梯度。
 
 <span id="grpo"></span>
 

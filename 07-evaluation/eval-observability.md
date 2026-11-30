@@ -103,7 +103,7 @@ OpenTelemetry（OTel）为这些字段定义了 GenAI 语义约定（semantic co
 2. 写下可检查的期望行为，例如“必须引用 2026 年的政策”，而不只是一段参考答案；标注切片和失败类型，去重；
 3. 一部分进 CI 回归集，一部分留作不参与调参的留出集。
 
-修好以后不要删掉这道题；但反复对着同一批题调 prompt，回归集会慢慢变成训练集。划分方法见[人工校准](llm-as-a-judge/calibration.md)，做成能拦截回归的 CI 见[评估报告与 CI](../practice/web-lab/eval-report.md)。
+修好以后不要删掉这道题；但反复对着同一批题调 prompt，回归集会慢慢变成训练集。划分方法见[人工校准](llm-as-a-judge/calibration.md)。
 
 ## 算一次：1% 抽样能看见多大的退化？
 

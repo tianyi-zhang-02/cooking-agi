@@ -134,4 +134,3 @@ python3 05-post-training/code/selection_and_entropy.py
 - [监督微调](sft-and-its-ceiling.md)：如何把保留的示范变成训练目标。
 - [可验证奖励](verifiable-rewards.md)：通过检查，为什么仍可能没完成任务。
 - [对齐税与熵下降](alignment-tax.md)：怎样分清有用的集中和解法退化。
-- [工程实践：后训练](../practice/post-training/README.md)：怎样组织训练框架、数据与模型检查点。

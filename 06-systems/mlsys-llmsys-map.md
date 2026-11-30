@@ -6,7 +6,7 @@
 
 机器学习系统（ML systems）关心的就是这些工作怎样配合。模型是其中很重要的一部分，数据、计算资源、服务和反馈也得跟上。这组笔记会用这个资料助手，把一次请求、一次训练更新和多卡运行串起来，再看 RL 为什么需要反复生成数据、更新模型。
 
-第一次接触，可以从下面的请求流程读起，不用先认识所有框架。已经在做相关工作，可以直接看[瓶颈分析](mlsys-llmsys-map.md#budgets)，或去[源码拆解](../practice/runtime-reading/README.md)找感兴趣的实现。资料助手是贯穿讲解的假设项目，后面的数字也是算例，并非某个产品的内部架构或实测结果。
+第一次接触，可以从下面的请求流程读起，不用先认识所有框架。已经在做相关工作，可以直接看[瓶颈分析](mlsys-llmsys-map.md#budgets)，或去[源码拆解](runtime-reading/README.md)找感兴趣的实现。资料助手是贯穿讲解的假设项目，后面的数字也是算例，并非某个产品的内部架构或实测结果。
 
 ## 先看全貌：模型之外还有哪些工作？ {#scope}
 
@@ -21,7 +21,7 @@
 | LLM 训练与后训练 | 模型和优化器状态、长序列、采样、奖励、权重同步 | 样本到底由哪个策略生成？ |
 | LLM 服务与 Agent | KV cache、请求调度、工具执行、权限与超时 | 输出正确与动作执行成功要分别验证 |
 
-大语言模型系统（LLM systems）是其中一个方向。处理长 token 序列、保存生成状态、把大模型分到多张卡，以及协调训练端和推理端，是这组笔记的重点。更完整的数据、索引、服务和反馈流程，放在[一个 ML 系统，从数据到用户](../practice/ml-system/README.md)；[Hidden Technical Debt in ML Systems](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/)也讨论了为什么模型代码之外会积累这么多依赖。
+大语言模型系统（LLM systems）是其中一个方向。处理长 token 序列、保存生成状态、把大模型分到多张卡，以及协调训练端和推理端，是这组笔记的重点。更完整的数据、索引、服务和反馈流程，放在[一个 ML 系统，从数据到用户](../14-production-ml-and-recs/ml-system/README.md)；[Hidden Technical Debt in ML Systems](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/)也讨论了为什么模型代码之外会积累这么多依赖。
 
 ## 一次请求怎样从问题变成回答？ {#layers}
 
@@ -43,7 +43,7 @@
 
 对资料助手来说，先得把报告清洗好、建好索引，再检索和生成。排查一次错误时，最好能找回当时用的报告、用户权限、模型版本和返回结果，否则报告后来更新了，错误就很难重现。换成推荐系统，检索的可能是候选内容，返回的是排序列表；同样要说清输入是什么、结果怎样才算合格。
 
-决定训练新模型后，工作也不只是启动训练脚本。数据从哪里来，标签怎么做，离线评估能否覆盖真实问题，新模型出了问题怎么退回旧版，都需要提前安排。具体可以接着读[数据到模型](../practice/ml-system/data-to-model.md)与[后训练实践](../practice/post-training/README.md)。
+决定训练新模型后，工作也不只是启动训练脚本。数据从哪里来，标签怎么做，离线评估能否覆盖真实问题，新模型出了问题怎么退回旧版，都需要提前安排。具体可以接着读[数据到模型](../14-production-ml-and-recs/ml-system/data-to-model.md)。
 
 ### 第二层问题：模型怎样完成一次计算
 
@@ -138,4 +138,4 @@ RL 在一次训练过程中，就要反复采样和更新。策略生成动作�
 
 第一次可以按这条路线读：[CPU 到 GPU 的执行](execution-boundaries.md#runtime) → [一次更新与 Megatron 基础](megatron-basics.md) → 回到[集群与 GPU 调度](execution-boundaries.md#scheduling) → [RL 框架链路](rl-systems.md) → [异步 RL 与 AReaL](async-rl.md)。想先理解在线服务，可以从[一次请求怎样跑完](llm-serving.md)进入，再读 vLLM / SGLang。
 
-想把这些概念对应到真实代码，继续读[源码拆解](../practice/runtime-reading/README.md)：先用一条请求分清 prefill 和 decode，再跟踪 vLLM / SGLang 的调度与 NeMo RL 的训练路径，最后检查 loss、mask、数值和恢复怎样共同影响训练稳定性。
+想把这些概念对应到真实代码，继续读[源码拆解](runtime-reading/README.md)：先用一条请求分清 prefill 和 decode，再跟踪 vLLM / SGLang 的调度与 NeMo RL 的训练路径，最后检查 loss、mask、数值和恢复怎样共同影响训练稳定性。

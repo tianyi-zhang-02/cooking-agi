@@ -153,7 +153,7 @@ $$
 
 如果改为按两个样本取平均，梯度就要除以 2。PyTorch DDP 通常平均各进程的梯度：这里每个进程处理一个样本，平均结果对应全局样本平均，却不等于前面使用的全局求和目标。见 [DDP 对梯度平均的说明](https://docs.pytorch.org/docs/2.14/generated/torch.nn.parallel.DistributedDataParallel.html)。再核对 MSE 的定义：本文的损失除以 B 是按样本平均；默认 MSE 则把平方误差除以 B×O，不带 1/2。它们只是在这个 O=2 的例子中碰巧相同。
 
-如果目标是全局平均，而两张卡的有效 token 数不同，“各自求均值后再平均”通常不等于全局 token 平均。后端的归约可能采用求和或平均，loss 的分母必须与它配合，不能照搬一个缩放因子。[训练稳定性](../../practice/runtime-reading/training-stability.md#normalization)用 100 个与 10 个有效 token 的例子把这个差别算清。
+如果目标是全局平均，而两张卡的有效 token 数不同，“各自求均值后再平均”通常不等于全局 token 平均。后端的归约可能采用求和或平均，loss 的分母必须与它配合，不能照搬一个缩放因子。[训练稳定性](../../06-systems/runtime-reading/training-stability.md#normalization)用 100 个与 10 个有效 token 的例子把这个差别算清。
 
 张量并行则可能切分矩阵乘法的维度，改变部分结果何时通信；FSDP 主要解决训练状态的分片和按需获取。读这些机制前，先写清每张卡上的 X、W、G 的 shape 与归属，往往比先记缩写更有帮助，接着看[张量并行的一层计算](../../06-systems/tensor-parallel.md)。
 

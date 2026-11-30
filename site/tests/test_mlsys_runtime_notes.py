@@ -72,8 +72,8 @@ class MLSystemRuntimeNotesTests(unittest.TestCase):
     def test_one_navigation_location_per_language_in_foundations_first_order(self):
         with patch.dict(build.NAV), patch.dict(build.BY_SRC):
             pages, sections = build.discover(build.load_nav())
-            section = next(item for item in sections if item["dir"] == "practice/llm-runtime")
-            self.assertEqual(section["group"], "ml-systems")
+            section = next(item for item in sections if item["dir"] == "06-systems/llm-runtime")
+            self.assertEqual(section["group"], "runtime")
             self.assertEqual(section["home"], "06-systems/mlsys-llmsys-map.md")
             self.assertEqual([pair["zh"].src.stem for pair in section["pages"]], list(CHAPTERS))
             catalog = prep_progress.catalog(build.BY_SRC)["notes"]
@@ -84,7 +84,7 @@ class MLSystemRuntimeNotesTests(unittest.TestCase):
                     expected = ROOT / "06-systems" / f"{chapter}{suffix}.md"
                     matches = [page for page in pages if page.src == expected]
                     self.assertEqual(len(matches), 1)
-                    self.assertEqual(matches[0].section["group"], "ml-systems")
+                    self.assertEqual(matches[0].section["group"], "runtime")
                     self.assertEqual(entry["pages"][language]["url"], f"06-systems/{chapter}{suffix}.html")
 
     def test_local_links_keep_language_and_existing_fragments(self):

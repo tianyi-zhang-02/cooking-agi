@@ -16,7 +16,7 @@ Suppose a store accepts returns only within 7 days and only for unopened product
 | Reference says 30 days, evidence says 7 | Flag reference conflict and review the dataset |
 | Response cites nonexistent policy-9 | Check ID existence programmatically; still verify semantic support |
 
-Check whether retrieved material actually reached the final prompt. Reranking, assembly, or truncation may drop it along the way. Not found, found but not supplied, and supplied but misused suggest different investigations. The [worked debugging example](../../practice/post-training/experiments-and-release.en.md#trace-a-failure) follows that path.
+Check whether retrieved material actually reached the final prompt. Reranking, assembly, or truncation may drop it along the way. Not found, found but not supplied, and supplied but misused suggest different investigations.
 
 A citation's existence doesn't establish support. Check whether the cited passage entails the associated claim.
 

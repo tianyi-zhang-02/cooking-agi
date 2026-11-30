@@ -80,7 +80,7 @@ Here $x_i$ is the visible input, $y_i$ the demonstration, $T_i$ the supervised p
 
 Changing inputs changes what the model can use. Changing responses changes what it imitates. Changing masks changes which tokens are supervised. Changing the sampling mixture changes how often particular mistakes contribute to parameter updates. None requires renaming the algorithm.
 
-For example, take two examples with 1 and 3 supervised tokens and mean losses of 0.2 and 1.0. Equal example weighting gives 0.6; averaging all supervised tokens gives 0.8. The latter weights the second example more heavily—it is not merely a different loss display. Multi-GPU execution and gradient accumulation must preserve the intended denominator too; see [Data and objectives](../practice/post-training/data-and-objectives.en.md).
+For example, take two examples with 1 and 3 supervised tokens and mean losses of 0.2 and 1.0. Equal example weighting gives 0.6; averaging all supervised tokens gives 0.8. The latter weights the second example more heavily—it is not merely a different loss display. Multi-GPU execution and gradient accumulation must preserve the intended denominator too.
 
 That is why “another 100,000 examples” is not enough information. What are they? Which examples do they displace? How often will they be sampled under the same training budget?
 
@@ -143,7 +143,7 @@ The training and inference templates may produce different text. Qwen3's trainin
 
 Fixing a random seed does not guarantee identical results across machines and versions either; PyTorch documents this limitation explicitly, and the statement is unchanged in the 2.14 docs checked in October 2026. [PyTorch 2.14: Reproducibility](https://docs.pytorch.org/docs/2.14/notes/randomness.html)
 
-You should not have to rediscover these issues on every run. Pin dependencies, retain dataset and template versions, and keep a small fixed set of smoke-test samples. For concrete input and gradient checks, continue to [From one demonstration to a training batch](../practice/post-training/data-pipeline.en.md#supervision-smoke-test).
+You should not have to rediscover these issues on every run. Pin dependencies, retain dataset and template versions, and keep a small fixed set of smoke-test samples.
 
 ## Quality is not the same as polished writing {#quality}
 
@@ -183,4 +183,3 @@ Spending time on data is not surprising. The more useful question is whether tod
 
 - [Feedback to objectives](feedback-to-objectives.en.md): why behavior, preference, and supervision are different things.
 - [SFT: how a conversation becomes a training signal](../05-post-training/sft-and-its-ceiling.en.md): conditional probabilities, masks, and updates.
-- [Post-training engineering](../practice/post-training/README.en.md): connecting the data pipeline, distributed training, checkpoints, and evaluation.

@@ -35,7 +35,7 @@ class FigureMarkup(HTMLParser):
 
 class PythonSemanticsTests(unittest.TestCase):
     def source(self, chapter="python-objects", suffix=""):
-        return (ROOT / f"interview/{chapter}{suffix}.md").read_text()
+        return (ROOT / f"00-foundations/pytorch/{chapter}{suffix}.md").read_text()
 
     def snippets(self, chapter="python-objects", suffix=""):
         return re.findall(r"```python\n(.*?)```", self.source(chapter, suffix), re.S)
@@ -47,14 +47,14 @@ class PythonSemanticsTests(unittest.TestCase):
         return namespace
 
     def test_each_snippet_runs_independently_in_both_languages(self):
-        for chapter in ("python", "python-objects"):
+        for chapter in ("python-objects",):
             for suffix in ("", ".en"):
                 for number, code in enumerate(self.snippets(chapter, suffix), 1):
                     with self.subTest(chapter=chapter, language=suffix, number=number):
                         exec(compile(code, f"{chapter}{suffix}:{number}", "exec"), {})
 
     def test_bilingual_examples_and_structure_match(self):
-        for chapter in ("python", "python-objects"):
+        for chapter in ("python-objects",):
             self.assertEqual(self.snippets(chapter), self.snippets(chapter, ".en"))
             self.assertEqual(paritycheck.shape(self.source(chapter)),
                              paritycheck.shape(self.source(chapter, ".en")))
@@ -196,13 +196,15 @@ class PythonSemanticsTests(unittest.TestCase):
 
     def test_navigation_and_evidence_status(self):
         navigation = tomllib.loads((ROOT / "site/nav.toml").read_text())
-        section = next(section for section in navigation["section"] if section["dir"] == "interview")
-        self.assertLess(section["order"].index("python.md"), section["order"].index("python-objects.md"))
+        section = next(section for section in navigation["section"] if section["dir"] == "00-foundations/pytorch")
+        self.assertEqual(section["order"][:2], ["README.md", "python-objects.md"])   # it opens the code track
+        code = next(zone for zone in navigation["zone"] if zone["id"] == "code")
+        self.assertEqual(code["stops"][0]["note"], "00-foundations/pytorch/python-objects.md")
         evidence = tomllib.loads((ROOT / "site/appendix-coverage.toml").read_text())
         topic = next(topic for chapter in evidence["chapter"] for topic in chapter["topics"]
                      if topic["id"] == "python")
         self.assertEqual((topic["state"], topic["read"]), ("article", "body"))
-        self.assertIn("interview/python-objects.md", topic["notes"])
+        self.assertIn("00-foundations/pytorch/python-objects.md", topic["notes"])
 
 
 if __name__ == "__main__":

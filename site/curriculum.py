@@ -100,13 +100,15 @@ def stop_label(navigation, source, language):
     return None
 
 
-def track_map(page, navigation, catalog):
-    """The Foundations landing: every track as a line of stops, in reading order."""
+def track_map(page, navigation, catalog, part=None):
+    """The Foundations landing: each track as a line of stops, in reading order. The map comes in
+    two sets: how a model works (zones without a `part`) and building and running it
+    (`part = "build"`); `part` picks the set."""
     chinese = page.lang == 'zh'
     tracks = []
     for zone in navigation.get('zone', []):
         stops = zone.get('stops', [])
-        if not stops:
+        if not stops or zone.get('part') != part:
             continue
         anchor = f"track-{html.escape(zone['id'], quote=True)}"
         items = ''.join(f'<li>{note_link(page, stop["note"], catalog, stop[page.lang])}</li>' for stop in stops)
@@ -116,7 +118,8 @@ def track_map(page, navigation, catalog):
                       f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small>{count}</small></header>'
                       f'<ol class="track-stops">{items}</ol></section>')
     label = '学习线' if chinese else 'Tracks'
-    return f'<div class="track-map" id="tracks" aria-label="{label}">{"".join(tracks)}</div>'
+    ident = 'tracks' if part is None else f'tracks-{html.escape(part, quote=True)}'
+    return f'<div class="track-map" id="{ident}" aria-label="{label}">{"".join(tracks)}</div>'
 
 
 def track_position(page, navigation, catalog, source=None):

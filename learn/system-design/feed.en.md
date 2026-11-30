@@ -45,5 +45,3 @@ Distinguish exposed posts, observed feedback, and unlabeled items. Not shown is 
 <details><summary>Why limit repeated authors if a user likes one author?</summary><p>It isn't a universal rule. Define the product goal, then compare soft penalties, hard limits, and a user-controlled following feed. The constraint itself needs evaluation.</p></details>
 
 <details><summary>Can a timed-out interest source fall back to cached results?</summary><p>Yes, as a candidate fallback, but permissions, deletion, and blocking still require checks. Staleness and a safety violation have different consequences.</p></details>
-
-Next read [Twitter's request path](../../practice/recommender-systems/01-feed-pipeline.en.md) as a public implementation—not as evidence for this exercise's assumed settings.

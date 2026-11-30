@@ -74,7 +74,7 @@ class NoteReadingTests(unittest.TestCase):
             pages, sections = build.discover(nav)
             known = {page.url for page in pages}
             template = (build.SITE / 'template.html').read_text()
-            selected = ('interview/algorithms/complexity-and-tools', 'practice/index', 'learn/index')
+            selected = ('06-systems/runtime-reading/training-stability', '14-production-ml-and-recs/ml-system/index', 'learn/index')
             checked = set()
             for page in pages:
                 canonical = page.url.replace('.en.html', '.html').removesuffix('.html')

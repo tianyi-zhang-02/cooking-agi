@@ -2,7 +2,7 @@
 
 <!-- repository-only -->
 
-**中英双语的 ML / LLM 笔记：算例、分步图解、代码练习和面试准备。**
+**中英双语的 ML / LLM 笔记：算例、分步图解，以及模型周围的代码与系统。**
 
 <span id="si-学习笔记"></span>
 <span id="agi-学习笔记"></span>
@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><b>在线阅读 →</b></a> &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <a href="#contributors">贡献者</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">加入我们</a></p>
 
-每个主题都围绕一个能跟着算、能跑、能回看的例子展开，旁边配上论文原图和出处。可以从零学起，也可以面试前集中复习，或者看看自己不熟的方向。**免费开放，也会一直免费。**
+每个主题都围绕一个能跟着算、能跑、能回看的例子展开，旁边配上论文原图和出处。可以从零学起，也可以检查自己懂了多少，或者看看自己不熟的方向。**免费开放，也会一直免费。**
 
 <!-- /repository-only -->
 
@@ -23,30 +23,16 @@
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
-| 从头学 ML | [起步路线](interview/speedrun-start.md) |
-| 按计划学习 | [按计划学习](interview/study-plan.md) |
-| 快面试了 | [快速复习](interview/speedrun.md) |
-| 看看哪里不熟 | [代码练习](interview/coding-checks.md) · [岗位指南](interview/ai-roles-prep.md) |
+| 从头学 ML | [起步路线](learn/start-small.md) |
+| 沿一条线读下去 | [十一条学习线](learn/README.md#tracks) |
+| 看看哪里不熟 | [自测题](learn/self-check.md) |
 | 对某个方向好奇 | [专题入口](learn/choose-your-path.md#topics) · [编年史](learn/technology-timeline.md) |
 
-网站分四个板块，不用按顺序读。
+全部内容在一个板块里，旁边还有两样，不用按顺序读。
 
-- **[基础与原理](learn/README.md)**：模型怎么工作、怎么训练、怎么评估。
-- **[面试准备](interview/README.md)**：ML / LLM 复习、ML Coding、Python 和常见算法方法。
-- **[工程实践](practice/README.md)**：推荐、RAG 和后训练系统，从数据到上线。
+- **[基础与原理](learn/README.md)**：十一条学习线，七条讲模型怎么工作、怎么训练、怎么评估，四条讲怎样把它写成代码、搭成系统跑起来。
+- **[自测题](learn/self-check.md)**：笔记里的问题按学习线排好，有参考答案的可以直接展开。
 - **[编年史](learn/technology-timeline.md)**：电力、芯片、网络、软件与 AI 的发展，附原始资料。
-
-<span id="interview-coach"></span>
-
-### 在 AI 助手里练面试
-
-Interview coach skill 在 Claude Code 或 Codex 里对照这些笔记模拟面试：一次问一道题，根据你的回答追问，并在本地记下需要复习的地方。
-
-```bash
-npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-agi-interview
-```
-
-用法见 [skills/README.md](skills/README.md)。由读者 [@Juggernaut0825](https://github.com/Juggernaut0825) 贡献。
 
 ## 内容一览
 
@@ -56,7 +42,7 @@ npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-ag
 - **模型怎么学**：[训练基础](learn/pretraining/README.md) · [Deep RL](05-post-training/deep-rl/README.md) · [Post-training](05-post-training/README.md) · [LLM-as-a-Judge](07-evaluation/llm-as-a-judge/README.md)
 - **模型怎么用起来**：[推理](learn/inference/README.md) · [搜索与检索](04-search/README.md) · [Agents 与工具](10-agents/README.md)
 - **正在变化的方向**：[前沿观察](11-frontier/README.md) · [AI 基础设施](12-infra/README.md) · [感知、机器人与自动驾驶](13-embodied/README.md)
-- **动手练习**：[ML Coding](learn/ml-exercises/README.md) · [Python](interview/python.md) · [算法方法](interview/leetcode.md) · [系统设计](learn/system-design/README.md)
+- **搭起来、跑起来**：[从公式到代码](learn/ml-exercises/README.md) · [一个上线的 ML 系统](14-production-ml-and-recs/ml-system/README.md) · [运行时与源码](06-systems/mlsys-llmsys-map.md) · [系统设计](learn/system-design/README.md)
 
 每个板块写了什么、哪些已经审过，见[内容覆盖](learn/coverage.md)；接下来做什么，见[后续计划](community/roadmap.md)；网站怎样更新，见[更新与阅读记录](community/updates.md)。
 
@@ -76,7 +62,7 @@ npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-ag
 - **一起改**：小改动直接提 PR；想写新文章，先开[内容提案](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml)。
 - **分享给朋友**：如果这些笔记帮到了你，欢迎把链接发给朋友。
 
-这些是一边学、一边改的笔记，不是官方课程。我们分享公开知识和准备方法，不收录针对某家公司的面试题。笔记采用 CC BY 4.0，代码采用 MIT，详见[许可条款](LICENSE.md)。
+这些是一边学、一边改的笔记，不是官方课程。我们分享公开知识，不收录针对某家公司的内部资料。笔记采用 CC BY 4.0，代码采用 MIT，详见[许可条款](LICENSE.md)。
 
 <details markdown="1">
 <summary>修改、审核与隐私说明</summary>

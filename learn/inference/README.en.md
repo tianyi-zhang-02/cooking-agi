@@ -34,7 +34,7 @@ Start with generation and caching below, then move to long context and efficient
 
 ## Chapter contents
 
-For the engines that serve a model, read [vLLM and SGLang](../../06-systems/inference-frameworks.en.md): separate the application, engine, and kernels, then examine batching, prefix reuse, HiCache, and benchmarking. Mechanisms live here; product integration and ownership belong in [engineering practice](../../practice/ml-system/README.en.md).
+For the engines that serve a model, read [vLLM and SGLang](../../06-systems/inference-frameworks.en.md): separate the application, engine, and kernels, then examine batching, prefix reuse, HiCache, and benchmarking. Mechanisms live here; product integration and ownership belong in [an ML system in production](../../14-production-ml-and-recs/ml-system/README.en.md).
 
 To follow a request through an actual service, read [a request through the system](../../06-systems/llm-serving.en.md). It connects input preparation, queues, caching, model execution, and output, then uses a chunking example to explain first-token versus streaming latency. If you already deploy models, jump to the [KV memory budget](../../00-foundations/deep-dives/kv-cache-and-inference.en.md#inference-budget) or [cache eviction](../../00-foundations/deep-dives/attention-kernels.en.md#cache-lifecycle).
 

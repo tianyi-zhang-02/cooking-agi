@@ -19,7 +19,7 @@ This section follows a user trying to get something done. It does not repeat the
 | Does a faster answer actually save the user work? | [Model experience](../08-model-experience/README.en.md#interaction-recovery) | Include waiting, correction, and time to finish, not only time to first token |
 | What should carry across sessions? | [Personal AGI](../09-personal-agi/README.en.md#context-selection) | Select context by task, scope, and permission, then test corrections and withdrawal |
 
-For prefill, decode, GPUs, and training frameworks, use the [MLSys / LLMsys guide](mlsys-llmsys-map.en.md). For data, training, serving, and ownership across teams, see the [end-to-end ML system walkthrough](../practice/ml-system/README.en.md).
+For prefill, decode, GPUs, and training frameworks, use the [MLSys / LLMsys guide](mlsys-llmsys-map.en.md). For data, training, serving, and ownership across teams, see the [end-to-end ML system walkthrough](../14-production-ml-and-recs/ml-system/README.en.md).
 
 ## Which stages one request really passes through
 

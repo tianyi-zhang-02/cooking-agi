@@ -34,7 +34,7 @@
 
 ## 本章目录
 
-想知道实际用什么跑服务，读 [vLLM 与 SGLang](../../06-systems/inference-frameworks.md)：把应用、引擎与算子分开，再比较 batching、前缀复用、HiCache 和压测方法。基础概念放在这里，完整产品的接线与分工放在[工程实践](../../practice/ml-system/README.md)。
+想知道实际用什么跑服务，读 [vLLM 与 SGLang](../../06-systems/inference-frameworks.md)：把应用、引擎与算子分开，再比较 batching、前缀复用、HiCache 和压测方法。基础概念放在这里，完整产品的接线与分工放在[一个上线的 ML 系统](../../14-production-ml-and-recs/ml-system/README.md)。
 
 想从头跟一次真实服务的处理过程，读[一次 LLM 请求怎样跑完](../../06-systems/llm-serving.md)。它把输入处理、排队、缓存、模型计算和输出放在同一条线上，再用一个分块算例解释首 token 延迟（TTFT）和持续输出之间的取舍。已有模型部署经验，也可以直接看 [KV 显存预算](../../00-foundations/deep-dives/kv-cache-and-inference.md#inference-budget)和[缓存回收](../../00-foundations/deep-dives/attention-kernels.md#cache-lifecycle)。
 

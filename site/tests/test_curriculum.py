@@ -88,7 +88,7 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(self.catalog['03-multimodal-learning/vision-to-language.md']['zh'].previous.src.name, 'siglip.md')
 
     def test_atlas_follows_the_tracks_then_go_deeper_and_still_moving(self):
-        areas = ('reads', 'learns', 'taught', 'check', 'runs', 'world', 'beyond', 'deeper', 'moving')
+        areas = ('reads', 'learns', 'taught', 'check', 'runs', 'world', 'beyond', 'code', 'production', 'runtime', 'design', 'deeper', 'moving')
         for language in ('zh', 'en'):
             page = self.catalog['learn/README.md'][language]
             markup = curriculum.study_atlas(page, self.navigation, self.sections, self.catalog)
@@ -102,7 +102,7 @@ class CurriculumTests(unittest.TestCase):
                     self.assertEqual(markup.count(f'id="subject-{group["id"]}"'), 1)
             self.assertNotIn(' open>', markup)
             self.assertNotIn('<button', markup)
-            for moved in ('coding', 'algorithms', 'ml-exercises', 'system-design', 'interview-basics'):
+            for moved in ('coding', 'algorithms', 'interview-basics', 'practice', 'recsys', 'rag-practice', 'posttraining-practice', 'web-practice'):
                 self.assertNotIn(f'id="subject-{moved}"', markup)
 
     def test_every_stop_is_a_study_note_listed_once_in_both_languages(self):
@@ -111,7 +111,8 @@ class CurriculumTests(unittest.TestCase):
         stops = [stop['note'] for zone in self.navigation['zone'] for stop in zone.get('stops', [])]
         self.assertEqual(len(stops), len(set(stops)))
         tracks = [zone for zone in self.navigation['zone'] if zone.get('stops')]
-        self.assertEqual(len(tracks), 7)
+        self.assertEqual(len(tracks), 11)
+        self.assertEqual([zone['id'] for zone in tracks if zone.get('part') == 'build'], ['code', 'production', 'runtime', 'design'])
         for zone in tracks:
             for stop in zone['stops']:
                 self.assertIn(stop['note'], study)
@@ -124,7 +125,8 @@ class CurriculumTests(unittest.TestCase):
     def test_track_map_links_every_stop_in_reading_order(self):
         for language in ('zh', 'en'):
             page = self.catalog['learn/README.md'][language]
-            markup = curriculum.track_map(page, self.navigation, self.catalog)
+            markup = (curriculum.track_map(page, self.navigation, self.catalog)
+                      + curriculum.track_map(page, self.navigation, self.catalog, 'build'))
             rendered = build.rewrite_links(markup, page, 'tianyi-zhang-02/cooking-agi', {note.url for note in self.pages})
             self.assertNotIn('.md"', rendered)
             for zone in self.navigation['zone']:
@@ -255,10 +257,10 @@ topics = [{zh="一个主题", en="A topic", state="pending", notes=[]}]
         data = tomllib.loads((build.SITE / 'appendix-coverage.toml').read_text())
         self.assertEqual(data['scope'], 'screenshots-and-browser-directory-not-complete-reference')
         topics = [topic for chapter in data['chapter'] for topic in chapter['topics']]
-        self.assertEqual(len(topics), 67)
-        self.assertEqual(len({topic['id'] for topic in topics}), 67)
-        questions = [topic for topic in topics if topic['id'] not in {'algorithms', 'pytorch'}]
-        self.assertEqual(sum(topic['read'] == 'body' for topic in questions), 65)
+        self.assertEqual(len(topics), 65)
+        self.assertEqual(len({topic['id'] for topic in topics}), 65)
+        questions = [topic for topic in topics if topic['id'] != 'pytorch']
+        self.assertEqual(sum(topic['read'] == 'body' for topic in questions), 64)
         for identifier in ('checkpoint', 'training-memory', 'zero-stages',
                            'entropy-ce-kl', 'kl-estimators', 'grpo-vs-ppo'):
             topic = next(topic for topic in questions if topic['id'] == identifier)
@@ -292,7 +294,7 @@ topics = [{zh="一个主题", en="A topic", state="pending", notes=[]}]
         cache = next(topic for topic in topics if topic['id'] == 'kv-placement')
         self.assertEqual((cache['state'], cache['read']), ('article', 'body'))
         for identifier in ('softmax-implementations', 'moe-vs-dense', 'qwen-versions',
-                           'prime-sieve', 'self-attention-code', 'multi-head-code',
+                           'self-attention-code', 'multi-head-code',
                            'rope-code', 'bf16-fp16', 'batchnorm-layernorm'):
             topic = next(topic for topic in questions if topic['id'] == identifier)
             self.assertEqual((topic['state'], topic['read']), ('article', 'body'))
@@ -304,7 +306,7 @@ topics = [{zh="一个主题", en="A topic", state="pending", notes=[]}]
         for language in ('zh', 'en'):
             page = self.catalog['learn/coverage.md'][language]
             markup = curriculum.appendix_coverage(page, self.catalog, build.SITE / 'appendix-coverage.toml')
-            self.assertEqual(markup.count('<li id="coverage-'), 67)
+            self.assertEqual(markup.count('<li id="coverage-'), 65)
             self.assertEqual(markup.count('<details'), 4)
             self.assertIn('参考正文已读' if language == 'zh' else 'Reference prose read', markup)
             expected_counts = (f"{total} 个入口：{counts['article']} 项已有专门讲解，{counts['overview']} 项为汇总入口，{counts['related']} 项需补充或对照，{counts['missing']} 项缺少专题讲解"
@@ -332,8 +334,9 @@ topics = [{zh="一个主题", en="A topic", state="pending", notes=[]}]
         chinese = (root / 'learn/coverage.md').read_text()
         english = (root / 'learn/coverage.en.md').read_text()
         self.assertIn(f"当前 **{counts['article']} 项有专门讲解，{counts['overview']} 项为汇总入口**", chinese)
-        self.assertIn(f"**{counts['article']} dedicated explanations and {counts['overview']} topic indexes**", english)
-        self.assertEqual({topic['id'] for topic in topics if topic['state'] == 'overview'}, {'algorithms', 'pytorch'})
+        indexes = 'topic index' if counts['overview'] == 1 else 'topic indexes'
+        self.assertIn(f"**{counts['article']} dedicated explanations and {counts['overview']} {indexes}**", english)
+        self.assertEqual({topic['id'] for topic in topics if topic['state'] == 'overview'}, {'pytorch'})
         chapter = self.catalog['06-systems/tensor-parallel.md']
         for language in ('zh', 'en'):
                 self.assertEqual(chapter[language].section['dir'], 'learn/training-resources')
@@ -354,7 +357,7 @@ topics = [{zh="一个主题", en="A topic", state="pending", notes=[]}]
                             else f'Reference prose read for {read_count} of {len(questions)} topics')
                 self.assertIn(expected, markup)
                 self.assertIn('正文已读不代表' if language == 'zh' else 'This does not certify', markup)
-                self.assertEqual(markup.count('id="coverage-'), 67)
+                self.assertEqual(markup.count('id="coverage-'), 65)
 
     def test_appendix_rejects_duplicate_or_invalid_states(self):
         for second in ('id="one",state="article",read="title"', 'id="two",state="complete",read="title"'):

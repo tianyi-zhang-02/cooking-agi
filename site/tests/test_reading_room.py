@@ -45,7 +45,7 @@ class ReadingRoomTests(unittest.TestCase):
     def test_home_blocks_show_without_scripts_and_in_order(self):
         for output in self.home.values():
             doors = re.search(r'<section class="home-block home-doors".*?</section>', output, re.S).group()
-            self.assertEqual(doors.count('class="home-door"'), 4)
+            self.assertEqual(doors.count('class="home-door"'), 3)
             self.assertNotRegex(doors, r'\shidden[\s>=]')   # the figures are aria-hidden; nothing is hidden
             self.assertNotIn('<details', doors)
             ways = re.search(r'<nav class="hero-ways".*?</nav>', output, re.S).group()

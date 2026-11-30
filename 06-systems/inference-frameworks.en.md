@@ -288,7 +288,7 @@ For a document assistant, test long documents and follow-up questions. If traffi
 
 How the load generator sends requests matters too. An open-loop test keeps sending on schedule, exposing queue buildup. In a typical closed-loop test, each client waits for its previous request to finish before sending another, so offered load falls when the service slows. Both are useful, but report requests sent as well as requests completed. A shared seed does not guarantee identical generated text across engines, batches, or kernels; check output quality and format separately.
 
-Keep the software versions, configuration, inputs, results, and failures so you can rerun the comparison after changing models or upgrading an engine. [Serving and feedback](../practice/ml-system/serving-and-feedback.en.md) continues with integrating the engine into a product.
+Keep the software versions, configuration, inputs, results, and failures so you can rerun the comparison after changing models or upgrading an engine. [Serving and feedback](../14-production-ml-and-recs/ml-system/serving-and-feedback.en.md) continues with integrating the engine into a product.
 
 ## Explain the path before listing features {#interview-walkthrough}
 
@@ -308,7 +308,7 @@ That explanation naturally leads to questions about caching, communication, and 
 | A client disconnected but memory did not drop—is that a leak? | Check termination and references; retaining a memory pool does not mean continuing to serve the request | Request lifecycle, active blocks versus idle pool, not process memory alone |
 | How would you demonstrate an improvement? | Match versions and traffic; compare completions meeting quality and latency targets, cost, and errors | Open-arrival testing, failures, reproducible settings—not just tokens/s |
 
-Read source by following a request object into a batch, cache indices, and execution. You do not need to read the repository in file order. For the surrounding system, continue with [CPU, GPU, and cluster scheduling](execution-boundaries.en.md) or [connecting generation to RL training](rl-systems.en.md#engines). For the broader preparation route, see [RE / MLE and inference interviews](../interview/ai-roles-prep.en.md#inference).
+Read source by following a request object into a batch, cache indices, and execution. You do not need to read the repository in file order. For the surrounding system, continue with [CPU, GPU, and cluster scheduling](execution-boundaries.en.md) or [connecting generation to RL training](rl-systems.en.md#engines).
 
 ## Courses and further calculations {#further-reading}
 

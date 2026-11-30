@@ -32,7 +32,7 @@
 
 这些章节不只介绍算法名字。我们会一起算 Bellman 残差界、TD target、梯度方向、PPO 裁剪和控制轨迹，再看 CQL、IQL 与 FQE 如何处理离线数据。模仿学习这一组继续用算例讲奖励拟合与分布匹配；层级和多智能体目前只作引入，还不是完整的理论综述。
 
-接到语言模型训练时，可以先读 [RLOO 的留一基线](../rloo.md)，再动手[核对一批回答怎样变成 loss](../../practice/post-training/rl-batch-audit.md)。前一篇补基线的证明和手算，后一篇检查分组、token 移位、EOS 与损失分母；不需要先搭多卡训练。
+接到语言模型训练时，可以先读 [RLOO 的留一基线](../rloo.md)：它补上基线的证明和手算，不需要先搭多卡训练。
 
 奖励本身也值得单独拆开：[奖励模型在预测什么](../reward-signals.md)用一道小算术题区分答案正确、步骤正确和后续成功概率，再算标签 mask 与分数聚合。如果正在复习推理时搜索，可以接着算[同一预算怎样分给生成与验证](../../11-frontier/test-time-compute/parallel-and-verify.md#budget-example)。
 
@@ -46,8 +46,8 @@
 | 专家走过的路线奖励越高，IRL 就学得越好吗？ | 还要与其他可行路线比较，不能丢掉配分函数。三路线例子中，梯度是 $1.6-10/7$；它匹配特征期望，不要求拟合每条路线的频率 | [MaxEnt IRL 的梯度](maxent-irl.md#gradient) |
 | GAIL 的判别准确率到了 50%，就模仿成功了吗？ | 可能是分布接近，也可能是判别器没学会。还要看独立任务表现；理想匹配时本文约定的每步奖励为 $\log2$，不是 0 | [判别器与分布匹配](gail.md#js) |
 | 三个回答的完整排序，能直接当成三个独立偏好对吗？ | 可以选择 pairwise loss，但它不等于完整排序的 PL loss。还要说明按题还是按 pair 平均，避免候选多的题无意中占更大权重 | [排序与偏好对的差别](../reward-ranking.md#pairs-versus-ranking) |
-| EOS 和 PAD 共用 ID，能把这个 ID 都 mask 掉吗？ | 不能。实际生成的 EOS 是动作，补齐长度的 PAD 不是；用真实生成边界构造 mask，并把 logits 与下一个 token 对齐 | [移位与 EOS 检查](../../practice/post-training/rl-batch-audit.md#alignment) |
-| 两条回答的逐 token 损失为 $[2,4]$ 和 $[1,1,1,1]$，为什么三种 mean 会不同？ | 序列求和后平均为 5，逐回答平均为 2，有效 token 平均为 $5/3$。分母改变了样本权重；拆 microbatch 后也应保留同一目标 | [损失归约的手算表](../../practice/post-training/rl-batch-audit.md#reduction) |
+| EOS 和 PAD 共用 ID，能把这个 ID 都 mask 掉吗？ | 不能。实际生成的 EOS 是动作，补齐长度的 PAD 不是；用真实生成边界构造 mask，并把 logits 与下一个 token 对齐 | [梯度落在哪些 token 上](llm-bridge.md) |
+| 两条回答的逐 token 损失为 $[2,4]$ 和 $[1,1,1,1]$，为什么三种 mean 会不同？ | 序列求和后平均为 5，逐回答平均为 2，有效 token 平均为 $5/3$。分母改变了样本权重；拆 microbatch 后也应保留同一目标 | [按回答求和，而不是取平均](../rloo.md) |
 
 算出数字后，可以再换一个条件：同题采样不独立、候选数不同、轨迹长度不固定，或者奖励服务超时。原来的计算还成立吗？如果不成立，要改的是哪一步？
 

@@ -123,7 +123,7 @@ class CapacityExampleTests(unittest.TestCase):
 
 class RouteContentTests(unittest.TestCase):
     def test_bilingual_structure_examples_and_sources(self):
-        sources = [ROOT / "practice/learning-routes.md"]
+        sources = []
         for directory in (PRODUCTION, INFRA):
             sources.extend(source for source in (ROOT / directory).glob("*.md")
                            if not source.name.endswith(".en.md"))
@@ -145,16 +145,15 @@ class RouteContentTests(unittest.TestCase):
                 self.assertEqual(chinese.count('<li>'), english.count('<li>'))
                 self.assertEqual(chinese.count('<h3>'), english.count('<h3>'))
 
-    def test_navigation_is_practice_and_stays_additive(self):
+    def test_navigation_is_foundations_and_stays_additive(self):
         nav = tomllib.loads((ROOT / "site/nav.toml").read_text())
         for group_id, directory in (("production-ml", PRODUCTION), ("ai-platforms", INFRA)):
             group = next(group for group in nav["group"] if group["id"] == group_id)
-            self.assertEqual(group["category"], "practice")
+            self.assertEqual(group["category"], "learn")
             section = next(section for section in nav["section"] if section["dir"] == directory)
             actual = {source.name for source in (ROOT / directory).glob("*.md")
                       if not source.name.endswith(".en.md")}
             self.assertEqual(actual, set(section["order"]))
-        self.assertTrue((ROOT / "practice/recommender-systems/README.md").exists())
         self.assertTrue((ROOT / "06-systems/inference-frameworks.md").exists())
 
 

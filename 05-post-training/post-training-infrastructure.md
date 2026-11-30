@@ -188,7 +188,6 @@ $$
 
 - [实验与调试](deep-rl/experiments.md)：从小实验检查训练循环。
 - [一次 RL 更新的链路](../06-systems/rl-systems.md)：看 NeMo RL、verl 和 AReaL 怎样连接采样、训练与权重发布，再读[异步 RL](../06-systems/async-rl.md)中的队列与版本滞后。
-- [Checkpoint 与恢复](../practice/post-training/checkpoint-and-resume.md)：验证恢复后的下一步，而不只是能加载文件。
 - [蒸馏](distillation.md)：学生 rollout 怎样接入 teacher 监督。
 - [同一个基座能走多远](same-base-different-posttraining.md)：具体报告里的算法与系统变化。
 

@@ -9,7 +9,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("rl_batch_checks", ROOT / "practice/post-training/code/rl_batch_checks.py")
+SPEC = importlib.util.spec_from_file_location("rl_batch_checks", ROOT / "05-post-training/code/rl_batch_checks.py")
 checks = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(checks)
 
@@ -112,9 +112,7 @@ class ReadingRouteTests(unittest.TestCase):
             for target, anchor in (("../rloo", "why-leave-one-out"),
                                    ("maxent-irl", "gradient"),
                                    ("gail", "js"),
-                                   ("../reward-ranking", "pairs-versus-ranking"),
-                                   ("../../practice/post-training/rl-batch-audit", "alignment"),
-                                   ("../../practice/post-training/rl-batch-audit", "reduction")):
+                                   ("../reward-ranking", "pairs-versus-ranking")):
                 self.assertIn(f"{target}{suffix}#{anchor}", page)
                 source = ROOT / "05-post-training/deep-rl" / f"{target}{suffix}"
                 self.assertIn(f"{{#{anchor}}}", source.read_text())
@@ -124,43 +122,12 @@ class ReadingRouteTests(unittest.TestCase):
         objectives = next(section for section in navigation["section"]
                           if section["dir"] == "05-post-training/preference-objectives")
         self.assertIn("05-post-training/rloo.md", objectives["include"])
-        practice = next(section for section in navigation["section"] if section["dir"] == "practice/post-training")
-        self.assertIn("rl-batch-audit.md", practice["order"])
-        snippets = []
         for suffix in (".md", ".en.md"):
-            page = (ROOT / f"practice/post-training/rl-batch-audit{suffix}").read_text()
-            snippets.append(re.findall(r"```python\n(.*?)```", page, re.S))
-            self.assertIn(f"rloo{suffix}", page)
             overview = (ROOT / f"05-post-training/after-ppo{suffix}").read_text()
             self.assertIn(f"rloo{suffix}", overview)
-        self.assertEqual(snippets[0], snippets[1])
-        self.assertEqual(len(snippets[0]), 1)
-
-
-@unittest.skipUnless(importlib.util.find_spec("torch") is not None, "PyTorch required")
-class TorchAlignmentTests(unittest.TestCase):
-    def test_documented_snippet_and_gradients(self):
-        import torch
-        for suffix in (".md", ".en.md"):
-            page = (ROOT / f"practice/post-training/rl-batch-audit{suffix}").read_text()
-            namespace = {}
-            exec(compile(re.findall(r"```python\n(.*?)```", page, re.S)[0], str(suffix), "exec"), namespace)
-            logits = torch.tensor([checks.demo_logits()], dtype=torch.float64, requires_grad=True)
-            ids = torch.tensor([[0, 1, 2, 3, 3]])
-            mask = torch.tensor([[False, True, True, True, False]])
-            token_values, sequence = namespace["completion_log_probs"](logits, ids, mask)
-            self.assertEqual(tuple(token_values.shape), (1, 4))
-            self.assertAlmostEqual(sequence.item(), math.log(0.1), places=6)
-            gradient = torch.autograd.grad(-sequence.sum(), logits)[0]
-            self.assertTrue(torch.isfinite(gradient).all())
-            self.assertTrue(torch.equal(gradient[:, 3:], torch.zeros_like(gradient[:, 3:])))
-            self.assertLess(gradient[0, 2, 3].item(), 0)
-            clean = torch.nan_to_num(logits.detach(), nan=0).requires_grad_()
-            _, clean_sequence = namespace["completion_log_probs"](clean, ids, mask)
-            self.assertTrue(torch.equal(sequence, clean_sequence))
-            for broken in (torch.zeros_like(mask), torch.ones_like(mask), mask.int()):
-                with self.assertRaises(ValueError):
-                    namespace["completion_log_probs"](clean, ids, broken)
+            rloo = (ROOT / f"05-post-training/rloo{suffix}").read_text()
+            self.assertIn("(code/rl_batch_checks.py)", rloo)          # the batch checks moved next to the note
+            self.assertIn("python3 05-post-training/code/rl_batch_checks.py", rloo)
 
 
 if __name__ == "__main__":

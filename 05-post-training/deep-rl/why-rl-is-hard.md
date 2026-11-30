@@ -114,7 +114,7 @@ FSDP、NCCL 这些训练侧部件各管哪一层，见[框架这一层的多卡�
 | EOS、截断、上下文预算 | 决定一次任务什么时候结束；超时不一定等于环境真正终止 |
 | Token / sequence 平均、分布式全局分母 | 决定长短回答、不同 rank 的样本究竟占多大权重 |
 
-检查点也不只是权重：恢复 optimizer、scheduler、RNG、数据游标，并为未完成 rollout 和队列设计明确的恢复或丢弃规则。能重新启动，不代表继续了同一条训练轨迹。具体检查见[后训练数据流水线](../../practice/post-training/data-pipeline.md#supervision-smoke-test)与[训练框架](../../06-systems/training-frameworks.md)。
+检查点也不只是权重：恢复 optimizer、scheduler、RNG、数据游标，并为未完成 rollout 和队列设计明确的恢复或丢弃规则。能重新启动，不代表继续了同一条训练轨迹。具体检查见[训练框架](../../06-systems/training-frameworks.md)。
 
 ## 有些困难，靠换框架解决不了 {#limits}
 

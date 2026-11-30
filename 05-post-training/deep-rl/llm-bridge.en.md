@@ -68,7 +68,7 @@ The expected ascent direction is $0.3\times1.4+0.7\times0.3=0.63$. Direct differ
 
 In contrast, suppose we neither score nor filter the model's samples and simply use them all as equally weighted SFT targets. **At the starting point where the sampling and trainable policies match**, the expected log-likelihood ascent direction is $0.3\times0.7+0.7\times(-0.3)=0$. A finite batch can still produce an update, and repeated fitting to that batch can change the distribution. Zero expectation does not mean training never moves; it means this initial self-imitation update adds no signal distinguishing good answers from bad ones. Filtered SFT changes the target data distribution, as explained in [rejection sampling](../rejection-sampling.en.md#filtered-sft), and is not the unfiltered case here.
 
-An implementation must also put gradients on the right positions. Prompt tokens, tool observations, and padding are not sampled actions for this rollout, but prompts and tool observations still condition later actions. Do not substitute an action mask for an attention mask; see the complete [batch-alignment and EOS checks](../../practice/post-training/rl-batch-audit.en.md#alignment). This example excludes baselines, KL, clipping, and old-data reuse: it checks only the basic reward gradient.
+An implementation must also put gradients on the right positions. Prompt tokens, tool observations, and padding are not sampled actions for this rollout, but prompts and tool observations still condition later actions. Do not substitute an action mask for an attention mask. This example excludes baselines, KL, clipping, and old-data reuse: it checks only the basic reward gradient.
 
 <span id="when-does-grpos-within-group-signal-disappear"></span>
 

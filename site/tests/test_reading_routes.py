@@ -60,10 +60,11 @@ class ReadingRoutesTests(unittest.TestCase):
             rendered, _ = build.render_markdown(source)
             with self.subTest(suffix=suffix):
                 self.assertNotIn("<details", rendered)
-                for anchor in ("#why-leave-one-out", "#gradient", "#js", "#pairs-versus-ranking", "#alignment", "#reduction", "#combo-example", "#ranking-versus-selection", "#finite-exploration-evidence"):
+                for anchor in ("#why-leave-one-out", "#gradient", "#js", "#pairs-versus-ranking", "#combo-example", "#ranking-versus-selection", "#finite-exploration-evidence"):
                     self.assertIn(anchor, rendered)
                 self.assertIn("$1.6-10/7$", source)
                 self.assertIn("$5/3$", source)
+                self.assertIn(f"llm-bridge{suffix}.md", source)   # the alignment row points at a kept note
 
 
 if __name__ == "__main__":

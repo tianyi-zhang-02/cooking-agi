@@ -63,7 +63,7 @@ PROTECTED = {"code", "pre", "a", "script", "style", "abbr",
 # inside one splits a word in half and breaks the grid, so they are skipped
 # wholesale -- the annotation belongs in running prose, not in a summary card.
 NOGLOSS_CLASSES = {"lesson-recipe", "taste-check", "widget", "mermaid", "topic-coverage",
-                   "study-atlas", "study-route", "track-map", "track-context", "worked-update", "engine-map", "technology-tree", "tree-eras", "rl-budget", "prep-hub", "prep-progress", "prep-note", "study-workspace",
+                   "study-atlas", "study-route", "track-map", "track-context", "worked-update", "engine-map", "technology-tree", "tree-eras", "rl-budget", "prep-hub", "qb-index", "qb-tools", "prep-progress", "prep-note", "study-workspace",
                    "home-block", "term", "curriculum-card", "curriculum-hero",
                    "learning-path", "lab-matrix", "bilingual-intro",
                    "drl-flow", "drl-paths", "drl-lab", "interview-roles", "method-map",
@@ -107,8 +107,8 @@ def load_glossary(filename="glossary.tsv"):
 def glossary_for_page(page, terms):
     filename = {
         "deep-rl": "glossary.deep-rl.tsv",
-        "algorithms": "glossary.algorithms.tsv",
         "ml-systems": "glossary.systems.tsv",
+        "runtime": "glossary.systems.tsv",
     }.get(page.section.get("group"))
     if filename is None:
         return terms
@@ -579,25 +579,10 @@ for _name, _zh, _en in TX_LAB:
 </figure>
 """
 
-# Algorithm lab (static/algo-lab.js): small steppers for the LeetCode method notes.
-# Same shell and chrome as the Transformer lab; the frames are built in the browser.
-ALGO_LAB = [
-    ("algo-sieve", "筛法：遇到质数，就从它的平方开始划", "Sieve: each prime crosses out from its square"),
-    ("algo-window-max", "单调队列：谁还有机会接班", "Monotonic queue: who can still take over"),
-    ("algo-two-pointers", "双指针：每一步排除一个不可能的端点", "Two pointers: each step rules out an endpoint"),
-    ("algo-sliding-window", "滑动窗口：从左边移走，直到不再重复", "Sliding window: shrink from the left until it fits"),
-    ("algo-binary-search", "二分：right = middle，left = middle + 1", "Binary search: right = middle, left = middle + 1"),
-    ("algo-prefix-count", "前缀和：先查旧前缀，再存当前前缀", "Prefix sums: look up old prefixes, then store"),
-    ("algo-rob", "同一个子问题：算一次，存下来", "The same subproblem: compute once, reuse"),
-    ("algo-bst-bounds", "BST：只看父子会漏，范围要一路带下去", "BST: parent–child checks miss; carry the bounds"),
-    ("algo-reverse-list", "反转链表：先存下一个，再掉头", "Reversing a list: save next, then turn around"),
-    ("algo-kmp", "KMP：对上以后不归零，模式往右滑", "KMP: after a match, slide instead of resetting"),
-    ("algo-lcs", "LCS：相同就斜着加一，不同就取上方或左方", "LCS: equal steps diagonally, else take above or left"),
-    ("algo-cooldown", "三个状态，每天只读昨天", "Three states, each day reads only yesterday"),
-    ("algo-jump", "Jump Game：只记最远能到哪", "Jump Game: remember only the farthest reach"),
-    ("algo-append", "摊还：偶尔很贵，平均很便宜", "Amortized: occasionally expensive, cheap on average"),
-    ("algo-knapsack", "背包：更新顺序决定能拿几次", "Knapsack: update order decides how many copies"),
-]
+# Algorithm lab (static/algo-lab.js): the steppers were drawn for the LeetCode method notes, which
+# left the site with Interview prep (2026-11). No note embeds one now; algo-lab.js stays because the
+# chapter figures below (static/figure-lab.js) draw with its stepper.
+ALGO_LAB = []
 # Chapter figures (also static/algo-lab.js): one per idea where a picture helps.
 # kind "step" = a stepper, "still" = a single diagram without controls.
 FIGURE_LAB = [
@@ -852,7 +837,7 @@ def roadmap_html(page) -> str:
             f'{"".join(panels)}<p class="rm-note">{note}</p><p class="rm-note rm-extend">{extend}</p></section>')
 
 
-QUESTION_BANK = "interview/questions.md"
+QUESTION_BANK = "learn/self-check.md"
 
 
 def top_level_details(body: str):
@@ -934,52 +919,123 @@ def collect_bank(page):
     return bank
 
 
-def question_bank_md(page) -> str:
-    """The quick-review side of the site. Same material as the knowledge blocks, different job:
-    there you learn it, here you run through it before an interview. Questions with an answer in the
-    notes open in place; self-check questions point back to the note.
-
-    Emitted as *markdown*, so headings land in the page outline, math renders, and links go through
-    the same rewriting as hand-written ones."""
-    zh = page.lang == "zh"
-    data = load_roadmap()
-    bank, viz = collect_bank(page), data.get("viz", [])
-    rel = lambda note: os.path.relpath(ROOT / note, page.src.parent).replace(os.sep, "/")
-    esc = lambda s: s.replace("[", "\\[").replace("]", "\\]")
-    total = sum(len(rows) for rows in bank.values())
-    answered = sum(1 for rows in bank.values() for r in rows if r[4])
-    tools = (f'<div class="qb-tools" data-qbank-tools><span class="qb-count">{total} {"道题" if zh else "questions"} · '
-             f'{answered} {"道带答案" if zh else "with answers"}</span>'
-             f'<button type="button" class="btn" data-qb="open">{"全部展开" if zh else "Open all"}</button>'
-             f'<button type="button" class="btn" data-qb="close">{"全部收起" if zh else "Close all"}</button>'
-             f'<button type="button" class="btn" data-qb="random">{"随机抽一题" if zh else "Random question"}</button></div>')
-    out = [tools, ""]
-    for area in data.get("area", []):
-        layers = [l for l in data.get("layer", []) if l.get("area") == area["id"]]
-        if not any(bank.get(l["id"]) for l in layers):
+def bank_buckets(lang: str) -> list:
+    """The self-check questions in the Foundations tracks' order: [{id, zh, en, rows}], one bucket
+    per zone (the eleven tracks, Go deeper, Still moving). A note goes to its group's zone. The
+    questions are the ones the notes themselves hold (agent_api.questions: Q&A folds and self-check
+    items, not quick-learning summaries), so the page, the API and the notes agree. Each row:
+    question, answer markdown ("" when the note keeps the answer), the note's source path, the
+    section anchor and the note's page in this language."""
+    cache = bank_buckets.__dict__.setdefault("cache", {})
+    if lang in cache:
+        return cache[lang]
+    groups = {g["id"]: g for g in NAV.get("group", [])}
+    buckets = {z["id"]: {"id": z["id"], "zh": z["zh"], "en": z["en"], "rows": []} for z in NAV.get("zone", [])}
+    for sec in NAV.get("_sections", []):
+        key = groups.get(sec["group"], {}).get("zone")
+        if key not in buckets:
             continue
-        out.append(f'\n## {area["zh" if zh else "en"]}\n')
-        for layer in layers:
-            rows = bank.get(layer["id"])
-            if not rows:
+        for pair in sec["pages"]:
+            target = pair.get(lang)
+            if not target:
                 continue
-            out.append(f'\n<a id="q-{layer["id"]}"></a>\n\n### {layer["zh" if zh else "en"]}\n')
-            out.append(f'<p class="q-meta">{len(rows)} {"道题" if zh else "questions"}</p>\n')
-            quick = [r for r in rows if r[4]]
-            for q, note, anchor, title, answer in quick:
-                source = f'<p class="q-src">{"出处" if zh else "From"}：<a href="{rel(note)}#{anchor}">{html.escape(title)}</a></p>'
-                out.append(f'<details class="qa" markdown="1">\n<summary>{html.escape(q)}</summary>\n\n'
-                           f'{rebase_links(answer, note, page)}\n\n{source}\n\n</details>\n')
-            checks = [r for r in rows if not r[4]]
-            if checks:
-                out.append(f'<p class="q-sub">{"再问自己（答案在笔记里）" if zh else "Ask yourself (the answer is in the note)"}</p>\n')
-                for q, note, anchor, title, _ in checks:
-                    out.append(f'- [{esc(q)}]({rel(note)}#{anchor}) <span class="q-src">{html.escape(title)}</span>')
-                out.append("")
-            figs = [v for v in viz if v.get("layer") == layer["id"] and v.get("anchor")]
-            if figs:
-                links = " · ".join(f'[{esc(v["zh" if zh else "en"])}]({rel(v["note"])}#{v["anchor"]})' for v in figs)
-                out.append(f'<p class="q-sub">{"想学透，而不只是过一遍：去知识板块动手玩" if zh else "To learn it rather than skim it: the live figures in the knowledge blocks"}</p>\n\n{links}\n')
+            source = target.src.relative_to(ROOT).as_posix().replace(".en.md", ".md")
+            if source == QUESTION_BANK:
+                continue
+            buckets[key]["rows"] += [
+                {"q": q, "answer": answer, "note": source, "anchor": anchor, "page": target}
+                for kind, _, anchor, q, answer in agent_api.questions(target.src.read_text(encoding="utf-8"))
+                if kind != "concept"]
+    cache[lang] = list(buckets.values())
+    return cache[lang]
+
+
+def bank_counts(lang: str) -> tuple:
+    """(questions, questions with a reference answer) across the whole bank."""
+    rows = [r for b in bank_buckets(lang) for r in b["rows"]]
+    return len(rows), sum(1 for r in rows if r["answer"])
+
+
+def question_bank_md(page) -> str:
+    """Self-check questions: every question the notes hold, track by track. A question with an
+    answer opens in place, with the note it comes from; one whose answer is the note itself links
+    back to it. Emitted as *markdown*, so headings land in the page outline, math renders, and links
+    go through the same rewriting as hand-written ones."""
+    zh = page.lang == "zh"
+    buckets = bank_buckets(page.lang)
+    home = BY_SRC.get("learn/README.md", {}).get(page.lang)
+    to = lambda target: os.path.relpath(target.src, page.src.parent).replace(os.sep, "/")
+    esc = html.escape
+
+    def where(source):
+        zone, index = curriculum.track_of(NAV, source)
+        if zone is None:
+            return ""
+        count = len(zone["stops"])
+        return (f'{esc(zone["zh"])}，第 {index + 1} 站，共 {count} 站' if zh
+                else f'{esc(zone["en"])}, stop {index + 1} of {count}')
+
+    def label(row):
+        """A stop's short name, else the note's title up to its colon: sidebar labels such as
+        "Review" repeat across notes."""
+        title = row["page"].title
+        head = re.split(r"[：:]", title, maxsplit=1)[0].strip()
+        return curriculum.stop_label(NAV, row["note"], page.lang) or (head if 1 < len(head) < len(title) else title)
+
+    total, answered_total = bank_counts(page.lang)
+    count = (f"{total} 道题 · {answered_total} 道有参考答案" if zh
+             else f"{total} questions · {answered_total} with a reference answer")
+    shows = [("all", "全部", "All"), ("answered", "有答案的", "With an answer"), ("ask", "再问自己", "Ask yourself")]
+    tools = (f'<div class="qb-tools" data-qbank-tools hidden>'
+             f'<button type="button" class="qb-random" data-qb="random">{"随机抽一题" if zh else "Random question"}</button>'
+             f'<div class="qb-show" role="group" aria-label="{"显示" if zh else "Show"}">'
+             + "".join(f'<button type="button" data-qb-show="{key}" aria-pressed="{"true" if key == "all" else "false"}">'
+                       f'{zh_label if zh else en_label}</button>' for key, zh_label, en_label in shows)
+             + f'</div><button type="button" class="qb-all" data-qb="open">{"全部展开" if zh else "Open all"}</button>'
+             f'<button type="button" class="qb-all" data-qb="close">{"全部收起" if zh else "Close all"}</button></div>')
+    index = []
+    for b in buckets:
+        name = esc(b["zh" if zh else "en"])
+        n = len(b["rows"])
+        if n:
+            index.append(f'<li><a href="#q-{esc(b["id"])}"><span>{name}</span><small>{n}</small></a></li>')
+        else:
+            index.append(f'<li><span class="qb-empty"><span>{name}</span><small>{"还没有题" if zh else "none yet"}</small></span></li>')
+    out = [f'<p class="qb-count">{count}</p>', "", tools, "",
+           f'<nav class="qb-index" aria-labelledby="qb-index-title"><p class="qb-index-title" id="qb-index-title">'
+           f'{"按学习线" if zh else "By track"}</p><ol>{"".join(index)}</ol></nav>', ""]
+    for b in buckets:
+        rows = b["rows"]
+        if not rows:
+            continue
+        answered = [r for r in rows if r["answer"]]
+        asks = [r for r in rows if not r["answer"]]
+        meta = f'{len(rows)} 道题 · {len(answered)} 道有答案' if zh else f'{len(rows)} questions · {len(answered)} with an answer'
+        if home and any(z["id"] == b["id"] and z.get("stops") for z in NAV.get("zone", [])):
+            meta += f' · <a href="{esc(to(home), quote=True)}#track-{esc(b["id"])}">{"这条线" if zh else "the track"}</a>'
+        out += [f'\n## {b["zh" if zh else "en"]} {{#q-{b["id"]}}}\n', f'<p class="q-meta">{meta}</p>\n']
+        if answered:
+            out.append('<div class="qa-list" markdown="1">\n')
+        for r in answered:
+            link = to(r["page"]) + (f'#{r["anchor"]}' if r["anchor"] else "")
+            title = esc(r["page"].title)
+            position = where(r["note"])
+            source = (f'<p class="qa-source"><span>{"出处" if zh else "From"} <a href="{esc(link, quote=True)}">{title}</a>'
+                      f'{(" · " + position) if position else ""}</span>'
+                      f'<a class="qa-open" href="{esc(link, quote=True)}">{"打开笔记" if zh else "Open the note"}</a></p>')
+            out.append(f'<details class="qa" markdown="1">\n<summary><span class="qa-q">{esc(r["q"])}</span>'
+                       f'<span class="qa-from">{esc(label(r))}</span></summary>\n\n'
+                       f'<div class="qa-answer" markdown="1">\n<p class="qa-answer-label">{"参考答案" if zh else "Reference answer"}</p>\n\n'
+                       f'{rebase_links(r["answer"], r["note"], page)}\n\n{source}\n\n</div>\n\n</details>\n')
+        if answered:
+            out.append('</div>\n')
+        if asks:
+            out.append(f'<div class="qa-ask">\n<p class="q-sub">{"再问自己 · 答案在笔记里" if zh else "Ask yourself · the answer is in the note"}</p>\n<ul>')
+            for r in asks:
+                link = to(r["page"]) + (f'#{r["anchor"]}' if r["anchor"] else "")
+                out.append(f'<li><a href="{esc(link, quote=True)}"><span class="qa-q">{esc(r["q"])}</span>'
+                           f'<span class="qa-from">{esc(label(r))} <span aria-hidden="true">↗</span></span></a></li>')
+            out.append('</ul>\n</div>\n')
     return "\n".join(out) + "\n"
 
 
@@ -1126,7 +1182,7 @@ def about_head_html(page) -> str:
 HOME = SITE / "home.toml"
 # Old links to home sections that now live only on GitHub (contributors, run locally, why, changelog)
 # land on the home footer, which links there; links inside the site go straight to the README.
-HOME_LEGACY_IDS = ("_3", "_4", "_5", "_6", "contributors", "contributors-reviewers", "changelog")
+HOME_LEGACY_IDS = ("_3", "_4", "_5", "_6", "contributors", "contributors-reviewers", "changelog", "interview-coach")
 
 
 @functools.cache
@@ -1255,29 +1311,17 @@ DOOR_FIGURES = {
                         for x, y, on in [(12, 22, 1), (66, 22, 1), (120, 22, 0), (174, 22, 0), (228, 22, 0),
                                          (12, 50, 1), (74, 50, 0), (136, 50, 0), (196, 50, 0),
                                          (12, 78, 0), (88, 78, 0), (164, 78, 0)])),
-    "interview": ('<rect class="df-card" x="56" y="26" width="148" height="62" rx="6"/>'
-                  '<rect class="df-card" x="46" y="17" width="148" height="62" rx="6"/>'
-                  '<rect class="df-card is-top" x="36" y="8" width="148" height="62" rx="6"/>'
-                  '<path class="df-text" d="M52 28H150M52 42H128"/>'
-                  '<rect class="df-chip" x="52" y="52" width="42" height="12" rx="6"/>'),
-    "practice": ('<path class="df-flow" d="M58 44H74M126 44H142M194 44H202M218 60V82H30V60"/>'
-                 '<rect class="df-box" x="6" y="28" width="52" height="32" rx="4"/>'
-                 '<rect class="df-box" x="74" y="28" width="52" height="32" rx="4"/>'
-                 '<rect class="df-box" x="142" y="28" width="52" height="32" rx="4"/>'
-                 '<rect class="df-box is-end" x="202" y="28" width="32" height="32" rx="4"/>'),
+    "self-check": ('<path class="df-rule" d="M12 16H228M12 42H228M12 68H228M12 94H228"/>'
+                   '<path class="df-text" d="M12 29H132M12 55H112M12 81H148"/>'
+                   '<path class="df-open" d="M214 24l6 5-6 5"/>'
+                   '<path class="df-shut" d="M214 50l6 5-6 5M214 76l6 5-6 5"/>'),
     "history": ("".join(f'<ellipse class="df-orbit" cx="120" cy="46" rx="{rx}" ry="{ry}" style="opacity:{o}"/>'
                         for rx, ry, o in [(108, 42, .3), (84, 33, .45), (60, 24, .6), (36, 15, .8)])
                 + '<circle class="df-sun" cx="120" cy="46" r="4"/><circle class="df-star" cx="196" cy="30" r="3"/>'
                   '<circle class="df-star" cx="58" cy="68" r="2.5"/>'),
 }
-PRACTICE_LABELS = {"zh": ["数据", "模型", "服务", "用"], "en": ["data", "model", "serve", "use"]}
-
-
 def door_figure(kind: str, lang: str) -> str:
     inner = DOOR_FIGURES[kind]
-    if kind == "practice":
-        inner += "".join(f'<text class="df-label" x="{x}" y="48">{label}</text>'
-                         for x, label in zip((32, 100, 168, 218), PRACTICE_LABELS[lang]))
     return f'<svg class="door-figure" viewBox="0 0 240 96" aria-hidden="true" focusable="false">{inner}</svg>'
 
 
@@ -1294,13 +1338,9 @@ def door_meta(page, category: str) -> str:
     if category == "learn":
         tracks, stops = track_counts()
         return f"{tracks} 条学习线 · {stops} 站" if zh else f"{tracks} tracks · {stops} stops"
-    if category == "interview":
-        rows = [row for rows in collect_bank(page).values() for row in rows]
-        answered = sum(1 for row in rows if row[4])
-        return f"{len(rows)} 道题 · {answered} 道带答案" if zh else f"{len(rows)} questions · {answered} with answers"
-    if category == "practice":
-        areas = sum(1 for group in NAV.get("group", []) if group.get("category") == "practice" and group["id"] != "practice")
-        return f"{areas} 个方向，从小项目到系统设计" if zh else f"{areas} areas, from a small project to system design"
+    if category == "self-check":
+        questions, answered = bank_counts(page.lang)
+        return f"{questions} 道题 · {answered} 道有参考答案" if zh else f"{questions} questions · {answered} with a reference answer"
     first, last, moments = history_span()
     return f"{first}–{last} · {moments} 个节点" if zh else f"{first} to {last} · {moments} moments"
 
@@ -1310,17 +1350,17 @@ def update_date(value, lang: str) -> str:
 
 
 def home_html(page) -> str:
-    """Below the cover: four doors into the site, the first calculation, what changed lately, the
-    interview coach, and the footer. Old anchors (#start-here, #whats-inside, ...) still land."""
+    """Below the cover: three doors (the tracks, the self-check questions, Tech history), the first
+    calculation, what changed lately, and the footer. Old anchors (#start-here, #whats-inside,
+    #interview-coach, ...) still land."""
     lang = "zh" if page.lang == "zh" else "en"
     esc = lambda value: html.escape(value, quote=True)
     data = home_data()
-    categories = {category["id"]: category for category in NAV.get("category", [])}
     doors = "".join(
-        f'<a class="home-door" href="{esc(categories[kind]["home"])}">{door_figure(kind, lang)}'
-        f'<strong>{esc(categories[kind][lang])}</strong><span>{esc(categories[kind]["blurb_" + lang])}</span>'
-        f'<small>{esc(door_meta(page, kind))}</small></a>'
-        for kind in ("learn", "interview", "practice", "history"))
+        f'<a class="home-door" href="{esc(door["href"])}">{door_figure(door["id"], lang)}'
+        f'<strong>{esc(door[lang])}</strong><span>{esc(door["blurb_" + lang])}</span>'
+        f'<small>{esc(door_meta(page, door["id"]))}</small></a>'
+        for door in data["doors"]["door"])
     updates = []
     for item in data["updates"]["item"]:
         target = BY_SRC.get(item["href"], {}).get(page.lang)
@@ -1330,7 +1370,6 @@ def home_html(page) -> str:
         updates.append(f'<li><time datetime="{item["date"].isoformat()}">{update_date(item["date"], lang)}</time>'
                        f'<a href="{esc(item["href"])}">{esc(target.title)}</a>'
                        + (f'<span>{esc(note)}</span>' if note else "") + '</li>')
-    coach = data["coach"]
     readme = "README.zh.md" if lang == "zh" else "README.md"
     foot_links = "".join(f'<a href="{esc(readme + "#" + link["readme"] if "readme" in link else link["href"])}">{esc(link[lang])}</a>'
                          for link in data["foot"]["links"])
@@ -1344,10 +1383,6 @@ def home_html(page) -> str:
         example_html(lang),
         f'<section class="home-block home-updates" aria-labelledby="recently-updated">'
         f'<h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol class="home-updates-list">{"".join(updates)}</ol></section>',
-        f'<section class="home-block home-coach" id="interview-coach" aria-labelledby="coach-title"><div>'
-        f'<h2 id="coach-title">{esc(coach["title_" + lang])}</h2><p>{esc(coach["text_" + lang])}</p>'
-        f'<p class="home-coach-credit">{inline_links(coach["credit_" + lang])}</p></div>'
-        f'<pre><code>{esc(coach["command"])}</code></pre></section>',
         f'<section class="home-block home-foot">{legacy}<nav aria-label="{"站点信息" if lang == "zh" else "About the site"}">'
         f'{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}</p></section>',
     ]
@@ -1367,6 +1402,7 @@ def my_reading_html(page) -> str:
 DYNAMIC_WIDGETS = {"question-bank": question_bank_md,
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
+                   "track-map-build": lambda page: curriculum.track_map(page, NAV, BY_SRC, "build"),
                    "reference-coverage": lambda page: curriculum.reference_coverage(page, BY_SRC, SITE / 'reference-coverage.toml'),
                    "appendix-coverage": lambda page: curriculum.appendix_coverage(page, BY_SRC, SITE / 'appendix-coverage.toml'),
                    "roadmap": roadmap_html, "blocks": blocks_html, "gallery": gallery_html,
@@ -2195,7 +2231,8 @@ def page_category(page):
 
 
 def tabs_html(page):
-    """Level 1, in the top bar on every page: the roadmap plus the big directions."""
+    """Level 1, in the top bar on every page: the big directions. With a single area (Foundations)
+    there is nothing to choose between, so the bar shows no tabs."""
     zh = page.lang == "zh"
     current = page_category(page)
     items = []
@@ -2204,6 +2241,8 @@ def tabs_html(page):
         target = pair and (pair.get(page.lang) or pair["zh"])
         if target:
             items.append((cat, page.rel(target.url)))
+    if len(items) < 2:
+        return ""
     active = ' class="active" aria-current="true"'
     links = "".join(f'<a href="{href}"{active if cat["id"] == current else ""}>'
                     f'<span>{both(cat, zh)[0]}</span></a>' for cat, href in items)
@@ -2306,7 +2345,7 @@ def hero_html(page) -> str:
             f'<div class="hero-return" data-reader-return data-tracks="{reader_tracks(page)}" '
             f'data-saved-href="{esc(source_href(page, "my-reading.md#saved"))}" '
             f'data-tracks-href="{esc(source_href(page, "learn/README.md#tracks"))}" '
-            f'data-interview-href="{esc(source_href(page, "interview/speedrun.md"))}" '
+            f'data-check-href="{esc(source_href(page, "learn/self-check.md#random"))}" '
             f'data-reading-href="{esc(source_href(page, "my-reading.md"))}"></div>'
             f'</div></section>')
 

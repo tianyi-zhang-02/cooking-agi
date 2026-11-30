@@ -76,7 +76,6 @@ flowchart LR
 | --- | --- |
 | [ML 数学面试主线](ml-math-interview.md) | Softmax / CE / LSE、L1 / L2、Bias–Variance、MLE / MAP、BLUE |
 | [白板手写工具箱](hand-write-kit.md) | 稳定实现、梯度与数值检查 |
-| [面试基础题](interview-basics.md) | attention、normalization、训练与推理、Egg Drop 与树上 DP |
 
 这些章节保留下来，是因为模型出现问题时，真正需要定位的往往正是这些细节：梯度从哪里断了、mask 遮错了谁、训练和生成为什么对不上。
 

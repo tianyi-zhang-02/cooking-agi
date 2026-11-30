@@ -401,5 +401,4 @@ longer best; known covariance structure motivates GLS.
 ## 继续阅读
 
 - [白板手写工具箱](hand-write-kit.md)：把这些公式写成稳定的 NumPy 实现
-- [面试基础题](interview-basics.md)：mask、normalization、梯度通路和常见 coding 题
 - [从线性模型到神经网络](from-linear-to-neural.md)：这些目标怎样进入模型训练

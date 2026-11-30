@@ -2,13 +2,13 @@
 
 **中文** · [English](choose-your-path.en.md)
 
-按你现在的目标找资料：基础入门、复习面试、读论文、动手做项目，或者补一个专题。每条路线都列了起点和建议练习。
+按你现在的目标找资料：基础入门、检查自己、读论文、看懂一个完整系统，或者补一个专题。每条路线都列了起点和建议练习。
 
 <nav class="study-route goal-route" aria-label="按目标选择阅读路线">
 <a href="#getting-started"><small>先建立理解</small><strong>我刚开始学 ML / LLM</strong><span>从一个预测问题，到 Transformer</span></a>
-<a href="#interviews"><small>准备技术面</small><strong>我需要复习和练代码</strong><span>基础问答、ML Coding 与算法</span></a>
+<a href="#check"><small>检查自己</small><strong>我想知道自己懂了多少</strong><span>笔记里的问题，和要写出来的代码</span></a>
 <a href="#research"><small>读懂研究</small><strong>我想看懂论文和实验</strong><span>机制、比较条件、复现与局限</span></a>
-<a href="#projects"><small>动手做东西</small><strong>我想搭一个能用的项目</strong><span>先跑通，再讨论设计与取舍</span></a>
+<a href="#projects"><small>看懂系统</small><strong>我想看一个完整系统怎样运转</strong><span>跟一次请求走一遍，再讨论设计与取舍</span></a>
 <a href="#topics"><small>只看感兴趣的</small><strong>我只想补一个专题</strong><span>后训练、评估、RAG、多模态、推理……</span></a>
 </nav>
 
@@ -26,17 +26,17 @@
 
 <span id="applications"></span>
 
-## 准备技术面：先找出自己卡在哪 {#interviews}
+<span id="interviews"></span>
 
-在[面试准备](../interview/README.md)里按需要选一块。已有基础可以直接看[快速复习](../interview/speedrun.md)，想系统补课可以看[按计划学习](../interview/study-plan.md)。路线中的小时数是参考，可以按自己的时间拆开学。
+## 检查自己：先找出卡在哪 {#check}
 
-先看岗位描述和已经收到的面试说明，不要因为标题都叫 MLE，就默认每一轮考的一样。各岗位先练什么、时间紧时先放什么，见[按岗位选练习](../interview/ai-roles-prep.md#routes)。还没有具体面试，也可以拿一道概念题、一个小实现试试。
+[自测题](self-check.md)把笔记里的问题按学习线排好。先不看笔记回答，再展开参考答案；没有现成答案的，答案就在那篇笔记里。
 
-1. **说不清原理**：去 [ML / LLM 基础问答](../interview/basics/README.md)。试着不看笔记回答，再用一个例子解释。
-2. **原理懂，代码写不出来**：去 [ML Coding](ml-exercises/README.md)。重点核对 shape、mask、梯度和边界条件。
-3. **写题慢或方法想不到**：去 [Python](../interview/python.md) 和 [LeetCode 方法](../interview/leetcode.md)，按方法练，不按题号背。
+1. **说不清原理**：选一条线的题，先用一个例子讲给自己听，再看答案。
+2. **原理懂，代码写不出来**：沿[从公式到代码](README.md#track-code)这条线练，重点核对 shape、mask、梯度和边界条件。
+3. **会写，但放不进一个系统**：做一道[系统设计题](system-design/README.md)，先写需求和预算。
 
-**练习建议：**独立完成一道题，解释思路，再换几个输入测试。需要准备设计题，接着看 [Feed / RAG / Memory](system-design/README.md)。
+**练习建议：**独立答完一道题，再改一个条件重新回答。
 
 ## 读研究：弄清它到底改了什么 {#research}
 
@@ -46,21 +46,15 @@
 2. [模型家族](../00-foundations/model-families/README.md)：带着同一组问题比较设计，而不是记版本名字。
 3. [评估基础](../07-evaluation/README.md)：看比较对象、数据、指标和消融，分清结果支持什么。
 
-**读完试一试：**用一页纸概括问题、方法、实验结果和待验证的疑问。能复算的例子自己算一遍；只做了局部验证，就说明验证范围。对后训练感兴趣，可以继续看[原理](../05-post-training/README.md)和[实验实践](../practice/post-training/README.md)。
+**读完试一试：**用一页纸概括问题、方法、实验结果和待验证的疑问。能复算的例子自己算一遍；只做了局部验证，就说明验证范围。对后训练感兴趣，可以继续看[原理](../05-post-training/README.md)。
 
-## 做项目：先让一条路径走通 {#projects}
+## 看懂系统：先让一条路径走通 {#projects}
 
-想沿同一条系统主线深入，先看[Production ML / AI Infra 学习路线](../practice/learning-routes.md)：从推荐结果到数据和实验，再拆服务、容量与故障。可以只读与你当前问题有关的一段。
+想沿同一条系统主线深入，读[一个上线的 ML 系统](README.md#track-production)这条线：从推荐结果到数据和实验，再拆服务、容量与故障。可以只读与你当前问题有关的一段。
 
-没做过完整应用，先从[本站与阅读清单](../practice/web-lab/README.md)开始。它不需要 GPU：看懂构建与 CI/CD，再连起页面、API 和数据库。
+想看框架里实际怎样跑，读[运行时与源码](README.md#track-runtime)：从一张请求地图走进 vLLM、SGLang 和 NeMo RL。
 
-已经会写基本程序，可以直接选自己想做的项目：
-
-- [推荐系统](../practice/recommender-systems/README.md)：沿着一次请求，看召回、排序、过滤与评估。
-- [RAG 知识库](../practice/rag/README.md)：从资料的版本和权限，到检索、引用和答案检查。
-- [后训练实验](../practice/post-training/README.md)：从要修的错误，到 SFT、数据 batch、多卡选择、checkpoint 和发布判断。
-
-**动手试一试：**跑通一个最小例子，再改一个条件。例如，删掉支持答案的文档，或中断训练后恢复，观察系统会怎样处理。准备设计面试，可以先做[系统设计题](system-design/README.md)，再对照项目实现检查方案。
+**动手试一试：**挑一次请求，改一个条件。例如，删掉支持答案的文档，或中断训练后恢复，说出系统会怎样处理。想自己设计一个，可以做[系统设计题](system-design/README.md)。
 
 ## 只想补一个专题，直接过去 {#topics}
 
@@ -88,7 +82,7 @@
 
 ## 想看全貌，或以后接着读 {#all-notes}
 
-全部内容分在[基础与原理](README.md)、[面试准备](../interview/README.md)、[工程实践](../practice/README.md)和[编年史](technology-timeline.md)中。路线只是不同的阅读顺序，指向同一份文章。
+全部内容都在[基础与原理](README.md)里，旁边是[编年史](technology-timeline.md)和[自测题](self-check.md)。路线只是不同的阅读顺序，指向同一份文章。
 
 右上角 **中文 / EN** 可以切换同一篇文章的语言。点标题下的「收藏本页」保存文章，之后在「我的阅读」里找回收藏和最近读过的页面。记录只在当前浏览器，换设备前可以在「设置」里导出备份。
 

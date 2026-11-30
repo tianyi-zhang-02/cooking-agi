@@ -846,7 +846,7 @@
     const links = el('p', {class: 'hero-return-links'}, [
       saved ? el('a', {href: returning.dataset.savedHref, text: say(`${saved} 篇收藏`, `${saved} saved ${saved === 1 ? 'note' : 'notes'}`)}) : null,
       el('a', {href: returning.dataset.tracksHref, text: say('换一条学习线', 'Pick another track')}),
-      el('a', {href: returning.dataset.interviewHref, text: say('快面试了', 'Interview soon')})]);
+      el('a', {href: returning.dataset.checkHref, text: say('测测自己', 'Check what you know')})]);
     const panel = el('div', {class: 'hero-tracks'}, [
       el('div', {class: 'hero-tracks-head'}, [el('h2', {text: say('你的学习线', 'Your tracks')}),
         el('a', {href: returning.dataset.readingHref, text: say('我的阅读 →', 'All of My reading →')})]),

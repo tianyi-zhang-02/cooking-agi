@@ -15,7 +15,7 @@ import paritycheck
 
 class DataSupervisionTests(unittest.TestCase):
     def test_bilingual_structure_anchors_and_examples(self):
-        for chapter in ("01-data-and-feedback/data-as-supervision", "practice/post-training/data-pipeline"):
+        for chapter in ("01-data-and-feedback/data-as-supervision",):
             chinese = (ROOT / f"{chapter}.md").read_text()
             english = (ROOT / f"{chapter}.en.md").read_text()
             self.assertEqual(paritycheck.shape(chinese), paritycheck.shape(english))
@@ -97,8 +97,7 @@ class DataSupervisionTests(unittest.TestCase):
                 matches = [page for page in pages if page.src == ROOT / relative]
                 self.assertEqual(len(matches), 1)
                 self.assertEqual(matches[0].section["group"], "data-retrieval")
-                for entry in ("01-data-and-feedback/README", "05-post-training/sft-and-its-ceiling",
-                              "practice/post-training/README", "practice/post-training/data-pipeline"):
+                for entry in ("01-data-and-feedback/README", "05-post-training/sft-and-its-ceiling"):
                     self.assertIn(f"data-as-supervision{suffix}.md", (ROOT / f"{entry}{suffix}.md").read_text())
         finally:
             build.NAV.clear()

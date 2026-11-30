@@ -2,19 +2,19 @@
 # README.zh.md expand <!-- widget:home --> into the blocks; GitHub shows the README sections instead
 # (they are marked repository-only for the site).
 #
-# Links are source paths, as in the notes (`interview/study-plan.md`); the build points them at
+# Links are source paths, as in the notes (`learn/start-small.md`); the build points them at
 # the page in the reader's language. Counts are never written here: the number of tracks and stops
-# comes from site/nav.toml, the questions from the question bank, the moments from the Tech history
+# comes from site/nav.toml, the questions from the self-check page, the moments from the Tech history
 # data. The numbers of the first calculation are computed from [example] below, and a test checks
-# that interview/speedrun-start(.en).md still works through the same inputs, targets and steps.
+# that learn/start-small(.en).md still works through the same inputs, targets and steps.
 
 [cover]   # under the title on the night sky
 eyebrow_zh = "Cooking AGI · 中英文学习笔记"
 eyebrow_en = "Cooking AGI · Notes in English and Chinese"
 title_zh = ["从模型原理，", "到完整的 AI 系统。"]
 title_en = ["Understand the model.", "See the whole system."]
-intro_zh = ["补基础、准备面试，或做一个项目。", "把散在各处的知识，放到一起慢慢讲清楚。"]
-intro_en = ["Foundations, interview practice, and working systems.", "One place to work through the ideas and the details."]
+intro_zh = ["从模型怎样计算，到训练它、运行它的系统。", "一次讲清一个概念，把推导和细节走完。"]
+intro_en = ["From how a model computes to the systems that train and serve it.", "One idea at a time, worked through in full."]
 search_zh = "搜索笔记：概念、模型或一道题"
 search_en = "Search notes: a concept, a model, or a question"
 # three ways in for a first visit; a returning reader sees where they were instead (reader-hub.js)
@@ -24,7 +24,7 @@ reading_zh = "正在读中文版"
 reading_en = "Reading in English"
 
 [[cover.way]]
-href = "interview/speedrun-start.md"
+href = "learn/start-small.md"
 title_zh = "从一个小模型开始"
 title_en = "From one small model"
 text_zh = "先弄清参数、loss 和梯度，再读 Transformer。会一点 Python 就够。"
@@ -34,15 +34,15 @@ text_en = "Parameters, loss and gradients first, then the Transformer. Some Pyth
 href = "learn/README.md#tracks"
 title_zh = "选一条学习线"
 title_en = "Pick a track"
-text_zh = "{tracks} 条线、{stops} 站，从 token 一路读到机器人。一站讲一个概念。"
-text_en = "{tracks} tracks and {stops} stops, from tokens to robots. Each stop is one idea."
+text_zh = "{tracks} 条线、{stops} 站，从 token 一路读到线上系统。一站讲一个概念。"
+text_en = "{tracks} tracks and {stops} stops, from tokens to serving systems. Each stop is one idea."
 
 [[cover.way]]
-href = "interview/speedrun.md"
-title_zh = "快面试了"
-title_en = "Interview soon"
-text_zh = "按手上的时间排好复习：写代码、排错、讲原理、讲项目。"
-text_en = "Review sized to the time you have: write code, debug, explain, and talk through a project."
+href = "learn/self-check.md#random"
+title_zh = "测测自己"
+title_en = "Check what you know"
+text_zh = "从笔记里抽一道题，先在心里答，再打开参考答案。"
+text_en = "One question at a time from the notes. Answer it in your head, then open the reference answer."
 
 [example]
 zh = "先算一次"
@@ -53,8 +53,8 @@ inputs = [1, 2]
 targets = [2, 4]
 weight = 1
 rates = [0.1, 1]          # the lesson's step, then the one it warns about
-lesson = "interview/speedrun-start.md#prediction"
-update = "interview/speedrun-start.md#update"
+lesson = "learn/start-small.md#prediction"
+update = "learn/start-small.md#update"
 steps_zh = ["预测", "算 loss", "更新参数"]
 steps_en = ["Predict", "Loss", "Update"]
 columns_zh = ["输入", "目标", "预测", "误差的平方"]
@@ -81,17 +81,42 @@ slope_zh = "斜率"
 slope_en = "slope"
 axis_zh = ["weight", "loss"]
 axis_en = ["weight", "loss"]
-caption_zh = "数字和起步路线里的算例一致；梯度这一步的推导见[为什么往这个方向改](interview/speedrun-start.md#update)。"
-caption_en = "The numbers are the worked example in Starting out; the gradient step is derived in [why the weight moves this way](interview/speedrun-start.md#update)."
+caption_zh = "数字和起步路线里的算例一致；梯度这一步的推导见[为什么往这个方向改](learn/start-small.md#update)。"
+caption_en = "The numbers are the worked example in Starting out; the gradient step is derived in [why the weight moves this way](learn/start-small.md#update)."
 read_zh = "读这一课"
 read_en = "Read the lesson"
 
-# Four doors into the site, one per area of site/nav.toml; each shows its blurb from there
+# Three doors: the tracks, the self-check questions and Tech history. The line under each name
+# (tracks and stops, questions, years and moments) is counted by the build.
 [doors]
-zh = "四个入口"
-en = "Four ways in"
-aside_zh = "每个部分读法不同，样子也不同。"
-aside_en = "Each part of the site reads differently, and looks it."
+zh = "三种读法"
+en = "Three ways to read"
+aside_zh = "按线读下去，读完测一测，或看看这些想法从哪里来。"
+aside_en = "Read the tracks in order, check yourself as you go, or see where the ideas came from."
+
+[[doors.door]]
+id = "learn"
+href = "learn/README.md#tracks"
+zh = "学习线"
+en = "Tracks"
+blurb_zh = "七条讲模型怎样工作，四条讲怎样把它搭起来、跑起来。"
+blurb_en = "Seven on how a model works, four on building and running it."
+
+[[doors.door]]
+id = "self-check"
+href = "learn/self-check.md"
+zh = "自测题"
+en = "Self-check questions"
+blurb_zh = "笔记里的问题按学习线排好，有参考答案的可以直接展开。"
+blurb_en = "The questions in the notes, by track. Open a reference answer where there is one."
+
+[[doors.door]]
+id = "history"
+href = "learn/technology-timeline.md"
+zh = "编年史"
+en = "Tech history"
+blurb_zh = "电力、芯片、软件、数据和模型，这些想法从哪里来。"
+blurb_en = "Power, chips, software, data and models: where the ideas in the tracks came from."
 
 # What changed lately, newest first. The title comes from the page itself; `note` adds what changed.
 [updates]
@@ -108,18 +133,6 @@ href = "00-foundations/deep-dives/kv-cache-and-inference.md"
 note_zh = "新增可视化实验，代码和讲解一步步对应"
 note_en = "now with a visual lab, and the same step in code"
 
-[[updates.item]]
-date = 2026-11-21
-href = "practice/learning-routes.md"
-
-[coach]
-title_zh = "在 AI 助手里练面试"
-title_en = "Practice with your AI agent"
-text_zh = "在 Claude Code 或 Codex 里对照这些笔记模拟面试：一次一道题，根据回答追问，并在本地记下要复习的地方。"
-text_en = "A mock interview against these notes in Claude Code or Codex: one question at a time, follow-ups on your answer, and a local record of what to revisit."
-credit_zh = "用法见 [skills/README.md](skills/README.md)，由读者 [@Juggernaut0825](https://github.com/Juggernaut0825) 贡献。"
-credit_en = "See [skills/README.md](skills/README.md). Contributed by [@Juggernaut0825](https://github.com/Juggernaut0825)."
-command = "npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-agi-interview"
 
 [foot]
 links = [

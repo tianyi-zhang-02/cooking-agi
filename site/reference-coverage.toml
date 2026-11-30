@@ -133,7 +133,5 @@ topics = [
 zh = "附录 · 原创练习与复习"
 en = "Appendices · Original practice & review"
 topics = [
-  {zh="面试知识复习 · 不转载私人面试题", en="Interview preparation · no private interview questions", state="overview", notes=["learn/ml-exercises/README.md"]},
-  {zh="LeetCode 可迁移方法", en="Transferable algorithm patterns", state="article", notes=["interview/leetcode.md"]},
   {zh="PyTorch 与深度学习入门", en="PyTorch & deep-learning practice", state="article", notes=["00-foundations/pytorch/README.md", "00-foundations/pytorch/tensors-and-storage.md", "00-foundations/pytorch/operations-and-shapes.md", "00-foundations/pytorch/autograd.md", "00-foundations/pytorch/training-loop.md"]},
 ]

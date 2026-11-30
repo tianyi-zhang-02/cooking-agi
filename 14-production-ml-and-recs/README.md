@@ -32,14 +32,14 @@
 
 | 模块 | 深入阅读 | 带着什么问题去读 |
 | --- | --- | --- |
-| 候选生成 | [召回](../practice/recommender-systems/02-candidate-retrieval.md) · [为什么双塔](../practice/recommender-systems/06-why-two-towers.md) | 哪些东西能提前计算？候选数量怎样影响成本和覆盖？ |
-| 排序与重排 | [排序与多样性](../practice/recommender-systems/03-ranking-and-diversity.md) | 分数预测什么？排序后还要满足哪些约束？ |
-| 特征与训练 | [数据到模型](../practice/ml-system/data-to-model.md) · [数据在教什么](../01-data-and-feedback/data-as-supervision.md) | 每个标签和特征在什么时候才确定？ |
-| 评估 | [评估小实验](../practice/recommender-systems/05-evaluation-lab.md) · [对照与切片](../07-evaluation/ablation-and-slices.md) | 比较时变了哪一个条件？哪些用户没有被总体指标代表？ |
-| 发布与反馈 | [服务生命周期](../practice/recommender-systems/08-serving-lifecycle.md) · [上线与反馈](../practice/ml-system/serving-and-feedback.md) | 模型回滚时，特征、索引和配置是否也能一起退回？ |
+| 候选生成 | [双塔](../04-search/dual-encoder.md) · [向量索引](../04-search/vector-indexes.md) | 哪些东西能提前计算？候选数量怎样影响成本和覆盖？ |
+| 排序与重排 | [一次推荐请求](ranking-system.md) | 分数预测什么？排序后还要满足哪些约束？ |
+| 特征与训练 | [数据到模型](ml-system/data-to-model.md) · [数据在教什么](../01-data-and-feedback/data-as-supervision.md) | 每个标签和特征在什么时候才确定？ |
+| 评估 | [数据与实验](data-and-experiments.md) · [对照与切片](../07-evaluation/ablation-and-slices.md) | 比较时变了哪一个条件？哪些用户没有被总体指标代表？ |
+| 发布与反馈 | [上线与反馈](ml-system/serving-and-feedback.md) | 模型回滚时，特征、索引和配置是否也能一起退回？ |
 
 ## 谁负责哪一段 {#ownership}
 
 数据、模型、平台和产品往往由不同的人负责。学全链路不是要求一个人做完所有工作，而是要能说清边界：输入缺了怎么办，版本不匹配由谁拦下，指标异常先找谁，以及修复后如何证明问题确实消失。
 
-下一条[AI Infra 路线](../15-ai-infrastructure-and-distributed-systems/README.md)从同一个产品继续往下拆：请求为什么排队，副本为什么没及时接住流量，训练作业和在线服务又该怎样共享资源。五个方向之间的关系见[系统学习路线](../practice/learning-routes.md)。
+下一条[AI Infra 路线](../15-ai-infrastructure-and-distributed-systems/README.md)从同一个产品继续往下拆：请求为什么排队，副本为什么没及时接住流量，训练作业和在线服务又该怎样共享资源。

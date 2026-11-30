@@ -76,7 +76,6 @@ Start with the [model-family map](model-families/README.en.md) for the reading m
 | --- | --- |
 | [ML interview mathematics: the main line](ml-math-interview.en.md) | Softmax / CE / LSE, L1 / L2, Bias–Variance, MLE / MAP, BLUE |
 | [Whiteboard hand-writing kit](hand-write-kit.en.md) | stable implementations, gradients, and numerical checks |
-| [Interview basics](interview-basics.en.md) | attention, normalization, training vs. inference, Egg Drop, and tree DP |
 
 These chapters are useful when a model misbehaves: they help you trace an interrupted gradient, find positions hidden by an incorrect mask, and explain a mismatch between training and generation.
 

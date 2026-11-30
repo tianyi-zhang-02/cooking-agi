@@ -110,7 +110,7 @@ for (const gesture of [{button: 0, ctrlKey: true}, {button: 0, metaKey: true},
   assert.equal(newTab.redirected, null);
   assert.equal(newTab.local.get(keys.choice), 'en');
 }
-const questionBank = simulate({href: base + 'interview/questions.html', prefix: '../',
+const questionBank = simulate({href: base + 'learn/self-check.html', prefix: '../',
   local: new Map([[keys.choice, 'zh']])});
 questionBank.handlers.click({target: {closest: () => ({href: base + 'learn/index.html',
   dataset: {}, hasAttribute: () => false})}, button: 0});

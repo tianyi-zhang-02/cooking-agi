@@ -138,9 +138,9 @@ class LanguageEntryTests(unittest.TestCase):
 
     def test_home_cover_offers_three_ways_and_names_the_language(self):
         # issue #77 kept: the home page goes straight on, now from the three ways on the cover
-        expected = {'en': (['interview/speedrun-start.en.html', 'learn/index.en.html#tracks', 'interview/speedrun.en.html'],
+        expected = {'en': (['learn/start-small.en.html', 'learn/index.en.html#tracks', 'learn/self-check.en.html#random'],
                            'Reading in English', 'index.zh.html', 'zh'),
-                    'zh': (['interview/speedrun-start.html', 'learn/index.html#tracks', 'interview/speedrun.html'],
+                    'zh': (['learn/start-small.html', 'learn/index.html#tracks', 'learn/self-check.html#random'],
                            '正在读中文版', 'index.html?lang=en', 'en')}
         for language, (targets, reading, other, switch) in expected.items():
             with self.subTest(language=language):
@@ -164,7 +164,7 @@ class LanguageEntryTests(unittest.TestCase):
                     self.assertTrue(track['href'].endswith('#track-' + track['id']))
                     for stop in track['stops']:
                         self.assertRegex(stop['id'], r'^note-[a-f0-9]{16}$')
-                for attribute in ('data-saved-href', 'data-tracks-href', 'data-interview-href', 'data-reading-href'):
+                for attribute in ('data-saved-href', 'data-tracks-href', 'data-check-href', 'data-reading-href'):
                     self.assertIn(attribute, slot.group(2))
 
     def test_home_navigation_stays_in_its_language(self):
@@ -199,25 +199,26 @@ class LanguageEntryTests(unittest.TestCase):
 
     def test_home_blocks_come_from_home_toml_and_the_navigation(self):
         data = build.home_data()
-        categories = {category['id']: category for category in self.nav['category']}
         for language in ['en', 'zh']:
             with self.subTest(language=language):
                 page = self.home[language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)
-                self.assertEqual(heads[:4], [data['doors'][language], data['example'][language], data['updates'][language],
-                                             data['coach']['title_' + language]])
-                # four doors, one per area, each with the area's own name and blurb from nav.toml
+                self.assertEqual(heads[:3], [data['doors'][language], data['example'][language], data['updates'][language]])
+                self.assertNotIn('interview-coach" aria', page.body)       # the coach left with the interview skill
+                # three doors: the tracks, the self-check questions and Tech history, named in home.toml
                 doors = re.findall(r'<a class="home-door" href="([^"]+)"><svg.*?</svg><strong>(.*?)</strong><span>(.*?)</span><small>(.*?)</small></a>', page.body, re.S)
-                self.assertEqual([title for _, title, _, _ in doors],
-                                 [categories[kind][language] for kind in ('learn', 'interview', 'practice', 'history')])
-                for (_, _, blurb, _), kind in zip(doors, ('learn', 'interview', 'practice', 'history')):
-                    self.assertEqual(html.unescape(blurb), categories[kind]['blurb_' + language])
+                self.assertEqual([title for _, title, _, _ in doors], [door[language] for door in data['doors']['door']])
+                for (_, _, blurb, _), door in zip(doors, data['doors']['door']):
+                    self.assertEqual(html.unescape(blurb), door['blurb_' + language])
                 tracks, stops = build.track_counts()
                 self.assertIn(f'{tracks}', doors[0][3])
                 self.assertIn(f'{stops}', doors[0][3])
+                questions, answered = build.bank_counts(language)
+                self.assertIn(f'{questions}', doors[1][3])
+                self.assertIn(f'{answered}', doors[1][3])
                 first, last, moments = build.history_span()
-                self.assertIn(str(moments), doors[3][3])
+                self.assertIn(str(moments), doors[2][3])
                 # recent updates: the page's own title, newest first
                 items = data['updates']['item']
                 self.assertEqual([item['date'] for item in items], sorted((item['date'] for item in items), reverse=True))
@@ -227,7 +228,7 @@ class LanguageEntryTests(unittest.TestCase):
                 # GitHub keeps the routes table and the contribution details
                 source = page.src.read_text()
                 table = re.search(r'^\| .+ \|\n\| --- \| --- \|\n((?:\|.+\|\n)+)', source, re.M).group(1)
-                self.assertEqual(len(table.strip().splitlines()), 5)
+                self.assertEqual(len(table.strip().splitlines()), 4)
                 self.assertIn('CODEOWNER', source)
 
     def test_links_to_sections_that_moved_to_github_go_there(self):
@@ -243,15 +244,18 @@ class LanguageEntryTests(unittest.TestCase):
 
     def test_existing_articles_keep_their_urls(self):
         for language, suffix in [('zh', ''), ('en', '.en')]:
-            self.assertEqual(build.BY_SRC['interview/ai-roles-prep.md'][language].url, f'interview/ai-roles-prep{suffix}.html')
+            self.assertEqual(build.BY_SRC['14-production-ml-and-recs/ranking-system.md'][language].url,
+                             f'14-production-ml-and-recs/ranking-system{suffix}.html')
+            # the removed areas' pages forward to the closest note
+            self.assertEqual(self.nav['redirects'][f'interview/ai-roles-prep{suffix}.html'], f'learn/index{suffix}.html')
             self.assertEqual(build.BY_SRC['learn/README.md'][language].url, f'learn/index{suffix}.html')
 
     def test_question_bank_links_to_foundations_in_its_language(self):
         for language, suffix, label in [('zh', '', '基础与原理'), ('en', '.en', 'Foundations')]:
             with self.subTest(language=language):
-                page = build.BY_SRC['interview/questions.md'][language]
+                page = build.BY_SRC['learn/self-check.md'][language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
-                self.assertIn(f'<a href="../learn/index{suffix}.html">{label}</a>', page.body)
+                self.assertIn(f'<a href="index{suffix}.html">{label}</a>', page.body)
 
     def test_home_readmes_resolve_to_pages_not_github_sources(self):
         page = build.BY_SRC['learn/README.md']['en']
@@ -326,15 +330,14 @@ class LanguageEntryTests(unittest.TestCase):
         for language, filename in [('en', 'README.md'), ('zh', 'README.zh.md')]:
             text = (build.ROOT / filename).read_text()
             route_section = re.split(r'(?m)^## ', text)[1]
-            self.assertEqual(len(re.findall(r'(?m)^- \*\*\[', route_section)), 4)
+            self.assertEqual(len(re.findall(r'(?m)^- \*\*\[', route_section)), 3)
             local = {target.split('#')[0] for target in re.findall(r'\]\(([^)]+)\)', text)
                      if not target.startswith(('https:', 'http:', '#'))}
             for target in local:
                 self.assertTrue((build.ROOT / target).is_file(), target)
             routes[language] = {target.replace('.en.md', '.md') for target in local
                                 if target not in {'README.md', 'README.zh.md'}}
-            self.assertTrue({'learn/README.md', 'interview/README.md',
-                             'practice/README.md',
+            self.assertTrue({'learn/README.md', 'learn/self-check.md',
                              'learn/coverage.md', 'learn/technology-timeline.md'} <= routes[language])
         self.assertEqual(routes['en'], routes['zh'])
 
@@ -347,8 +350,9 @@ class LanguageEntryTests(unittest.TestCase):
             suffix = '.en.html' if language == 'en' else '.html'
             output = build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
             links |= {attrs['href'] for tag, attrs in Elements(output).elements if tag == 'a' and 'href' in attrs}
-            for chapter in ['learn', 'interview', 'practice']:
-                self.assertIn(f'{chapter}/index{suffix}', links)
+            self.assertIn(f'learn/index{suffix}', links)
+            self.assertIn(f'learn/self-check{suffix}', links)
+            self.assertFalse(any(target.startswith(('interview/', 'practice/')) for target in links))
             self.assertIn('learn/coverage' + suffix, links)
             self.assertFalse(any('quant/' in target or 'discussions/' in target or 'career/' in target
                                  for target in links))

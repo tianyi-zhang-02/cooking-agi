@@ -78,7 +78,7 @@ assert np.allclose(direct, [0.0, -1000.0])
 
 $$\frac{\partial \mathcal{L}}{\partial z_2} = \frac{\sigma(z_2)-y}{N} \quad\longrightarrow\quad \frac{\partial \mathcal{L}}{\partial W_2} = a_1^\top \frac{\partial \mathcal{L}}{\partial z_2} \quad\longrightarrow\quad \frac{\partial \mathcal{L}}{\partial z_1} = \left(\frac{\partial \mathcal{L}}{\partial z_2} W_2^\top\right)\odot \mathbb{1}[z_1 > 0]$$
 
-**注意分母**：整个 $p-y$ 都要除以 $N$。如果换成 $\frac{1}{N}\sum_i(p_i-y_i)^2$，梯度是 $2(p-y)p(1-p)/N$；若 loss 还带 $1/2$，系数 2 才会消失。例子：$N=2,p=0.8,y=1$，单个 logit 的 mean-BCE 梯度是 -0.1。不要把单样本公式和 batch 平均混在一起，见[面试基础题](interview-basics.md)。
+**注意分母**：整个 $p-y$ 都要除以 $N$。如果换成 $\frac{1}{N}\sum_i(p_i-y_i)^2$，梯度是 $2(p-y)p(1-p)/N$；若 loss 还带 $1/2$，系数 2 才会消失。例子：$N=2,p=0.8,y=1$，单个 logit 的 mean-BCE 梯度是 -0.1。不要把单样本公式和 batch 平均混在一起。
 
 写完解析梯度，可以选一个参数，用中心差分对照：
 
@@ -94,7 +94,6 @@ $$\frac{\partial \mathcal{L}}{\partial \theta} \approx \frac{\mathcal{L}(\theta 
 
 ## 继续阅读 {#_7}
 
-- [面试基础题：大半在问同一件事](interview-basics.md)：概念那一半
 - [多头注意力](core/multi-head-attention.md) · [归一化](core/normalization.md) · [解码策略](core/decoding.md)
 - [参考实现](code/)：`interview_kit.py` 是这页的配套，`attention_numpy.py` 是完整的多头版本
 

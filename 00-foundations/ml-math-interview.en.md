@@ -213,5 +213,4 @@ zero, but it is no longer best; when the covariance structure is known, consider
 ## Where to read next
 
 - [Whiteboard hand-writing kit](hand-write-kit.en.md): turn these formulas into stable NumPy implementations
-- [Interview basics](interview-basics.en.md): masks, normalization, gradient paths, and common coding questions
 - [From linear models to neural networks](from-linear-to-neural.en.md): how these objectives enter model training
