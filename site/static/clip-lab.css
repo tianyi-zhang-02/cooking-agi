@@ -1,30 +1,40 @@
-.clip-lab { margin: 1.8rem 0; padding: 1.25rem; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r-10); }
-.clip-heading { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
-.clip-heading strong { font-size: var(--fs-16); }
-.clip-lab button, .clip-lab select { color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-4); padding: .45rem .6rem; min-height: 40px; font: inherit; font-size: var(--fs-13); }
-.clip-lab button { cursor: pointer; }
-.prose .clip-subtitle, .prose .clip-hint { font-size: var(--fs-13); line-height: 1.8; color: var(--muted); }
+/* CLIP: match 3 images with their captions. The shared lab frame in style.css: one hairline frame,
+   one button (.lab-btn), 13px labels over mono values, colours from the tokens only. Ember marks
+   only the query being read. */
+.clip-lab { margin: 2.2rem 0; padding: 18px 20px 20px; border: 1px solid var(--rule); border-radius: var(--r-4); }
+.clip-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
+.clip-heading strong { color: var(--ink); font-size: calc(17px * var(--text-scale, 1)); font-weight: 600; line-height: 1.5; }
+.clip-heading .lab-btn { flex: none; }
+.clip-lab select {
+  min-height: 40px; padding: 0 10px;
+  border: 1px solid var(--rule); border-radius: var(--r-4); background: none; color: var(--ink-soft);
+  font: var(--fs-14) var(--body); cursor: pointer;
+}
+:root .prose .clip-lab p.clip-subtitle { margin: .4rem 0 0; color: var(--muted); font-size: var(--fs-13); line-height: 1.75; }
 .clip-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
-.clip-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: var(--fs-12); color: var(--ink-soft); min-width: 0; }
+.clip-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--muted); font-size: var(--fs-13); min-width: 0; }
 .clip-controls select, .clip-controls input { width: 100%; min-width: 0; }
-.clip-controls output { margin-left: auto; font-family: var(--mono); }
+.clip-controls output { margin-left: auto; color: var(--ink); font: var(--fs-14) var(--mono); }
 .clip-controls input { accent-color: var(--ink); }
 .clip-matrix-wrap { overflow-x: auto; }
-.prose .clip-matrix { display: table; width: 100%; table-layout: fixed; margin: 0; font-size: var(--fs-12); border-collapse: separate; border-spacing: 4px; }
-.clip-matrix caption { text-align: left; color: var(--muted); font-size: var(--fs-12); line-height: 1.7; padding: .5rem 0; }
+.prose .clip-matrix { display: table; width: 100%; table-layout: fixed; margin: 0; font-size: var(--fs-13); border-collapse: separate; border-spacing: 4px; }
+.clip-matrix caption { text-align: left; color: var(--muted); font-size: var(--fs-13); line-height: 1.7; padding: .5rem 0; }
 .prose .clip-matrix th, .prose .clip-matrix td { padding: .6rem .2rem; text-align: center; white-space: normal; overflow-wrap: anywhere; border: 1px solid transparent; }
-.prose .clip-matrix th { font-weight: 500; }
-.prose .clip-matrix td { background: var(--paper); color: var(--muted); border-radius: var(--r-4); }
+.prose .clip-matrix th { color: var(--muted); font-weight: 400; }
+.prose .clip-matrix td { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--muted); border-radius: var(--r-2); }
 .prose .clip-matrix .is-selected { background: var(--ember-bg); color: var(--ink); }
 .prose .clip-matrix .is-pair { border-color: var(--muted); }
 .clip-matrix b, .clip-matrix small { display: block; font-family: var(--mono); }
-.clip-matrix b { font-size: var(--fs-14); }
-.clip-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin-top: 1rem; }
-.clip-metrics div { padding-top: .65rem; border-top: 1px solid var(--rule); }
-.clip-metrics span { display: block; color: var(--muted); font-size: var(--fs-11); line-height: 1.6; }
-.clip-metrics strong { display: block; margin-top: .35rem; font-family: var(--mono); font-size: var(--fs-19); }
+.clip-matrix b { font-size: var(--fs-14); font-weight: 400; }
+/* readouts: a 13px label over a mono value, one hairline above */
+.clip-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin-top: 1rem; padding-top: 14px; border-top: 1px solid var(--rule-soft); }
+.clip-metrics span { display: block; color: var(--muted); font-size: var(--fs-13); line-height: 1.5; }
+.clip-metrics strong { display: block; margin-top: .3rem; color: var(--ink); font: 400 var(--fs-16) var(--mono); }
+.prose .clip-hint { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--rule-soft); color: var(--ink-soft); font-size: calc(16px * var(--text-scale, 1)); line-height: 1.75; }
+@media (max-width: 640px) {
+  .clip-lab { padding: 16px; }
+}
 @media (max-width: 540px) {
-  .clip-lab { padding: .8rem; }
   .clip-controls { grid-template-columns: 1fr; gap: .7rem; }
   .clip-metrics { gap: .5rem; }
 }

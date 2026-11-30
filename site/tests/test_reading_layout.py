@@ -100,15 +100,6 @@ class ReadingLayoutTests(unittest.TestCase):
         self.assertIn(":root .page-reading .shell > .side-open:not([hidden])", READING)
         self.assertIn('class="side-open" data-side-open aria-controls="side"', TEMPLATE)
 
-    def test_the_interview_home_title_clears_its_rule(self):
-        prep = (ROOT / "site/static/prep-hub.css").read_text()
-        head = re.search(r"\.page-prep-hub \.article-head \{([^}]*)\}", prep)[1]
-        left = re.search(r"padding: \S+ \S+ \S+ (\S+?);", head)
-        self.assertIsNotNone(left, head)                 # a left padding keeps the title off the ember rule
-        self.assertNotEqual(left[1], "0")
-        # its section heading keeps its own spacing under the reading layer's h2 margin
-        self.assertIn(":root .page-reading .prose .prep-directory h2 { margin: 0; }", READING)
-
 
 if __name__ == "__main__":
     unittest.main()

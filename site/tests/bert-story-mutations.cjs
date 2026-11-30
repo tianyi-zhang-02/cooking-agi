@@ -29,7 +29,7 @@ const mutations = [
   ["missing token label", 'data-token-label></span>', 'data-missing-label></span>'],
   ["missing token controls", 'data-token="${index}"', 'data-missing-token="${index}"'],
   ["missing task controls", 'data-task="${value}"', 'data-missing-task="${value}"'],
-  ["missing play control", '<button type="button" data-play>${text.play}</button>', ""],
+  ["missing play control", '<button type="button" class="lab-btn" data-play>${text.play}</button>', ""],
   ["broken token render selector", 'querySelectorAll("[data-token]")', 'querySelectorAll("[data-missing-token]")'],
   ["broken delegated event", 'root.addEventListener("click"', 'root.addEventListener("unused-click"'],
   ["token click ignores selection", 'query = Number(control.dataset.token);', 'query = 2;'],

@@ -187,8 +187,7 @@
     unknown: copy('无法判断', 'Unknown'), review: copy('待复核', 'Review')}[value]);
 
   function heading(title, subtitle, titleId) {
-    return '<div class="jl-heading"><h3 id="' + titleId + '">' + title + '</h3><span class="jl-tag">' +
-      copy('本地演示', 'Local demo') + '</span></div><p class="jl-caption">' + subtitle + '</p>';
+    return '<div class="jl-heading"><h3 id="' + titleId + '">' + title + '</h3></div><p class="jl-caption">' + subtitle + '</p>';
   }
 
   function mountWalkthrough(root, titleId) {
@@ -296,7 +295,7 @@
       '<div class="jl-pair"><section><h4>' + copy('用户请求', 'User request') + '</h4><p data-task></p></section>' +
       '<section><h4>' + copy('候选回答', 'Candidate') + '</h4><p data-candidate></p></section></div>' +
       '<label class="jl-check"><input type="checkbox" data-evidence checked> ' + copy('提供额外证据', 'Supply additional evidence') + '</label>' +
-      '<div class="jl-evidence" data-evidence-text></div><button type="button" data-reveal>' + copy('看参考判断', 'Reveal reference judgment') +
+      '<div class="jl-evidence" data-evidence-text></div><button type="button" class="lab-btn is-primary" data-reveal>' + copy('看参考判断', 'Reveal reference judgment') +
       '</button><div class="jl-result" data-result aria-live="polite"></div>';
     const sceneControl = root.querySelector('[data-scenario]');
     const criterionControl = root.querySelector('[data-criterion]');
@@ -336,7 +335,7 @@
       '<div class="jl-controls"><label>' + copy('让“裁判”按什么选', 'How the “judge” chooses') + '<select data-policy>' +
       option('first', copy('总选第一个', 'Always choose first')) + option('longer', copy('偏爱长回答', 'Prefer the longer answer')) +
       option('policy', copy('按给定政策选', 'Follow the supplied policy')) + '</select></label>' +
-      '<button type="button" data-swap>' + copy('交换显示位置', 'Swap display order') + '</button></div>' +
+      '<button type="button" class="lab-btn" data-swap>' + copy('交换显示位置', 'Swap display order') + '</button></div>' +
       '<div class="jl-pair" data-answers></div><div class="jl-result" data-result aria-live="polite"></div>';
     let order = ['answer-A', 'answer-B'];
     function update() {
@@ -366,9 +365,9 @@
     let counts = [...presets.center];
     root.innerHTML = heading(copy('平均分相同，里面发生了什么？', 'Same average. What happened underneath?'),
       copy('手动调整虚构频数，不会生成真实评分。均值、总体方差和分布熵随之变化。', 'Edit fictional counts, not real model samples. Mean, population variance, and distribution entropy update.'), titleId) +
-      '<div class="jl-actions"><button type="button" data-preset="center">' + copy('都给 3', 'All 3') +
-      '</button><button type="button" data-preset="split">' + copy('1 / 5 两极', 'Split 1 / 5') +
-      '</button><button type="button" data-preset="four">' + copy('多数给 4', 'Mostly 4') + '</button></div>' +
+      '<div class="jl-actions lab-seg" role="group" aria-label="' + copy('预设频数', 'Preset counts') + '"><button type="button" class="lab-btn" data-preset="center">' + copy('都给 3', 'All 3') +
+      '</button><button type="button" class="lab-btn" data-preset="split">' + copy('1 / 5 两极', 'Split 1 / 5') +
+      '</button><button type="button" class="lab-btn" data-preset="four">' + copy('多数给 4', 'Mostly 4') + '</button></div>' +
       '<div class="jl-bars" data-bars aria-hidden="true"></div><div class="jl-score-controls">' +
       counts.map((count, index) => '<label>' + copy('分数 ', 'Score ') + (index + 1) + '<output data-count-label="' + index +
         '" aria-label="' + copy((index + 1) + ' 分的频数', 'Frequency of score ' + (index + 1)) +

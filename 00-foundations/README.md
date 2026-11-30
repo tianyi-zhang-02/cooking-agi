@@ -12,14 +12,6 @@
 
 ## 一条主线走到底
 
-<div class="learning-path">
-  <a href="core/tokenization.md"><span>01</span><strong>Tokenization</strong><small>字符串怎样变成模型能处理的离散 ID</small></a>
-  <a href="core/recurrent-models.md"><span>02</span><strong>RNN → LSTM</strong><small>用隐藏状态保存前面读到的信息</small></a>
-  <a href="core/seq2seq.md"><span>03</span><strong>Seq2Seq</strong><small>encoder 理解输入，decoder 逐步生成输出</small></a>
-  <a href="core/vanilla-transformer.md"><span>04</span><strong>Vanilla Transformer</strong><small>用 self-attention 与 cross-attention 取代递归</small></a>
-  <a href="core/decoder-only.md"><span>05</span><strong>Decoder-only LM</strong><small>用 next-token prediction 组织输入和输出</small></a>
-</div>
-
 ```mermaid
 flowchart LR
     A["文本"] --> B["Token IDs"]
@@ -32,12 +24,12 @@ flowchart LR
 
 ## 第一层：必须知道
 
-<div class="curriculum-grid">
-  <a class="curriculum-card" href="core/tokenization.md"><span class="card-step">01 · Input</span><h3>Tokenization</h3><p>模型看不见文字。先看看一句话怎样被切分、编号，再变成向量。</p><b>阅读 →</b></a>
-  <a class="curriculum-card" href="core/recurrent-models.md"><span class="card-step">02 · State</span><h3>RNN 与 LSTM</h3><p>如果只能从左往右读，过去该保存在什么状态里？普通 RNN 又为什么容易遗忘？</p><b>阅读 →</b></a>
-  <a class="curriculum-card" href="core/seq2seq.md"><span class="card-step">03 · Mapping</span><h3>Seq2Seq</h3><p>一段输入怎样变成另一段不同长度的输出，以及 attention 为什么会成为必要机制。</p><b>阅读 →</b></a>
-  <a class="curriculum-card" href="core/vanilla-transformer.md"><span class="card-step">04 · Attention</span><h3>Vanilla Transformer</h3><p>先从 2017 原版看清三处 attention 的输入来源和作用，再理解现代变体。</p><b>阅读 →</b></a>
-  <a class="curriculum-card" href="core/decoder-only.md"><span class="card-step">05 · Generation</span><h3>Decoder-only</h3><p>把 prompt 和答案放进同一条序列后，模型怎么用 next-token loss 学习生成。</p><b>阅读 →</b></a>
+<div class="curriculum-grid is-numbered">
+  <a class="curriculum-card" href="core/tokenization.md"><span class="card-step">01</span><h3>Tokenization</h3><p>模型看不见文字。先看看一句话怎样被切分、编号，再变成向量。</p><b>阅读 →</b></a>
+  <a class="curriculum-card" href="core/recurrent-models.md"><span class="card-step">02</span><h3>RNN 与 LSTM</h3><p>如果只能从左往右读，过去该保存在什么状态里？普通 RNN 又为什么容易遗忘？</p><b>阅读 →</b></a>
+  <a class="curriculum-card" href="core/seq2seq.md"><span class="card-step">03</span><h3>Seq2Seq</h3><p>一段输入怎样变成另一段不同长度的输出，以及 attention 为什么会成为必要机制。</p><b>阅读 →</b></a>
+  <a class="curriculum-card" href="core/vanilla-transformer.md"><span class="card-step">04</span><h3>Vanilla Transformer</h3><p>先从 2017 原版看清三处 attention 的输入来源和作用，再理解现代变体。</p><b>阅读 →</b></a>
+  <a class="curriculum-card" href="core/decoder-only.md"><span class="card-step">05</span><h3>Decoder-only</h3><p>把 prompt 和答案放进同一条序列后，模型怎么用 next-token loss 学习生成。</p><b>阅读 →</b></a>
 </div>
 
 读完后，可以试着不看资料，画出文本到 logits 的计算过程，解释每一步的输入和输出。哪里画不出来，就回头补哪里。

@@ -45,7 +45,7 @@
     btn.setAttribute("aria-pressed", "false");
     card.insertBefore(btn, card.firstChild);
 
-    function show(side, animate) {
+    function show(side) {
       var english = side === "en";
       card.dataset.side = side;
       card.classList.toggle("is-en", english);
@@ -57,22 +57,11 @@
         : (english ? "切换回中文" : "查看对应英文"));
       btn.innerHTML = "<span>" + (english ? "中文" : "English") +
         "</span><i aria-hidden=\"true\">↻</i>";
-      if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches && card.animate) {
-        card.animate([
-          { opacity: .72, transform: "translateY(2px)" },
-          { opacity: 1, transform: "translateY(0)" }
-        ], { duration: 170, easing: "ease-out" });
-      }
     }
 
-    function flip() { show(card.dataset.side === "zh" ? "en" : "zh", true); }
-    btn.addEventListener("click", function (e) { e.stopPropagation(); flip(); });
-    card.addEventListener("click", function (e) {
-      if (e.target.closest("a, button, pre, code, input, textarea, summary, details")) return;
-      if (window.getSelection && window.getSelection().toString()) return;
-      flip();
-    });
-    show(home, false);
+    // only the button flips: the section has no box, so a click anywhere in it would surprise
+    btn.addEventListener("click", function () { show(card.dataset.side === "zh" ? "en" : "zh"); });
+    show(home);
   });
 
   /* ---------------------------------------------------------- colour option (settings → 配色)
@@ -504,11 +493,10 @@
     document.body.appendChild(txJs);
   }
 
-  /* ---- Algorithm lab ---------------------------------------------------------
-     Step-by-step figures for the LeetCode notes (static/algo-lab.js) and the chapter
-     figures built on it (static/figure-lab.js). They reuse the
-     Transformer lab's figure chrome, so tx-lab.css comes along. */
-  if ($('[data-widget^="algo-"], [data-widget^="step-"]')) {
+  /* ---- Chapter figures ---------------------------------------------------------
+     The stepper (static/algo-lab.js) and the figures drawn with it (static/figure-lab.js).
+     They use the Transformer lab's readouts and colour roles, so tx-lab.css comes along. */
+  if ($('[data-widget^="step-"]')) {
     var algoBase = ((window.SITE && window.SITE.prefix) || "") + "static/";
     var algoVer = "?v=" + ((window.SITE && (window.SITE.assets || window.SITE.built)) || "");
     ["tx-lab.css", "algo-lab.css"].forEach(function (file) {
@@ -517,10 +505,8 @@
       link.rel = "stylesheet"; link.href = algoBase + file + algoVer;
       document.head.appendChild(link);
     });
-    // chapter figures draw with algo-lab's stepper, so keep the two scripts in order
-    var algoScripts = ["algo-lab.js"];
-    if ($('[data-widget^="step-"]')) algoScripts.push("figure-lab.js");
-    algoScripts.forEach(function (file) {
+    // the figures draw with algo-lab's stepper, so keep the two scripts in order
+    ["algo-lab.js", "figure-lab.js"].forEach(function (file) {
       var script = document.createElement("script");
       script.src = algoBase + file + algoVer;
       script.async = false;

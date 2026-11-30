@@ -53,9 +53,9 @@
 
   // Segmented control. items: [{ id, en, zh }]
   function seg(items, value, onChange, label) {
-    var wrap = h('div', { class: 'seg', role: 'group', 'aria-label': label || null });
+    var wrap = h('div', { class: 'seg lab-seg', role: 'group', 'aria-label': label || null });
     var buttons = items.map(function (item) {
-      var button = h('button', { type: 'button', class: 'seg-btn', 'aria-pressed': item.id === value ? 'true' : 'false', bi: [item.en, item.zh] });
+      var button = h('button', { type: 'button', class: 'seg-btn lab-btn', 'aria-pressed': item.id === value ? 'true' : 'false', bi: [item.en, item.zh] });
       button.addEventListener('click', function () { set(item.id); onChange(item.id); });
       wrap.appendChild(button);
       return button;
@@ -66,8 +66,9 @@
     return { el: wrap, set: set };
   }
 
-  function button(en, zh, onClick) {
-    return h('button', { type: 'button', class: 'tx-btn', bi: [en, zh], on: { click: onClick } });
+  // primary: the forward action (Next), filled; every other button is a hairline
+  function button(en, zh, onClick, primary) {
+    return h('button', { type: 'button', class: 'tx-btn lab-btn' + (primary ? ' is-primary' : ''), bi: [en, zh], on: { click: onClick } });
   }
 
   // Labelled range input. opts: { en, zh, min, max, step, value, format, onInput }
@@ -442,11 +443,11 @@
   /* ── side panel ───────────────────────────────────────────────────────── */
   var side = h('div', { class: 'arch-side' });
   fig.stage.appendChild(h('div', { class: 'arch-layout' }, [h('div', { class: 'fig-scroll arch-diagram' }, [svg]), side]));
-  fig.foot.appendChild(h('p', { class: 'fig-note', bi: ['The dot is one token flowing up the residual stream. Click the attention or FFN block to jump to its section.', '圆点是一个 token 沿残差流向上流动。点击 attention 或 FFN 模块，可以跳到对应章节。'] }));
+  fig.foot.appendChild(h('p', { class: 'fig-note', bi: ['Press “Send a token” to watch one token flow up the residual stream. Click the attention or FFN block to jump to its section.', '按“送一个 token”，看一个 token 沿残差流向上走一遍。点击 attention 或 FFN 模块，可以跳到对应章节。'] }));
 
   /* ── state ────────────────────────────────────────────────────────────── */
   var current = FAMILIES[2], previous = null;
-  var cur = copy(current.cfg), from = null, tweenStart = 0, pos = layout(cur), pulseU = -10, activeKey = null;
+  var cur = copy(current.cfg), from = null, tweenStart = 0, pos = layout(cur), pulseU = -10, activeKey = null, flowing = false;
   var rand = TX.rng(7);
   function copy(o) { var out = {}; Object.keys(o).forEach(function (k) { out[k] = o[k]; }); return out; }
   function Y(u, hgt) { return pos.bottom - u - (hgt || 0); }
@@ -538,6 +539,7 @@
     });
   }
 
+  // runs only while a family change tweens the layout or a token the reader sent is on its way up
   var ticker = TX.loop(function (now, dt) {
     if (from) {
       var x = TX.clamp((now - tweenStart) / 650, 0, 1), k = TX.ease(x);
@@ -545,9 +547,12 @@
       if (x === 1) from = null;
       applyLayout();
     }
-    pulseU += dt * 0.085;
-    if (pulseU > pos.total + 30) pulseU = -10;
+    if (flowing) {
+      pulseU += dt * 0.085;
+      if (pulseU > pos.total + 30) { pulseU = -10; flowing = false; sendBtn.disabled = false; }
+    }
     drawPulse();
+    if (!from && !flowing) ticker.stop();
   });
 
   function renderSide() {
@@ -590,15 +595,15 @@
     TX.bi(frameLabel, '× ' + current.layers + ' layers', '× ' + current.layers + ' 层');
     drawGlyphs(); drawTags(); renderSide();
     if (instant || TX.reduced) { cur = copy(current.cfg); from = null; applyLayout(); drawPulse(); }
-    else { from = copy(cur); tweenStart = performance.now(); }
+    else { from = copy(cur); tweenStart = performance.now(); ticker.start(); }
   }
 
   var chips = TX.seg(FAMILIES.map(function (f) { return { id: f.id, en: f.chip[0], zh: f.chip[1] }; }), current.id, function (id) { select(id); }, 'Model family');
-  fig.controls.appendChild(chips.el);
+  var sendBtn = TX.button('Send a token', '送一个 token', function () { pulseU = -10; flowing = true; sendBtn.disabled = true; ticker.start(); });
+  fig.controls.appendChild(chips.el); fig.controls.appendChild(sendBtn);
 
   select(current.id, true);
   previous = null;
-  if (!TX.reduced) TX.whenVisible(fig.root, ticker.start, ticker.stop);
   TX.selectFamily = select;
 })();
 
@@ -711,7 +716,7 @@
   /* ── controls ─────────────────────────────────────────────────────────── */
   var stepper = TX.seg(STEPS.map(function (st, i) { return { id: String(i), en: (i + 1) + ' ' + st.en, zh: (i + 1) + ' ' + st.zh }; }), '0', function (id) { stop(); go(+id); }, 'Step');
   var maskSeg = TX.seg([{ id: 'on', en: 'Causal mask', zh: 'Causal mask' }, { id: 'off', en: 'No mask (encoder)', zh: '无 mask（encoder）' }], 'on', function (id) { causal = id === 'on'; render(); }, 'Mask');
-  var playBtn = TX.button('▶ Play', '▶ 播放', function () { if (autoplay) stop(); else { if (step === STEPS.length - 1) go(0); play(); } });
+  var playBtn = TX.button('Play', '播放', function () { if (autoplay) stop(); else { if (step === STEPS.length - 1) go(0); play(); } });
   fig.controls.appendChild(stepper.el); fig.controls.appendChild(playBtn); fig.controls.appendChild(maskSeg.el);
   var caption = h('p', { class: 'fig-caption' }), insight = h('p', { class: 'fig-insight' });
   fig.foot.appendChild(caption); fig.foot.appendChild(insight);
@@ -766,18 +771,16 @@
   function setFocus(i) { if (i !== focus) { focus = i; render(); } }
   function go(next) { step = TX.clamp(next, 0, STEPS.length - 1); render(); }
   function play() {
-    TX.bi(playBtn, '❚❚ Pause', '❚❚ 暂停');
+    TX.bi(playBtn, 'Pause', '暂停');
     autoplay = window.setInterval(function () { if (step >= STEPS.length - 1) stop(); else go(step + 1); }, 1900);
   }
   function stop() {
     if (autoplay) window.clearInterval(autoplay);
     autoplay = null;
-    TX.bi(playBtn, '▶ Play', '▶ 播放');
+    TX.bi(playBtn, 'Play', '播放');
   }
 
   render();
-  var started = false;
-  TX.whenVisible(fig.root, function () { if (!started && !TX.reduced) { started = true; play(); } }, function () { });
 })();
 
 /* 03 · KV cache. Decode ten tokens with and without a cache and count the work. */
@@ -830,10 +833,10 @@
 
   /* ── controls + readouts ──────────────────────────────────────────────── */
   var mode = TX.seg([{ id: 'off', en: 'No cache', zh: '没有 cache' }, { id: 'on', en: 'With KV cache', zh: '有 KV cache' }], 'on', function (id) { cached = id === 'on'; render(); }, 'Mode');
-  var playing = !TX.reduced;
+  var playing = false;
   var playBtn = TX.button('', '', function () { playing = !playing; if (playing) ticker.start(); else ticker.stop(); label(); });
-  var stepBtn = TX.button('Step →', '单步 →', function () { playing = false; ticker.stop(); label(); advance(); });
-  function label() { TX.bi(playBtn, playing ? '❚❚ Pause' : '▶ Play', playing ? '❚❚ 暂停' : '▶ 播放'); }
+  var stepBtn = TX.button('Next →', '下一步 →', function () { playing = false; ticker.stop(); label(); advance(); }, true);
+  function label() { TX.bi(playBtn, playing ? 'Pause' : 'Play', playing ? '暂停' : '播放'); }
   label();
   fig.controls.appendChild(mode.el); fig.controls.appendChild(playBtn); fig.controls.appendChild(stepBtn);
 
@@ -1076,7 +1079,7 @@
     strip.appendChild(button);
     return button;
   });
-  var stripWrap = h('div', { class: 'ctl-block' }, [h('p', { class: 'ro-label', bi: ['Layer (click, or watch it cycle)', '层（可以点击，也会自动轮播）'] }), strip]);
+  var stripWrap = h('div', { class: 'ctl-block' }, [h('p', { class: 'ro-label', bi: ['Layer (click one)', '层（点一层看看）'] }), strip]);
   var roScores = TX.readout('Scores computed per layer', '每层要算的分数'), roCache = TX.readout('KV cache per layer', '每层 KV cache'), roReach = TX.readout('How far back a token can reach', '一个 token 能回看多远');
   var note = h('p', { class: 'fig-note' });
   var panel = h('div', { class: 'split-side' }, [wSlider.el, dSlider.el, stripWrap, h('div', { class: 'readouts is-stack' }, [roScores.el, roCache.el, roReach.el]), note]);
@@ -1114,14 +1117,7 @@
   }
   TX.onLang(render);
 
-  var elapsed = 0;
-  var ticker = TX.loop(function (now, dt) {
-    if (pattern !== 'mix' || touched) return;
-    elapsed += dt;
-    if (elapsed > 1300) { elapsed = 0; layer = (layer + 1) % PATTERN_LAYERS.length; render(); }
-  });
   render();
-  if (!TX.reduced) TX.whenVisible(fig.root, ticker.start, ticker.stop);
 })();
 
 /* 06 · RoPE. Three of the 32 rotation planes of a 64-dim head, plus the score
@@ -1135,7 +1131,7 @@
   var s = TX.s, h = TX.h;
 
   var DIM = 64, PAIRS = [0, 8, 16], MAX_DELTA = 128, MAX_N = 256;
-  var base = 10000, n = 0, delta = 12, playing = !TX.reduced;
+  var base = 10000, n = 0, delta = 12, playing = false;
   function theta(i) { return Math.pow(base, -2 * i / DIM); }
   function score(d) { var sum = 0; for (var i = 0; i < DIM / 2; i++) sum += Math.cos(d * theta(i)); return sum / (DIM / 2); }
 
@@ -1184,7 +1180,7 @@
   /* ── controls ─────────────────────────────────────────────────────────── */
   var baseSeg = TX.seg([{ id: '10000', en: 'θ = 10k (original)', zh: 'θ = 10k（原始）' }, { id: '500000', en: 'θ = 500k (Llama 3)', zh: 'θ = 500k（Llama 3）' }, { id: '1000000', en: 'θ = 1M (Gemma 3 global)', zh: 'θ = 1M（Gemma 3 global 层）' }], String(base), function (id) { base = +id; drawCurve(); render(); }, 'RoPE base');
   var playBtn = TX.button('', '', function () { playing = !playing; if (playing) ticker.start(); else ticker.stop(); label(); });
-  function label() { TX.bi(playBtn, playing ? '❚❚ Pause' : '▶ Slide both positions', playing ? '❚❚ 暂停' : '▶ 同时滑动两个位置'); }
+  function label() { TX.bi(playBtn, playing ? 'Pause' : 'Slide both positions', playing ? '暂停' : '同时滑动两个位置'); }
   label();
   fig.controls.appendChild(baseSeg.el); fig.controls.appendChild(playBtn);
   var nSlider = TX.slider({ en: 'Key position n', zh: 'key 位置 n', min: 0, max: MAX_N, value: n, format: function (v) { return 'n = ' + v + ', m = ' + (v + delta); }, onInput: function (v) { n = v; playing = false; ticker.stop(); label(); render(); } });
@@ -1335,10 +1331,15 @@
     if (!TX.reduced) { token.classList.remove('go'); void token.getBoundingClientRect(); token.classList.add('go'); }
   }
 
-  var elapsed = 0;
+  var elapsed = 0, playing = false;
   var ticker = TX.loop(function (now, dt) { elapsed += dt; if (elapsed > 800) { elapsed = 0; route(); } });
+  var playBtn = TX.button('', '', function () { playing = !playing; if (playing) ticker.start(); else ticker.stop(); label(); });
+  var oneBtn = TX.button('Next token →', '下一个 token →', function () { playing = false; ticker.stop(); label(); route(); }, true);
+  function label() { TX.bi(playBtn, playing ? 'Pause' : 'Play', playing ? '暂停' : '播放'); }
+  label();
+  fig.controls.appendChild(playBtn); fig.controls.appendChild(oneBtn);
   build();
-  if (!TX.reduced) TX.whenVisible(fig.root, ticker.start, ticker.stop);
+  TX.whenVisible(fig.root, function () { if (playing) ticker.start(); }, function () { ticker.stop(); });
 })();
 
 /* 08 · FlashAttention. Same 16×16 causal attention computed two ways: the
@@ -1352,7 +1353,7 @@
   var s = TX.s, h = TX.h;
 
   var N = 16, B = 4, CELL = 15, GX = 40, GY = 56, NB = N / B;
-  var mode = 'flash', tick = 0, playing = !TX.reduced;
+  var mode = 'flash', tick = 0, playing = false;
 
   var svg = s('svg', { viewBox: '0 0 820 330', class: 'flash-svg', role: 'img', 'aria-label': 'Standard attention versus FlashAttention memory traffic' });
   svg.appendChild(TX.bi(s('text', { class: 's-title', x: GX + N * CELL / 2, y: 26, 'text-anchor': 'middle' }), 'n × n scores (causal)', 'n × n 分数矩阵（causal）'));
@@ -1394,7 +1395,7 @@
 
   var seg = TX.seg([{ id: 'std', en: 'Standard attention', zh: '标准 attention' }, { id: 'flash', en: 'FlashAttention', zh: 'FlashAttention' }], mode, function (id) { mode = id; tick = 0; render(); }, 'Implementation');
   var playBtn = TX.button('', '', function () { playing = !playing; if (playing) ticker.start(); else ticker.stop(); label(); });
-  function label() { TX.bi(playBtn, playing ? '❚❚ Pause' : '▶ Play', playing ? '❚❚ 暂停' : '▶ 播放'); }
+  function label() { TX.bi(playBtn, playing ? 'Pause' : 'Play', playing ? '暂停' : '播放'); }
   label();
   fig.controls.appendChild(seg.el); fig.controls.appendChild(playBtn);
   var roHbm = TX.readout('Attention-matrix cells written to HBM', '写进 HBM 的 attention 矩阵元素'), roPeak = TX.readout('Extra memory', '额外显存'), roSkip = TX.readout('Blocks skipped by the causal mask', '被 causal mask 直接跳过的 block');
@@ -1532,7 +1533,7 @@
   var stageSeg = TX.seg([{ id: 1, en: '1 · SFT', zh: '1 · SFT' }, { id: 2, en: '2 · Reward model', zh: '2 · 奖励模型' }, { id: 3, en: '3 · RL', zh: '3 · RL' }], 1,
     function (v) { step = STEPS.findIndex(function (x) { return x.stage === v; }); render(); }, t('Stage', '阶段'));
   var prev = TX.button('← Back', '← 上一步', function () { step = Math.max(0, step - 1); render(); });
-  var next = TX.button('Next →', '下一步 →', function () { step = step + 1 < STEPS.length ? step + 1 : 0; render(); });
+  var next = TX.button('Next →', '下一步 →', function () { step = step + 1 < STEPS.length ? step + 1 : 0; render(); }, true);
   var count = h('span', { class: 'rl-count' });
   fig.controls.appendChild(stageSeg.el);
   fig.controls.appendChild(h('div', { class: 'rl-steps' }, [prev, count, next]));
@@ -2081,7 +2082,7 @@
   var segMode = TX.seg([{ id: 'agent', en: 'Agent: the model picks the next step', zh: 'Agent：模型决定下一步' }, { id: 'flow', en: 'Workflow: fixed steps', zh: 'Workflow：固定步骤' }], 'agent',
     function (v) { mode = v; step = 0; render(); }, t('Mode', '模式'));
   var prev = TX.button('← Back', '← 上一步', function () { step = Math.max(0, step - 1); render(); });
-  var next = TX.button('Next →', '下一步 →', function () { var n = (mode === 'agent' ? AGENT : FLOW).length; step = step + 1 < n ? step + 1 : 0; render(); });
+  var next = TX.button('Next →', '下一步 →', function () { var n = (mode === 'agent' ? AGENT : FLOW).length; step = step + 1 < n ? step + 1 : 0; render(); }, true);
   var count = h('span', { class: 'rl-count' });
   fig.controls.appendChild(segMode.el);
   fig.controls.appendChild(h('div', { class: 'rl-steps' }, [prev, count, next]));
@@ -2268,7 +2269,7 @@
   function idx(x, y) { return y * COLS + x; }
   function px(v) { return PAD + v * CELL + CELL / 2; }
 
-  var driver = 'rules', showValues = false, running = true;
+  var driver = 'rules', showValues = false, running = false;
   var dots, agent, ghost, eaten, steps, caught, calls, lastChoice;
   var value = new Float32Array(COLS * ROWS);
   var reward = new Float32Array(COLS * ROWS);
@@ -2471,9 +2472,9 @@
     { id: 'off', en: 'Maze', zh: '迷宫' },
     { id: 'on', en: 'Value map', zh: '价值图' }
   ], 'off', function (id) { showValues = id === 'on'; }, t('Overlay', '叠加层'));
-  var pauseBtn = TX.button('Pause', '暂停', function () {
+  var pauseBtn = TX.button('Play', '播放', function () {
     running = !running;
-    TX.bi(pauseBtn, running ? 'Pause' : 'Resume', running ? '暂停' : '继续');
+    TX.bi(pauseBtn, running ? 'Pause' : 'Play', running ? '暂停' : '播放');
   });
   var resetBtn = TX.button('Start over', '重来', function () { reset(true); });
   var roEat = TX.readout('Dots', '吃到的豆'), roStep = TX.readout('Steps', '步数');

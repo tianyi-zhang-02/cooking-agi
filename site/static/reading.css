@@ -51,7 +51,8 @@
 /* ---------------------------------------------------------------- text */
 :root .page-reading .article-body { font-size: calc(var(--fs-19) * var(--text-scale, 1)); }
 :root .page-reading .article-body { color: var(--ink-soft); }
-:root .page-reading .article-body :is(p, li, dd) { line-height: var(--body-lh); color: var(--ink-soft); }
+/* note text only: a lab sets its own sizes and colours */
+:root .page-reading .article-body :is(p, li, dd):not(.widget *) { line-height: var(--body-lh); color: var(--ink-soft); }
 :root .page-reading .article-body > p { margin: 0 0 1em; text-wrap: pretty; }
 :root .page-reading .article-body :is(strong, b) { font-weight: 600; color: inherit; }
 :root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]) {
@@ -128,11 +129,63 @@
 :root .page-reading :is(.article-meta, .prose figcaption) { line-height: 1.6; }
 :root .page-reading .prose figcaption { color: var(--muted); font-size: 14px; }
 
-/* figures and labs keep one frame at most */
-:root .page-reading .article-body .widget { border: 0; border-top: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); border-radius: 0 !important; background: none; box-shadow: none; margin: 2.2rem 0; }
-:root .page-reading .article-body .widget-head { background: none; border: 0; padding: .8rem 0 .3rem; }
-:root .page-reading .article-body .widget-body { padding: .4rem 0 .9rem; }
-:root .page-reading .algo-lab .algo-stage { border: 0; background: none; padding: 6px 0; }
+/* cards inside notes: no boxes. They sit on the text's own plane, set apart by hairlines and a 13px
+   grey label, never by a fill, a coloured bar or a shadow. */
+:root .page-reading .article-body :is(.lesson-recipe, .taste-check, .bilingual-note, .lab-matrix, .curriculum-hero, .curriculum-grid) { margin-block: var(--block-gap); }
+/* what this chapter takes apart: two by two under one hairline */
+:root .page-reading .lesson-recipe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid var(--rule); }
+:root .page-reading .lesson-recipe > div { padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+:root .page-reading .lesson-recipe span { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading .lesson-recipe strong { display: block; margin-top: 4px; color: var(--ink-soft); font-size: calc(var(--fs-16) * var(--text-scale, 1)); font-weight: 400; line-height: 1.65; }
+/* check yourself (it sits under its own 自检 / Self-check heading), and the note on reading a page in two
+   languages: hairlines above and below */
+:root .page-reading .taste-check, :root .page-reading .bilingual-note { padding: 16px 0 8px; border-block: 1px solid var(--rule); }
+:root .page-reading .taste-check > strong { display: block; margin: 0 0 8px; color: var(--ink-soft); font-weight: 500; line-height: var(--body-lh); }
+:root .page-reading .taste-check ol { margin: 0 0 8px; padding-left: 1.4em; }
+:root .page-reading .taste-check li { margin-bottom: 8px; }
+:root .page-reading .taste-check li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+:root .page-reading .bilingual-note > span { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading .bilingual-note p { margin: 6px 0 8px; }
+/* a section that also reads in English: an ordinary section with a text button at the right of its heading */
+:root .page-reading .concept-card { position: relative; margin: 0; }
+:root .page-reading .concept-face > :is(h2, h3):first-child, :root .page-reading .concept-title-en { padding-right: 6rem; }
+:root .page-reading .concept-title-en { margin: 40px 0 12px; color: var(--ink-soft); font: 600 var(--fs-19)/1.5 var(--body); }
+:root .page-reading .concept-title-h2 { margin-top: 64px; font-size: var(--fs-24); line-height: 1.45; }
+:root .page-reading .concept-face > :last-child { margin-bottom: 0; }
+:root .page-reading .concept-flip {
+  position: absolute; top: calc((var(--fs-19) * 1.5 - 44px) / 2); right: 0; z-index: 1; display: inline-flex; align-items: center; height: 44px; padding: 0;
+  border: 0; background: none; color: var(--muted); font: 13px/1.5 var(--body); cursor: pointer;
+}
+:root .page-reading .concept-flip span { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); text-underline-offset: 3px; }
+:root .page-reading .concept-flip:hover { color: var(--ink); }
+:root .page-reading .concept-flip i { margin-left: 4px; font-style: normal; }
+/* the heading's top margin falls outside the section, so the button lines up with the section's top edge */
+:root .page-reading .concept-card:has(> .concept-face > :is(h2, .concept-title-h2):first-child) .concept-flip { top: calc((var(--fs-24) * 1.45 - 44px) / 2); }
+/* two ways to run the labs, and the three steps of reading a chapter: columns under one hairline */
+:root .page-reading :is(.lab-matrix, .curriculum-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid var(--rule); }
+:root .page-reading .curriculum-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root .page-reading :is(.lab-matrix, .curriculum-hero) > div { padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+:root .page-reading :is(.lab-matrix > div > span, .level-chip) { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading :is(.lab-matrix, .curriculum-hero) strong { display: block; margin-top: 4px; color: var(--ink-soft); font-size: calc(var(--fs-16) * var(--text-scale, 1)); font-weight: 600; line-height: 1.6; }
+:root .page-reading .prose :is(.lab-matrix, .curriculum-hero) p { margin: 4px 0 0; color: var(--muted); font-size: calc(15px * var(--text-scale, 1)); line-height: 1.65; }
+:root .page-reading .lab-matrix a { display: inline-block; margin-top: 6px; padding-block: 6px; font-size: 14px; }
+/* the chapter lists on the overview pages: one row per stop, like the tracks; nothing lifts */
+:root .page-reading .curriculum-grid { border-top: 1px solid var(--rule); }
+:root .page-reading .curriculum-card { display: grid; grid-template-columns: minmax(0, 1fr) 1.25rem; column-gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule-soft); color: var(--ink-soft); text-decoration: none; }
+:root .page-reading .curriculum-card .card-step { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading .prose .curriculum-card h3 { grid-column: 1; margin: 0; color: var(--ink-soft); font-size: calc(17px * var(--text-scale, 1)); line-height: 1.55; }
+:root .page-reading .prose .curriculum-card p { grid-column: 1; margin: 3px 0 0; color: var(--muted); font-size: calc(15px * var(--text-scale, 1)); line-height: 1.65; }
+:root .page-reading .curriculum-card b { grid-column: 2; grid-row: 2; align-self: start; color: var(--muted); font-size: 0; font-weight: 400; text-align: right; }
+:root .page-reading .curriculum-card b::after { content: "→"; font-size: 15px; line-height: 1.9; }
+:root .page-reading .curriculum-card:hover h3 { color: var(--ember); }
+:root .page-reading .curriculum-grid.is-numbered .curriculum-card { grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem; }
+:root .page-reading .curriculum-grid.is-numbered .card-step { grid-row: 1 / span 2; font: calc(15px * var(--text-scale, 1))/1.75 var(--mono); }
+:root .page-reading .prose .curriculum-grid.is-numbered :is(h3, p) { grid-column: 2; }
+:root .page-reading .curriculum-grid.is-numbered b { grid-column: 3; grid-row: 1; }
+@media (max-width: 640px) {
+  :root .page-reading :is(.lesson-recipe, .lab-matrix, .curriculum-hero) { grid-template-columns: 1fr; }
+}
+
 
 /* ---------------------------------------------------------------- the columns around the text */
 /* the directory is a drawer at every width (app.js opens it from the 目录 / Contents button) */
@@ -216,8 +269,6 @@
 :root .page-reading .page-turn :is(.page-turn-prev, .page-turn-next) { text-decoration: none; }
 :root .page-reading .page-turn :is(.page-turn-prev, .page-turn-next):hover strong { text-decoration: underline; text-underline-offset: 4px; }
 /* the interview home is a directory: no reading time, and its section heading keeps its own spacing */
-:root .page-reading.page-prep-hub .article-meta { display: none; }
-:root .page-reading .prose .prep-directory h2 { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   :root .page-reading .topbar, :root .page-reading .side { transition: none; }

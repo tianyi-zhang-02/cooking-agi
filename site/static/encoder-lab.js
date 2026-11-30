@@ -32,7 +32,7 @@
 
   const copy = {
     en: {
-      toy: "A small, hand-built example", reset: "Reset", mlmTitle: "Changed input. Same target.",
+      reset: "Reset", mlmTitle: "Changed input. Same target.",
       mlmIntro: "We chose tea and cold for supervision. Tea stays unchanged. Try changing only what the model sees at cold.",
       replacement: "Input at cold", mask: "Use [MASK]", random: "Use hot (random branch)", unchanged: "Keep cold",
       original: "Original", input: "Input", target: "Target", ignored: "Not scored", scored: "Scored",
@@ -50,7 +50,7 @@
       sees: "can read", lossSummary: "Selected-target mean", queryAction: "Inspect query"
     },
     zh: {
-      toy: "手工小例子，不运行模型", reset: "重置", mlmTitle: "输入换了，答案没换",
+      reset: "重置", mlmTitle: "输入换了，答案没换",
       mlmIntro: "这次选 tea 和 cold 来算 loss。Tea 保持原样；试着只改 cold 位置的输入，看看目标会不会跟着变。",
       replacement: "cold 位置的输入", mask: "换成 [MASK]", random: "换成 hot（随机分支）", unchanged: "保留 cold",
       original: "原文", input: "输入", target: "目标", ignored: "不直接评分", scored: "参与评分",
@@ -70,8 +70,8 @@
   };
 
   function mountMlm(root, text) {
-    root.innerHTML = `<header><span class="encoder-kicker">${text.toy}</span><strong class="encoder-title">${text.mlmTitle}</strong><p>${text.mlmIntro}</p></header>
-      <div class="encoder-controls"><label>${text.replacement}<select data-replacement><option value="mask">${text.mask}</option><option value="random">${text.random}</option><option value="unchanged">${text.unchanged}</option></select></label><button type="button" data-reset>${text.reset}</button></div>
+    root.innerHTML = `<header><strong class="encoder-title">${text.mlmTitle}</strong><p>${text.mlmIntro}</p></header>
+      <div class="encoder-controls"><label>${text.replacement}<select data-replacement><option value="mask">${text.mask}</option><option value="random">${text.random}</option><option value="unchanged">${text.unchanged}</option></select></label><button type="button" class="lab-btn" data-reset>${text.reset}</button></div>
       <div class="encoder-tokens" data-tokens></div>
       <div class="encoder-controls encoder-padding"><label>${text.special}<select data-padding aria-label="${text.pad}"><option value="1">1</option><option value="5">5</option><option value="9">9</option></select></label></div>
       <div class="encoder-probability"><label>${text.probability} <output data-probability-value>0.25</output><input type="range" data-probability min="0.01" max="0.99" step="0.01" value="0.25"></label></div>
@@ -112,8 +112,8 @@
   function mountAttention(root, text) {
     let mode = "encoder";
     let selected = 1;
-    root.innerHTML = `<header><span class="encoder-kicker">${text.toy}</span><strong class="encoder-title">${text.maskTitle}</strong><p>${text.maskIntro}</p></header>
-      <div class="encoder-modes" role="group" aria-label="${text.mode}">${["encoder", "decoder", "cross"].map(value => `<button type="button" data-mode="${value}" aria-pressed="${value === mode}">${text[value]}</button>`).join("")}</div>
+    root.innerHTML = `<header><strong class="encoder-title">${text.maskTitle}</strong><p>${text.maskIntro}</p></header>
+      <div class="encoder-modes lab-seg" role="group" aria-label="${text.mode}">${["encoder", "decoder", "cross"].map(value => `<button type="button" class="lab-btn" data-mode="${value}" aria-pressed="${value === mode}">${text[value]}</button>`).join("")}</div>
       <div class="encoder-matrix-wrap"><table class="encoder-matrix"><caption>${text.legend}</caption><thead data-keys></thead><tbody data-queries></tbody></table></div>
       <div class="encoder-readout" role="status" aria-live="polite" data-readable></div><p class="encoder-hint" data-explanation></p><p class="encoder-small">${text.visibility}</p>`;
     const render = () => {
@@ -122,7 +122,7 @@
       root.querySelector("[data-keys]").innerHTML = `<tr><th scope="col">${text.query}</th>${example.keys.map(key => `<th scope="col">${key}</th>`).join("")}</tr>`;
       const activeRow = document.activeElement?.closest("[data-query]");
       const restoreFocus = activeRow && root.contains(activeRow) ? activeRow.dataset.query : null;
-      root.querySelector("[data-queries]").innerHTML = example.matrix.map((row, query) => `<tr class="${query === selected ? "is-query" : ""}"><th scope="row"><button type="button" data-query="${query}" aria-label="${text.queryAction} ${example.queries[query]}" aria-pressed="${query === selected}">${example.queries[query]}</button></th>${row.map(allowed => `<td class="${allowed ? "is-readable" : "is-blocked"}">${Number(allowed)}</td>`).join("")}</tr>`).join("");
+      root.querySelector("[data-queries]").innerHTML = example.matrix.map((row, query) => `<tr class="${query === selected ? "is-query" : ""}"><th scope="row"><button type="button" class="lab-btn" data-query="${query}" aria-label="${text.queryAction} ${example.queries[query]}" aria-pressed="${query === selected}">${example.queries[query]}</button></th>${row.map(allowed => `<td class="${allowed ? "is-readable" : "is-blocked"}">${Number(allowed)}</td>`).join("")}</tr>`).join("");
       root.querySelector("[data-readable]").textContent = `${example.queries[selected]} → ${text.sees}: ${example.visible.join(" · ")}`;
       root.querySelector("[data-explanation]").textContent = text[`${mode}Hint`]
         .replace("{input}", example.queries[selected]).replace("{target}", ["ich", "mag", "Tee"][selected]);

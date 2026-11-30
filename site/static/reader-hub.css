@@ -190,7 +190,7 @@
   html:has(.reader-hub:not([hidden])) { overflow: hidden; }
   .reader-hub-label { display: none; }
   .star-toast { right: 12px; bottom: 76px; }
-  .repo-pill-divider, .repo-pill-label { display: none; }
+   .repo-pill-label { display: none; }
   .repo-btn.repo-pill { padding: 0 .55rem; }
   :root .reader-hub { --rh-padding: 1.25rem; top: 64px; right: 0; bottom: 0; width: min(820px, 100vw); border-radius: 0; border-right: 0; border-bottom: 0; }
   .reader-hub-close, .reader-hub-remove { width: 44px; height: 44px; }

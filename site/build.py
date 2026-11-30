@@ -63,9 +63,9 @@ PROTECTED = {"code", "pre", "a", "script", "style", "abbr",
 # inside one splits a word in half and breaks the grid, so they are skipped
 # wholesale -- the annotation belongs in running prose, not in a summary card.
 NOGLOSS_CLASSES = {"lesson-recipe", "taste-check", "widget", "mermaid", "topic-coverage",
-                   "study-atlas", "study-route", "track-map", "track-context", "worked-update", "engine-map", "technology-tree", "tree-eras", "rl-budget", "prep-hub", "qb-index", "qb-tools", "prep-progress", "prep-note", "study-workspace",
+                   "study-atlas", "study-route", "track-map", "track-context", "worked-update", "engine-map", "technology-tree", "tree-eras", "rl-budget", "qb-index", "qb-tools", "prep-progress", "prep-note", "study-workspace",
                    "home-block", "term", "curriculum-card", "curriculum-hero",
-                   "learning-path", "lab-matrix", "bilingual-intro",
+                   "lab-matrix", "bilingual-intro",
                    "drl-flow", "drl-paths", "drl-lab", "interview-roles", "method-map",
                    "paper-fig", "paper-fig-link"}
 
@@ -517,7 +517,6 @@ WIDGETS = {
     "xor": """
 <figure class="widget" data-widget="xor">
   <figcaption class="widget-head">
-    <span class="widget-kicker" data-zh="图解" data-en="Diagram"></span>
     <span class="widget-title" data-zh="自己训一遍：把激活函数关掉试试"
           data-en="Train it yourself: try switching the activation off"></span>
   </figcaption>
@@ -529,7 +528,7 @@ WIDGETS = {
       <label class="slider"><span data-zh="隐藏单元" data-en="hidden units"></span>
         <input type="range" class="xor-hidden" min="1" max="16" value="8">
         <output class="xor-hidden-out">8</output></label>
-      <button class="btn xor-reset" data-zh="重新开始" data-en="Restart"></button>
+      <button type="button" class="lab-btn xor-reset" data-zh="重新开始" data-en="Restart"></button>
       <div class="xor-stats">
         <span class="stat"><b class="xor-step">0</b><i data-zh="步" data-en="steps"></i></span>
         <span class="stat"><b class="xor-loss">—</b><i>loss</i></span>
@@ -572,18 +571,14 @@ for _name, _zh, _en in TX_LAB:
     WIDGETS[_name] = f"""
 <figure class="widget tx-lab" id="{_name}" data-widget="{_name}">
   <figcaption class="widget-head">
-    <span class="widget-kicker" data-zh="图解" data-en="Diagram"></span>
     <span class="widget-title" data-zh="{_zh}" data-en="{_en}"></span>
   </figcaption>
   <div class="widget-body"><p class="tx-fallback" data-zh="这张交互图需要启用 JavaScript。" data-en="This interactive figure needs JavaScript."></p></div>
 </figure>
 """
 
-# Algorithm lab (static/algo-lab.js): the steppers were drawn for the LeetCode method notes, which
-# left the site with Interview prep (2026-11). No note embeds one now; algo-lab.js stays because the
-# chapter figures below (static/figure-lab.js) draw with its stepper.
-ALGO_LAB = []
-# Chapter figures (also static/algo-lab.js): one per idea where a picture helps.
+# Chapter figures (static/figure-lab.js, drawn with the stepper in static/algo-lab.js): one per idea
+# where a picture helps.
 # kind "step" = a stepper, "still" = a single diagram without controls.
 FIGURE_LAB = [
     ("step-contrastive", "一次对比训练：分数 → 概率 → 损失 → 梯度", "One contrastive step: scores → probabilities → loss → gradients", "step"),
@@ -656,12 +651,10 @@ FIGURE_LAB = [
     ("step-depth-scale", "相对深度要一个已知距离，仿射深度要两个", "Relative depth needs one known distance, affine needs two", "step"),
     ("step-alpha-blend", "从前往后叠四个 Gaussian：顺序改颜色，不改透射率", "Blending four Gaussians front to back: order changes the colour, not the transmittance", "step"),
 ]
-for _name, _zh, _en, _kind in [(name, zh, en, "step") for name, zh, en in ALGO_LAB] + FIGURE_LAB:
-    _kicker = 'data-zh="动画" data-en="Step by step"' if _kind == "step" else 'data-zh="图解" data-en="Diagram"'
+for _name, _zh, _en, _kind in FIGURE_LAB:
     WIDGETS[_name] = f"""
 <figure class="widget tx-lab algo-lab" id="{_name}" data-widget="{_name}">
   <figcaption class="widget-head">
-    <span class="widget-kicker" {_kicker}></span>
     <span class="widget-title" data-zh="{_zh}" data-en="{_en}"></span>
   </figcaption>
   <div class="widget-body"><p class="tx-fallback" data-zh="这张图需要启用 JavaScript。" data-en="This figure needs JavaScript."></p></div>
@@ -2677,15 +2670,12 @@ def assemble(page, sections, nav, built, template):
     content = learning_views.render(page.lang, page.body) if has_learning_views else page.body
     if has_learning_views:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/learning-views.css?v={built}">\n<script defer src="{prefix}static/learning-views.js?v={built}"></script>\n</head>')
-    is_prep_hub = 'data-prep-hub' in page.body
     # the reader's own records (saved notes, reading history, positions) and the reading drawer
     template = template.replace('</head>', f'<script defer src="{prefix}static/prep-progress-store.js?v={built}"></script>\n<script defer src="{prefix}static/prep-library-state.js?v={built}"></script>\n<script defer src="{prefix}static/prep-progress.js?v={built}"></script>\n<link rel="stylesheet" href="{prefix}static/reader-hub.css?v={built}">\n<script defer src="{prefix}static/reader-hub.js?v={built}"></script>\n</head>')
     if not is_reading_page(page):   # the study buddy stays off the notes, where it sat over the text
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/study-buddy.css?v={built}">\n<script defer src="{prefix}static/study-buddy.js?v={built}"></script>\n</head>')
     if 'class="topic-coverage"' in page.body:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/topic-coverage.css?v={built}">\n</head>')
-    if is_prep_hub:
-        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/prep-hub.css?v={built}">\n</head>')
     if 'class="tech-timeline"' in page.body:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/technology-tree.css?v={built}">\n</head>')
     if 'data-technology-tree' in page.body:
@@ -2704,7 +2694,7 @@ def assemble(page, sections, nav, built, template):
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/bert-story.css?v={built}">\n<script defer src="{prefix}static/bert-story.js?v={built}"></script>\n</head>')
     if 'data-encoder-lab' in page.body:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/encoder-lab.css?v={built}">\n<script defer src="{prefix}static/encoder-lab.js?v={built}"></script>\n</head>')
-    if page.section.get("group") == "deep-rl":
+    if page.section.get("group") == "deep-rl" or 'class="drl-' in page.body:   # the flow diagrams also sit in post-training notes
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/deep-rl-lab.css?v={built}">\n<script defer src="{prefix}static/deep-rl-lab.js?v={built}"></script>\n</head>')
     if page.section.get("dir") == "07-evaluation/llm-as-a-judge":
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/judge-lab.css?v={built}">\n<script defer src="{prefix}static/judge-lab.js?v={built}"></script>\n</head>')
@@ -2714,8 +2704,6 @@ def assemble(page, sections, nav, built, template):
     content = content.replace('<div data-community-credits></div>',
                               collaboration.acknowledgements_html(config, zh))
     page_class = f"page-{page.kind}"
-    if is_prep_hub:
-        page_class += " page-prep-hub"
     if 'data-technology-tree' in page.body:
         page_class += " page-technology-tree"
     elif is_reading_page(page):
@@ -2761,7 +2749,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{repo}}", site["repo"])
             .replace("{{content}}", content)
             .replace("{{page_header}}", page_header_html(page))
-            .replace("{{page_nav}}", "" if is_prep_hub else page_nav_html(page))
+            .replace("{{page_nav}}", page_nav_html(page))
             .replace("{{glossary}}", glossary_html(page))
             .replace("{{footer}}", footer_html(page, site["repo"], built))
             .replace("{{built}}", built))
@@ -2831,7 +2819,7 @@ def main():
     outcomes = json.loads((ROOT / "community/outcomes.json").read_text(encoding="utf-8"))
     team = readme_cards.people_data(people, collaboration.load_config(), nav["site"]["repo"], outcomes)
     signals = {"reviewed": topic_coverage.totals(coverage)[1],  # the same count as the coverage chart
-               "figures": len(FIGURE_LAB) + len(ALGO_LAB) + len(TX_LAB), "paper": len(PAPER_FIGURES)}
+               "figures": len(FIGURE_LAB) + len(TX_LAB), "paper": len(PAPER_FIGURES)}
     for language in ("zh", "en"):
         for palette in readme_cards.PALETTES:
             for name, card in (("overview", readme_cards.overview_svg(topics, milestones, language, palette, built[:10], signals)),
