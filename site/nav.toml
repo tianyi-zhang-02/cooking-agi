@@ -265,16 +265,18 @@ stops = [
 id = "runs"
 zh = "模型怎么跑起来"
 en = "How a model runs"
-summary_zh = "从生成一个 token，到同时服务很多请求。"
-summary_en = "From decoding one token to serving many requests."
+summary_zh = "从生成一个 token 到同时服务很多请求：prefill 和 decode 各卡在哪，批处理、缓存、量化和推测解码各省什么，一张卡能接多少请求。"
+summary_en = "From one token to many requests: where prefill and decode get stuck, what batching, caching, quantization and speculative decoding save, and how many requests one GPU can take."
 stops = [
   { note = "00-foundations/core/decoding.md", zh = "解码", en = "Decoding" },
   { note = "00-foundations/deep-dives/kv-cache-and-inference.md", zh = "KV cache", en = "KV cache", needs = ["00-foundations/core/multi-head-attention.md"] },
-  { note = "06-systems/llm-serving.md", zh = "推理服务", en = "Serving" },
-  { note = "00-foundations/deep-dives/position-and-context.md", zh = "位置与长上下文", en = "Position & long context" },
+  { note = "06-systems/runtime-reading/prefill-decode.md", zh = "Prefill 与 decode", en = "Prefill & decode", needs = ["12-infra/performance.md"] },
+  { note = "06-systems/llm-serving.md", zh = "一次请求", en = "One request" },
+  { note = "06-systems/inference-frameworks.md", zh = "批处理与前缀缓存", en = "Batching & prefix cache" },
   { note = "00-foundations/deep-dives/attention-kernels.md", zh = "注意力算子", en = "Attention kernels" },
-  { note = "00-foundations/deep-dives/latent-and-sparse-attention.md", zh = "稀疏与潜空间注意力", en = "Sparse attention" },
   { note = "12-infra/quantization/README.md", zh = "量化", en = "Quantization" },
+  { note = "00-foundations/deep-dives/dflash.md", zh = "推测解码", en = "Speculative decoding" },
+  { note = "06-systems/serving-capacity.md", zh = "容量", en = "Capacity" },
 ]
 
 [[zone]]
@@ -330,6 +332,24 @@ stops = [
 ]
 
 [[zone]]
+id = "hardware"
+part = "build"
+zh = "硬件怎么算"
+en = "How the hardware computes"
+summary_zh = "一次请求落到 CPU、GPU 和显存上：时间花在哪，算力和带宽谁先到顶，多卡之间传什么。"
+summary_en = "One request on CPUs, GPUs and memory: where the time goes, whether compute or bandwidth runs out first, and what crosses between GPUs."
+stops = [
+  { note = "12-infra/README.md", zh = "时间花在哪", en = "Where the time goes" },
+  { note = "12-infra/cpu-architecture.md", zh = "CPU", en = "CPUs" },
+  { note = "12-infra/gpu-architecture.md", zh = "GPU 架构", en = "GPU architecture" },
+  { note = "12-infra/cuda.md", zh = "CUDA", en = "CUDA" },
+  { note = "12-infra/frameworks.md", zh = "从 PyTorch 到 kernel", en = "PyTorch to kernels" },
+  { note = "12-infra/performance.md", zh = "Roofline 与 MFU", en = "Roofline & MFU" },
+  { note = "06-systems/tensor-parallel.md", zh = "多卡：张量并行", en = "Tensor parallelism" },
+  { note = "12-infra/nvidia-generations.md", zh = "各代 GPU", en = "GPU generations" },
+]
+
+[[zone]]
 id = "production"
 part = "build"
 zh = "一个上线的 ML 系统"
@@ -362,7 +382,6 @@ stops = [
   { note = "06-systems/rl-systems.md", zh = "RL 系统", en = "RL systems" },
   { note = "06-systems/async-rl.md", zh = "异步 RL", en = "Async RL" },
   { note = "06-systems/runtime-reading/README.md", zh = "从算法到源码", en = "Algorithms to source" },
-  { note = "06-systems/runtime-reading/prefill-decode.md", zh = "Prefill 与 decode", en = "Prefill & decode" },
   { note = "06-systems/runtime-reading/nemo-rl.md", zh = "一次 NeMo RL 训练", en = "A NeMo RL run" },
   { note = "06-systems/runtime-reading/training-stability.md", zh = "训练稳定性", en = "Training stability" },
 ]
@@ -459,16 +478,6 @@ summary_zh = "区分如何选下一个 token、如何缓存状态，以及怎样
 summary_en = "Separate token selection, cached state, memory traffic, and the number of attention pairs."
 
 [[group]]
-id = "infra"
-category = "learn"
-zone = "runs"
-zh = "AI 基础设施"
-en = "AI infrastructure"
-home = "12-infra/README.md"
-summary_zh = "一次请求背后的整条链路：从晶圆、芯片、GPU 和 CUDA，到框架、集群和产品。"
-summary_en = "The whole chain behind one request: wafers, chips, GPUs and CUDA, up to frameworks, clusters and products."
-
-[[group]]
 id = "data-retrieval"
 category = "learn"
 zone = "world"
@@ -527,6 +536,16 @@ en = "From formulas to code"
 home = "learn/ml-exercises/README.md"
 summary_zh = "检查形状、梯度、mask 和数值稳定性，让会讲与会写接起来。"
 summary_en = "Connect explanations to implementations through shapes, gradients, masks, and numerical checks."
+
+[[group]]
+id = "infra"
+category = "learn"
+zone = "hardware"
+zh = "AI 基础设施"
+en = "AI infrastructure"
+home = "12-infra/README.md"
+summary_zh = "一次请求背后的整条链路：从晶圆、芯片、GPU 和 CUDA，到框架、集群和产品。"
+summary_en = "The whole chain behind one request: wafers, chips, GPUs and CUDA, up to frameworks, clusters and products."
 
 [[group]]
 id = "ml-systems"
@@ -748,8 +767,8 @@ en = "01 · Generation & caching"
 home = "learn/inference/README.md"
 intro_zh = "知道 decoder 怎样预测 token 后，再分开看采样策略和 prefill / decode 的计算。"
 intro_en = "Once decoder prediction is clear, separate sampling choices from prefill and decode computation."
-include = ["00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md", "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "00-foundations/deep-dives/dflash.md"]
-order = ["README.md", "decoding.md", "kv-cache-and-inference.md", "llm-serving.md", "inference-frameworks.md", "dflash.md"]
+include = ["00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md", "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "00-foundations/deep-dives/dflash.md", "06-systems/serving-capacity.md"]
+order = ["README.md", "decoding.md", "kv-cache-and-inference.md", "llm-serving.md", "inference-frameworks.md", "dflash.md", "serving-capacity.md"]
 
 [[section]]
 dir = "learn/attention-systems"

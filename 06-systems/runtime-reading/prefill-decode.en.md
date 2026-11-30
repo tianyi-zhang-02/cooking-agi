@@ -70,6 +70,8 @@ $$
 
 F is the operation count, M the bytes moved, and the denominators are effective compute and bandwidth. Communication, launches, dependencies, and queues add costs. Substituting advertised hardware peaks does not produce a measured latency.
 
+Arithmetic intensity says which side of the roofline each phase falls on. Prefill handles hundreds or thousands of positions at once, so linear layers do hundreds of operations per byte of weights read; small-batch decode does only one or two. The numbers are in [the decode roofline example](../../12-infra/performance.en.md#decode-batching), and how these two times decide how many requests one GPU can take is in [capacity](../serving-capacity.en.md).
+
 For a KV-only capacity example, take 32 layers, 8 KV heads, head dimension 128, and 2 bytes per element. Across all layers, one token requires:
 
 $$
@@ -77,6 +79,12 @@ $$
 $$
 
 Caching 4096 tokens requires 512 MiB; 16 requests of that cached length require 8 GiB. This excludes weights, block waste, and workspace, and assumes no cross-request sharing or device sharding. It is whole-model logical KV, not necessarily a per-GPU allocation. Layer types and implementation also matter. Changing the KV-head count changes this capacity: **an architectural choice such as GQA directly affects serving concurrency**.
+
+### A training step looks like prefill {#training-side}
+
+In training the whole sequence is known, so a forward pass is like one prefill over the whole batch: every position goes through the matrix multiplies together, with no KV cache and no token-by-token decode loop. The backward pass adds about twice the forward arithmetic, roughly 6 operations per parameter per token in total; see [the pretraining pipeline](../../00-foundations/deep-dives/pretraining-pipeline.en.md). Each GPU still processes many thousands of tokens at a time, which puts the matrix multiplies far to the right of the ridge point, so training is judged by how much of peak compute it uses, its [MFU](../../12-infra/performance.en.md#mfu). Elementwise operations and communication between GPUs still slow it down, and MFU is often only 30–50%. Training memory goes to activations, gradients and optimizer state rather than a KV cache; see [precision and memory](../../00-foundations/deep-dives/precision-and-memory.en.md).
+
+RL training is the exception: a rollout has to generate answers first, and that is decode. This is why RL systems often hand generation to an inference engine and keep only the forward and backward passes on the training side; see [RL systems](../rl-systems.en.md).
 
 ## The scheduler sees unfinished work, not just sentences {#scheduling}
 
@@ -130,4 +138,4 @@ Run the [small experiment](code/runtime_checks.py): it compares full causal atte
 
 For a real engine, fix weights, tokenizer, input tokens, positions, precision, and sampling settings. Record cold/warm cache state, queue time, time to first token, output intervals, and complete request latency. Equal request counts do not imply equal token work; preserve the input/output length distribution when comparing schedules.
 
-Next, connect generation to learning: [follow an update through NeMo RL](nemo-rl.en.md).
+To see how this generation path feeds RL training, [follow an update through NeMo RL](nemo-rl.en.md).

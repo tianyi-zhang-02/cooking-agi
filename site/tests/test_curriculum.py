@@ -88,7 +88,7 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(self.catalog['03-multimodal-learning/vision-to-language.md']['zh'].previous.src.name, 'siglip.md')
 
     def test_atlas_follows_the_tracks_then_go_deeper_and_still_moving(self):
-        areas = ('reads', 'learns', 'taught', 'check', 'runs', 'world', 'beyond', 'code', 'production', 'runtime', 'design', 'deeper', 'moving')
+        areas = ('reads', 'learns', 'taught', 'check', 'runs', 'world', 'beyond', 'code', 'hardware', 'production', 'runtime', 'design', 'deeper', 'moving')
         for language in ('zh', 'en'):
             page = self.catalog['learn/README.md'][language]
             markup = curriculum.study_atlas(page, self.navigation, self.sections, self.catalog)
@@ -111,8 +111,8 @@ class CurriculumTests(unittest.TestCase):
         stops = [stop['note'] for zone in self.navigation['zone'] for stop in zone.get('stops', [])]
         self.assertEqual(len(stops), len(set(stops)))
         tracks = [zone for zone in self.navigation['zone'] if zone.get('stops')]
-        self.assertEqual(len(tracks), 11)
-        self.assertEqual([zone['id'] for zone in tracks if zone.get('part') == 'build'], ['code', 'production', 'runtime', 'design'])
+        self.assertEqual(len(tracks), 12)
+        self.assertEqual([zone['id'] for zone in tracks if zone.get('part') == 'build'], ['code', 'hardware', 'production', 'runtime', 'design'])
         for zone in tracks:
             for stop in zone['stops']:
                 self.assertIn(stop['note'], study)
@@ -142,12 +142,12 @@ class CurriculumTests(unittest.TestCase):
         kv = self.catalog['00-foundations/deep-dives/kv-cache-and-inference.md']
         name, position = curriculum.track_position(kv['en'], self.navigation, self.catalog)
         self.assertIn('#track-runs">How a model runs</a>', name)
-        self.assertEqual(position, 'Stop 2 of 7')
-        self.assertEqual(curriculum.track_position(kv['zh'], self.navigation, self.catalog)[1], '第 2 站，共 7 站')
+        self.assertEqual(position, 'Stop 2 of 9')
+        self.assertEqual(curriculum.track_position(kv['zh'], self.navigation, self.catalog)[1], '第 2 站，共 9 站')
         english = curriculum.track_context(kv['en'], self.navigation, self.catalog)
         self.assertIn('>Decoding</a>', english)
         self.assertIn('>Attention</a>', english)
-        self.assertIn('Next stop <a href="../../06-systems/llm-serving.en.html">Serving</a>', english)
+        self.assertIn('Next stop <a href="../../06-systems/runtime-reading/prefill-decode.en.html">Prefill &amp; decode</a>', english)
         first = self.catalog['00-foundations/from-linear-to-neural.md']['en']
         self.assertEqual(curriculum.track_position(first, self.navigation, self.catalog)[1], 'Stop 1 of 9')
         self.assertNotIn('Needs', curriculum.track_context(first, self.navigation, self.catalog))
@@ -162,8 +162,8 @@ class CurriculumTests(unittest.TestCase):
         head = build.page_header_html(kv)
         self.assertIn('<span>基础与原理</span>', head)
         self.assertIn('#track-runs">模型怎么跑起来</a>', head)
-        self.assertLess(head.index('<h1>'), head.index('第 2 站，共 7 站'))
-        self.assertLess(head.index('第 2 站，共 7 站'), head.index('class="track-context"'))
+        self.assertLess(head.index('<h1>'), head.index('第 2 站，共 9 站'))
+        self.assertLess(head.index('第 2 站，共 9 站'), head.index('class="track-context"'))
         other = build.page_header_html(self.catalog['05-post-training/rloo.md']['zh'])
         self.assertNotIn('track-context', other)
         self.assertNotIn('站，共', other)

@@ -16,7 +16,7 @@ For hands-on work, try the experiments alongside the notes. The [reading routes]
 
 ## Start with the foundations
 
-The notes are arranged as eleven tracks: seven on how a model works, four on turning it into code and systems and running them. Each track is a line of stops in reading order, and each stop explains one idea; the top of every stop says which track it is on, what to read first, and where to go next. If vectors, losses, and gradients are still unfamiliar, start at the first stop of the first track, [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
+The notes are arranged as twelve tracks: seven on how a model works, five on turning it into code, computing it on hardware, and running it as a system. Each track is a line of stops in reading order, and each stop explains one idea; the top of every stop says which track it is on, what to read first, and where to go next. If vectors, losses, and gradients are still unfamiliar, start at the first stop of the first track, [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
 
 <!-- widget:track-map -->
 
@@ -24,7 +24,7 @@ To connect mathematics with implementation, begin with [matrix gradients and tra
 
 ## Building and running it {#build-and-run}
 
-These four tracks connect the concepts to code and systems: first write the maths as functions a test can check, then follow a model into production and through the engines and frameworks that run it, and finally work through system designs with explicit requirements and budgets.
+These five tracks connect the concepts to code, hardware and systems: first write the maths as functions a test can check, then see how those operations run on CPUs and GPUs and whether compute or bandwidth limits them, then follow a model into production and through the engines and frameworks that run it, and finally work through system designs with explicit requirements and budgets. After the hardware track, continue with [Prefill & decode](../06-systems/runtime-reading/prefill-decode.en.md) on How a model runs: the two tracks meet at that stop.
 
 <!-- widget:track-map-build -->
 
@@ -79,7 +79,7 @@ These are the prerequisites for reading. For example, you can build RAG before s
 
 ## All chapters
 
-The complete catalog matches the one under All notes: the eleven tracks above, then **Go deeper** (model reports, components, MoE, looped models, classic deep RL and Tech history) and **Still moving** (frontier directions). Click a title for its overview, or expand a chapter to find its articles. Every note that is not a stop on a track is here, at the same address as before.
+The complete catalog matches the one under All notes: the twelve tracks above, then **Go deeper** (model reports, components, MoE, looped models, classic deep RL and Tech history) and **Still moving** (frontier directions). Click a title for its overview, or expand a chapter to find its articles. Every note that is not a stop on a track is here, at the same address as before.
 
 <!-- widget:study-atlas -->
 
