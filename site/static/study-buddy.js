@@ -333,8 +333,7 @@
   const fold = el('button', {type: 'button', class: 'sb-fold', 'aria-label': say('收起', 'Fold away'), 'aria-expanded': 'true', text: '›'});
   card.append(cardArt, el('div', {class: 'sb-words'}, [kicker, message, today]), fold);
   const avatar = el('button', {type: 'button', class: 'sb-avatar', 'aria-label': say('展开学习小伙伴', 'Open the study buddy'), 'aria-expanded': 'false'});
-  const bubble = el('p', {class: 'sb-bubble', role: 'status', hidden: ''});
-  root.append(bubble, avatar, card);
+  root.append(avatar, card);
   document.body.append(root);
 
   let scene = '';
@@ -372,26 +371,16 @@
     root.classList.toggle('is-open', open);
     fold.setAttribute('aria-expanded', String(open));
     avatar.setAttribute('aria-expanded', String(open));
-    if (open) bubble.hidden = true;
     if (remember) save({open});
   }
   fold.addEventListener('click', () => { setOpen(false); avatar.focus(); });
   avatar.addEventListener('click', () => { setOpen(true); fold.focus(); });
 
   render();
+  // Folded to its avatar until the reader taps it; it says nothing on its own, so it never covers
+  // what is being read. A reader who opened it keeps it open.
   const stored = load();
-  setOpen(typeof stored.open === 'boolean' ? stored.open : scope.matchMedia('(min-width: 900px)').matches, false);
-  // Folded away, it still says hello once per part of the day (and holiday), so late at night it always does.
-  const seen = `${civil(new Date())}:${current.period}:${current.holiday ? current.holiday.id : ''}`;
-  if (!root.hidden && !root.classList.contains('is-open') && stored.seen !== seen) {
-    scope.setTimeout(() => {
-      if (root.hidden || root.classList.contains('is-open')) return;
-      bubble.textContent = current.text;
-      bubble.hidden = false;
-      save({seen});
-      scope.setTimeout(() => { bubble.hidden = true; }, 9000);
-    }, 2500);
-  }
+  setOpen(stored.open === true, false);
   scope.setInterval(render, 30000);
   scope.addEventListener('notes:prep-storage', render);
   scope.addEventListener('notes:prep-restored', render);

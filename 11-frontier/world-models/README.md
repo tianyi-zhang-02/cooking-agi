@@ -95,4 +95,4 @@
 3. [能交互的视频（Genie 与可玩世界）](interactive-video.md)：Genie 一类实时、可交互的视频世界模型
 4. [给机器人和汽车当模拟器、评测器与策略](robotics-driving.md)：世界模型当数据引擎、策略评估器，以及直接当策略
 5. [它真的懂世界吗](do-they-understand.md)：探针、物理 benchmark、记忆测试各说明了什么
-6. [复习题](review.md)：面试题和自检
+6. [复习题](review.md)：常见问题和自检

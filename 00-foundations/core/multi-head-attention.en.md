@@ -552,7 +552,7 @@ If only position 4 is new and all five supplied keys are valid, there is no futu
 
 This example isolates the mask, not an entire decoder. A full model also needs correct RoPE positions, cache identity, and matching logits with and without caching. Continue in [KV cache](../deep-dives/kv-cache-and-inference.en.md).
 
-## Common interview questions {#common-interview-questions}
+## Common questions {#common-interview-questions}
 
 <details class="interview" markdown="1">
 <summary>How many parameters does multi-head attention have?</summary>
@@ -625,7 +625,7 @@ The equations start from [Attention Is All You Need §3.2](https://arxiv.org/abs
 
 **Quick memory**: Q and K decide where to read; V decides what content is read. Each head uses its own projections to learn different relations; multiple heads do not simply enlarge total width.
 
-**Interview answer**
+**Reference answer**
 
 > Every query takes scaled dot products with all keys, applies a mask and row-wise softmax, then uses those weights to aggregate values. Q and K must share their last dimension for the dot product; V only determines output width. Multiple heads learn different relations in parallel under a fixed compute budget, and $W_O$ mixes their concatenated outputs.
 

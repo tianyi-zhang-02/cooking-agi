@@ -2,13 +2,13 @@
 
 [中文](choose-your-path.md) · **English**
 
-Find material by your current goal: getting started, reviewing for interviews, reading papers, building a project, or studying one topic. Each route lists a starting point and a suggested exercise.
+Find material by your current goal: getting started, checking what you know, reading papers, understanding a whole system, or studying one topic. Each route lists a starting point and a suggested exercise.
 
 <nav class="study-route goal-route" aria-label="Choose a route by goal">
 <a href="#getting-started"><small>Build an understanding</small><strong>I'm new to ML / LLMs</strong><span>From a prediction problem to a Transformer</span></a>
-<a href="#interviews"><small>Prepare for interviews</small><strong>I need review and coding practice</strong><span>Concepts, ML coding, and algorithms need different practice</span></a>
+<a href="#check"><small>Check yourself</small><strong>I want to know what I have understood</strong><span>The questions in the notes, and the code to write</span></a>
 <a href="#research"><small>Read research</small><strong>I want to understand papers and experiments</strong><span>Mechanisms, comparisons, reproduction, and limits</span></a>
-<a href="#projects"><small>Build something</small><strong>I want a small working project</strong><span>Get it running, then examine the design choices</span></a>
+<a href="#projects"><small>Understand systems</small><strong>I want to see a whole system work</strong><span>Follow one request, then examine the design choices</span></a>
 <a href="#topics"><small>Follow an interest</small><strong>I only need one topic</strong><span>Post-training, evaluation, RAG, multimodal models, inference…</span></a>
 </nav>
 
@@ -26,17 +26,17 @@ A little Python is enough to begin. If vectors and gradients are unfamiliar, sta
 
 <span id="applications"></span>
 
-## Interviews: find the part that needs practice {#interviews}
+<span id="interviews"></span>
 
-In [Interview prep](../interview/README.en.md), pick the area you need. If you already know the basics, go straight to the [quick review](../interview/speedrun.en.md); to study systematically, use the [study plan](../interview/study-plan.en.md). The hours in the routes are a guide; split them to fit your schedule.
+## Check yourself: find the part that needs practice {#check}
 
-Start with the job description and any interview information you've received. Two MLE roles may emphasize quite different things. For what to practice first by role, and what to leave when time is short, see the [role-based guide](../interview/ai-roles-prep.en.md#routes). Without a particular interview coming up, try one concept question and one small implementation to see where you get stuck.
+The [self-check questions](self-check.en.md) collect the questions in the notes, by track. Answer without the notes first, then open the reference answer; where there is none, the note itself is the answer.
 
-1. **Hard to explain the idea?** Use the [ML / LLM questions](../interview/basics/README.en.md). Answer without notes, then explain with an example.
-2. **Understand it but can't implement it?** Try [ML coding](ml-exercises/README.en.md). Check shapes, masks, gradients, and boundary cases.
-3. **Slow to code or unsure how to approach a problem?** Start with [Python](../interview/python.en.md) and [algorithm patterns](../interview/leetcode.en.md). Practice methods rather than memorizing problem numbers.
+1. **Hard to explain the idea?** Take one track's questions and explain each with an example before opening the answer.
+2. **Understand it but can't implement it?** Follow the [From formulas to code](README.en.md#track-code) track. Check shapes, masks, gradients, and boundary cases.
+3. **Can implement it but not place it in a system?** Try a [system-design problem](system-design/README.en.md), starting from requirements and budgets.
 
-**Practice:** solve a problem on your own, explain your approach, then test a few other inputs. For design questions, continue with [Feed / RAG / Memory design](system-design/README.en.md).
+**Practice:** answer a question on your own, then change one condition and answer again.
 
 ## Research: work out what actually changed {#research}
 
@@ -46,21 +46,15 @@ This route suits readers who know how a Transformer works and want to read paper
 2. [Model families](../00-foundations/model-families/README.en.md): compare designs using the same questions rather than collecting version names.
 3. [Evaluation basics](../07-evaluation/README.en.md): examine baselines, data, metrics, and ablations to decide what the results support.
 
-**Try it:** summarize the problem, method, results, and open questions on one page. Recompute any example you can; if you only checked part of it, say which part. If post-training interests you, continue with the [principles](../05-post-training/README.en.md) and [experiment practice](../practice/post-training/README.en.md).
+**Try it:** summarize the problem, method, results, and open questions on one page. Recompute any example you can; if you only checked part of it, say which part. If post-training interests you, continue with the [principles](../05-post-training/README.en.md).
 
-## Projects: get one path working first {#projects}
+## Systems: get one path working first {#projects}
 
-For a connected systems route, start with [Production ML / AI Infra](../practice/learning-routes.en.md): recommendation outcomes lead into data and experiments, then serving, capacity, and failures. Read only the part relevant to your current question if you prefer.
+For a connected systems route, follow the [An ML system in production](README.en.md#track-production) track: recommendation outcomes lead into data and experiments, then serving, capacity, and failures. Read only the part relevant to your current question if you prefer.
 
-If you haven't built a complete application, start with [this site and a reading-list app](../practice/web-lab/README.en.md). No GPU is needed: learn the build and CI/CD process, then connect a page, an API, and a database.
+To see what actually runs inside the frameworks, follow [Inside the runtime](README.en.md#track-runtime) from a request map into vLLM, SGLang, and NeMo RL.
 
-Already comfortable writing programs? Pick the project you want to explore:
-
-- [Recommendation](../practice/recommender-systems/README.en.md): follow a request through retrieval, ranking, filtering, and evaluation.
-- [A RAG knowledge base](../practice/rag/README.en.md): connect document versions and permissions to retrieval, citations, and answer checks.
-- [Post-training experiments](../practice/post-training/README.en.md): start with an error to fix, then choose SFT, construct batches, consider multiple GPUs, restore checkpoints, and decide whether to release.
-
-**Try it:** run a minimal example, then change one condition: remove the document that supports an answer, for example, or interrupt training and resume it, and watch how the system handles it. For a design interview, try a [system-design problem](system-design/README.en.md) first, then check your proposal against the project implementations.
+**Try it:** pick one request and change one condition: remove the document that supports an answer, for example, or interrupt training and resume it, then say what the system does. To design one yourself, try a [system-design problem](system-design/README.en.md).
 
 ## Only interested in one topic? Start there {#topics}
 
@@ -88,7 +82,7 @@ For a particular term, use the search button at the top or press `/`. Try either
 
 ## See the full collection, or come back later {#all-notes}
 
-Everything lives in [Foundations](README.en.md), [Interview prep](../interview/README.en.md), [Engineering practice](../practice/README.en.md), and [Tech history](technology-timeline.en.md). The routes are only different reading orders that point to the same articles.
+Everything lives in [Foundations](README.en.md), with [Tech history](technology-timeline.en.md) and the [self-check questions](self-check.en.md) beside it. The routes are only different reading orders that point to the same articles.
 
 Use **中文 / EN** at the top to switch languages within the same note. Select **Save this page** under its title to save it, then find it alongside recently opened pages under **My reading**. Records stay in this browser; export a backup under Settings before moving to another device.
 

@@ -16,9 +16,9 @@ CHAPTERS = {
     "06-systems/training-frameworks": "pretraining",
     "06-systems/inference-frameworks": "inference",
     "03-multimodal-learning/siglip": "multimodal",
-    "practice/ml-system/README": "ml-systems",
-    "practice/ml-system/data-to-model": "ml-systems",
-    "practice/ml-system/serving-and-feedback": "ml-systems",
+    "14-production-ml-and-recs/ml-system/README": "ml-systems",
+    "14-production-ml-and-recs/ml-system/data-to-model": "ml-systems",
+    "14-production-ml-and-recs/ml-system/serving-and-feedback": "ml-systems",
 }
 
 
@@ -41,8 +41,8 @@ class FrameworksSiglipSystemTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.siglip = example_namespace("03-multimodal-learning/siglip")
-        cls.data = example_namespace("practice/ml-system/data-to-model")
-        cls.serving = example_namespace("practice/ml-system/serving-and-feedback")
+        cls.data = example_namespace("14-production-ml-and-recs/ml-system/data-to-model")
+        cls.serving = example_namespace("14-production-ml-and-recs/ml-system/serving-and-feedback")
 
     def test_bilingual_structure_anchors_and_code(self):
         for chapter in CHAPTERS:

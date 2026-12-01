@@ -67,7 +67,7 @@ $$
 \sum_{t=1}^{T_i}\log\pi_\theta(y_{i,t}\mid x,y_{i,<t}).
 $$
 
-The inner operation is a **sum, not a mean over response length**. A sequence probability is a product of conditional probabilities, so its logarithm is their sum. Dividing by $T_i$ changes the relative weights of responses of different lengths. For masks, EOS, and denominators, see [auditing an RL training batch](../practice/post-training/rl-batch-audit.en.md).
+The inner operation is a **sum, not a mean over response length**. A sequence probability is a product of conditional probabilities, so its logarithm is their sum. Dividing by $T_i$ changes the relative weights of responses of different lengths.
 
 The same $A_i$ weights every sampled action in a response. It does not identify token 7 as the source of an error or learn a separate value for each prefix. Avoiding Critic training also gives up that per-step estimate. Compare [Actor–Critic and GAE](deep-rl/actor-critic-gae.en.md) when stepwise credit assignment matters.
 
@@ -114,4 +114,4 @@ RLOO is a manageable starting point when same-prompt rewards vary, terminal rewa
 | One update works, repeated updates diverge | Check fixed old log-probabilities, sample age, and sampler/learner probability agreement. |
 | Reward improves but answers get worse | Audit the reward and independent evaluation before replacing the algorithm. |
 
-The [batch-check program](../practice/post-training/code/rl_batch_checks.py) verifies the arithmetic and a finite-sample example of the unbiasedness conditions. Run `python3 practice/post-training/code/rl_batch_checks.py` from the repository root; no model or GPU is needed. These checks validate mathematics and alignment, not a successful RL training run.
+The [batch-check program](code/rl_batch_checks.py) verifies the arithmetic and a finite-sample example of the unbiasedness conditions. Run `python3 05-post-training/code/rl_batch_checks.py` from the repository root; no model or GPU is needed. These checks validate mathematics and alignment, not a successful RL training run.

@@ -275,7 +275,7 @@ That is a chain-rule difference, not a precision issue. The [tests](../site/test
 
 **Remember**: SFT optimizes demonstration-token likelihood given the preceding context; conversational setups often score only assistant tokens. That objective does not guarantee that every demonstration becomes more likely after every update, or that unseen tasks are solved.
 
-**Interview answer**
+**Reference answer**
 
 > In a common assistant-only setup, SFT serializes the conversation and uses the system and user messages as context to learn the assistant answer and its end token. Demonstrations can teach format, tone, tool calls, and solutions. Their coverage and quality matter; teacher-forced token loss does not directly measure task success, so complete generated answers still need checking.
 

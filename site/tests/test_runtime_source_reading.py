@@ -15,7 +15,7 @@ import prep_progress
 from test_mlsys_runtime_notes import Markup, diagram_edges
 
 
-DIRECTORY = ROOT / "practice" / "runtime-reading"
+DIRECTORY = ROOT / "06-systems" / "runtime-reading"
 CHAPTERS = ("README", "prefill-decode", "nemo-rl", "training-stability")
 SPEC = importlib.util.spec_from_file_location("runtime_checks", DIRECTORY / "code" / "runtime_checks.py")
 EXAMPLES = importlib.util.module_from_spec(SPEC)
@@ -54,16 +54,16 @@ class RuntimeSourceReadingTests(unittest.TestCase):
     def test_navigation_and_reading_ids(self):
         with patch.dict(build.NAV), patch.dict(build.BY_SRC):
             pages, sections = build.discover(build.load_nav())
-            section = next(item for item in sections if item["dir"] == "practice/runtime-reading")
-            self.assertEqual(section["group"], "ml-systems")
+            section = next(item for item in sections if item["dir"] == "06-systems/runtime-reading")
+            self.assertEqual(section["group"], "runtime")
             self.assertEqual([pair["zh"].src.stem for pair in section["pages"]], list(CHAPTERS))
             catalog = prep_progress.catalog(build.BY_SRC)["notes"]
             for chapter in CHAPTERS:
-                source = f"practice/runtime-reading/{chapter}.md"
+                source = f"06-systems/runtime-reading/{chapter}.md"
                 note = catalog[prep_progress.identifier(source)]
                 stem = "index" if chapter == "README" else chapter
-                self.assertEqual(note["pages"]["zh"]["url"], f"practice/runtime-reading/{stem}.html")
-                self.assertEqual(note["pages"]["en"]["url"], f"practice/runtime-reading/{stem}.en.html")
+                self.assertEqual(note["pages"]["zh"]["url"], f"06-systems/runtime-reading/{stem}.html")
+                self.assertEqual(note["pages"]["en"]["url"], f"06-systems/runtime-reading/{stem}.en.html")
                 self.assertEqual(sum(page.src == DIRECTORY / f"{chapter}.md" for page in pages), 1)
 
     def test_source_links_are_pinned_not_floating_main(self):

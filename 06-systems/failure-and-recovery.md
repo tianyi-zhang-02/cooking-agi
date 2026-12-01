@@ -104,4 +104,4 @@
 
 这些是测试要求，不是仅凭流程图就实现的保证。还要测试进程在“写入成功、保存本地状态之前”崩溃等边界；没有外部幂等或可核对结果的接口，不能轻易承诺端到端恰好一次（exactly-once）。
 
-继续往下：[人工接管](human-in-the-loop.md#handoff-packet)讲谁来处理未解决的任务；[模型体验](../08-model-experience/README.md#interaction-recovery)讲用户怎样看到进度和纠正结果；[服务与反馈实践](../practice/ml-system/serving-and-feedback.md#release)讲版本发布与线上反馈。
+继续往下：[人工接管](human-in-the-loop.md#handoff-packet)讲谁来处理未解决的任务；[模型体验](../08-model-experience/README.md#interaction-recovery)讲用户怎样看到进度和纠正结果；[服务与反馈实践](../14-production-ml-and-recs/ml-system/serving-and-feedback.md#release)讲版本发布与线上反馈。

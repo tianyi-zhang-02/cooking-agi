@@ -91,7 +91,7 @@ pre-norm 把 norm 挪进分支里，保留恒等通路。各层更新仍会不�
 
 ![post-norm 与 pre-norm 的残差通路](../assets/transformer-block.svg)
 
-## 面试常见问题 {#_7}
+## 常见问题 {#_7}
 
 <details class="interview" markdown="1">
 <summary>残差连接解决了什么问题？</summary>
@@ -176,7 +176,7 @@ Post-norm 逐层归一化残差输出，训练条件和表示行为不同。质�
 
 **快速记忆**：$y=x+f(x)$ 让 block 只需学习相对输入的增量，并给前向信息与反向梯度都保留一条恒等通路。
 
-**面试回答**
+**参考回答**
 
 > 残差连接（residual connection）的 Jacobian 是 $I+J_f$，保留了直接传播的项。$f(x)\approx0$ 时，整个块接近恒等映射；这是容易表示的解，不保证训练一定找到，也不保证加深后指标一定更好。
 

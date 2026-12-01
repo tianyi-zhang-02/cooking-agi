@@ -166,7 +166,42 @@
     }).sort((first, second) => Date.parse(second.updatedAt) - Date.parse(first.updatedAt))[0] || null;
   }
 
-  const api = {DAY, TOTAL, SETTINGS, KEEP_DAYS, WEEKS, dayKey, settings, lifetime, increment, clear, summarize, legacyBookmarks, lastPosition};
+  /* Notes this browser has opened: any read still on record (the last 90 days) or a saved
+     reading position. Opening is not finishing, and the page copy says so. */
+  const POSITION = /^position-(?:zh|en)-(note-[a-f0-9]{16})$/;
+  function openedNotes(records) {
+    const ids = new Set();
+    for (const [key, record] of Object.entries(records || {})) {
+      if (DAY_KEY.test(key)) {
+        for (const [id, count] of Object.entries(record?.notes || {})) if (NOTE.test(id) && Number.isInteger(count) && count > 0) ids.add(id);
+      } else {
+        const match = POSITION.exec(key);
+        if (match && typeof record?.anchor === 'string') ids.add(match[1]);
+      }
+    }
+    return ids;
+  }
+
+  /* The Foundations tracks (data from the build: [{id, name, href, stops: [{id, title, href}]}])
+     with each stop marked opened or not, the count, and the first stop not yet opened. */
+  function trackProgress(tracks, opened) {
+    return (Array.isArray(tracks) ? tracks : []).filter(track => track && Array.isArray(track.stops)).map(track => {
+      const stops = track.stops.map(stop => Object.assign({}, stop, {opened: opened.has(stop.id)}));
+      return Object.assign({}, track, {stops, opened: stops.filter(stop => stop.opened).length, next: stops.find(stop => !stop.opened) || null});
+    });
+  }
+
+  /* Where a note sits on the tracks: the first track that has it as a stop. */
+  function stopOf(tracks, id) {
+    for (const track of tracks || []) {
+      const index = (track.stops || []).findIndex(stop => stop.id === id);
+      if (index >= 0) return {track, number: index + 1, total: track.stops.length};
+    }
+    return null;
+  }
+
+  const api = {DAY, TOTAL, SETTINGS, KEEP_DAYS, WEEKS, dayKey, settings, lifetime, increment, clear, summarize, legacyBookmarks, lastPosition,
+    openedNotes, trackProgress, stopOf};
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   scope.ReaderHub = api;
 
@@ -179,13 +214,19 @@
   const base = new URL((scope.SITE && scope.SITE.prefix) || './', location.href);
   const repoLink = document.querySelector('.repo-btn');
   const repo = repoLink ? repoLink.href : 'https://github.com/tianyi-zhang-02/cooking-agi';
-  const pageNote = document.querySelector('[data-prep-note]')?.dataset.prepNote || '';
+  // the note this page shows: its tools row carries the note's progress ID (sidebar links carry other notes' IDs)
+  const pageNote = document.querySelector('.note-tools[data-progress-id]')?.dataset.progressId || '';
   const reduce = () => scope.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const records = () => progress.getState()?.workspace?.records || {};
   const now = () => new Date().toISOString();
   const todayKey = () => civil(new Date());
   let catalog = null;
   let catalogLoading = null;
+  // the home cover (a returning reader) and the My reading page draw from the same records
+  const returning = document.querySelector('[data-reader-return]');
+  const pageRoot = document.querySelector('[data-reader-page]');
+  const readTracks = node => { try { return JSON.parse(node?.dataset.tracks || '[]'); } catch { return []; } };
+  const readingPage = new URL(zh ? 'my-reading.html' : 'my-reading.en.html', base).href;
 
   function write(changes, action) {
     if (!Object.keys(changes).length && !action) return true;
@@ -291,7 +332,8 @@
   const quickBackup = el('div', {class: 'reader-hub-quick-backup'}, [backupRow(true)]);
   drawer.append(el('div', {class: 'reader-hub-nav'}, [
     el('header', {class: 'reader-hub-head'}, [el('h2', {id: 'reader-hub-title', text: say('我的阅读', 'My reading')}), close]),
-    el('p', {class: 'reader-hub-intro', text: say('接着读，或回到收藏的笔记。', 'Pick up your reading, or return to a saved note.')}),
+    el('p', {class: 'reader-hub-intro'}, [el('span', {text: say('接着读，或回到收藏的笔记。', 'Pick up your reading, or return to a saved note.') + ' '}),
+      el('a', {class: 'reader-hub-page-link', href: readingPage, text: say('打开「我的阅读」页', 'Open the My reading page')})]),
     tabList, quickBackup, status]), ...Object.values(panels),
     el('p', {class: 'reader-hub-local', text: say('记录只保存在这个浏览器。换浏览器、设备或清理数据前，请先导出备份。导入会合并已有记录，不会上传文件。',
       'Records stay in this browser. Export a backup before switching browsers or devices, or clearing browser data. Importing merges existing records; no file is uploaded.')}));
@@ -348,13 +390,22 @@
     toggle.setAttribute('aria-expanded', 'false');
     toggle.focus();
   }
-  toggle.addEventListener('click', () => (drawer.hidden ? open() : shut()));
+  if (pageRoot) {
+    toggle.setAttribute('aria-current', 'page');
+    toggle.removeAttribute('aria-haspopup');
+    toggle.removeAttribute('aria-expanded');
+    toggle.removeAttribute('aria-controls');
+  }
+  toggle.addEventListener('click', () => {
+    if (pageRoot) { scope.scrollTo?.({top: 0, behavior: reduce() ? 'auto' : 'smooth'}); return; }
+    if (drawer.hidden) open(); else shut();
+  });
   close.addEventListener('click', shut);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !drawer.hidden) shut(); });
   document.addEventListener('click', event => {
     // Use the path from dispatch time: a button that re-rendered itself is no longer inside the drawer.
     const path = event.composedPath();
-    if (!drawer.hidden && !path.includes(drawer) && !path.includes(toggle) && !path.includes(mascot) && !(themeButton && path.includes(themeButton))) shut();
+    if (!drawer.hidden && !path.includes(drawer) && !path.includes(toggle) && !(themeButton && path.includes(themeButton))) shut();
   });
 
   const dateLabel = date => (zh ? `${date.getMonth() + 1}月${date.getDate()}日` : date.toLocaleDateString('en', {month: 'short', day: 'numeric'}));
@@ -539,7 +590,8 @@
           : say(`${item.lastAge} 天前`, `${item.lastAge} days ago`)))));
     } else {
       panel.append(el('p', {class: 'reader-hub-empty', text: config.history
-        ? say('还没有阅读记录。打开一篇笔记读上 15 秒，它就会出现在这里。收藏的笔记可以在旁边的标签里找到。', 'No reading history yet. Spend 15 seconds on a note and it will appear here. Your saved notes have their own tab.')
+        ? pageRoot ? say('还没有阅读记录。打开一篇笔记读上 15 秒，它就会出现在这里。收藏的笔记在下面。', 'No reading history yet. Spend 15 seconds on a note and it will appear here. Your saved notes are further down.')
+          : say('还没有阅读记录。打开一篇笔记读上 15 秒，它就会出现在这里。收藏的笔记可以在旁边的标签里找到。', 'No reading history yet. Spend 15 seconds on a note and it will appear here. Your saved notes have their own tab.')
         : say('还没有阅读记录。打开阅读计数后，读过的笔记会出现在这里。', 'No reading history yet. Turn on reading counts to record the notes you read.')}));
     }
     const activity = el('details', {class: 'reader-hub-activity', open: activityOpen});
@@ -704,11 +756,10 @@
     }
     const textSize = segment(say('字号', 'Text size'), TEXT_SIZES, root.dataset.text || '',
       value => { scope.dispatchEvent(new CustomEvent('notes:text-size', {detail: value})); render(); });
-    const star = segment(say('Star 提示', 'Star notice'), [['collapsed', say('显示', 'Show')], ['hidden', say('隐藏', 'Hide')]],
+    const star = segment(say('页脚的 Star 链接', 'Star link in the footer'), [['collapsed', say('显示', 'Show')], ['hidden', say('隐藏', 'Hide')]],
       config.mascot === 'hidden' ? 'hidden' : 'collapsed',
       value => {
         saveSettings({mascot: value, snoozedUntil: '', ...(value === 'collapsed' ? {starDone: false} : {})});
-        renderMascot({show: value === 'collapsed'});
         render();
       });
     const buddy = segment(say('学习小伙伴', 'Study buddy'), [['shown', say('显示', 'Show')], ['hidden', say('隐藏', 'Hide')]],
@@ -738,10 +789,170 @@
       ...group(say('清理记录', 'Clear history'), [wipe]));
   }
 
+  /* ------------------------------------------- tracks, the cover and the My reading page */
+  const savedCount = state => Object.entries(state).filter(([key, record]) => key.startsWith('bookmark-') && record?.saved).length;
+  const stopLabel = (number, total) => say(`第 ${number} 站，共 ${total} 站`, `stop ${number} of ${total}`);
+
+  /* One row per track: its name, a thin bar with one segment per stop (ink once opened), the
+     count, and on a track already started, a link to the next stop. */
+  function trackRows(tracks) {
+    return el('ol', {class: 'reader-tracks'}, tracks.map(track => {
+      const bar = el('span', {class: 'reader-track-bar', 'aria-hidden': 'true'}, track.stops.map(stop =>
+        el('i', {class: stop.opened ? 'is-on' : '', title: stop.title})));
+      const count = `${track.opened}/${track.stops.length}`;
+      const name = track.href ? el('a', {href: track.href, text: track.name}) : el('span', {text: track.name});
+      const spoken = el('span', {class: 'reader-sr', text: say(`，打开过 ${track.opened} 站，共 ${track.stops.length} 站`, `, ${track.opened} of ${track.stops.length} stops opened`)});
+      // only a track already started says where to go next; the others link from their name
+      const next = track.opened && track.next ? el('a', {class: 'reader-track-next', href: track.next.href,
+        text: say(`下一站：${track.next.title} →`, `Next: ${track.next.title} →`)}) : null;
+      return el('li', {class: track.opened ? 'has-opened' : ''}, [el('span', {class: 'reader-track-name'}, [name, spoken]), bar,
+        el('span', {class: 'reader-track-count', 'aria-hidden': 'true', text: count}), next]);
+    }));
+  }
+  const tracksNote = () => el('p', {class: 'reader-tracks-note', text: say('深色的段是在这个浏览器里打开过的站，不代表已经读完。',
+    'Dark segments are stops you have opened in this browser, not ones you have finished.')});
+
+  /* The note to pick up: the last saved position, else the note read most recently. */
+  function pickUp(state, tracks) {
+    const position = lastPosition(state, catalog?.notes, lang);
+    const id = position ? position.id : summarize(state, new Date()).recent.find(item => pageOf(item.id))?.id;
+    const page = id && pageOf(id);
+    if (!page) return null;
+    const target = new URL(page.href);
+    if (position) target.hash = position.anchor;
+    const place = stopOf(tracks, id);
+    return {href: target.href, title: page.title, positioned: Boolean(position), id, anchor: position ? position.anchor : '',
+      meta: place ? `${place.track.name} · ${stopLabel(place.number, place.total)}` : ''};
+  }
+  /* The section a saved position points at, by its heading (static/note-headings.<lang>.json,
+     written by the build). Loaded once, and only when a position is on record. */
+  let headingsLoading = null;
+  function sectionName(id, anchor) {
+    if (!headingsLoading) {
+      headingsLoading = fetch(new URL(`static/note-headings.${lang}.json`, base))
+        .then(response => (response.ok ? response.json() : {})).catch(() => ({}));
+    }
+    return headingsLoading.then(headings => headings?.[id]?.[anchor] || '');
+  }
+  /* Hairlines, no box. An ember dot says "you stopped here"; the title is ink, then the section
+     the position points at, and one filled ink button to go on. */
+  function continueCard(item, cls) {
+    const label = item.positioned ? say('接着上次读', 'Pick up where you left off') : say('最近读过', 'Recently read');
+    const section = el('span', {class: `${cls}-section`, hidden: true});
+    if (item.positioned) sectionName(item.id, item.anchor).then(name => {
+      if (!name) return;
+      section.textContent = say(`读到“${name}”`, `You were at “${name}”`);
+      section.hidden = false;
+    });
+    return el('a', {class: cls, href: item.href}, [
+      el('span', {class: `${cls}-label`}, [el('i', {class: 'reader-here', 'aria-hidden': 'true'}),
+        el('span', {text: item.meta ? `${label} · ${item.meta}` : label})]),
+      el('strong', {text: item.title}),
+      section,
+      el('span', {class: `${cls}-go`, text: say('继续读 →', 'Continue →')})]);
+  }
+
+  /* The home cover: the stop strip. Stops this browser has opened read bright; the red line and the
+     readout move to where a returning reader stopped (the last reading position, else the first stop
+     not yet opened), and the track cards count the stops opened. The strip itself is built by the
+     build; this only toggles classes and fills the readout. */
+  let returnReady = false;
+  function renderReturn() {
+    if (!returning || !returnReady) return;
+    const state = records();
+    const opened = openedNotes(state);
+    const tracks = trackProgress(readTracks(returning), opened);
+    const item = pickUp(state, tracks);
+    const show = Boolean(item) || tracks.some(track => track.opened);
+    mark(document.documentElement, 'reader-back', show);
+    const bars = Array.from(returning.querySelectorAll('.strip-bar[data-progress-id]'));
+    for (const bar of bars) bar.classList.toggle('is-opened', opened.has(bar.dataset.progressId));
+    const atItem = item ? bars.find(bar => bar.dataset.progressId === item.id) : null;
+    const started = tracks.find(track => track.opened && track.next);
+    const atNext = started ? bars.find(bar => bar.dataset.progressId === started.next.id) : null;
+    const here = (show && (atItem || atNext)) || bars[0];
+    for (const bar of bars) bar.classList.toggle('is-here', bar === here);
+    if (here) {
+      const pos = returning.querySelector('[data-strip-pos]');
+      const where = returning.querySelector('[data-strip-where]');
+      const go = returning.querySelector('[data-strip-go]');
+      if (pos) pos.textContent = here.dataset.pos || '';
+      if (where) where.textContent = `${here.dataset.track} · ${here.dataset.stop} · ${say(`约 ${here.dataset.min} 分钟`, `${here.dataset.min} min`)}`;
+      if (go) {
+        go.setAttribute('href', here === atItem && item ? item.href : here.dataset.href);
+        const label = go.querySelector('[data-strip-label]');
+        if (label) label.textContent = show ? say('接着读这一站', 'Continue this stop') : say('从这里开始', 'Start here');
+      }
+    }
+    for (const card of document.querySelectorAll('[data-card-track]')) {
+      const track = tracks.find(entry => entry.id === card.dataset.cardTrack);
+      const count = card.querySelector('[data-card-opened]');
+      if (count) count.textContent = String(track ? track.opened : 0);
+      for (const node of card.querySelectorAll('[data-progress-id]')) node.classList.toggle('is-opened', opened.has(node.dataset.progressId));
+    }
+  }
+
+  /* The My reading page: the same panels as the drawer, laid out as sections, plus the tracks. */
+  const pageSections = {};
+  if (pageRoot) {
+    const parts = [['continue', say('接着读', 'Continue')], ['tracks', say('你的学习线', 'Your tracks')],
+      ['saved', say('收藏的笔记', 'Saved notes')], ['settings', say('设置和备份', 'Settings and backups')]];
+    pageRoot.replaceChildren(status, ...parts.map(([name, title]) => {
+      const body = el('div', {class: 'reader-page-body'});
+      pageSections[name] = body;
+      return el('section', {class: `reader-page-section is-${name}`, id: name, 'aria-labelledby': `${name}-title`},
+        [el('h2', {id: `${name}-title`, text: title}), body]);
+    }));
+  }
+  function keepFocus(container, draw) {
+    const controls = () => Array.from(container.querySelectorAll('button, a[href], summary, input')).filter(node => node.getClientRects().length);
+    const focused = document.activeElement;
+    const index = focused && container.contains?.(focused) ? controls().indexOf(focused) : -1;
+    draw();
+    if (index >= 0) controls()[Math.min(index, controls().length - 1)]?.focus({preventScroll: true});
+  }
+  function renderPage(state) {
+    if (!pageRoot) return;
+    const tracks = trackProgress(readTracks(pageRoot), openedNotes(state));
+    keepFocus(pageRoot, () => {
+      const item = pickUp(state, tracks);
+      renderReading(pageSections.continue, state);
+      if (item) pageSections.continue.prepend(continueCard(item, 'reader-page-continue'));
+      pageSections.continue.querySelector('.reader-hub-resume')?.remove();   // the card above says the same
+      pageSections.tracks.replaceChildren(tracksNote(), trackRows(tracks));
+      renderSaved(pageSections.saved, state);
+      renderSettings(pageSections.settings, state);
+    });
+  }
+  if (returning || pageRoot) loadCatalog().then(() => { returnReady = true; render(); });
+
+  /* The Foundations tracks page: stops this browser has opened read bright; on a track already
+     started, the first stop not yet opened gets an ember dot and the count says how far. */
+  const trackMap = Array.from(document.querySelectorAll('.track-map .track'));
+  function renderTrackMap(state) {
+    if (!trackMap.length) return;
+    const opened = openedNotes(state);
+    for (const track of trackMap) {
+      const stops = Array.from(track.querySelectorAll('.track-stops li[data-progress-id]'));
+      const done = stops.filter(stop => opened.has(stop.dataset.progressId)).length;
+      for (const stop of stops) {
+        stop.classList.toggle('is-opened', opened.has(stop.dataset.progressId));
+        stop.classList.remove('is-next');
+      }
+      if (done) stops.find(stop => !opened.has(stop.dataset.progressId))?.classList.add('is-next');
+      const count = track.querySelector('[data-track-count]');
+      if (!count) continue;
+      count.dataset.total ||= count.textContent;
+      count.textContent = done ? say(`打开过 ${done} 站，共 ${stops.length} 站`, `${done} of ${stops.length} stops opened`) : count.dataset.total;
+    }
+  }
+
   let renderedDay = dayKey(new Date());
   let badgeCount = null;
   function render() {
     const state = records();
+    renderTrackMap(state);
+    renderStarLinks();
     const summary = summarize(state, new Date());
     renderedDay = dayKey(new Date());
     const badge = toggle.querySelector('.reader-hub-badge');
@@ -753,6 +964,8 @@
       mark(badge, 'is-bump');
     }
     badgeCount = summary.today.total;
+    renderReturn();
+    if (pageRoot && returnReady) renderPage(state);
     if (!drawer.hidden) {
       const panel = panels[active];
       const controls = () => Array.from(panel.querySelectorAll('button, a[href], summary, input')).filter(node => node.getClientRects().length);
@@ -781,7 +994,6 @@
      The way most project sites do it: a quiet "Star" pill next to the GitHub
      icon in the top bar, plus at most one small notice a day that the reader
      can snooze or switch off. Hovering the pill lets a few tiny hearts rise. */
-  const snoozed = config => Boolean(config.snoozedUntil) && Date.parse(config.snoozedUntil) > Date.now();
   const HEART = 'M12 21s-7.2-4.6-9.6-8.8C.7 9 2.6 4.8 6.7 4.8c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 4.1 0 6 4.2 4.3 7.4C19.2 16.4 12 21 12 21z';
   let pill = null;
   if (repoLink) {
@@ -810,43 +1022,16 @@
     pill.addEventListener('click', () => saveSettings({starDone: true, starAskedOn: todayKey()}));
   }
 
-  const mascot = el('aside', {class: 'star-toast', role: 'dialog', 'aria-labelledby': 'star-toast-text', hidden: true});
-  const github = svg('svg', {class: 'star-toast-mark', viewBox: '0 0 16 16', width: '20', height: '20', 'aria-hidden': 'true'});
-  github.append(svg('path', {d: 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z'}));
-  const message = el('p', {class: 'star-toast-text', id: 'star-toast-text', text: say('喜欢这些笔记的话，可以去 GitHub 点个 Star。', 'If you like these notes, you can star the repo on GitHub.')});
-  const actions = el('div', {class: 'star-toast-actions'});
-  const toastClose = el('button', {type: 'button', class: 'star-toast-close', 'aria-label': say('这次先不显示', 'Not now')}, [lucide(14, CLOSE)]);
-  mascot.append(github, el('div', {class: 'star-toast-body'}, [message, actions]), toastClose);
-  document.body.append(mascot);
-  function hideToast() { mascot.hidden = true; }
-  const later = () => { saveSettings({snoozedUntil: new Date(Date.now() + 12 * 3600 * 1000).toISOString(), starAskedOn: todayKey()}); hideToast(); };
-  const cta = el('a', {class: 'star-toast-cta', href: repo, target: '_blank', rel: 'noopener'});
-  const ctaStar = lucide(13, [STAR]);
-  cta.append(ctaStar, document.createTextNode(say('去点 Star', 'Star on GitHub')));
-  cta.addEventListener('click', () => { saveSettings({starDone: true, starAskedOn: todayKey()}); hideToast(); });
-  const notNow = el('button', {type: 'button', class: 'star-toast-choice', text: say('这次先不显示', 'Not now')});
-  notNow.addEventListener('click', later);
-  const never = el('button', {type: 'button', class: 'star-toast-choice star-toast-quiet', text: say('不再显示', 'Don’t show again')});
-  never.addEventListener('click', () => { saveSettings({mascot: 'hidden'}); hideToast(); });
-  actions.append(cta, notNow, never);
-  toastClose.addEventListener('click', later);
-  function renderMascot({show = false} = {}) {
-    const config = settings(records());
-    if (config.mascot === 'hidden' || config.starDone || snoozed(config)) hideToast();
-    else if (show) {
-      saveSettings({starAskedOn: todayKey()});
-      mascot.hidden = false;
+  /* Asking for a Star is a quiet link in the page footer (.star-link, built into every footer),
+     not a pop-up. The reader can hide it in the settings; following it counts as starred. */
+  function renderStarLinks() {
+    const hidden = settings(records()).mascot === 'hidden';
+    for (const link of document.querySelectorAll('.star-link')) {
+      link.hidden = hidden;
+      if (link.dataset.bound) continue;
+      link.dataset.bound = '1';
+      link.addEventListener('click', () => saveSettings({starDone: true, starAskedOn: todayKey()}));
     }
-  }
-  // At most once a day, after the reader has been on the page for a while.
-  const initial = settings(records());
-  if (initial.mascot !== 'hidden' && !initial.starDone && !snoozed(initial) && initial.starAskedOn !== todayKey()) {
-    scope.setTimeout(() => {
-      const now = settings(records());
-      if (now.mascot === 'hidden' || now.starDone || snoozed(now) || document.visibilityState !== 'visible') return;
-      saveSettings({starAskedOn: todayKey()});
-      mascot.hidden = false;
-    }, 20000);
   }
 
   scope.addEventListener('notes:prep-storage', render);

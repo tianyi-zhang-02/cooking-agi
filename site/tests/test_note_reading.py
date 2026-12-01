@@ -30,18 +30,21 @@ class NoteReadingTests(unittest.TestCase):
         return page
 
     def test_both_languages_link_back_to_their_own_chapter(self):
+        # the page turn at the end links the chapter; the head names the place on the one map
+        # (map_place), not the folder's chapter or a "note 2 of 3" count
         for language in ('zh', 'en'):
             page = self.page(language)
             suffix = '.en' if language == 'en' else ''
             link = f'href="../../00-foundations/core/index{suffix}.html"'
             header = build.page_header_html(page)
-            self.assertIn(link, header)
+            self.assertNotIn(link, header)
             self.assertIn(link, build.page_nav_html(page))
             self.assertIn('data-reading-note="00-foundations/core/attention.md"', header)
             self.assertIn('data-note-resume hidden', header)
             self.assertIn('data-side-save', header)
             self.assertIn('Attention &lt;&amp;&gt;', header)
-            self.assertIn('本章 2 / 3 篇' if language == 'zh' else 'Note 2 of 3', header)
+            self.assertNotIn('本章 2 / 3 篇' if language == 'zh' else 'Note 2 of 3', header)
+            self.assertNotIn('<div class="article-kicker"></div>', header)   # no place: no empty line
 
     def test_overviews_do_not_get_long_article_controls(self):
         page = self.page('zh')
@@ -74,7 +77,7 @@ class NoteReadingTests(unittest.TestCase):
             pages, sections = build.discover(nav)
             known = {page.url for page in pages}
             template = (build.SITE / 'template.html').read_text()
-            selected = ('interview/algorithms/complexity-and-tools', 'practice/index', 'learn/index')
+            selected = ('06-systems/runtime-reading/training-stability', '14-production-ml-and-recs/ml-system/index', 'learn/index')
             checked = set()
             for page in pages:
                 canonical = page.url.replace('.en.html', '.html').removesuffix('.html')

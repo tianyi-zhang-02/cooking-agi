@@ -191,7 +191,7 @@ Return original vocabulary IDs, not sorted positions. Also test `threshold=1` (n
 
 Scaling order has numerical boundaries too. Logits `[1e308, -1e308]` at `T=1e308` should give roughly `[0.881, 0.119]`. Subtracting the logits first overflows before temperature can reduce the difference. The code scales first at high temperatures; at low temperatures, it centers first to avoid overflowing a large common offset divided by a small temperature.
 
-## Common interview questions {#common-interview-questions}
+## Common questions {#common-interview-questions}
 
 <details class="interview" markdown="1">
 <summary>Does temperature act on the logits or on the probabilities? Why?</summary>
@@ -282,7 +282,7 @@ In ordinary PPO, the denominator is the old policy that collected the batch, not
 
 **Quick memory**: the model produces logits; temperature changes their relative sharpness; top-k/top-p truncate the candidate set; sampling is the step that actually makes the random choice.
 
-**Interview answer**
+**Reference answer**
 
 > Decoding changes the selection policy, not the model parameters. State the order explicitly: for example, penalties → positive-temperature scaling → top-k / top-p → renormalization → sampling. As temperature approaches zero, probability concentrates on maximal logits; with ties, this still differs from greedy selection under a fixed tie-breaking rule.
 

@@ -6,7 +6,7 @@
 
 这里有两条线：一条用 PyTorch 把数据、梯度和训练循环接起来；另一条把 attention、loss 和采样写成小函数。可以先跑通，再拆开核对，不必只靠白板记忆。
 
-想按面试方向选练习，看 [RE / MLE 准备路线](../../interview/ai-roles-prep.md#implement)。想先写不用 GPU 的小函数，可以从 [kNN、广播与任务依赖](../../interview/coding-checks.md)开始。
+想先写不用 GPU 的小函数，可以从 kNN、广播与任务依赖开始。
 
 ## 想练哪一块？
 
@@ -17,7 +17,7 @@
 | 排查 shape 和广播 | [张量运算](../../00-foundations/pytorch/operations-and-shapes.md) | 每个维度的含义，广播有没有改变原意 |
 | 确认梯度正确 | [自动求导](../../00-foundations/pytorch/autograd.md) | 计算图有没有被切断，梯度是否流向预期参数 |
 
-想练概念表达和数学推导，去 [ML / LLM 基础问答](../../interview/basics/README.md)。这里只专注实现，不把“能讲”和“能写”算成同一件事。
+这里只专注实现，不把“能讲”和“能写”算成同一件事。
 
 ## 一道题练三次
 

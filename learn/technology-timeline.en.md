@@ -1,4 +1,4 @@
-# Technology world tree
+# Tech history
 
 [中文](technology-timeline.md) · **English**
 

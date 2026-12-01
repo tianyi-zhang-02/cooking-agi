@@ -45,7 +45,7 @@
     btn.setAttribute("aria-pressed", "false");
     card.insertBefore(btn, card.firstChild);
 
-    function show(side, animate) {
+    function show(side) {
       var english = side === "en";
       card.dataset.side = side;
       card.classList.toggle("is-en", english);
@@ -57,22 +57,11 @@
         : (english ? "切换回中文" : "查看对应英文"));
       btn.innerHTML = "<span>" + (english ? "中文" : "English") +
         "</span><i aria-hidden=\"true\">↻</i>";
-      if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches && card.animate) {
-        card.animate([
-          { opacity: .72, transform: "translateY(2px)" },
-          { opacity: 1, transform: "translateY(0)" }
-        ], { duration: 170, easing: "ease-out" });
-      }
     }
 
-    function flip() { show(card.dataset.side === "zh" ? "en" : "zh", true); }
-    btn.addEventListener("click", function (e) { e.stopPropagation(); flip(); });
-    card.addEventListener("click", function (e) {
-      if (e.target.closest("a, button, pre, code, input, textarea, summary, details")) return;
-      if (window.getSelection && window.getSelection().toString()) return;
-      flip();
-    });
-    show(home, false);
+    // only the button flips: the section has no box, so a click anywhere in it would surprise
+    btn.addEventListener("click", function () { show(card.dataset.side === "zh" ? "en" : "zh"); });
+    show(home);
   });
 
   /* ---------------------------------------------------------- colour option (settings → 配色)
@@ -103,25 +92,30 @@
     window.dispatchEvent(new CustomEvent("themechange"));
   });
 
-  /* ---------------------------------------------------------- mobile drawer */
-  var side = $("#side"), scrim = $(".side-scrim"), menu = $(".icon-btn.menu");
+  /* ---------------------------------------------------------- the directory drawer */
+  // Small screens open it from the menu button in the top bar. Reading pages keep it in a drawer at
+  // every width too, opened from the "全部笔记 / All notes" button in the left margin.
+  var side = $("#side"), scrim = $(".side-scrim"), menu = $(".icon-btn.menu"), opener = $("[data-side-open]");
   var drawerScreen = matchMedia("(max-width: 1080px)");
+  var drawerAlways = !!(document.body && document.body.classList.contains("page-reading"));
+  var trigger = menu;
+  function drawerMode() { return drawerAlways || drawerScreen.matches; }
   function drawer(open) {
     if (!side) return;
-    open = open && drawerScreen.matches;
-    if (!open && side.contains(document.activeElement) && menu) menu.focus();
+    open = open && drawerMode();
+    if (!open && side.contains(document.activeElement) && trigger) trigger.focus();
     side.classList.toggle("open", open);
     root.classList.toggle("drawer-is-open", open);
-    side.inert = drawerScreen.matches && !open;
+    side.inert = drawerMode() && !open;
     if (scrim) scrim.hidden = !open;
+    if (opener) opener.setAttribute("aria-expanded", String(open));
     if (menu) {
       menu.setAttribute("aria-expanded", String(open));
-      menu.setAttribute("aria-label", LANG === "en" ? (open ? "Close navigation" : "Open navigation") : (open ? "关闭目录" : "打开目录"));
+      menu.setAttribute("aria-label", LANG === "en" ? (open ? "Close all notes" : "All notes") : (open ? "关闭全部笔记" : "全部笔记"));
     }
   }
-  drawer(false);
-  drawerScreen.addEventListener("change", function () { drawer(false); });
-  if (menu) menu.addEventListener("click", function () {
+  function toggle(button) {
+    trigger = button;
     drawer(!side.classList.contains("open"));
     if (side.classList.contains("open")) {
       var firstControl = $$('button, summary, a[href]', side).find(function (element) {
@@ -129,7 +123,14 @@
       });
       if (firstControl) firstControl.focus();
     }
-  });
+  }
+  drawer(false);
+  drawerScreen.addEventListener("change", function () { drawer(false); });
+  if (menu) menu.addEventListener("click", function () { toggle(menu); });
+  if (opener && drawerAlways) {
+    opener.hidden = false;
+    opener.addEventListener("click", function () { toggle(opener); });
+  }
   if (scrim) scrim.addEventListener("click", function () { drawer(false); });
   if (side) side.addEventListener("click", function (event) {
     if (event.target.closest("a[href]")) drawer(false);
@@ -139,7 +140,7 @@
     if (!side || !side.classList.contains("open")) return;
     if (e.key === "Escape") drawer(false);
     if (e.key === "Tab") {
-      var focusable = [menu].concat($$('a[href], button:not([disabled]), input, select, summary', side))
+      var focusable = [trigger].concat($$('a[href], button:not([disabled]), input, select, summary', side))
         .filter(function (element) { return element && element.getClientRects().length; });
       var first = focusable[0], last = focusable[focusable.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -412,23 +413,49 @@
     paint();
   });
 
-  /* ---- quick-review question bank: open all, close all, draw one at random ---- */
+  /* ---- quick-review question bank: show all / answered / ask-yourself, open or close all, draw one at random ---- */
   $$("[data-qbank-tools]").forEach(function (bar) {
-    var cards = $$("details.qa");
+    var root = bar.parentNode;
+    var cards = $$("details.qa", root);
+    var asks = $$(".qa-ask li", root);
+    var shows = $$("[data-qb-show]", bar);
+    bar.hidden = false;                           // the controls need this script; without it every question is listed
+    function show(which) {
+      root.setAttribute("data-qb-showing", which);
+      shows.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-qb-show") === which)); });
+    }
+    function draw() {
+      var which = root.getAttribute("data-qb-showing") || "all";
+      var pool = which === "ask" ? asks : which === "answered" ? cards : cards.concat(asks);
+      if (!pool.length) return;
+      cards.concat(asks).forEach(function (c) { c.classList.remove("is-picked"); });
+      $$(".qb-picked-label", root).forEach(function (old) { old.parentNode.removeChild(old); });
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var folded = pick.tagName === "DETAILS";
+      if (folded) pick.open = false;                // answer in your head first
+      pick.classList.add("is-picked");
+      // a line above the question says it was the one drawn, and what to do with it
+      var label = document.createElement("span");
+      label.className = "qb-picked-label";
+      label.textContent = LANG === "zh"
+        ? (folded ? "随机抽到这一题 · 先在心里答，再展开" : "随机抽到这一题 · 先在心里答，再打开笔记")
+        : (folded ? "Picked at random · answer it in your head, then open it" : "Picked at random · answer it in your head, then open the note");
+      var row = pick.querySelector(folded ? "summary" : "a");
+      if (row) row.insertBefore(label, row.firstChild);
+      pick.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      var focus = pick.querySelector("summary, a");
+      if (focus) focus.focus({ preventScroll: true });
+    }
     bar.addEventListener("click", function (e) {
-      var action = e.target.getAttribute && e.target.getAttribute("data-qb");
-      if (!action) return;
-      if (action === "random") {
-        if (!cards.length) return;
-        cards.forEach(function (c) { c.classList.remove("is-picked"); });
-        var pick = cards[Math.floor(Math.random() * cards.length)];
-        pick.open = false;                        // answer in your head first
-        pick.classList.add("is-picked");
-        pick.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        return;
-      }
-      cards.forEach(function (c) { c.open = action === "open"; });
+      var target = e.target.closest ? e.target.closest("button") : null;
+      if (!target) return;
+      if (target.hasAttribute("data-qb-show")) return show(target.getAttribute("data-qb-show"));
+      var action = target.getAttribute("data-qb");
+      if (action === "random") return draw();
+      if (action === "open" || action === "close") cards.forEach(function (c) { c.open = action === "open"; });
     });
+    show("all");
+    if (location.hash === "#random") draw();       // links to self-check.html#random land on a drawn question
   });
 
   /* ---- block tabs: on a narrow screen the strip scrolls, so bring the current block into view ---- */
@@ -463,11 +490,10 @@
     document.body.appendChild(txJs);
   }
 
-  /* ---- Algorithm lab ---------------------------------------------------------
-     Step-by-step figures for the LeetCode notes (static/algo-lab.js) and the chapter
-     figures built on it (static/figure-lab.js). They reuse the
-     Transformer lab's figure chrome, so tx-lab.css comes along. */
-  if ($('[data-widget^="algo-"], [data-widget^="step-"]')) {
+  /* ---- Chapter figures ---------------------------------------------------------
+     The stepper (static/algo-lab.js) and the figures drawn with it (static/figure-lab.js).
+     They use the Transformer lab's readouts and colour roles, so tx-lab.css comes along. */
+  if ($('[data-widget^="step-"]')) {
     var algoBase = ((window.SITE && window.SITE.prefix) || "") + "static/";
     var algoVer = "?v=" + ((window.SITE && (window.SITE.assets || window.SITE.built)) || "");
     ["tx-lab.css", "algo-lab.css"].forEach(function (file) {
@@ -476,10 +502,8 @@
       link.rel = "stylesheet"; link.href = algoBase + file + algoVer;
       document.head.appendChild(link);
     });
-    // chapter figures draw with algo-lab's stepper, so keep the two scripts in order
-    var algoScripts = ["algo-lab.js"];
-    if ($('[data-widget^="step-"]')) algoScripts.push("figure-lab.js");
-    algoScripts.forEach(function (file) {
+    // the figures draw with algo-lab's stepper, so keep the two scripts in order
+    ["algo-lab.js", "figure-lab.js"].forEach(function (file) {
       var script = document.createElement("script");
       script.src = algoBase + file + algoVer;
       script.async = false;

@@ -24,7 +24,10 @@ $$\nabla_{\mathbf{w}}\mathcal{L} = X^\top(X\mathbf{w} - \mathbf{y}) = 0 \;\Longr
 
 $$\{\mathbf{x} : \mathbf{w}^\top \mathbf{x} + b = 0\}$$
 
-一个超平面。二维是直线，三维是平面。这是**线性模型能画出的唯一形状**。
+一个**超平面**。二维是直线，三维是平面。
+
+线性模型能画出的唯一形状，就是超平面。
+{: .keypoint }
 
 ## 加入交互项后还算线性吗？ {#_4}
 
@@ -210,7 +213,8 @@ LM head                    → vocabulary Softmax：下一个 token 的分布
 Vanilla Transformer FFN    → ReLU；现代模型多用 GELU / SiLU / SwiGLU
 ```
 
-一句话记忆：**Sigmoid 独立压缩每个输入，Softmax 把一组分数归一化为概率，ReLU 将负值置零，Tanh 把有正负之分的状态压缩到 $(-1,1)$。**
+Sigmoid 独立压缩每个输入，Softmax 把一组分数归一化为概率，ReLU 将负值置零，Tanh 把有正负之分的状态压缩到 $(-1,1)$。
+{: .keypoint }
 
 ## 神经网络真正多做的事：把 $\phi$ 学出来 {#phi}
 
@@ -444,11 +448,11 @@ for segments in (4, 10):
 ## 快速学习：从 linear readout 到 learned feature map {#linear-readout-learned-feature-map}
 
 <details class="interview" markdown="1">
-<summary>一句话主线与标准回答</summary>
+<summary>一句话主线与参考回答</summary>
 
 **快速记忆**：线性模型在给定特征空间里画超平面；神经网络用非线性层学习新的坐标 $\phi_\theta(x)$，再由线性输出头（linear head）读出结果。
 
-**面试回答**
+**参考回答**
 
 > 多个线性层没有激活函数时，仍可合并成一个矩阵。加入 ReLU 等非线性后，网络可以学习分段非线性的特征映射，使原空间中的复杂边界在隐藏空间（hidden space）里变得线性可分。最后一层线性不代表整个模型线性。
 

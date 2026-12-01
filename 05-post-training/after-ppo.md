@@ -242,7 +242,7 @@ $$
 
 只告诉模型“A 值得模仿”；DPO 同时看到 A 和 B，学习的是“A 相对 B 更受偏好”。chosen 不必是唯一完美答案，原始二元偏好也通常只提供 $A>B$ 的顺序，而不直接告诉模型好多少。
 
-$\beta$ 同时参与相对 Reference 的 KL 正则化关系和 preference logit 的尺度。把它机械记成“越大越保守”容易出错：不同推导约定、loss 实现和数据尺度会影响观察到的训练行为，面试中最好先写清公式和代码库定义，再讨论调大调小。
+$\beta$ 同时参与相对 Reference 的 KL 正则化关系和 preference logit 的尺度。把它机械记成“越大越保守”容易出错：不同推导约定、loss 实现和数据尺度会影响观察到的训练行为，最好先写清公式和代码库定义，再讨论调大调小。
 
 标准离线 DPO 使用**固定的偏好对**。策略会变，数据不会自动跟着变，因此可能漏掉当前 policy 的新失败；分布错配是否变大，要实际测，不是必然单调增加。Online DPO 和迭代式数据刷新会重新收集反馈，所以“DPO 只能离线”不是整个算法家族的边界。
 
@@ -345,7 +345,7 @@ Learned Reward Model 要监控 reward hacking、长度偏好、风格捷径以�
 
 </details>
 
-## 面试时能否两分钟讲清楚 {#_7}
+## 能否两分钟讲清楚 {#_7}
 
 <details class="interview" markdown="1">
 <summary>请写出 PPO、GRPO 与 DPO 最关键的三个式子。</summary>
@@ -389,7 +389,7 @@ Learned Reward Model 要监控 reward hacking、长度偏好、风格捷径以�
 
 **先分清三件事**：经典 PPO-RLHF 用 Critic 估 baseline，reward 和 Reference 各有职责；GRPO 从同 prompt 的回答组估计相对 advantage；标准离线 DPO 直接读取偏好对，没有在线 rollout loop。模型是否独立部署、奖励是否由程序给出，要另外看配置。
 
-**面试回答**
+**参考回答**
 
 > 只有高质量偏好对时，可以先考虑离线 DPO，训练流程更简单，但它不会自己去收集当前 policy 的新失败。如果能持续采样并获得可靠 reward，再比较 PPO、GRPO 等在线方法。是否需要 Critic、能负担多少组内采样，得结合任务与预算看；换个 loss 不会自动让训练稳定。
 </details>

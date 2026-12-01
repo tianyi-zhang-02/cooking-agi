@@ -2,7 +2,7 @@
 
 <!-- repository-only -->
 
-**Bilingual ML / LLM notes: worked examples, step-by-step figures, coding practice and interview prep.**
+**Bilingual ML / LLM notes: worked examples, step-by-step figures, and the code and systems around the model.**
 
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html"><b>Read the notes →</b></a> &nbsp;·&nbsp; <a href="README.zh.md">中文</a> &nbsp;·&nbsp; <a href="#contributors">Contributors</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md#english">Contribute</a></p>
 
-Each topic is built around a worked example you can follow, run, or replay, with the papers' own figures and sources alongside. Learn a field from scratch, review before an interview, or look into something outside your own work. **Free to read, and it will stay that way.**
+Each topic is built around a worked example you can follow, run, or replay, with the papers' own figures and sources alongside. Learn a field from scratch, check what you know, or look into something outside your own work. **Free to read, and it will stay that way.**
 
 <!-- /repository-only -->
 
@@ -25,30 +25,16 @@ Each topic is built around a worked example you can follow, run, or replay, with
 
 | If you want to | Start with |
 | --- | --- |
-| learn ML from the beginning | [Starting out](interview/speedrun-start.en.md) |
-| study on a plan | [Study at your pace](interview/study-plan.en.md) |
-| prepare for an interview soon | [Quick review](interview/speedrun.en.md) |
-| check what you know | [Coding checks](interview/coding-checks.en.md) · [Role-based preparation](interview/ai-roles-prep.en.md) |
+| learn ML from the beginning | [Starting out](learn/start-small.en.md) |
+| follow one line of ideas | [Eleven tracks](learn/README.en.md#tracks) |
+| check what you know | [Self-check questions](learn/self-check.en.md) |
 | explore a topic | [Choose a topic](learn/choose-your-path.en.md#topics) · [Tech history](learn/technology-timeline.en.md) |
 
-The site has four sections. You don't need to read them in order.
+Everything sits in one area, with two companions beside it. You don't need to read them in order.
 
-- **[Foundations](learn/README.en.md)** — how models work, learn, and are evaluated.
-- **[Interview prep](interview/README.en.md)** — ML / LLM review, ML coding, Python, and algorithm patterns.
-- **[Engineering practice](practice/README.en.md)** — recommendation, RAG, and post-training systems, end to end.
+- **[Foundations](learn/README.en.md)** — six areas. How it works, How it runs, Using it and Building it hold 14 tracks, from how a model reads, learns and is taught to how it computes on hardware and becomes code and systems; Go deeper and Still moving are shelves to browse.
+- **[Self-check questions](learn/self-check.en.md)** — the questions in the notes, by track, with reference answers where there are some.
 - **[Tech history](learn/technology-timeline.en.md)** — power, chips, networks, software, and AI, with original sources.
-
-<span id="interview-coach"></span>
-
-### Practice with your AI agent
-
-The interview coach skill runs a mock interview against these notes in Claude Code or Codex: one question at a time, follow-ups on your answer, and a local record of what to revisit.
-
-```bash
-npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-agi-interview
-```
-
-See [skills/README.md](skills/README.md). Contributed by [@Juggernaut0825](https://github.com/Juggernaut0825).
 
 <span id="_2"></span>
 
@@ -60,7 +46,7 @@ See [skills/README.md](skills/README.md). Contributed by [@Juggernaut0825](https
 - **How models learn:** [Training basics](learn/pretraining/README.en.md) · [Deep RL](05-post-training/deep-rl/README.en.md) · [Post-training](05-post-training/README.en.md) · [LLM-as-a-Judge](07-evaluation/llm-as-a-judge/README.en.md)
 - **How models get used:** [Inference](learn/inference/README.en.md) · [Search and retrieval](04-search/README.en.md) · [Agents and tools](10-agents/README.en.md)
 - **What's moving:** [Frontier watch](11-frontier/README.en.md) · [AI infrastructure](12-infra/README.en.md) · [Perception, robots and driving](13-embodied/README.en.md)
-- **Practice:** [ML coding](learn/ml-exercises/README.en.md) · [Python](interview/python.en.md) · [Algorithm patterns](interview/leetcode.en.md) · [System design](learn/system-design/README.en.md)
+- **Building and running models:** [From formulas to code](learn/ml-exercises/README.en.md) · [An ML system in production](14-production-ml-and-recs/ml-system/README.en.md) · [Inside the runtime](06-systems/mlsys-llmsys-map.en.md) · [System design](learn/system-design/README.en.md)
 
 [Coverage](learn/coverage.en.md) shows what each area covers and what has been checked. What comes next is in the [roadmap](community/roadmap.en.md); how the site is updated is in [updates](community/updates.en.md).
 
@@ -82,7 +68,7 @@ If a passage is confusing, something is out of date, or a topic is missing, tell
 - **Changes:** small fixes can go straight into a PR. For a new article, start with a [content proposal](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml).
 - **Pass it on:** if the notes helped, share the link with a friend.
 
-These are working notes, not an official curriculum. We share public knowledge and preparation methods, never company-specific interview questions. Notes are CC BY 4.0 and code is MIT; see the [licenses](LICENSE.md).
+These are working notes, not an official curriculum. We share public knowledge, never company-specific material. Notes are CC BY 4.0 and code is MIT; see the [licenses](LICENSE.md).
 
 <details markdown="1">
 <summary>Contributing, review, and privacy</summary>
@@ -136,6 +122,19 @@ The aim is to make a field easier to start without a background in it or someone
 
 | Date | Major | Minor |
 | --- | --- | --- |
+| 2026-11-25 | Why a prompt's GRPO samples miss the prefix cache on a hybrid model, with two small examples and measured numbers ([#154](https://github.com/tianyi-zhang-02/cooking-agi/pull/154)) | — |
+| 2026-11-22 | The KV cache note gains a quick read and a visual lab that steps through the cache ([#153](https://github.com/tianyi-zhang-02/cooking-agi/pull/153)) | Every page shares one set of colours and type sizes ([#153](https://github.com/tianyi-zhang-02/cooking-agi/pull/153)) |
+| 2026-11-21 | Learning routes for Production ML and AI infrastructure: recommendation data, experiments and ranking; model serving, queues and recovery; two exercises you can run ([#150](https://github.com/tianyi-zhang-02/cooking-agi/pull/150)) · Home page with clear starting points and a topic index; simpler navigation and layouts, better search, and recent notes, reading positions and backups up front in “My reading” ([#152](https://github.com/tianyi-zhang-02/cooking-agi/pull/152)) | The reward-learning notes cite their papers next to each claim; the attention-ladder check no longer fails on some machines ([#149](https://github.com/tianyi-zhang-02/cooking-agi/pull/149)) |
+| 2026-11-20 | Deep RL: offline model-based RL, comparing MOPO, MOReL and COMBO on one small example, and more on ranking, preference strength and what zero successes tell you ([#148](https://github.com/tianyi-zhang-02/cooking-agi/pull/148)) | Entry points for starting, review and debugging moved up · Personal details removed from the contributor data, with a check that keeps them out ([#148](https://github.com/tianyi-zhang-02/cooking-agi/pull/148)) |
+| 2026-11-19 | Deep RL reward learning: RLOO, MaxEnt IRL, GAIL, reward-model ranking and debugging an RL batch, with review questions that link to the worked examples ([#146](https://github.com/tianyi-zhang-02/cooking-agi/pull/146)) · Notes on reward signals and on exploration under uncertainty; worked examples added to the MDP, policy-gradient, model-based, planning and offline RL notes ([#147](https://github.com/tianyi-zhang-02/cooking-agi/pull/147)) | — |
+| 2026-11-14 | Reading-room home page: a route for learning ML from the start, a first calculation to try, and one interface style across the site ([#145](https://github.com/tianyi-zhang-02/cooking-agi/pull/145)) · Code blocks with numbered lines and implementations as tabs; a new exercise writes attention five ways, from MHA to MLA ([#144](https://github.com/tianyi-zhang-02/cooking-agi/pull/144)) | — |
+| 2026-11-13 | — | The build is green again after GitHub updated its runners ([#142](https://github.com/tianyi-zhang-02/cooking-agi/pull/142)) |
+| 2026-11-09 | — | Formulas in search results read as text · The study buddy hides while the phone menu is open · The KV cache figure no longer fills the console with errors ([#141](https://github.com/tianyi-zhang-02/cooking-agi/pull/141)) |
+| 2026-11-06 | — | Every topic stays in the reading sidebar; the “show all chapters” toggle is gone ([#139](https://github.com/tianyi-zhang-02/cooking-agi/pull/139)) · Shorter PR descriptions: Summary, Changes, Testing ([#140](https://github.com/tianyi-zhang-02/cooking-agi/pull/140)) |
+| 2026-11-05 | A core-chapters route for ML and LLM interviews, and a walkthrough from one matrix multiply to gradients, memory and multiple GPUs ([#134](https://github.com/tianyi-zhang-02/cooking-agi/pull/134)) · A quieter reading layout under the same night sky, with optional colour palettes and a text-size setting ([#135](https://github.com/tianyi-zhang-02/cooking-agi/pull/135) [#137](https://github.com/tianyi-zhang-02/cooking-agi/pull/137)) | Career section removed; its old links open the home page ([#136](https://github.com/tianyi-zhang-02/cooking-agi/pull/136)) · Reading-page fixes: a steady top bar, the interview home heading, footer alignment ([#138](https://github.com/tianyi-zhang-02/cooking-agi/pull/138)) |
+| 2026-11-03 | Systems notes: a new note on failure and recovery (timeouts with unknown outcomes, bounded retries, resuming a task), and worked examples on traces, review handoffs and the cost of correcting an assistant | — |
+| 2026-10-31 | Nine notes on how ML systems run: a systems map, CPU, GPU and cluster scheduling, Megatron, RL updates and async RL, then prefill, decode and training stability read through the vLLM, SGLang and NeMo RL source | The vLLM and SGLang comparison clarified; systems and post-training notes polished · Chinese pages show the English term wherever a glossary word appears |
+| 2026-10-30 | Step-by-step figures for the order of temperature and top-p ([#130](https://github.com/tianyi-zhang-02/cooking-agi/pull/130)), the KV cache memory bill ([#131](https://github.com/tianyi-zhang-02/cooking-agi/pull/131)), PPO and GRPO baselines ([#132](https://github.com/tianyi-zhang-02/cooking-agi/pull/132)) and dividing attention scores by √d_k ([#133](https://github.com/tianyi-zhang-02/cooking-agi/pull/133)) | README demo re-filmed with the chronicle in place of interview prep; the changelog brought up to date ([#129](https://github.com/tianyi-zhang-02/cooking-agi/pull/129)) |
 | 2026-10-29 | Faster search and pages: one index per language, results that open the matching section, and files cached until they change ([#128](https://github.com/tianyi-zhang-02/cooking-agi/pull/128)) · README cards merged into one overview; the roadmap and updates pages rewritten for the current priorities ([#127](https://github.com/tianyi-zhang-02/cooking-agi/pull/127)) | — |
 | 2026-10-26 | — | Post-training notes polished in both languages |
 | 2026-10-24 | Diffusion and autoregressive LM notes expanded with worked examples | Two small fixes from the bilingual read-through ([#126](https://github.com/tianyi-zhang-02/cooking-agi/pull/126)) |

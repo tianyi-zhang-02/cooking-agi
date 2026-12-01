@@ -45,5 +45,3 @@ flowchart LR
 <details><summary>用户很喜欢同一个作者，为什么还要限制同作者数量？</summary><p>不是一律限制。先说明产品目标和重复内容造成的问题；可以比较软惩罚、硬上限、用户可控的关注流。约束本身也要被评估。</p></details>
 
 <details><summary>兴趣召回超时，直接返回缓存可以吗？</summary><p>可以作为候选回退，但权限、删除、屏蔽等条件仍需重新检查。缓存过期与安全违规不是同一等级的损失。</p></details>
-
-接着读[Twitter 的请求链路](../../practice/recommender-systems/01-feed-pipeline.md)，对照公开实现，而不是把上面的假设当成它的配置。

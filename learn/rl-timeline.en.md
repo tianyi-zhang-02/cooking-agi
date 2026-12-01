@@ -1,8 +1,8 @@
-# Technology timeline: RL and post-training
+# Tech history: RL and post-training
 
 [中文](rl-timeline.md) · **English**
 
-[← Back to the technology tree](technology-timeline.en.md#branch-rl)
+[← Back to Tech history](technology-timeline.en.md#branch-rl)
 
 > Reading time: about 9–12 minutes · Last reviewed: 2026-10
 
@@ -10,7 +10,7 @@ Why does RL still feel difficult after decades of research? Follow the problems 
 
 This page follows **one line from RL to LLM post-training**, not the whole history of AI. Dates refer to the original publication or public release; later revisions do not change that date. Each entry asks what problem motivated the work, what changed, and what tradeoff remains. Detailed equations live in linked chapters. You do not need to memorize the timeline first.
 
-<nav class="timeline-jumps" aria-label="Browse the technology timeline by period">
+<nav class="timeline-jumps" aria-label="Browse Tech history by period">
 <a href="#learning">1989–2015 · Learning to act</a>
 <a href="#feedback">2017–2024 · Learning from feedback</a>
 <a href="#scale">2025–2026 · Cost and stability</a>

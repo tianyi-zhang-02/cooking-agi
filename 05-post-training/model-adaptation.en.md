@@ -212,7 +212,7 @@ The student can use full fine-tuning, LoRA, or another parameter-adaptation meth
 | fixed enum classification | Label scoring or classification head | avoid free-generation uncertainty |
 | missing, changing external facts | Retrieval / tool use | model parameters should not act as a live database |
 
-## Three interview-ready sentences {#three-interview-ready-sentences}
+## Three sentences worth getting right {#three-interview-ready-sentences}
 
 1. Prompt tuning learns continuous vectors rather than revising a natural-language instruction. The base model stays frozen, and the vectors remain part of the input at inference.
 2. LoRA, prompt tuning, and full fine-tuning specify which parameters may change. SFT, Direct Preference Optimization (DPO), and distillation describe supervision and losses. These choices can be combined.

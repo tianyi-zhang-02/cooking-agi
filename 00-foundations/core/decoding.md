@@ -191,7 +191,7 @@ assert math.isclose(example[1], 2 / 3)
 
 缩放顺序也有数值边界：`[1e308, -1e308]` 配 `T=1e308`，正确分布约为 `[0.881, 0.119]`；若先做两个 logits 的减法，差值已经溢出，后面再除温度也救不回来。代码在高温时先缩放；低温时先减最大值，避免共同的大偏置除以小温度后溢出。
 
-## 面试常见问题 {#_5}
+## 常见问题 {#_5}
 
 <details class="interview" markdown="1">
 <summary>temperature 是作用在 logits 上还是概率上？为什么？</summary>
@@ -282,7 +282,7 @@ top-k 固定保留 $k$ 个候选；top-p 保留累积概率刚好达到 $p$ 的�
 
 **快速记忆**：模型先输出 logits。Temperature 调整概率分布有多集中，top-k / top-p 决定哪些候选可以保留，最后才按这个分布随机采样。
 
-**面试回答**
+**参考回答**
 
 > Decoding 不改变模型参数，只把同一组 logits 转成不同的选择策略。先明确处理顺序，例如 penalties → 正温度缩放 → top-k / top-p → 归一化 → 采样。Temperature 趋近 0 时，概率集中在最大 logits 上；若有并列，仍不同于固定规则选一个的 greedy。
 

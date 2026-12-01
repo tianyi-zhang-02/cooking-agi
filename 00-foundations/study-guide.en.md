@@ -16,7 +16,7 @@ This page covers how to read the foundations and model notes. To practice coding
 | Read a new model report | [Model-reading exercise](model-families/how-to-read.en.md) → family notes | Identify the exact version, its changes, and the experiments supporting an explanation |
 | Train or post-train models | [Feedback to objectives](../01-data-and-feedback/feedback-to-objectives.en.md) → [methods](../05-post-training/README.en.md) → [evaluation](../07-evaluation/README.en.md) | Explain what a label means, what the loss rewards, and how to catch side effects |
 | Build memory, retrieval, or agents | [Memory lifecycle](../02-memory/memory-lifecycle.en.md) → [retrieval](../04-search/README.en.md) → [agents](../10-agents/README.en.md) | Trace the evidence used for a request and locate the stage responsible for a failure |
-| Prepare for interviews | [ML questions and implementations](../learn/ml-exercises/README.en.md) → unfamiliar chapters → run a small example | Explain an example, a limitation, and a test without looking at the notes |
+| Check what you have learned | [ML questions and implementations](../learn/ml-exercises/README.en.md) → unfamiliar chapters → run a small example | Explain an example, a limitation, and a test without looking at the notes |
 
 ## Understand both the module and its connections
 

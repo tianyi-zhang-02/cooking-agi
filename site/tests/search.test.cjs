@@ -95,7 +95,7 @@ async function search(query, language = 'en', items = notes) {
   return page;
 }
 
-test('results show real section metadata, stable paths and escaped snippets', async () => {
+test('results show where the note sits on the map, no file path, and escaped snippets', async () => {
   const page = await search('lora');
   const result = page.results.querySelectorAll('a')[0];
   assert.equal(page.status.textContent, '1 note');
@@ -103,7 +103,8 @@ test('results show real section metadata, stable paths and escaped snippets', as
   assert.equal(result.lang, 'en');
   assert.equal(textOf(childWithClass(result, 'note-search-category')), 'Post-training');
   assert.equal(textOf(childWithClass(result, 'note-search-title')), 'LoRA and QLoRA');
-  assert.equal(textOf(childWithClass(result, 'note-search-path')), 'core/lora.en.html');
+  assert.equal(childWithClass(result, 'note-search-path'), undefined);
+  assert.equal(childWithClass(result, 'note-search-language'), undefined);   // same language as the page: no tag
   assert.match(textOf(childWithClass(result, 'note-search-excerpt')), /<script>alert\(1\)<\/script>/);
   assert.equal(result.querySelectorAll('script').length, 0);
   assert.deepEqual(result.querySelectorAll('mark').map(textOf), ['LoRA', 'LoRA']);
@@ -114,7 +115,6 @@ test('section matches keep their anchor and language when opened with Enter', as
   const result = page.results.querySelectorAll('a')[0];
   assert.equal(result.href, '../core/clip.en.html#zero-shot');
   assert.equal(textOf(childWithClass(result, 'note-search-section')), 'Zero-shot evaluation');
-  assert.equal(textOf(childWithClass(result, 'note-search-path')), 'core/clip.en.html#zero-shot');
   assert.equal(textOf(childWithClass(result, 'note-search-category')), 'Multimodal <img src=x>');
   assert.equal(result.querySelectorAll('img').length, 0);
   page.dialog.listeners.keydown({key: 'Enter', preventDefault() {}});
@@ -145,7 +145,7 @@ test('language scopes load on demand, preserve query and update pressed state', 
   assert.equal(page.scopes[1].attributes['aria-pressed'], 'true');
   assert.equal(page.document.activeElement, page.scopes[1]);
   assert.deepEqual(page.results.querySelectorAll('a').map(result => result.lang), ['en', 'zh']);
-  assert.deepEqual(page.results.querySelectorAll('.note-search-language').map(textOf), ['EN', 'ZH']);
+  assert.deepEqual(page.results.querySelectorAll('.note-search-language').map(textOf), ['ZH']);   // only the other language is tagged
   page.scopes[0].click();
   await tick();
   assert.equal(page.status.textContent, '1 note');
@@ -159,7 +159,7 @@ test('Chinese results keep localized copy and the existing note URL', async () =
   assert.equal(page.status.textContent, '1 篇笔记');
   assert.equal(result.href, '../core/lora.html');
   assert.equal(textOf(childWithClass(result, 'note-search-category')), '后训练');
-  assert.equal(textOf(childWithClass(result, 'note-search-language')), '中文');
+  assert.equal(childWithClass(result, 'note-search-language'), undefined);   // the 中文笔记 scope already says it
 });
 
 test('editing a query clears stale counts and stale keyboard targets immediately', async () => {

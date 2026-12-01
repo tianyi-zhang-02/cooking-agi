@@ -390,7 +390,7 @@ Continue with [language-model objectives and generation](../deep-dives/language-
 
 **Quick memory**: a chat template lays every role out in one sequence; a causal Transformer predicts the next token at every position; prefill processes the prompt in parallel, and decode adds one token per step while reusing the KV cache.
 
-**Interview answer**
+**Reference answer**
 
 > A decoder-only model serializes system, user, assistant, and tool messages into one context and uses causal self-attention so that every position can see itself and permitted earlier positions, but not the future. Training does next-token prediction at all positions in parallel; inference first prefills the prompt and then decodes token by token, caching each layer's historical K/V so that each step does not recompute the whole prefix.
 

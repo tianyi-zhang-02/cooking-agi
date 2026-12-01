@@ -34,8 +34,6 @@ class ReviewAnchorSemanticsTests(unittest.TestCase):
             ("06-systems/README.md", "_6", "为什么要看完整链路"),
             ("06-systems/README.md", "_7", "排查前，先问自己这九个问题"),
             ("06-systems/README.md", "_8", "两个帮助系统持续改进的模块"),
-            ("interview/study-plan.en.md", "inference-ml-systems_1", "Inference &amp; ML systems"),
-            ("interview/study-plan.md", "inference-ml-systems_1", "推理与 ML 系统"),
         ]
         for relative, anchor, heading in cases:
             with self.subTest(source=relative, anchor=anchor):
@@ -64,11 +62,8 @@ class ReviewAnchorSemanticsTests(unittest.TestCase):
                 label = english if suffix == ".en.md" else chinese
                 with self.subTest(language=suffix, anchor=anchor):
                     self.assertIn(f'<span id="{anchor}"></span><strong>{label}</strong>', distillation)
-            plan = render("interview/study-plan" + suffix)
-            self.assertIn('<span id="inference-ml-systems"></span><strong>Inference / ML Systems', plan)
         systems = render("06-systems/README.md")
         explanation = re.search(r'<span id="_5"></span></p>\s*<p>(.*?)</p>', systems, re.S)
         self.assertIsNotNone(explanation)
         self.assertIn('href="../07-evaluation/evaluation-stack.md#check-methods"', explanation.group(1))
         self.assertIn('确定性规则、参考答案或执行器', explanation.group(1))
-        self.assertRegex(render("interview/study-plan.md"), r'<span id="ml"></span></p>\s*<h3 id="inference-ml-systems_1">')

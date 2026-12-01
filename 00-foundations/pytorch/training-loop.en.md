@@ -322,7 +322,7 @@ The second calculation raises preparation to 12 ms, making it the slowest stage.
 
 Reusing a batch diagnoses data overhead; it is not a realistic training-throughput benchmark. Timing must wait for the measured GPU work to finish, rather than just measuring Python enqueue time. Multiple streams also require dependency and lifetime handling; an extra `synchronize()` does not prove an efficient implementation. See [CUDA semantics](https://docs.pytorch.org/docs/2.14/notes/cuda.html#asynchronous-execution); for timing correctly with a profiler, see [Performance: profiling](../../12-infra/performance.en.md#profiling).
 
-The earlier save example only checks matching outputs. For interrupted training, continue with [checkpoints and recovery](../../practice/post-training/checkpoint-and-resume.en.md): it tests the difference between continuing a run and starting over from the same weights.
+The earlier save example only checks matching outputs. Resuming an interrupted run needs more than the weights: the optimizer, scheduler, random state, and data position come back too.
 
 ## Sources and next steps
 

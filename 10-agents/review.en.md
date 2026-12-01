@@ -4,7 +4,9 @@
 
 > Reading time: ~3 min · Last reviewed: 2026-10
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>What is the difference between a workflow and an agent? When should you not use an agent?</summary>

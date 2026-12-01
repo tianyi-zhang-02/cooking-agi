@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "site"))
 import build
 
-MARKER = re.compile(r"<!-- widget:((?:algo|step)-[a-z0-9-]+) -->")
+MARKER = re.compile(r"<!-- widget:((?:algo|step)-[a-z0-9-]+) -->")   # algo-: the retired LeetCode steppers
 SKIP = {"_site", "node_modules", ".git", "templates"}
 
 
@@ -27,18 +27,16 @@ def embedded_figures():
 class AlgoLabTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js required")
     def test_figures_end_on_the_notes_answers(self):
-        for test in ["algo-lab.test.cjs", "figure-lab.test.cjs"]:
-            subprocess.run([shutil.which("node"), "--test", str(ROOT / "site/tests" / test)], check=True, capture_output=True)
+        subprocess.run([shutil.which("node"), "--test", str(ROOT / "site/tests/figure-lab.test.cjs")], check=True, capture_output=True)
 
     def test_every_registered_figure_is_implemented_and_embedded_in_both_languages(self):
-        scripts = {prefix: (ROOT / f"site/static/{file}").read_text(encoding="utf-8")
-                   for prefix, file in [("algo-", "algo-lab.js"), ("step-", "figure-lab.js")]}
+        script = (ROOT / "site/static/figure-lab.js").read_text(encoding="utf-8")
         embedded = embedded_figures()
-        names = [name for name, _zh, _en in build.ALGO_LAB] + [name for name, _zh, _en, _kind in build.FIGURE_LAB]
+        names = [name for name, _zh, _en, _kind in build.FIGURE_LAB]
         self.assertTrue(all(kind in {"step", "still"} for _n, _z, _e, kind in build.FIGURE_LAB))
         self.assertEqual(len(names), len(set(names)))
         for name in names:
-            self.assertTrue(f"FIGURES['{name}']" in scripts[name[:5]], f"{name} has no drawing")
+            self.assertTrue(f"FIGURES['{name}']" in script, f"{name} has no drawing")
             notes = embedded.get(name, set())
             chinese = {note for note in notes if not note.endswith(".en.md")}
             self.assertTrue(chinese, f"{name} is not in any note")
@@ -48,7 +46,7 @@ class AlgoLabTests(unittest.TestCase):
 
     def test_the_lab_loads_only_on_pages_with_a_figure(self):
         source = (ROOT / "site/static/app.js").read_text(encoding="utf-8")
-        self.assertIn("""if ($('[data-widget^="algo-"], [data-widget^="step-"]'))""", source)
+        self.assertIn("""if ($('[data-widget^="step-"]'))""", source)
         self.assertIn('"algo-lab.js"', source)
 
 

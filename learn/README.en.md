@@ -1,10 +1,12 @@
-# Foundations
+# All notes
 
 <span id="study-notes"></span>
 
 [中文](README.md) · **English**
 
-How does a model learn, and what happens when it generates an answer? These notes cover models, training, evaluation, and inference. Start with the small examples, or go straight to the derivations and implementations you need.
+The notes are arranged in six areas. How it works, How it runs, Using it and Building it each hold tracks, read stop by stop, one idea per stop; Go deeper and Still moving are shelves, read in any order. Open any name below.
+
+<!-- widget:area-index -->
 
 <nav class="study-route reading-entry" aria-label="Choose a reading route">
 <a href="#start-with-the-foundations"><strong>Start from scratch</strong><span>Follow a computation, then a training update.</span></a>
@@ -12,22 +14,16 @@ How does a model learn, and what happens when it generates an answer? These note
 <a href="#all-chapters"><strong>Browse chapters</strong><span>Open the directory and choose a subject.</span></a>
 </nav>
 
-For hands-on work, try the experiments alongside the notes, then visit [Engineering practice](../practice/README.en.md) for complete systems. The [reading routes](choose-your-path.en.md) can help you choose a starting point. Reviewing for an interview? Go to [Interview prep](../interview/README.en.md).
+For hands-on work, try the experiments alongside the notes. The [reading routes](choose-your-path.en.md) can help you choose a starting point, or begin with [one small model](start-small.en.md). After a stretch of reading, the [self-check questions](self-check.en.md) show what stuck.
 
 ## Start with the foundations
 
-If vectors, losses, and gradients are still unfamiliar, begin with [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Steps 1–3 below explain computation and learning; step 5 covers checking the result. Post-training and inference optimization can wait until you need them. Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
+Below are the tracks of the four areas. Each track is a line of stops in reading order; the top of every stop says which track it is on, what to read first, and where to go next. If vectors, losses, and gradients are still unfamiliar, start at the first stop of the first track, [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
 
-<nav class="study-route" aria-label="Suggested reading route">
-<a href="../00-foundations/core/tokenization.en.md"><small>01 / INPUT</small><strong>From text to vectors</strong><span>Tokens, vocabularies, and sequences</span></a>
-<a href="../00-foundations/core/README.en.md"><small>02 / MODEL</small><strong>What a Transformer computes</strong><span>Attention, residuals, norms, and FFNs</span></a>
-<a href="pretraining/README.en.md"><small>03 / TRAINING</small><strong>How data changes parameters</strong><span>Objectives, gradients, and an update</span></a>
-<a href="../05-post-training/README.en.md"><small>04 / BEHAVIOR</small><strong>Examples, preferences, and rewards</strong><span>SFT, distillation, and reinforcement learning</span></a>
-<a href="../07-evaluation/README.en.md"><small>05 / EVALUATION</small><strong>Did anything actually improve?</strong><span>Comparisons, metrics, and concrete errors</span></a>
-<a href="inference/README.en.md"><small>06 / GENERATION</small><strong>Computing an answer</strong><span>Sampling, caching, and inference cost</span></a>
-</nav>
+<!-- widget:track-map -->
 
-To connect mathematics with implementation, begin with [matrix gradients and training systems](../00-foundations/deep-dives/matrix-gradients-to-systems.en.md), then follow the [one-question reading route](../practice/runtime-reading/README.en.md#small-steps) into attention, multiple GPUs, inference, and NeMo RL.
+To connect mathematics with implementation, begin with [matrix gradients and training systems](../00-foundations/deep-dives/matrix-gradients-to-systems.en.md), then follow the [one-question reading route](../06-systems/runtime-reading/README.en.md#small-steps) into attention, multiple GPUs, inference, and NeMo RL.
+
 
 <span id="follow-a-question-across-chapters"></span>
 
@@ -38,7 +34,7 @@ Find the question closest to yours in the left column and read the route in the 
 | What you want to understand | Reading route | What to inspect |
 | --- | --- | --- |
 | FSDP, vLLM, and SGLang are familiar names, but their roles are unclear | [Training stacks](../06-systems/training-frameworks.en.md) → [Inference engines](../06-systems/inference-frameworks.en.md) | Who handles training state, request scheduling, and kernels |
-| How does a model become a complete product? | [ML system map](../practice/ml-system/README.en.md) → [Data to model](../practice/ml-system/data-to-model.en.md) → [Serving and feedback](../practice/ml-system/serving-and-feedback.en.md) | Inputs, outputs, versions, failures, and team handoffs |
+| How does a model become a complete product? | [ML system map](../14-production-ml-and-recs/ml-system/README.en.md) → [Data to model](../14-production-ml-and-recs/ml-system/data-to-model.en.md) → [Serving and feedback](../14-production-ml-and-recs/ml-system/serving-and-feedback.en.md) | Inputs, outputs, versions, failures, and team handoffs |
 | The equations make sense, but training code does not | [Tensors and storage](../00-foundations/pytorch/tensors-and-storage.en.md) → [Autograd](../00-foundations/pytorch/autograd.en.md) → [Training loop](../00-foundations/pytorch/training-loop.en.md) | Whether parameters update and validation loss uses the right denominator |
 | What to prepare before fine-tuning | [Pretraining data pipeline](../00-foundations/deep-dives/pretraining-pipeline.en.md) → [SFT](../05-post-training/sft-and-its-ceiling.en.md) → [LoRA / QLoRA](../05-post-training/lora-and-qlora.en.md) | Labels, loss masks, data splits, and memory use |
 | New architecture names are hard to tell apart | [Component reading map](../00-foundations/deep-dives/README.en.md) → [Model reports](../00-foundations/model-families/README.en.md) | Changes to sequences, caches, experts, or network depth |
@@ -56,7 +52,7 @@ Find the question closest to yours in the left column and read the route in the 
 <span id="subject-ml-exercises"></span>
 <span id="subject-system-design"></span>
 
-Practice lives in [Interview preparation](../interview/README.en.md): ML / LLM questions, ML coding, Python, and LeetCode. System design and project walkthroughs live in [Engineering practice](../practice/README.en.md). This page keeps the explanations and their small experiments.
+Practice sits next to the material: coding exercises are on the [From formulas to code](#track-code) track and system design on the [System design](#track-design) track; the questions at the end of each note are collected in [self-check questions](self-check.en.md).
 
 <details markdown="1">
 <summary>What should I know before focusing on one subject?</summary>
@@ -68,7 +64,6 @@ Practice lives in [Interview preparation](../interview/README.en.md): ML / LLM q
 | RL / post-training | Expectations, log-probabilities, basic differentiation | Robotics; return to continuous control when needed |
 | Inference / deployment | Decoder forward pass, tensor shapes, KV cache | Reward models and preference optimization |
 | Retrieval / RAG / agents | Embeddings, retrieval metrics, basic API calls | Every model family and training recipe |
-| Python / algorithms | Functions, loops, lists, dictionaries | Language models; this route stands on its own |
 
 These are the prerequisites for reading. For example, you can build RAG before studying SAC, and study training before service scheduling.
 
@@ -81,7 +76,7 @@ These are the prerequisites for reading. For example, you can build RAG before s
 
 ## All chapters
 
-The chapters fall into four areas that match the sidebar: **understanding models, training and evaluation, inference and applications, and frontier watch**. Click a title for its overview, or expand a chapter to find its articles. Related subjects link to each other inside the notes.
+The complete catalog matches the All notes drawer: the tracks of the four areas, then the two shelves, **Go deeper** (model reports, architecture variants, classic RL and Tech history) and **Still moving**. Click a title for its overview, or expand a chapter to find its articles. Every note that is not a stop on a track is here, at the same address as before.
 
 <!-- widget:study-atlas -->
 
@@ -101,7 +96,7 @@ These series completed their first primary-source check on 2026-10-21, when the 
 
 ## Reading and updates
 
-For how these techniques developed, see the [Tech history](technology-timeline.en.md).
+For how these techniques developed, see the [Tech history](technology-timeline.en.md). To check what you have understood, use the [self-check questions](self-check.en.md): the questions in the notes, by track, with a reference answer where there is one.
 
 Use the language switch at the top right to open the same article in Chinese or English. Chinese pages retain useful English terminology; English pages contain the full examples, derivations, and code.
 

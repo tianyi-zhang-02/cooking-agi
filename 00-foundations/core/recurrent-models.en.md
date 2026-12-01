@@ -130,7 +130,7 @@ An RNN can read a sequence, but how do we turn an input sequence into an output 
 
 **In brief**: an RNN summarizes history in a hidden state, updated by the same rule at every step. An LSTM adds a cell state with additive updates and sigmoid gates that control what is kept, written, and read.
 
-**Interview answer**
+**Reference answer**
 
 > A vanilla RNN propagates gradients through a sequence of state-dependent Jacobians: weights are shared, but activations change. Their product can attenuate or amplify long-range signals. An LSTM adds a gated, additive memory path that makes gradient propagation along the cell state easier.
 

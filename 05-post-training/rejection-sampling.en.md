@@ -134,4 +134,3 @@ The first three lines show an acceptance rate of 0.65 with retained probabilitie
 - [Supervised fine-tuning](sft-and-its-ceiling.en.md): turning selected demonstrations into a training objective.
 - [Verifiable rewards](verifiable-rewards.en.md): passing a check without completing the task.
 - [Alignment tax and entropy](alignment-tax.en.md): useful concentration versus lost solution coverage.
-- [Post-training practice](../practice/post-training/README.en.md): frameworks, data, and checkpoints.

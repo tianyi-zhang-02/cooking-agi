@@ -12,10 +12,10 @@ It is not a second vLLM or FSDP manual. [AI infrastructure](../12-infra/README.e
 | --- | --- | --- |
 | Which part of a service does what? | [Request to GPU](serving-system.en.md#stack) → [first-token and completion latency](serving-system.en.md#timeline) | Distinguish the gateway, replica routing, engine scheduling, and workers |
 | Capacity and failures beyond calling a framework | [KV budget](serving-system.en.md#memory) → [queues](queues-and-failures.en.md#queue) → [failures](queues-and-failures.en.md#failure) | Change input length or lose a replica and explain the new bottleneck |
-| Training is the main interest | [Training to release](serving-system.en.md#training) → [training frameworks](../06-systems/training-frameworks.en.md) → [recovery](../practice/post-training/checkpoint-and-resume.en.md) | List the state required to resume, not just the weights |
-| A design discussion or a hands-on check | [Capacity exercise](queues-and-failures.en.md#exercise) → [runtime source reading](../practice/runtime-reading/README.en.md) | Trace a slow request to a queue, cache, or communication step rather than “a slow GPU” |
+| Training is the main interest | [Training to release](serving-system.en.md#training) → [training frameworks](../06-systems/training-frameworks.en.md) | List the state required to resume, not just the weights |
+| A design discussion or a hands-on check | [Capacity exercise](queues-and-failures.en.md#exercise) → [runtime source reading](../06-systems/runtime-reading/README.en.md) | Trace a slow request to a queue, cache, or communication step rather than “a slow GPU” |
 
-If generation is unfamiliar, start with [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.en.md) and [prefill / decode](../practice/runtime-reading/prefill-decode.en.md). You do not need every CUDA optimization—or a rented machine—to work through these calculations.
+If generation is unfamiliar, start with [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.en.md) and [prefill / decode](../06-systems/runtime-reading/prefill-decode.en.md). You do not need every CUDA optimization—or a rented machine—to work through these calculations.
 
 ## Three decisions that are easy to confuse {#boundaries}
 
@@ -33,10 +33,10 @@ There are several kinds of scheduling. Naming the scheduled object and the time 
 | --- | --- | --- |
 | Generation engines | [vLLM / SGLang](../06-systems/inference-frameworks.en.md) | When features overlap, how do ecosystem, model support, and deployment constraints affect the choice? |
 | Parallel execution | [Tensor parallelism](../06-systems/tensor-parallel.en.md) · [distributed training](../06-systems/distributed-training.en.md) | Are we splitting parameters, computation, or requests? What communication is added? |
-| Training stability | [Stability investigation](../practice/runtime-reading/training-stability.en.md) | Does an abnormal loss come from the objective, precision, normalization, or data version? |
+| Training stability | [Stability investigation](../06-systems/runtime-reading/training-stability.en.md) | Does an abnormal loss come from the objective, precision, normalization, or data version? |
 | Clusters and performance | [Kubernetes](../12-infra/kubernetes.en.md) · [performance analysis](../12-infra/performance.en.md) | Where is the wait, and would scaling remove it? |
 | Product feedback | [Production ML](../14-production-ml-and-recs/README.en.md) | How do latency and fallback affect impressions, labels, and user outcomes? |
 
 These are connected concerns. A training change may improve answer quality while doubling output length, requiring a new serving-capacity estimate. Conversely, shortening outputs for speed requires checking whether the task is still completed.
 
-The [systems learning routes](../practice/learning-routes.en.md) show how all five areas connect. This route first establishes service and training boundaries. Optimization and control, power and cooling, and product collaboration will be expanded later. Start with whichever route addresses your current question.
+This route first establishes service and training boundaries. Optimization and control, power and cooling, and product collaboration will be expanded later. Start with whichever route addresses your current question.

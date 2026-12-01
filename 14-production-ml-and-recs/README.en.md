@@ -32,14 +32,14 @@ This series connects the system. Detailed derivations and implementations of ind
 
 | Component | Read next | Question to bring |
 | --- | --- | --- |
-| Candidate generation | [Retrieval](../practice/recommender-systems/02-candidate-retrieval.en.md) · [Why two towers](../practice/recommender-systems/06-why-two-towers.en.md) | What can be precomputed? How does candidate count affect cost and coverage? |
-| Ranking and reranking | [Ranking and diversity](../practice/recommender-systems/03-ranking-and-diversity.en.md) | What does the score predict, and which constraints still apply after scoring? |
-| Features and training | [Data to model](../practice/ml-system/data-to-model.en.md) · [What data teaches](../01-data-and-feedback/data-as-supervision.en.md) | When does each feature or label become available? |
-| Evaluation | [Evaluation lab](../practice/recommender-systems/05-evaluation-lab.en.md) · [Comparisons and slices](../07-evaluation/ablation-and-slices.en.md) | What changed in the comparison? Who is poorly represented by the aggregate? |
-| Releases and feedback | [Serving lifecycle](../practice/recommender-systems/08-serving-lifecycle.en.md) · [Serving and feedback](../practice/ml-system/serving-and-feedback.en.md) | Can features, indexes, and configuration roll back with the model? |
+| Candidate generation | [Dual encoders](../04-search/dual-encoder.en.md) · [Vector indexes](../04-search/vector-indexes.en.md) | What can be precomputed? How does candidate count affect cost and coverage? |
+| Ranking and reranking | [One recommendation request](ranking-system.en.md) | What does the score predict, and which constraints still apply after scoring? |
+| Features and training | [Data to model](ml-system/data-to-model.en.md) · [What data teaches](../01-data-and-feedback/data-as-supervision.en.md) | When does each feature or label become available? |
+| Evaluation | [Data and experiments](data-and-experiments.en.md) · [Comparisons and slices](../07-evaluation/ablation-and-slices.en.md) | What changed in the comparison? Who is poorly represented by the aggregate? |
+| Releases and feedback | [Serving and feedback](ml-system/serving-and-feedback.en.md) | Can features, indexes, and configuration roll back with the model? |
 
 ## Who owns each part? {#ownership}
 
 Data, modeling, infrastructure, and product work often belong to different people. Understanding the whole path does not mean implementing everything yourself. It means knowing what happens when an input is missing, who rejects incompatible versions, who investigates an unhealthy metric, and what evidence confirms a fix.
 
-The [AI Infra route](../15-ai-infrastructure-and-distributed-systems/README.en.md) continues below the same product: why requests queue, why replicas do not absorb traffic immediately, and how training and serving share resources. The [systems learning routes](../practice/learning-routes.en.md) connect all five directions.
+The [AI Infra route](../15-ai-infrastructure-and-distributed-systems/README.en.md) continues below the same product: why requests queue, why replicas do not absorb traffic immediately, and how training and serving share resources.

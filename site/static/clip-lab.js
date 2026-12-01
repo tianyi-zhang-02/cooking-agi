@@ -57,7 +57,7 @@
       const words = copy[language];
       const identity = `clip-${rootIndex}`;
       root.lang = language;
-      root.innerHTML = `<div class="clip-heading"><strong>${words.title}</strong><button type="button" data-language-switch>${language === "zh" ? "EN" : "中文"}</button></div>
+      root.innerHTML = `<div class="clip-heading"><strong>${words.title}</strong><button type="button" class="lab-btn" data-language-switch>${language === "zh" ? "EN" : "中文"}</button></div>
 <p class="clip-subtitle">${words.subtitle}</p>
 <div class="clip-controls">
 <label>${words.direction}<select data-control="direction"><option value="rows">${words.rows}</option><option value="columns">${words.columns}</option></select></label>

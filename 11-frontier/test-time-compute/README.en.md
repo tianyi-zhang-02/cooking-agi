@@ -73,4 +73,4 @@ It helps to read these first: [decoding strategies](../../00-foundations/core/de
 1. [Sampling, voting, and verifiers](parallel-and-verify.en.md): why voting only helps when the right answer is the most common one, how a verifier's error rate sets the ceiling, process reward models and search, and what Snell et al.'s compute-optimal result actually says
 2. [How long chains of thought are trained](long-chains.en.md): what R1-Zero did and why length grows, distillation, controlling how long to think, overthinking and underthinking, and whether the chain is faithful
 3. [How to compare and read the numbers](measuring.en.md): comparing at equal compute, pass@1 versus pass@k versus maj@k, the "RL only sharpens" debate, contamination and saturation
-4. [Review questions](review.en.md): interview questions and a self-check
+4. [Review questions](review.en.md): common questions and a self-check

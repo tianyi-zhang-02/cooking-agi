@@ -1,8 +1,8 @@
-# ML interview mathematics: from probability to estimators
+# ML mathematics: from probability to estimators
 
 [中文](ml-math-interview.md) · **English**
 
-> Reading time: ~14 min · Type: interview quick reference · Last reviewed: 2026-10
+> Reading time: ~14 min · Type: quick reference · Last reviewed: 2026-10
 
 <div class="lesson-recipe">
   <div><span>The problem</span><strong>Go beyond writing the formula: explain its inputs, gradient, numerical issues, and the conditions under which it holds</strong></div>
@@ -18,14 +18,14 @@ You do not need to reproduce every line of every proof to answer these questions
 
 **Quick memory**: Softmax/LSE/CE connect probability normalization and likelihood; L1/L2 can be understood through geometric constraints and priors; bias–variance decomposes generalization error; MLE/MAP describe the role of data and priors; BLUE gives the minimum-variance result among linear unbiased estimators.
 
-**Interview answer**
+**Reference answer**
 
 > I first define the random variables, shapes, and objective, then give the key gradient and the stable implementation, and finally state the theorem assumptions explicitly. For example, the gradient of CE with respect to the logits is $p-y$; L1 has a subgradient interval at 0, so it can produce exact zeros; Gauss–Markov does not require normal errors, only linearity, full column rank of $X$, zero conditional mean errors, homoscedasticity, and uncorrelated errors.
 
 <details markdown="1">
 <summary><b>Deep dive</b>: why does the “proof strategy” matter more than expanding the algebra from scratch?</summary>
 
-What an interview usually tests is whether you can point to the structure: CE comes from the negative log-likelihood; L1 sparsity is explained by KKT/subgradient conditions or by the geometry of the constraint; and BLUE writes any linear unbiased estimator as OLS plus a term orthogonal to $X$, then shows that the extra covariance is positive semidefinite.
+What usually matters is whether you can point to the structure: CE comes from the negative log-likelihood; L1 sparsity is explained by KKT/subgradient conditions or by the geometry of the constraint; and BLUE writes any linear unbiased estimator as OLS plus a term orthogonal to $X$, then shows that the extra covariance is positive semidefinite.
 
 </details>
 </details>
@@ -213,5 +213,4 @@ zero, but it is no longer best; when the covariance structure is known, consider
 ## Where to read next
 
 - [Whiteboard hand-writing kit](hand-write-kit.en.md): turn these formulas into stable NumPy implementations
-- [Interview basics](interview-basics.en.md): masks, normalization, gradient paths, and common coding questions
 - [From linear models to neural networks](from-linear-to-neural.en.md): how these objectives enter model training

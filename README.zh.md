@@ -2,7 +2,7 @@
 
 <!-- repository-only -->
 
-**中英双语的 ML / LLM 笔记：算例、分步图解、代码练习和面试准备。**
+**中英双语的 ML / LLM 笔记：算例、分步图解，以及模型周围的代码与系统。**
 
 <span id="si-学习笔记"></span>
 <span id="agi-学习笔记"></span>
@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><b>在线阅读 →</b></a> &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <a href="#contributors">贡献者</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">加入我们</a></p>
 
-每个主题都围绕一个能跟着算、能跑、能回看的例子展开，旁边配上论文原图和出处。可以从零学起，也可以面试前集中复习，或者看看自己不熟的方向。**免费开放，也会一直免费。**
+每个主题都围绕一个能跟着算、能跑、能回看的例子展开，旁边配上论文原图和出处。可以从零学起，也可以检查自己懂了多少，或者看看自己不熟的方向。**免费开放，也会一直免费。**
 
 <!-- /repository-only -->
 
@@ -23,30 +23,16 @@
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
-| 从头学 ML | [起步路线](interview/speedrun-start.md) |
-| 按计划学习 | [按计划学习](interview/study-plan.md) |
-| 快面试了 | [快速复习](interview/speedrun.md) |
-| 看看哪里不熟 | [代码练习](interview/coding-checks.md) · [岗位指南](interview/ai-roles-prep.md) |
+| 从头学 ML | [起步路线](learn/start-small.md) |
+| 沿一条线读下去 | [14 条学习线](learn/README.md#tracks) |
+| 看看哪里不熟 | [自测题](learn/self-check.md) |
 | 对某个方向好奇 | [专题入口](learn/choose-your-path.md#topics) · [编年史](learn/technology-timeline.md) |
 
-网站分四个板块，不用按顺序读。
+全部内容在一个板块里，旁边还有两样，不用按顺序读。
 
-- **[基础与原理](learn/README.md)**：模型怎么工作、怎么训练、怎么评估。
-- **[面试准备](interview/README.md)**：ML / LLM 复习、ML Coding、Python 和常见算法方法。
-- **[工程实践](practice/README.md)**：推荐、RAG 和后训练系统，从数据到上线。
+- **[基础与原理](learn/README.md)**：六个区。原理、运行、应用、动手四个区共 14 条学习线，从模型怎么读输入、怎么学、怎么被教会做事，到它在硬件上怎么算、怎样写成代码和搭成系统；延伸和前沿是两个书架，挑着读。
+- **[自测题](learn/self-check.md)**：笔记里的问题按学习线排好，有参考答案的可以直接展开。
 - **[编年史](learn/technology-timeline.md)**：电力、芯片、网络、软件与 AI 的发展，附原始资料。
-
-<span id="interview-coach"></span>
-
-### 在 AI 助手里练面试
-
-Interview coach skill 在 Claude Code 或 Codex 里对照这些笔记模拟面试：一次问一道题，根据你的回答追问，并在本地记下需要复习的地方。
-
-```bash
-npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-agi-interview
-```
-
-用法见 [skills/README.md](skills/README.md)。由读者 [@Juggernaut0825](https://github.com/Juggernaut0825) 贡献。
 
 ## 内容一览
 
@@ -56,7 +42,7 @@ npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-ag
 - **模型怎么学**：[训练基础](learn/pretraining/README.md) · [Deep RL](05-post-training/deep-rl/README.md) · [Post-training](05-post-training/README.md) · [LLM-as-a-Judge](07-evaluation/llm-as-a-judge/README.md)
 - **模型怎么用起来**：[推理](learn/inference/README.md) · [搜索与检索](04-search/README.md) · [Agents 与工具](10-agents/README.md)
 - **正在变化的方向**：[前沿观察](11-frontier/README.md) · [AI 基础设施](12-infra/README.md) · [感知、机器人与自动驾驶](13-embodied/README.md)
-- **动手练习**：[ML Coding](learn/ml-exercises/README.md) · [Python](interview/python.md) · [算法方法](interview/leetcode.md) · [系统设计](learn/system-design/README.md)
+- **搭起来、跑起来**：[从公式到代码](learn/ml-exercises/README.md) · [一个上线的 ML 系统](14-production-ml-and-recs/ml-system/README.md) · [运行时与源码](06-systems/mlsys-llmsys-map.md) · [系统设计](learn/system-design/README.md)
 
 每个板块写了什么、哪些已经审过，见[内容覆盖](learn/coverage.md)；接下来做什么，见[后续计划](community/roadmap.md)；网站怎样更新，见[更新与阅读记录](community/updates.md)。
 
@@ -76,7 +62,7 @@ npx skills add https://github.com/tianyi-zhang-02/cooking-agi --skill cooking-ag
 - **一起改**：小改动直接提 PR；想写新文章，先开[内容提案](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml)。
 - **分享给朋友**：如果这些笔记帮到了你，欢迎把链接发给朋友。
 
-这些是一边学、一边改的笔记，不是官方课程。我们分享公开知识和准备方法，不收录针对某家公司的面试题。笔记采用 CC BY 4.0，代码采用 MIT，详见[许可条款](LICENSE.md)。
+这些是一边学、一边改的笔记，不是官方课程。我们分享公开知识，不收录针对某家公司的内部资料。笔记采用 CC BY 4.0，代码采用 MIT，详见[许可条款](LICENSE.md)。
 
 <details markdown="1">
 <summary>修改、审核与隐私说明</summary>
@@ -126,6 +112,19 @@ python3 site/build.py
 
 | 日期 | 大更新 | 小更新 |
 | --- | --- | --- |
+| 2026-11-25 | 新专题：在混合模型上，同一个 prompt 的几个 GRPO 样本为什么没命中前缀缓存、各自把 prompt 重算一遍；配两个手算小例子和实测数字（[#154](https://github.com/tianyi-zhang-02/cooking-agi/pull/154)） | — |
+| 2026-11-22 | KV cache 笔记多了「速览」和「图解实验」两种读法，可以一步步看缓存怎样变化（[#153](https://github.com/tianyi-zhang-02/cooking-agi/pull/153)） | 全站统一配色和字号（[#153](https://github.com/tianyi-zhang-02/cooking-agi/pull/153)） |
+| 2026-11-21 | Production ML 与 AI Infra 两条学习路线：推荐系统的数据、实验和排序，模型服务、排队和故障恢复，附两个能跑的练习（[#150](https://github.com/tianyi-zhang-02/cooking-agi/pull/150)）· 首页给出清楚的起点和主题索引；导航和版面更简洁，搜索更好用，「我的阅读」把最近读过的笔记、阅读位置和备份放到前面（[#152](https://github.com/tianyi-zhang-02/cooking-agi/pull/152)） | 奖励学习的几篇笔记在对应段落旁注明原论文出处；「attention 的五种写法」的检查不再在部分机器上失败（[#149](https://github.com/tianyi-zhang-02/cooking-agi/pull/149)） |
+| 2026-11-20 | Deep RL：新增离线模型式 RL，用同一个小例子比较 MOPO、MOReL 和 COMBO；补充排序、偏好强弱，以及「一次都没成功」能说明什么（[#148](https://github.com/tianyi-zhang-02/cooking-agi/pull/148)） | 入门、复习和排错的入口挪到前面 · 贡献者数据里去掉个人信息，并加上检查，防止再放进去（[#148](https://github.com/tianyi-zhang-02/cooking-agi/pull/148)） |
+| 2026-11-19 | Deep RL 奖励学习：RLOO、MaxEnt IRL、GAIL、奖励模型的排序训练和 RL batch 排错五篇，复习问题直接链到算例（[#146](https://github.com/tianyi-zhang-02/cooking-agi/pull/146)）· 新增奖励信号、探索与不确定性两篇；MDP、策略梯度、模型式 RL、规划控制和离线 RL 几篇补上算例（[#147](https://github.com/tianyi-zhang-02/cooking-agi/pull/147)） | — |
+| 2026-11-14 | 新首页：「从头学 ML」路线，一道可以先动手算的例子，全站统一成一种界面风格（[#145](https://github.com/tianyi-zhang-02/cooking-agi/pull/145)）· 代码块按行编号，同一段逻辑的几种实现做成标签页；新练习把同一个 attention 写五遍，从 MHA 到 MLA（[#144](https://github.com/tianyi-zhang-02/cooking-agi/pull/144)） | — |
+| 2026-11-13 | — | GitHub 更新构建环境后，build 恢复正常（[#142](https://github.com/tianyi-zhang-02/cooking-agi/pull/142)） |
+| 2026-11-09 | — | 搜索结果里的公式显示成能读的文字 · 手机上展开导航时，学习小伙伴自动隐藏 · KV cache 动画不再在控制台刷报错（[#141](https://github.com/tianyi-zhang-02/cooking-agi/pull/141)） |
+| 2026-11-06 | — | 阅读页侧栏始终列出全部主题，去掉「查看全部目录」开关（[#139](https://github.com/tianyi-zhang-02/cooking-agi/pull/139)）· PR 说明精简成 Summary、Changes、Testing 三段（[#140](https://github.com/tianyi-zhang-02/cooking-agi/pull/140)） |
+| 2026-11-05 | 面试核心章节：先读哪些、练到哪里；新增「从一个矩阵乘法，看懂梯度、显存与多卡」（[#134](https://github.com/tianyi-zhang-02/cooking-agi/pull/134)）· 夜空照旧，阅读版面更安静，可以换配色、调字号（[#135](https://github.com/tianyi-zhang-02/cooking-agi/pull/135) [#137](https://github.com/tianyi-zhang-02/cooking-agi/pull/137)） | 去掉求职板块，旧链接跳到同语言的首页（[#136](https://github.com/tianyi-zhang-02/cooking-agi/pull/136)）· 阅读页细节：顶栏不再跳动，面试首页标题不再压线，页脚与正文对齐（[#138](https://github.com/tianyi-zhang-02/cooking-agi/pull/138)） |
+| 2026-11-03 | 系统笔记：新增「AI 任务的失败与恢复」，讲超时后结果不明、有限次重试和任务续接；trace、人工接手和纠错成本几处补上算例 | — |
+| 2026-10-31 | 九篇讲 ML 系统怎样运行的新笔记：系统地图，CPU、GPU 与集群调度，Megatron，一次 RL 更新和异步 RL；再沿 vLLM、SGLang、NeMo RL 的源码看 prefill、decode 和训练稳定性 | vLLM 和 SGLang 怎么选讲得更清楚，系统和后训练笔记润色 · 中文正文里，术语表收录的词每次出现都附上英文 |
+| 2026-10-30 | 四张分步动画：温度和 top-p 的先后顺序（[#130](https://github.com/tianyi-zhang-02/cooking-agi/pull/130)）、KV cache 的显存账（[#131](https://github.com/tianyi-zhang-02/cooking-agi/pull/131)）、PPO 与 GRPO 的基线（[#132](https://github.com/tianyi-zhang-02/cooking-agi/pull/132)）、注意力分数为什么要除以 √d_k（[#133](https://github.com/tianyi-zhang-02/cooking-agi/pull/133)） | README 动图重拍，面试准备那一段换成编年史；更新记录补齐（[#129](https://github.com/tianyi-zhang-02/cooking-agi/pull/129)） |
 | 2026-10-29 | 搜索和页面提速：索引按语言拆开，搜索结果直接跳到匹配的小节，文件内容没变就继续用缓存（[#128](https://github.com/tianyi-zhang-02/cooking-agi/pull/128)）· README 卡片合成一张内容一览，路线图和更新说明按新的优先级重写（[#127](https://github.com/tianyi-zhang-02/cooking-agi/pull/127)） | — |
 | 2026-10-26 | — | 后训练笔记的中英文润色 |
 | 2026-10-24 | 扩散语言模型和自回归模型的笔记补充算例 | 中英通读后的两处小修正（[#126](https://github.com/tianyi-zhang-02/cooking-agi/pull/126)） |

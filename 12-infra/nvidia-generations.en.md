@@ -172,3 +172,4 @@ Now check that compute really is not the bottleneck: each token takes about $2P=
 - The SMs, warps, memory hierarchy and Tensor Cores behind these specs: [GPU architecture](gpu-architecture.en.md).
 - How the ridge point tells you whether a kernel is compute-bound or bandwidth-bound: [Performance](performance.en.md).
 - Splitting across GPUs and the communication it needs: [Tensor parallelism](../06-systems/tensor-parallel.en.md), [Distributed training](../06-systems/distributed-training.en.md).
+- The hardware track ends here. To apply these specs to one generation, continue with [Prefill & decode](../06-systems/runtime-reading/prefill-decode.en.md), then [how many requests one GPU can take](../06-systems/serving-capacity.en.md).

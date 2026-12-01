@@ -110,7 +110,7 @@ If branch outputs have uncontrolled scale, residual additions let activation sca
 
 Normalization gives each sublayer more predictably scaled inputs, reducing sensitivity to initialization and parameter scale. It often improves effective conditioning, which makes it easier to use larger learning rates and train deeper networks.
 
-**Interview answer**
+**Reference answer**
 
 > The residual stream accumulates updates from every layer. If sublayer input scales drift, activations and gradients become harder to control and the optimization problem becomes ill-conditioned. LayerNorm or RMSNorm brings each token's sublayer input back to a predictable scale, improving gradient propagation and making deep Transformers easier to train.
 
@@ -148,7 +148,7 @@ Also note that Pre-LN does not keep the residual stream $x_\ell$ itself at unit 
 
 The usual Transformer configuration, `LayerNorm(d)`, reduces only over a token's hidden features, independently of the batch, other positions, and train/eval mode. `LayerNorm((T,d))` does not: changing the last token can change the first token's output.
 
-**Interview answer**
+**Reference answer**
 
 > Transformers typically use LN over each token's hidden dimension, with the same normalization in training and inference. BN requires handling batch composition, padding, and running statistics; computing statistics across the current sequence also reads future positions. The axes and mode matter, not just the layer's name.
 
@@ -182,7 +182,7 @@ x = LN(x + FFN(x))              x = x + FFN(LN(x))
                                  ...
                                  x = LN(x)   ← final LN</code></pre>
 
-**Interview answer**
+**Reference answer**
 
 > Post-LN places LayerNorm after residual addition, so the main-path gradient crosses an LN in every block. Pre-LN moves the LN into the branch and leaves a direct identity path in the residual stream. Every block Jacobian therefore contains an explicit identity term, making deep gradient propagation more stable. The trade-off is that the residual stream is not normalized after every addition; the standard Pre-LN recipe shown here uses a final LN after all blocks.
 
@@ -251,7 +251,7 @@ $$
 
 Its success in modern LLMs suggests that controlling vector magnitude and sublayer input scale often matters more than forcing every token's feature mean to zero.
 
-**Interview answer**
+**Reference answer**
 
 > RMSNorm keeps LayerNorm's scale control and learned gain, but removes mean subtraction and bias. It eliminates a mean reduction, simplifying computation and communication. In practice it often retains similar quality, suggesting that re-scaling is usually more important than re-centering.
 
@@ -357,7 +357,7 @@ Normalization keeps each layer's input scale under control; trainable depth also
 
 ## The 30-second mental model {#the-30-second-mental-model}
 
-| Concept | One-line memory | Interview keywords |
+| Concept | One-line memory | Keywords |
 | --- | --- | --- |
 | Why normalize? | Give each sublayer predictably scaled inputs and reduce sensitivity to parameter scale | stable activations · conditioning · larger learning rate |
 | Why not BatchNorm? | One token should not depend on other batch members or future positions | variable length · padding · train/eval mismatch · causality |

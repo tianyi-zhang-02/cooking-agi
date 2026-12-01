@@ -82,6 +82,7 @@ function environment({initial = fixture(), language = 'en', failCatalog = false}
   document.createElementNS = (namespace, tag) => document.createElement(tag);
   document.createTextNode = text => Object.assign(document.createElement('text'), {textContent: text});
   document.querySelector = selector => selector === '.topbar-right' ? right : null;
+  document.querySelectorAll = selector => document.body.querySelectorAll(selector);
   class DownloadURL extends URL {
     static createObjectURL(blob) { downloads.push(blob); return 'blob:test'; }
     static revokeObjectURL() {}

@@ -24,7 +24,7 @@ class FirstCalculationTests(unittest.TestCase):
         self.assertEqual(n["terms"], [-2, -8])
         self.assertEqual(n["gradient"], -5)
         self.assertEqual([(s["rate"], s["weight"], s["loss"]) for s in n["steps"]], [(0.1, 1.5, 0.625), (1, 6, 40)])
-        for source in ("interview/speedrun-start.md", "interview/speedrun-start.en.md"):
+        for source in ("learn/start-small.md", "learn/start-small.en.md"):
             with self.subTest(source=source):
                 lesson = (build.ROOT / source).read_text(encoding="utf-8")
                 for text in ("`[1,2]`", "`[2,4]`", "`weight = 1`", "(1+4)/2 = 2.5", "−2", "−8", "−5",

@@ -104,4 +104,4 @@ In a sandbox, fix tool responses and place failures before and after the action:
 
 These are test requirements, not guarantees established by a flowchart. Also test crashes after the external write succeeds but before local state is saved. Without external idempotency or a way to verify the result, an end-to-end exactly-once claim is difficult to justify.
 
-Continue with [human handoff](human-in-the-loop.en.md#handoff-packet) for unresolved tasks, [model experience](../08-model-experience/README.en.md#interaction-recovery) for progress and correction, and the [serving and feedback walkthrough](../practice/ml-system/serving-and-feedback.en.md#release) for releases and online feedback.
+Continue with [human handoff](human-in-the-loop.en.md#handoff-packet) for unresolved tasks, [model experience](../08-model-experience/README.en.md#interaction-recovery) for progress and correction, and the [serving and feedback walkthrough](../14-production-ml-and-recs/ml-system/serving-and-feedback.en.md#release) for releases and online feedback.

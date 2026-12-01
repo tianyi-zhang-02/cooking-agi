@@ -114,7 +114,7 @@ Even with the same code and algorithm name, changing any of these can change the
 | EOS, truncation, and context budgets | Define when attempts stop; a timeout need not be true environment termination |
 | Token / sequence averaging and distributed global denominators | Determine the weights of long/short responses and samples on different ranks |
 
-A checkpoint is more than weights. Restore the optimizer, scheduler, RNG, and data cursor, and specify how unfinished rollouts and queues are resumed or discarded. Restarting successfully does not mean continuing the same training trajectory. See the [post-training data pipeline](../../practice/post-training/data-pipeline.en.md#supervision-smoke-test) and [training frameworks](../../06-systems/training-frameworks.en.md).
+A checkpoint is more than weights. Restore the optimizer, scheduler, RNG, and data cursor, and specify how unfinished rollouts and queues are resumed or discarded. Restarting successfully does not mean continuing the same training trajectory. See [training frameworks](../../06-systems/training-frameworks.en.md).
 
 ## Some difficulties cannot be fixed by switching frameworks {#limits}
 

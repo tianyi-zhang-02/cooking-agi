@@ -56,7 +56,7 @@ Three common follow-ups are each worked through in [multi-head attention](core/m
 
 - <span id="why-divide-by-sqrtd_k"></span>**Why divide by $\sqrt{d_k}$**: under the simplifying assumption of mutually independent, zero-mean, unit-variance components, the dot product has variance $d_k$; dividing by $\sqrt{d_k}$ brings it back to 1, so the softmax does not sharpen early just because the width grew. The variance derivation, the `[8, −8]` example, and why the gradient shrinks are in [that section](core/multi-head-attention.en.md#why-divide-by-sqrtd_k).
 - **Where the mask goes**: set blocked positions to `-inf` before the softmax; setting them to 0 still assigns weight, and zeroing after the softmax without renormalizing is not equivalent either. The two-score example is in [the six common mistakes](core/multi-head-attention.en.md#the-six-places-a-from-scratch-implementation-goes-wrong).
-- **What $Q=K$ does**: the pre-scaling scores $QQ^\top$ are symmetric, the row-wise softmax is generally not, and attention does not stop working; see the [interview questions](core/multi-head-attention.en.md#common-interview-questions).
+- **What $Q=K$ does**: the pre-scaling scores $QQ^\top$ are symmetric, the row-wise softmax is generally not, and attention does not stop working; see the [common questions](core/multi-head-attention.en.md#common-interview-questions).
 
 ### Do the three projection matrices have any "actual meaning"? {#do-the-three-projection-matrices-have-any-actual-meaning}
 
@@ -240,7 +240,7 @@ Sources: [original Transformer](https://arxiv.org/abs/1706.03762), [RoFormer](ht
 ## Quick learning: what does a Transformer actually do? {#quick-learning-what-does-a-transformer-actually-do}
 
 <details class="interview" markdown="1">
-<summary>Start with the main ideas, then expand the interview answer and derivation</summary>
+<summary>Start with the main ideas, then expand the reference answer and derivation</summary>
 
 **Quick memory**
 
@@ -249,7 +249,7 @@ Sources: [original Transformer](https://arxiv.org/abs/1706.03762), [RoFormer](ht
 - Residual + Norm: lets the two kinds of computation stack deep and stay stable.
 - Position information: tells the model about order and relative distance.
 
-**Interview answer**
+**Reference answer**
 
 > A Transformer block alternates token mixing and channel mixing. Self-attention uses QK similarity to aggregate V across sequence positions; the FFN expands, activates, and contracts each position independently. The residual path preserves the old representation and provides a gradient path, Norm controls the scale of sublayer inputs, and positional encoding supplies the ordering information that attention itself lacks.
 

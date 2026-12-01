@@ -46,7 +46,9 @@ function environment(initialSettings = {}, language = 'en', noteId = '') {
   const body = new Element('body');
   const right = new Element('div');
   right.insertBefore = child => right.append(child);
-  body.append(right);
+  const star = new Element('span');   // the footer's Star link (build.py star_link)
+  star.setAttribute('class', 'star-link');
+  body.append(right, star);
   const timers = [];
   const intervals = [];
   let elapsed = 0;
@@ -68,7 +70,8 @@ function environment(initialSettings = {}, language = 'en', noteId = '') {
     },
     createElementNS: (namespace, tag) => new Element(tag),
     createTextNode: text => Object.assign(new Element('text'), {textContent: text}),
-    querySelector: selector => selector === '.topbar-right' ? right : selector === '[data-prep-note]' && noteId ? {dataset: {prepNote: noteId}} : null,
+    querySelector: selector => selector === '.topbar-right' ? right : selector === '.note-tools[data-progress-id]' && noteId ? {dataset: {progressId: noteId}} : null,
+    querySelectorAll: selector => body.querySelectorAll(selector),
     addEventListener(name, handler) { documentEvents[name] = handler; }
   };
   const window = {
@@ -87,7 +90,7 @@ function environment(initialSettings = {}, language = 'en', noteId = '') {
   };
   const radio = label => body.querySelector('[id="reader-panel-settings"]').querySelectorAll('[role="radio"]').find(item => item.textContent === label);
   const advance = milliseconds => { elapsed += milliseconds; intervals.forEach(callback => callback()); };
-  return {body, progress, storage, window, timers, dispatched, selectSettings, radio, advance, toast: body.querySelector('.star-toast')};
+  return {body, progress, storage, window, timers, dispatched, selectSettings, radio, advance, star};
 }
 
 test('a failed read write is not presented as a saved visit or retried every second', () => {
@@ -134,40 +137,33 @@ test('only successful manual bookmark changes emit public-count actions', () => 
   }
 });
 
-test('Show restores legacy permanent hiding immediately and after a page reload', () => {
+test('the Star request is a footer link: Show and Hide in the settings toggle it, nothing pops up', () => {
   for (const [language, show, hide] of [['en', 'Show', 'Hide'], ['zh', '显示', '隐藏']]) {
     const context = environment({mascot: 'hidden', starDone: true, snoozedUntil: '2199-01-01T00:00:00.000Z'}, language);
-    assert.equal(context.toast.hidden, true);
+    assert.equal(context.star.hidden, true);
+    assert.equal(context.body.querySelector('.star-toast'), null);
     context.selectSettings();
     context.radio(show).click();
-    assert.equal(context.toast.hidden, false);
+    assert.equal(context.star.hidden, false);
     const settings = context.progress.read().workspace.records['reader-settings'];
     assert.equal(settings.starDone, false);
     assert.equal(settings.snoozedUntil, '');
     assert.equal(settings.mascot, 'collapsed');
     assert.equal(context.radio(show).attributes['aria-checked'], 'true');
-    const reloaded = environment(settings, language);
-    assert.equal(reloaded.timers.length, 0);
     context.radio(hide).click();
-    assert.equal(context.toast.hidden, true);
-    const nextDay = environment({...settings, starAskedOn: '2000-01-01'}, language);
-    nextDay.timers[0]();
-    assert.equal(nextDay.toast.hidden, false);
+    assert.equal(context.star.hidden, true);
+    const reloaded = environment({...settings, mascot: 'collapsed', starAskedOn: '2000-01-01'}, language);
+    assert.equal(reloaded.star.hidden, false);
+    assert.equal(reloaded.timers.length, 0);   // no delayed pop-up
   }
 });
 
-test('Don’t show again hides the notice without pretending the reader starred the repo', () => {
+test('following the footer Star link records it as starred', () => {
   const context = environment();
-  context.timers[0]();
-  assert.equal(context.toast.hidden, false);
-  context.body.querySelector('.star-toast-quiet').click();
+  context.star.click();
   const settings = context.progress.read().workspace.records['reader-settings'];
-  assert.equal(settings.mascot, 'hidden');
-  assert.equal(settings.starDone, false);
-  assert.equal(context.toast.hidden, true);
-  context.selectSettings();
-  context.radio('Show').click();
-  assert.equal(context.toast.hidden, false);
+  assert.equal(settings.starDone, true);
+  assert.equal(context.star.hidden, false);
 });
 
 test('clear reports persistence failures instead of claiming success', () => {

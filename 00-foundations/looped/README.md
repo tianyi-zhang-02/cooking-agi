@@ -34,4 +34,4 @@ $$h^{(t+1)} = f_\theta\big(h^{(t)},\, e\big), \qquad t = 0, 1, \ldots, L-1$$
 2. [每个 token 该转几圈](adaptive-depth.md)：ACT、PonderNet、Ouro 的退出 gate、Mixture-of-Recursions（图能拖）
 3. [现在的 looped LM 长什么样](models.md)：Huginn、Ouro、Relaxed Recursive Transformers
 4. [代价与局限](costs.md)：延迟、KV cache、训练稳定性，以及知识容量实验的边界
-5. [复习题](review.md)：面试题和自检
+5. [复习题](review.md)：常见问题和自检

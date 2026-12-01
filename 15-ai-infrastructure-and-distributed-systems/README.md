@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | 不知道服务里谁负责哪一步 | [从请求到 GPU](serving-system.md#stack) → [首 token 与完成时间](serving-system.md#timeline) | 画清网关、副本路由、引擎调度和 worker 的边界 |
 | 已经用过框架，想补容量与故障 | [KV 预算](serving-system.md#memory) → [排队](queues-and-failures.md#queue) → [故障](queues-and-failures.md#failure) | 改变输入长度或丢失一个副本，说明瓶颈如何变化 |
-| 主要关心训练 | [训练到发布](serving-system.md#training) → [训练框架](../06-systems/training-frameworks.md) → [中断恢复](../practice/post-training/checkpoint-and-resume.md) | 列出恢复一次训练需要的状态，不只列权重文件 |
-| 想准备设计讨论或动手验证 | [容量小实验](queues-and-failures.md#exercise) → [源码阅读](../practice/runtime-reading/README.md) | 把一个慢请求追到具体队列、缓存或通信，而不是只说“GPU 不够快” |
+| 主要关心训练 | [训练到发布](serving-system.md#training) → [训练框架](../06-systems/training-frameworks.md) | 列出恢复一次训练需要的状态，不只列权重文件 |
+| 想准备设计讨论或动手验证 | [容量小实验](queues-and-failures.md#exercise) → [源码阅读](../06-systems/runtime-reading/README.md) | 把一个慢请求追到具体队列、缓存或通信，而不是只说“GPU 不够快” |
 
-不熟悉生成过程，先看 [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.md) 与 [prefill / decode](../practice/runtime-reading/prefill-decode.md)。不必先掌握所有 CUDA 优化，也不需要租机器才能复算本组例子。
+不熟悉生成过程，先看 [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.md) 与 [prefill / decode](../06-systems/runtime-reading/prefill-decode.md)。不必先掌握所有 CUDA 优化，也不需要租机器才能复算本组例子。
 
 ## 三个容易混在一起的问题 {#boundaries}
 
@@ -33,10 +33,10 @@
 | --- | --- | --- |
 | 生成引擎 | [vLLM / SGLang](../06-systems/inference-frameworks.md) | 能力相近时，生态、模型支持和部署约束如何影响选择？ |
 | 并行执行 | [张量并行](../06-systems/tensor-parallel.md) · [分布式训练](../06-systems/distributed-training.md) | 拆的是参数、计算还是请求？增加了什么通信？ |
-| 训练稳定性 | [稳定性排查](../practice/runtime-reading/training-stability.md) | loss 异常来自目标、精度、归一化，还是数据版本？ |
+| 训练稳定性 | [稳定性排查](../06-systems/runtime-reading/training-stability.md) | loss 异常来自目标、精度、归一化，还是数据版本？ |
 | 集群与性能 | [Kubernetes](../12-infra/kubernetes.md) · [性能分析](../12-infra/performance.md) | 等待发生在哪一层，扩容是否能消除它？ |
 | 产品反馈 | [Production ML](../14-production-ml-and-recs/README.md) | 延迟与降级怎样影响真正的曝光、标签和用户结果？ |
 
 这些不是彼此独立的课程。比如训练提高了模型质量，却把输出长度翻倍，服务的容量和延迟预算就需要重算。反过来，为了速度压短输出，也必须重新评估任务是否完成。
 
-五个方向的整体关系见[系统学习路线](../practice/learning-routes.md)。这里先把服务和训练的边界讲清；优化控制、供电散热和产品协作会在后续补充，先从与你手头问题相关的一条读起就好。
+这里先把服务和训练的边界讲清；优化控制、供电散热和产品协作会在后续补充，先从与你手头问题相关的一条读起就好。

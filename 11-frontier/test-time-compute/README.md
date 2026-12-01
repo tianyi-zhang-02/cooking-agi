@@ -73,4 +73,4 @@ Snell 等在 PaLM 2-S* 和 MATH 数据集上发现，各种方法的效果“cri
 1. [多采样、投票与验证器](parallel-and-verify.md)：投票为什么只在正确答案是众数时有用，验证器的误判率怎样定下上限，过程奖励模型和搜索，以及 Snell 等的 compute-optimal 到底说了什么
 2. [长思维链是怎样训练出来的](long-chains.md)：R1-Zero 做了什么、长度为什么涨，蒸馏，想多久怎么控制，想太多与想太少，思维链是否忠实
 3. [怎么比较、怎么读数字](measuring.md)：等计算量比较，pass@1、pass@k 与 maj@k，“RL 只是锐化”之争，污染与饱和
-4. [复习题](review.md)：面试题和自检
+4. [复习题](review.md)：常见问题和自检

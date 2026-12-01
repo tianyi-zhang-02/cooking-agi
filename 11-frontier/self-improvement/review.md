@@ -4,7 +4,7 @@
 
 > 阅读时间：约 4 分钟 · 最近审阅：2026-10
 
-## 面试常见问题
+## 常见问题
 
 <details class="interview" markdown="1">
 <summary>“递归自我改进”在不同场合指什么？怎么快速分辨？</summary>

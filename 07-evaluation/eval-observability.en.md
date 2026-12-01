@@ -103,7 +103,7 @@ A failure confirmed by a reviewer enters the offline set in these steps:
 2. Write a checkable expected behavior, such as "must cite the 2026 policy", not just a reference answer; tag the slice and failure type, and deduplicate;
 3. Put part of it in the CI regression set and keep part as a holdout that is never used for tuning.
 
-Do not delete the item after the fix; but tuning prompts against the same items again and again slowly turns the regression set into a training set. For how to split data, see [judge calibration](llm-as-a-judge/calibration.en.md); for a CI gate that blocks regressions, see [eval reports and CI](../practice/web-lab/eval-report.en.md).
+Do not delete the item after the fix; but tuning prompts against the same items again and again slowly turns the regression set into a training set. For how to split data, see [judge calibration](llm-as-a-judge/calibration.en.md).
 
 ## Compute it once: how large a regression can 1% sampling see?
 

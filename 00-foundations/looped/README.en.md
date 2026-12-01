@@ -34,4 +34,4 @@ Shared parameters need not produce identical outputs. Starting at 0, repeatedly 
 2. [How many loops per token](adaptive-depth.en.md): ACT, PonderNet, Ouro's exit gate, Mixture-of-Recursions (interactive)
 3. [What today's looped LMs look like](models.en.md): Huginn, Ouro, Relaxed Recursive Transformers
 4. [Costs and limits](costs.en.md): latency, KV cache, training stability, and the scope of knowledge-capacity experiments
-5. [Review questions](review.en.md): interview questions and a self-check
+5. [Review questions](review.en.md): common questions and a self-check

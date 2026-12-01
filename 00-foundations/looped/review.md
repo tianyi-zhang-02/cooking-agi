@@ -4,7 +4,7 @@
 
 > 阅读时间：约 3 分钟 · 最近审阅：2026-10
 
-## 面试常见问题
+## 常见问题
 
 <details class="interview" markdown="1">
 <summary>Looped Transformer 和 ALBERT 的参数共享有什么区别？</summary>

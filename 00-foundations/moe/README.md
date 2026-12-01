@@ -69,4 +69,4 @@ Mixtral 8x7B 不是 56B：复制成 8 份的只有 FFN，attention 和 embedding
 3. [细粒度专家与共享专家](fine-grained-and-shared.md)：DeepSeekMoE 的两个改动，以及各家怎么选
 4. [LatentMoE：专家一定要和主干一样宽吗？](latent-moe.md)：分清 3 种宽度，算一笔参数和通信的账，再看 Kimi K3 的选择
 5. [训练和推理的系统代价](systems.md)：expert parallelism、all-to-all、显存和解码
-6. [复习题](review.md)：面试题和自检
+6. [复习题](review.md)：常见问题和自检

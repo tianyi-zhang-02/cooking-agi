@@ -6,7 +6,7 @@
 
 Suppose a content feed must select 20 items from 10,000 available items for one refresh. Running the most expensive model on all of them may be too slow. Returning only popular items may miss a user's niche interests. Where should the system spend its computation?
 
-Every count and latency below is a **teaching assumption**, not a production benchmark or description of a company's system. For the model details behind vector retrieval, see [two-tower retrieval](../practice/recommender-systems/06-why-two-towers.en.md).
+Every count and latency below is a **teaching assumption**, not a production benchmark or description of a company's system. For the model details behind vector retrieval, see [dual encoders](../04-search/dual-encoder.en.md).
 
 ## Separate requests from updates {#system}
 

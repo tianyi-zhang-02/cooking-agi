@@ -42,7 +42,7 @@
 例如 [LatentMoE](../00-foundations/moe/latent-moe.md) 已有宽度、路由和成本的讲解，也有能自己算的例子；[MLA / RoPE](../00-foundations/deep-dives/latent-and-sparse-attention.md#rope-absorption) 用旋转顺序说明计算为什么不能随意重排。两篇都可以标为“有正文”，但这不表示我们复现了模型训练，或验证了论文里的所有实验。
 
 - **有正文**：站内有专门的文章或实质讲解，能点进去读；不代表与参考资料的所有细节完全等价。
-- **汇总入口**：一个入口串起多篇文章，例如算法和 PyTorch 路线；不是尚未填上的空章。
+- **汇总入口**：一个入口串起多篇文章，例如 PyTorch 路线；不是尚未填上的空章。
 - **待补**：主题保留在清单里，但不造一个空页面当作已经完成。
 
 参考范围来自[大模型学习地图](https://tcn6r3nlptym.feishu.cn/wiki/N2Yjwoez0iUA0AkGQBRcSps1nPf)。主线 9 章的 71 个页面已通过浏览器读完正文，包括多模态全部 16 页；第 7 章的 7.1–7.7 在同一页，按 1 篇计算。附录 3 的 7 篇 ML 基础与 20 篇 PyTorch 正文也已读到末尾。这里统计的是正文阅读，不是全部代码、图片和外链的验证。
@@ -59,12 +59,12 @@
 | --- | --- | --- |
 | 有完整讲解，不必另开一篇 | Online softmax、手写 MHA、RoPE、BF16 / FP16、Norm 统计轴、熵与 CE / KL | 连到相关小节，核对附加问题，不重复建章 |
 | 原来的讲解不够直接 | 拒绝采样、熵坍塌 | 已补推导、小例子或诊断步骤，继续检查是否好理解 |
-| 原先只提名字，本轮补成专题 | [BM25 对比 TF-IDF](../04-search/tfidf-and-bm25.md)、[质数与筛法](../interview/algorithms/primes-and-sieves.md) | 两篇参考正文均已读；本站另写算分、证明与边界例子 |
+| 原先只提名字，本轮补成专题 | [BM25 对比 TF-IDF](../04-search/tfidf-and-bm25.md) | 参考正文已读；本站另写算分、证明与边界例子 |
 | 已确认具体型号并补入专题 | [Kimi K3 / NoPE](../00-foundations/deep-dives/nope-and-order.md) | 从换序算例到矩阵递推；区分不用 RoPE 与不需要长上下文训练 |
 
 例如，已有的蒸馏篇确实算过同一组分布的熵、交叉熵和 KL，这项不该误报成缺失；BM25 原先则只出现在混合检索里，本轮才补上专门算分的文章。这才是逐项检查要区分的事情。
 
-当前 **65 项有专门讲解，2 项为汇总入口**。清单里没有完全缺少相关专题的项目，不代表已经验收完成；各项具体补了什么，见[此前补充了什么](#earlier-updates)。不会因为读完参考，就采用其中过时或过于绝对的结论。
+当前 **64 项有专门讲解，1 项为汇总入口**。清单里没有完全缺少相关专题的项目，不代表已经验收完成；各项具体补了什么，见[此前补充了什么](#earlier-updates)。不会因为读完参考，就采用其中过时或过于绝对的结论。
 
 ### 这些问题放在哪里，读者才找得到？
 
@@ -99,10 +99,10 @@
 - **模型家族**：[GPT](../00-foundations/model-families/gpt.md)（含 gpt-oss 的公开训练范围与成本记账）、[Llama](../00-foundations/model-families/llama.md)、[Qwen1–2.5](../00-foundations/model-families/qwen-early.md)、[Qwen](../00-foundations/model-families/qwen.md)（更新到 3.8 的公开型号）、[DeepSeek](../00-foundations/model-families/deepseek.md)、[DeepSeek-V4](../00-foundations/model-families/deepseek-v4.md)。不填补未披露的训练配方。
 - **架构组件与长上下文**：[BERT 从输入到微调](../00-foundations/core/bert.md)、[Gated DeltaNet 推导](../00-foundations/deep-dives/gated-deltanet.md)、[Gated Attention](../00-foundations/deep-dives/gated-attention.md)、[Engram](../00-foundations/deep-dives/engram.md)、[Block AttnRes](../00-foundations/deep-dives/attention-residuals.md)、[Kimi K3 / NoPE](../00-foundations/deep-dives/nope-and-order.md)（2026-10-09）；DCA、DSA 的例子补进长上下文和稀疏注意力篇。没有声称复现完整训练。
 - **MoE**：[路由](../00-foundations/moe/router.md#dispatch-example)的分发、加权回填和梯度检查；[负载均衡](../00-foundations/moe/load-balancing.md#sequence-balance)说明全 batch 均衡不等于逐序列均衡。
-- **训练工程与多卡**：[多卡训练](../06-systems/distributed-training.md)、[两张卡算同一层](../06-systems/tensor-parallel.md)、[同样 8 张卡的部署选择](../06-systems/distributed-training.md#eight-gpus)、[通信账](../06-systems/distributed-training.md#zero-communication)、[训练显存记账](../00-foundations/deep-dives/precision-and-memory.md)与[重算例子](../00-foundations/deep-dives/precision-and-memory.md#recompute-example)、[CPU 到 GPU 的数据路径](../00-foundations/pytorch/training-loop.md)、[checkpoint 与恢复](../practice/post-training/checkpoint-and-resume.md)。对应的参考正文和 ZeRO stages 均已读；CPU 结果不代表 GPU 显存或通信性能。
+- **训练工程与多卡**：[多卡训练](../06-systems/distributed-training.md)、[两张卡算同一层](../06-systems/tensor-parallel.md)、[同样 8 张卡的部署选择](../06-systems/distributed-training.md#eight-gpus)、[通信账](../06-systems/distributed-training.md#zero-communication)、[训练显存记账](../00-foundations/deep-dives/precision-and-memory.md)与[重算例子](../00-foundations/deep-dives/precision-and-memory.md#recompute-example)、[CPU 到 GPU 的数据路径](../00-foundations/pytorch/training-loop.md)、checkpoint 与恢复。对应的参考正文和 ZeRO stages 均已读；CPU 结果不代表 GPU 显存或通信性能。
 - **推理**：[请求完整流程](../06-systems/llm-serving.md)、[完整显存预算](../00-foundations/deep-dives/kv-cache-and-inference.md#inference-budget)、[缓存生命周期](../00-foundations/deep-dives/attention-kernels.md#cache-lifecycle)、[DFlash / MTP 对照](../00-foundations/deep-dives/dflash.md)与[特征和 shape](../00-foundations/deep-dives/dflash.md#feature-shapes)（2026-10-09）。参考里的请求流程与推理显存两篇已读；公开实现固定到具体版本，容量估算不是 GPU 实测。
-- **工程实践**：[沿一次请求排查错误](../practice/post-training/experiments-and-release.md#trace-a-failure)、[长任务中怎样选 GRPO / PPO](../05-post-training/deep-rl/llm-bridge.md#long-horizon-choice)、[学生采样与蒸馏](../05-post-training/distillation.md#opd-choices)、[rollout 到训练数据](../05-post-training/post-training-infrastructure.md#rollout-record)。
-- **算法与 Python**：附录 2 的算法分类页已读完，据此补了字符串匹配、单调队列、BST、背包和序列 / 状态机 DP 共 6 对笔记及局部测试，[质数与筛法](../interview/algorithms/primes-and-sieves.md)（2026-10-09），以及代码复习路线里的 [Python：变量、拷贝与函数调用](../interview/python-objects.md)。
+- **后训练实践**：[长任务中怎样选 GRPO / PPO](../05-post-training/deep-rl/llm-bridge.md#long-horizon-choice)、[学生采样与蒸馏](../05-post-training/distillation.md#opd-choices)、[rollout 到训练数据](../05-post-training/post-training-infrastructure.md#rollout-record)。
+- **Python**：[Python：变量、拷贝与函数调用](../00-foundations/pytorch/python-objects.md)，放在从公式到代码这条线的第一站。
 
 参考代码没有执行，图片内公式、嵌入 PDF 和外链视频也未全部核查。全站时效性审查和逐篇技术审稿还没完成，不把构建成功当成内容全部完成。
 

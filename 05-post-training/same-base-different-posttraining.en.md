@@ -138,7 +138,7 @@ Checked 2026-10-10 using indexed text from official pages, not secondary reporti
 
 **Quick memory**: the same starting point is not the same process; the same effort name is not equal compute; mean error is not maximum error.
 
-**Interview answer**
+**Reference answer**
 
 > Separate the vendor's observations from your explanation. Align tasks, scoring, and budgets before distinguishing inherited components, scale changes, and independent ablations. For probabilities, identify actual sampling and the training target; for errors, inspect means, tails, and measurement scope. Without a controlled experiment, do not allocate gains by the names of the changes.
 

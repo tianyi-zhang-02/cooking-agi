@@ -18,7 +18,7 @@
 
   const words = {
     en: {
-      title: "Follow a sentence through BERT", kicker: "A WORKED EXAMPLE",
+      title: "Follow a sentence through BERT",
       steps: ["Input", "Vectors", "Context", "Task"], navigation: "Walkthrough steps",
       input: "One sentence · six input positions", position: "Position", inspect: "Trace context for",
       embedding: "Token + position + segment", embeddingNote: "Add vectors, then LayerNorm + dropout",
@@ -41,7 +41,7 @@
       localLink: "Continue with inputs and shapes →", seen: "can read both sides"
     },
     zh: {
-      title: "跟着一句话，走一遍 BERT", kicker: "用一个例子看结构",
+      title: "跟着一句话，走一遍 BERT",
       steps: ["准备输入", "变成向量", "读上下文", "做预测"], navigation: "图解步骤",
       input: "一句话 · 6 个输入位置", position: "位置", inspect: "查看上下文读取路径",
       embedding: "Token + 位置 + 文本段", embeddingNote: "三个向量相加，再做 LayerNorm 与 dropout",
@@ -73,7 +73,7 @@
     let task = "mlm";
     let query = 2;
     let timer = null;
-    root.innerHTML = `<header class="bert-story-header"><span>${text.kicker}</span><strong>${text.title}</strong></header>
+    root.innerHTML = `<header class="bert-story-header"><strong>${text.title}</strong></header>
       <div class="bert-steps" role="group" aria-label="${text.navigation}">${text.steps.map((label, index) => `<button type="button" data-step="${index}" aria-controls="${panelId}" aria-pressed="${index === 0}"><small>0${index + 1}</small><span>${label}</span></button>`).join("")}</div>
       <div class="bert-story-body"><div class="bert-scene" data-scene>
         <div class="bert-row-label"><span>${text.input}</span><span data-trace></span></div>
@@ -85,9 +85,9 @@
         <div class="bert-head" data-layer="3"><span data-head-name></span><strong data-head-output></strong></div>
       </div>
       <div class="bert-story-aside"><section class="bert-explanation" id="${panelId}" aria-live="polite" aria-atomic="true"><span data-step-number></span><div><strong data-explanation-title></strong><p data-explanation></p><div class="bert-vector-inspector" data-vector-inspector hidden></div></div></section>
-      <div class="bert-task-switch" data-tasks hidden role="group" aria-label="${text.task}">${["mlm", "classify", "tag"].map(value => `<button type="button" data-task="${value}" aria-pressed="${value === task}">${text[value]}</button>`).join("")}</div>
+      <div class="bert-task-switch lab-seg" data-tasks hidden role="group" aria-label="${text.task}">${["mlm", "classify", "tag"].map(value => `<button type="button" class="lab-btn" data-task="${value}" aria-pressed="${value === task}">${text[value]}</button>`).join("")}</div>
       </div></div>
-      <footer class="bert-story-controls"><button type="button" data-play>${text.play}</button><div><button type="button" data-previous>${text.previous}</button><button type="button" data-next>${text.next}</button></div></footer>
+      <footer class="bert-story-controls"><button type="button" class="lab-btn" data-play>${text.play}</button><div><button type="button" class="lab-btn" data-previous>${text.previous}</button><button type="button" class="lab-btn is-primary" data-next>${text.next}</button></div></footer>
       <p class="bert-story-scope">${text.scope}</p>`;
 
     const render = () => {

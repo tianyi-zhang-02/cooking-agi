@@ -4,9 +4,11 @@
 
 > Reading time: ~4 min · Last reviewed: 2026-10
 
-This page condenses the series into interview questions and a self-check; every number and conclusion in the answers can be traced to the first three notes.
+This page condenses the series into common questions and a self-check; every number and conclusion in the answers can be traced to the first three notes.
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>What is test-time compute? What does each of the parallel and sequential ways of spending it cost?</summary>

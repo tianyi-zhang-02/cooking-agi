@@ -322,7 +322,7 @@ assert ideal_pipeline_ms(3, 12, 2, 8) == (66, 46)
 
 复用 batch 只是定位数据开销，不能拿来报告真实训练吞吐。计时也要等所测 GPU 工作完成；只量 Python 调用返回，可能只量到了排队。多 stream 还需处理依赖与张量生命周期，不能靠随手插一个 `synchronize()` 证明写法高效。[CUDA semantics](https://docs.pytorch.org/docs/2.14/notes/cuda.html#asynchronous-execution)说明了这些边界；怎样用 profiler 正确计时，见[性能：Profiling](../../12-infra/performance.md#profiling)。
 
-前面的保存例子只检查输出一致。接下来若要处理被打断的训练，去看 [checkpoint 与恢复](../../practice/post-training/checkpoint-and-resume.md)：那里会让“接着跑”与“从同一权重重新开始”真正分出差别。
+前面的保存例子只检查输出一致。要接着跑一次被打断的训练，除了权重，还要恢复优化器、学习率调度器、随机数状态和数据进度。
 
 ## 资料与下一步
 

@@ -6,7 +6,7 @@
 
 There are two routes here: use PyTorch to connect data, gradients, and a training loop, or implement attention, losses, and sampling as small functions. Run them, then inspect each step rather than relying on whiteboard recall alone.
 
-For role-specific practice, see the [RE / MLE guide](../../interview/ai-roles-prep.en.md#implement). For small CPU-only functions, start with [kNN, broadcasting, and task dependencies](../../interview/coding-checks.en.md).
+For small CPU-only functions, start with kNN, broadcasting, and task dependencies.
 
 ## Pick the skill you want to practice
 
@@ -17,7 +17,7 @@ For role-specific practice, see the [RE / MLE guide](../../interview/ai-roles-pr
 | Debug shapes and broadcasting | [Tensor operations](../../00-foundations/pytorch/operations-and-shapes.en.md) | What dimensions mean and whether broadcasting changes the intended operation |
 | Check gradients | [Autograd](../../00-foundations/pytorch/autograd.en.md) | Graph breaks and whether gradients reach the intended parameters |
 
-For conceptual explanations and derivations, use [ML / LLM fundamentals review](../../interview/basics/README.en.md). This route focuses on implementation rather than treating explanation and coding as the same skill.
+This route focuses on implementation: explaining an idea and coding it are different skills.
 
 ## Practice one question three ways
 

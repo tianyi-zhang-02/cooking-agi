@@ -82,4 +82,4 @@ Useful background includes [Precision and memory](../../00-foundations/deep-dive
 2. [Weight-only quantization and post-training quantization](weight-only-and-ptq.en.md): why W4A16 speeds up decode and at what batch it stops helping, GPTQ's error compensation, AWQ's channel scaling, SmoothQuant's W8A8
 3. [FP8 inference and KV-cache quantization](fp8-and-kv-cache.en.md): how FP8 scales are set, what FP8 / MXFP8 / NVFP4 training has to handle, what KV quantization saves at 128K context, and why KIVI chooses per-channel key quantization
 4. [How to measure what was lost](checking-quality.en.md): perplexity, KL divergence, task accuracy and flipped answers, paired comparison, long-context and multilingual slices, what to record for every quantization, common failures
-5. [Review](review.en.md): interview questions and a self-check
+5. [Review](review.en.md): common questions and a self-check

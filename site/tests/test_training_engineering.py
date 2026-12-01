@@ -16,7 +16,6 @@ except ModuleNotFoundError as error:
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTERS = (
-    "practice/post-training/checkpoint-and-resume",
     "00-foundations/pytorch/training-loop",
     "00-foundations/deep-dives/precision-and-memory",
 )
@@ -60,38 +59,16 @@ class TrainingEngineeringDocsTests(unittest.TestCase):
 
     def test_cpu_scope_is_visible(self):
         for language in ("", ".en"):
-            text = (ROOT / f"{CHAPTERS[1]}{language}.md").read_text()
+            text = (ROOT / f"{CHAPTERS[0]}{language}.md").read_text()
             self.assertIn("CUDA", text)
             self.assertIn("CPU", text)
-            self.assertIn("checkpoint-and-resume", text)
 
 
 class TrainingEngineeringArithmeticTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.memory = selected_namespace(CHAPTERS[2], "state_bytes")
-        cls.resume = selected_namespace(CHAPTERS[0])
-        cls.pipeline = selected_namespace(CHAPTERS[1], "ideal_pipeline_ms")
-
-    def test_momentum_counterexample(self):
-        self.assertAlmostEqual(self.resume["saved_weight"], 0.9)
-        self.assertEqual(self.resume["saved_velocity"], 1)
-        self.assertAlmostEqual(self.resume["resumed_weight"], 0.71)
-        self.assertAlmostEqual(self.resume["warm_weight"], 0.8)
-
-    def test_complete_momentum_resume_matches_continuation(self):
-        step = self.resume["momentum_step"]
-        gradients = [1, -2, 0.5, 3, -1, 0.2]
-        uninterrupted = (1.0, 0.0)
-        for gradient in gradients:
-            uninterrupted = step(*uninterrupted, gradient)
-        saved = (1.0, 0.0)
-        for gradient in gradients[:3]:
-            saved = step(*saved, gradient)
-        restored = tuple(saved)
-        for gradient in gradients[3:]:
-            restored = step(*restored, gradient)
-        self.assertEqual(uninterrupted, restored)
+        cls.memory = selected_namespace(CHAPTERS[1], "state_bytes")
+        cls.pipeline = selected_namespace(CHAPTERS[0], "ideal_pipeline_ms")
 
     def test_full_state_and_units(self):
         ledger = self.memory["state_bytes"](1_000_000_000, 1_000_000_000)
@@ -176,7 +153,7 @@ class TrainingEngineeringTensorTests(unittest.TestCase):
 
     def test_documented_device_step_cpu_path(self):
         namespace = {"nn": nn}
-        for block in blocks(CHAPTERS[1]):
+        for block in blocks(CHAPTERS[0]):
             if "def device_step(" in block:
                 exec(block, namespace)
         with torch.random.fork_rng(devices=[]):

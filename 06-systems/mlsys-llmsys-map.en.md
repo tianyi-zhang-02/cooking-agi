@@ -6,7 +6,7 @@ A user asks, “What drove revenue growth in this report?” A demo might retrie
 
 ML systems connect this work. The model matters, but so do the data, computing resources, services, and feedback around it. These notes use the document assistant to explain a request, a training update, and multi-GPU execution, before looking at why RL repeatedly generates data and updates the model.
 
-If you are new to the topic, start with the request flow below; you do not need to recognize every framework name yet. If you already work with these systems, jump to [bottleneck analysis](mlsys-llmsys-map.en.md#budgets) or the [source walkthroughs](../practice/runtime-reading/README.en.md). The assistant is a hypothetical project, and the numbers are worked examples rather than a product's internal design or measured performance.
+If you are new to the topic, start with the request flow below; you do not need to recognize every framework name yet. If you already work with these systems, jump to [bottleneck analysis](mlsys-llmsys-map.en.md#budgets) or the [source walkthroughs](runtime-reading/README.en.md). The assistant is a hypothetical project, and the numbers are worked examples rather than a product's internal design or measured performance.
 
 ## What has to work besides the model? {#scope}
 
@@ -21,7 +21,7 @@ A research project can focus on one problem, such as reducing communication. A p
 | LLM training and post-training | Large model state, long sequences, rollout, rewards, weight synchronization | Which policy generated the sample? |
 | LLM serving and agents | KV cache, request scheduling, tools, permissions and deadlines | Correct text and successful actions need separate checks |
 
-LLM systems are one area within ML systems. These notes focus on long token sequences, generation state, splitting large models across GPUs, and coordinating training with inference. [An ML system from data to users](../practice/ml-system/README.en.md) covers the broader data, index, serving, and feedback process. [Hidden Technical Debt in ML Systems](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/) also explains why so many dependencies accumulate outside the model code.
+LLM systems are one area within ML systems. These notes focus on long token sequences, generation state, splitting large models across GPUs, and coordinating training with inference. [An ML system from data to users](../14-production-ml-and-recs/ml-system/README.en.md) covers the broader data, index, serving, and feedback process. [Hidden Technical Debt in ML Systems](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/) also explains why so many dependencies accumulate outside the model code.
 
 ## Follow a question through the service {#layers}
 
@@ -43,7 +43,7 @@ Retrieval, modeling, inference services, and the compute platform may belong to 
 
 The assistant needs clean, indexed reports before it can retrieve passages and generate answers. When investigating a mistake, you want the report, permissions, model version, and result from that request. If the report has since changed, reproducing the mistake can otherwise be difficult. A recommender retrieves candidate items and returns a ranked list instead, but still needs defined inputs and a way to judge its output.
 
-Training a new model involves more than launching a script. You need data and labels, offline evaluations that cover real problems, and a way to restore the previous version if a release goes wrong. [Data to models](../practice/ml-system/data-to-model.en.md) and [post-training practice](../practice/post-training/README.en.md) walk through that work.
+Training a new model involves more than launching a script. You need data and labels, offline evaluations that cover real problems, and a way to restore the previous version if a release goes wrong. [Data to models](../14-production-ml-and-recs/ml-system/data-to-model.en.md) walks through that work.
 
 ### Second: how does the model execute computation?
 
@@ -138,4 +138,4 @@ You do not need to finish the table before doing useful work. Start with the pro
 
 For a first pass: [CPU-to-GPU execution](execution-boundaries.en.md#runtime) → [one update and Megatron basics](megatron-basics.en.md) → return to [cluster and GPU scheduling](execution-boundaries.en.md#scheduling) → [RL framework dataflow](rl-systems.en.md) → [async RL and AReaL](async-rl.en.md). For online serving first, begin with [one request end to end](llm-serving.en.md), then read vLLM / SGLang.
 
-To connect these concepts to real code, continue with the [source walkthroughs](../practice/runtime-reading/README.en.md): distinguish prefill from decode on one request, follow vLLM/SGLang scheduling and NeMo RL training, then examine how loss, masks, numerics, and recovery affect training stability.
+To connect these concepts to real code, continue with the [source walkthroughs](runtime-reading/README.en.md): distinguish prefill from decode on one request, follow vLLM/SGLang scheduling and NeMo RL training, then examine how loss, masks, numerics, and recovery affect training stability.

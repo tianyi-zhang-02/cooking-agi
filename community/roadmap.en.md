@@ -26,9 +26,9 @@ This batch is in [#128](https://github.com/tianyi-zhang-02/cooking-agi/pull/128)
 
 1. **Step-by-step figures for more notes.** Some mechanisms are faster to see than to read, such as which positions prefill and decode each compute. We make one figure at a time: a still sketch first, then, once it is right, a figure you can step through. For an example, see prefill and decode in [Decoder-only](../00-foundations/core/decoder-only.en.md).
 2. **A remote MCP server.** The site already publishes a read-only data API (`/api/v1/`), which the interview coach skill reads notes and questions from. An MCP server on the same data lets assistants such as Claude, ChatGPT and Cursor look up notes and quiz you from them, without a second copy of the content.
-3. **A question bank on the key mechanisms.** Questions now sit inside individual notes, and [Quick review](../interview/questions.en.md) lists them by area. Next, we group them by mechanism, such as attention, the KV cache, normalization, PPO / DPO and decoding, with each question linked to the section that explains it.
+3. **A question bank on the key mechanisms.** Questions sit inside individual notes, and the [self-check questions](../learn/self-check.en.md) list them by track. Next, we group them by mechanism, such as attention, the KV cache, normalization, PPO / DPO and decoding, with each question linked to the section that explains it.
 
-**The interview-prep release (v1.0) is dropped.** The interview notes, the study plan, saved notes and reading records stay, but we won't build more interview-prep features. Accounts, cloud sync, streaks and leaderboards aren't planned either.
+**Interview prep and Engineering practice have left the site (2026-11).** Interview-specific review and the project walkthroughs are no longer here; the notes that teach a topic moved into four new Foundations tracks. Saved notes and reading records stay. Accounts, cloud sync, streaks and leaderboards aren't planned either.
 
 ## Future topics: begin with a small project {#future}
 
@@ -52,7 +52,7 @@ A typo, diagram, or clearer explanation is enough for a small PR. You can also [
 
 For a new topic, open a [proposal](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml) with four things:
 
-1. **The reader:** someone starting out, someone with a foundation, or someone preparing for a kind of technical interview?
+1. **The reader:** someone starting out, someone with a foundation, or someone going deeper into one area?
 2. **One problem to explain:** a whole series is not required.
 3. **The material:** public sources, a small example, or a reproducible experiment.
 4. **What you'd like to do:** outline, prose, code, translation, or review, within the time you have.

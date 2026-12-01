@@ -205,7 +205,6 @@ en = "ML fundamentals"
 tools = ["scikit-learn", "PyTorch"]
 topics = [
   { zh = "从线性模型到神经网络", en = "From linear models to neural networks", note = "00-foundations/from-linear-to-neural.md" },
-  { zh = "面试基础题的主线", en = "The through-line of interview basics", note = "00-foundations/interview-basics.md" },
   { zh = "语言模型目标、训练与生成", en = "Language-model objectives, training, generation", note = "00-foundations/deep-dives/language-model-objective.md" },
   { zh = "经典模型、正则化与评估指标", en = "Classical models, regularisation, metrics" },
 ]
@@ -236,7 +235,7 @@ tools_en = ["Python", "Git", "Data structures & algorithms"]
 topics = [
   { zh = "白板手写 ML 组件：attention、softmax、采样…", en = "Whiteboard ML components: attention, softmax, sampling…", note = "00-foundations/hand-write-kit.md" },
   { zh = "从零实现：纯 Python / PyTorch 实验", en = "From scratch: pure Python / PyTorch labs", note = "00-foundations/code/README.md" },
-  { zh = "刷题用得上的 Python 语法", en = "The Python you use in coding problems", note = "interview/python.md" },
+  { zh = "Python：名字、拷贝与函数调用", en = "Python: names, copies and function calls", note = "00-foundations/pytorch/python-objects.md" },
   { zh = "数据结构与算法", en = "Data structures and algorithms" },
 ]
 
@@ -352,14 +351,6 @@ desc_zh = "不按论文年份排：文本怎样变成数字，序列怎样记住
 desc_en = "Not ordered by paper year: how text becomes numbers, how sequences remember, why attention replaced recurrence, how generation works."
 note = "00-foundations/README.md"
 connects = ["coding", "ml", "llm"]
-
-[[thread]]
-zh = "面试基础题：大半在问同一件事"
-en = "Interview basics: most of them ask the same thing"
-desc_zh = "题目看起来很散，常问的却是几件事：张量形状能否对上、有没有用到未来信息、梯度能否传回去，以及训练和推理有什么不同。"
-desc_en = "Questions that look scattered fall into a few kinds: do shapes close, is information causal, can gradients flow, are training and inference the same thing."
-note = "00-foundations/interview-basics.md"
-connects = ["math", "ml", "llm"]
 
 [[thread]]
 zh = "Post-Training：预训练之后还要学什么"

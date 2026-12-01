@@ -67,7 +67,7 @@ class PrepProgressTests(unittest.TestCase):
             template = (ROOT / 'site/template.html').read_text()
             identifiers = []
             for language in ('zh', 'en'):
-                page = build.BY_SRC['interview/study-plan.md'][language]
+                page = build.BY_SRC['learn/start-small.md'][language]
                 build.build_page(page, [], navigation['site']['repo'], {item.url for item in pages})
                 rendered = build.assemble(page, sections, navigation, 'test', template)
                 tools = next(attrs for _, attrs in Markup(rendered).elements if attrs.get('class') == 'note-tools')
@@ -80,7 +80,7 @@ class PrepProgressTests(unittest.TestCase):
                     self.assertNotIn(removed, rendered)
                 self.assertNotIn('{{', rendered)
             self.assertEqual(*identifiers)
-            self.assertEqual(identifiers[0], prep_progress.identifier('interview/study-plan.md'))
+            self.assertEqual(identifiers[0], prep_progress.identifier('learn/start-small.md'))
 
     def test_private_export_names_are_ignored(self):
         names = ['agi-notes-backup-2026-10-14.json', 'agi-notes-bookmarks.json',

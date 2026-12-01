@@ -52,9 +52,16 @@ function environment(href = 'https://example.com/cooking-agi/learn/technology-ti
   const articles = MILESTONES.map(([id, topic, era]) => element({id: `event-${id}`, dataset: {workTopic: topic, era}}));
   const reset = element();
   const empty = element();
+  // one plate: a readout and a square per milestone
+  const readouts = [element({dataset: {hint: 'Point at a square'}, hidden: true})];
+  const plate = element({querySelector: selector => (selector === '[data-plate-readout]' ? readouts[0] : null)});
+  const dots = MILESTONES.map(([id, topic]) => element({dataset: {node: id, topic, label: `1900 · ${id}`},
+    closest: selector => (selector === '[data-plate]' ? plate : null)}));
+  const nexts = [element()];
   const root = element({
     querySelectorAll: selector => ({
-      '.ch-era': eras, '.ch-spine > li': items, '[data-field]': chips, '.chronicle-work': articles, '[data-node]': links
+      '.ch-era': eras, '.ch-spine > li': items, '[data-field]': chips, '.chronicle-work': articles, '[data-node]': links,
+      '.ch-plate-dot': dots, '[data-next]': nexts, '[data-plate-readout]': readouts
     })[selector] || [],
     querySelector: selector => ({'[data-filter-reset]': reset, '[data-filter-empty]': empty})[selector] || null
   });
@@ -71,7 +78,7 @@ function environment(href = 'https://example.com/cooking-agi/learn/technology-ti
     addEventListener: (name, callback) => { events[name] = callback; },
     matchMedia: () => ({matches: true}), requestAnimationFrame: callback => callback()
   });
-  return {location, switcher, events, chips, reset, items, eras, panel: document.body.children[0]};
+  return {location, switcher, events, chips, reset, items, eras, root, dots, nexts, readouts, panel: document.body.children[0]};
 }
 
 test('legacy branch links open their previously hidden article', () => {
@@ -176,4 +183,22 @@ test('browser history restores the field and language destination together', () 
   context.events.popstate();
   assert.deepEqual(hidden(context), FOLDED);
   assert.equal(new URL(context.switcher.href).search, '');
+});
+
+test('plates name the square under the pointer, dim other fields, and next links step aside while filtering', () => {
+  const context = environment();
+  const [readout] = context.readouts;
+  assert.equal(readout.hidden, false);
+  assert.equal(readout.textContent, 'Point at a square');
+  const dot = context.dots[1];
+  context.root.events.pointerover({target: {closest: () => dot}});
+  assert.equal(readout.textContent, '1900 · turing');
+  context.root.events.pointerout({target: {closest: () => dot}, relatedTarget: null});
+  assert.equal(readout.textContent, 'Point at a square');
+  context.chips[0].events.click();
+  assert.deepEqual(context.dots.map(square => square.classes.has('is-dim')), [false, true, true, true, true]);
+  assert.equal(context.nexts[0].hidden, true);
+  context.reset.events.click();
+  assert.deepEqual(context.dots.map(square => square.classes.has('is-dim')), [false, false, false, false, false]);
+  assert.equal(context.nexts[0].hidden, false);
 });

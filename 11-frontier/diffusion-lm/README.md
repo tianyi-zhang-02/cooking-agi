@@ -98,4 +98,4 @@ the → the tea → the tea is → the tea is cold
 3. [解码步数、缓存与真实速度](decoding-and-speed.md)：逐步填空和重遮，一步落几个，KV cache 为什么失效、分块扩散怎么补；用教学模型在同一张 H100 上手算低并发和高并发的账；厂商数字和第三方测量；和 DFlash 的关系
 4. [自回归与扩散：怎么比较，又怎么结合](ar-and-diffusion.md)：条件对照、分块缓存的小例子、AR 规划与扩散生成，以及近期论文的结果和限制
 5. [缓存与上下文复用](context-reuse.md)：固定 KV 不代表固定 attention 输出；用小算例比较 E2D2、FlashBlock、MAGE 省掉的计算与引入的误差
-6. [复习题](review.md)：面试题和自检
+6. [复习题](review.md)：常见问题和自检

@@ -76,7 +76,7 @@ Take mean BCE over $N$ examples, with hidden pre-activations $z_1$, activations 
 
 $$\frac{\partial \mathcal{L}}{\partial z_2} = \frac{\sigma(z_2)-y}{N} \quad\longrightarrow\quad \frac{\partial \mathcal{L}}{\partial W_2} = a_1^\top \frac{\partial \mathcal{L}}{\partial z_2} \quad\longrightarrow\quad \frac{\partial \mathcal{L}}{\partial z_1} = \left(\frac{\partial \mathcal{L}}{\partial z_2} W_2^\top\right)\odot \mathbb{1}[z_1 > 0]$$
 
-**Keep the denominator**: divide all of $p-y$ by $N$. For $\frac{1}{N}\sum_i(p_i-y_i)^2$, the logit gradient is $2(p-y)p(1-p)/N$; the factor 2 disappears only if the loss includes $1/2$. For example, $N=2,p=0.8,y=1$ gives a mean-BCE gradient of -0.1 for that logit. Do not mix single-example and batch-mean formulas; see [interview basics](interview-basics.en.md).
+**Keep the denominator**: divide all of $p-y$ by $N$. For $\frac{1}{N}\sum_i(p_i-y_i)^2$, the logit gradient is $2(p-y)p(1-p)/N$; the factor 2 disappears only if the loss includes $1/2$. For example, $N=2,p=0.8,y=1$ gives a mean-BCE gradient of -0.1 for that logit. Do not mix single-example and batch-mean formulas.
 
 After deriving the gradient, choose one parameter and compare it with a central difference:
 
@@ -92,7 +92,6 @@ Once that feels familiar, try writing the tests first. Include large logits, par
 
 ## Where to read next {#where-to-read-next}
 
-- [Interview basics: most of them ask the same thing](interview-basics.en.md): the conceptual half
 - [Multi-head attention](core/multi-head-attention.en.md) · [Normalization](core/normalization.en.md) · [Decoding](core/decoding.en.md)
 - [Reference implementations](code/): `interview_kit.py` pairs with this page; `attention_numpy.py` is the full multi-head version
 
@@ -105,7 +104,7 @@ Once that feels familiar, try writing the tests first. Include large logits, par
 
 For every formula, ask: what are the inputs and outputs, why is it defined this way, what is the gradient, what can fail numerically, and under which assumptions is the claim valid?
 
-**Interview answer**
+**Reference answer**
 
 > I do not stop at the formula. I define variables and shapes, derive it from a probabilistic or optimization objective, give the key gradient and stable implementation, and state the assumptions. For example, CE has logit gradient $p-y$, is implemented with LogSumExp, and equals maximum likelihood only for the corresponding conditional likelihood.
 

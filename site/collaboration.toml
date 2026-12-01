@@ -5,7 +5,7 @@ acknowledgements = []
 id = "foundations"
 zh = "大模型基础"
 en = "Foundations"
-groups = ["study", "history", "foundations", "architectures", "pretraining", "inference"]
+groups = ["study", "history", "foundations", "model-reports", "architectures", "pretraining", "inference"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]
@@ -47,21 +47,14 @@ reviewers = ["tianyi-zhang-02"]
 id = "frontier"
 zh = "前沿观察"
 en = "Frontier watch"
-groups = ["frontier"]
+groups = ["frontier", "self-improvement", "test-time", "agentic-rl", "interpretability", "diffusion-lm"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]
-id = "practice"
-zh = "工程实践与开源"
-en = "Practice & open source"
-groups = ["practice", "ml-systems", "production-ml", "ai-platforms", "web-practice", "system-design", "recsys", "rag-practice", "posttraining-practice"]
-reviewers = ["tianyi-zhang-02"]
-
-[[area]]
-id = "exercises"
-zh = "面试准备"
-en = "Interview preparation"
-groups = ["coding", "interview-basics", "algorithms", "ml-exercises"]
+id = "build-and-run"
+zh = "搭起来、跑起来"
+en = "Building and running models"
+groups = ["ml-exercises", "ml-systems", "production-ml", "ai-platforms", "runtime", "system-design"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]

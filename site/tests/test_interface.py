@@ -37,11 +37,11 @@ class InterfaceTests(unittest.TestCase):
         pill = rule(css("reader-hub.css"), ".repo-btn.repo-pill")
         self.assertIn("border: 0", pill)
         self.assertNotIn("repo-pill-divider", (STATIC / "reader-hub.js").read_text(encoding="utf-8"))
-        self.assertIn(".lang-btn.language-cue { border-color: var(--ember); color: var(--ember); }", css("language.css"))   # the first-visit cue stays
+        self.assertNotIn("language-cue", css("language.css") + style)   # the first-visit cue went with the popup
 
     def test_labels_drop_tracked_capitals_and_the_chapter_numeral(self):
         style = css("style.css")
-        kicker = rule(style, ".article-kicker span")
+        kicker = rule(style, ".article-kicker")
         self.assertNotIn("uppercase", kicker)
         self.assertNotIn("letter-spacing", kicker)
         self.assertNotIn("chapter-mark", style)
@@ -49,7 +49,7 @@ class InterfaceTests(unittest.TestCase):
 
     def test_boxes_become_one_left_rule(self):
         line = "border-left: 2px solid color-mix(in srgb, var(--ember) 45%, var(--rule))"
-        self.assertIn(line, rule(css("curriculum.css"), ".chapter-context"))
+        self.assertNotIn(".chapter-context", css("curriculum.css"))   # the chapter note left the notes
         self.assertIn(line, rule(css("style.css"), ".prose blockquote"))
         self.assertIn("background: none", rule(css("style.css"), ".article-body blockquote"))
         self.assertEqual(rule(css("style.css"), ".rail-inner").strip(), "position: relative; padding: 0;")
@@ -57,10 +57,12 @@ class InterfaceTests(unittest.TestCase):
         self.assertIn("border-top: 1px solid var(--rule)", route)
         self.assertNotIn("background", route)
 
-    def test_the_current_note_is_one_ember_line(self):
-        active = rule(css("sidebar.css"), ".nav .chapter-pages > li > a.active")
-        self.assertIn("box-shadow: inset 2px 0 var(--ember)", active)
-        self.assertNotIn("background", active)
+    def test_the_current_note_is_one_ember_mark(self):
+        # the drawer marks where the reader is with one small square in the accent (round 8), no fill
+        dot = rule(css("sidebar.css"), ".drawer a.active::after")
+        self.assertIn("background: var(--ember)", dot)
+        self.assertIn("border-radius: 1px", dot)
+        self.assertNotIn("background", rule(css("sidebar.css"), ".drawer-stops a.is-opened, .drawer a.active"))
 
     def test_the_sites_own_touches_stay(self):
         template = (build.SITE / "template.html").read_text(encoding="utf-8")
@@ -74,7 +76,6 @@ class InterfaceTests(unittest.TestCase):
         self.assertIn("width: min(280px, calc(100vw - 32px))", rule(buddy, ".sb-card"))
         self.assertIn("grid-template-columns: 44px minmax(0, 1fr);", buddy)       # on phones the column fits the smaller art
         self.assertIn(".sb-art { width: 44px; height: 44px; }", buddy)
-        self.assertIn('.nav details:has(a.active) > summary .grp-name::after { content: " ·"; color: var(--ember); }', css("sidebar.css"))
 
 
 if __name__ == "__main__":

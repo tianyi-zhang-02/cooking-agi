@@ -4,7 +4,7 @@
 
 > 阅读时间：约 4 分钟 · 最近审阅：2026-10
 
-## 面试常见问题
+## 常见问题
 
 <details class="interview" markdown="1">
 <summary>总参数和激活参数分别由什么决定？Mixtral 8x7B 为什么不是 56B？</summary>

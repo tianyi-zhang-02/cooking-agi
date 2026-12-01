@@ -168,6 +168,27 @@ test('lazy images are enhanced once; icons and unsupported dialogs are left alon
   assert.equal(mount('en', {noDialog: true}).article.querySelector('.figure-expand'), null);
 });
 
+test('a reading page keeps the directory in a drawer on wide screens too', () => {
+  const start = app.indexOf('  var side = $("#side")');
+  const end = app.indexOf('  /* ---------------------------------------------------------- code copy */', start);
+  const root = new Element('html');
+  const side = new Element('aside');
+  const menu = new Element('button');
+  const scrim = new Element();
+  const body = new Element('body');
+  body.classList.add('page-reading');
+  side.contains = () => false;
+  const wide = {matches: false, addEventListener() {}};
+  vm.runInNewContext(app.slice(start, end), {
+    root, LANG: 'zh', document: {body, activeElement: null, addEventListener() {}},
+    matchMedia: () => wide, $: selector => ({'#side': side, '.side-scrim': scrim, '.icon-btn.menu': menu})[selector], $$: () => []
+  });
+  assert.equal(side.inert, true);
+  menu.events.click();
+  assert.equal(root.classList.contains('drawer-is-open'), true);
+  assert.equal(scrim.hidden, false);
+});
+
 test('animated SVG updates do not repeatedly rescan the article', () => {
   const page = mount();
   const scans = page.scans();
@@ -193,7 +214,7 @@ test('mobile drawer locks the background and closes on section links', () => {
     assert.equal(side.inert, true);
     menu.events.click();
     assert.equal(root.classList.contains('drawer-is-open'), true);
-    assert.equal(menu.getAttribute('aria-label'), language === 'en' ? 'Close navigation' : '关闭目录');
+    assert.equal(menu.getAttribute('aria-label'), language === 'en' ? 'Close all notes' : '关闭全部笔记');
     side.events.click({target: {closest: () => true}});
     assert.equal(root.classList.contains('drawer-is-open'), false);
     assert.equal(side.inert, true);

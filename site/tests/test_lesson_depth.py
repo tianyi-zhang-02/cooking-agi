@@ -145,12 +145,11 @@ class LessonDepthTests(unittest.TestCase):
         self.assertAlmostEqual(-math.log(probability), 0.313262, places=5)
         self.assertAlmostEqual(1.2 * 0.8 * 1.2, 1.152)
 
-    def test_motion_is_finite_and_optional(self):
+    def test_flow_diagrams_stay_still(self):
+        # labs and diagrams move only when the reader presses something
         css = (ROOT / "site/static/deep-rl-lab.css").read_text()
-        self.assertIn("animation: drl-read-step 1.1s ease-out 1", css)
-        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
-        self.assertIn(".drl-sequence > span { animation: none; }", css)
-        self.assertNotIn("drl-read-step infinite", css)
+        self.assertNotIn("animation", css)
+        self.assertNotIn("@keyframes", css)
 
 
 if __name__ == "__main__":

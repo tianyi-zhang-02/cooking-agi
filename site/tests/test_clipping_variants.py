@@ -42,8 +42,10 @@ class ClippingReadingRouteTests(unittest.TestCase):
 
     def test_optional_advanced_route_is_reachable(self):
         navigation = tomllib.loads((ROOT / "site/nav.toml").read_text())
+        # round 7: the methods after PPO have their own topic on the post-training track
         section = next(section for section in navigation["section"]
-                       if section["dir"] == "05-post-training/preference-objectives")
+                       if section["dir"] == "05-post-training/after-ppo-methods")
+        self.assertEqual(section["group"], "posttrain")
         self.assertIn("05-post-training/clipping-variants.md", section["include"])
         self.assertLess(section["order"].index("dapo.md"), section["order"].index("clipping-variants.md"))
         for suffix in (".md", ".en.md"):

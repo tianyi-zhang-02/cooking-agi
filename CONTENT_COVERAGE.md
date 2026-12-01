@@ -648,7 +648,7 @@ Llama 需要分开词表和 context，分开初版 Llama 3 与 3.1 / 405B 报告
 | 7 分布式训练 | `06-systems/`、`05-post-training/post-training-infrastructure.md` | 并行切分、通信、显存估算与失败语义 |
 | 8 应用 | `02-memory/`、`04-search/`、`10-agents/` | 检索、状态、工具、记忆及可验证的失败案例 |
 | 9 多模态 | `03-multimodal-learning/` | 读到完整子目录后补齐模型、数据、目标与评估 |
-| 附录 面试、LeetCode、PyTorch | `interview/`、`learn/ml-exercises/`、`00-foundations/code/` | 原创可迁移练习；不转载私人面试题 |
+| 附录 PyTorch 与手写实现 | `learn/ml-exercises/`、`00-foundations/pytorch/`、`00-foundations/code/` | 原创练习；面试与 LeetCode 部分在 2026-11 撤下 |
 
 ## 已见到的子主题：逐项核对
 

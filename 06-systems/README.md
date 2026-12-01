@@ -19,7 +19,7 @@
 | 回答变快了，用户真的省事了吗？ | [模型体验](../08-model-experience/README.md#interaction-recovery) | 看等待、纠正和完成任务的总成本，而不只看首字延迟 |
 | 跨会话记住什么，什么时候不该用？ | [Personal AGI](../09-personal-agi/README.md#context-selection) | 按当前任务、适用范围和授权选信息，再验证纠正与撤回 |
 
-如果你关心的是 prefill、decode、GPU 或训练框架，另有 [MLSys / LLMsys 导读](mlsys-llmsys-map.md)。想把数据、训练、服务和不同团队的分工连起来，可以看[完整 ML 系统实践](../practice/ml-system/README.md)。
+如果你关心的是 prefill、decode、GPU 或训练框架，另有 [MLSys / LLMsys 导读](mlsys-llmsys-map.md)。想把数据、训练、服务和不同团队的分工连起来，可以看[完整 ML 系统实践](../14-production-ml-and-recs/ml-system/README.md)。
 
 ## 一次请求真正经过哪些环节 {#_2}
 

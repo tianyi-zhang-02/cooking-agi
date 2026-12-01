@@ -130,7 +130,7 @@ A subtler failure is a distributed program that runs successfully but changes th
 
 Averaging local means equally overweights the shorter contribution. This is objective-value arithmetic. Implementing backward also requires checking gradient reduction, gradient accumulation, and global valid-token counts; changing the displayed loss to 2.5 is not a fix by itself.
 
-Training recovery needs more than weights. Optimizer state, learning-rate progress, randomness, the data cursor, and sharding configuration determine what happens next. Serving may not need those states. The artifacts can share weights while having different purposes and validation rules; see [checkpointing and resume](../practice/post-training/checkpoint-and-resume.en.md).
+Training recovery needs more than weights. Optimizer state, learning-rate progress, randomness, the data cursor, and sharding configuration determine what happens next. Serving may not need those states. The artifacts can share weights while having different purposes and validation rules.
 
 ## Walk the complete path before release {#checks}
 

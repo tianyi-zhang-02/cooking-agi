@@ -171,7 +171,7 @@ Replaying a trace must not place another booking, payment, or email by default. 
 
 **In brief**: metrics reveal aggregate changes, logs record events, and traces connect model calls, retrieval, tools, and state changes within a run.
 
-**Interview answer**
+**Reference answer**
 
 > Investigate the whole task, not just one API call. Spans should connect versions, input evidence, actions, tool results, state changes, and cost through a trace ID. Sensitive content should not be logged wholesale. First reconstruct what happened, then use controlled tests to investigate why.
 

@@ -4,7 +4,9 @@
 
 > Reading time: ~4 min · Last reviewed: 2026-10
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>When someone says "world model", which questions do you ask first to know which kind they mean?</summary>

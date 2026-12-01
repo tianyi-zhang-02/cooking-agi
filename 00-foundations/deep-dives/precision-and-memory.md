@@ -261,7 +261,7 @@ assert sum(adapter_state.values()) == 2_160_000_000
 
 ## Checkpointing：不保存的中间量，反向时重算
 
-这里说的是 **activation checkpointing**（也常叫 gradient checkpointing），不是往磁盘[保存训练进度](../../practice/post-training/checkpoint-and-resume.md)。Q、K、V 等是中间张量；只有选定保存与重算策略后，才谈得上哪些是检查点边界，并不是每个中间量都叫 checkpoint。
+这里说的是 **activation checkpointing**（也常叫 gradient checkpointing），不是往磁盘保存训练进度。Q、K、V 等是中间张量；只有选定保存与重算策略后，才谈得上哪些是检查点边界，并不是每个中间量都叫 checkpoint。
 
 ### 不留中间结果，梯度从哪里来？ {#recompute-example}
 

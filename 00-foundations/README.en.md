@@ -12,14 +12,6 @@ To see how the whole collection fits together, start with the [study and review 
 
 ## One path, end to end
 
-<div class="learning-path">
-  <a href="core/tokenization.en.md"><span>01</span><strong>Tokenization</strong><small>How a string becomes discrete IDs the model can process</small></a>
-  <a href="core/recurrent-models.en.md"><span>02</span><strong>RNN → LSTM</strong><small>Use a hidden state to keep what has been read so far</small></a>
-  <a href="core/seq2seq.en.md"><span>03</span><strong>Seq2Seq</strong><small>The encoder understands the input; the decoder generates the output step by step</small></a>
-  <a href="core/vanilla-transformer.en.md"><span>04</span><strong>Vanilla Transformer</strong><small>Replace recurrence with self-attention and cross-attention</small></a>
-  <a href="core/decoder-only.en.md"><span>05</span><strong>Decoder-only LM</strong><small>Organize input and output around next-token prediction</small></a>
-</div>
-
 ```mermaid
 flowchart LR
     A["Text"] --> B["Token IDs"]
@@ -32,12 +24,12 @@ flowchart LR
 
 ## Level one: what you must know
 
-<div class="curriculum-grid">
-  <a class="curriculum-card" href="core/tokenization.en.md"><span class="card-step">01 · Input</span><h3>Tokenization</h3><p>A model cannot see text. Start by watching how a sentence is split, numbered, and then turned into vectors.</p><b>Read →</b></a>
-  <a class="curriculum-card" href="core/recurrent-models.en.md"><span class="card-step">02 · State</span><h3>RNN and LSTM</h3><p>If you can only read left to right, what state should hold the past? And why does a plain RNN forget so easily?</p><b>Read →</b></a>
-  <a class="curriculum-card" href="core/seq2seq.en.md"><span class="card-step">03 · Mapping</span><h3>Seq2Seq</h3><p>How one input sequence becomes an output of a different length, and why attention became a necessary mechanism.</p><b>Read →</b></a>
-  <a class="curriculum-card" href="core/vanilla-transformer.en.md"><span class="card-step">04 · Attention</span><h3>Vanilla Transformer</h3><p>Use the 2017 original to see where the inputs of its three attention sites come from and what each one does, then understand the modern variants.</p><b>Read →</b></a>
-  <a class="curriculum-card" href="core/decoder-only.en.md"><span class="card-step">05 · Generation</span><h3>Decoder-only</h3><p>Once the prompt and the answer sit in one sequence, how the model learns to generate with a next-token loss.</p><b>Read →</b></a>
+<div class="curriculum-grid is-numbered">
+  <a class="curriculum-card" href="core/tokenization.en.md"><span class="card-step">01</span><h3>Tokenization</h3><p>A model cannot see text. Start by watching how a sentence is split, numbered, and then turned into vectors.</p><b>Read →</b></a>
+  <a class="curriculum-card" href="core/recurrent-models.en.md"><span class="card-step">02</span><h3>RNN and LSTM</h3><p>If you can only read left to right, what state should hold the past? And why does a plain RNN forget so easily?</p><b>Read →</b></a>
+  <a class="curriculum-card" href="core/seq2seq.en.md"><span class="card-step">03</span><h3>Seq2Seq</h3><p>How one input sequence becomes an output of a different length, and why attention became a necessary mechanism.</p><b>Read →</b></a>
+  <a class="curriculum-card" href="core/vanilla-transformer.en.md"><span class="card-step">04</span><h3>Vanilla Transformer</h3><p>Use the 2017 original to see where the inputs of its three attention sites come from and what each one does, then understand the modern variants.</p><b>Read →</b></a>
+  <a class="curriculum-card" href="core/decoder-only.en.md"><span class="card-step">05</span><h3>Decoder-only</h3><p>Once the prompt and the answer sit in one sequence, how the model learns to generate with a next-token loss.</p><b>Read →</b></a>
 </div>
 
 After reading these, try drawing the computation from text to logits without notes, explaining the input and output of each step. Wherever you get stuck is where to go back.
@@ -70,13 +62,14 @@ Once you know the Transformer's parts, the next step is not to memorise more mod
 
 Start with the [model-family map](model-families/README.en.md) for the reading method. To compare exactly what changes inside the block, open the [interactive architecture map](transformer-lab.en.md#tx-arch).
 
-## Interview quick reference
+<span id="interview-quick-reference"></span>
+
+## Quick reference
 
 | Topic | Focus |
 | --- | --- |
-| [ML interview mathematics: the main line](ml-math-interview.en.md) | Softmax / CE / LSE, L1 / L2, Bias–Variance, MLE / MAP, BLUE |
+| [ML mathematics: the main line](ml-math-interview.en.md) | Softmax / CE / LSE, L1 / L2, Bias–Variance, MLE / MAP, BLUE |
 | [Whiteboard hand-writing kit](hand-write-kit.en.md) | stable implementations, gradients, and numerical checks |
-| [Interview basics](interview-basics.en.md) | attention, normalization, training vs. inference, Egg Drop, and tree DP |
 
 These chapters are useful when a model misbehaves: they help you trace an interrupted gradient, find positions hidden by an incorrect mask, and explain a mismatch between training and generation.
 

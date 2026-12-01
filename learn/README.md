@@ -1,8 +1,10 @@
-# 基础与原理
+# 全部笔记
 
 **中文** · [English](README.en.md)
 
-模型怎样学习，一次回答又是怎样算出来的？这里按模型、训练、评估和推理整理笔记。可以从小例子读起，也可以直接找需要的推导和实现。
+笔记分成六个区。原理、运行、应用、动手四个区各有几条学习线，按站读，每站讲清楚一个概念；延伸和前沿是书架，不排站，挑着读。点下面任何一个名字就能打开。
+
+<!-- widget:area-index -->
 
 <nav class="study-route reading-entry" aria-label="选择阅读方式">
 <a href="#_1"><strong>从头开始</strong><span>按顺序读，先弄懂一次计算和更新。</span></a>
@@ -10,22 +12,16 @@
 <a href="#_3"><strong>直接找章节</strong><span>展开目录，选自己感兴趣的主题。</span></a>
 </nav>
 
-想动手做，可以配合文中的小实验，再到[工程实践](../practice/README.md)看完整系统。不确定从哪里开始，先看[阅读路线](choose-your-path.md)；主要为面试复习，可以去[面试准备](../interview/README.md)。
+想动手做，可以配合文中的小实验。不确定从哪里开始，先看[阅读路线](choose-your-path.md)，或从[一个小模型](start-small.md)算起；读完一段，可以用[自测题](self-check.md)检查自己。
 
 ## 从基础开始 {#_1}
 
-向量、loss 和梯度还不熟，可以先读[从线性模型到神经网络](../00-foundations/from-linear-to-neural.md)。下面的第 1–3 步是模型计算与训练的基础，第 5 步讲评估；后训练和推理优化可以稍后再看。阅读时可以配合 [PyTorch 小实验](../00-foundations/pytorch/README.md)。
+下面是四个区的学习线。每条线按阅读顺序排了几站；文章顶部会标出它在哪条线的第几站、先读哪一篇、下一站去哪。向量、loss 和梯度还不熟，从第一条线的第一站[从线性模型到神经网络](../00-foundations/from-linear-to-neural.md)开始。阅读时可以配合 [PyTorch 小实验](../00-foundations/pytorch/README.md)。
 
-<nav class="study-route" aria-label="建议阅读主线">
-<a href="../00-foundations/core/tokenization.md"><small>01 / 输入</small><strong>文本怎样变成向量</strong><span>Token、词表与序列</span></a>
-<a href="../00-foundations/core/README.md"><small>02 / 模型</small><strong>Transformer 在算什么</strong><span>Attention、残差、Norm 与 FFN</span></a>
-<a href="pretraining/README.md"><small>03 / 训练</small><strong>数据怎样改变参数</strong><span>目标、梯度与一次更新</span></a>
-<a href="../05-post-training/README.md"><small>04 / 调整行为</small><strong>示范、偏好与奖励</strong><span>SFT、蒸馏与强化学习</span></a>
-<a href="../07-evaluation/README.md"><small>05 / 检验</small><strong>怎样知道真的变好了</strong><span>对照、指标与具体错误</span></a>
-<a href="inference/README.md"><small>06 / 生成</small><strong>怎样把回答算出来</strong><span>采样、缓存与推理成本</span></a>
-</nav>
+<!-- widget:track-map -->
 
-想把数学和工程连起来，可以从[矩阵梯度与训练系统](../00-foundations/deep-dives/matrix-gradients-to-systems.md)开始，再沿[每次一个问题的选读路线](../practice/runtime-reading/README.md#small-steps)走到 attention、多卡、推理与 NeMo RL。
+想把数学和工程连起来，可以从[矩阵梯度与训练系统](../00-foundations/deep-dives/matrix-gradients-to-systems.md)开始，再沿[每次一个问题的选读路线](../06-systems/runtime-reading/README.md#small-steps)走到 attention、多卡、推理与 NeMo RL。
+
 
 ## 带着问题来，可以这样读 {#_2}
 
@@ -34,7 +30,7 @@
 | 你想弄明白什么 | 相关阅读 | 重点看什么 |
 | --- | --- | --- |
 | FSDP、vLLM、SGLang 都听过，却分不清关系 | [训练框架](../06-systems/training-frameworks.md) → [推理引擎](../06-systems/inference-frameworks.md) | 训练状态、请求调度与算子分别由谁负责 |
-| 想知道模型怎么成为一个完整产品 | [ML 系统全貌](../practice/ml-system/README.md) → [数据到模型](../practice/ml-system/data-to-model.md) → [上线与反馈](../practice/ml-system/serving-and-feedback.md) | 输入输出、版本、失败处理与团队交接 |
+| 想知道模型怎么成为一个完整产品 | [ML 系统全貌](../14-production-ml-and-recs/ml-system/README.md) → [数据到模型](../14-production-ml-and-recs/ml-system/data-to-model.md) → [上线与反馈](../14-production-ml-and-recs/ml-system/serving-and-feedback.md) | 输入输出、版本、失败处理与团队交接 |
 | 公式懂了，训练代码还是写不对 | [张量与存储](../00-foundations/pytorch/tensors-and-storage.md) → [自动求导](../00-foundations/pytorch/autograd.md) → [训练循环](../00-foundations/pytorch/training-loop.md) | 参数有没有更新，验证 loss 的分母对不对 |
 | 想微调，先准备什么 | [预训练数据流程](../00-foundations/deep-dives/pretraining-pipeline.md) → [SFT](../05-post-training/sft-and-its-ceiling.md) → [LoRA / QLoRA](../05-post-training/lora-and-qlora.md) | 标签、loss mask、数据切分与显存 |
 | 新架构名字很多，分不清差别 | [组件阅读地图](../00-foundations/deep-dives/README.md) → [模型报告精读](../00-foundations/model-families/README.md) | 改的是序列、缓存、专家，还是网络深度 |
@@ -52,7 +48,7 @@
 <span id="subject-ml-exercises"></span>
 <span id="subject-system-design"></span>
 
-相关练习集中在[面试准备](../interview/README.md)：ML / LLM 问答、ML Coding、Python 和 LeetCode。系统设计与项目拆解放在[工程实践](../practice/README.md)。本页保留原理讲解和配套小实验。
+练习跟着内容走：写代码的练习在[从公式到代码](#track-code)这条线上，系统设计在[系统设计](#track-design)这条线上；各篇末尾的问题汇总在[自测题](self-check.md)。
 
 <details markdown="1">
 <summary>只对一个方向感兴趣，需要补哪些基础？</summary>
@@ -64,7 +60,6 @@
 | RL / 后训练 | 概率期望、log-prob、基本求导 | 机器人控制；需要时再补连续动作方法 |
 | 推理与部署 | decoder 前向、张量形状、KV cache | 奖励模型和偏好优化 |
 | 检索 / RAG / Agent | embedding、检索指标、基本 API 调用 | 全部模型家族与训练配方 |
-| Python / 算法 | 函数、循环、列表与字典 | 大模型知识；这条路线可以单独读 |
 
 这些是阅读所需的前置知识。例如，做 RAG 可以暂时跳过 SAC，做训练也可以之后再研究服务调度。
 
@@ -77,7 +72,7 @@
 
 ## 全部章节 {#_3}
 
-分为**理解模型、训练与检验、推理与应用、前沿观察**四个部分，与左侧目录一致。点标题看导读，展开小节找文章。相关主题会在文中互相链接。
+完整目录和「全部笔记」抽屉里的一致：先是四个区的学习线，再是**延伸**（模型报告、架构变体、经典强化学习和编年史）和**前沿**两个书架。点标题看导读，展开小节找文章。不在主线上的文章都在这里，地址没有变。
 
 <!-- widget:study-atlas -->
 
@@ -95,7 +90,7 @@
 
 ## 阅读与更新 {#_4}
 
-想了解这些技术的发展过程，可以看[编年史](technology-timeline.md)。
+想了解这些技术的发展过程，可以看[编年史](technology-timeline.md)。想检查自己读懂了没有，可以用[自测题](self-check.md)：笔记里的问题按学习线排好，有参考答案的可以直接展开。
 
 右上角 **EN / 中文** 可以直接切换同一篇文章。中文保留必要的英文术语，英文版也有完整的例子、推导和代码。
 

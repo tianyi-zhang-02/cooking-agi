@@ -141,9 +141,6 @@
     const kind = root.dataset.drlLab;
     const panel = document.createElement("section");
     panel.className = "drl-experiment";
-    const kicker = document.createElement("p");
-    kicker.className = "drl-kicker";
-    kicker.textContent = words("动手算一遍 · 自拟算例", "TRY THE CALCULATION · TOY EXAMPLE");
     const heading = document.createElement("h3");
     heading.id = "drl-title-" + index;
     panel.setAttribute("aria-labelledby", heading.id);
@@ -155,7 +152,7 @@
     result.setAttribute("aria-atomic", "true");
     const explanation = document.createElement("p");
     explanation.className = "drl-explanation";
-    panel.append(kicker, heading, controls, result, explanation);
+    panel.append(heading, controls, result, explanation);
     let tableExpanded = false;
 
     function slider(labelText, minimum, maximum, step, initial) {
@@ -178,11 +175,12 @@
       return input;
     }
 
-    function bars(labels, values, scale) {
+    // focus: the index of the one bar the note is comparing (drawn in ember); the rest are ink grey
+    function bars(labels, values, scale, focus) {
       result.replaceChildren();
       values.forEach(function (value, offset) {
         const row = document.createElement("div");
-        row.className = "drl-bar-row";
+        row.className = "drl-bar-row" + (offset === focus ? " is-current" : "");
         const label = document.createElement("span");
         label.textContent = labels[offset];
         const track = document.createElement("span");
@@ -290,14 +288,16 @@
       let iteration = 0;
       const advance = document.createElement("button");
       advance.type = "button";
+      advance.className = "lab-btn is-primary";
       advance.textContent = words("更新一轮", "One backup");
       const reset = document.createElement("button");
       reset.type = "button";
+      reset.className = "lab-btn";
       reset.textContent = words("从零开始", "Start from zero");
       controls.append(advance, reset);
       const update = function () {
         const values = bellman(Number(discount.value), iteration);
-        bars([words("起点", "Start"), words("充好电", "Charged")], [values.start, values.charged], 4);
+        bars([words("起点", "Start"), words("充好电", "Charged")], [values.start, values.charged], 4, 0);
         explanation.textContent = words("第 ", "Iteration ") + iteration + words(
           " 轮。起点比较立即拿 2 分，与 γ × 上一轮的充电状态估值。这个环境两轮就传播到位。",
           ". Start compares taking 2 now with γ × the previous charged-state value. Two backups suffice in this environment.");
@@ -323,7 +323,7 @@
       controls.append(label);
       const update = function () {
         const target = boundaryTarget(1, 5, 0.9, select.value === "terminated");
-        bars([words("即时奖励", "Immediate reward"), words("TD 目标值", "TD target")], [1, target], 6);
+        bars([words("即时奖励", "Immediate reward"), words("TD 目标值", "TD target")], [1, target], 6, 1);
         explanation.textContent = select.value === "terminated"
           ? words("任务真正终止：不再加未来估值，target = 1。", "True termination: future value is zero. Target = 1.")
           : words("target = 1 + 0.9 × 5 = 5.5。若因外部时限截断，要用重置前的最后观测，不能用下一局的初始状态。",
@@ -353,7 +353,7 @@
       const first = slider(words("Online Q · 动作 A", "Online Q · action A"), 0, 8, 0.5, 5);
       const update = function () {
         const values = doubleTargets([Number(first.value), 4], [2, 6], 0.9);
-        bars(["DQN target", "Double DQN target"], [values.dqn, values.double], 7);
+        bars(["DQN target", "Double DQN target"], [values.dqn, values.double], 7, 1);
         explanation.textContent = "Online=[" + first.value + ", 4], target=[2, 6]. " +
           words("Online 选择 ", "Online selects ") + (values.action === 0 ? "A" : "B") +
           words("。值相同时取 A。这里没有真实 Q*，不能据此说哪个更准。",
@@ -379,9 +379,11 @@
       let iteration = 0;
       const advance = document.createElement("button");
       advance.type = "button";
+      advance.className = "lab-btn is-primary";
       advance.textContent = words("再拟合一轮", "Fit one more round");
       const reset = document.createElement("button");
       reset.type = "button";
+      reset.className = "lab-btn";
       reset.textContent = words("重置", "Reset");
       controls.append(advance, reset);
       const update = function () {
@@ -408,7 +410,7 @@
       const budget = slider(words("KL 预算 δ", "KL budget δ"), 0.005, 0.2, 0.005, 0.01);
       const update = function () {
         const values = trustStep(Number(step.value), Number(budget.value));
-        bars([words("旧 P(1)", "Old P(1)"), words("新 P(1)", "New P(1)")], [0.5, values.probability], 1);
+        bars([words("旧 P(1)", "Old P(1)"), words("新 P(1)", "New P(1)")], [0.5, values.probability], 1, 1);
         dataTable(words("真实 KL 与局部近似", "Exact KL versus its local approximation"),
           [words("量", "Quantity"), words("数值", "Value")],
           [[words("真实 KL", "Exact KL"), values.exact], ["Δ² / 8", values.quadratic], ["δ", Number(budget.value)]]);

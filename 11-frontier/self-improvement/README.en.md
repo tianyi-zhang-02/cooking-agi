@@ -78,4 +78,4 @@ For background: basic RL notation is in [Deep RL](../../05-post-training/deep-rl
 1. [Generate, verify, retrain: why the verifier sets the ceiling](generate-verify-train.en.md): STaR, ReST-EM, Self-Rewarding, Absolute Zero, and how much a loop learns when the tests accept wrong solutions
 2. [Changing code, not weights](code-not-weights.en.md): how AlphaEvolve and the Darwin Gödel Machine improve programs with frozen weights, and what is missing for "a model changes its own weights"
 3. [How to measure "AI speeding up AI"](measuring.en.md): METR time horizons, AI R&D benchmarks, lab thresholds and determinations, and how to read self-reported numbers
-4. [Review questions](review.en.md): interview questions and a self-check
+4. [Review questions](review.en.md): common questions and a self-check

@@ -128,9 +128,22 @@
       : saved ? (zh ? "已取消收藏。" : "Note unsaved.") : (zh ? "已加入收藏，右上角「我的阅读」里能找到。" : "Saved. Find it under “My reading” at the top right."));
   }); });
 
+  // stops this browser has opened read bright, as on the tracks page (reader-hub.js keeps the records)
+  function markOpened() {
+    var hub = window.ReaderHub;
+    if (!hub || !library || typeof window.PreparationProgress.getState !== "function") return;
+    var opened;
+    try { opened = hub.openedNotes(window.PreparationProgress.getState()?.workspace?.records || {}); }
+    catch (error) { return; }
+    directory.querySelectorAll(".drawer-stops a[data-progress-id]").forEach(function (link) {
+      link.classList.toggle("is-opened", opened.has(link.dataset.progressId));
+    });
+  }
+
   function refresh() {
     state = cleanReading(load(readingKey), catalog);
     renderSave();
+    markOpened();
   }
   window.addEventListener("storage", function (event) {
     if (event.key === readingKey || event.key === window.PreparationProgress?.storageKey || event.key === null) refresh();
@@ -138,6 +151,7 @@
   window.addEventListener("notes:prep-storage", refresh);
   window.addEventListener("notes:prep-restored", refresh);
   renderSave();
+  markOpened();
   var noteTools = document.querySelector(".note-tools");
   if (noteTools && current) noteTools.hidden = false;
   if (active) revealCurrent();

@@ -68,4 +68,4 @@ It helps to read these first: [the pretraining pipeline](../deep-dives/pretraini
 1. [For a given compute budget, how big a model and how much data](compute-optimal.en.md): $C\approx6ND$, power laws, fitting a line by hand from a few small runs, why Kaplan and Chinchilla differ, the conditions behind 20 tokens per parameter, and how far to trust a small-model fit
 2. [Why today's models train far longer than Chinchilla](beyond-chinchilla.en.md): putting inference on the bill, over-training, how many times data can be repeated, what open models actually do, and where these corrections stop working
 3. [How learning rate, batch size and schedule scale up](hyperparameters.en.md): the critical batch size, learning-rate conversion and fitting, cosine versus WSD, µP and one learning-rate transfer worked by hand
-4. [Review questions](review.en.md): interview questions and a self-check
+4. [Review questions](review.en.md): common questions and a self-check

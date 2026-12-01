@@ -1,14 +1,24 @@
 /* The reading layout: every page except the cover and the technology chronicle.
-   One column, one text size, and side columns that wait until they are needed.
-   It takes away boxes and navigation, not the site's own touches: the sky, the ember
-   accents (progress bar, title rule, heading dashes, active markers) and the study buddy stay.
+   One column to read. The site directory waits in a drawer at every width, opened from the
+   全部笔记 / All notes button in the left margin (the top bar stays exactly as on the cover); the
+   page's own contents sit to the right on wide screens; the text column is 660px, about 35 Chinese
+   characters or 70 Latin characters a line at the scale's body size, 19px.
+   Emphasis has three levels and no more: section headings, one key point per section (.keypoint),
+   and bold for a term worth remembering. Reading text is one colour, --ink-soft; weight and size
+   do the rest, and ember in the text only marks where the reader is.
+   Boxes are for things you use (labs, checks). Tables, folds and code sit on hairlines or a tint.
+   The site's own touches stay where they mark the reader's place: the ember progress bar, the
+   current section in the contents, the track's next stop. The sky and the study buddy stay on the
+   cover; build.py leaves the buddy off the notes, where it sat over the text.
    Colours stay in the token blocks of style.css.
    Selectors start with `:root .page-reading` so they outrank the older layers in style.css. */
 
 :root .page-reading {
   --page-ink: var(--ink); --page-soft: var(--ink-soft); --page-muted: var(--muted);
   --page-faint: var(--faint); --page-rule: var(--rule); --page-rule-soft: var(--rule-soft);
+  --read-w: 660px; --body-lh: 1.7; --block-gap: 30px;
 }
+:root .page-reading:lang(zh) { --body-lh: 1.85; }
 
 /* the top bar joins the page and leaves while reading onward (app.js sets data-bar-hidden) */
 :root .page-reading .topbar {
@@ -18,98 +28,246 @@
 }
 :root[data-bar-hidden] .page-reading .topbar:not(:has(:focus-visible)) { transform: translateY(-100%); }
 
-/* the note */
-:root .page-reading article.prose { max-width: 640px; margin-inline: auto; }
-:root .page-reading .article-head { margin: 0 0 1.5rem; padding-bottom: 1.25rem; border-bottom: 0; }
-:root .page-reading .article-meta { display: inline-flex; margin-top: .85rem; color: var(--muted); }
-:root .page-reading .article-meta .page-position, :root .page-reading .article-meta b:last-of-type { display: none; }
-:root .page-reading .note-tools:not([hidden]) { display: inline-flex; margin: 0 0 0 .9rem; vertical-align: baseline; }
-:root .page-reading .note-tools button { color: var(--muted); font-size: var(--fs-14); min-height: 44px; }
-:root .page-reading .prose .chapter-context { margin: 0 0 1.5rem; }
-:root .page-reading { --body-lh: 1.58; }
-:root .page-reading:lang(zh) { --body-lh: 1.84; }
+/* ---------------------------------------------------------------- the page head */
+:root .page-reading article.prose { max-width: var(--read-w); margin-inline: auto; }
+:root .page-reading .article-head { margin: 0 0 28px; padding: 0 0 18px; border-bottom: 1px solid var(--rule); background: none; }
+:root .page-reading .article-head::before, :root .page-reading .article-head::after { content: none; }
+:root .page-reading .article-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--muted); font: 14px/1.65 var(--body); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+:root .page-reading .article-kicker a { color: var(--muted); text-decoration: none; }
+:root .page-reading .article-kicker a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+:root .page-reading .prose .article-head h1 { max-width: none; margin: 14px 0 0; color: var(--ink); font-family: var(--display); font-size: clamp(1.85rem, 1.3rem + 1.8vw, min(var(--fs-48), 2.5rem)); line-height: 1.25; font-weight: var(--display-weight); letter-spacing: -.01em; text-wrap: pretty; overflow-wrap: anywhere; }
+:root .page-reading:lang(zh) .prose .article-head h1 { line-height: 1.35; letter-spacing: 0; }
+:root .page-reading .article-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+:root .page-reading .article-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 9px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+:root .page-reading .note-tools:not([hidden]) { display: inline-flex; margin: 0; vertical-align: baseline; }
+:root .page-reading .note-tools button { min-height: 44px; margin-block: -12px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 14px; }
+:root .page-reading .note-tools button:hover { color: var(--ember); }
+:root .page-reading .article-line .track-context { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 0 auto; color: var(--muted); font-size: 14px; }
+:root .page-reading .article-line .track-context a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+:root .page-reading .article-line .track-context a:hover { color: var(--ember); text-decoration-color: currentColor; }
+
+/* ---------------------------------------------------------------- text */
 :root .page-reading .article-body { font-size: calc(var(--fs-19) * var(--text-scale, 1)); }
-:root .page-reading .article-body > p, :root .page-reading .article-body > ul > li, :root .page-reading .article-body > ol > li { line-height: var(--body-lh); color: var(--ink-soft); }
-:root .page-reading .article-body > p { margin-bottom: var(--sp-4); text-wrap: pretty; }
-:root .page-reading .prose .article-head h1 { max-width: none; font-family: var(--display); font-size: clamp(2rem, 1.4rem + 2vw, min(var(--fs-48), 2.75rem)); line-height: 1.18; font-weight: 400; letter-spacing: 0; text-wrap: pretty; overflow-wrap: anywhere; }
-:root .page-reading:lang(zh) .prose .article-head h1 { font-size: clamp(1.85rem, 1.3rem + 1.8vw, min(var(--fs-48), 2.5rem)); line-height: 1.4; font-weight: 600; }
-:root .page-reading :is(.article-meta, .prose figcaption) { font-size: var(--fs-16); line-height: var(--lh-16); }
-/* text size from 设置 → 字号: app.js sets data-text, the head script restores it; headings and navigation keep their size.
-   小 is the earlier 17px default. */
-:root[data-text="s"] { --text-scale: .895; }
-:root[data-text="l"] { --text-scale: 1.12; }
-:root[data-text="xl"] { --text-scale: 1.24; }
-:root[data-text] .page-reading .prose table { font-size: calc(.9rem * var(--text-scale)); }
-:root[data-text] .page-reading .prose pre { font-size: calc(.84rem * var(--text-scale)); }
-:root .page-reading .article-body strong { font-weight: 600; color: var(--ink); }
-:root .page-reading .prose .chapter-context strong { font-weight: 500; color: var(--muted); }   /* a label, not emphasis */
+:root .page-reading .article-body { color: var(--ink-soft); }
+/* note text only: a lab sets its own sizes and colours */
+:root .page-reading .article-body :is(p, li, dd):not(.widget *) { line-height: var(--body-lh); color: var(--ink-soft); }
+:root .page-reading .article-body > p { margin: 0 0 1em; text-wrap: pretty; }
+:root .page-reading .article-body :is(strong, b) { font-weight: 600; color: inherit; }
+:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]) {
+  color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]):hover { color: var(--ember); text-decoration-color: currentColor; }
 :root .page-reading .prose :not(pre) > code { background: none; padding: 0; font-size: .9em; color: inherit; }
 :root .page-reading .term-en { font-size: .82em; color: var(--muted); }
 @media (hover: hover) {                     /* touch screens have no hover, so they keep the underline as the only sign of a gloss */
   :root .page-reading .term { border-bottom: 0; }
   :root .page-reading .term:hover, :root .page-reading .term:focus { border-bottom: 1px dotted var(--muted); }
 }
-:root .page-reading .prose h2 { border-top: 0; padding-top: 0; margin: var(--sp-9) 0 var(--sp-3); font-size: var(--fs-24); line-height: var(--lh-24); }
-:root .page-reading .prose h3 { margin: var(--sp-7) 0 var(--sp-2); font-size: var(--fs-19); line-height: var(--lh-19); }
+/* text size from 设置 → 字号: app.js sets data-text, the head script restores it; headings and navigation keep their size.
+   小 is the earlier 17px. */
+:root[data-text="s"] { --text-scale: .895; }
+:root[data-text="l"] { --text-scale: 1.12; }
+:root[data-text="xl"] { --text-scale: 1.24; }
+
+/* headings: the page title keeps the book face; sections use the text face, set apart by size and space */
+:root .page-reading .prose :is(h2, h3, h4) { font-family: var(--body); color: var(--ink-soft); letter-spacing: 0; border-top: 0; padding-top: 0; }
+:root .page-reading .prose h2 { margin: 64px 0 16px; font-size: var(--fs-24); line-height: 1.45; font-weight: 600; }
+:root .page-reading .prose h2::before { content: none; }
+:root .page-reading .prose h3 { margin: 40px 0 12px; font-size: var(--fs-19); line-height: 1.5; font-weight: 600; }
+:root .page-reading .prose h4 { margin: 28px 0 8px; font-size: 17px; line-height: 1.6; font-weight: 600; }
 :root .page-reading:lang(zh) .prose :is(h2, h3) { line-height: 1.55; }
-:root .page-reading .article-body .katex-display { background: none; margin: 1.5rem 0; padding: .2rem 0; border-radius: 0; }
+
+/* the key point: one sentence per section, its label hanging in the margin. Written in a note as
+   a paragraph followed by `{: .keypoint }`. */
+:root .page-reading .article-body .keypoint { position: relative; margin: 26px 0; color: var(--ink-soft); font-weight: 500; }
+:root .page-reading .article-body .keypoint::before {
+  content: "要点"; position: absolute; right: calc(100% + 24px); top: .45em;
+  color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.5; white-space: nowrap;
+}
+:root .page-reading:lang(en) .article-body .keypoint::before { content: "Key point"; }
+
+/* ---------------------------------------------------------------- blocks */
+:root .page-reading .article-body :is(.table-wrap, .code-wrap, figure, blockquote) { margin-block: var(--block-gap); }
+/* tables: hairlines only, in the text colour */
+:root .page-reading .article-body .table-wrap { max-width: 100%; margin-inline: 0; padding: 0; border: 0; border-radius: 0 !important; background: none; box-shadow: none; }
+:root .page-reading .table-wrap table { margin: 0; color: var(--ink-soft); font-size: calc(var(--fs-16) * var(--text-scale, 1)); line-height: 1.65; }
+:root .page-reading .prose .table-wrap :is(th, td) { padding: 12px 16px 12px 0; border: 0; border-bottom: 1px solid var(--rule-soft); background: none; vertical-align: top; }
+:root .page-reading .prose .table-wrap :is(th, td):last-child { padding-right: 0; }
+:root .page-reading .prose .table-wrap th { padding-block: 0 10px; border-bottom-color: var(--rule); color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.5; text-transform: none; letter-spacing: 0; white-space: normal; }
+:root .page-reading .prose .table-wrap td { color: var(--ink-soft); font-weight: 400; }
 :root .page-reading .prose tbody tr:nth-child(even), :root .page-reading .prose tbody tr:hover { background: none; }
-:root .page-reading .prose td:first-child { font-weight: 400; }
-:root .page-reading .article-body details { background: none; border-radius: 0 !important; border-left: 0; border-right: 0; }
+/* folds: one row per question, a plus sign on the right */
+:root .page-reading .article-body details:not(.atlas-chapter) { margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0 !important; background: none; box-shadow: none; }
+:root .page-reading .article-body :not(details) + details:not(.atlas-chapter) { margin-top: 22px; border-top: 1px solid var(--rule); }
+:root .page-reading .article-body details:not(.atlas-chapter):not(:has(+ details)) { margin-bottom: var(--block-gap); }
+:root .page-reading .article-body details:not(.atlas-chapter) > summary {
+  display: block; position: relative; min-height: 0; padding: 13px 34px 13px 0; list-style: none; cursor: pointer;
+  color: var(--ink-soft); font-size: calc(17px * var(--text-scale, 1)); font-weight: 400; line-height: 1.6;
+}
+:root .page-reading .article-body details:not(.atlas-chapter) > summary::-webkit-details-marker { display: none; }
+:root .page-reading .article-body details:not(.atlas-chapter) > summary::before { content: none; }
+:root .page-reading .article-body details:not(.atlas-chapter) > summary::after {
+  content: "+"; position: absolute; right: 2px; top: 12px; border: 0; transform: none;
+  color: var(--muted); font: 400 20px/1.3 var(--body);
+}
+:root .page-reading .article-body details[open]:not(.atlas-chapter) > summary::after { content: "−"; }
+:root .page-reading .article-body details:not(.atlas-chapter) > summary :is(b, strong) { font-weight: 600; }
+:root .page-reading .article-body details[open]:not(.atlas-chapter) > :not(summary):last-child { margin-bottom: 18px; }
+:root .page-reading .article-body details:not(.atlas-chapter) > summary:hover { color: var(--ember); }
+/* the question "随机抽一题" drew: an ember rule at its left, and the line saying so on its own row above it */
+:root .page-reading .article-body :is(details.qa, .qa-ask li).is-picked { padding-left: 14px; border-left: 2px solid var(--ember); }
+:root .page-reading .article-body .qb-picked-label { display: block; margin-bottom: 2px; }
+:root .page-reading .article-body :is(.study-route a, details > summary):focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; border-radius: var(--r-2); }
+/* code: a tint, no frame */
+:root .page-reading .prose pre { margin: 0; padding: 16px 20px; border: 0; border-radius: var(--r-6); background: var(--code-bg); box-shadow: none;
+  font-size: calc(14px * var(--text-scale, 1)); line-height: 1.75; }
+:root .page-reading .prose pre code { font-size: inherit; line-height: inherit; }
+:root .page-reading .article-body > pre { margin-block: var(--block-gap); }
+/* quotes and formulas */
+:root .page-reading .article-body blockquote { padding: 0 0 0 18px; border: 0; border-left: 2px solid var(--rule); border-radius: 0; background: none; color: var(--ink-soft); }
+:root .page-reading .article-body .katex-display { margin: 26px 0; padding: .2rem 0; border-radius: 0; background: none; }
+:root .page-reading :is(.article-meta, .prose figcaption) { line-height: 1.6; }
+:root .page-reading .prose figcaption { color: var(--muted); font-size: 14px; }
 
-/* figures: one frame at most */
-:root .page-reading .article-body .widget { border: 0; border-top: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); border-radius: 0 !important; background: none; box-shadow: none; margin: 2.2rem 0; }
-:root .page-reading .article-body .widget-head { background: none; border: 0; padding: .8rem 0 .3rem; }
-:root .page-reading .article-body .widget-body { padding: .4rem 0 .9rem; }
-:root .page-reading .algo-lab .algo-stage { border: 0; background: none; padding: 6px 0; }
+/* cards inside notes: no boxes. They sit on the text's own plane, set apart by hairlines and a 13px
+   grey label, never by a fill, a coloured bar or a shadow. */
+:root .page-reading .article-body :is(.lesson-recipe, .taste-check, .bilingual-note, .lab-matrix, .curriculum-hero, .curriculum-grid) { margin-block: var(--block-gap); }
+/* what this chapter takes apart: two by two under one hairline */
+:root .page-reading .lesson-recipe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid var(--rule); }
+:root .page-reading .lesson-recipe > div { padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+:root .page-reading .lesson-recipe span { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading .lesson-recipe strong { display: block; margin-top: 4px; color: var(--ink-soft); font-size: calc(var(--fs-16) * var(--text-scale, 1)); font-weight: 400; line-height: 1.65; }
+/* check yourself (it sits under its own 自检 / Self-check heading), and the note on reading a page in two
+   languages: hairlines above and below */
+:root .page-reading .taste-check, :root .page-reading .bilingual-note { padding: 16px 0 8px; border-block: 1px solid var(--rule); }
+:root .page-reading .taste-check > strong { display: block; margin: 0 0 8px; color: var(--ink-soft); font-weight: 500; line-height: var(--body-lh); }
+:root .page-reading .taste-check ol { margin: 0 0 8px; padding-left: 1.4em; }
+:root .page-reading .taste-check li { margin-bottom: 8px; }
+:root .page-reading .taste-check li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+:root .page-reading .bilingual-note > span { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading .bilingual-note p { margin: 6px 0 8px; }
+/* a section that also reads in English: an ordinary section with a text button at the right of its heading */
+:root .page-reading .concept-card { position: relative; margin: 0; }
+:root .page-reading .concept-face > :is(h2, h3):first-child, :root .page-reading .concept-title-en { padding-right: 6rem; }
+:root .page-reading .concept-title-en { margin: 40px 0 12px; color: var(--ink-soft); font: 600 var(--fs-19)/1.5 var(--body); }
+:root .page-reading .concept-title-h2 { margin-top: 64px; font-size: var(--fs-24); line-height: 1.45; }
+:root .page-reading .concept-face > :last-child { margin-bottom: 0; }
+:root .page-reading .concept-flip {
+  position: absolute; top: calc((var(--fs-19) * 1.5 - 44px) / 2); right: 0; z-index: 1; display: inline-flex; align-items: center; height: 44px; padding: 0;
+  border: 0; background: none; color: var(--muted); font: 13px/1.5 var(--body); cursor: pointer;
+}
+:root .page-reading .concept-flip span { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); text-underline-offset: 3px; }
+:root .page-reading .concept-flip:hover { color: var(--ink); }
+:root .page-reading .concept-flip i { margin-left: 4px; font-style: normal; }
+/* the heading's top margin falls outside the section, so the button lines up with the section's top edge */
+:root .page-reading .concept-card:has(> .concept-face > :is(h2, .concept-title-h2):first-child) .concept-flip { top: calc((var(--fs-24) * 1.45 - 44px) / 2); }
+/* two ways to run the labs, and the three steps of reading a chapter: columns under one hairline */
+:root .page-reading :is(.lab-matrix, .curriculum-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid var(--rule); }
+:root .page-reading .curriculum-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root .page-reading :is(.lab-matrix, .curriculum-hero) > div { padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+:root .page-reading :is(.lab-matrix > div > span, .level-chip) { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading :is(.lab-matrix, .curriculum-hero) strong { display: block; margin-top: 4px; color: var(--ink-soft); font-size: calc(var(--fs-16) * var(--text-scale, 1)); font-weight: 600; line-height: 1.6; }
+:root .page-reading .prose :is(.lab-matrix, .curriculum-hero) p { margin: 4px 0 0; color: var(--muted); font-size: calc(15px * var(--text-scale, 1)); line-height: 1.65; }
+:root .page-reading .lab-matrix a { display: inline-block; margin-top: 6px; padding-block: 6px; font-size: 14px; }
+/* the chapter lists on the overview pages: one row per stop, like the tracks; nothing lifts */
+:root .page-reading .curriculum-grid { border-top: 1px solid var(--rule); }
+:root .page-reading .curriculum-card { display: grid; grid-template-columns: minmax(0, 1fr) 1.25rem; column-gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule-soft); color: var(--ink-soft); text-decoration: none; }
+:root .page-reading .curriculum-card .card-step { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .page-reading .prose .curriculum-card h3 { grid-column: 1; margin: 0; color: var(--ink-soft); font-size: calc(17px * var(--text-scale, 1)); line-height: 1.55; }
+:root .page-reading .prose .curriculum-card p { grid-column: 1; margin: 3px 0 0; color: var(--muted); font-size: calc(15px * var(--text-scale, 1)); line-height: 1.65; }
+:root .page-reading .curriculum-card b { grid-column: 2; grid-row: 2; align-self: start; color: var(--muted); font-size: 0; font-weight: 400; text-align: right; }
+:root .page-reading .curriculum-card b::after { content: "→"; font-size: 15px; line-height: 1.9; }
+:root .page-reading .curriculum-card:hover h3 { color: var(--ember); }
+:root .page-reading .curriculum-grid.is-numbered .curriculum-card { grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem; }
+:root .page-reading .curriculum-grid.is-numbered .card-step { grid-row: 1 / span 2; font: calc(15px * var(--text-scale, 1))/1.75 var(--mono); }
+:root .page-reading .prose .curriculum-grid.is-numbered :is(h3, p) { grid-column: 2; }
+:root .page-reading .curriculum-grid.is-numbered b { grid-column: 3; grid-row: 1; }
+@media (max-width: 640px) {
+  :root .page-reading :is(.lesson-recipe, .lab-matrix, .curriculum-hero) { grid-template-columns: 1fr; }
+}
 
-/* the side columns: still there, but quiet. On small screens the drawer keeps the whole directory. */
+
+/* ---------------------------------------------------------------- the columns around the text */
+/* the directory is a drawer at every width (app.js opens it from the 目录 / Contents button) */
 @media (min-width: 1081px) {
-  /* narrower side columns inside the page only: the top bar keeps the cover's grid, so its tabs stay put */
-  :root .page-reading .shell { --side-w: 212px; --rail-w: 212px; }
-  :root .page-reading .shell { gap: 0 3rem; max-width: 1280px; }
+  :root .page-reading .shell { grid-template-columns: minmax(0, 1fr) minmax(0, var(--read-w)) minmax(0, 1fr); gap: 0 56px; max-width: none; padding-inline: 28px; }
+  :root .page-reading .shell > main { grid-column: 2; min-width: 0; }
+  :root .page-reading .shell > .rail { grid-column: 3; justify-self: start; width: 200px; top: var(--site-header-height); padding-top: 136px; }
+  /* the directory button sits in the empty left margin, level with the page head, and stays in view */
+  :root .page-reading .shell > .side-open:not([hidden]) {
+    display: inline-flex; grid-column: 1; grid-row: 1; justify-self: end; align-self: start;
+    position: sticky; top: calc(var(--site-header-height) + 24px); margin-top: 48px;
+    align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--rule); border-radius: var(--r-4); background: none;
+    color: var(--muted); font: 400 14px/1 var(--body); cursor: pointer;
+  }
+  :root .page-reading .shell > .side-open:hover { color: var(--ink-soft); border-color: var(--muted); }
+  :root .page-reading .shell > .side-open:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  :root[data-bar-hidden] .page-reading .shell > .side-open { top: 24px; }
+  :root .page-reading .shell > main { grid-row: 1; }
+  :root .page-reading .shell > .rail { grid-row: 1; }
   :root .page-reading .side {
     --ink: var(--page-muted); --ink-soft: var(--page-muted); --link: var(--page-muted);
-    transition: top .2s ease;
+    position: fixed; z-index: 50; top: var(--site-header-height); left: 0;
+    width: 320px; height: calc(100dvh - var(--site-header-height)); padding: 1.3rem 1rem 3rem;
+    border-right: 1px solid var(--rule); background: var(--panel); mask-image: none;
+    transform: translateX(-102%); transition: transform .22s ease, top .2s ease;
   }
+  :root .page-reading .side.open { transform: none; }
+  :root .page-reading .side-scrim:not([hidden]) { display: block !important; position: fixed; inset: var(--site-header-height) 0 0; z-index: 45; background: rgba(10, 12, 15, .32); }
   :root[data-bar-hidden] .page-reading .side { top: 0; height: 100dvh; }
   :root[data-bar-hidden] .page-reading .rail { top: 0; }
-  :root .page-reading .side .grp-count, :root .page-reading .side .zone small,
-  :root .page-reading .side-directory-actions, :root .page-reading .side-route-link { display: none !important; }
-  :root .page-reading .side :is(summary, a) { font-weight: 400 !important; }
+  :root .page-reading .side-directory-actions { display: none !important; }
   :root .page-reading .side a.active { color: var(--page-ink) !important; }
 
-  /* every topic of the section stays listed (folded); build.py opens only the current path */
-  /* a page with no directory of its own: the right column already has its contents */
-  :root .page-reading .side-nav:has(.side-page-toc), :root .page-reading .side-nav:has(.side-empty) { display: none; }
-
-  :root .page-reading .rail { --ink: var(--page-muted); --ink-soft: var(--page-muted); --link: var(--page-muted); --rule: var(--page-rule-soft); }
-  :root .page-reading .rail-title { display: block; margin: 0 0 .7rem .75rem; color: var(--page-muted); font: 500 var(--fs-12)/1.5 var(--body); text-transform: none; letter-spacing: 0; }
-  :root .page-reading .toc a { font-size: var(--fs-13); line-height: 1.65; }
-  :root .page-reading .toc li a { border-left-width: 1px; }
-  :root .page-reading .toc li a.active { color: var(--page-ink); font-weight: 400; }
+  /* the page's own contents: section names only, short */
+  :root .page-reading .rail { --rule: var(--page-rule-soft); }
+  :root .page-reading .rail-title { display: block; margin: 0 0 12px; color: var(--page-muted); font: 400 13px/1.5 var(--body); text-transform: none; letter-spacing: 0; }
+  :root .page-reading .toc ul { border-left: 0; }
+  :root .page-reading .toc li a { margin: 0; padding: 5px 0 5px 12px; border-left: 2px solid var(--page-rule-soft); color: var(--page-muted); font-size: 13px; line-height: 1.5; font-weight: 400; }
+  :root .page-reading .toc li a:hover { color: var(--page-soft); }
+  :root .page-reading .toc li a.active { color: var(--page-soft); border-left-color: var(--ember); font-weight: 400; }
+}
+/* too narrow for the contents column: the folded contents at the top of the note take over */
+@media (min-width: 1081px) and (max-width: 1239px) {
+  :root .page-reading .shell > .rail { display: none; }
+  :root .page-reading .mobile-toc { display: block; }
+}
+:root .page-reading .prose .mobile-toc { margin: 0 0 28px; border: 0; border-block: 1px solid var(--rule); border-radius: 0 !important; background: none; box-shadow: none; }
+:root .page-reading .prose .article-head + .mobile-toc { margin-top: -28px; border-top: 0; }   /* the head already ends on a rule */
+:root .page-reading .mobile-toc summary { padding: 12px 0; list-style: none; cursor: pointer; color: var(--ink-soft); font: 400 14px/1.5 var(--body); }
+:root .page-reading .mobile-toc summary::-webkit-details-marker { display: none; }
+:root .page-reading .mobile-toc summary span { float: right; color: var(--muted); }
+:root .page-reading .mobile-toc nav { padding: 0 0 14px; }
+:root .page-reading .mobile-toc ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 24px; }
+:root .page-reading .mobile-toc a { display: block; padding: 4px 0; color: var(--muted); font-size: 14px; line-height: 1.5; text-decoration: none; }
+@media (max-width: 1080px) {
+  :root .page-reading .article-body .keypoint::before { position: static; display: block; margin-bottom: 4px; }
+}
+@media (max-width: 600px) {
+  :root .page-reading { --block-gap: 26px; }
+  :root .page-reading .article-body { font-size: calc(17px * var(--text-scale, 1)); }   /* about 19 Chinese characters a line */
+  :root .page-reading .prose .article-head h1 { font-size: 30px; }
+  :root .page-reading .prose h2 { margin-top: 48px; }
+  :root .page-reading .prose h3 { margin-top: 32px; }
+  :root .page-reading .article-line { font-size: 13px; }
+  :root .page-reading .article-line .track-context { margin-left: 0; }
+  :root .page-reading .mobile-toc ul { columns: 1; }
+  :root .page-reading .prose pre { padding: 14px 16px; font-size: calc(13px * var(--text-scale, 1)); }
 }
 
 /* details */
 /* contents, directory and table cells: no single character left alone on a last line */
 :root .page-reading :is(.toc a, .side a, .side summary, .prose td, .prose th) { text-wrap: pretty; }
-:root .page-reading .article-body .table-wrap { max-width: 100%; margin: 1.8rem 0; padding: 0; border: 1px solid var(--rule); border-radius: var(--r-4) !important; background: var(--panel); box-shadow: none; }
-:root .page-reading .table-wrap table { margin: 0; font-size: var(--fs-16); }
-:root .page-reading .table-wrap :is(th, td) { padding: .8rem .85rem; vertical-align: top; }
-:root .page-reading .table-wrap th { color: var(--ink); background: var(--code-bg); font-weight: 600; text-transform: none; letter-spacing: 0; white-space: normal; }
-:root .page-reading .table-wrap tbody tr:last-child td { border-bottom: 0; }
-:root .page-reading .article-body details:not(.atlas-chapter) > summary { padding: 1rem .25rem; color: var(--ink); }
-:root .page-reading .article-body :is(.study-route a, details > summary):focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: var(--r-2); }
 /* the glossary follows the last section: its own rule doubled the one above it */
 :root .page-reading .page-glossary { border-top: 0; padding-top: 0; }
 /* the footer (previous / next, feedback, links) lines up with the text column */
-:root .page-reading .page-foot { max-width: 640px; margin-inline: auto; }
+:root .page-reading .page-foot { max-width: var(--read-w); margin-inline: auto; }
 /* previous / next are whole cards: underline the title on hover only */
 :root .page-reading .page-turn :is(.page-turn-prev, .page-turn-next) { text-decoration: none; }
 :root .page-reading .page-turn :is(.page-turn-prev, .page-turn-next):hover strong { text-decoration: underline; text-underline-offset: 4px; }
 /* the interview home is a directory: no reading time, and its section heading keeps its own spacing */
-:root .page-reading.page-prep-hub .article-meta { display: none; }
-:root .page-reading .prose .prep-directory h2 { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   :root .page-reading .topbar, :root .page-reading .side { transition: none; }
@@ -129,3 +287,9 @@
 :root .page-reading .prose .system-flow-lane li { padding: 0 0 .6rem .25rem; font: 400 var(--fs-16)/1.65 var(--body); overflow-wrap: anywhere; }
 :root .page-reading .prose .system-flow-lane li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
 :root .page-reading .prose .system-flow-lane p { margin: .7rem 0 0; color: var(--muted); font: 400 var(--fs-16)/1.65 var(--body); }
+
+/* the shared hairline grid inside a note: no list bullets or prose spacing in the cells */
+:root .page-reading .prose :is(ul.cells, ol.cells) { margin: 0; padding: 0; list-style: none; }
+:root .page-reading .prose .cells > li { margin: 0; padding: 0; }
+:root .page-reading .prose .cells > li::before { content: none; }
+:root .page-reading .prose .cell-link { text-decoration: none; }

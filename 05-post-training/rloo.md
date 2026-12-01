@@ -67,7 +67,7 @@ $$
 \sum_{t=1}^{T_i}\log\pi_\theta(y_{i,t}\mid x,y_{i,<t}).
 $$
 
-内层是**求和，不是按回答长度取平均**：整段概率是条件概率的乘积，取对数后自然相加。若再除以 $T_i$，不同长度回答的权重就变了。具体的 mask、EOS 和分母检查见[从一批回答核对 RL loss](../practice/post-training/rl-batch-audit.md)。
+内层是**求和，不是按回答长度取平均**：整段概率是条件概率的乘积，取对数后自然相加。若再除以 $T_i$，不同长度回答的权重就变了。
 
 同一个 $A_i$ 乘到这份回答的各个动作上。它没有识别出“第 7 个 token 是错误起点”，也没有给每个前缀训练单独的 value。这既省了 Critic 的训练，也放弃了这部分逐步估计。需要多步奖励归因时，可以回到 [Actor–Critic 与 GAE](deep-rl/actor-critic-gae.md)比较。
 
@@ -114,4 +114,4 @@ $$
 | 单次更新正常，多轮后发散 | old log-prob 是否固定，数据有多旧，采样端和训练端的概率是否对齐 |
 | reward 涨了，实际回答变差 | 先复核奖励与独立评测，不急着更换算法 |
 
-小算例和无偏性条件的数值检查在[批次检查程序](../practice/post-training/code/rl_batch_checks.py)。可以从仓库根目录运行 `python3 practice/post-training/code/rl_batch_checks.py`；无需模型或 GPU。它检查数学与数据对齐，不代表真实 RL 训练已经验证成功。
+小算例和无偏性条件的数值检查在[批次检查程序](code/rl_batch_checks.py)。可以从仓库根目录运行 `python3 05-post-training/code/rl_batch_checks.py`；无需模型或 GPU。它检查数学与数据对齐，不代表真实 RL 训练已经验证成功。

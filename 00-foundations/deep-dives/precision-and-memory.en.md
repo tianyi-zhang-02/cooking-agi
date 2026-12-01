@@ -261,7 +261,7 @@ Unequal valid-token counts require token-weighted normalization, not blindly div
 
 ## Checkpointing recomputes what it did not retain
 
-**Activation checkpointing**, also called gradient checkpointing, is different from [saving training progress to disk](../../practice/post-training/checkpoint-and-resume.en.md). Q, K, and V are intermediate tensors. They do not automatically become checkpoint boundaries: that depends on which results a recomputation strategy retains.
+**Activation checkpointing**, also called gradient checkpointing, is different from saving training progress to disk. Q, K, and V are intermediate tensors. They do not automatically become checkpoint boundaries: that depends on which results a recomputation strategy retains.
 
 ### Where does the gradient come from without saved intermediates? {#recompute-example}
 

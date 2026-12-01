@@ -4,9 +4,11 @@
 
 > Reading time: ~4 min · Last reviewed: 2026-10
 
-This page turns the main points of the series into interview questions and a self-check; every number in the answers can be traced to a source in the earlier notes.
+This page turns the main points of the series into common questions and a self-check; every number in the answers can be traced to a source in the earlier notes.
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>Going from single-turn RLVR to multi-turn agent RL, what changes and what stays the same?</summary>

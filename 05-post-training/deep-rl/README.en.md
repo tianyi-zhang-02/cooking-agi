@@ -8,13 +8,13 @@ You can take 2 points now, or wait one step for a possible 4. Which should you c
 
 <nav class="study-route reading-entry" aria-label="Reinforcement learning starting points">
 <a href="mdp-bellman.en.md"><strong>New to RL</strong><span>Start with states, actions, rewards, and one update.</span></a>
-<a href="#reward-review"><strong>Review or interview prep</strong><span>Revisit calculations, proofs, and implementation questions.</span></a>
+<a href="#reward-review"><strong>Review and self-check</strong><span>Revisit calculations, proofs, and implementation questions.</span></a>
 <a href="experiments.en.md"><strong>Debug a training run</strong><span>Check targets, masks, and gradients before reading the curves.</span></a>
 </nav>
 
 Each chapter starts with an example before introducing equations and code. On a first read, follow the examples; when reviewing, use the tables to compare algorithms and check implementations. The examples are original toy environments, not course assignments or reproduced slides.
 
-If the names blur together, start with [Q-learning, PPO, and DPO](methods-map.en.md). For current difficulties, read [signal, cost, and stability](why-rl-is-hard.en.md). For their origins, follow the technology tree into the [RL timeline](../../learn/rl-timeline.en.md).
+If the names blur together, start with [Q-learning, PPO, and DPO](methods-map.en.md). For current difficulties, read [signal, cost, and stability](why-rl-is-hard.en.md). For their origins, follow Tech history into the [RL timeline](../../learn/rl-timeline.en.md).
 
 ## Find a chapter by topic {#a-route-through-the-material}
 
@@ -32,7 +32,7 @@ If the names blur together, start with [Q-learning, PPO, and DPO](methods-map.en
 
 These lessons go beyond algorithm names. We work through Bellman residual bounds, TD targets, gradient directions, PPO clipping, and control trajectories, then examine how CQL, IQL, and FQE handle offline data. The imitation sequence adds reward fitting and distribution matching through worked examples. Hierarchy and multi-agent learning remain introductions rather than comprehensive theoretical treatments.
 
-For language-model training, continue with [RLOO's leave-one-out baseline](../rloo.en.md), then [audit how a batch becomes an RL loss](../../practice/post-training/rl-batch-audit.en.md). The first adds a baseline proof and worked arithmetic; the second checks grouping, token shifting, EOS, and denominators. Neither requires a multi-GPU setup.
+For language-model training, continue with [RLOO's leave-one-out baseline](../rloo.en.md): it adds a baseline proof and worked arithmetic, and needs no multi-GPU setup.
 
 The reward needs its own check. [What a reward model predicts](../reward-signals.en.md) uses a small arithmetic problem to distinguish correct answers, valid steps, and future success, then works through label masks and score aggregation. For inference-time search, continue with [splitting a fixed budget between generation and verification](../../11-frontier/test-time-compute/parallel-and-verify.en.md#budget-example).
 
@@ -46,8 +46,8 @@ If you know policy gradients and want to prepare for a technical discussion or d
 | Does assigning higher reward to demonstrated routes necessarily improve an IRL model? | Feasible alternatives matter, so the partition function cannot be dropped. The three-route gradient is $1.6-10/7$; it matches a feature expectation, not every route frequency | [The MaxEnt IRL gradient](maxent-irl.en.md#gradient) |
 | Does 50% discriminator accuracy establish successful GAIL imitation? | It can indicate matching distributions or a weak discriminator. Check independent task outcomes too; at ideal matching, our per-step reward is $\log2$, not zero | [Discrimination and distribution matching](gail.en.md#js) |
 | Can a ranking of three responses be treated as three independent preference pairs? | Pairwise loss is a valid choice but differs from full-ranking PL loss. State whether prompts or pairs receive equal weight, so extra candidates do not silently dominate training | [Pairwise versus ranking objectives](../reward-ranking.en.md#pairs-versus-ranking) |
-| If EOS and PAD share an ID, can every occurrence of that ID be masked out? | No: a generated EOS is an action; padding is not. Build masks from generation boundaries and align logits with the following token | [Token shifting and EOS checks](../../practice/post-training/rl-batch-audit.en.md#alignment) |
-| For per-token losses $[2,4]$ and $[1,1,1,1]$, why do three means differ? | Mean sequence sums give 5, mean per-response means give 2, and the valid-token mean gives $5/3$. The denominator changes sample weights; microbatching should preserve the chosen objective | [Worked loss reductions](../../practice/post-training/rl-batch-audit.en.md#reduction) |
+| If EOS and PAD share an ID, can every occurrence of that ID be masked out? | No: a generated EOS is an action; padding is not. Build masks from generation boundaries and align logits with the following token | [Which tokens get the gradient](llm-bridge.en.md) |
+| For per-token losses $[2,4]$ and $[1,1,1,1]$, why do three means differ? | Mean sequence sums give 5, mean per-response means give 2, and the valid-token mean gives $5/3$. The denominator changes sample weights; microbatching should preserve the chosen objective | [A sum, not a mean, over each response](../rloo.en.md) |
 
 Once you can reproduce the numbers, change an assumption: correlated samples, unequal candidate counts, variable trajectory lengths, or a reward-service timeout. Does the calculation still hold? If not, which step needs to change?
 

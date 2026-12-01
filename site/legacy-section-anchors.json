@@ -32,12 +32,6 @@
     ]
   },
   {
-    "source": "00-foundations/interview-basics.md",
-    "lost": [
-      "_1"
-    ]
-  },
-  {
     "source": "00-foundations/model-families/README.en.md",
     "lost": [
       "four-entrances",
@@ -237,47 +231,15 @@
     ]
   },
   {
-    "source": "practice/README.en.md",
-    "lost": [
-      "beyond-the-architecture-diagram",
-      "start-with-recommendation-systems",
-      "want-to-try-a-design-yourself"
-    ]
-  },
-  {
-    "source": "practice/recommender-systems/README.en.md",
-    "lost": [
-      "start-with-the-whole-systemthen-select-a-stage",
-      "what-comes-from-public-code-and-what-is-a-teaching-design"
-    ]
-  },
-  {
-    "source": "interview/code-comprehension.en.md",
-    "lost": [
-      "google"
-    ]
-  },
-  {
-    "source": "interview/code-comprehension.md",
-    "lost": [
-      "google"
-    ]
-  },
-  {
-    "source": "interview/speedrun.en.md",
-    "lost": [
-      "google"
-    ]
-  },
-  {
-    "source": "interview/speedrun.md",
-    "lost": [
-      "google"
-    ]
-  },
-  {
     "source": "05-post-training/README.md",
-    "lost": ["_2", "_3", "_4", "_5", "_6", "_7"]
+    "lost": [
+      "_2",
+      "_3",
+      "_4",
+      "_5",
+      "_6",
+      "_7"
+    ]
   },
   {
     "source": "05-post-training/README.en.md",
@@ -324,16 +286,6 @@
       "_6",
       "_7",
       "_8"
-    ]
-  },
-  {
-    "source": "interview/study-plan.en.md",
-    "lost": [
-      "general-coding-swe",
-      "inference-ml-systems",
-      "inference-ml-systems_1",
-      "mle-research-engineer",
-      "research-scientist"
     ]
   },
   {
@@ -412,7 +364,8 @@
   {
     "source": "05-post-training/rlhf/evaluation-and-review.en.md",
     "lost": [
-      "evaluation-closes-the-loop"
+      "evaluation-closes-the-loop",
+      "interview-questions"
     ]
   },
   {
@@ -465,17 +418,6 @@
     ]
   },
   {
-    "source": "interview/study-plan.md",
-    "lost": [
-      "coding-swe",
-      "inference-ml-systems",
-      "inference-ml-systems_1",
-      "ml",
-      "mle-research-engineer",
-      "research-scientist"
-    ]
-  },
-  {
     "source": "05-post-training/model-adaptation.en.md",
     "lost": [
       "logit-distribution-distillation",
@@ -487,6 +429,84 @@
     "source": "06-systems/README.en.md",
     "lost": [
       "when-using-an-llm-judge"
+    ]
+  },
+  {
+    "source": "00-foundations/README.en.md",
+    "lost": [
+      "interview-quick-reference"
+    ]
+  },
+  {
+    "source": "00-foundations/looped/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "00-foundations/moe/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "00-foundations/scaling/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "10-agents/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/agentic-rl/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/diffusion-lm/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/interpretability/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/self-improvement/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/test-time-compute/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/world-models/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "12-infra/quantization/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "12-infra/review.en.md",
+    "lost": [
+      "interview-questions"
     ]
   }
 ]

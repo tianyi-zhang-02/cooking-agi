@@ -17,15 +17,13 @@
 <meta name="twitter:title" content="{{document_title}}">
 <meta name="twitter:description" content="{{description}}">
 {{social_image}}
-<meta name="theme-color" content="#0C0A08">
+<meta name="theme-color" content="#15120F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Cpath d=%27M4.5 6.5h6.8c1.5 0 2.7 1.2 2.7 2.7v12.3c0-1.5-1.2-2.7-2.7-2.7H4.5z%27 fill=%27none%27 stroke=%27%23E8A672%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M23.5 6.5h-6.8c-1.5 0-2.7 1.2-2.7 2.7v12.3c0-1.5 1.2-2.7 2.7-2.7h6.8z%27 fill=%27none%27 stroke=%27%23E8A672%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{prefix}}static/style.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/language.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/palettes.css?v={{built}}">
 <!-- if:data-clip-lab --><link rel="stylesheet" href="{{prefix}}static/clip-lab.css?v={{built}}"><!-- /if -->
-<!-- if:data-traversal-lab --><link rel="stylesheet" href="{{prefix}}static/traversal-lab.css?v={{built}}"><!-- /if -->
-<!-- if:data-recsys-lab --><link rel="stylesheet" href="{{prefix}}static/recsys-lab.css?v={{built}}"><!-- /if -->
-<!-- if:data-recsys-architecture|data-recsys-evaluation|data-recsys-vectors --><link rel="stylesheet" href="{{prefix}}static/recsys-design.css?v={{built}}"><!-- /if -->
 <link rel="stylesheet" href="{{prefix}}static/sidebar.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/curriculum.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/search.css?v={{built}}">
@@ -39,12 +37,25 @@
   // set the theme before first paint so there is no flash
   (function () {
     try {
-      var t = localStorage.getItem("theme");
+      // a pinned choice wins; otherwise follow the system, and keep following it
+      var t = localStorage.getItem("theme"), system = window.matchMedia && matchMedia("(prefers-color-scheme: light)");
+      if (!t && system) t = system.matches ? "light" : "dark";
       if (t) document.documentElement.dataset.theme = t;
+      if (system && system.addEventListener) system.addEventListener("change", function (event) {
+        if (localStorage.getItem("theme")) return;
+        document.documentElement.dataset.theme = event.matches ? "light" : "dark";
+        window.dispatchEvent(new CustomEvent("themechange"));
+      });
       var p = localStorage.getItem("palette");
       if (p && /^[a-z]+$/.test(p)) document.documentElement.dataset.palette = p;
       var s = localStorage.getItem("text-size");
       if (s && /^(s|l|xl)$/.test(s)) document.documentElement.dataset.text = s;
+      // a returning reader: the home cover shows where they were instead of the three ways in
+      var r = JSON.parse(localStorage.getItem("cooking-agi:prep-progress") || "null");
+      var w = r && r.workspace && r.workspace.records;
+      if (w && Object.keys(w).some(function (k) {
+        return /^position-(zh|en)-note-/.test(k) || (/^reads-\d{8}$/.test(k) && w[k] && w[k].notes && Object.keys(w[k].notes).length > 0);
+      })) document.documentElement.classList.add("reader-back");
     } catch (error) {}
   })();
 </script>
@@ -59,6 +70,7 @@
 <header class="topbar">
   <button class="icon-btn menu" aria-label="{{menu_label}}" aria-expanded="false" aria-controls="side">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span class="menu-text">{{menu_label}}</span>
   </button>
   <a class="topbar-brand" href="{{home}}">
     <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
@@ -92,19 +104,16 @@
   </div>
 </header>
 
-<aside id="language-guide" class="language-guide" aria-labelledby="language-guide-title" hidden>
-  <span class="language-guide-label" aria-hidden="true">EN / 中</span>
-  <h2 id="language-guide-title">English or 中文</h2>
-  <p id="language-guide-description" lang="en">Use <strong>中文 / EN</strong> above to switch the same note.</p>
-  <p lang="zh-Hans">点上方的 <strong>中文 / EN</strong>，切换同一篇笔记。</p>
-  <button type="button" data-language-dismiss><span lang="en">Got it</span> / <span lang="zh-Hans">知道了</span></button>
-</aside>
-
 <canvas class="sky" aria-hidden="true"></canvas>
 
 {{hero}}
 
 <div class="shell">
+
+  <button type="button" class="side-open" data-side-open aria-controls="side" aria-expanded="false" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    {{menu_text}}
+  </button>
 
   <aside class="side" id="side">
     <div class="side-primary">{{tabs}}<button type="button" class="side-search" data-search-open hidden>{{search_ph}}</button></div>
@@ -136,7 +145,7 @@
   </aside>
 
 </div>
-
+{{reading_bar}}
 <dialog id="note-search" class="note-search" aria-labelledby="note-search-title">
   <div class="note-search-shell">
     <header class="note-search-heading"><h2 id="note-search-title">{{search_ph}}</h2><button type="button" class="note-search-close" aria-label="{{search_close}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
@@ -152,7 +161,7 @@
     <footer class="note-search-footer"><span>{{search_hint}}</span><span>{{search_privacy}}</span></footer>
   </div>
 </dialog>
-<script>window.SITE = { prefix: "{{prefix}}", lang: "{{lang}}", built: "{{built}}", assets: "{{assets}}", search: { zh: "{{search_zh}}", en: "{{search_en}}" } };</script>
+<script>window.SITE = { prefix: "{{prefix}}", lang: "{{lang}}", built: "{{built}}", assets: "{{assets}}", search: { zh: "{{search_zh}}", en: "{{search_en}}" }, progressKey: "{{progress_key}}" };</script>
 <!-- if:math --><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
         integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8"
         crossorigin="anonymous"></script>
@@ -165,10 +174,8 @@
 <script defer src="{{prefix}}static/sidebar.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/note-reading.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/page-feedback.js?v={{built}}"></script>
+<!-- if:reading-bar --><script defer src="{{prefix}}static/reading-bar.js?v={{built}}"></script><!-- /if -->
 <!-- if:data-clip-lab --><script defer src="{{prefix}}static/clip-lab.js?v={{built}}"></script><!-- /if -->
-<!-- if:data-traversal-lab --><script defer src="{{prefix}}static/traversal-lab.js?v={{built}}"></script><!-- /if -->
-<!-- if:data-recsys-lab --><script defer src="{{prefix}}static/recsys-lab.js?v={{built}}"></script><!-- /if -->
-<!-- if:data-recsys-architecture|data-recsys-evaluation|data-recsys-vectors --><script defer src="{{prefix}}static/recsys-design.js?v={{built}}"></script><!-- /if -->
 <!-- if:data-home-example --><script defer src="{{prefix}}static/home-example.js?v={{built}}"></script><!-- /if -->
 <!-- if:code-lines|code-variants --><script defer src="{{prefix}}static/code-blocks.js?v={{built}}"></script><!-- /if -->
 <script defer src="{{prefix}}static/sky.js?v={{built}}"></script>

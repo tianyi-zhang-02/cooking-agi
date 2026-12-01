@@ -4,9 +4,11 @@
 
 > Reading time: ~8 min · Last reviewed: 2026-10
 
-AI infrastructure interviews often cover several connected stages: chip manufacturing, GPU kernel execution, framework kernel launches, and cluster-level GPU allocation. Start by stating the basis for comparison, including precision, dense or sparse computation, and the specific SKU. Then identify the layer containing the bottleneck and use the relevant figures to estimate its limits. Every number below comes from the notes in this series, which provide the derivations and sources.
+Questions about AI infrastructure often cover several connected stages: chip manufacturing, GPU kernel execution, framework kernel launches, and cluster-level GPU allocation. Start by stating the basis for comparison, including precision, dense or sparse computation, and the specific SKU. Then identify the layer containing the bottleneck and use the relevant figures to estimate its limits. Every number below comes from the notes in this series, which provide the derivations and sources.
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>Why is a process node name such as "7 nm" or "N4" not a physical size? What should you compare when comparing two chips?</summary>

@@ -2,18 +2,21 @@ import html
 import os
 import tomllib
 
+import prep_progress
+
 
 def localized(record, field, language):
     return record.get(f"{field}_{language}", "")
 
 
-def note_link(page, source, catalog, label=None):
+def note_link(page, source, catalog, label=None, cls=None):
     pair = catalog.get(source)
     if not pair or not pair.get(page.lang):
         raise ValueError(f"Missing curriculum target: {source} ({page.lang})")
     target = pair[page.lang]
     destination = os.path.relpath(target.src, page.src.parent).replace(os.sep, '/')
-    return (f'<a href="{html.escape(destination, quote=True)}">'
+    klass = f' class="{cls}"' if cls else ''
+    return (f'<a{klass} href="{html.escape(destination, quote=True)}">'
             f'{html.escape(label or target.title)}</a>')
 
 
@@ -70,10 +73,11 @@ def study_atlas(page, navigation, sections, catalog):
         return f'<div class="study-atlas" aria-label="{label}">{"".join(card for area in cards.values() for card in area)}</div>'
     areas = []
     zones = {zone['id']: zone for zone in navigation.get('zone', [])}
-    for zone_id, subjects in cards.items():
-        if zone_id not in zones:
-            raise ValueError(f'Missing study area: {zone_id}')
-        zone = zones[zone_id]
+    unknown = set(cards) - set(zones)
+    if unknown:
+        raise ValueError(f'Missing study area: {sorted(unknown)[0]}')
+    for zone_id in [zone_id for zone_id in zones if zone_id in cards]:   # the map's order: areas, then tracks
+        subjects, zone = cards[zone_id], zones[zone_id]
         title = html.escape(zone['zh' if chinese else 'en'])
         description = html.escape(localized(zone, 'summary', page.lang))
         anchor = f'area-{html.escape(zone_id, quote=True)}'
@@ -83,15 +87,112 @@ def study_atlas(page, navigation, sections, catalog):
     return f'<div class="study-catalog" aria-label="{label}">{"".join(areas)}</div>'
 
 
-def chapter_context(page, catalog):
-    section = page.section
-    intro = localized(section, 'intro', page.lang)
-    if not intro or page.kind in {'home', 'index'}:
+def track_of(navigation, source):
+    """The track (a zone with stops) that lists this note, and the note's position on it."""
+    for zone in navigation.get('zone', []):
+        for index, stop in enumerate(zone.get('stops', [])):
+            if stop['note'] == source:
+                return zone, index
+    return None, None
+
+
+def stop_label(navigation, source, language):
+    for zone in navigation.get('zone', []):
+        for stop in zone.get('stops', []):
+            if stop['note'] == source:
+                return stop[language]
+    return None
+
+
+def track_map(page, navigation, catalog):
+    """The Foundations page: every track, grouped by area in map order, each as its numbered stops.
+    A row names each area with its counts; shelves (areas without tracks) are listed in the area
+    index above, not here."""
+    chinese = page.lang == 'zh'
+    zones = navigation.get('zone', [])
+    areas = navigation.get('area', []) or [{'id': None, 'zh': '', 'en': ''}]
+    blocks = []
+    number = 0
+    for area_number, area in enumerate(areas, 1):
+        tracks = [z for z in zones if z.get('stops') and (area['id'] is None or z.get('area') == area['id'])]
+        if not tracks:
+            continue
+        stops = sum(len(z['stops']) for z in tracks)
+        head = (f'{area_number:02d} · {area[page.lang]} · {len(tracks)} 条线 · {stops} 站' if chinese
+                else f'{area_number:02d} · {area[page.lang]} · {len(tracks)} tracks · {stops} stops')
+        sections = []
+        for zone in tracks:
+            number += 1
+            anchor = f"track-{html.escape(zone['id'], quote=True)}"
+            stops_list = zone['stops']
+            # numbered stops, as in the drawer; reader-hub.js brightens the ones this browser has opened
+            # and puts a red dot on the next one
+            items = ''.join(f'<li data-progress-id="{prep_progress.identifier(stop["note"])}"><span class="stop-n">{index + 1:02d}</span>'
+                            f'{note_link(page, stop["note"], catalog, stop[page.lang], "track-stop")}</li>' for index, stop in enumerate(stops_list))
+            count = f'{len(stops_list)} 站' if chinese else f'{len(stops_list)} stops'
+            sections.append(f'<section class="track" id="{anchor}" aria-labelledby="{anchor}-title">'
+                            f'<header><p class="track-n">{number:02d}</p><h3 id="{anchor}-title">{html.escape(zone[page.lang])}</h3>'
+                            f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small data-track-count>{count}</small></header>'
+                            f'<ol class="track-stops">{items}</ol></section>')
+        ident = f' id="tracks-{html.escape(area["id"], quote=True)}"' if area['id'] else ''
+        blocks.append(f'<div class="track-area"{ident}><p class="track-area-head">{html.escape(head)}</p>{"".join(sections)}</div>')
+    label = '学习线' if chinese else 'Tracks'
+    # old links to the second map ("build and run") land on the first track of Building it
+    return (f'<div class="track-map" id="tracks" aria-label="{label}"><span id="tracks-build"></span><span id="build-and-run"></span>'
+            f'{"".join(blocks)}</div>')
+
+
+def track_position(page, navigation, catalog, source=None):
+    """For a note that is a stop: its track (linked to the track on the Foundations map) and its
+    position, as the page head shows them above and below the title. None for other notes."""
+    if page.kind in {'home', 'index'}:
+        return None
+    source = source or page.src.relative_to(page.src.parents[page.depth]).as_posix().replace('.en.md', '.md')
+    zone, index = track_of(navigation, source)
+    if zone is None:
+        return None
+    chinese = page.lang == 'zh'
+    count = len(zone['stops'])
+    home = catalog.get('learn/README.md', {}).get(page.lang)
+    name = html.escape(zone[page.lang])
+    if home:
+        name = (f'<a href="{html.escape(page.rel(home.url), quote=True)}#track-{html.escape(zone["id"], quote=True)}">'
+                f'{name}</a>')
+    position = f'第 {index + 1} 站，共 {count} 站' if chinese else f'Stop {index + 1} of {count}'
+    return name, position
+
+
+def track_context(page, navigation, catalog, source=None):
+    """Under the title of a note that is a stop: what to read first and the next stop."""
+    if page.kind in {'home', 'index'}:
+        return ''
+    source = source or page.src.relative_to(page.src.parents[page.depth]).as_posix().replace('.en.md', '.md')
+    zone, index = track_of(navigation, source)
+    if zone is None:
         return ''
     chinese = page.lang == 'zh'
-    label = '这篇放在哪里' if chinese else 'Where this fits'
-    return (f'<aside class="chapter-context" aria-label="{label}">'
-            f'<strong>{label}</strong><p>{html.escape(intro)}</p></aside>')
+    stops = zone['stops']
+
+    def link(note):
+        pair = catalog.get(note)
+        if not pair or not pair.get(page.lang):
+            raise ValueError(f"Missing track target: {note} ({page.lang})")
+        target = pair[page.lang]
+        text = stop_label(navigation, note, page.lang) or target.title
+        return f'<a href="{html.escape(page.rel(target.url), quote=True)}">{html.escape(text)}</a>'
+
+    needs = ([stops[index - 1]['note']] if index else []) + list(stops[index].get('needs', []))
+    parts = []
+    if needs:
+        parts.append(f'<span class="track-needs">{"先读" if chinese else "Needs"} '
+                     + ' '.join(link(note) for note in dict.fromkeys(needs)) + '</span>')
+    if index + 1 < len(stops):
+        parts.append(f'<span class="track-next">{"下一站" if chinese else "Next stop"} '
+                     f'{link(stops[index + 1]["note"])}<span aria-hidden="true"> →</span></span>')
+    if not parts:
+        return ''
+    label = '学习线' if chinese else 'Track'
+    return f'<nav class="track-context" aria-label="{label}">{"".join(parts)}</nav>'
 
 
 def validate_catalog(navigation, sections, catalog):

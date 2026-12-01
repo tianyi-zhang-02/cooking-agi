@@ -23,7 +23,7 @@ For why these interfaces are separate, see [CMU's *Neural Network Library Abstra
 | Post-training orchestration | NeMo RL, verl | Training, generation, rewards, weight synchronization | Reward validity and off-policy corrections |
 | Generation engine | vLLM, SGLang | Efficient evaluation or rollout generation | The trainer's optimizer step |
 
-A run can use TRL, FSDP2, and vLLM together: one for the loop, one for sharding, one for generation. Map the calls before choosing dependencies. See [SFT and framework choices](../practice/post-training/training-plan.en.md) for a project example.
+A run can use TRL, FSDP2, and vLLM together: one for the loop, one for sharding, one for generation. Map the calls before choosing dependencies.
 
 ## When DDP is enough {#ddp}
 
@@ -103,6 +103,6 @@ Compare one update on fixed small inputs. Align sample order, valid tokens, mask
 
 Then measure effective target tokens/s after warm-up, step-time distributions, peak memory, and communication waits. High GPU utilization can include recomputation, padding, and communication; why MFU and HFU count different numerators is covered in [Performance: MFU and HFU](../12-infra/performance.en.md#mfu). Ask how long it takes to complete a reliable experiment at the required quality, not just how busy the devices look.
 
-Finally, interrupt a run deliberately. Loading weights is not full training recovery: inspect optimizer, scheduler, RNG, data cursor, and update count. Resharding a checkpoint to another world size depends on the format and loader and needs testing. Successful loading does not guarantee the same training trajectory. Continue with [saving and resuming](../practice/post-training/checkpoint-and-resume.en.md).
+Finally, interrupt a run deliberately. Loading weights is not full training recovery: inspect optimizer, scheduler, RNG, data cursor, and update count. Resharding a checkpoint to another world size depends on the format and loader and needs testing. Successful loading does not guarantee the same training trajectory.
 
-For the surrounding product, see [a complete ML system](../practice/ml-system/README.en.md). For generation after training, see [vLLM and SGLang](inference-frameworks.en.md).
+For the surrounding product, see [a complete ML system](../14-production-ml-and-recs/ml-system/README.en.md). For generation after training, see [vLLM and SGLang](inference-frameworks.en.md).

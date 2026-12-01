@@ -23,7 +23,7 @@
 | 后训练编排 | NeMo RL、verl 等 | 把训练、生成、奖励与权重同步接起来 | 不自动解决奖励或离策略（off-policy）问题 |
 | 生成引擎 | vLLM、SGLang | 评估或采样生成（rollout）时高效生成 | 不代替训练器执行优化器更新 |
 
-同一套实验里可以同时有 TRL、FSDP2 和 vLLM：分别管循环、分片与生成。先画清调用关系，再决定要装哪些组件。实践中的选择见 [SFT 与框架](../practice/post-training/training-plan.md)。
+同一套实验里可以同时有 TRL、FSDP2 和 vLLM：分别管循环、分片与生成。先画清调用关系，再决定要装哪些组件。
 
 ## DDP 已经够用时，别急着换 {#ddp}
 
@@ -103,6 +103,6 @@ FSDP 不会自动把长序列的激活除以 GPU 数。增加数据并行进程�
 
 然后测预热后的有效 target tokens/s、每步耗时分布、峰值显存和通信等待。GPU 利用率很高，也可能是在重算、填充或通信上忙；MFU 和 HFU 的分子为什么不同，见[性能：MFU 与 HFU](../12-infra/performance.md#mfu)。更有用的问题是：**同样的质量目标，多久能完成一次可靠实验？**
 
-最后故意中断一次。只恢复模型权重，不等于恢复训练；还要检查优化器、学习率调度器（scheduler）、随机数生成器（RNG）、数据游标和更新步。分片检查点能否换卡数加载，需要实际验证所用保存格式与加载器；能加载也不等于重放同一条训练轨迹。接着看[保存与恢复](../practice/post-training/checkpoint-and-resume.md)。
+最后故意中断一次。只恢复模型权重，不等于恢复训练；还要检查优化器、学习率调度器（scheduler）、随机数生成器（RNG）、数据游标和更新步。分片检查点能否换卡数加载，需要实际验证所用保存格式与加载器；能加载也不等于重放同一条训练轨迹。
 
-想看这些组件在项目里的位置，读[完整 ML 系统](../practice/ml-system/README.md)；想看同一模型训练完怎么接生成服务，读 [vLLM 与 SGLang](inference-frameworks.md)。
+想看这些组件在项目里的位置，读[完整 ML 系统](../14-production-ml-and-recs/ml-system/README.md)；想看同一模型训练完怎么接生成服务，读 [vLLM 与 SGLang](inference-frameworks.md)。

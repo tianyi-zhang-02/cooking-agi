@@ -44,7 +44,7 @@ class GoalRoutesTests(unittest.TestCase):
             self.assertEqual(re.findall(r"\{#([^}]+)\}", chinese), re.findall(r"\{#([^}]+)\}", english))
 
     def test_goal_cards_work_without_scripts(self):
-        expected = ["getting-started", "interviews", "research", "projects", "topics"]
+        expected = ["getting-started", "check", "research", "projects", "topics"]
         for language in ("zh", "en"):
             source = self.catalog["learn/choose-your-path.md"][language].src.read_text()
             cards = re.search(r'<nav class="study-route goal-route".*?</nav>', source, re.S)[0]
@@ -54,22 +54,18 @@ class GoalRoutesTests(unittest.TestCase):
             self.assertNotIn("onclick", cards)
             self.assertNotIn("<button", cards)
 
-    def test_all_primary_areas_have_a_path_back_to_the_guide(self):
-        for source in ("learn/README.md", "interview/README.md", "practice/README.md"):
+    def test_the_drawer_starts_with_the_route_finder(self):
+        # "Find a route for your goal" sits in the drawer's Start group on every page, once
+        for source in ("learn/README.md", "learn/choose-your-path.md", "00-foundations/core/decoding.md"):
             for language in ("zh", "en"):
                 page = self.catalog[source][language]
                 markup = build.sidebar_html(page, self.sections, self.nav["group"])
-                routes = [link for link in RouteLinks(markup).links if link.get("class") == "side-route-link"]
-                self.assertEqual(len(routes), 1)
+                start = markup[markup.index('class="drawer-start"'):markup.index('</li></ul></li>', markup.index('class="drawer-start"'))]
                 suffix = "" if language == "zh" else ".en"
-                self.assertEqual(routes[0]["href"], page.rel(f"learn/choose-your-path{suffix}.html"))
-                self.assertIn(f"choose-your-path{suffix}.md", page.src.read_text())
-
-    def test_guide_does_not_link_to_itself_in_the_sidebar(self):
-        for language in ("zh", "en"):
-            page = self.catalog["learn/choose-your-path.md"][language]
-            markup = build.sidebar_html(page, self.sections, self.nav["group"])
-            self.assertNotIn('class="side-route-link"', markup)
+                self.assertEqual(start.count(f'href="{page.rel(f"learn/choose-your-path{suffix}.html")}"'), 1)
+                self.assertNotIn('class="side-route-link"', markup)
+                self.assertNotIn("learn/coverage", start)      # the authors' coverage table is in the footer
+                self.assertIn(f"choose-your-path{suffix}.md", self.catalog["learn/README.md"][language].src.read_text())
 
     def test_all_guide_note_links_exist_and_stay_in_language(self):
         for language in ("zh", "en"):
@@ -83,13 +79,15 @@ class GoalRoutesTests(unittest.TestCase):
                 self.assertTrue((page.src.parent / link).resolve() in known_sources, f"{page.src.name}: {link}")
 
     def test_retired_job_search_route_keeps_its_old_anchor(self):
-        # The career section was removed on 2026-11-05; old #applications links land on the interview route.
+        # The career section was removed on 2026-11-05, the interview route on 2026-11-29; old #applications
+        # and #interviews links land on the check-yourself route.
         for language in ("zh", "en"):
             source = self.catalog["learn/choose-your-path.md"][language].src.read_text()
             self.assertNotIn("../career/", source)
             self.assertNotIn("{#applications}", source)
             self.assertEqual(source.count('<span id="applications"></span>'), 1)
-            self.assertLess(source.index('<span id="applications"></span>'), source.index("{#interviews}"))
+            self.assertLess(source.index('<span id="applications"></span>'), source.index("{#check}"))
+            self.assertLess(source.index('<span id="interviews"></span>'), source.index("{#check}"))
 
 
 if __name__ == "__main__":
