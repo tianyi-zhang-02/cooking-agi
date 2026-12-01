@@ -67,7 +67,7 @@ class OneMapTests(unittest.TestCase):
         kv_page = build.BY_SRC["00-foundations/deep-dives/kv-cache-and-inference.md"]["zh"]
         kv_page.search_sections = []          # filled by build_page in a real build
         kv = build.json.loads(build.search_index([kv_page], "zh")[0])[0]
-        self.assertEqual(kv["s"], "模型怎么跑起来 · 第 2 站，共 7 站")
+        self.assertEqual(kv["s"], "模型怎么跑起来 · 第 2 站，共 9 站")
         script = (STATIC / "search.js").read_text(encoding="utf-8")
         self.assertNotIn("note-search-path", script)
 
