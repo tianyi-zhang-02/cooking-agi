@@ -57,11 +57,11 @@ class InterfaceTests(unittest.TestCase):
         self.assertIn("border-top: 1px solid var(--rule)", route)
         self.assertNotIn("background", route)
 
-    def test_the_current_note_is_one_ember_dot(self):
-        # the drawer marks where the reader is with one ember dot, no fill
+    def test_the_current_note_is_one_ember_mark(self):
+        # the drawer marks where the reader is with one small square in the accent (round 8), no fill
         dot = rule(css("sidebar.css"), ".drawer a.active::after")
         self.assertIn("background: var(--ember)", dot)
-        self.assertIn("border-radius: 50%", dot)
+        self.assertIn("border-radius: 1px", dot)
         self.assertNotIn("background", rule(css("sidebar.css"), ".drawer-stops a.is-opened, .drawer a.active"))
 
     def test_the_sites_own_touches_stay(self):

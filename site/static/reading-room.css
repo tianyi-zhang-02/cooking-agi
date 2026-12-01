@@ -132,33 +132,53 @@ body .topbar {
    (the first stop on a first visit; reader-hub.js moves it to where a returning reader stopped).
    Then one red button to start, and one plain one. Nothing moves on its own. */
 .page-home .hero { padding: 72px 0 64px; }
-.page-home .hero-eyebrow { margin: 0 0 22px; color: var(--muted); font: 13px/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+.page-home .hero-eyebrow { margin: 0 0 22px; color: var(--muted); font: 14px/1.5 var(--body); }
 .page-home .hero-title { max-width: none; margin: 0; color: var(--ink); text-align: left; text-shadow: none; animation: none;
-  font: var(--display-weight) clamp(3rem, 7.2vw, 6.5rem)/.98 var(--display); letter-spacing: -.035em; }
-html.lang-zh .page-home .hero-title { font-size: clamp(2.6rem, 6.4vw, 6rem); line-height: 1.08; letter-spacing: -.02em; }
-.strip { margin-top: 56px; }
+  font: 600 clamp(2.6rem, 5.6vw, 4.6rem)/1.06 var(--display); letter-spacing: -.025em; }
+html.lang-zh .page-home .hero-title { font-size: clamp(2.3rem, 4.8vw, 4.1rem); line-height: 1.16; letter-spacing: 0; }
+/* the cover's grid (round 8): hairline cells, like a page ruled for notes. Title on the left, the
+   lead and the two ways in on the right, the strip across the full width below. */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); border: 1px solid var(--rule); background: color-mix(in srgb, var(--paper) 72%, transparent); }
+.hero-cell { min-width: 0; padding: 36px 36px 34px; }
+.hero-cell-title { border-right: 1px solid var(--rule); }
+.hero-cell-lead { display: flex; flex-direction: column; justify-content: flex-end; }
+.hero-cell-strip { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 30px; }
+.strip { margin-top: 0; }
 .strip-readout { display: inline-block; padding-left: 16px; border-left: 2px solid var(--ember); }
 .strip-readout p { margin: 0; }
 .strip-pos { color: var(--ink); font: 34px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
-.strip-where { margin-top: 6px !important; color: var(--ink); font: 14px/1.5 var(--mono); }
+.strip-where { margin-top: 6px !important; color: var(--muted); font: 14px/1.5 var(--body); }
 .strip-go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 14px; padding: 0 16px;
   border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: var(--r-4); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
 .strip-go:hover { border-color: var(--ink); }
-.strip-go i { width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
-.strip-bars { display: flex; align-items: flex-end; gap: 1.2%; margin-top: 30px; }
-.strip-track { flex: var(--n) 1 0; display: flex; flex-direction: column; min-width: 0; }
-.strip-group { display: flex; align-items: flex-end; gap: 3px; height: calc(72px * var(--strip-scale, 1)); }
-.strip-bar { position: relative; flex: 1 1 0; max-width: 6px; height: calc(var(--h) * var(--strip-scale, 1)); background: color-mix(in srgb, var(--ink) 26%, transparent); }
-.strip-bar:is(.is-opened, .is-here) { background: var(--ink); }
-.strip .strip-bar.is-here::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 2px; height: calc(72px * var(--strip-scale, 1) + 26px); margin-left: -1px; background: var(--ember); }
-.strip-n { margin-top: 10px; color: var(--muted); font: 10px/1 var(--mono); }
-.strip-note { margin: 12px 0 0; color: var(--muted); font: 12px/1.5 var(--mono); }
-.page-home .hero-intro { max-width: 34em; margin: 44px 0 0; color: var(--ink); font-size: 21px; line-height: 1.6; }
-.hero-actions { display: flex; gap: 14px; max-width: 760px; margin-top: 28px; }
-.hero-actions a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 20px; border-radius: var(--r-4);
-  font-size: 18px; font-weight: 700; text-align: center; text-decoration: none; }
-.hero-actions .hero-primary { background: var(--band-red); color: var(--band-ink); }   /* the one filled red button on the site */
-.hero-actions .hero-primary:hover { background: color-mix(in srgb, var(--band-red) 86%, var(--band-paper)); }
+.strip-go i { width: 7px; height: 7px; border-radius: 1px; background: var(--ember); }
+/* the strip: each track drawn as what it teaches (track_art.py), in its area's hue, seen through
+   vertical slats; each stop a short tick above and below (further out for a longer stop); the
+   cinnabar line is "here". Tracks this browser has opened are full strength, the rest dimmed. */
+.strip-bars { display: flex; align-items: flex-start; gap: 1.2%; margin-top: 34px; --art-h: calc(120px * var(--strip-scale, 1)); }
+.strip-track { position: relative; flex: var(--n) 1 0; display: flex; flex-direction: column; min-width: 0; color: var(--hue, var(--muted)); }
+.strip-art { display: block; height: var(--art-h); opacity: .58;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); }
+.strip-track:has(.strip-bar:is(.is-opened, .is-here)) .strip-art { opacity: 1; }
+.strip-art .art, .track-card-art .art { display: block; width: 100%; height: 100%; }
+.art .art-hot { fill: var(--ember); }
+.art .art-hot-line { stroke: var(--ember); stroke-width: 1.6; }
+.strip .strip-group { position: absolute; left: 0; right: 0; top: -26px; height: calc(var(--art-h) + 52px); display: flex; gap: 0; }
+.strip .strip-bar { position: relative; flex: 1 1 0; max-width: none; height: 100%; background: none; }
+.strip .strip-bar::before, .strip .strip-bar::after { content: ""; position: absolute; left: 50%; width: 5px; height: 2px; margin-left: -2.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.strip .strip-bar::before { top: calc(20px - var(--d, 0px)); }
+.strip .strip-bar::after { bottom: calc(20px - var(--d, 0px)); }
+.strip .strip-bar.is-opened::before, .strip .strip-bar.is-opened::after { background: var(--ink-soft); }
+.strip .strip-bar.is-here { background: linear-gradient(var(--ember), var(--ember)) 50% 0 / 2px 100% no-repeat; }
+.strip .strip-bar.is-here::before, .strip .strip-bar.is-here::after { background: var(--ember); }
+.strip-n { margin-top: 34px; color: var(--faint); font: 10px/1 var(--mono); }
+.strip-note { margin: 12px 0 0; color: var(--faint); font: 13px/1.5 var(--body); }
+.page-home .hero-intro { max-width: 34em; margin: 0; color: var(--ink-soft); font-size: 19px; line-height: 1.65; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; max-width: 760px; margin-top: 24px; }
+.hero-actions a { flex: 1 1 13rem; display: flex; white-space: nowrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0 18px; border-radius: var(--r-6);
+  font-size: 16px; font-weight: 500; text-align: left; text-decoration: none; }
+.hero-actions .hero-primary { background: var(--ember); color: var(--on-ember); }   /* the one filled button, in the indigo */
+.hero-actions .hero-primary:hover { background: color-mix(in srgb, var(--ember) 88%, var(--ink)); }
 .hero-actions .hero-secondary { border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); color: var(--ink); font-weight: 600; }
 .hero-actions .hero-secondary:hover { border-color: var(--ink); }
 .hero-fine { margin: 16px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
@@ -174,13 +194,13 @@ html.lang-zh .page-home .hero-title { font-size: clamp(2.6rem, 6.4vw, 6rem); lin
 .page-home .prose .home-band + .home-block { margin-top: 72px; }
 .band-paper { --band-bg: var(--band-paper); --paper: var(--band-paper); --panel: var(--band-paper-2); --ink: var(--band-ink); --ink-soft: var(--band-ink);
   --muted: var(--band-muted); --faint: var(--band-muted); --rule: var(--band-rule); --rule-soft: var(--band-rule); --link: var(--band-ink); --link-hover: var(--band-ink);
-  --ember: color-mix(in srgb, var(--band-red) 80%, var(--band-ink)); --ember-bg: color-mix(in srgb, var(--band-red) 10%, transparent); --code-bg: var(--band-paper-2); }
-.band-red, .area-band { --band-bg: var(--band-red); --paper: var(--band-red); --ink: var(--band-ink); --ink-soft: var(--band-ink); --muted: var(--band-ink);
-  --rule: color-mix(in srgb, var(--band-ink) 45%, transparent); --link: var(--band-ink); --ember: var(--band-ink); }
+  --code-bg: var(--band-paper-2); }
+/* the six-area index: the page with an 8% cinnabar tint, text as usual */
+.band-red, .area-band { --band-bg: var(--band-red); --paper: var(--band-red); --rule: color-mix(in srgb, var(--ink) 16%, transparent); }
 .page-home .prose .home-band h2::before { content: none; display: none; }
-.page-home .prose .home-band h2 { margin: 0; color: var(--ink); font: var(--display-weight) clamp(2.2rem, 4.4vw, 3.75rem)/1.05 var(--display); letter-spacing: -.03em; }
+.page-home .prose .home-band h2 { margin: 0; color: var(--ink); font: var(--display-weight) clamp(1.9rem, 3.4vw, 2.75rem)/1.15 var(--display); letter-spacing: -.01em; }
 .page-home .prose .band-lead { max-width: 46em; margin: 20px 0 0; color: var(--muted); font-size: 19px; line-height: 1.65; }
-.band-red .band-lead { color: var(--ink); }
+.band-red .band-lead { color: var(--ink-soft); }
 .band-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
 .page-home .prose .band-head p { margin: 0; color: var(--muted); font-size: 15px; }
 
@@ -192,7 +212,7 @@ html.lang-zh .page-home .hero-title { font-size: clamp(2.6rem, 6.4vw, 6rem); lin
 .ex-card { min-width: 0; padding: 22px; border: 1px solid var(--rule); background: var(--panel); }
 .page-home .prose .ex-card p { margin: 0; }
 .page-home .prose .ex-name { color: var(--ink); font: var(--display-weight) 30px/1 var(--display); letter-spacing: -.02em; }
-.page-home .prose .ex-label { margin: 6px 0 18px; color: var(--ember); font: 11px/1.5 var(--mono); letter-spacing: .04em; }
+.page-home .prose .ex-label { margin: 6px 0 18px; color: var(--muted); font: 13px/1.5 var(--body); }
 .page-home .prose :is(.ex-lead, .ex-note) { color: var(--muted); font-size: 15px; line-height: 1.7; }
 .page-home .prose .ex-mono { margin: 8px 0 12px; color: var(--ink); font: 15px/2 var(--mono); }
 .page-home .prose .ex-code { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: 12.5px/1.9 var(--mono); white-space: pre; overflow-x: auto; }
@@ -201,15 +221,15 @@ html.lang-zh .page-home .hero-title { font-size: clamp(2.6rem, 6.4vw, 6rem); lin
 .ex-card.is-live .hx { margin: 0; }
 .plate { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 18px 0 0; }
 .plate div { min-width: 0; padding: 10px 12px 0 0; border-top: 1px solid var(--rule); }
-.plate dt { color: var(--muted); font: 10px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.plate dd { margin: 4px 0 0; color: var(--ink); font: 13px/1.4 var(--mono); }
+.plate dt { color: var(--faint); font: 12px/1.4 var(--body); }
+.plate dd { margin: 3px 0 0; color: var(--ink-soft); font: 14px/1.4 var(--body); font-variant-numeric: tabular-nums; }
 
 /* the area index: each area a mono line with its counts, then its names in large type */
 .prose .area-index { margin: 40px 0 0; padding: 0; list-style: none; }
 .prose .area-index .area-row { margin: 0; padding: 18px 0 22px; border-top: 1px solid var(--rule); }
 .prose .area-index p { margin: 0; }
-.prose .area-index .area-meta { color: var(--ink); font: 13px/1.5 var(--mono); }
-.prose .area-index .area-names { display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 12px; font: var(--display-weight) clamp(1.6rem, 2.9vw, 2.5rem)/1.22 var(--display); letter-spacing: -.02em; }
+.prose .area-index .area-meta { color: var(--muted); font: 14px/1.5 var(--body); font-variant-numeric: tabular-nums; }
+.prose .area-index .area-names { display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 12px; font: var(--display-weight) clamp(1.35rem, 2.3vw, 1.95rem)/1.3 var(--display); letter-spacing: 0; }
 .prose .area-index .area-link { color: var(--ink); text-decoration: none; }
 .prose .area-index .area-link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
 
@@ -217,12 +237,16 @@ html.lang-zh .page-home .hero-title { font-size: clamp(2.6rem, 6.4vw, 6rem); lin
 .track-cards { display: flex; gap: 16px; margin-top: 36px; padding-bottom: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .track-card { flex: none; width: 300px; padding: 20px; border: 1px solid var(--rule); background: var(--panel); scroll-snap-align: start; }
 .page-home .prose .track-card p { margin: 0; }
-.page-home .prose .track-card-n { color: var(--ember); font: 12px/1.5 var(--mono); }
+.page-home .prose .track-card-n { color: var(--muted); font: 13px/1.5 var(--body); font-variant-numeric: tabular-nums; }
 .page-home .prose .track-card h3 { margin: 8px 0 0; padding: 0; border: 0; font: var(--display-weight) 28px/1.1 var(--display); letter-spacing: -.02em; }
 .page-home .prose .track-card h3 a { color: var(--ink); text-decoration: none; }
 .page-home .prose .track-card h3 a:hover { text-decoration: underline; text-underline-offset: .12em; }
-.track-card-strip { height: 40px; gap: 4px; margin-top: 18px; }
-.track-card-strip .strip-bar { max-width: 8px; height: calc(var(--h) * .55); }
+.track-card-art { display: block; height: 92px; margin-top: 16px; color: var(--hue, var(--muted));
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); }
+/* under the drawing, one thin segment per stop: bright once opened */
+.track-card-strip { display: flex; align-items: stretch; gap: 3px; height: 3px; margin-top: 12px; }
+.track-card-strip .strip-bar { flex: 1 1 0; max-width: none; height: 3px; background: var(--rule); }
+.track-card-strip .strip-bar.is-opened { background: var(--ink-soft); }
 .page-home .prose .track-card-stops { margin: 14px 0 0; padding: 0; list-style: none; }
 .page-home .prose .track-card-stops li { display: flex; gap: 10px; margin: 0; padding: 3px 0; font-size: 14px; line-height: 1.5; }
 .track-card-stops .stop-n { flex: none; color: var(--muted); font: 12px/1.75 var(--mono); }
@@ -239,12 +263,16 @@ html.lang-zh .page-home .hero-title { font-size: clamp(2.6rem, 6.4vw, 6rem); lin
   .page-home .hero { padding: 44px 0 40px; }
   .page-home .hero-title { font-size: 44px; line-height: 1.02; }
   html.lang-zh .page-home .hero-title { font-size: 40px; line-height: 1.12; }
-  .strip { margin-top: 36px; --strip-scale: .62; }
+  .strip { margin-top: 0; --strip-scale: .8; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-cell { padding: 24px 20px; }
+  .hero-cell-title { border-right: 0; border-bottom: 1px solid var(--rule); }
   .strip-pos { font-size: 26px; }
-  .strip-bars { gap: 1.6%; }
-  .strip-group { gap: 1px; }
-  .strip-n { font-size: 8px; }
-  .page-home .hero-intro { margin-top: 32px; font-size: 18px; }
+  /* on a phone the strip keeps its drawings readable and scrolls sideways */
+  .strip-bars { gap: 14px; overflow-x: auto; padding: 26px 2px 4px; margin-top: 8px; scrollbar-width: none; }
+  .strip-track { flex: none; width: calc(var(--n) * 11px); }
+  .strip-n { font-size: 9px; }
+  .page-home .hero-intro { margin-top: 0; font-size: 17px; }
   .hero-actions { flex-direction: column; }
   .hero-actions a { min-height: 52px; font-size: 17px; }
   .page-home .prose .home-band { padding: 56px 0; }

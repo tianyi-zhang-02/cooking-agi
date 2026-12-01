@@ -186,7 +186,7 @@ class CurriculumTests(unittest.TestCase):
         head = build.page_header_html(kv)
         kicker = head[head.index('class="article-kicker"'):head.index('<h1>')]
         self.assertIn('#track-runs">模型怎么跑起来</a>', kicker)
-        self.assertIn('<span aria-hidden="true">02 / 07</span><span class="visually-hidden">第 2 站，共 7 站</span>', kicker)
+        self.assertIn('<span class="kicker-place">第 2 站，共 7 站</span>', kicker)
         self.assertNotIn('基础与原理', kicker)          # the page kind and category are gone
         plate = head[head.index('class="article-plate"'):]
         self.assertLess(head.index('<h1>'), head.index('class="article-plate"'))

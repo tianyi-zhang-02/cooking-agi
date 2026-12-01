@@ -41,6 +41,8 @@ import markdown
 import agent_api
 import collaboration
 import curriculum
+import figures
+import track_art
 import learning_views
 import prep_progress
 import readme_cards
@@ -2087,6 +2089,7 @@ def build_page(page: Page, terms, repo: str, known: set):
     body, toc = render_markdown(raw)
     body = code_blocks(body, code_options, str(page.src))
     body = technology_chronicle.expand(body, page.lang)
+    body = figures.tag(body)   # every figure carries its kind (figures.py)
     used = []
     if page.lang == "zh":
         body, used = annotate(body, glossary_for_page(page, terms))
@@ -2454,8 +2457,9 @@ def strip_bars(page, zone, track_number: int) -> str:
             continue
         minutes = source_minutes(stop["note"])
         height = max(6, min(72, round(4 + minutes * 2.4)))
+        reach = min(18, round(minutes * .9))   # the tick's distance from the drawing: a longer stop reaches further
         bars.append(
-            f'<span class="strip-bar" style="--h: {height}px" data-progress-id="{prep_progress.identifier(stop["note"])}" '
+            f'<span class="strip-bar" style="--h: {height}px; --d: {reach}px" data-progress-id="{prep_progress.identifier(stop["note"])}" '
             f'data-href="{html.escape(page.rel(target.url), quote=True)}" data-pos="{index + 1:02d} / {total:02d}" '
             f'data-track="{html.escape(zone[lang], quote=True)}" data-stop="{html.escape(stop[lang], quote=True)}" '
             f'data-min="{minutes}"></span>')
@@ -2467,10 +2471,13 @@ def stop_strip_html(page) -> str:
     each group. The first stop starts as "here"; reader-hub.js moves it for a returning reader."""
     groups = []
     number = 0
-    for _, tracks, _ in map_areas():
+    for area, tracks, _ in map_areas():
         for zone in tracks:
             number += 1
-            groups.append(f'<span class="strip-track" style="--n: {len(zone["stops"])}">'
+            # the track drawn as what it teaches (track_art.py), in its area's hue, behind slats;
+            # the stops sit over it as ticks above and below, and the red line marks "here"
+            groups.append(f'<span class="strip-track" style="--n: {len(zone["stops"])}; --hue: var(--hue-{html.escape(area["id"], quote=True)})">'
+                          f'<span class="strip-art">{track_art.svg(zone["id"], len(zone["stops"]))}</span>'
                           f'<span class="strip-group">{strip_bars(page, zone, number)}</span>'
                           f'<span class="strip-n">{number:02d}</span></span>')
     markup = "".join(groups)
@@ -2527,9 +2534,10 @@ def track_cards_html(page) -> str:
             plate = (f'<dl class="plate"><div><dt>{"站" if zh else "Stops"}</dt><dd>{len(zone["stops"])}</dd></div>'
                      f'<div><dt>{"分钟" if zh else "Minutes"}</dt><dd>{"约 " if zh else "~"}{minutes}</dd></div>'
                      f'<div><dt>{"读过" if zh else "Opened"}</dt><dd data-card-opened>0</dd></div></dl>')
-            cards.append(f'<article class="track-card" data-card-track="{html.escape(zone["id"], quote=True)}">'
+            cards.append(f'<article class="track-card" data-card-track="{html.escape(zone["id"], quote=True)}" style="--hue: var(--hue-{html.escape(area["id"], quote=True)})">'
                          f'<p class="track-card-n">{number:02d} · {html.escape(area[lang])}</p>'
                          f'<h3><a class="track-card-title" href="{source_link(page, "learn/README.md", "track-" + zone["id"])}">{html.escape(zone[lang])}</a></h3>'
+                         f'<span class="track-card-art">{track_art.svg(zone["id"], len(zone["stops"]))}</span>'
                          f'<span class="strip-group track-card-strip" aria-hidden="true">{strip_bars(page, zone, number)}</span>'
                          f'<ol class="track-card-stops">{"".join(items)}{more}</ol>{plate}</article>')
     return f'<div class="track-cards" role="list">{"".join(cards)}</div>'
@@ -2561,24 +2569,26 @@ def hero_html(page) -> str:
                  f'{"English" if zh else "中文"}</a>')
     fill = lambda text: (text.replace("{tracks}", str(tracks)).replace("{stops}", str(stops))
                          .replace("{notes}", str(foundation_count())))
-    strip_note = (f"{stops} 站 · {tracks} 条学习线 · 每根细条一站，高度是阅读分钟" if zh
-                  else f"{stops} stops · {tracks} tracks · one bar per stop, its height the reading time")
-    return (f'<section class="hero" aria-label="{label}"><div class="hero-inner">'
-            f'<p class="hero-eyebrow">{html.escape(cover["eyebrow_" + lang])}</p>'
-            f'<h1 class="hero-title">{title}</h1>'
-            f'<span id="_1"></span><span id="start-here"></span>'
+    strip_note = (f"{tracks} 条学习线 · {stops} 站 · 每段画的是这条线讲的东西，上下的短横是它的站，站越长离得越远" if zh
+                  else f"{tracks} tracks · {stops} stops · each part drawn as what its track teaches; the ticks are its stops, further out for a longer stop")
+    # the cover is a grid of hairline cells: the title, the lead with the two ways in, and the
+    # strip across the full width (round 8)
+    return (f'<section class="hero" aria-label="{label}"><div class="hero-inner hero-grid">'
+            f'<div class="hero-cell hero-cell-title"><p class="hero-eyebrow">{html.escape(cover["eyebrow_" + lang])}</p>'
+            f'<h1 class="hero-title">{title}</h1></div>'
+            f'<div class="hero-cell hero-cell-lead"><p class="hero-intro">{esc(fill(cover["lead_" + lang]))}</p>'
+            f'<div class="hero-actions"><a class="hero-primary" href="{esc(source_href(page, "learn/start-small.md"))}">'
+            f'{esc(cover["start_" + lang])}</a>'
+            f'<a class="hero-secondary" href="{esc(source_href(page, "learn/README.md#tracks"))}">{esc(cover["tracks_" + lang])}</a></div>'
+            f'<p class="hero-fine">{esc(cover["fine_" + lang])}<span class="hero-language">{esc(cover["reading_" + lang])}{other}</span></p></div>'
+            f'<div class="hero-cell hero-cell-strip"><span id="_1"></span><span id="start-here"></span>'
             f'<div class="strip" data-reader-return data-tracks="{reader_tracks(page)}">'
             f'<div class="strip-readout" aria-live="polite"><p class="strip-pos" data-strip-pos>01 / {len(first["stops"]):02d}</p>'
             f'<p class="strip-where" data-strip-where>{esc(where)}</p>'
             f'<a class="strip-go" data-strip-go href="{esc(page.rel(first_target.url))}"><i aria-hidden="true"></i>'
             f'<span data-strip-label>{"从这里开始" if zh else "Start here"}</span></a></div>'
             f'<div class="strip-bars" aria-hidden="true">{stop_strip_html(page)}</div>'
-            f'<p class="strip-note">{esc(strip_note)}</p></div>'
-            f'<p class="hero-intro">{esc(fill(cover["lead_" + lang]))}</p>'
-            f'<div class="hero-actions"><a class="hero-primary" href="{esc(source_href(page, "learn/start-small.md"))}">'
-            f'{esc(cover["start_" + lang])}</a>'
-            f'<a class="hero-secondary" href="{esc(source_href(page, "learn/README.md#tracks"))}">{esc(cover["tracks_" + lang])}</a></div>'
-            f'<p class="hero-fine">{esc(cover["fine_" + lang])}<span class="hero-language">{esc(cover["reading_" + lang])}{other}</span></p>'
+            f'<p class="strip-note">{esc(strip_note)}</p></div></div>'
             f'</div></section>')
 
 
@@ -2652,9 +2662,9 @@ def stop_link(page, note, text=None):
 
 
 def page_header_html(page):
-    """Above the title, where the note sits on the one map: a red dot, the track and the stop as a
-    mono readout ("模型怎么学 · 02 / 08"). Under it, one plate of labelled readouts: reading time,
-    review date and, for a stop, what to read first and the next stop."""
+    """Above the title, where the note sits on the one map: a cinnabar dot, the track and the stop
+    ("模型怎么学 · 第 2 站，共 8 站"). Under it, one plate of labelled readouts: reading time, review
+    date and, for a stop, what to read first and the next stop."""
     zh = page.lang == "zh"
     bank = note_source(page) == QUESTION_BANK
     cells = []
@@ -2682,11 +2692,7 @@ def page_header_html(page):
     area_html = html.escape(area)
     if href:
         area_html = f'<a href="{html.escape(page.rel(href), quote=True)}">{area_html}</a>'
-    if zone is not None and index is not None:   # a stop: "02 / 08", spoken in full
-        place_html = (f'<span aria-hidden="true">{index + 1:02d} / {len(zone["stops"]):02d}</span>'
-                      f'<span class="visually-hidden">{html.escape(place)}</span>')
-    else:
-        place_html = html.escape(place)
+    place_html = html.escape(place)   # "第 2 站，共 8 站" in the reading face, not a mono readout
     kicker = ('<i class="kicker-dot" aria-hidden="true"></i>' + area_html
               + (f' <span aria-hidden="true">·</span> <span class="kicker-place">{place_html}</span>' if place else ""))
     plate = "".join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in cells)
@@ -2727,7 +2733,7 @@ def reading_bar_html(page):
         label = f'{k + 1:02d} · {stop[lang]}'
         segs.append(f'<li><a class="rb-seg{" is-here" if here else ""}" href="{html.escape(page.rel(t.url), quote=True)}" '
                      f'data-progress-id="{pid}" title="{html.escape(label, quote=True)}"{" aria-current=\"page\"" if here else ""}>'
-                     f'<span class="rb-bar"></span><span class="rb-n">{k + 1:02d}</span><span class="visually-hidden">{html.escape(stop[lang])}</span></a></li>')
+                     f'<span class="rb-bar"></span><span class="visually-hidden">{html.escape(stop[lang])}</span></a></li>')
         rows.append(f'<li><a class="rb-stop{" is-here" if here else ""}" href="{html.escape(page.rel(t.url), quote=True)}" data-progress-id="{pid}">'
                     f'<span class="rb-n">{k + 1:02d}</span><span>{html.escape(stop[lang])}</span></a></li>')
     if not stops:   # a shelf: its notes
@@ -2788,6 +2794,14 @@ def page_nav_html(page):
         learn = BY_SRC.get("learn/README.md", {}).get(page.lang)
         if zone.get("stops") and learn:
             href, text = page.rel(learn.url) + f'#track-{zone["id"]}', ("回到这条线 · " if zh else "Back to the track · ") + zone["zh" if zh else "en"]
+            # and this track's questions on the self-check page (round 8): the end of a stop is where
+            # a reader checks what stayed
+            bank = BY_SRC.get(QUESTION_BANK, {}).get(page.lang)
+            if bank:
+                check = (f'<a class="page-turn-check" href="{html.escape(page.rel(bank.url) + "#q-" + zone["id"], quote=True)}">'
+                         f'{"这条线的自测题" if zh else "This track's questions"} <span aria-hidden="true">→</span></a>')
+                return (f'<nav class="page-turn page-turn-back" aria-label="{"继续阅读" if zh else "Continue reading"}">'
+                        f'<a href="{html.escape(href, quote=True)}">{html.escape(text)}</a>{check}</nav>')
         else:
             home = BY_SRC.get(group.get("home", ""), {}).get(page.lang)
             if not home or home.url == page.url:
@@ -3008,7 +3022,7 @@ def assemble(page, sections, nav, built, template):
     twitter_card = "summary_large_image"
     description = share_description(page) or site["tagline_zh" if zh else "tagline_en"]
     has_learning_views = learning_views.supports(page, ROOT)
-    content = learning_views.render(page.lang, page.body) if has_learning_views else page.body
+    content = figures.tag(learning_views.render(page.lang, page.body)) if has_learning_views else page.body
     if has_learning_views:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/learning-views.css?v={built}">\n<script defer src="{prefix}static/learning-views.js?v={built}"></script>\n</head>')
     # the reader's own records (saved notes, reading history, positions) and the reading drawer
@@ -3073,7 +3087,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{mobile_toc}}", mobile_toc_html(page))
             .replace("{{toc_label}}", "本页目录" if zh else "On this page")
             .replace("{{skip_label}}", "跳到正文" if zh else "Skip to content")
-            .replace("{{menu_label}}", "打开目录" if zh else "Open navigation")
+            .replace("{{menu_label}}", "全部笔记" if zh else "All notes")
             .replace("{{menu_text}}", "全部笔记" if zh else "All notes")
             .replace("{{theme_label}}", "切换明暗主题" if zh else "Toggle color theme")
             .replace("{{search_ph}}", "搜索笔记" if zh else "Search notes")

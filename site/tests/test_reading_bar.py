@@ -67,7 +67,7 @@ class ReadingBarTests(unittest.TestCase):
     def test_the_head_is_a_place_line_and_one_plate(self):
         head = build.page_header_html(self.page("00-foundations/deep-dives/training-step.md"))
         self.assertIn('class="kicker-dot"', head)
-        self.assertIn(">02 / 08<", head)
+        self.assertIn("第 2 站，共 8 站", head)          # in the reading face, not a mono readout
         cells = re.findall(r"<dt>([^<]+)</dt>", head)
         self.assertEqual(cells[0], "时长")
         self.assertIn("先读", cells)
@@ -79,9 +79,11 @@ class ReadingBarTests(unittest.TestCase):
         script = (STATIC / "reading-bar.js").read_text(encoding="utf-8")
         self.assertNotIn("setInterval", script)
         self.assertNotIn("setTimeout", script)
+        self.assertIn("requestAnimationFrame", script)
         self.assertIn("openedNotes", script)
         styles = (STATIC / "sidebar.css").read_text(encoding="utf-8")
-        self.assertIn("html.has-reading-bar body { padding-bottom: 64px; }", styles)
+        self.assertIn("html.has-reading-bar body { padding-bottom: 48px; }", styles)
+        self.assertIn("is-tucked", script)                 # tucked away only by the reader's own scrolling
 
 
 if __name__ == "__main__":

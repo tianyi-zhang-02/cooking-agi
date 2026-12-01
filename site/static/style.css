@@ -15,17 +15,23 @@
    accent. Night is the site's own look and Daylight the same page in daylight; a first visit
    gets whichever the reader's system asks for (template.html). Reading text is one colour,
    --ink-soft, in both: headings, bold and tables differ by weight and size, not brightness. */
+/* 靛 (round 8): the greys lean a little blue-violet, so the page and its one accent belong
+   together. Reading text 11.5:1, titles 14.6:1; the indigo marks "where you are" and the one
+   primary button, and a lighter lavender carries links and labels. */
 :root {
   color-scheme: dark;
-  --paper: #0D0D0B; --panel: #171714;
-  --ink: #ECE8DC; --ink-soft: #D2CEC3; --muted: #9E9B90; --faint: #77756C;
-  --rule: #2A2A26; --rule-soft: #1D1D1A;
-  --link: #ECE8DC; --link-hover: #FF6638;
-  --ember: #FF4A1C; --ember-bg: rgba(255, 74, 28, .12);
-  --code-bg: #161614; --mark: rgba(255, 74, 28, .22);
-  /* the bands on the home page: paper, and one band of the red with dark text on it */
-  --band-paper: #EBE8DF; --band-paper-2: #F4F2EC; --band-ink: #15140F; --band-muted: #5E5A51; --band-rule: rgba(21, 20, 15, .16);
-  --band-red: #FF4A1C;
+  --paper: #13151C; --panel: #1A1D26;
+  --ink: #E3E6F0; --ink-soft: #C8CDDC; --muted: #8F96AA; --faint: #6F768A;
+  --rule: #2A2F3D; --rule-soft: #20242F;
+  --link: #C3CAFF; --link-hover: #E0E4FF;
+  --ember: #8D9CFF; --ember-bg: rgba(141, 156, 255, .12); --on-ember: #13151C;
+  --ember-soft: #C3CAFF;   /* the accent's lighter step: links and labels */
+  --code-bg: #171A22; --mark: rgba(141, 156, 255, .22);
+  /* the home bands: a raised surface, and one band tinted with the indigo (8%) */
+  --band-paper: #1A1D26; --band-paper-2: #20242F; --band-ink: #E3E6F0; --band-muted: #8F96AA; --band-rule: #2A2F3D;
+  --band-red: #1D202E;
+  /* one soft hue per area, for the drawings on the cover and the track cards */
+  --hue-works: #B7C0E8; --hue-runs: #9FC9C4; --hue-uses: #C6B7E2; --hue-builds: #D9C3A5;
   /* states, the same in both themes: a wrong step in a widget, an open question, a star */
   --bad: #d6455a; --warn: #e9a23b; --star: #f5b83d;
   /* data in the labs' drawings: Q = blue (attention), K = warm (FFN, experts, what changes), V = green
@@ -52,13 +58,16 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #EBE8DF; --panel: #F4F2EC;
-  --ink: #15140F; --ink-soft: #26241E; --muted: #5E5A51; --faint: #625E55;
-  --rule: #D3CFC4; --rule-soft: #E0DDD3;
-  --link: #15140F; --link-hover: #A62A09;
-  --ember: #A82B09; --ember-bg: rgba(168, 43, 9, .09);
-  --code-bg: #E4E1D8; --mark: rgba(168, 43, 9, .14);
-  --band-paper: #F4F2EC; --band-paper-2: #FBFAF6;
+  --paper: #ECEEF4; --panel: #F6F7FB;
+  --ink: #12141C; --ink-soft: #2A2F3D; --muted: #565D71; --faint: #5F667A;
+  --rule: #D5D9E4; --rule-soft: #E2E5ED;
+  --link: #3B4BD6; --link-hover: #2B39B0;
+  --ember: #3B4BD6; --ember-bg: rgba(59, 75, 214, .09); --on-ember: #FFFFFF;
+  --ember-soft: #3B4BD6;
+  --code-bg: #E8EBF2; --mark: rgba(59, 75, 214, .14);
+  --band-paper: #F6F7FB; --band-paper-2: #FFFFFF; --band-ink: #12141C; --band-muted: #565D71; --band-rule: #D5D9E4;
+  --band-red: #DEE1F2;
+  --hue-works: #4F5A8C; --hue-runs: #3F6E69; --hue-uses: #6A5590; --hue-builds: #7D6440;
   --c-q: #2b6aa6; --c-q-soft: rgba(43, 106, 166, .10);
   --c-k: #c8501e; --c-k-soft: rgba(200, 80, 30, .10);
   --c-v: #16996b; --c-v-soft: rgba(22, 153, 107, .10);
@@ -97,7 +106,7 @@
   /* the book face for section and note titles: system serifs only, no web fonts; Chinese falls back to the sans */
   /* titles: a heavy grotesk (system faces; Chinese stops at the heaviest the system has) */
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --display-weight: 800;
+  --display-weight: 500;   /* big but not heavy: titles at 500, the cover at 600 */
 }
 html.lang-zh { --lh-48: 3.75rem; --lh-36: 2.8125rem; --lh-24: 2.1875rem; --lh-19: 1.875rem; --lh-16: 1.5625rem; }
 @media (max-width: 640px) {
@@ -748,7 +757,7 @@ main { padding-top: 2.8rem; }
   background: linear-gradient(var(--ember), color-mix(in srgb, var(--ember) 8%, transparent));
 }
 /* where the note sits on the map: "track · stop 2 of 8", in plain case */
-.article-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; margin-bottom: 1rem; font: var(--fs-13)/1.4 var(--mono); color: var(--ink-soft); }
+.article-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; margin-bottom: 1rem; font: var(--fs-14)/1.5 var(--body); font-variant-numeric: tabular-nums; color: var(--muted); }
 .article-head h1 {
   max-width: 15ch; margin: 0; font-size: clamp(2.35rem, 4.6vw, 4.25rem);
   line-height: 1.05; letter-spacing: -.045em; font-weight: 650; text-wrap: balance;

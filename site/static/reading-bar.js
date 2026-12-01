@@ -2,7 +2,8 @@
   "use strict";
   /* The reading bar at the bottom of a note: its name opens the whole track (or shelf) above it,
      Escape or a click elsewhere closes it, and stops opened in this browser read bright, from the
-     same records as the drawer and My reading (reader-hub.js). Nothing moves on its own. */
+     same records as the drawer and My reading (reader-hub.js). It moves only with the reader's own
+     scrolling: tucked away going down, back going up or at the end. */
   var bar = document.querySelector("[data-reading-bar]");
   if (!bar) return;
   var button = bar.querySelector(".rb-name");
@@ -37,6 +38,22 @@
     });
   }
   markOpened();
+
+  // Out of the way while reading down; back when the reader scrolls up, reaches the end, or opens it.
+  var lastY = window.scrollY;
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var y = window.scrollY;
+    var atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 240;
+    if (!panel.hidden || atEnd || y < 120 || y < lastY - 6) bar.classList.remove("is-tucked");
+    else if (y > lastY + 6) bar.classList.add("is-tucked");
+    if (Math.abs(y - lastY) > 6) lastY = y;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  bar.addEventListener("focusin", function () { bar.classList.remove("is-tucked"); });
   window.addEventListener("notes:prep-storage", markOpened);
   window.addEventListener("notes:prep-restored", markOpened);
   window.addEventListener("storage", markOpened);

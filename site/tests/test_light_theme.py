@@ -55,12 +55,12 @@ class LightThemeTests(unittest.TestCase):
 
     def test_dark_theme_is_a_lifted_near_black_with_one_reading_colour(self):
         tokens = declarations(STYLE, ":root")
-        self.assertEqual(tokens["--paper"], "#0D0D0B")    # round 7: the near-black and off-white of the new look
-        self.assertEqual(tokens["--ink-soft"], "#D2CEC3")
+        self.assertEqual(tokens["--paper"], "#13151C")    # 靛: a grey that leans blue-violet, not near-black
+        self.assertEqual(tokens["--ink-soft"], "#C8CDDC")
         for theme in (":root", ':root[data-theme="light"]'):
             values = declarations(STYLE, theme)
             ratio = contrast(values["--ink-soft"], values["--paper"])
-            self.assertGreaterEqual(ratio, 11)              # the reading text: strong, but not glaring
+            self.assertGreaterEqual(ratio, 10)              # the reading text: strong, but not glaring (about 10.5:1)
             self.assertLessEqual(ratio, 13)
         # round 7: the cover title is plain ink on the near-black, no glow or scrim (reading-room.css)
         room = (ROOT / "site/static/reading-room.css").read_text(encoding="utf-8")

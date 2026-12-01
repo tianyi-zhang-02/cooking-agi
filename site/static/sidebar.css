@@ -48,7 +48,7 @@
 .drawer-stops a { grid-template-columns: 1.7rem minmax(0, 1fr) 10px; gap: .2rem; }
 .drawer-stops .stop-n { color: var(--faint); font: var(--fs-12)/1.5 var(--mono); font-variant-numeric: tabular-nums; }
 .drawer-stops a.is-opened, .drawer a.active { color: var(--ink); }
-.drawer a.active::after { content: ""; width: 6px; height: 6px; align-self: center; border-radius: 50%; background: var(--ember); }
+.drawer a.active::after { content: ""; width: 6px; height: 6px; align-self: center; border-radius: 1px; background: var(--ember); }
 .drawer-track { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--rule-soft); }
 .drawer-track-head { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding: .2rem .6rem .35rem; }
 .drawer-track-name, .drawer-track-name a { color: var(--ink); font: 600 var(--fs-14)/1.5 var(--body); }
@@ -69,36 +69,50 @@
   .drawer-list a, .drawer-stops a, .drawer-more > summary { min-height: 44px; align-content: center; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { .drawer-more > summary::before { transition: none; } }
+/* the top bar names the drawer: "全部笔记 / All notes" beside its icon, from tablet width up */
+.topbar .menu .menu-text { display: none; }
+@media (min-width: 760px) {
+  .topbar .menu:has(.menu-text) { width: auto; gap: 8px; padding: 0 12px; font: 500 var(--fs-14)/1 var(--body); }
+  .topbar .menu .menu-text { display: inline; }
+}
+
+/* the end of a stop: back to the track, and the track's questions */
+.page-turn.page-turn-back { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+.page-turn-back a { color: var(--ink-soft); }
+.page-turn-back .page-turn-check { color: var(--ember-soft); }
+
 /* text for screen readers only */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* under the title: one plate of labelled readouts, mono, on a hairline */
 .article-plate { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0 20px; margin: 22px 0 0; padding: 0; }
 .article-plate > div { min-width: 0; padding-top: 10px; border-top: 1px solid var(--rule); }
-.article-plate dt { color: var(--faint); font: var(--fs-11)/1.5 var(--mono); letter-spacing: .04em; }
-.article-plate dd { margin: 4px 0 0; color: var(--ink); font: var(--fs-13)/1.55 var(--mono); overflow-wrap: anywhere; }
-.article-plate a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; }
+.article-plate dt { color: var(--faint); font: var(--fs-12)/1.5 var(--body); }
+.article-plate dd { margin: 3px 0 0; color: var(--ink-soft); font: var(--fs-14)/1.55 var(--body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.article-plate a { color: var(--ember-soft); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; }
 .article-plate a:hover { text-decoration-color: currentColor; }
-.kicker-dot { flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); }
+.kicker-dot { flex: none; align-self: center; width: 6px; height: 6px; border-radius: 1px; background: var(--ember); }
 
 /* the reading bar: fixed at the bottom of a note. The track's name opens the whole track above it;
    the stops are segments (opened ones bright, a red line on this one); then the previous and next stop. */
-.reading-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--rule); color: var(--ink); font: var(--fs-14)/1.4 var(--body); }
-.rb-row { display: flex; align-items: center; gap: 22px; height: 60px; padding: 0 max(20px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(20px, env(safe-area-inset-left)); }
-.rb-name { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; max-width: 16rem; padding: 0 4px; border: 0; background: none; color: var(--ink); font: 600 var(--fs-14)/1.3 var(--body); cursor: pointer; }
+.reading-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--panel) 94%, transparent); border-top: 1px solid var(--rule); color: var(--ink); font: var(--fs-13)/1.4 var(--body); transition: transform .25s ease; }
+/* tucked away while reading down; back on the way up, at the end, or while the track is open */
+.reading-bar.is-tucked { transform: translateY(100%); }
+.rb-row { display: flex; align-items: center; gap: 20px; height: 44px; padding: 0 max(20px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(20px, env(safe-area-inset-left)); }
+.rb-name { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 16rem; padding: 0 4px; border: 0; background: none; color: var(--ink-soft); font: 500 var(--fs-13)/1.3 var(--body); cursor: pointer; }
 .rb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
+.rb-dot { flex: none; width: 6px; height: 6px; border-radius: 1px; background: var(--ember); }
 .rb-count { color: var(--muted); font: var(--fs-12)/1 var(--mono); }
 .rb-caret { color: var(--muted); }
 .rb-name[aria-expanded="true"] .rb-caret { display: inline-block; transform: rotate(180deg); }
 .rb-segs { flex: 1; min-width: 0; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .rb-segs li { flex: 1; min-width: 0; margin: 0; }
-.rb-seg { display: block; padding: 12px 0 2px; color: var(--faint); text-decoration: none; }
-.rb-bar { position: relative; display: block; height: 4px; background: var(--rule); }
+.rb-seg { display: block; padding: 20px 0; color: var(--faint); text-decoration: none; }
+.rb-bar { position: relative; display: block; height: 3px; background: var(--rule); }
 .rb-seg.is-opened .rb-bar { background: var(--muted); }
 .rb-seg.is-here { color: var(--ink); }
-.rb-seg.is-here .rb-bar { background: var(--ink); }
-.rb-seg.is-here .rb-bar::after { content: ""; position: absolute; left: 50%; top: -9px; width: 2px; height: 22px; background: var(--ember); }
+.rb-seg.is-here .rb-bar { background: var(--ink-soft); }
+.rb-seg.is-here .rb-bar::after { content: ""; position: absolute; left: 50%; top: -6px; width: 2px; height: 15px; background: var(--ember); }
 .rb-seg:hover .rb-bar { background: var(--ink-soft); }
 .rb-n { display: block; margin-top: 6px; font: var(--fs-11)/1 var(--mono); }
 .rb-turn { flex: none; display: flex; gap: 20px; }
@@ -115,16 +129,17 @@
 .rb-stop.is-opened, .rb-stop:hover { color: var(--ink); }
 .rb-stop.is-here { color: var(--ink); }
 .rb-stop.is-here .rb-n { color: var(--ember); }
-.rb-stop.is-here::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); }
+.rb-stop.is-here::after { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--ember); }
 .reading-bar :is(a, button):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-html.has-reading-bar body { padding-bottom: 64px; }
+html.has-reading-bar body { padding-bottom: 48px; }
 @media (max-width: 760px) {
-  .rb-row { gap: 12px; height: 56px; }
+  .rb-row { gap: 12px; height: 48px; }
   .rb-label, .rb-n:not(.rb-stop .rb-n), .rb-turn-label { display: none; }   /* arrows only: back and on, 44px each */
-  .rb-seg { padding: 8px 0; }
+  .rb-seg { padding: 22px 0; }
   .rb-segs { gap: 3px; }
   .rb-turn a { min-width: 44px; justify-content: center; font-size: var(--fs-16); }
 }
+@media (prefers-reduced-motion: reduce) { .reading-bar { transition: none; } }
 @media print { .reading-bar { display: none !important; } }
 
 .note-tools { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; align-items: baseline; margin-top: 1.2rem; font: var(--fs-12)/1.6 var(--sans); }
