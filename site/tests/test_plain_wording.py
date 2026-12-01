@@ -77,7 +77,7 @@ class PlainWordingTest(unittest.TestCase):
                 page = build.BY_SRC[build.QUESTION_BANK][language]
                 build.build_page(page, [], self.nav["site"]["repo"], {p.url for p in self.pages})
                 head = build.page_header_html(page)
-                meta = re.search(r'<div class="article-meta">(.*?)</div>', head, re.S).group(1)
+                meta = re.search(r'<dl class="article-plate">(.*?)</dl>', head, re.S).group(1)
                 self.assertIn(build.bank_meta(language), meta)
                 self.assertNotRegex(meta, r"分钟|min read")
                 self.assertNotIn('class="qb-count"', page.body)

@@ -74,7 +74,9 @@ class SystemExperienceNotesTests(unittest.TestCase):
             systems = next(section for section in sections if section["dir"] == "06-systems")
             self.assertEqual(systems["group"], "systems")
             self.assertEqual([pair["zh"].src.stem for pair in systems["pages"]],
-                             ["README", "agent-observability", "failure-and-recovery", "human-in-the-loop", "decision-support"])
+                             ["README", "README", "README", "agent-observability", "failure-and-recovery", "human-in-the-loop", "decision-support"])
+            # round 7: model experience and Personal AGI joined this topic ("系统与体验") on the Agent track
+            self.assertEqual([pair["zh"].src.parent.name for pair in systems["pages"]][:3], ["06-systems", "08-model-experience", "09-personal-agi"])
             catalog = prep_progress.catalog(build.BY_SRC)["notes"]
             for chapter in CHAPTERS:
                 note = catalog[prep_progress.identifier(chapter + ".md")]

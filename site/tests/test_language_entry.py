@@ -65,9 +65,9 @@ class LanguageEntryTests(unittest.TestCase):
                                      'class': 'lang-' + language}), elements)
             switches = [attrs for tag, attrs in elements if tag == 'a' and attrs.get('class') == 'lang-btn']
             self.assertEqual([attrs['href'] for attrs in switches], [target])
-            self.assertIn(html.escape(build.home_data()['cover']['ways_' + language]), output)   # the three ways in
+            self.assertIn(html.escape(build.home_data()['cover']['start_' + language]), output)   # the one red button
             self.assertIn('class="hero"', output)
-            self.assertIn('class="hero-search" data-search-open hidden', output)   # search.js shows it
+            self.assertIn('class="strip"', output)   # the stop strip on the cover
             self.assertNotIn('{{', output)
 
     def test_brand_matches_navigation_readmes_and_hero_assets(self):
@@ -136,36 +136,34 @@ class LanguageEntryTests(unittest.TestCase):
         build.build_page(page, [], self.nav['site']['repo'], self.known)
         return page, build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
 
-    def test_home_cover_offers_three_ways_and_names_the_language(self):
-        # issue #77 kept: the home page goes straight on, now from the three ways on the cover
-        expected = {'en': (['learn/start-small.en.html', 'learn/index.en.html#tracks', 'learn/self-check.en.html#random'],
-                           'Reading in English', 'index.zh.html', 'zh'),
-                    'zh': (['learn/start-small.html', 'learn/index.html#tracks', 'learn/self-check.html#random'],
-                           '正在读中文版', 'index.html?lang=en', 'en')}
-        for language, (targets, reading, other, switch) in expected.items():
+    def test_home_cover_starts_one_way_and_names_the_language(self):
+        # issue #77 kept: the home page goes straight on, now from one red button and the strip
+        expected = {'en': ('learn/start-small.en.html', 'learn/index.en.html#tracks', 'Reading in English', 'index.zh.html', 'zh',
+                           '00-foundations/from-linear-to-neural.en.html'),
+                    'zh': ('learn/start-small.html', 'learn/index.html#tracks', '正在读中文版', 'index.html?lang=en', 'en',
+                           '00-foundations/from-linear-to-neural.html')}
+        for language, (start, tracks_href, reading, other, switch, first_stop) in expected.items():
             with self.subTest(language=language):
                 page, output = self.home_output(language)
                 self.assertEqual(build.page_nav_html(page), '')
-                ways = re.search(r'<nav class="hero-ways".*?</nav>', output, re.S).group()
-                self.assertEqual(re.findall(r'class="hero-way[^"]*" href="([^"]+)"', ways), targets)
-                self.assertEqual(ways.count('is-lead'), 1)
-                self.assertIn(reading, ways)
-                self.assertRegex(ways, rf'href="{re.escape(other)}"[^>]*data-language-switch="{switch}"')
+                self.assertRegex(output, rf'<a class="hero-primary" href="{re.escape(start)}">')
+                self.assertRegex(output, rf'<a class="hero-secondary" href="{re.escape(tracks_href)}">')
+                fine = re.search(r'<p class="hero-fine">.*?</p>', output, re.S).group()
+                self.assertIn(reading, fine)
+                self.assertRegex(fine, rf'href="{re.escape(other)}"[^>]*data-language-switch="{switch}"')
+                self.assertIn(str(build.foundation_count()), re.search(r'<p class="hero-intro">.*?</p>', output, re.S).group())
+                # the strip: the reader's tracks as data; reader-hub.js moves the red line, the build draws the bars
+                strip = re.search(r'<div class="strip" data-reader-return data-tracks="([^"]*)">', output)
+                self.assertIsNotNone(strip)
                 tracks, stops = build.track_counts()
-                self.assertIn(f'{tracks}', ways)
-                self.assertIn(f'{stops}', ways)
-                # the returning reader's panel is an empty slot with the track data; reader-hub.js fills it
-                slot = re.search(r'<div class="hero-return" data-reader-return data-tracks="([^"]*)"([^>]*)></div>', output)
-                self.assertIsNotNone(slot)
-                data = json.loads(html.unescape(slot.group(1)))
+                data = json.loads(html.unescape(strip.group(1)))
                 self.assertEqual(len(data), tracks)
                 self.assertEqual(sum(len(track['stops']) for track in data), stops)
                 for track in data:
                     self.assertTrue(track['href'].endswith('#track-' + track['id']))
                     for stop in track['stops']:
                         self.assertRegex(stop['id'], r'^note-[a-f0-9]{16}$')
-                for attribute in ('data-saved-href', 'data-tracks-href', 'data-check-href', 'data-reading-href'):
-                    self.assertIn(attribute, slot.group(2))
+                self.assertRegex(output, rf'<a class="strip-go" data-strip-go href="{re.escape(first_stop)}">')
 
     def test_home_navigation_stays_in_its_language(self):
         for language in ['en', 'zh']:
@@ -203,22 +201,22 @@ class LanguageEntryTests(unittest.TestCase):
             with self.subTest(language=language):
                 page = self.home[language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
-                heads = re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)
-                self.assertEqual(heads[:3], [data['doors'][language], data['example'][language], data['updates'][language]])
-                self.assertNotIn('interview-coach" aria', page.body)       # the coach left with the interview skill
-                # three doors: the tracks, the self-check questions and Tech history, named in home.toml
-                doors = re.findall(r'<a class="home-door" href="([^"]+)"><svg.*?</svg><strong>(.*?)</strong><span>(.*?)</span><small>(.*?)</small></a>', page.body, re.S)
-                self.assertEqual([title for _, title, _, _ in doors], [door[language] for door in data['doors']['door']])
-                for (_, _, blurb, _), door in zip(doors, data['doors']['door']):
-                    self.assertEqual(html.unescape(blurb), door['blurb_' + language])
+                heads = [html.unescape(h) for h in re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
                 tracks, stops = build.track_counts()
-                self.assertIn(f'{tracks}', doors[0][3])
-                self.assertIn(f'{stops}', doors[0][3])
-                questions, answered = build.bank_counts(language)
-                self.assertIn(f'{questions}', doors[1][3])
-                self.assertIn(f'{answered}', doors[1][3])
-                first, last, moments = build.history_span()
-                self.assertIn(str(moments), doors[2][3])
+                notes, areas = str(build.foundation_count()), build.count_word(len(build.map_areas()), language == 'zh')
+                fill = lambda text: (text.replace('{notes}', notes).replace('{areas}', areas)
+                                     .replace('{tracks}', str(tracks)).replace('{stops}', str(stops)))
+                self.assertEqual(heads[:4], [data['example'][language], fill(data['areas'][language]),
+                                             fill(data['tracks'][language]), data['updates'][language]])
+                self.assertNotIn('interview-coach" aria', page.body)       # the coach left with the interview skill
+                # every count on the bands comes from the navigation, never from home.toml
+                for row, (area, tracks_in, shelves) in zip(re.findall(r'<p class="area-meta">(.*?)</p>', page.body), build.map_areas()):
+                    if tracks_in:
+                        self.assertIn(f'{len(tracks_in)} ', row)
+                        self.assertIn(f'{sum(len(z["stops"]) for z in tracks_in)} ', row)
+                    else:
+                        self.assertIn(f'{sum(build.group_notes(g["id"]) for g in shelves)} ', row)
+                self.assertNotIn('home-door', page.body)
                 # recent updates: the page's own title, newest first
                 items = data['updates']['item']
                 self.assertEqual([item['date'] for item in items], sorted((item['date'] for item in items), reverse=True))

@@ -5,7 +5,7 @@ acknowledgements = []
 id = "foundations"
 zh = "大模型基础"
 en = "Foundations"
-groups = ["study", "history", "foundations", "architectures", "pretraining", "inference"]
+groups = ["study", "history", "foundations", "model-reports", "architectures", "pretraining", "inference"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]
@@ -47,7 +47,7 @@ reviewers = ["tianyi-zhang-02"]
 id = "frontier"
 zh = "前沿观察"
 en = "Frontier watch"
-groups = ["frontier"]
+groups = ["frontier", "self-improvement", "test-time", "agentic-rl", "interpretability", "diffusion-lm"]
 reviewers = ["tianyi-zhang-02"]
 
 [[area]]

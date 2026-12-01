@@ -73,10 +73,11 @@ def study_atlas(page, navigation, sections, catalog):
         return f'<div class="study-atlas" aria-label="{label}">{"".join(card for area in cards.values() for card in area)}</div>'
     areas = []
     zones = {zone['id']: zone for zone in navigation.get('zone', [])}
-    for zone_id, subjects in cards.items():
-        if zone_id not in zones:
-            raise ValueError(f'Missing study area: {zone_id}')
-        zone = zones[zone_id]
+    unknown = set(cards) - set(zones)
+    if unknown:
+        raise ValueError(f'Missing study area: {sorted(unknown)[0]}')
+    for zone_id in [zone_id for zone_id in zones if zone_id in cards]:   # the map's order: areas, then tracks
+        subjects, zone = cards[zone_id], zones[zone_id]
         title = html.escape(zone['zh' if chinese else 'en'])
         description = html.escape(localized(zone, 'summary', page.lang))
         anchor = f'area-{html.escape(zone_id, quote=True)}'
@@ -103,29 +104,42 @@ def stop_label(navigation, source, language):
     return None
 
 
-def track_map(page, navigation, catalog, part=None):
-    """The Foundations landing: each track as a line of stops, in reading order. The map comes in
-    two sets: how a model works (zones without a `part`) and building and running it
-    (`part = "build"`); `part` picks the set."""
+def track_map(page, navigation, catalog):
+    """The Foundations page: every track, grouped by area in map order, each as its numbered stops.
+    A row names each area with its counts; shelves (areas without tracks) are listed in the area
+    index above, not here."""
     chinese = page.lang == 'zh'
-    tracks = []
-    for zone in navigation.get('zone', []):
-        stops = zone.get('stops', [])
-        if not stops or zone.get('part') != part:
+    zones = navigation.get('zone', [])
+    areas = navigation.get('area', []) or [{'id': None, 'zh': '', 'en': ''}]
+    blocks = []
+    number = 0
+    for area_number, area in enumerate(areas, 1):
+        tracks = [z for z in zones if z.get('stops') and (area['id'] is None or z.get('area') == area['id'])]
+        if not tracks:
             continue
-        anchor = f"track-{html.escape(zone['id'], quote=True)}"
-        # numbered stops, as in the drawer; reader-hub.js brightens the ones this browser has opened
-        # and puts an ember dot on the next one
-        items = ''.join(f'<li data-progress-id="{prep_progress.identifier(stop["note"])}"><span class="stop-n">{index + 1:02d}</span>'
-                        f'{note_link(page, stop["note"], catalog, stop[page.lang], "track-stop")}</li>' for index, stop in enumerate(stops))
-        count = f'{len(stops)} 站' if chinese else f'{len(stops)} stops'
-        tracks.append(f'<section class="track" id="{anchor}" aria-labelledby="{anchor}-title">'
-                      f'<header><h3 id="{anchor}-title">{html.escape(zone[page.lang])}</h3>'
-                      f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small data-track-count>{count}</small></header>'
-                      f'<ol class="track-stops">{items}</ol></section>')
+        stops = sum(len(z['stops']) for z in tracks)
+        head = (f'{area_number:02d} · {area[page.lang]} · {len(tracks)} 条线 · {stops} 站' if chinese
+                else f'{area_number:02d} · {area[page.lang]} · {len(tracks)} tracks · {stops} stops')
+        sections = []
+        for zone in tracks:
+            number += 1
+            anchor = f"track-{html.escape(zone['id'], quote=True)}"
+            stops_list = zone['stops']
+            # numbered stops, as in the drawer; reader-hub.js brightens the ones this browser has opened
+            # and puts a red dot on the next one
+            items = ''.join(f'<li data-progress-id="{prep_progress.identifier(stop["note"])}"><span class="stop-n">{index + 1:02d}</span>'
+                            f'{note_link(page, stop["note"], catalog, stop[page.lang], "track-stop")}</li>' for index, stop in enumerate(stops_list))
+            count = f'{len(stops_list)} 站' if chinese else f'{len(stops_list)} stops'
+            sections.append(f'<section class="track" id="{anchor}" aria-labelledby="{anchor}-title">'
+                            f'<header><p class="track-n">{number:02d}</p><h3 id="{anchor}-title">{html.escape(zone[page.lang])}</h3>'
+                            f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small data-track-count>{count}</small></header>'
+                            f'<ol class="track-stops">{items}</ol></section>')
+        ident = f' id="tracks-{html.escape(area["id"], quote=True)}"' if area['id'] else ''
+        blocks.append(f'<div class="track-area"{ident}><p class="track-area-head">{html.escape(head)}</p>{"".join(sections)}</div>')
     label = '学习线' if chinese else 'Tracks'
-    ident = 'tracks' if part is None else f'tracks-{html.escape(part, quote=True)}'
-    return f'<div class="track-map" id="{ident}" aria-label="{label}">{"".join(tracks)}</div>'
+    # old links to the second map ("build and run") land on the first track of Building it
+    return (f'<div class="track-map" id="tracks" aria-label="{label}"><span id="tracks-build"></span><span id="build-and-run"></span>'
+            f'{"".join(blocks)}</div>')
 
 
 def track_position(page, navigation, catalog, source=None):

@@ -53,7 +53,7 @@ class OneMapTests(unittest.TestCase):
         cases = {
             "00-foundations/deep-dives/training-step.md": ("模型怎么学", "第 2 站，共 8 站"),
             "00-foundations/deep-dives/muon.md": ("模型怎么学", "更多笔记"),
-            "05-post-training/deep-rl/dqn.md": ("延伸阅读", "强化学习"),
+            "05-post-training/deep-rl/dqn.md": ("延伸", "经典强化学习"),
             "learn/self-check.md": ("开始", ""),
             "my-reading.md": ("开始", ""),
         }

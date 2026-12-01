@@ -42,32 +42,48 @@ class ReadingRoomTests(unittest.TestCase):
                            'data-part="update"', 'data-rate="0.1"', 'data-rate="1"'):
                 self.assertIn(marker, output)
 
-    def test_home_blocks_show_without_scripts_and_in_order(self):
+    def test_home_runs_in_bands_that_show_without_scripts(self):
+        # cover, then 例 01 on paper, the areas on the red, the tracks on the night, then updates
         for output in self.home.values():
-            doors = re.search(r'<section class="home-block home-doors".*?</section>', output, re.S).group()
-            self.assertEqual(doors.count('class="home-door"'), 3)
-            self.assertNotRegex(doors, r'\shidden[\s>=]')   # the figures are aria-hidden; nothing is hidden
-            self.assertNotIn('<details', doors)
-            ways = re.search(r'<nav class="hero-ways".*?</nav>', output, re.S).group()
-            self.assertEqual(len(re.findall(r'class="hero-way(?: is-lead)?"', ways)), 3)
-            self.assertNotRegex(ways, r'\shidden[\s>=]')
-            self.assertLess(output.index('id="start-here"'), output.index('id="whats-inside"'))
-            self.assertLess(output.index('id="whats-inside"'), output.index('id="first-calculation"'))
-            self.assertLess(output.index('id="first-calculation"'), output.index('id="recently-updated"'))
+            for band in ('band-paper home-example', 'band-red home-areas', 'band-night home-tracks'):
+                self.assertIn(f'<section class="home-band {band}"', output)
+            areas = re.search(r'<section class="home-band band-red home-areas".*?</section>', output, re.S).group()
+            self.assertEqual(areas.count('class="area-row"'), len(self.nav['area']))
+            self.assertNotRegex(areas, r'\shidden[\s>=]')
+            cards = re.search(r'<div class="track-cards".*?</section>', output, re.S).group()
+            self.assertEqual(cards.count('class="track-card"'), len([z for z in self.nav['zone'] if z.get('stops')]))
+            self.assertEqual(len(re.findall(r'class="ex-card[ "]', output)), 3)
+            self.assertLess(output.index('id="start-here"'), output.index('id="first-calculation"'))
+            self.assertLess(output.index('id="first-calculation"'), output.index('id="whats-inside"'))
+            self.assertLess(output.index('id="whats-inside"'), output.index('id="recently-updated"'))
 
-    def test_returning_readers_swap_the_three_ways_before_first_paint(self):
+    def test_the_cover_strip_holds_every_stop_and_starts_at_the_first(self):
+        tracks = len([z for z in self.nav['zone'] if z.get('stops')])
+        stops = sum(len(z['stops']) for z in self.nav['zone'] if z.get('stops'))
+        for output in self.home.values():
+            strip = re.search(r'<div class="strip-bars".*?</div><p class="strip-note">', output, re.S).group()
+            self.assertEqual(len(re.findall(r'class="strip-bar[ "]', strip)), stops)
+            self.assertEqual(strip.count('class="strip-track"'), tracks)
+            self.assertEqual(strip.count('is-here'), 1)
+            self.assertIn('class="strip-bar is-here"', strip[:strip.index('</span>') + 200])   # the first stop of the first track
+            for attribute in ('data-progress-id=', 'data-href=', 'data-pos=', 'data-min='):
+                self.assertIn(attribute, strip)
+
+    def test_returning_readers_move_the_red_line_not_the_layout(self):
         template = (build.SITE / 'template.html').read_text()
         self.assertIn('classList.add("reader-back")', template)
         self.assertIn('cooking-agi:prep-progress', template)
-        self.assertIn('.reader-back .page-home .hero-ways { display: none; }', self.styles)
-        self.assertIn('.hero-return { display: none; }', self.styles)
+        hub = (build.SITE / 'static/reader-hub.js').read_text()
+        self.assertIn("classList.toggle('is-here'", hub)
+        self.assertIn("classList.toggle('is-opened'", hub)
+        self.assertNotIn('hero-ways', self.styles + hub)
+        self.assertNotIn('hero-return', self.styles + hub)
 
     def test_layout_keeps_mobile_controls_and_text_preferences(self):
         self.assertIn('--site-header-height: 64px', self.styles)
         self.assertIn('body .topbar-brand .brand-full { position: static;', self.styles)
         self.assertIn('grid-template-columns: repeat(2, minmax(0, 1fr))', self.styles)
         self.assertIn('var(--text-scale, 1)', (build.SITE / 'static/reading.css').read_text())   # the note text moved there
-        self.assertIn('height: auto; min-height: var(--home-cover-height)', self.styles)
         self.assertNotIn('localStorage', self.styles)
         self.assertNotIn('text-overflow', self.styles)
         self.assertNotIn('line-clamp', self.styles)

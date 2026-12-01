@@ -69,6 +69,64 @@
   .drawer-list a, .drawer-stops a, .drawer-more > summary { min-height: 44px; align-content: center; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { .drawer-more > summary::before { transition: none; } }
+/* text for screen readers only */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* under the title: one plate of labelled readouts, mono, on a hairline */
+.article-plate { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0 20px; margin: 22px 0 0; padding: 0; }
+.article-plate > div { min-width: 0; padding-top: 10px; border-top: 1px solid var(--rule); }
+.article-plate dt { color: var(--faint); font: var(--fs-11)/1.5 var(--mono); letter-spacing: .04em; }
+.article-plate dd { margin: 4px 0 0; color: var(--ink); font: var(--fs-13)/1.55 var(--mono); overflow-wrap: anywhere; }
+.article-plate a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; }
+.article-plate a:hover { text-decoration-color: currentColor; }
+.kicker-dot { flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); }
+
+/* the reading bar: fixed at the bottom of a note. The track's name opens the whole track above it;
+   the stops are segments (opened ones bright, a red line on this one); then the previous and next stop. */
+.reading-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--rule); color: var(--ink); font: var(--fs-14)/1.4 var(--body); }
+.rb-row { display: flex; align-items: center; gap: 22px; height: 60px; padding: 0 max(20px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(20px, env(safe-area-inset-left)); }
+.rb-name { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; max-width: 16rem; padding: 0 4px; border: 0; background: none; color: var(--ink); font: 600 var(--fs-14)/1.3 var(--body); cursor: pointer; }
+.rb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
+.rb-count { color: var(--muted); font: var(--fs-12)/1 var(--mono); }
+.rb-caret { color: var(--muted); }
+.rb-name[aria-expanded="true"] .rb-caret { display: inline-block; transform: rotate(180deg); }
+.rb-segs { flex: 1; min-width: 0; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.rb-segs li { flex: 1; min-width: 0; margin: 0; }
+.rb-seg { display: block; padding: 12px 0 2px; color: var(--faint); text-decoration: none; }
+.rb-bar { position: relative; display: block; height: 4px; background: var(--rule); }
+.rb-seg.is-opened .rb-bar { background: var(--muted); }
+.rb-seg.is-here { color: var(--ink); }
+.rb-seg.is-here .rb-bar { background: var(--ink); }
+.rb-seg.is-here .rb-bar::after { content: ""; position: absolute; left: 50%; top: -9px; width: 2px; height: 22px; background: var(--ember); }
+.rb-seg:hover .rb-bar { background: var(--ink-soft); }
+.rb-n { display: block; margin-top: 6px; font: var(--fs-11)/1 var(--mono); }
+.rb-turn { flex: none; display: flex; gap: 20px; }
+.rb-turn a { display: inline-flex; align-items: center; min-height: 44px; max-width: 13em; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.rb-turn-label { overflow: hidden; text-overflow: ellipsis; }
+.rb-turn a:hover { color: var(--ink); }
+.rb-panel { max-height: min(60vh, 520px); overflow-y: auto; padding: 14px max(20px, env(safe-area-inset-left)) 10px; border-bottom: 1px solid var(--rule); }
+.rb-panel-head { display: flex; justify-content: space-between; align-items: baseline; max-width: 720px; padding-bottom: 8px; font-weight: 700; }
+.rb-panel-head a { color: var(--ink); text-decoration: none; }
+.rb-panel-count { color: var(--muted); font: var(--fs-12)/1 var(--mono); font-weight: 400; }
+.rb-panel ol { max-width: 720px; margin: 0; padding: 0; list-style: none; }
+.rb-stop { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 10px; align-items: center; min-height: 44px; border-top: 1px solid var(--rule-soft); color: var(--muted); text-decoration: none; }
+.rb-stop .rb-n { margin: 0; color: var(--faint); }
+.rb-stop.is-opened, .rb-stop:hover { color: var(--ink); }
+.rb-stop.is-here { color: var(--ink); }
+.rb-stop.is-here .rb-n { color: var(--ember); }
+.rb-stop.is-here::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); }
+.reading-bar :is(a, button):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+html.has-reading-bar body { padding-bottom: 64px; }
+@media (max-width: 760px) {
+  .rb-row { gap: 12px; height: 56px; }
+  .rb-label, .rb-n:not(.rb-stop .rb-n), .rb-turn-label { display: none; }   /* arrows only: back and on, 44px each */
+  .rb-seg { padding: 8px 0; }
+  .rb-segs { gap: 3px; }
+  .rb-turn a { min-width: 44px; justify-content: center; font-size: var(--fs-16); }
+}
+@media print { .reading-bar { display: none !important; } }
+
 .note-tools { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; align-items: baseline; margin-top: 1.2rem; font: var(--fs-12)/1.6 var(--sans); }
 .note-tools[hidden], .note-tools [hidden] { display: none !important; }
 .note-tools button { padding: .35rem 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }

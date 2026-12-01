@@ -120,7 +120,7 @@ class ReadingRouteTests(unittest.TestCase):
     def test_navigation_and_language_examples(self):
         navigation = tomllib.loads((ROOT / "site/nav.toml").read_text())
         objectives = next(section for section in navigation["section"]
-                          if section["dir"] == "05-post-training/preference-objectives")
+                          if section["dir"] == "05-post-training/after-ppo-methods")   # round 7: its own topic
         self.assertIn("05-post-training/rloo.md", objectives["include"])
         for suffix in (".md", ".en.md"):
             overview = (ROOT / f"05-post-training/after-ppo{suffix}").read_text()

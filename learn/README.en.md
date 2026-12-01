@@ -1,10 +1,12 @@
-# Foundations
+# All notes
 
 <span id="study-notes"></span>
 
 [中文](README.md) · **English**
 
-How does a model learn, and what happens when it generates an answer? These notes cover models, training, evaluation, and inference. Start with the small examples, or go straight to the derivations and implementations you need.
+The notes are arranged in six areas. How it works, How it runs, Using it and Building it each hold tracks, read stop by stop, one idea per stop; Go deeper and Still moving are shelves, read in any order. Open any name below.
+
+<!-- widget:area-index -->
 
 <nav class="study-route reading-entry" aria-label="Choose a reading route">
 <a href="#start-with-the-foundations"><strong>Start from scratch</strong><span>Follow a computation, then a training update.</span></a>
@@ -16,17 +18,12 @@ For hands-on work, try the experiments alongside the notes. The [reading routes]
 
 ## Start with the foundations
 
-The notes are arranged as eleven tracks: seven on how a model works, four on turning it into code and systems and running them. Each track is a line of stops in reading order, and each stop explains one idea; the top of every stop says which track it is on, what to read first, and where to go next. If vectors, losses, and gradients are still unfamiliar, start at the first stop of the first track, [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
+Below are the tracks of the four areas. Each track is a line of stops in reading order; the top of every stop says which track it is on, what to read first, and where to go next. If vectors, losses, and gradients are still unfamiliar, start at the first stop of the first track, [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
 
 <!-- widget:track-map -->
 
 To connect mathematics with implementation, begin with [matrix gradients and training systems](../00-foundations/deep-dives/matrix-gradients-to-systems.en.md), then follow the [one-question reading route](../06-systems/runtime-reading/README.en.md#small-steps) into attention, multiple GPUs, inference, and NeMo RL.
 
-## Building and running it {#build-and-run}
-
-These four tracks connect the concepts to code and systems: first write the maths as functions a test can check, then follow a model into production and through the engines and frameworks that run it, and finally work through system designs with explicit requirements and budgets.
-
-<!-- widget:track-map-build -->
 
 <span id="follow-a-question-across-chapters"></span>
 
@@ -79,7 +76,7 @@ These are the prerequisites for reading. For example, you can build RAG before s
 
 ## All chapters
 
-The complete catalog matches the one under All notes: the eleven tracks above, then **Go deeper** (model reports, components, MoE, looped models, classic deep RL and Tech history) and **Still moving** (frontier directions). Click a title for its overview, or expand a chapter to find its articles. Every note that is not a stop on a track is here, at the same address as before.
+The complete catalog matches the All notes drawer: the tracks of the four areas, then the two shelves, **Go deeper** (model reports, architecture variants, classic RL and Tech history) and **Still moving**. Click a title for its overview, or expand a chapter to find its articles. Every note that is not a stop on a track is here, at the same address as before.
 
 <!-- widget:study-atlas -->
 

@@ -1289,10 +1289,41 @@ def example_html(lang: str) -> str:
     data = {"inputs": example["inputs"], "targets": example["targets"], "weight": example["weight"],
             "rates": example["rates"], "next": text("next"), "rate": text("rate"), "axis": text("axis"),
             "curve": text("curve"), "slope": text("slope")}
+    zh = lang == "zh"
+    step = n["steps"][0]                      # the lesson's learning rate
+    adam = example["weight"] - step["rate"] * (1 if n["gradient"] > 0 else -1)   # Adam's first step: lr × sign(g)
+    adam_loss = sum((adam * x - y) ** 2 for x, y in zip(example["inputs"], example["targets"])) / len(example["inputs"])
+    plate = lambda cells: '<dl class="plate">' + "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in cells) + '</dl>'
+    card = lambda label, body, cells, extra="": (f'<article class="ex-card{extra}"><p class="ex-name">{"例 01" if zh else "Example 01"}</p>'
+                                                 f'<p class="ex-label">{esc(label)}</p>{body}{plate(cells)}</article>')
+    floats = lambda values: ", ".join(f"{number(v)}." if float(v).is_integer() else number(v) for v in values)
+    code = "\n".join([
+        f"x = torch.tensor([{floats(example['inputs'])}])",
+        f"y = torch.tensor([{floats(example['targets'])}])",
+        f"w = torch.tensor({number(example['weight'])}., requires_grad=True)",
+        f"loss = ((w * x - y) ** 2).mean()   # {number(n['loss'])}",
+        f"loss.backward()                    # w.grad = {number(n['gradient']).replace('−', '-')}",
+        f"w.data -= {number(step['rate'])} * w.grad             # w = {number(step['weight'])}"])
+    rate_word = "学习率" if zh else "Rate"
+    second = card(text("optimizer_label"),
+                  f'<p class="ex-lead">{esc(text("optimizer_lead"))}</p>'
+                  f'<p class="ex-mono">SGD&#8195;w {weight} → {number(step["weight"])}&#8195;loss {number(step["loss"])}<br>'
+                  f'Adam&#8194;w {weight} → {number(adam)}&#8195;loss {number(adam_loss)}</p>'
+                  f'<p class="ex-note">{esc(text("optimizer_note"))}</p>'
+                  f'<a class="ex-read" href="{esc(example["optimizer"])}">{esc(text("optimizer_read"))}</a>',
+                  [("梯度" if zh else "Grad", number(n["gradient"])), (rate_word, number(step["rate"])),
+                   ("SGD", number(step["weight"])), ("Adam", number(adam))])
+    third = card(text("loop_label"),
+                 f'<pre class="ex-code"><code>{html.escape(code)}</code></pre>'
+                 f'<a class="ex-read" href="{esc(example["loop"])}">{esc(text("loop_read"))}</a>',
+                 [("loss", number(n["loss"])), ("w.grad", number(n["gradient"])), ("w", number(step["weight"]))])
+    first = [("w", f'{weight} → {number(step["weight"])}'), ("loss", f'{number(n["loss"])} → {number(step["loss"])}'),
+             ("梯度" if zh else "Grad", number(n["gradient"])), (rate_word, number(step["rate"]))]
     return (
-        f'<section class="home-block home-example" aria-labelledby="first-calculation">'
-        f'<div class="home-example-head"><h2 id="first-calculation">{esc(example[lang])}</h2>'
-        f'<p>{esc(text("text"))}</p></div>'
+        f'<section class="home-band band-paper home-example" aria-labelledby="first-calculation"><div class="band-inner">'
+        f'<h2 id="first-calculation">{esc(example[lang])}</h2>'
+        f'<p class="band-lead">{esc(text("text"))}</p><div class="ex-cards">'
+        f'<article class="ex-card is-live"><p class="ex-name">{"例 01" if zh else "Example 01"}</p><p class="ex-label">{esc(text("label"))}</p>'
         f'<figure class="hx" data-home-example="{esc(json.dumps(data, ensure_ascii=False))}">'
         f'<div class="hx-work"><ol class="hx-steps">{labels}</ol>'
         f'<p class="hx-line" data-part="predict"><span class="hx-label">{esc(text("rule"))}</span>weight = <b>{weight}</b></p>'
@@ -1305,28 +1336,7 @@ def example_html(lang: str) -> str:
         + "".join(results) +
         f'</div><div class="hx-plot" hidden></div>'
         f'<figcaption>{inline_links(text("caption"))} <a class="hx-read" href="{esc(example["lesson"])}">{esc(text("read"))}</a></figcaption>'
-        f'</figure></section>')
-
-
-DOOR_FIGURES = {
-    # small drawings for the four doors, in the page's own colours (reading-room.css .door-figure)
-    "learn": ('<path class="df-line" d="M12 22H228M12 50H196M12 78H164"/>'
-              + "".join(f'<circle class="df-stop{" is-on" if on else ""}" cx="{x}" cy="{y}" r="6"/>'
-                        for x, y, on in [(12, 22, 1), (66, 22, 1), (120, 22, 0), (174, 22, 0), (228, 22, 0),
-                                         (12, 50, 1), (74, 50, 0), (136, 50, 0), (196, 50, 0),
-                                         (12, 78, 0), (88, 78, 0), (164, 78, 0)])),
-    "self-check": ('<path class="df-rule" d="M12 16H228M12 42H228M12 68H228M12 94H228"/>'
-                   '<path class="df-text" d="M12 29H132M12 55H112M12 81H148"/>'
-                   '<path class="df-open" d="M214 24l6 5-6 5"/>'
-                   '<path class="df-shut" d="M214 50l6 5-6 5M214 76l6 5-6 5"/>'),
-    "history": ("".join(f'<ellipse class="df-orbit" cx="120" cy="46" rx="{rx}" ry="{ry}" style="opacity:{o}"/>'
-                        for rx, ry, o in [(108, 42, .3), (84, 33, .45), (60, 24, .6), (36, 15, .8)])
-                + '<circle class="df-sun" cx="120" cy="46" r="4"/><circle class="df-star" cx="196" cy="30" r="3"/>'
-                  '<circle class="df-star" cx="58" cy="68" r="2.5"/>'),
-}
-def door_figure(kind: str, lang: str) -> str:
-    inner = DOOR_FIGURES[kind]
-    return f'<svg class="door-figure" viewBox="0 0 240 96" aria-hidden="true" focusable="false">{inner}</svg>'
+        f'</figure>{plate(first)}</article>{second}{third}</div></div></section>')
 
 
 @functools.cache
@@ -1337,34 +1347,21 @@ def history_span() -> tuple:
     return min(era["start"] for era in eras), max(era["end"] for era in eras), len(data["nodes"])
 
 
-def door_meta(page, category: str) -> str:
-    zh = page.lang == "zh"
-    if category == "learn":
-        tracks, stops = track_counts()
-        return f"{tracks} 条学习线 · {stops} 站" if zh else f"{tracks} tracks · {stops} stops"
-    if category == "self-check":
-        questions, answered = bank_counts(page.lang)
-        return f"{questions} 道题 · {answered} 道有参考答案" if zh else f"{questions} questions · {answered} with a reference answer"
-    first, last, moments = history_span()
-    return f"{first}–{last} · {moments} 个节点" if zh else f"{first} to {last} · {moments} moments"
-
-
 def update_date(value, lang: str) -> str:
     return f"{value.month}月{value.day}日" if lang == "zh" else value.strftime("%b ") + str(value.day)
 
 
 def home_html(page) -> str:
-    """Below the cover: three doors (the tracks, the self-check questions, Tech history), the first
-    calculation, what changed lately, and the footer. Old anchors (#start-here, #whats-inside,
-    #interview-coach, ...) still land."""
+    """Below the cover, in bands: 例 01 on paper (the first calculation and the same model in two
+    stops), every note in its area on the red band, the tracks as cards on the night, then what
+    changed lately and the footer. Old anchors (#start-here, #whats-inside, #interview-coach, ...) still land."""
     lang = "zh" if page.lang == "zh" else "en"
+    zh = lang == "zh"
     esc = lambda value: html.escape(value, quote=True)
     data = home_data()
-    doors = "".join(
-        f'<a class="home-door" href="{esc(door["href"])}">{door_figure(door["id"], lang)}'
-        f'<strong>{esc(door[lang])}</strong><span>{esc(door["blurb_" + lang])}</span>'
-        f'<small>{esc(door_meta(page, door["id"]))}</small></a>'
-        for door in data["doors"]["door"])
+    tracks, stops = track_counts()
+    count = lambda text: (text.replace("{notes}", str(foundation_count())).replace("{tracks}", str(tracks))
+                          .replace("{stops}", str(stops)).replace("{areas}", count_word(len(map_areas()), zh)))
     updates = []
     for item in data["updates"]["item"]:
         target = BY_SRC.get(item["href"], {}).get(page.lang)
@@ -1379,12 +1376,14 @@ def home_html(page) -> str:
                          for link in data["foot"]["links"])
     legacy = "".join(f'<span id="{name}"></span>' for name in HOME_LEGACY_IDS + ("how-the-notes-are-written",))
     parts = [
-        f'<span id="_2"></span><span id="home-study-route"></span>'
-        f'<section class="home-block home-doors" aria-labelledby="whats-inside">'
-        f'<div class="home-section-heading"><h2 id="whats-inside">{esc(data["doors"][lang])}</h2>'
-        f'<p>{esc(data["doors"]["aside_" + lang])}</p></div>'
-        f'<div class="home-doors-grid">{doors}</div></section>',
+        '<span id="_2"></span><span id="home-study-route"></span>',
         example_html(lang),
+        f'<section class="home-band band-red home-areas" aria-labelledby="whats-inside"><div class="band-inner">'
+        f'<h2 id="whats-inside">{esc(count(data["areas"][lang]))}</h2>'
+        f'<p class="band-lead">{esc(data["areas"]["text_" + lang])}</p>{area_index_html(page, "whats-inside")}</div></section>',
+        f'<section class="home-band band-night home-tracks" aria-labelledby="home-tracks-title"><div class="band-inner">'
+        f'<div class="band-head"><h2 id="home-tracks-title">{esc(count(data["tracks"][lang]))}</h2>'
+        f'<p>{esc(data["tracks"]["aside_" + lang])}</p></div>{track_cards_html(page)}</div></section>',
         f'<section class="home-block home-updates" aria-labelledby="recently-updated">'
         f'<h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol class="home-updates-list">{"".join(updates)}</ol></section>',
         f'<section class="home-block home-foot">{legacy}<nav aria-label="{"站点信息" if lang == "zh" else "About the site"}">'
@@ -1406,7 +1405,7 @@ def my_reading_html(page) -> str:
 DYNAMIC_WIDGETS = {"question-bank": question_bank_md,
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
-                   "track-map-build": lambda page: curriculum.track_map(page, NAV, BY_SRC, "build"),
+                   "area-index": lambda page: f'<div class="area-band">{area_index_html(page, "area-index-title")}</div>',
                    "reference-coverage": lambda page: curriculum.reference_coverage(page, BY_SRC, SITE / 'reference-coverage.toml'),
                    "appendix-coverage": lambda page: curriculum.appendix_coverage(page, BY_SRC, SITE / 'appendix-coverage.toml'),
                    "roadmap": roadmap_html, "blocks": blocks_html, "gallery": gallery_html,
@@ -2151,7 +2150,7 @@ def drawer_link(page, target, text, number=""):
             f'{num}<span class="drawer-name">{html.escape(text)}</span></a></li>'), active
 
 
-START_LINKS = ("learn/README.md", "learn/start-small.md", "learn/choose-your-path.md", "learn/self-check.md")
+START_LINKS = ("learn/README.md", "learn/start-small.md", "learn/choose-your-path.md", "learn/self-check.md", "00-foundations/study-guide.md")
 
 
 def start_label(note: str, zh: bool) -> str:
@@ -2183,8 +2182,7 @@ def zone_notes(page, zone_id, sections, groups):
                        if note_source(pair["zh"]) not in on_tracks]
             if not targets:
                 continue
-            heading = group if len(secs) == 1 else sec
-            name = re.sub(r"^\d+\s*·\s*", "", heading["zh" if page.lang == "zh" else "en"])
+            name = re.sub(r"^\d+\s*·\s*", "", sec["zh" if page.lang == "zh" else "en"])   # sections carry topic names
             out.append((group["id"], name, targets))
     return out
 
@@ -2207,13 +2205,24 @@ def sidebar_html(page, sections, groups):
                f'<ul class="drawer-list">{"".join(rows)}</ul></li>')
 
     here = note_source(page)
-    # every track, then any group that sits on no track as an area of its own
-    areas = list(NAV.get("zone", [])) + [{"id": None, "zh": "其他", "en": "Other"}]
-    for zone in areas:
+    # the areas in order, each with its tracks (or, for a shelf, its groups); then any group that
+    # sits on no track, so no note drops out
+    zones = list(NAV.get("zone", [])) + [{"id": None, "zh": "其他", "en": "Other"}]
+    areas = NAV.get("area", [])
+    area_ids = [a["id"] for a in areas]
+    zones.sort(key=lambda z: area_ids.index(z["area"]) if z.get("area") in area_ids else len(area_ids))
+    seen_area = None
+    for zone in zones:
         stops = zone.get("stops", [])
         more = zone_notes(page, zone["id"], sections, groups)
         if not stops and not more:
             continue
+        area = next((a for a in areas if a["id"] == zone.get("area")), None)
+        if area and area["id"] != seen_area:
+            seen_area = area["id"]
+            number = area_ids.index(area["id"]) + 1
+            out.append(f'<li class="drawer-area" data-area="{html.escape(area["id"], quote=True)}">'
+                       f'<span class="drawer-area-n">{number:02d}</span><span class="drawer-area-name">{html.escape(area[lang])}</span></li>')
         name = html.escape(zone[lang])
         if stops and learn:
             name = f'<a href="{page.rel(learn.url)}#track-{html.escape(zone["id"], quote=True)}">{name}</a>'
@@ -2222,8 +2231,9 @@ def sidebar_html(page, sections, groups):
         if stops:
             count = (f"{current + 1} / {len(stops)}" if current is not None
                      else (f"{len(stops)} 站" if zh else f"{len(stops)} stops"))
-        parts = [f'<div class="drawer-track-head"><span class="drawer-track-name">{name}</span>'
-                 f'{f"<span class=drawer-count>{count}</span>" if count else ""}</div>']
+        shelf = bool(area and area.get("shelf"))
+        parts = [] if shelf else [f'<div class="drawer-track-head"><span class="drawer-track-name">{name}</span>'
+                                  f'{f"<span class=drawer-count>{count}</span>" if count else ""}</div>']
         if stops:
             items = []
             for index, stop in enumerate(stops):
@@ -2382,10 +2392,153 @@ def reader_tracks(page) -> str:
     return html.escape(json.dumps(tracks, ensure_ascii=False, separators=(",", ":")), quote=True)
 
 
+# --------------------------------------------------------------------------- #
+# the one map, drawn: the stop strip (every stop as a thin bar, height = reading minutes), the
+# area index (six areas, track and shelf names in large type) and the track cards. The home page
+# and the Foundations page share them; static/reader-hub.js only toggles classes on them.
+# --------------------------------------------------------------------------- #
+CN_COUNT = "零一二三四五六七八九十"
+
+
+def count_word(n: int, zh: bool) -> str:
+    return CN_COUNT[n] if zh and 0 <= n <= 10 else str(n)
+
+
+@functools.cache
+def source_minutes(source: str) -> int:
+    return estimate_minutes(ROOT / source)
+
+
+def source_link(page, source: str, anchor: str = "") -> str:
+    """A link written as a source path from this page's own file, as widget output is: the build
+    turns it into the published address in the page's language (rewrite_links)."""
+    pair = BY_SRC.get(source, {})
+    target = pair.get(page.lang) or pair.get("zh")
+    if not target:
+        raise ValueError(f"No page for {source}")
+    path = os.path.relpath(target.src, page.src.parent).replace(os.sep, "/")
+    return html.escape(path + (f"#{anchor}" if anchor else ""), quote=True)
+
+
+def map_areas() -> list:
+    """[(area, [zone with stops], [shelf group])] in nav order. A shelf area has no tracks; its
+    groups are the shelves."""
+    zones = NAV.get("zone", [])
+    out = []
+    for area in NAV.get("area", []):
+        tracks = [z for z in zones if z.get("area") == area["id"] and z.get("stops")]
+        shelf_zones = {z["id"] for z in zones if z.get("area") == area["id"] and not z.get("stops")}
+        shelves = [g for g in NAV.get("group", []) if g.get("zone") in shelf_zones and g.get("category")]
+        out.append((area, tracks, shelves))
+    return out
+
+
+def group_notes(group_id: str) -> int:
+    return sum(len(sec["pages"]) for sec in NAV.get("_sections", []) if sec.get("group") == group_id)
+
+
+def foundation_count() -> int:
+    """Every note in the Foundations area (all groups with a category), the number the home names."""
+    groups = {g["id"] for g in NAV.get("group", []) if g.get("category")}
+    return sum(len(sec["pages"]) for sec in NAV.get("_sections", []) if sec.get("group") in groups)
+
+
+def strip_bars(page, zone, track_number: int) -> str:
+    """One track's stops as bars. Each bar carries what the readout says about it."""
+    lang = "zh" if page.lang == "zh" else "en"
+    bars = []
+    total = len(zone["stops"])
+    for index, stop in enumerate(zone["stops"]):
+        target = BY_SRC.get(stop["note"], {}).get(page.lang)
+        if not target:
+            continue
+        minutes = source_minutes(stop["note"])
+        height = max(6, min(72, round(4 + minutes * 2.4)))
+        bars.append(
+            f'<span class="strip-bar" style="--h: {height}px" data-progress-id="{prep_progress.identifier(stop["note"])}" '
+            f'data-href="{html.escape(page.rel(target.url), quote=True)}" data-pos="{index + 1:02d} / {total:02d}" '
+            f'data-track="{html.escape(zone[lang], quote=True)}" data-stop="{html.escape(stop[lang], quote=True)}" '
+            f'data-min="{minutes}"></span>')
+    return "".join(bars)
+
+
+def stop_strip_html(page) -> str:
+    """The cover's strip: every stop, grouped by track in map order, with the track number under
+    each group. The first stop starts as "here"; reader-hub.js moves it for a returning reader."""
+    groups = []
+    number = 0
+    for _, tracks, _ in map_areas():
+        for zone in tracks:
+            number += 1
+            groups.append(f'<span class="strip-track" style="--n: {len(zone["stops"])}">'
+                          f'<span class="strip-group">{strip_bars(page, zone, number)}</span>'
+                          f'<span class="strip-n">{number:02d}</span></span>')
+    markup = "".join(groups)
+    return markup.replace('class="strip-bar"', 'class="strip-bar is-here"', 1)
+
+
+def area_index_html(page, heading_id="areas") -> str:
+    """The six areas as a large-type index on the red band: a mono line with the counts, then
+    each track (or shelf) name as a link. Counts come from the navigation."""
+    zh = page.lang == "zh"
+    lang = "zh" if zh else "en"
+    rows = []
+    for number, (area, tracks, shelves) in enumerate(map_areas(), 1):
+        if tracks:
+            stops = sum(len(z["stops"]) for z in tracks)
+            meta = (f"{number:02d} · {area[lang]} · {len(tracks)} 条线 · {stops} 站" if zh
+                    else f"{number:02d} · {area[lang]} · {len(tracks)} tracks · {stops} stops")
+            names = "".join(f'<a class="area-link" href="{source_link(page, "learn/README.md", "track-" + z["id"])}">'
+                            f'{html.escape(z[lang])}</a>' for z in tracks)
+        else:
+            notes = sum(group_notes(g["id"]) for g in shelves)
+            meta = (f"{number:02d} · {area[lang]} · 书架 · {notes} 篇，不排站" if zh
+                    else f"{number:02d} · {area[lang]} · shelf · {notes} notes, read in any order")
+            links = []
+            for g in shelves:
+                label = html.escape(g[lang])
+                links.append(f'<a class="area-link" href="{source_link(page, g["home"])}">{label}</a>' if g.get("home") in BY_SRC else f'<span>{label}</span>')
+            names = "".join(links)
+        rows.append(f'<li class="area-row" id="area-{html.escape(area["id"], quote=True)}"><p class="area-meta">{html.escape(meta)}</p>'
+                    f'<p class="area-names">{names}</p></li>')
+    label = f"{count_word(len(map_areas()), True)}个区" if zh else "The areas"
+    labelled = f'aria-labelledby="{heading_id}"' if heading_id != "area-index-title" else f'aria-label="{label}"'
+    return f'<ol class="area-index" {labelled}>{"".join(rows)}</ol>'
+
+
+def track_cards_html(page) -> str:
+    """One card per track: its number and area, its name, its stops as a small strip, the first five
+    stops, and a plate (stops · minutes · opened, the last filled by reader-hub.js)."""
+    zh = page.lang == "zh"
+    lang = "zh" if zh else "en"
+    cards = []
+    number = 0
+    for area, tracks, _ in map_areas():
+        for zone in tracks:
+            number += 1
+            items = []
+            for index, stop in enumerate(zone["stops"][:5]):
+                target = BY_SRC.get(stop["note"], {}).get(page.lang)
+                if target:
+                    items.append(f'<li data-progress-id="{prep_progress.identifier(stop["note"])}"><span class="stop-n">{index + 1:02d}</span>'
+                                 f'<a class="track-card-stop" href="{source_link(page, stop["note"])}">{html.escape(stop[lang])}</a></li>')
+            more = '<li class="track-card-more" aria-hidden="true">…</li>' if len(zone["stops"]) > 5 else ""
+            minutes = sum(source_minutes(stop["note"]) for stop in zone["stops"])
+            plate = (f'<dl class="plate"><div><dt>{"站" if zh else "Stops"}</dt><dd>{len(zone["stops"])}</dd></div>'
+                     f'<div><dt>{"分钟" if zh else "Minutes"}</dt><dd>{"约 " if zh else "~"}{minutes}</dd></div>'
+                     f'<div><dt>{"读过" if zh else "Opened"}</dt><dd data-card-opened>0</dd></div></dl>')
+            cards.append(f'<article class="track-card" data-card-track="{html.escape(zone["id"], quote=True)}">'
+                         f'<p class="track-card-n">{number:02d} · {html.escape(area[lang])}</p>'
+                         f'<h3><a class="track-card-title" href="{source_link(page, "learn/README.md", "track-" + zone["id"])}">{html.escape(zone[lang])}</a></h3>'
+                         f'<span class="strip-group track-card-strip" aria-hidden="true">{strip_bars(page, zone, number)}</span>'
+                         f'<ol class="track-card-stops">{"".join(items)}{more}</ol>{plate}</article>')
+    return f'<div class="track-cards" role="list">{"".join(cards)}</div>'
+
+
 def hero_html(page) -> str:
-    """The home page opens on the night sky: the title, a search box, and three ways in for a first
-    visit, with the language named in place. A returning reader sees where they were instead
-    (static/reader-hub.js fills .hero-return; the class is set before first paint in template.html)."""
+    """The home page opens on the night: the title, then the stop strip, every stop as a thin bar
+    with a red line on "here" and a readout above it (the first stop for a first visit; reader-hub.js
+    moves it to where a returning reader stopped), then one red button to start and one to pick a track."""
     if page.url not in {"index.html", "index.zh.html"}:
         return ""
     zh = page.lang == "zh"
@@ -2394,13 +2547,11 @@ def hero_html(page) -> str:
     label = "封面" if zh else "Cover"
     cover = home_data()["cover"]
     title = "<br>".join(html.escape(line) for line in cover["title_" + lang])
-    introduction = "".join(f'<span>{html.escape(line)}</span>' for line in cover["intro_" + lang])
     tracks, stops = track_counts()
-    fill = lambda text: text.replace("{tracks}", str(tracks)).replace("{stops}", str(stops))
-    ways = "".join(
-        f'<a class="hero-way{" is-lead" if index == 0 else ""}" href="{esc(source_href(page, way["href"]))}">'
-        f'<strong>{esc(way["title_" + lang])}</strong><span>{esc(fill(way["text_" + lang]))}</span></a>'
-        for index, way in enumerate(cover["way"]))
+    first = next(z for _, ts, _ in map_areas() for z in ts)
+    first_target = BY_SRC[first["stops"][0]["note"]][page.lang]
+    minutes = source_minutes(first["stops"][0]["note"])
+    where = (f'{first[lang]} · {first["stops"][0][lang]} · ' + (f"约 {minutes} 分钟" if zh else f"{minutes} min"))
     sibling = getattr(page, "sibling", None)
     other = ""
     if sibling:
@@ -2408,23 +2559,26 @@ def hero_html(page) -> str:
         code, switch = ("en", "en") if zh else ("zh-Hans", "zh")
         other = (f' · <a href="{esc(page.rel(target))}" lang="{code}" hreflang="{code}" data-language-switch="{switch}">'
                  f'{"English" if zh else "中文"}</a>')
-    placeholder = html.escape(cover["search_zh" if zh else "search_en"])
-    # hidden until search.js wires it up, like the search button in the top bar
-    search = (f'<button type="button" class="hero-search" data-search-open hidden>{icon("search", 20)}'
-              f'<span>{placeholder}</span><kbd>⌘ K</kbd></button>')
+    fill = lambda text: (text.replace("{tracks}", str(tracks)).replace("{stops}", str(stops))
+                         .replace("{notes}", str(foundation_count())))
+    strip_note = (f"{stops} 站 · {tracks} 条学习线 · 每根细条一站，高度是阅读分钟" if zh
+                  else f"{stops} stops · {tracks} tracks · one bar per stop, its height the reading time")
     return (f'<section class="hero" aria-label="{label}"><div class="hero-inner">'
             f'<p class="hero-eyebrow">{html.escape(cover["eyebrow_" + lang])}</p>'
             f'<h1 class="hero-title">{title}</h1>'
-            f'<p class="hero-intro">{introduction}</p>{search}'
-            f'<span id="_1"></span><nav class="hero-ways" id="start-here" aria-labelledby="hero-ways-label">'
-            f'<div class="hero-ways-head"><p id="hero-ways-label">{esc(cover["ways_" + lang])}</p>'
-            f'<p class="hero-language">{esc(cover["reading_" + lang])}{other}</p></div>'
-            f'<div class="hero-ways-grid">{ways}</div></nav>'
-            f'<div class="hero-return" data-reader-return data-tracks="{reader_tracks(page)}" '
-            f'data-saved-href="{esc(source_href(page, "my-reading.md#saved"))}" '
-            f'data-tracks-href="{esc(source_href(page, "learn/README.md#tracks"))}" '
-            f'data-check-href="{esc(source_href(page, "learn/self-check.md#random"))}" '
-            f'data-reading-href="{esc(source_href(page, "my-reading.md"))}"></div>'
+            f'<span id="_1"></span><span id="start-here"></span>'
+            f'<div class="strip" data-reader-return data-tracks="{reader_tracks(page)}">'
+            f'<div class="strip-readout" aria-live="polite"><p class="strip-pos" data-strip-pos>01 / {len(first["stops"]):02d}</p>'
+            f'<p class="strip-where" data-strip-where>{esc(where)}</p>'
+            f'<a class="strip-go" data-strip-go href="{esc(page.rel(first_target.url))}"><i aria-hidden="true"></i>'
+            f'<span data-strip-label>{"从这里开始" if zh else "Start here"}</span></a></div>'
+            f'<div class="strip-bars" aria-hidden="true">{stop_strip_html(page)}</div>'
+            f'<p class="strip-note">{esc(strip_note)}</p></div>'
+            f'<p class="hero-intro">{esc(fill(cover["lead_" + lang]))}</p>'
+            f'<div class="hero-actions"><a class="hero-primary" href="{esc(source_href(page, "learn/start-small.md"))}">'
+            f'{esc(cover["start_" + lang])}</a>'
+            f'<a class="hero-secondary" href="{esc(source_href(page, "learn/README.md#tracks"))}">{esc(cover["tracks_" + lang])}</a></div>'
+            f'<p class="hero-fine">{esc(cover["fine_" + lang])}<span class="hero-language">{esc(cover["reading_" + lang])}{other}</span></p>'
             f'</div></section>')
 
 
@@ -2476,23 +2630,50 @@ def chapter_home(page):
 
 def is_reading_page(page):
     """Every page except the cover and the technology chronicle reads as a note (reading.css)."""
-    return page.kind != "home" and 'data-technology-tree' not in page.body
+    return page.kind != "home" and 'data-technology-tree' not in getattr(page, "body", "")
+
+
+def note_place(page):
+    """The track a page sits on (with the page's index if it is a stop), or the shelf zone and its
+    group; (None, None, None) for the Start pages and the archive."""
+    source = note_source(page)
+    zone, index = curriculum.track_of(NAV, source)
+    group = {g["id"]: g for g in NAV.get("group", [])}.get(page.section.get("group"), {})
+    if zone is None:
+        zone = {z["id"]: z for z in NAV.get("zone", [])}.get(group.get("zone"))
+    return zone, index, group
+
+
+def stop_link(page, note, text=None):
+    pair = BY_SRC.get(note, {})
+    target = pair.get(page.lang) or pair.get("zh")
+    label = text or curriculum.stop_label(NAV, note, page.lang) or target.title
+    return f'<a href="{html.escape(page.rel(target.url), quote=True)}">{html.escape(label)}</a>'
 
 
 def page_header_html(page):
-    """Above the title, where the note sits on the one map (map_place); below it, the reading
-    time, the review date and, for a stop, what to read first and the next stop."""
+    """Above the title, where the note sits on the one map: a red dot, the track and the stop as a
+    mono readout ("模型怎么学 · 02 / 08"). Under it, one plate of labelled readouts: reading time,
+    review date and, for a stop, what to read first and the next stop."""
     zh = page.lang == "zh"
-    read = (bank_meta(page.lang) if note_source(page) == QUESTION_BANK
-            else f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min read")
-    reviewed = (("最近核对 " if zh else "Reviewed ") + page.reviewed
-                if page.reviewed else "")
-    bits = [] if page.kind == "reader" else [f'<span>{html.escape(read)}</span>']
-    if reviewed:
-        bits.append(f'<span>{html.escape(reviewed)}</span>')
+    bank = note_source(page) == QUESTION_BANK
+    cells = []
+    if page.kind != "reader":
+        cells.append((("题目" if zh else "Questions") if bank else ("时长" if zh else "Reading"),
+                      html.escape(bank_meta(page.lang) if bank else (f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min"))))
+    if page.reviewed:
+        cells.append(("核对" if zh else "Reviewed", html.escape(page.reviewed)))
+    zone, index, _ = note_place(page)
+    if zone is not None and index is not None and page.kind not in {"home", "index"}:
+        stops = zone["stops"]
+        needs = ([stops[index - 1]["note"]] if index else []) + list(stops[index].get("needs", []))
+        if needs:
+            cells.append(("先读" if zh else "Read first", " ".join(stop_link(page, n) for n in dict.fromkeys(needs))))
+        if index + 1 < len(stops):
+            cells.append(("下一站" if zh else "Next stop", stop_link(page, stops[index + 1]["note"]) + ' <span aria-hidden="true">→</span>'))
     tools = ""
     if page.kind not in {"home", "index", "reader"}:
-        note = html.escape(page.src.relative_to(ROOT).as_posix().replace(".en.md", ".md"), quote=True)
+        note = html.escape(note_source(page), quote=True)
         tools = (f'<div class="note-tools" data-reading-note="{note}" data-progress-id="{prep_progress.identifier(note)}" hidden>'
                  f'<button type="button" data-side-save aria-pressed="false">{"收藏本页" if zh else "Save this page"}</button>'
                  '<a class="note-resume" data-note-resume hidden></a>'
@@ -2501,19 +2682,92 @@ def page_header_html(page):
     area_html = html.escape(area)
     if href:
         area_html = f'<a href="{html.escape(page.rel(href), quote=True)}">{area_html}</a>'
-    kicker = area_html + (f' <span aria-hidden="true">·</span> <span class="kicker-place">{html.escape(place)}</span>' if place else "")
-    source = page.src.relative_to(ROOT).as_posix().replace(".en.md", ".md")
-    track = curriculum.track_context(page, NAV, BY_SRC, source)
+    if zone is not None and index is not None:   # a stop: "02 / 08", spoken in full
+        place_html = (f'<span aria-hidden="true">{index + 1:02d} / {len(zone["stops"]):02d}</span>'
+                      f'<span class="visually-hidden">{html.escape(place)}</span>')
+    else:
+        place_html = html.escape(place)
+    kicker = ('<i class="kicker-dot" aria-hidden="true"></i>' + area_html
+              + (f' <span aria-hidden="true">·</span> <span class="kicker-place">{place_html}</span>' if place else ""))
+    plate = "".join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in cells)
     return f"""
 <header class="article-head">
   {f'<div class="article-kicker">{kicker}</div>' if area else ''}
   <h1>{html.escape(page.title)}</h1>
-  <div class="article-line">
-    <div class="article-meta">{'<b aria-hidden="true"></b>'.join(bits)}</div>
-    {tools}
-    {track}
-  </div>
+  {f'<dl class="article-plate">{plate}</dl>' if plate else ''}
+  {tools}
 </header>"""
+
+
+def reading_bar_html(page):
+    """The reading bar at the bottom of a note (round 7): the track's name, its stops as segments
+    (the ones opened in this browser bright, a red line on this one) and the previous and next stop.
+    Its name opens the whole track. A note on a shelf shows the shelf and a way back to it."""
+    if page.kind == "home" or not is_reading_page(page):
+        return ""
+    zone, index, group = note_place(page)
+    if zone is None:
+        return ""
+    zh = page.lang == "zh"
+    lang = "zh" if zh else "en"
+    stops = zone.get("stops", [])
+    learn = BY_SRC.get("learn/README.md", {}).get(page.lang)
+    track_href = page.rel(learn.url) + f'#track-{zone["id"]}' if learn else ""
+    name = zone[lang] if stops else f'{zone[lang]} · {group.get(lang, "")}'
+
+    def target(note):
+        pair = BY_SRC.get(note, {})
+        return pair.get(page.lang) or pair.get("zh")
+
+    segs, rows = [], []
+    for k, stop in enumerate(stops):
+        t = target(stop["note"])
+        here = k == index
+        pid = prep_progress.identifier(stop["note"])
+        label = f'{k + 1:02d} · {stop[lang]}'
+        segs.append(f'<li><a class="rb-seg{" is-here" if here else ""}" href="{html.escape(page.rel(t.url), quote=True)}" '
+                     f'data-progress-id="{pid}" title="{html.escape(label, quote=True)}"{" aria-current=\"page\"" if here else ""}>'
+                     f'<span class="rb-bar"></span><span class="rb-n">{k + 1:02d}</span><span class="visually-hidden">{html.escape(stop[lang])}</span></a></li>')
+        rows.append(f'<li><a class="rb-stop{" is-here" if here else ""}" href="{html.escape(page.rel(t.url), quote=True)}" data-progress-id="{pid}">'
+                    f'<span class="rb-n">{k + 1:02d}</span><span>{html.escape(stop[lang])}</span></a></li>')
+    if not stops:   # a shelf: its notes
+        for section in NAV.get("_sections", []):
+            if section.get("group") != group.get("id"):
+                continue
+            for pair in section["pages"]:
+                t = pair.get(page.lang) or pair["zh"]
+                here = t.url == page.url
+                rows.append(f'<li><a class="rb-stop{" is-here" if here else ""}" href="{html.escape(page.rel(t.url), quote=True)}">'
+                            f'<span class="rb-n"></span><span>{html.escape(nav_label(t))}</span></a></li>')
+    turn = []
+    if index is not None:
+        if index > 0:
+            prev = stops[index - 1]
+            turn.append(f'<a class="rb-prev" href="{html.escape(page.rel(target(prev["note"]).url), quote=True)}">'
+                        f'<span aria-hidden="true">← </span><span class="rb-turn-label">{html.escape(prev[lang])}</span>'
+                        f'<span class="visually-hidden">{"上一站" if zh else "previous stop"}</span></a>')
+        if index + 1 < len(stops):
+            nxt = stops[index + 1]
+            turn.append(f'<a class="rb-next" href="{html.escape(page.rel(target(nxt["note"]).url), quote=True)}">'
+                        f'<span class="visually-hidden">{"下一站" if zh else "next stop"}</span>'
+                        f'<span class="rb-turn-label">{html.escape(nxt[lang])}</span><span aria-hidden="true"> →</span></a>')
+    elif stops and track_href:
+        turn.append(f'<a class="rb-next" href="{html.escape(track_href, quote=True)}"><span class="rb-turn-label">{"回到这条线" if zh else "Back to the track"}</span><span aria-hidden="true"> →</span></a>')
+    else:
+        home = group.get("home")
+        home_page = BY_SRC.get(home, {}).get(page.lang) if home else None
+        if home_page and home_page.url != page.url:
+            turn.append(f'<a class="rb-next" href="{html.escape(page.rel(home_page.url), quote=True)}"><span class="rb-turn-label">{"回到书架" if zh else "Back to the shelf"}</span><span aria-hidden="true"> →</span></a>')
+    count = f'{index + 1:02d}/{len(stops):02d}' if index is not None else ""
+    head_link = f'<a href="{html.escape(track_href, quote=True)}">{html.escape(name)}</a>' if stops and track_href else html.escape(name)
+    label = ("学习线" if zh else "Track") if stops else ("书架" if zh else "Shelf")
+    return (f'<nav class="reading-bar" data-reading-bar aria-label="{label}">'
+            f'<div class="rb-panel" id="rb-panel" hidden><div class="rb-panel-head">{head_link}'
+            f'{f"<span class=rb-panel-count>{count}</span>" if count else ""}</div><ol>{"".join(rows)}</ol></div>'
+            f'<div class="rb-row"><button type="button" class="rb-name" aria-expanded="false" aria-controls="rb-panel">'
+            f'<i class="rb-dot" aria-hidden="true"></i><span class="rb-label">{html.escape(name)}</span>'
+            f'{f"<span class=rb-count>{count}</span>" if count else ""}<span class="rb-caret" aria-hidden="true">⌃</span></button>'
+            f'<ol class="rb-segs">{"".join(segs)}</ol><div class="rb-turn">{"".join(turn)}</div></div></nav>')
 
 
 def mobile_toc_html(page):
@@ -2528,6 +2782,19 @@ def mobile_toc_html(page):
 def page_nav_html(page):
     if page.kind == "home":   # the cover and the start cards lead on; the lead card links the study map (#77)
         return ""
+    if reading_bar_html(page):   # the reading bar turns the pages along the track; the end only leads back
+        zone, index, group = note_place(page)
+        zh = page.lang == "zh"
+        learn = BY_SRC.get("learn/README.md", {}).get(page.lang)
+        if zone.get("stops") and learn:
+            href, text = page.rel(learn.url) + f'#track-{zone["id"]}', ("回到这条线 · " if zh else "Back to the track · ") + zone["zh" if zh else "en"]
+        else:
+            home = BY_SRC.get(group.get("home", ""), {}).get(page.lang)
+            if not home or home.url == page.url:
+                return ""
+            href, text = page.rel(home.url), ("回到书架 · " if zh else "Back to the shelf · ") + group["zh" if zh else "en"]
+        return (f'<nav class="page-turn page-turn-back" aria-label="{"继续阅读" if zh else "Continue reading"}">'
+                f'<a href="{html.escape(href, quote=True)}">{html.escape(text)}</a></nav>')
     if not page.previous and not page.next:
         return ""
     zh = page.lang == "zh"
@@ -2698,6 +2965,8 @@ def page_needs(condition, page, output):
     if condition == "math":
         return bool(MATH.search(NOT_PROSE.sub(" ", TEMPLATE_IF.sub(" ", output)))) or "data-widget=" in page.body \
             or re.search(r"data-[a-z-]+-lab\b", page.body) is not None
+    if condition == "reading-bar":
+        return "data-reading-bar" in output
     return any(marker in page.body for marker in condition.split("|"))
 
 
@@ -2822,6 +3091,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{content}}", content)
             .replace("{{page_header}}", page_header_html(page))
             .replace("{{page_nav}}", page_nav_html(page))
+            .replace("{{reading_bar}}", reading_bar_html(page))
             .replace("{{glossary}}", glossary_html(page))
             .replace("{{footer}}", footer_html(page, site["repo"], built))
             .replace("{{built}}", built))

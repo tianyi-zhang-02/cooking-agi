@@ -38,12 +38,12 @@ class LightThemeTests(unittest.TestCase):
 
     def test_light_hero_does_not_keep_the_night_scrim(self):
         self.assertEqual(declarations(STYLE, ':root[data-theme="light"] .hero::before')["display"], "none")
-        title = declarations(STYLE, ':root[data-theme="light"] .hero-title')
-        self.assertEqual(title["color"], "var(--ink)")
-        self.assertEqual(title["text-shadow"], "none")
-        search = declarations(STYLE, ':root[data-theme="light"] .hero-search')
-        self.assertEqual(search["background"], "var(--panel)")   # no dark glass on the light cover
-        self.assertEqual(search["backdrop-filter"], "none")
+        # the cover's title and readout take the reading tokens, so the light theme needs no overrides
+        room = (ROOT / "site/static/reading-room.css").read_text(encoding="utf-8")
+        for rule in (".page-home .hero-title {", ".strip-pos {"):
+            block = room[room.index(rule):room.index("}", room.index(rule))]
+            self.assertIn("var(--ink)", block)
+            self.assertNotIn("text-shadow: 0", block)
         self.assertEqual(declarations(STYLE, ':root[data-theme="light"] .sky')["display"], "none")
 
     def test_hero_text_also_contrasts_with_the_horizon(self):
@@ -55,15 +55,16 @@ class LightThemeTests(unittest.TestCase):
 
     def test_dark_theme_is_a_lifted_near_black_with_one_reading_colour(self):
         tokens = declarations(STYLE, ":root")
-        self.assertEqual(tokens["--paper"], "#15120F")    # lifted from #0C0A08: less glare around the text
-        self.assertEqual(tokens["--ink-soft"], "#D8CFC2")
+        self.assertEqual(tokens["--paper"], "#0D0D0B")    # round 7: the near-black and off-white of the new look
+        self.assertEqual(tokens["--ink-soft"], "#D2CEC3")
         for theme in (":root", ':root[data-theme="light"]'):
             values = declarations(STYLE, theme)
             ratio = contrast(values["--ink-soft"], values["--paper"])
             self.assertGreaterEqual(ratio, 11)              # the reading text: strong, but not glaring
             self.assertLessEqual(ratio, 13)
-        self.assertEqual(declarations(STYLE, ".hero-title")["color"], "#F7F1E8")
-        self.assertIn("rgba(0,0,0,.62)", declarations(STYLE, ".hero::before")["background"])
+        # round 7: the cover title is plain ink on the near-black, no glow or scrim (reading-room.css)
+        room = (ROOT / "site/static/reading-room.css").read_text(encoding="utf-8")
+        self.assertRegex(room, r"\.page-home \.hero-title \{[^}]*color: var\(--ink\);[^}]*text-shadow: none")
 
     def test_search_uses_a_separate_light_overlay(self):
         dialog = declarations(SEARCH, ':root[data-theme="light"] .note-search')

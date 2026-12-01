@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 import tomllib
+import re
 import unittest
 from unittest.mock import Mock
 from urllib.parse import urlsplit
@@ -88,7 +89,8 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(self.catalog['03-multimodal-learning/vision-to-language.md']['zh'].previous.src.name, 'siglip.md')
 
     def test_atlas_follows_the_tracks_then_go_deeper_and_still_moving(self):
-        areas = ('reads', 'learns', 'taught', 'check', 'runs', 'world', 'beyond', 'code', 'production', 'runtime', 'design', 'deeper', 'moving')
+        # round 7: the tracks in area order (how it works, runs, is used, is built), then the two shelves
+        areas = ('reads', 'learns', 'taught', 'check', 'runs', 'chips', 'runtime', 'search', 'agents', 'vision', 'embodied', 'code', 'production', 'design', 'deeper', 'moving')
         for language in ('zh', 'en'):
             page = self.catalog['learn/README.md'][language]
             markup = curriculum.study_atlas(page, self.navigation, self.sections, self.catalog)
@@ -111,8 +113,11 @@ class CurriculumTests(unittest.TestCase):
         stops = [stop['note'] for zone in self.navigation['zone'] for stop in zone.get('stops', [])]
         self.assertEqual(len(stops), len(set(stops)))
         tracks = [zone for zone in self.navigation['zone'] if zone.get('stops')]
-        self.assertEqual(len(tracks), 11)
-        self.assertEqual([zone['id'] for zone in tracks if zone.get('part') == 'build'], ['code', 'production', 'runtime', 'design'])
+        self.assertEqual(len(tracks), 14)
+        self.assertEqual(sum(len(zone['stops']) for zone in tracks), 101)
+        areas = {area['id']: area for area in self.navigation['area']}
+        self.assertEqual([zone['id'] for zone in tracks if zone['area'] == 'builds'], ['code', 'production', 'design'])
+        self.assertTrue(all(zone['area'] in areas and not areas[zone['area']].get('shelf') for zone in tracks))
         for zone in tracks:
             for stop in zone['stops']:
                 self.assertIn(stop['note'], study)
@@ -125,8 +130,7 @@ class CurriculumTests(unittest.TestCase):
     def test_track_map_links_every_stop_in_reading_order(self):
         for language in ('zh', 'en'):
             page = self.catalog['learn/README.md'][language]
-            markup = (curriculum.track_map(page, self.navigation, self.catalog)
-                      + curriculum.track_map(page, self.navigation, self.catalog, 'build'))
+            markup = curriculum.track_map(page, self.navigation, self.catalog)
             rendered = build.rewrite_links(markup, page, 'tianyi-zhang-02/cooking-agi', {note.url for note in self.pages})
             self.assertNotIn('.md"', rendered)
             for zone in self.navigation['zone']:
@@ -137,6 +141,25 @@ class CurriculumTests(unittest.TestCase):
                 positions = [markup.index('>' + __import__('html').escape(stop[language]) + '</a>',
                                           markup.index(f'id="track-{zone["id"]}"')) for stop in zone['stops']]
                 self.assertEqual(positions, sorted(positions))
+
+    def test_track_map_groups_the_tracks_by_area_in_map_order(self):
+        page = self.catalog['learn/README.md']['zh']
+        markup = curriculum.track_map(page, self.navigation, self.catalog)
+        areas = [a for a in self.navigation['area'] if any(z.get('area') == a['id'] and z.get('stops') for z in self.navigation['zone'])]
+        heads = re.findall(r'<p class="track-area-head">(.*?)</p>', markup)
+        self.assertEqual(len(heads), len(areas))
+        for head, area in zip(heads, areas):
+            tracks = [z for z in self.navigation['zone'] if z.get('area') == area['id'] and z.get('stops')]
+            self.assertIn(area['zh'], head)
+            self.assertIn(f'{len(tracks)} 条线', head)
+            self.assertIn(f'{sum(len(z["stops"]) for z in tracks)} 站', head)
+            block = markup[markup.index(f'id="tracks-{area["id"]}"'):]
+            order = [block.index(f'id="track-{z["id"]}"') for z in tracks]
+            self.assertEqual(order, sorted(order))
+        for anchor in ('tracks', 'tracks-build', 'build-and-run'):     # old links to the second map still land
+            self.assertIn(f'id="{anchor}"', markup)
+        numbers = re.findall(r'<p class="track-n">(\d+)</p>', markup)
+        self.assertEqual(numbers, [f'{i:02d}' for i in range(1, len(numbers) + 1)])
 
     def test_track_context_names_the_position_the_reading_before_and_the_next_stop(self):
         kv = self.catalog['00-foundations/deep-dives/kv-cache-and-inference.md']
@@ -163,11 +186,14 @@ class CurriculumTests(unittest.TestCase):
         head = build.page_header_html(kv)
         kicker = head[head.index('class="article-kicker"'):head.index('<h1>')]
         self.assertIn('#track-runs">模型怎么跑起来</a>', kicker)
-        self.assertIn('第 2 站，共 7 站', kicker)
+        self.assertIn('<span aria-hidden="true">02 / 07</span><span class="visually-hidden">第 2 站，共 7 站</span>', kicker)
         self.assertNotIn('基础与原理', kicker)          # the page kind and category are gone
-        self.assertLess(head.index('<h1>'), head.index('class="track-context"'))
+        plate = head[head.index('class="article-plate"'):]
+        self.assertLess(head.index('<h1>'), head.index('class="article-plate"'))
+        self.assertIn('<dt>先读</dt>', plate)          # what to read first and the next stop sit in the plate
+        self.assertIn('<dt>下一站</dt>', plate)
         other = build.page_header_html(self.catalog['05-post-training/rloo.md']['zh'])
-        self.assertNotIn('track-context', other)
+        self.assertNotIn('<dt>下一站</dt>', other)
         self.assertIn('模型怎么被教会做事</a> <span aria-hidden="true">·</span> <span class="kicker-place">更多笔记</span>', other)
         english = build.page_header_html(self.catalog['05-post-training/rloo.md']['en'])
         self.assertIn('<span class="kicker-place">More notes</span>', english)

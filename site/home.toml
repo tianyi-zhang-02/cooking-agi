@@ -8,47 +8,44 @@
 # data. The numbers of the first calculation are computed from [example] below, and a test checks
 # that learn/start-small(.en).md still works through the same inputs, targets and steps.
 
-[cover]   # under the title on the night sky
-eyebrow_zh = "Cooking AGI · 中英文学习笔记"
+[cover]   # the cover: title, the stop strip (build.py hero_html), one red button and one plain one
+eyebrow_zh = "Cooking AGI · 中英双语学习笔记"
 eyebrow_en = "Cooking AGI · Notes in English and Chinese"
 title_zh = ["从模型原理，", "到完整的 AI 系统。"]
 title_en = ["Understand the model.", "See the whole system."]
-intro_zh = ["从模型怎样计算，到训练它、运行它的系统。", "一次讲清一个概念，把推导和细节走完。"]
-intro_en = ["From how a model computes to the systems that train and serve it.", "One idea at a time, worked through in full."]
-search_zh = "搜索笔记：概念、模型或一道题"
-search_en = "Search notes: a concept, a model, or a question"
-# three ways in for a first visit; a returning reader sees where they were instead (reader-hub.js)
-ways_zh = "第一次来？从这三条路开始。"
-ways_en = "New here? Start one of three ways."
+# {notes}, {tracks} and {stops} are counted from site/nav.toml
+lead_zh = "一次讲清一个概念，把推导和细节走完。{notes} 篇笔记，中英两版。"
+lead_en = "One idea at a time, worked through in full. {notes} notes, in English and Chinese."
+start_zh = "从一个小模型开始 →"
+start_en = "Start with one small model →"
+tracks_zh = "选一条学习线"
+tracks_en = "Pick a track"
+fine_zh = "不用登录。读到哪、收藏了什么，只存在你的浏览器里。"
+fine_en = "No sign-in. Where you are and what you saved stay in this browser."
 reading_zh = "正在读中文版"
 reading_en = "Reading in English"
 
-[[cover.way]]
-href = "learn/start-small.md"
-title_zh = "从一个小模型开始"
-title_en = "From one small model"
-text_zh = "先弄清参数、loss 和梯度，再读 Transformer。会一点 Python 就够。"
-text_en = "Parameters, loss and gradients first, then the Transformer. Some Python is all you need."
-
-[[cover.way]]
-href = "learn/README.md#tracks"
-title_zh = "选一条学习线"
-title_en = "Pick a track"
-text_zh = "{tracks} 条线、{stops} 站，从 token 一路读到线上系统。一站讲一个概念。"
-text_en = "{tracks} tracks and {stops} stops, from tokens to serving systems. Each stop is one idea."
-
-[[cover.way]]
-href = "learn/self-check.md#random"
-title_zh = "测测自己"
-title_en = "Check what you know"
-text_zh = "从笔记里抽一道题，先在心里答，再打开参考答案。"
-text_en = "One question at a time from the notes. Answer it in your head, then open the reference answer."
-
-[example]
-zh = "先算一次"
-en = "Try the first calculation"
-text_zh = "起步路线的第一个算例：一个参数、两个样本。预测、算 loss、更新参数，三步就是一次训练。"
-text_en = "The first example in Starting out: one parameter and two examples. Predict, take the loss, update the weight: that is one training step."
+[example]   # 例 01: the paper band. One small model, followed through the home page and two stops
+zh = "例 01：一步训练，手算一遍"
+en = "Example 01: one training step, by hand"
+text_zh = "全站用同一个小模型讲到底：输入 1 和 2，目标 2 和 4，起点 weight = 1。首页先算一步；“优化器”和“训练循环”两站换个角度再看它。"
+text_en = "One small model runs through the site: inputs 1 and 2, targets 2 and 4, starting at weight = 1. Work one step here; the optimizers and training-loop stops look at the same model another way."
+label_zh = "01 · 首页 · 一步训练"
+label_en = "01 · Home · one training step"
+optimizer = "00-foundations/deep-dives/optimizers.md"
+optimizer_label_zh = "02 · 模型怎么学 · 优化器"
+optimizer_label_en = "02 · How a model learns · Optimizers"
+optimizer_lead_zh = "同一个梯度，走一步："
+optimizer_lead_en = "The same gradient, one step:"
+optimizer_note_zh = "Adam 的第一步只走学习率那么远，和梯度多大无关。"
+optimizer_note_en = "Adam's first step moves exactly the learning rate, however large the gradient."
+optimizer_read_zh = "读“优化器” →"
+optimizer_read_en = "Read Optimizers →"
+loop = "00-foundations/pytorch/training-loop.md"
+loop_label_zh = "03 · 从公式到代码 · 训练循环"
+loop_label_en = "03 · From formulas to code · Training loop"
+loop_read_zh = "读“训练循环” →"
+loop_read_en = "Read Training loop →"
 inputs = [1, 2]
 targets = [2, 4]
 weight = 1
@@ -86,37 +83,19 @@ caption_en = "The numbers are the worked example in Starting out; the gradient s
 read_zh = "读这一课"
 read_en = "Read the lesson"
 
-# Three doors: the tracks, the self-check questions and Tech history. The line under each name
-# (tracks and stops, questions, years and moments) is counted by the build.
-[doors]
-zh = "三种读法"
-en = "Three ways to read"
-aside_zh = "按线读下去，读完测一测，或看看这些想法从哪里来。"
-aside_en = "Read the tracks in order, check yourself as you go, or see where the ideas came from."
+# The red band: every note in its area (build.py area_index_html counts them from site/nav.toml)
+[areas]
+zh = "{notes} 篇笔记，{areas}个区"
+en = "{notes} notes in {areas} areas"
+text_zh = "原理、运行、应用、动手四个区各有几条学习线，按站读；延伸和前沿是书架，挑着读。点一个名字就打开。"
+text_en = "How it works, How it runs, Using it and Building it each hold tracks, read stop by stop; Go deeper and Still moving are shelves, read in any order. Open any name."
 
-[[doors.door]]
-id = "learn"
-href = "learn/README.md#tracks"
-zh = "学习线"
-en = "Tracks"
-blurb_zh = "七条讲模型怎样工作，四条讲怎样把它搭起来、跑起来。"
-blurb_en = "Seven on how a model works, four on building and running it."
-
-[[doors.door]]
-id = "self-check"
-href = "learn/self-check.md"
-zh = "自测题"
-en = "Self-check questions"
-blurb_zh = "笔记里的问题按学习线排好，有参考答案的可以直接展开。"
-blurb_en = "The questions in the notes, by track. Open a reference answer where there is one."
-
-[[doors.door]]
-id = "history"
-href = "learn/technology-timeline.md"
-zh = "编年史"
-en = "Tech history"
-blurb_zh = "电力、芯片、软件、数据和模型，这些想法从哪里来。"
-blurb_en = "Power, chips, software, data and models: where the ideas in the tracks came from."
+# The dark band: one card per track
+[tracks]
+zh = "{tracks} 条学习线"
+en = "{tracks} tracks"
+aside_zh = "每张卡一条线：它的站、要读多久、你读过几站。"
+aside_en = "One card per track: its stops, how long it takes, and how many you have opened."
 
 # What changed lately, newest first. The title comes from the page itself; `note` adds what changed.
 [updates]

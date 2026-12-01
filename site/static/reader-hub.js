@@ -852,27 +852,44 @@
       el('span', {class: `${cls}-go`, text: say('继续读 →', 'Continue →')})]);
   }
 
-  /* The home cover for a returning reader. The class that swaps the three ways for this panel is
-     set before first paint (template.html); it comes off again when there is nothing to show. */
+  /* The home cover: the stop strip. Stops this browser has opened read bright; the red line and the
+     readout move to where a returning reader stopped (the last reading position, else the first stop
+     not yet opened), and the track cards count the stops opened. The strip itself is built by the
+     build; this only toggles classes and fills the readout. */
   let returnReady = false;
   function renderReturn() {
     if (!returning || !returnReady) return;
     const state = records();
-    const tracks = trackProgress(readTracks(returning), openedNotes(state));
+    const opened = openedNotes(state);
+    const tracks = trackProgress(readTracks(returning), opened);
     const item = pickUp(state, tracks);
     const show = Boolean(item) || tracks.some(track => track.opened);
     mark(document.documentElement, 'reader-back', show);
-    if (!show) { returning.replaceChildren(); return; }
-    const saved = savedCount(state);
-    const links = el('p', {class: 'hero-return-links'}, [
-      saved ? el('a', {href: returning.dataset.savedHref, text: say(`${saved} 篇收藏`, `${saved} saved ${saved === 1 ? 'note' : 'notes'}`)}) : null,
-      el('a', {href: returning.dataset.tracksHref, text: say('换一条学习线', 'Pick another track')}),
-      el('a', {href: returning.dataset.checkHref, text: say('测测自己', 'Check what you know')})]);
-    const panel = el('div', {class: 'hero-tracks'}, [
-      el('div', {class: 'hero-tracks-head'}, [el('h2', {text: say('你的学习线', 'Your tracks')}),
-        el('a', {href: returning.dataset.readingHref, text: say('我的阅读 →', 'All of My reading →')})]),
-      trackRows(tracks), tracksNote()]);
-    returning.replaceChildren(...[item ? continueCard(item, 'hero-continue') : null, panel, links].filter(Boolean));
+    const bars = Array.from(returning.querySelectorAll('.strip-bar[data-progress-id]'));
+    for (const bar of bars) bar.classList.toggle('is-opened', opened.has(bar.dataset.progressId));
+    const atItem = item ? bars.find(bar => bar.dataset.progressId === item.id) : null;
+    const started = tracks.find(track => track.opened && track.next);
+    const atNext = started ? bars.find(bar => bar.dataset.progressId === started.next.id) : null;
+    const here = (show && (atItem || atNext)) || bars[0];
+    for (const bar of bars) bar.classList.toggle('is-here', bar === here);
+    if (here) {
+      const pos = returning.querySelector('[data-strip-pos]');
+      const where = returning.querySelector('[data-strip-where]');
+      const go = returning.querySelector('[data-strip-go]');
+      if (pos) pos.textContent = here.dataset.pos || '';
+      if (where) where.textContent = `${here.dataset.track} · ${here.dataset.stop} · ${say(`约 ${here.dataset.min} 分钟`, `${here.dataset.min} min`)}`;
+      if (go) {
+        go.setAttribute('href', here === atItem && item ? item.href : here.dataset.href);
+        const label = go.querySelector('[data-strip-label]');
+        if (label) label.textContent = show ? say('接着读这一站', 'Continue this stop') : say('从这里开始', 'Start here');
+      }
+    }
+    for (const card of document.querySelectorAll('[data-card-track]')) {
+      const track = tracks.find(entry => entry.id === card.dataset.cardTrack);
+      const count = card.querySelector('[data-card-opened]');
+      if (count) count.textContent = String(track ? track.opened : 0);
+      for (const node of card.querySelectorAll('[data-progress-id]')) node.classList.toggle('is-opened', opened.has(node.dataset.progressId));
+    }
   }
 
   /* The My reading page: the same panels as the drawer, laid out as sections, plus the tracks. */

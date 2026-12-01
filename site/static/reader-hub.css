@@ -22,7 +22,8 @@
 .reader-hub-nav { position: sticky; top: calc(-1 * var(--rh-padding)); z-index: 3; margin: calc(-1 * var(--rh-padding)) calc(-1 * var(--rh-padding)) 0; padding: 1.5rem var(--rh-padding) 0; background: var(--paper); border-bottom: 1px solid var(--rh-line); }
 .reader-hub-status:empty { display: none; }
 .reader-hub-intro { margin: .35rem 0 1rem; color: var(--muted); font-size: .88rem; line-height: 1.6; }
-@keyframes reader-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes reader-in { from { opacity: 0; transform: translateY(-4px); }
+to { opacity: 1; transform: none; } }
 .reader-hub-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .reader-hub-head h2 { margin: 0; font-size: 1.9rem; font-weight: 500; letter-spacing: -.025em; }
 .reader-hub-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: var(--r-6); background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer; }

@@ -194,6 +194,33 @@ home = "learn/README.md"
 blurb_zh = "从模型怎样计算开始，逐步理解训练、评估、推理与应用。"
 blurb_en = "Understand how models compute, learn, get evaluated, and support applications."
 
+# six areas (round 7): four with tracks of stops, two shelves read in any order
+[[area]]
+id = "works"
+zh = "原理"
+en = "How it works"
+[[area]]
+id = "runs"
+zh = "运行"
+en = "How it runs"
+[[area]]
+id = "uses"
+zh = "应用"
+en = "Using it"
+[[area]]
+id = "builds"
+zh = "动手"
+en = "Building it"
+[[area]]
+id = "deeper"
+zh = "延伸"
+en = "Go deeper"
+shelf = true
+[[area]]
+id = "moving"
+zh = "前沿"
+en = "Still moving"
+shelf = true
 [[zone]]
 id = "reads"
 zh = "模型怎么读输入"
@@ -211,6 +238,7 @@ stops = [
   { note = "00-foundations/core/vanilla-transformer.md", zh = "完整的 Transformer", en = "The full Transformer" },
   { note = "00-foundations/core/decoder-only.md", zh = "Decoder-only", en = "Decoder-only" },
 ]
+area = "works"
 
 [[zone]]
 id = "learns"
@@ -228,6 +256,7 @@ stops = [
   { note = "06-systems/distributed-training.md", zh = "分布式训练", en = "Distributed training" },
   { note = "00-foundations/scaling/compute-optimal.md", zh = "Scaling law", en = "Scaling laws" },
 ]
+area = "works"
 
 [[zone]]
 id = "taught"
@@ -245,6 +274,7 @@ stops = [
   { note = "05-post-training/after-ppo.md", zh = "PPO 之后", en = "After PPO" },
   { note = "05-post-training/verifiable-rewards.md", zh = "可验证奖励", en = "Verifiable rewards" },
 ]
+area = "works"
 
 [[zone]]
 id = "check"
@@ -260,6 +290,7 @@ stops = [
   { note = "07-evaluation/llm-as-a-judge/README.md", zh = "LLM 当裁判", en = "LLM as a judge" },
   { note = "07-evaluation/llm-as-a-judge/calibration.md", zh = "校准", en = "Calibration" },
 ]
+area = "works"
 
 [[zone]]
 id = "runs"
@@ -276,81 +307,26 @@ stops = [
   { note = "00-foundations/deep-dives/latent-and-sparse-attention.md", zh = "稀疏与潜空间注意力", en = "Sparse attention" },
   { note = "12-infra/quantization/README.md", zh = "量化", en = "Quantization" },
 ]
+area = "runs"
 
 [[zone]]
-id = "world"
-zh = "模型怎么用外部世界"
-en = "How a model uses the world"
-summary_zh = "检索、记忆和工具，再到由它们搭起来的 Agent。"
-summary_en = "Search, memory and tools, then the agents built from them."
+id = "chips"
+area = "runs"
+zh = "从芯片到集群"
+en = "From chips to clusters"
+summary_zh = "一次请求背后的硬件：芯片怎么造、GPU 怎样算、CUDA 和框架，再到集群。"
+summary_en = "The hardware behind one request: how chips are made, how GPUs compute, CUDA and frameworks, up to the cluster."
 stops = [
-  { note = "04-search/tfidf-and-bm25.md", zh = "BM25", en = "BM25" },
-  { note = "04-search/dual-encoder.md", zh = "双塔检索", en = "Dual encoders" },
-  { note = "04-search/vector-indexes.md", zh = "向量索引", en = "Vector indexes" },
-  { note = "04-search/hybrid-and-reranking.md", zh = "混合检索与重排", en = "Hybrid & reranking" },
-  { note = "04-search/rag-evidence.md", zh = "RAG 证据", en = "RAG evidence" },
-  { note = "02-memory/memory-lifecycle.md", zh = "记忆", en = "Memory" },
-  { note = "10-agents/tools-and-skills.md", zh = "工具与技能", en = "Tools & skills" },
-  { note = "10-agents/patterns.md", zh = "Agent 模式", en = "Agent patterns" },
+  { note = "12-infra/README.md", zh = "一次请求的链路", en = "One request's path" },
+  { note = "12-infra/chips-and-fabs.md", zh = "芯片怎么造", en = "Making chips" },
+  { note = "12-infra/gpu-architecture.md", zh = "GPU 架构", en = "GPU architecture" },
+  { note = "12-infra/cuda.md", zh = "CUDA", en = "CUDA" },
+  { note = "12-infra/performance.md", zh = "Roofline 与 MFU", en = "Roofline & MFU" },
+  { note = "12-infra/frameworks.md", zh = "框架这一层", en = "The framework layer" },
+  { note = "12-infra/kubernetes.md", zh = "GPU 集群", en = "GPU clusters" },
 ]
-
-[[zone]]
-id = "beyond"
-zh = "不止文字"
-en = "Beyond text"
-summary_zh = "图像、视频、相机、汽车和机器人。"
-summary_en = "Images, video, cameras, cars and robots."
-stops = [
-  { note = "03-multimodal-learning/vit.md", zh = "ViT", en = "ViT" },
-  { note = "03-multimodal-learning/clip.md", zh = "CLIP", en = "CLIP" },
-  { note = "03-multimodal-learning/vision-to-language.md", zh = "视觉接入语言模型", en = "Vision into language" },
-  { note = "13-embodied/perception/camera-geometry.md", zh = "相机几何", en = "Camera geometry" },
-  { note = "13-embodied/driving/README.md", zh = "自动驾驶", en = "Driving" },
-  { note = "13-embodied/robot-learning/README.md", zh = "机器人学习", en = "Robot learning" },
-]
-
-# the second set on the Foundations map: building and running the model (part = "build")
-[[zone]]
-id = "code"
-part = "build"
-zh = "从公式到代码"
-en = "From formulas to code"
-summary_zh = "把公式写成能被测试抓住错误的小函数：形状、梯度、mask 和数值。"
-summary_en = "Write the maths as code a test can check: shapes, gradients, masks and numerics."
-stops = [
-  { note = "00-foundations/pytorch/python-objects.md", zh = "名字与拷贝", en = "Names & copies" },
-  { note = "00-foundations/pytorch/README.md", zh = "从公式到训练代码", en = "Equations to code" },
-  { note = "00-foundations/pytorch/tensors-and-storage.md", zh = "张量与存储", en = "Tensors & storage" },
-  { note = "00-foundations/pytorch/operations-and-shapes.md", zh = "运算与形状", en = "Ops & shapes" },
-  { note = "00-foundations/pytorch/cross-entropy.md", zh = "交叉熵", en = "Cross-entropy" },
-  { note = "00-foundations/pytorch/autograd.md", zh = "自动求导", en = "Autograd" },
-  { note = "00-foundations/pytorch/training-loop.md", zh = "训练循环", en = "Training loop" },
-  { note = "00-foundations/hand-write-kit.md", zh = "手写七个模块", en = "Seven modules by hand" },
-  { note = "learn/ml-exercises/attention-ladder.md", zh = "注意力的五种写法", en = "One attention, five ways" },
-]
-
-[[zone]]
-id = "production"
-part = "build"
-zh = "一个上线的 ML 系统"
-en = "An ML system in production"
-summary_zh = "从数据到模型再到线上结果，以及用户反馈回来的东西；再往下是服务、排队和故障。"
-summary_en = "From data to a model to live results and what users send back; then serving, queues and failures."
-stops = [
-  { note = "14-production-ml-and-recs/ml-system/README.md", zh = "从数据到用户", en = "Data to users" },
-  { note = "14-production-ml-and-recs/ml-system/data-to-model.md", zh = "数据到模型", en = "Data to model" },
-  { note = "14-production-ml-and-recs/ml-system/serving-and-feedback.md", zh = "上线与反馈", en = "After deployment" },
-  { note = "14-production-ml-and-recs/README.md", zh = "Production ML", en = "Production ML" },
-  { note = "14-production-ml-and-recs/ranking-system.md", zh = "一次推荐请求", en = "One recommendation request" },
-  { note = "14-production-ml-and-recs/data-and-experiments.md", zh = "离线与线上", en = "Offline vs online" },
-  { note = "15-ai-infrastructure-and-distributed-systems/README.md", zh = "AI Infra", en = "AI Infra" },
-  { note = "15-ai-infrastructure-and-distributed-systems/serving-system.md", zh = "从请求到 GPU", en = "Request to GPU" },
-  { note = "15-ai-infrastructure-and-distributed-systems/queues-and-failures.md", zh = "排队与故障", en = "Queues & failures" },
-]
-
 [[zone]]
 id = "runtime"
-part = "build"
 zh = "运行时与源码"
 en = "Inside the runtime"
 summary_zh = "沿着推理引擎和训练框架，看一次生成和一次训练怎样真正跑起来。"
@@ -366,10 +342,108 @@ stops = [
   { note = "06-systems/runtime-reading/nemo-rl.md", zh = "一次 NeMo RL 训练", en = "A NeMo RL run" },
   { note = "06-systems/runtime-reading/training-stability.md", zh = "训练稳定性", en = "Training stability" },
 ]
+area = "runs"
+
+[[zone]]
+id = "search"
+area = "uses"
+zh = "检索与记忆"
+en = "Search & memory"
+summary_zh = "检索、向量索引和 RAG，再到模型怎样记住东西。"
+summary_en = "Search, vector indexes and RAG, then how a model keeps memories."
+stops = [
+  { note = "04-search/tfidf-and-bm25.md", zh = "BM25", en = "BM25" },
+  { note = "04-search/dual-encoder.md", zh = "双塔检索", en = "Dual encoders" },
+  { note = "04-search/vector-indexes.md", zh = "向量索引", en = "Vector indexes" },
+  { note = "04-search/hybrid-and-reranking.md", zh = "混合检索与重排", en = "Hybrid & reranking" },
+  { note = "04-search/rag-evidence.md", zh = "RAG 证据", en = "RAG evidence" },
+  { note = "02-memory/memory-lifecycle.md", zh = "记忆", en = "Memory" },
+]
+[[zone]]
+id = "agents"
+area = "uses"
+zh = "Agent"
+en = "Agents"
+summary_zh = "提示、工具和 Agent 模式，以及出错以后怎样恢复。"
+summary_en = "Prompts, tools and agent patterns, and how to recover when things go wrong."
+stops = [
+  { note = "10-agents/prompting.md", zh = "提示与思维链", en = "Prompts & CoT" },
+  { note = "10-agents/tools-and-skills.md", zh = "工具与技能", en = "Tools & skills" },
+  { note = "10-agents/patterns.md", zh = "Agent 模式", en = "Agent patterns" },
+  { note = "10-agents/single-vs-multi-agent.md", zh = "一个还是多个 agent", en = "One agent or many" },
+  { note = "10-agents/deep-research.md", zh = "Deep Research", en = "Deep research" },
+  { note = "06-systems/failure-and-recovery.md", zh = "失败与恢复", en = "Failure & recovery" },
+]
+[[zone]]
+id = "vision"
+area = "uses"
+zh = "多模态"
+en = "Multimodal"
+summary_zh = "图像怎样进入模型：ViT、CLIP、SigLIP，再接到语言模型上。"
+summary_en = "How images get into a model: ViT, CLIP, SigLIP, then into a language model."
+stops = [
+  { note = "03-multimodal-learning/vit.md", zh = "ViT", en = "ViT" },
+  { note = "03-multimodal-learning/clip.md", zh = "CLIP", en = "CLIP" },
+  { note = "03-multimodal-learning/siglip.md", zh = "SigLIP", en = "SigLIP" },
+  { note = "03-multimodal-learning/vision-to-language.md", zh = "视觉接入语言模型", en = "Vision into language" },
+  { note = "03-multimodal-learning/blip-and-q-former.md", zh = "BLIP 与 Q-Former", en = "BLIP & Q-Former" },
+  { note = "03-multimodal-learning/vlm-designs.md", zh = "LLaVA 与 DeepSeek-VL", en = "LLaVA & DeepSeek-VL" },
+]
+[[zone]]
+id = "embodied"
+area = "uses"
+zh = "感知与机器人"
+en = "Perception & robots"
+summary_zh = "从相机和跟踪，到自动驾驶和机器人怎样学动作。"
+summary_en = "From cameras and tracking to driving and robots that learn to act."
+stops = [
+  { note = "13-embodied/perception/camera-geometry.md", zh = "相机几何", en = "Camera geometry" },
+  { note = "13-embodied/perception/tracking.md", zh = "状态估计与跟踪", en = "Tracking" },
+  { note = "13-embodied/driving/README.md", zh = "自动驾驶", en = "Driving" },
+  { note = "13-embodied/driving/bev-occupancy.md", zh = "鸟瞰图与占用", en = "BEV & occupancy" },
+  { note = "13-embodied/robot-learning/README.md", zh = "机器人学习", en = "Robot learning" },
+  { note = "13-embodied/robot-learning/vla.md", zh = "VLA", en = "VLA" },
+]
+[[zone]]
+id = "code"
+zh = "从公式到代码"
+en = "From formulas to code"
+summary_zh = "把公式写成能被测试抓住错误的小函数：形状、梯度、mask 和数值。"
+summary_en = "Write the maths as code a test can check: shapes, gradients, masks and numerics."
+stops = [
+  { note = "00-foundations/pytorch/python-objects.md", zh = "名字与拷贝", en = "Names & copies" },
+  { note = "00-foundations/pytorch/README.md", zh = "从公式到训练代码", en = "Equations to code" },
+  { note = "00-foundations/pytorch/tensors-and-storage.md", zh = "张量与存储", en = "Tensors & storage" },
+  { note = "00-foundations/pytorch/operations-and-shapes.md", zh = "运算与形状", en = "Ops & shapes" },
+  { note = "00-foundations/pytorch/cross-entropy.md", zh = "交叉熵", en = "Cross-entropy" },
+  { note = "00-foundations/pytorch/autograd.md", zh = "自动求导", en = "Autograd" },
+  { note = "00-foundations/pytorch/training-loop.md", zh = "训练循环", en = "Training loop" },
+  { note = "00-foundations/hand-write-kit.md", zh = "手写七个模块", en = "Seven modules by hand" },
+  { note = "learn/ml-exercises/attention-ladder.md", zh = "注意力的五种写法", en = "One attention, five ways" },
+]
+area = "builds"
+
+[[zone]]
+id = "production"
+zh = "一个上线的 ML 系统"
+en = "An ML system in production"
+summary_zh = "从数据到模型再到线上结果，以及用户反馈回来的东西；再往下是服务、排队和故障。"
+summary_en = "From data to a model to live results and what users send back; then serving, queues and failures."
+stops = [
+  { note = "14-production-ml-and-recs/ml-system/README.md", zh = "从数据到用户", en = "Data to users" },
+  { note = "14-production-ml-and-recs/ml-system/data-to-model.md", zh = "数据到模型", en = "Data to model" },
+  { note = "14-production-ml-and-recs/ml-system/serving-and-feedback.md", zh = "上线与反馈", en = "After deployment" },
+  { note = "14-production-ml-and-recs/README.md", zh = "Production ML", en = "Production ML" },
+  { note = "14-production-ml-and-recs/ranking-system.md", zh = "一次推荐请求", en = "One recommendation request" },
+  { note = "14-production-ml-and-recs/data-and-experiments.md", zh = "离线与线上", en = "Offline vs online" },
+  { note = "15-ai-infrastructure-and-distributed-systems/README.md", zh = "AI Infra", en = "AI Infra" },
+  { note = "15-ai-infrastructure-and-distributed-systems/serving-system.md", zh = "从请求到 GPU", en = "Request to GPU" },
+  { note = "15-ai-infrastructure-and-distributed-systems/queues-and-failures.md", zh = "排队与故障", en = "Queues & failures" },
+]
+area = "builds"
 
 [[zone]]
 id = "design"
-part = "build"
 zh = "系统设计"
 en = "System design"
 summary_zh = "先写需求和预算，再给出一个讲得清取舍的设计。"
@@ -381,20 +455,23 @@ stops = [
   { note = "learn/system-design/memory.md", zh = "记忆", en = "Memory" },
   { note = "learn/system-design/reading.md", zh = "阅读与取舍", en = "Reading & trade-offs" },
 ]
+area = "builds"
 
 [[zone]]
 id = "deeper"
-zh = "延伸阅读"
+zh = "延伸"
 en = "Go deeper"
-summary_zh = "模型报告、组件设计、MoE、Looped 模型和经典深度强化学习，学习线上的某一站指过来时再读。"
-summary_en = "Model reports, components, MoE, looped models and classic deep RL, for when a stop sends you there."
+summary_zh = "模型报告、架构变体、经典强化学习和编年史。学习线上的某一站指过来时再读。"
+summary_en = "Model reports, architecture variants, classic RL and Tech history, for when a stop sends you there."
+area = "deeper"
 
 [[zone]]
 id = "moving"
-zh = "还在变化"
+zh = "前沿"
 en = "Still moving"
 summary_zh = "变化快、还没定型的方向：先分清说的是哪件事，再看证据走到了哪一步。"
 summary_en = "Fast-moving directions that have not settled: pin down what is meant, then see how far the evidence goes."
+area = "moving"
 
 [[group]]
 id = "start"
@@ -404,8 +481,8 @@ en = "Start here"
 [[group]]
 id = "study"
 category = "learn"
-zh = "学习导航"
-en = "Study map"
+zh = "开始"
+en = "Start here"
 home = "learn/README.md"
 
 [[group]]
@@ -461,9 +538,9 @@ summary_en = "Separate token selection, cached state, memory traffic, and the nu
 [[group]]
 id = "infra"
 category = "learn"
-zone = "runs"
-zh = "AI 基础设施"
-en = "AI infrastructure"
+zone = "chips"
+zh = "从芯片到集群"
+en = "From chips to clusters"
 home = "12-infra/README.md"
 summary_zh = "一次请求背后的整条链路：从晶圆、芯片、GPU 和 CUDA，到框架、集群和产品。"
 summary_en = "The whole chain behind one request: wafers, chips, GPUs and CUDA, up to frameworks, clusters and products."
@@ -471,7 +548,7 @@ summary_en = "The whole chain behind one request: wafers, chips, GPUs and CUDA, 
 [[group]]
 id = "data-retrieval"
 category = "learn"
-zone = "world"
+zone = "search"
 zh = "数据、记忆与检索"
 en = "Data, memory & retrieval"
 home = "01-data-and-feedback/README.md"
@@ -481,7 +558,7 @@ summary_en = "Logs are not intent, and retrieval is not an answer. Follow the si
 [[group]]
 id = "agents"
 category = "learn"
-zone = "world"
+zone = "agents"
 zh = "Agents"
 en = "Agents"
 home = "10-agents/README.md"
@@ -491,7 +568,7 @@ summary_en = "How models choose tools, maintain state, recover from failures, an
 [[group]]
 id = "systems"
 category = "learn"
-zone = "world"
+zone = "agents"
 zh = "AI 系统与体验"
 en = "AI systems & experience"
 home = "06-systems/README.md"
@@ -501,7 +578,7 @@ summary_en = "From one request to repeated use: diagnose failures, recover safel
 [[group]]
 id = "multimodal"
 category = "learn"
-zone = "beyond"
+zone = "vision"
 zh = "多模态学习"
 en = "Multimodal learning"
 home = "03-multimodal-learning/README.md"
@@ -511,7 +588,7 @@ summary_en = "Follow images through ViT, CLIP alignment, and connectors into lan
 [[group]]
 id = "embodied"
 category = "learn"
-zone = "beyond"
+zone = "embodied"
 zh = "感知、机器人与自动驾驶"
 en = "Perception, robots & driving"
 home = "13-embodied/README.md"
@@ -579,11 +656,18 @@ summary_zh = "拿明确的需求和预算，推演 Feed、RAG 与长期记忆的
 summary_en = "Work through Feed, RAG, and memory designs with explicit requirements and budgets."
 
 [[group]]
+id = "model-reports"
+category = "learn"
+zone = "deeper"
+zh = "模型报告"
+en = "Model reports"
+home = "00-foundations/model-families/README.md"
+[[group]]
 id = "architectures"
 category = "learn"
 zone = "deeper"
-zh = "架构与模型家族"
-en = "Architectures & model families"
+zh = "架构变体"
+en = "Architecture variants"
 home = "00-foundations/model-families/README.md"
 summary_zh = "带着基础读模型报告：哪些部件变了，为什么变，代价在哪里。"
 summary_en = "Read model reports by asking what changed, why it changed, and what it costs."
@@ -592,8 +676,8 @@ summary_en = "Read model reports by asking what changed, why it changed, and wha
 id = "deep-rl"
 category = "learn"
 zone = "deeper"
-zh = "强化学习"
-en = "Deep RL"
+zh = "经典强化学习"
+en = "Classic RL"
 home = "05-post-training/deep-rl/README.md"
 summary_zh = "先在小环境里理解回报、价值和策略，再看算法为什么稳定或失效。"
 summary_en = "Understand returns, values, and policies in small environments before comparing algorithms."
@@ -602,12 +686,47 @@ summary_en = "Understand returns, values, and policies in small environments bef
 id = "frontier"
 category = "learn"
 zone = "moving"
-zh = "前沿"
-en = "Frontier"
+zh = "世界模型"
+en = "World models"
 home = "11-frontier/README.md"
 summary_zh = "世界模型、递归自我改进（RSI）这类正在变化的方向：先问清楚指的是什么，再看有哪些可核对的证据。"
 summary_en = "Moving targets such as world models and recursive self-improvement: ask what is meant, then check the evidence."
 
+[[group]]
+id = "self-improvement"
+category = "learn"
+zone = "moving"
+zh = "自我改进"
+en = "Self-improvement"
+home = "11-frontier/self-improvement/README.md"
+[[group]]
+id = "test-time"
+category = "learn"
+zone = "moving"
+zh = "测试时计算"
+en = "Test-time compute"
+home = "11-frontier/test-time-compute/README.md"
+[[group]]
+id = "agentic-rl"
+category = "learn"
+zone = "moving"
+zh = "Agentic RL"
+en = "Agentic RL"
+home = "11-frontier/agentic-rl/README.md"
+[[group]]
+id = "interpretability"
+category = "learn"
+zone = "moving"
+zh = "机制可解释性"
+en = "Interpretability"
+home = "11-frontier/interpretability/README.md"
+[[group]]
+id = "diffusion-lm"
+category = "learn"
+zone = "moving"
+zh = "扩散语言模型"
+en = "Diffusion LMs"
+home = "11-frontier/diffusion-lm/README.md"
 [[group]]
 id = "history"
 category = "learn"
@@ -620,7 +739,6 @@ home = "learn/technology-timeline.md"
 id = "reference"
 zh = "写作资料与存档"
 en = "Writing resources & archive"
-
 
 [[section]]
 dir   = "."
@@ -639,9 +757,10 @@ order = ["README.md", "roadmap.md", "updates.md"]
 [[section]]
 dir = "learn"
 group = "study"
-zh = "学习导航"
-en = "Study map"
-order = ["README.md", "choose-your-path.md", "start-small.md", "self-check.md", "coverage.md"]
+zh = "开始"
+en = "Start here"
+order = ["README.md", "choose-your-path.md", "start-small.md", "self-check.md", "study-guide.md", "coverage.md"]
+include = ["00-foundations/study-guide.md"]
 
 [[section]]
 dir = "learn/history"
@@ -654,28 +773,29 @@ order = ["technology-timeline.md", "rl-timeline.md"]
 [[section]]
 dir   = "00-foundations"
 group = "foundations"
-zh    = "学习路线"
-en    = "Learning path"
-order = ["README.md", "study-guide.md", "transformer.md", "transformer-lab.md", "ml-math-interview.md"]
+zh = "数学"
+en = "Maths"
+order = ["ml-math-interview.md"]
 home = "00-foundations/README.md"
 
 [[section]]
 dir = "00-foundations/core"
 group = "foundations"
 sequence = 2
-zh  = "02 · 搭起 Transformer"
-en  = "02 · Build a Transformer"
+zh = "Transformer 全貌"
+en = "The whole Transformer"
 home = "00-foundations/core/README.md"
 intro_zh = "前面已有 token 与向量，现在看模型怎样让不同位置交换信息，再组合成完整网络。"
 intro_en = "With tokens and vectors in place, examine how positions exchange information and form a complete network."
-order = ["README.md", "multi-head-attention.md", "residual-connections.md", "normalization.md", "ffn-and-gates.md", "vanilla-transformer.md", "bert.md", "decoder-only.md"]
+order = ["README.md", "transformer.md", "transformer-lab.md", "multi-head-attention.md", "residual-connections.md", "normalization.md", "ffn-and-gates.md", "vanilla-transformer.md", "bert.md", "decoder-only.md"]
+include = ["00-foundations/README.md", "00-foundations/transformer.md", "00-foundations/transformer-lab.md", "00-foundations/code/README.md"]
 
 [[section]]
 dir = "learn/input-and-sequences"
 group = "foundations"
 sequence = 1
-zh = "01 · 输入与序列"
-en = "01 · Inputs & sequences"
+zh = "序列与分词"
+en = "Sequences & tokens"
 home = "00-foundations/core/README.md"
 intro_zh = "从函数、向量和 token 开始；RNN 与 Seq2Seq 用来解释 Attention 为什么出现。"
 intro_en = "Start with functions, vectors, and tokens; use RNNs and Seq2Seq to motivate attention."
@@ -701,8 +821,8 @@ order = ["README.md"]
 dir = "learn/training-foundations"
 group = "pretraining"
 sequence = 0
-zh = "先补训练基础"
-en = "Training foundations"
+zh = "训练基础"
+en = "Training basics"
 home = "00-foundations/deep-dives/matrix-gradients-to-systems.md"
 intro_zh = "从线性层的梯度开始，再看泛化、激活、初始化和优化器各自影响什么。"
 intro_en = "Start with a linear layer's gradients, then study generalization, activations, initialization, and optimizer updates."
@@ -712,8 +832,8 @@ order = ["matrix-gradients-to-systems.md", "generalization.md", "activation-and-
 [[section]]
 dir = "learn/pretraining"
 group = "pretraining"
-zh = "01 · 目标、数据与更新"
-en = "01 · Objectives, data & updates"
+zh = "预训练"
+en = "Pretraining"
 home = "learn/pretraining/README.md"
 intro_zh = "先弄清模型在预测什么，再跟踪数据如何组成 batch，以及一次参数更新如何计算。"
 intro_en = "Establish the prediction target, then follow the data into a batch and a parameter update."
@@ -724,8 +844,8 @@ order = ["README.md", "language-model-objective.md", "pretraining-pipeline.md", 
 dir = "learn/training-resources"
 group = "pretraining"
 sequence = 2
-zh = "02 · 精度、显存与并行"
-en = "02 · Precision, memory & parallelism"
+zh = "多卡训练"
+en = "Many GPUs"
 home = "learn/pretraining/README.md"
 intro_zh = "需要先懂一次训练。这里区分数值格式、保存的状态、重算和多卡切分，不把它们混作一种优化。"
 intro_en = "After one training step, separate numeric formats, stored state, recomputation, and multi-device partitioning."
@@ -736,27 +856,27 @@ order = ["precision-and-memory.md", "distributed-training.md", "tensor-parallel.
 dir   = "00-foundations/scaling"
 group = "pretraining"
 sequence = 3
-zh    = "03 · Scaling law 与超参数"
-en    = "03 · Scaling laws & hyperparameters"
+zh = "Scaling law"
+en = "Scaling laws"
 order = ["README.md", "compute-optimal.md", "beyond-chinchilla.md", "hyperparameters.md", "review.md"]
 
 [[section]]
 dir = "learn/inference"
 group = "inference"
-zh = "01 · 生成与缓存"
-en = "01 · Generation & caching"
+zh = "推理引擎"
+en = "Inference engines"
 home = "learn/inference/README.md"
 intro_zh = "知道 decoder 怎样预测 token 后，再分开看采样策略和 prefill / decode 的计算。"
 intro_en = "Once decoder prediction is clear, separate sampling choices from prefill and decode computation."
-include = ["00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md", "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "00-foundations/deep-dives/dflash.md"]
-order = ["README.md", "decoding.md", "kv-cache-and-inference.md", "llm-serving.md", "inference-frameworks.md", "dflash.md"]
+include = ["00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md", "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "00-foundations/deep-dives/dflash.md", "00-foundations/deep-dives/hybrid-prefix-cache.md"]
+order = ["README.md", "decoding.md", "kv-cache-and-inference.md", "llm-serving.md", "inference-frameworks.md", "dflash.md", "hybrid-prefix-cache.md"]
 
 [[section]]
 dir = "learn/attention-systems"
 group = "inference"
 sequence = 2
-zh = "02 · 长上下文与高效注意力"
-en = "02 · Long context & efficient attention"
+zh = "长上下文与注意力"
+en = "Long context & attention"
 home = "learn/inference/README.md"
 intro_zh = "按改变了什么来比较：位置编码、数据搬运、缓存布局、状态压缩，还是读取哪些位置。"
 intro_en = "Compare changes to positions, memory traffic, cache layout, state compression, and selected positions."
@@ -765,21 +885,21 @@ order = ["position-and-context.md", "nope-and-order.md", "attention-kernels.md",
 
 [[section]]
 dir = "00-foundations/model-families"
-group = "architectures"
-zh  = "模型报告精读"
-en  = "Reading model reports"
+group = "model-reports"
+zh = "模型报告"
+en = "Model reports"
 order = ["README.md", "how-to-read.md", "gpt.md", "llama.md", "qwen-early.md", "qwen.md", "deepseek.md", "deepseek-v4.md", "gemma.md"]
 
 [[section]]
 dir = "learn/architecture-components"
 group = "architectures"
-zh = "架构组件：门控、记忆与深度"
-en = "Components: gates, memory & depth"
+zh = "门控与记忆"
+en = "Gates & memory"
 home = "00-foundations/deep-dives/README.md"
 intro_zh = "这里按改动位置比较组件：attention 输出、历史状态、局部查表和网络深度。先分清它改了哪一步，再看训练结果。"
 intro_en = "Compare changes to attention outputs, historical state, local lookup, and network depth before interpreting training results."
-include = ["00-foundations/deep-dives/gated-attention.md", "00-foundations/deep-dives/gated-deltanet.md", "00-foundations/deep-dives/engram.md", "00-foundations/deep-dives/attention-residuals.md"]
-order = ["gated-attention.md", "gated-deltanet.md", "engram.md", "attention-residuals.md"]
+include = ["00-foundations/deep-dives/gated-attention.md", "00-foundations/deep-dives/gated-deltanet.md", "00-foundations/deep-dives/engram.md", "00-foundations/deep-dives/attention-residuals.md", "00-foundations/deep-dives/README.md"]
+order = ["gated-attention.md", "gated-deltanet.md", "engram.md", "attention-residuals.md", "README.md"]
 
 [[section]]
 dir   = "00-foundations/moe"
@@ -806,29 +926,29 @@ en  = "Data & feedback"
 dir = "02-memory"
 order = ["README.md", "memory-lifecycle.md"]
 group = "data-retrieval"
-zh  = "表征与记忆"
-en  = "Representation & memory"
+zh = "记忆"
+en = "Memory"
 
 [[section]]
 dir = "03-multimodal-learning"
 order = ["README.md", "vit.md", "clip.md", "siglip.md", "vision-to-language.md", "blip-and-q-former.md", "vlm-designs.md", "qwen-vl.md", "omni-streaming.md", "ocr-compression.md", "image-generation.md", "vlm-finetuning.md"]
 group = "multimodal"
-zh  = "多模态学习"
-en  = "Multimodal learning"
+zh = "更多模型"
+en = "More models"
 
 [[section]]
 dir = "04-search"
 order = ["README.md", "tfidf-and-bm25.md", "dual-encoder.md", "embedding-models.md", "vector-indexes.md", "hybrid-and-reranking.md", "rag-evidence.md"]
 group = "data-retrieval"
-zh  = "搜索与检索"
-en  = "Search & retrieval"
+zh = "检索"
+en = "Search"
 
 [[section]]
 dir = "05-post-training"
 order = ["README.md", "sft-and-its-ceiling.md", "rejection-sampling.md", "model-adaptation.md", "parameter-efficient-tuning.md", "lora-and-qlora.md", "distillation.md"]
 group = "posttrain"
-zh  = "01 · 示范、微调与蒸馏"
-en  = "01 · Demonstrations, adaptation & distillation"
+zh = "微调与蒸馏"
+en = "Fine-tuning & distillation"
 home = "05-post-training/README.md"
 intro_zh = "先看监督来自哪里，再看更新哪些参数；LoRA 不是另一种监督信号，蒸馏也不一定是缩小模型。"
 intro_en = "Separate the source of supervision from trainable parameters: LoRA is not a new signal, and distillation is not only model compression."
@@ -837,20 +957,29 @@ intro_en = "Separate the source of supervision from trainable parameters: LoRA i
 dir = "05-post-training/preference-objectives"
 group = "posttrain"
 sequence = 2
-zh = "02 · 偏好、奖励与目标"
-en = "02 · Preferences, rewards & objectives"
+zh = "奖励与偏好"
+en = "Rewards & preferences"
 home = "05-post-training/README.md"
 intro_zh = "理解示范学习之后，再分清偏好对、奖励模型和验证器分别提供了什么。"
 intro_en = "After demonstration learning, distinguish preference pairs, reward models, and verifiers."
-include = ["05-post-training/where-preferences-come-from.md", "05-post-training/reward-signals.md", "05-post-training/reward-ranking.md", "05-post-training/after-ppo.md", "05-post-training/rloo.md", "05-post-training/dapo.md", "05-post-training/clipping-variants.md", "05-post-training/policy-ratios.md", "05-post-training/async-policy-learning.md", "05-post-training/verifiable-rewards.md"]
-order = ["where-preferences-come-from.md", "reward-signals.md", "reward-ranking.md", "after-ppo.md", "rloo.md", "dapo.md", "clipping-variants.md", "policy-ratios.md", "async-policy-learning.md", "verifiable-rewards.md"]
+include = ["05-post-training/where-preferences-come-from.md", "05-post-training/reward-signals.md", "05-post-training/reward-ranking.md", "05-post-training/after-ppo.md", "05-post-training/verifiable-rewards.md"]
+order = ["where-preferences-come-from.md", "reward-signals.md", "reward-ranking.md", "after-ppo.md", "verifiable-rewards.md"]
 
+[[section]]
+dir = "05-post-training/after-ppo-methods"
+group = "posttrain"
+sequence = 3
+zh = "PPO 之后的方法"
+en = "Methods after PPO"
+home = "05-post-training/README.md"
+include = ["05-post-training/rloo.md", "05-post-training/dapo.md", "05-post-training/clipping-variants.md", "05-post-training/policy-ratios.md", "05-post-training/async-policy-learning.md"]
+order = ["rloo.md", "dapo.md", "clipping-variants.md", "policy-ratios.md", "async-policy-learning.md"]
 [[section]]
 dir = "05-post-training/experiments-and-tradeoffs"
 group = "posttrain"
 sequence = 4
-zh = "04 · 实验与能力保持"
-en = "04 · Experiments & capability retention"
+zh = "实验与取舍"
+en = "Experiments & trade-offs"
 home = "05-post-training/README.md"
 intro_zh = "回到实际实验：采样与训练怎样对齐，怎样用同一个基座比较，并检查能力回退。"
 intro_en = "Return to experiments: align rollout and training, compare a shared base, and check regressions."
@@ -860,8 +989,8 @@ order = ["post-training-infrastructure.md", "same-base-different-posttraining.md
 [[section]]
 dir = "05-post-training/deep-rl"
 group = "deep-rl"
-zh = "学习路线"
-en = "Learning route"
+zh = "总览"
+en = "Overview"
 include = ["05-post-training/deep-rl/methods-map.md"]
 order = ["README.md", "methods-map.md"]
 
@@ -893,8 +1022,8 @@ order = ["imitation-and-rewards.md", "maxent-irl.md", "gail.md", "offline-and-op
 dir   = "05-post-training/rlhf"
 group = "posttrain"
 sequence = 3
-zh    = "03 · RLHF 的训练过程"
-en    = "03 · The RLHF training process"
+zh = "RLHF 的过程"
+en = "Inside RLHF"
 order = ["README.md", "rl-for-language-models.md", "value-and-advantage.md", "on-off-policy.md",
          "three-stages.md", "reference-and-critic.md", "kl-estimators.md", "ppo-clipping.md", "after-rlhf.md",
          "evaluation-and-review.md"]
@@ -902,22 +1031,23 @@ order = ["README.md", "rl-for-language-models.md", "value-and-advantage.md", "on
 [[section]]
 dir   = "06-systems"
 group = "systems"
-zh    = "系统"
-en    = "Systems"
+zh = "系统与体验"
+en = "Systems & experience"
 order = ["README.md", "agent-observability.md", "failure-and-recovery.md", "human-in-the-loop.md", "decision-support.md"]
+include = ["08-model-experience/README.md", "09-personal-agi/README.md"]
 
 [[section]]
 dir   = "07-evaluation"
 group = "eval"
-zh    = "评估基础"
-en    = "Evaluation basics"
+zh = "评估基础"
+en = "Evaluation basics"
 order = ["README.md", "evaluation-stack.md", "text-metrics.md", "benchmark-protocols.md", "ablation-and-slices.md", "metric-robustness.md", "eval-observability.md"]
 
 [[section]]
 dir   = "07-evaluation/llm-as-a-judge"
 group = "eval"
-zh    = "LLM-as-a-Judge"
-en    = "LLM-as-a-Judge"
+zh = "LLM 当裁判"
+en = "LLM judges"
 order = ["README.md", "criteria.md", "scoring.md", "probability-scores.md", "bias-and-workflow.md",
          "calibration.md", "case-studies.md", "implementation.md"]
 
@@ -936,22 +1066,22 @@ en  = "Personal AGI"
 [[section]]
 dir   = "10-agents"
 group = "agents"
-zh    = "Agents"
-en    = "Agents"
+zh = "Agent"
+en = "Agents"
 order = ["README.md", "prompting.md", "patterns.md", "single-vs-multi-agent.md", "tools-and-skills.md", "deep-research.md", "scenarios.md", "model-choice.md", "review.md"]
 
 [[section]]
 dir   = "12-infra"
 group = "infra"
-zh    = "从芯片到产品"
-en    = "From silicon to product"
+zh = "更多硬件"
+en = "More hardware"
 order = ["README.md", "chips-and-fabs.md", "cpu-architecture.md", "gpu-architecture.md", "nvidia-generations.md", "cuda.md", "performance.md", "frameworks.md", "kubernetes.md", "review.md"]
 
 [[section]]
 dir   = "12-infra/quantization"
-group = "infra"
-zh    = "量化"
-en    = "Quantization"
+group = "inference"
+zh = "量化"
+en = "Quantization"
 order = ["README.md", "formats-and-error.md", "weight-only-and-ptq.md", "fp8-and-kv-cache.md", "checking-quality.md", "review.md"]
 
 [[section]]
@@ -964,16 +1094,18 @@ order = ["README.md"]
 [[section]]
 dir   = "13-embodied/perception"
 group = "embodied"
-zh    = "感知与几何"
-en    = "Perception & geometry"
+zh = "感知"
+en = "Perception"
 order = ["README.md", "camera-geometry.md", "tracking.md", "detection.md", "foundation-models.md", "reconstruction.md"]
+include = ["13-embodied/README.md"]
 
 [[section]]
 dir   = "13-embodied/driving"
 group = "embodied"
-zh    = "自动驾驶"
-en    = "Autonomous driving"
+zh = "驾驶与机器人"
+en = "Driving & robots"
 order = ["README.md", "bev-occupancy.md", "prediction-planning.md", "end-to-end.md"]
+include = ["13-embodied/robot-learning/README.md", "13-embodied/robot-learning/imitation.md", "13-embodied/robot-learning/vla.md"]
 
 [[section]]
 dir   = "13-embodied/robot-learning"
@@ -995,38 +1127,39 @@ group = "frontier"
 zh    = "世界模型"
 en    = "World models"
 order = ["README.md", "dreamer.md", "jepa.md", "interactive-video.md", "robotics-driving.md", "do-they-understand.md", "review.md"]
+include = ["11-frontier/README.md"]
 
 [[section]]
 dir   = "11-frontier/self-improvement"
-group = "frontier"
+group = "self-improvement"
 zh    = "递归自我改进（RSI）"
 en    = "Recursive self-improvement"
 order = ["README.md", "generate-verify-train.md", "code-not-weights.md", "measuring.md", "review.md"]
 
 [[section]]
 dir   = "11-frontier/test-time-compute"
-group = "frontier"
+group = "test-time"
 zh    = "测试时计算"
 en    = "Test-time compute"
 order = ["README.md", "parallel-and-verify.md", "long-chains.md", "measuring.md", "review.md"]
 
 [[section]]
 dir   = "11-frontier/agentic-rl"
-group = "frontier"
+group = "agentic-rl"
 zh    = "Agentic RL"
 en    = "Agent RL"
 order = ["README.md", "environments-and-rewards.md", "credit-and-training.md", "review.md"]
 
 [[section]]
 dir   = "11-frontier/interpretability"
-group = "frontier"
+group = "interpretability"
 zh    = "机制可解释性"
 en    = "Interpretability"
 order = ["README.md", "features-and-superposition.md", "sparse-autoencoders.md", "circuits.md", "review.md"]
 
 [[section]]
 dir   = "11-frontier/diffusion-lm"
-group = "frontier"
+group = "diffusion-lm"
 zh    = "扩散语言模型（dLLM）"
 en    = "Diffusion LMs"
 order = ["README.md", "masked-diffusion.md", "mdlm-walkthrough.md", "decoding-and-speed.md", "ar-and-diffusion.md", "context-reuse.md", "review.md"]
@@ -1067,8 +1200,8 @@ order = ["README.md", "python-objects.md", "tensors-and-storage.md", "operations
 dir = "learn/ml-exercises"
 group = "ml-exercises"
 sequence = 2
-zh = "从公式到代码"
-en = "From formulas to code"
+zh = "从代码开始"
+en = "Start with code"
 order = ["README.md", "hand-write-kit.md", "attention-ladder.md"]
 include = ["00-foundations/hand-write-kit.md"]
 

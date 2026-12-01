@@ -51,7 +51,7 @@ class ReaderHubTests(unittest.TestCase):
                 self.assertIn("<noscript>", output)
                 self.assertNotIn('class="note-tools"', output)   # no "Save this page" on the page of saved pages
                 self.assertNotIn("min read", output)
-                self.assertNotIn("分钟", output.split('<div class="article-meta">', 1)[1].split("</div>", 1)[0])
+                self.assertNotIn("分钟", output.split('<header class="article-head">', 1)[1].split("</header>", 1)[0])
 
     def test_reader_page_shares_the_drawer_colours(self):
         styles = (ROOT / "site/static/reader-hub.css").read_text()
