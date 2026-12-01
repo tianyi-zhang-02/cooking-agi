@@ -668,7 +668,7 @@ category = "learn"
 zone = "deeper"
 zh = "架构变体"
 en = "Architecture variants"
-home = "00-foundations/model-families/README.md"
+home = "00-foundations/deep-dives/README.md"
 summary_zh = "带着基础读模型报告：哪些部件变了，为什么变，代价在哪里。"
 summary_en = "Read model reports by asking what changed, why it changed, and what it costs."
 

@@ -2702,7 +2702,44 @@ def page_header_html(page):
   <h1>{html.escape(page.title)}</h1>
   {f'<dl class="article-plate">{plate}</dl>' if plate else ''}
   {tools}
-</header>"""
+</header>{shelf_index_html(page)}"""
+
+
+def shelf_index_html(page):
+    """On the first note of a shelf (its group's home, in 延伸 or 前沿): the shelf's other notes as a
+    grid of hairline cells, by topic, each with its one-line description (share_description)."""
+    if page.kind == "home" or not is_reading_page(page):
+        return ""
+    shelf_zones = {z["id"] for z in NAV.get("zone", [])
+                   if any(a.get("shelf") and a["id"] == z.get("area") for a in NAV.get("area", []))}
+    source = note_source(page)
+    group = next((g for g in NAV.get("group", []) if g.get("home") == source and g.get("zone") in shelf_zones), None)
+    if not group:
+        return ""
+    zh = page.lang == "zh"
+    sections = [sec for sec in NAV.get("_sections", []) if sec.get("group") == group["id"]]
+    blocks, total = [], 0
+    for sec in sections:
+        cells = []
+        for pair in sec["pages"]:
+            target = pair.get(page.lang) or pair["zh"]
+            if target.url == page.url:
+                continue
+            line = share_description(target)
+            cells.append(f'<li><a class="cell-link" href="{html.escape(page.rel(target.url), quote=True)}">'
+                         f'<strong>{html.escape(nav_label(target))}</strong>'
+                         f'{f"<span>{html.escape(line)}</span>" if line else ""}</a></li>')
+        if not cells:
+            continue
+        total += len(cells)
+        head = (f'<p class="cells-head">{html.escape(re.sub(r"^[0-9]+ *· *", "", sec["zh" if zh else "en"]))}</p>'
+                if len(sections) > 1 else "")
+        blocks.append(head + f'<ul class="cells">{"".join(cells)}</ul>')
+    if not blocks:
+        return ""
+    title = f"这一格的 {total} 篇" if zh else f"The {total} notes on this shelf"
+    return (f'<section class="shelf-index" aria-label="{html.escape(title, quote=True)}">'
+            f'<h2 class="shelf-index-title">{html.escape(title)}</h2>{"".join(blocks)}</section>')
 
 
 def reading_bar_html(page):

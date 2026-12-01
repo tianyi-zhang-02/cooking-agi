@@ -287,3 +287,9 @@
 :root .page-reading .prose .system-flow-lane li { padding: 0 0 .6rem .25rem; font: 400 var(--fs-16)/1.65 var(--body); overflow-wrap: anywhere; }
 :root .page-reading .prose .system-flow-lane li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
 :root .page-reading .prose .system-flow-lane p { margin: .7rem 0 0; color: var(--muted); font: 400 var(--fs-16)/1.65 var(--body); }
+
+/* the shared hairline grid inside a note: no list bullets or prose spacing in the cells */
+:root .page-reading .prose :is(ul.cells, ol.cells) { margin: 0; padding: 0; list-style: none; }
+:root .page-reading .prose .cells > li { margin: 0; padding: 0; }
+:root .page-reading .prose .cells > li::before { content: none; }
+:root .page-reading .prose .cell-link { text-decoration: none; }

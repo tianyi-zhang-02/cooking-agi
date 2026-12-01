@@ -22,6 +22,8 @@
 .page-technology-tree .prose { max-width: none; }
 .page-technology-tree main { padding-top: 1rem; }
 .page-technology-tree .article-head { margin: 2.6rem 0 0; padding: 0; border: 0; }
+/* a reference to browse, not a note to read through: no reading time; the field bar is a framed strip like the other grids */
+.page-technology-tree .article-plate { display: none; }
 .page-technology-tree .article-head::before, .page-technology-tree .article-head .note-tools,
 .page-technology-tree .article-head .prep-note, .page-technology-tree .article-kicker,
 .page-technology-tree .article-meta { display: none; }
@@ -43,7 +45,7 @@
 .prose .ch-jump:hover { border-bottom-color: var(--warn); }
 
 /* Field filter: pinned right under the 52px top bar, on an opaque strip. */
-.ch-bar { position: sticky; top: 52px; z-index: 5; margin: 0 calc(-1 * var(--ch-gutter)); padding: .8rem var(--ch-gutter); background: var(--paper);
+.ch-bar { position: sticky; top: 52px; z-index: 5; margin: 0 calc(-1 * var(--ch-gutter)); padding: .8rem var(--ch-gutter); background: var(--paper); border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule); }
 .ch-fields { display: flex; flex-wrap: wrap; gap: .45rem; }
 /* the filters are the labs' toggles: 4px corners, the chosen one an ink edge on a light tint;
