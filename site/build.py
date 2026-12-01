@@ -916,7 +916,7 @@ def collect_bank(page):
 
 def bank_buckets(lang: str) -> list:
     """The self-check questions in the Foundations tracks' order: [{id, zh, en, rows}], one bucket
-    per zone (the eleven tracks, Go deeper, Still moving). A note goes to its group's zone. The
+    per zone (the tracks, Go deeper, Still moving). A note goes to its group's zone. The
     questions are the ones the notes themselves hold (agent_api.questions: Q&A folds and self-check
     items, not quick-learning summaries), so the page, the API and the notes agree. Each row:
     question, answer markdown ("" when the note keeps the answer), the note's source path, the

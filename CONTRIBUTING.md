@@ -29,7 +29,7 @@
 
 ## 目录和本地检查
 
-站点只有一个板块「基础与原理」（`learn/`）：十一条学习线，七条讲模型怎样工作，四条讲怎样写成代码、搭成系统、跑起来；旁边是「编年史」和自测题。面试专用的复习和项目实战（原来的 `interview/`、`practice/`）在 2026-11 撤下，只保留讲知识的笔记。文章仍放在各自的主题目录；只调整导航时不要搬文件，避免已有链接失效。论文来源直接附在相关文章里，不再单设一级栏目。
+站点只有一个板块「基础与原理」（`learn/`），分六个区：原理、运行、应用、动手四个区共 14 条学习线，延伸和前沿是两个书架（`site/nav.toml` 的 `[[area]]` 和 `[[zone]]`）；旁边是「编年史」和自测题。面试专用的复习和项目实战（原来的 `interview/`、`practice/`）在 2026-11 撤下，只保留讲知识的笔记。文章仍放在各自的主题目录；只调整导航时不要搬文件，避免已有链接失效。论文来源直接附在相关文章里，不再单设一级栏目。
 
 ```bash
 pip install markdown pygments numpy
@@ -89,7 +89,7 @@ Maintainers can run the optional [three-role review tool](site/REVIEW_ASSIST.md)
 
 ## Structure and local checks
 
-The site has one area, Foundations (`learn/`): eleven tracks, seven on how models work and four on turning them into code and running them as systems, with Tech history and the self-check questions beside it. Interview-specific review and the project walkthroughs (the former `interview/` and `practice/`) were removed in 2026-11; the notes that teach a topic stayed. Articles stay in their topic directories. Don't move files just to reorganize navigation; preserve existing URLs. Link papers from the relevant articles rather than adding a separate top-level section.
+The site has one area, Foundations (`learn/`), in six parts: How it works, How it runs, Using it and Building it hold 14 tracks, and Go deeper and Still moving are shelves (`[[area]]` and `[[zone]]` in `site/nav.toml`), with Tech history and the self-check questions beside it. Interview-specific review and the project walkthroughs (the former `interview/` and `practice/`) were removed in 2026-11; the notes that teach a topic stayed. Articles stay in their topic directories. Don't move files just to reorganize navigation; preserve existing URLs. Link papers from the relevant articles rather than adding a separate top-level section.
 
 ```bash
 pip install markdown pygments numpy

@@ -32,7 +32,7 @@ Each topic is built around a worked example you can follow, run, or replay, with
 
 Everything sits in one area, with two companions beside it. You don't need to read them in order.
 
-- **[Foundations](learn/README.en.md)** — eleven tracks: seven on how models work, learn, and are evaluated, four on turning them into code and running them as systems.
+- **[Foundations](learn/README.en.md)** — six areas. How it works, How it runs, Using it and Building it hold 14 tracks, from how a model reads, learns and is taught to how it computes on hardware and becomes code and systems; Go deeper and Still moving are shelves to browse.
 - **[Self-check questions](learn/self-check.en.md)** — the questions in the notes, by track, with reference answers where there are some.
 - **[Tech history](learn/technology-timeline.en.md)** — power, chips, networks, software, and AI, with original sources.
 

@@ -38,6 +38,8 @@ For the engines that serve a model, read [vLLM and SGLang](../../06-systems/infe
 
 To follow a request through an actual service, read [a request through the system](../../06-systems/llm-serving.en.md). It connects input preparation, queues, caching, model execution, and output, then uses a chunking example to explain first-token versus streaming latency. If you already deploy models, jump to the [KV memory budget](../../00-foundations/deep-dives/kv-cache-and-inference.en.md#inference-budget) or [cache eviction](../../00-foundations/deep-dives/attention-kernels.en.md#cache-lifecycle).
 
+For why prefill is limited by compute and decode by memory bandwidth, read [Prefill & decode](../../06-systems/runtime-reading/prefill-decode.en.md); if that is shaky, walk the [hardware track](../README.en.md#track-hardware) first. To put it together and work out how many requests one GPU can take when the first token has a deadline, read [capacity](../../06-systems/serving-capacity.en.md).
+
 Once decode and caching are clear, [DFlash and MTP](../../00-foundations/deep-dives/dflash.en.md) examines reducing target-model rounds: follow drafting and verification, then rejection, cache rollback, and costs. Beginners do not need every acceleration method first.
 
 <!-- widget:study-atlas -->

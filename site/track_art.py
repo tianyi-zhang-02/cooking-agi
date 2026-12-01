@@ -166,7 +166,7 @@ def _bars(w):         # any other track: its stops as bars
             f'{HOT if k == 4 else _ink(.6)}/>' for k in range(9)]
 
 
-DRAW = {"reads": _reads, "learns": _learns, "taught": _taught, "check": _check, "runs": _runs, "chips": _chips,
+DRAW = {"reads": _reads, "learns": _learns, "taught": _taught, "check": _check, "runs": _runs, "hardware": _chips,
         "runtime": _runtime, "search": _search, "agents": _agents, "vision": _vision, "embodied": _embodied,
         "code": _code, "production": _production, "design": _design}
 

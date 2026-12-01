@@ -172,3 +172,4 @@ $P=70\times10^9$ 是参数量，$b$ 是每参数字节数，$M$ 是每卡显存�
 - 这些规格背后的 SM、warp、内存层级和 Tensor Core：[GPU 架构](gpu-architecture.md)。
 - 屋脊点怎样用来判断一个 kernel 被算力还是带宽卡住：[性能](performance.md)。
 - 多卡切分与通信：[张量并行](../06-systems/tensor-parallel.md)、[多卡训练](../06-systems/distributed-training.md)。
+- 「硬件怎么算」这条线到这里结束。接下来把这些规格用到一次生成上：[Prefill 与 decode](../06-systems/runtime-reading/prefill-decode.md)，再到[一张卡能接多少请求](../06-systems/serving-capacity.md)。

@@ -24,13 +24,13 @@
 | 你想做什么 | 从这里开始 |
 | --- | --- |
 | 从头学 ML | [起步路线](learn/start-small.md) |
-| 沿一条线读下去 | [十一条学习线](learn/README.md#tracks) |
+| 沿一条线读下去 | [14 条学习线](learn/README.md#tracks) |
 | 看看哪里不熟 | [自测题](learn/self-check.md) |
 | 对某个方向好奇 | [专题入口](learn/choose-your-path.md#topics) · [编年史](learn/technology-timeline.md) |
 
 全部内容在一个板块里，旁边还有两样，不用按顺序读。
 
-- **[基础与原理](learn/README.md)**：十一条学习线，七条讲模型怎么工作、怎么训练、怎么评估，四条讲怎样把它写成代码、搭成系统跑起来。
+- **[基础与原理](learn/README.md)**：六个区。原理、运行、应用、动手四个区共 14 条学习线，从模型怎么读输入、怎么学、怎么被教会做事，到它在硬件上怎么算、怎样写成代码和搭成系统；延伸和前沿是两个书架，挑着读。
 - **[自测题](learn/self-check.md)**：笔记里的问题按学习线排好，有参考答案的可以直接展开。
 - **[编年史](learn/technology-timeline.md)**：电力、芯片、网络、软件与 AI 的发展，附原始资料。
 
