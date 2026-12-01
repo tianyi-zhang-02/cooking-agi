@@ -4,9 +4,11 @@
 
 > Reading time: ~8 min · Last reviewed: 2026-10
 
-This page collects interview questions and self-checks for the series; every number and conclusion in the answers can be traced to a source in the preceding notes.
+This page collects common questions and self-checks for the series; every number and conclusion in the answers can be traced to a source in the preceding notes.
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>What are the forward process and the training objective of masked diffusion? What does the $1/t$ do?</summary>

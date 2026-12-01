@@ -8,13 +8,13 @@
 
 <nav class="study-route reading-entry" aria-label="强化学习阅读入口">
 <a href="mdp-bellman.md"><strong>第一次学 RL</strong><span>从状态、动作和奖励开始，手算一次更新。</span></a>
-<a href="#reward-review"><strong>复习与面试</strong><span>按具体问题，回看计算、推导和实现。</span></a>
+<a href="#reward-review"><strong>复习与自测</strong><span>按具体问题，回看计算、推导和实现。</span></a>
 <a href="experiments.md"><strong>训练出了问题</strong><span>检查 target、mask 和梯度，再看曲线。</span></a>
 </nav>
 
 每篇先用例子把问题讲清楚，再看公式和代码。第一次读可以跟着例子走，复习时再用表格对照算法、检查实现。算例都是自拟的小环境，不依赖课程作业，也不转载课件。
 
-算法名字容易混在一起，先看[Q-learning、PPO 与 DPO 的区别](methods-map.md)。想知道为什么现在仍难训，再看[信号、成本与稳定性](why-rl-is-hard.md)；想按来路梳理，可以打开[技术树里的 RL 编年史](../../learn/rl-timeline.md)。
+算法名字容易混在一起，先看[Q-learning、PPO 与 DPO 的区别](methods-map.md)。想知道为什么现在仍难训，再看[信号、成本与稳定性](why-rl-is-hard.md)；想按来路梳理，可以打开[编年史里的 RL 部分](../../learn/rl-timeline.md)。
 
 ## 按主题找章节 {#_1}
 

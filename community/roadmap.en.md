@@ -52,7 +52,7 @@ A typo, diagram, or clearer explanation is enough for a small PR. You can also [
 
 For a new topic, open a [proposal](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml) with four things:
 
-1. **The reader:** someone starting out, someone with a foundation, or someone preparing for a kind of technical interview?
+1. **The reader:** someone starting out, someone with a foundation, or someone going deeper into one area?
 2. **One problem to explain:** a whole series is not required.
 3. **The material:** public sources, a small example, or a reproducible experiment.
 4. **What you'd like to do:** outline, prose, code, translation, or review, within the time you have.

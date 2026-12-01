@@ -54,12 +54,12 @@
   var rates = el('div', { 'class': 'hx-rates', role: 'group', 'aria-label': data.rate });
   rates.appendChild(el('span', { 'aria-hidden': 'true' }, data.rate));
   var rateButtons = data.rates.map(function (rate, index) {
-    var button = el('button', { type: 'button', 'aria-pressed': 'false' }, num(rate));
+    var button = el('button', { type: 'button', 'class': 'lab-btn', 'aria-pressed': 'false' }, num(rate));
     button.addEventListener('click', function () { state.rate = index; render('rate'); });
     rates.appendChild(button);
     return button;
   });
-  var next = el('button', { type: 'button', 'class': 'hx-next' });
+  var next = el('button', { type: 'button', 'class': 'hx-next lab-btn is-primary' });   // the labs' one filled button
   next.addEventListener('click', function () {
     if (state.step < PARTS.length - 1) state.step += 1;
     else { state.step = 0; state.rate = 0; }

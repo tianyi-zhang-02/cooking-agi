@@ -663,7 +663,7 @@ print(aligned.flatten().tolist(), upper_left.flatten().tolist())
 
 上面的数字只检验 mask，不是完整 decoder。完整模型还要检查 RoPE 位置、缓存身份，以及缓存前后的 logits 是否一致，见 [KV cache](../deep-dives/kv-cache-and-inference.md)。
 
-## 面试常见问题 {#_7}
+## 常见问题 {#_7}
 
 <details class="interview" markdown="1">
 <summary>多头注意力有多少参数？</summary>
@@ -736,7 +736,7 @@ $Q=K$ 也不会让注意力失效，看三种情况：所有 query 完全相同�
 
 **快速记忆**：Q/K 决定“从哪些位置读”，V 提供“读到的内容”。每个 head 用自己的投影来学习不同关系；多头不是简单地把总维度变大。
 
-**面试回答**
+**参考回答**
 
 > 每个 query 与所有 keys 做缩放点积，mask 后逐行 softmax 得到权重，再加权汇总 values。Q/K 的最后一维必须相同才能点积，V 的维度只决定输出宽度。多个 heads 在固定计算预算下并行学习不同关系，拼接后由 $W_O$ 混合。
 

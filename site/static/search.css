@@ -60,7 +60,6 @@
 .note-search-section { display: block; margin: 0 0 .4rem; font: .86rem/1.6 var(--body); color: var(--ink-soft); }
 .note-search-section::before { content: "› "; color: var(--muted); }
 .note-search-excerpt { display: block; font: .94rem/1.8 var(--body); color: var(--muted); }
-.note-search-path { display: block; margin-top: .7rem; font: .72rem/1.6 var(--sans); color: var(--muted); }
 .note-search mark { color: var(--ember); background: none; font-weight: 500; }
 .note-search-empty { min-height: 15rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 2rem 1.65rem; }
 .note-search-empty h3 { margin: 0; font: 500 1.05rem/1.6 var(--body); }

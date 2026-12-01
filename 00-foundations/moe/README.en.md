@@ -69,4 +69,4 @@ This MoE does twice the work of a single same-width FFN, but one quarter of the 
 3. [Fine-grained and shared experts](fine-grained-and-shared.en.md): DeepSeekMoE's two changes, and what different labs chose
 4. [LatentMoE: must experts be as wide as the backbone?](latent-moe.en.md): distinguish three widths, work out parameter and communication costs, then examine Kimi K3
 5. [What it costs to train and serve](systems.en.md): expert parallelism, all-to-all, memory, and decoding
-6. [Review questions](review.en.md): interview questions and a self-check
+6. [Review questions](review.en.md): common questions and a self-check

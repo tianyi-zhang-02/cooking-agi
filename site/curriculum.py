@@ -2,18 +2,21 @@ import html
 import os
 import tomllib
 
+import prep_progress
+
 
 def localized(record, field, language):
     return record.get(f"{field}_{language}", "")
 
 
-def note_link(page, source, catalog, label=None):
+def note_link(page, source, catalog, label=None, cls=None):
     pair = catalog.get(source)
     if not pair or not pair.get(page.lang):
         raise ValueError(f"Missing curriculum target: {source} ({page.lang})")
     target = pair[page.lang]
     destination = os.path.relpath(target.src, page.src.parent).replace(os.sep, '/')
-    return (f'<a href="{html.escape(destination, quote=True)}">'
+    klass = f' class="{cls}"' if cls else ''
+    return (f'<a{klass} href="{html.escape(destination, quote=True)}">'
             f'{html.escape(label or target.title)}</a>')
 
 
@@ -111,11 +114,14 @@ def track_map(page, navigation, catalog, part=None):
         if not stops or zone.get('part') != part:
             continue
         anchor = f"track-{html.escape(zone['id'], quote=True)}"
-        items = ''.join(f'<li>{note_link(page, stop["note"], catalog, stop[page.lang])}</li>' for stop in stops)
+        # numbered stops, as in the drawer; reader-hub.js brightens the ones this browser has opened
+        # and puts an ember dot on the next one
+        items = ''.join(f'<li data-progress-id="{prep_progress.identifier(stop["note"])}"><span class="stop-n">{index + 1:02d}</span>'
+                        f'{note_link(page, stop["note"], catalog, stop[page.lang], "track-stop")}</li>' for index, stop in enumerate(stops))
         count = f'{len(stops)} 站' if chinese else f'{len(stops)} stops'
         tracks.append(f'<section class="track" id="{anchor}" aria-labelledby="{anchor}-title">'
                       f'<header><h3 id="{anchor}-title">{html.escape(zone[page.lang])}</h3>'
-                      f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small>{count}</small></header>'
+                      f'<p>{html.escape(localized(zone, "summary", page.lang))}</p><small data-track-count>{count}</small></header>'
                       f'<ol class="track-stops">{items}</ol></section>')
     label = '学习线' if chinese else 'Tracks'
     ident = 'tracks' if part is None else f'tracks-{html.escape(part, quote=True)}'

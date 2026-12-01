@@ -4,7 +4,7 @@
 
 > 阅读时间：约 3 分钟 · 最近审阅：2026-10
 
-## 面试常见问题
+## 常见问题
 
 <details class="interview" markdown="1">
 <summary>Workflow 和 agent 有什么区别？什么时候不该用 agent？</summary>

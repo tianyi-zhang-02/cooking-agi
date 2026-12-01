@@ -413,19 +413,6 @@
     paint();
   });
 
-  /* ---- track maps: the connector after the last stop on a wrapped line would point at nothing ---- */
-  $$(".track-stops").forEach(function (list) {
-    var stops = $$(":scope > li", list);
-    function mark() {
-      stops.forEach(function (stop, i) {
-        var next = stops[i + 1];
-        stop.classList.toggle("is-line-end", !next || next.offsetTop > stop.offsetTop + 4);
-      });
-    }
-    mark();
-    if (typeof ResizeObserver !== "undefined") new ResizeObserver(mark).observe(list);
-  });
-
   /* ---- quick-review question bank: show all / answered / ask-yourself, open or close all, draw one at random ---- */
   $$("[data-qbank-tools]").forEach(function (bar) {
     var root = bar.parentNode;
@@ -442,9 +429,19 @@
       var pool = which === "ask" ? asks : which === "answered" ? cards : cards.concat(asks);
       if (!pool.length) return;
       cards.concat(asks).forEach(function (c) { c.classList.remove("is-picked"); });
+      $$(".qb-picked-label", root).forEach(function (old) { old.parentNode.removeChild(old); });
       var pick = pool[Math.floor(Math.random() * pool.length)];
-      if (pick.tagName === "DETAILS") pick.open = false;   // answer in your head first
+      var folded = pick.tagName === "DETAILS";
+      if (folded) pick.open = false;                // answer in your head first
       pick.classList.add("is-picked");
+      // a line above the question says it was the one drawn, and what to do with it
+      var label = document.createElement("span");
+      label.className = "qb-picked-label";
+      label.textContent = LANG === "zh"
+        ? (folded ? "随机抽到这一题 · 先在心里答，再展开" : "随机抽到这一题 · 先在心里答，再打开笔记")
+        : (folded ? "Picked at random · answer it in your head, then open it" : "Picked at random · answer it in your head, then open the note");
+      var row = pick.querySelector(folded ? "summary" : "a");
+      if (row) row.insertBefore(label, row.firstChild);
       pick.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       var focus = pick.querySelector("summary, a");
       if (focus) focus.focus({ preventScroll: true });
@@ -458,7 +455,7 @@
       if (action === "open" || action === "close") cards.forEach(function (c) { c.open = action === "open"; });
     });
     show("all");
-    if (location.hash === "#random") draw();       // "Random question" on the Interview prep home lands here
+    if (location.hash === "#random") draw();       // links to self-check.html#random land on a drawn question
   });
 
   /* ---- block tabs: on a narrow screen the strip scrolls, so bring the current block into view ---- */

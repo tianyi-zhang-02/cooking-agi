@@ -16,7 +16,7 @@
 | 看懂新模型 | [模型家族阅读练习](model-families/how-to-read.md) → 各家族精读 | 能说清具体版本改了什么，以及哪项实验支持这个解释 |
 | 做训练或 Post-training | [反馈怎么变成目标](../01-data-and-feedback/feedback-to-objectives.md) → [训练方法](../05-post-training/README.md) → [评估](../07-evaluation/README.md) | 能解释标签意味着什么、loss 在奖励什么、怎样发现副作用 |
 | 做记忆、检索或 Agent | [记忆的写入与更新](../02-memory/memory-lifecycle.md) → [检索](../04-search/README.md) → [Agents](../10-agents/README.md) | 能追踪一次请求用了哪些证据，出错后能找到责任环节 |
-| 准备技术面 | [ML 问答与手写](../learn/ml-exercises/README.md) → 不熟的章节 → 动手跑一个例子 | 不看笔记也能讲一个例子、一个限制，以及怎么验证 |
+| 检验自己学懂没有 | [ML 问答与手写](../learn/ml-exercises/README.md) → 不熟的章节 → 动手跑一个例子 | 不看笔记也能讲一个例子、一个限制，以及怎么验证 |
 
 ## 看懂一个模块，还要看懂它接在哪里
 

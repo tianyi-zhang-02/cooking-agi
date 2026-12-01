@@ -110,7 +110,7 @@ $$
 
 Normalization 给每个 sublayer 一个尺度更可预测的输入，降低训练对初始化和参数尺度的敏感度，通常改善有效条件数（effective conditioning），因此更容易使用较大的学习率并训练更深的网络。
 
-**面试版回答**
+**参考回答**
 
 > 残差流会持续累积各层更新；若 sublayer 输入尺度不断漂移，激活和梯度的数值范围会越来越难控制，优化问题也会变得病态。LayerNorm / RMSNorm 把每个 token 送入子层前的尺度拉回稳定范围，改善梯度传播和优化条件，因此深层 Transformer 更容易训练。
 
@@ -148,7 +148,7 @@ $$
 
 Transformer 常用的 `LayerNorm(d)` 只统计每个 token 的 hidden features，不依赖 batch、其他位置或 train/eval 模式。`LayerNorm((T,d))` 则不是这个行为：修改最后一个 token，也会影响第一个 token 的输出。
 
-**面试版回答**
+**参考回答**
 
 > Transformer 通常沿每个 token 的 hidden dimension 使用 LN，训练与推理的归一化方式相同。BN 还要处理 batch composition、padding 和 running statistics；如果从当前序列跨 time 统计，就会读到未来位置。关键是统计轴和模式，而不只是层的名字。
 
@@ -182,7 +182,7 @@ x = LN(x + FFN(x))              x = x + FFN(LN(x))
                                  ...
                                  x = LN(x)   ← final LN</code></pre>
 
-**面试版回答**
+**参考回答**
 
 > Post-LN 把 LayerNorm 放在残差相加之后，因此残差主干的梯度每层都要穿过一次 LN。Pre-LN 把 LN 移进分支，主干保留直接的 identity path；每个 block 的 Jacobian 都显式包含 identity 项，所以深层梯度传播更稳定。代价是残差流本身不被逐层归一化，本文所示的标准 Pre-LN 配方在所有 block 后使用 final LN。
 
@@ -251,7 +251,7 @@ $$
 
 它在现代 LLM 中效果很好，这提示在很多场景里，控制向量长度和子层输入尺度比强制每个 token 的特征均值为 0 更重要。
 
-**面试版回答**
+**参考回答**
 
 > RMSNorm 保留了 LayerNorm 的尺度控制和可学习 gain，但去掉 mean subtraction 与 bias。它少一次均值归约，计算和通信更简单；实践上质量通常不受明显影响，说明 re-scaling 往往比 re-centering 更关键。
 
@@ -357,7 +357,7 @@ FFN 也一样。这里的 post-norm 只作用在**分支输出**上，加回残�
 
 ## 30 秒建立 mental model {#30-mental-model}
 
-| 概念 | 一句话记忆 | 面试关键词 |
+| 概念 | 一句话记忆 | 关键词 |
 | --- | --- | --- |
 | 为什么归一化 | 让每个 sublayer 看到尺度可预测的输入，使优化对参数尺度不那么敏感 | stable activations · conditioning · larger learning rate |
 | 为什么不用 BatchNorm | 一个 token 的表示不应依赖 batch 里的其他样本或未来位置 | variable length · padding · train/eval mismatch · causality |

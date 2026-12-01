@@ -44,15 +44,15 @@ class ReadingLayoutTests(unittest.TestCase):
                 self.assertRegex(self.output["note", language], r'<body class="page-article page-reading">')
                 self.assertNotIn("page-reading", self.output["home", language])
 
-    def test_the_sidebar_keeps_every_topic_of_the_section(self):
-        # the big topics stay listed while reading; only the current path is open
+    def test_the_drawer_keeps_every_track_while_reading(self):
+        # every track stays listed while reading; at most the fold holding this note is open
         for language in ("zh", "en"):
             with self.subTest(language=language):
                 note = self.output["note", language]
-                side = note[note.index('<ul class="nav">'):note.index('</ul></div></div>', note.index('<ul class="nav">'))]
-                topics = re.findall(r'<li class="grp"(?: data-category="[^"]*")?><details data-grp="([^"]+)"( open)?', side)
-                self.assertGreater(len(topics), 1, topics)
-                self.assertEqual(sum(1 for _, opened in topics if opened), 1, topics)
+                side = note[note.index('<ul class="nav drawer">'):note.index('</ul></div></div>', note.index('<ul class="nav drawer">'))]
+                tracks = re.findall(r'<li class="drawer-track[^"]*" data-track="([^"]+)"', side)
+                self.assertGreater(len(tracks), 1, tracks)
+                self.assertLessEqual(len(re.findall(r'<details class="drawer-more" data-grp="[^"]+" open', side)), 1)
                 self.assertNotIn("side-all", note)
         rules = re.sub(r"/\*.*?\*/", "", READING, flags=re.S)
         self.assertNotRegex(rules, r"\.nav[^{]*details[^{]*\{[^}]*display: none")

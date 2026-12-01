@@ -229,13 +229,14 @@
         link.lang = item.l;
         // a section on the page already open only scrolls, so the dialog must step aside
         link.addEventListener("click", function () { dialog.close(); });
+        // where the note sits on the map ("How a model runs · Stop 2 of 7"); a language tag only
+        // on a note in the other language, when both are searched
         var context = element("span", "note-search-context");
-        context.append(highlighted("span", "note-search-category", item.s, query),
-          element("span", "note-search-language", item.l === "en" ? "EN" : language === "en" ? "ZH" : "中文"));
+        context.append(highlighted("span", "note-search-category", item.s, query));
+        if (item.l !== language) context.append(element("span", "note-search-language", item.l === "en" ? "EN" : "ZH"));
         link.append(context, highlighted("strong", "note-search-title", item.t, query));
         if (item.heading) link.append(highlighted("span", "note-search-section", item.heading, query));
         link.append(highlighted("span", "note-search-excerpt", excerpt(item.preview, query), query));
-        link.append(element("span", "note-search-path", item.u + (item.anchor ? "#" + item.anchor : "")));
         row.append(link);
         results.append(row);
       });

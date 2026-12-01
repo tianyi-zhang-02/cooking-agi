@@ -614,7 +614,7 @@ Sampling 决定怎样从模型给出的概率分布中选择 token，但不会�
 
 **快速记忆**：Chat Template 把不同角色的消息按格式拼成一条序列，模型根据前文预测下一个 token。推理时，prefill 先并行处理 prompt，随后逐个 token 生成；历史 K/V 存进 cache，留给后续步骤复用。
 
-**面试回答**
+**参考回答**
 
 > Decoder-only 模型把 system、user、assistant 与工具消息序列化到同一上下文中，用 causal self-attention 保证每个位置可以看自己和允许读取的左侧位置，不能看未来。训练对所有位置并行做 next-token prediction；推理先 prefill prompt，再逐 token decode，缓存每层历史 K/V，避免每一步都把整个前缀重新算一遍。
 

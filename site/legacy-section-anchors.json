@@ -364,7 +364,8 @@
   {
     "source": "05-post-training/rlhf/evaluation-and-review.en.md",
     "lost": [
-      "evaluation-closes-the-loop"
+      "evaluation-closes-the-loop",
+      "interview-questions"
     ]
   },
   {
@@ -428,6 +429,84 @@
     "source": "06-systems/README.en.md",
     "lost": [
       "when-using-an-llm-judge"
+    ]
+  },
+  {
+    "source": "00-foundations/README.en.md",
+    "lost": [
+      "interview-quick-reference"
+    ]
+  },
+  {
+    "source": "00-foundations/looped/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "00-foundations/moe/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "00-foundations/scaling/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "10-agents/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/agentic-rl/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/diffusion-lm/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/interpretability/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/self-improvement/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/test-time-compute/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "11-frontier/world-models/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "12-infra/quantization/review.en.md",
+    "lost": [
+      "interview-questions"
+    ]
+  },
+  {
+    "source": "12-infra/review.en.md",
+    "lost": [
+      "interview-questions"
     ]
   }
 ]

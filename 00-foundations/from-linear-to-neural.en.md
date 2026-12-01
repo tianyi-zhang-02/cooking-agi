@@ -448,11 +448,11 @@ These are comparisons to try, not fixed rules by data type. Use the same splits,
 ## Quick learning: from linear readout to learned feature map {#quick-learning-from-linear-readout-to-learned-feature-map}
 
 <details class="interview" markdown="1">
-<summary>The main idea and a standard interview answer</summary>
+<summary>The main idea and a reference answer</summary>
 
 **Quick memory**: a linear model draws a hyperplane in a given feature space. A neural network uses nonlinear layers to learn new coordinates $\phi_\theta(x)$, and a linear head reads the result out.
 
-**Interview answer**
+**Reference answer**
 
 > Stacked linear layers without activations can still be merged into one matrix. With nonlinearities such as ReLU, the network can learn a piecewise nonlinear feature map that makes a complex boundary in the original space linearly separable in hidden space. A linear final layer does not make the whole model linear.
 

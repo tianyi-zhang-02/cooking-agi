@@ -182,7 +182,7 @@ After the lookup, each position has a vector, but it has not yet incorporated in
 
 **In brief**: a chat template arranges messages and roles in the expected format. The tokenizer then splits the text into vocabulary tokens and maps them to integer IDs. Special tokens mark roles, message boundaries, and other designated positions.
 
-**Interview answer**
+**Reference answer**
 
 > The complete path is: messages pass through a chat template and become text with role boundaries, the tokenizer turns that text into token IDs, and embedding lookup finally turns the IDs into continuous vectors. The Transformer never sees strings directly, and system, user, and assistant are not hard-coded anywhere in the architecture.
 

@@ -174,7 +174,7 @@ This is also why we [freeze the evaluation protocol](../07-evaluation/): a stabl
 
 **Remember**: entropy describes a distribution, not answer quality. Assessing a regression needs a control, independent quality checks, and an account of which tasks changed.
 
-**Interview answer**
+**Reference answer**
 
 > I would compare checkpoints under a fixed budget, tracking success, valid-solution coverage, and benign refusals separately. Falling entropy is a diagnostic clue. It becomes a problem to address when the task-level evidence shows something useful was lost.
 

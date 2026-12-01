@@ -1,4 +1,4 @@
-# 技术世界树
+# 编年史
 
 **中文** · [English](technology-timeline.en.md)
 

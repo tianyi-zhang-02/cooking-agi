@@ -8,13 +8,13 @@ You can take 2 points now, or wait one step for a possible 4. Which should you c
 
 <nav class="study-route reading-entry" aria-label="Reinforcement learning starting points">
 <a href="mdp-bellman.en.md"><strong>New to RL</strong><span>Start with states, actions, rewards, and one update.</span></a>
-<a href="#reward-review"><strong>Review or interview prep</strong><span>Revisit calculations, proofs, and implementation questions.</span></a>
+<a href="#reward-review"><strong>Review and self-check</strong><span>Revisit calculations, proofs, and implementation questions.</span></a>
 <a href="experiments.en.md"><strong>Debug a training run</strong><span>Check targets, masks, and gradients before reading the curves.</span></a>
 </nav>
 
 Each chapter starts with an example before introducing equations and code. On a first read, follow the examples; when reviewing, use the tables to compare algorithms and check implementations. The examples are original toy environments, not course assignments or reproduced slides.
 
-If the names blur together, start with [Q-learning, PPO, and DPO](methods-map.en.md). For current difficulties, read [signal, cost, and stability](why-rl-is-hard.en.md). For their origins, follow the technology tree into the [RL timeline](../../learn/rl-timeline.en.md).
+If the names blur together, start with [Q-learning, PPO, and DPO](methods-map.en.md). For current difficulties, read [signal, cost, and stability](why-rl-is-hard.en.md). For their origins, follow Tech history into the [RL timeline](../../learn/rl-timeline.en.md).
 
 ## Find a chapter by topic {#a-route-through-the-material}
 

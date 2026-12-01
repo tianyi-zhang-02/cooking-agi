@@ -112,7 +112,7 @@ Continue to [Vanilla Transformer](vanilla-transformer.en.md) to see how self-att
 
 **In brief**: the encoder represents the input and the decoder generates the output autoregressively. Passing the whole input through one fixed vector creates an information bottleneck; attention lets the decoder read the individual encoder states at each step.
 
-**Interview answer**
+**Reference answer**
 
 > Classic Seq2Seq conditions the decoder on the encoder's final state, so the information in a long sequence is forced into a fixed-length vector. Attention lets every decode step address all encoder states with its current query. During training, teacher forcing supplies the true prefix; at inference the model can only consume its own outputs, which produces exposure bias.
 

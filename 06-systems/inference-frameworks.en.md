@@ -133,7 +133,7 @@ ModelRunner still has work to do before calling the model. It assembles the chan
 
 PyTorch, Triton, CUDA, and vendor libraries appear in different backends; they are not a fixed series of services that every request traverses. CUDA Graphs primarily reduce CPU overhead for launching GPU work (why that overhead stands out at small batch sizes is covered in [the framework layer](../12-infra/frameworks.en.md)). They do not make KV storage free or eliminate TP communication. FlashAttention's IO optimization and paged KV management also address different layers: how attention is computed versus how cached state is allocated and addressed. See [attention kernels and cache layouts](../00-foundations/deep-dives/attention-kernels.en.md).
 
-The [SGLang ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/model_executor/model_runner.py) is a useful place to read about these execution choices. Source explains why a path is taken; measurements show how it performs on a particular GPU. In an interview, distinguish implementations you have read from optimizations you have tested.
+The [SGLang ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/model_executor/model_runner.py) is a useful place to read about these execution choices. Source explains why a path is taken; measurements show how it performs on a particular GPU. When you explain it, keep implementations you have read apart from optimizations you have tested.
 
 ## Multi-GPU deployment: replicas, model shards, or separate stages {#deployment-map}
 
@@ -292,7 +292,7 @@ Keep the software versions, configuration, inputs, results, and failures so you 
 
 ## Explain the path before listing features {#interview-walkthrough}
 
-If an interviewer asks how vLLM works, following a request is often clearer than starting with a feature list. For example:
+If someone asks how vLLM works, following a request is often clearer than starting with a feature list. For example:
 
 > I would trace a request first. The application handles access, prompts, and incoming traffic. The engine owns queues, compute budgets, and KV state, and schedules each iteration. Workers execute the model and kernels, then return results for streaming. Input/output lengths, arrival rate, and latency targets tell me which bottleneck to investigate before changing batches, replicas, or model/stage partitioning.
 

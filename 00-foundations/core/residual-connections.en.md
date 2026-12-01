@@ -85,7 +85,7 @@ Pre-norm moves normalization inside the branch and preserves the identity path. 
 
 ![post-norm versus pre-norm residual paths](../assets/transformer-block.en.svg)
 
-## Common interview questions {#common-interview-questions}
+## Common questions {#common-interview-questions}
 
 <details class="interview" markdown="1">
 <summary>What problem do residual connections solve?</summary>
@@ -170,7 +170,7 @@ Attention, normalization, and residuals are all covered — time to assemble the
 
 **Quick memory**: $y=x+f(x)$ asks a block to learn an update relative to its input and preserves an identity route for both forward information and backward gradients.
 
-**Interview answer**
+**Reference answer**
 
 > A residual block has Jacobian $I+J_f$, retaining a direct propagation term. With $f(x)\approx0$ the block approximates the identity; that is an easy function to represent, not a guarantee optimization finds it or that adding depth improves the metric.
 

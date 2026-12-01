@@ -46,20 +46,21 @@
 .ch-bar { position: sticky; top: 52px; z-index: 5; margin: 0 calc(-1 * var(--ch-gutter)); padding: .8rem var(--ch-gutter); background: var(--paper);
   border-bottom: 1px solid var(--rule); }
 .ch-fields { display: flex; flex-wrap: wrap; gap: .45rem; }
-.ch-field { display: inline-flex; flex: none; align-items: center; gap: .45rem; padding: .42rem .8rem; border: 1px solid var(--rule); border-radius: var(--r-pill); background: none;
+/* the filters are the labs' toggles: 4px corners, the chosen one an ink edge on a light tint;
+   each field keeps its colour dot */
+.ch-field { display: inline-flex; flex: none; align-items: center; gap: .45rem; min-height: 36px; padding: 0 .75rem; border: 1px solid var(--rule); border-radius: var(--r-4); background: none;
   color: var(--ink-soft); font: 500 var(--fs-13)/1 var(--body); cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
 .ch-field i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--layer); }
 .ch-field small { color: var(--muted); font: 500 var(--fs-11)/1 var(--mono); }
 .ch-field:not(:disabled):hover { border-color: color-mix(in srgb, var(--ink) 40%, transparent); color: var(--ink); }
-.ch-field[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.ch-field[aria-pressed="true"] small { color: inherit; opacity: .7; }
+.ch-field[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
 /* timeline / star map switch (chronicle-starmap.js) */
 .ch-bar:has(.ch-views:not([hidden])) { display: flex; align-items: flex-start; gap: 1rem; }
 .ch-bar .ch-fields { flex: 1; min-width: 0; }
-.ch-views { display: inline-flex; flex: none; padding: 3px; border: 1px solid var(--rule); border-radius: var(--r-pill); }
+.ch-views { display: inline-flex; flex: none; gap: 4px; }
 .ch-views[hidden] { display: none; }
-.ch-views button { padding: .36rem .85rem; border: 0; border-radius: var(--r-pill); background: none; color: var(--muted); font: 600 var(--fs-12)/1 var(--sans); cursor: pointer; }
-.ch-views button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.ch-views button { min-height: 36px; padding: 0 .8rem; border: 1px solid var(--rule); border-radius: var(--r-4); background: none; color: var(--muted); font: 500 var(--fs-13)/1 var(--body); cursor: pointer; }
+.ch-views button[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
 .ch-starmap { position: relative; margin: 1.2rem 0 2rem; }
 .ch-starmap[hidden] { display: none; }
 .ch-starmap canvas { display: block; width: 100%; height: min(72vh, 680px); cursor: grab; touch-action: none; border-radius: var(--r-16);
@@ -103,7 +104,7 @@ body:has(.technology-chronicle.is-starmap) .ch-tree { opacity: .12 !important; }
 .ch-art:active { cursor: grabbing; }
 .ch-art[hidden] { display: none; }
 .ch-art-ready .prose .ch-item, .prose .ch-art-ready .ch-item { padding-right: 5.6rem; }
-.ch-more { display: inline-flex; align-items: center; gap: .4rem; margin: .4rem 0 0 1.6rem; padding: .48rem .9rem; border: 1px solid var(--rule); border-radius: var(--r-pill); background: none;
+.ch-more { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin: .4rem 0 0 1.6rem; padding: 0 .9rem; border: 1px solid var(--rule); border-radius: var(--r-4); background: none;
   color: var(--ink-soft); font: 500 var(--fs-13)/1 var(--body); cursor: pointer; }
 .ch-more::after { content: "↓"; font-family: var(--mono); }
 .ch-more[aria-expanded="true"]::after { content: "↑"; }
@@ -162,6 +163,9 @@ body:has(.technology-chronicle.is-starmap) .ch-tree { opacity: .12 !important; }
 .ch-panel-body { flex: 1; overflow-y: auto; padding: .6rem 1.7rem 1.8rem; overscroll-behavior: contain; font-family: var(--body); }
 .ch-panel button:focus-visible, .ch-panel a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
+@media (max-width: 760px), (pointer: coarse) {
+  .ch-field, .ch-views button { min-height: 44px; }
+}
 @media (max-width: 900px) {
   .page-technology-tree { --ch-gutter: 1.5rem; }
   .ch-era { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding-top: 2rem; }

@@ -62,11 +62,11 @@ flowchart LR
 
 先去[模型家族地图](model-families/)看阅读方法；想直接比较 block 里哪里变了，可以打开[交互式架构图](transformer-lab.md#tx-arch)。
 
-## 面试速查
+## 速查
 
 | 专题 | 重点 |
 | --- | --- |
-| [ML 数学面试主线](ml-math-interview.md) | Softmax / CE / LSE、L1 / L2、Bias–Variance、MLE / MAP、BLUE |
+| [ML 数学主线](ml-math-interview.md) | Softmax / CE / LSE、L1 / L2、Bias–Variance、MLE / MAP、BLUE |
 | [白板手写工具箱](hand-write-kit.md) | 稳定实现、梯度与数值检查 |
 
 这些章节保留下来，是因为模型出现问题时，真正需要定位的往往正是这些细节：梯度从哪里断了、mask 遮错了谁、训练和生成为什么对不上。

@@ -78,4 +78,4 @@ I. J. Good 在 1965 年的文章里（所在卷册常记为 1966 年）设想：
 1. [生成、验证、再训练，为什么卡在验证器](generate-verify-train.md)：STaR、ReST-EM、Self-Rewarding、Absolute Zero，以及测试会放过错解时回路能学到多少
 2. [改代码不改权重](code-not-weights.md)：AlphaEvolve 与 Darwin Gödel Machine 怎样在冻结权重下改进程序，离“改自己的权重”还差什么
 3. [怎么量“AI 在加速 AI”](measuring.md)：METR time horizon、AI 研发 benchmark、各实验室的阈值与判定，以及自报数字该怎么读
-4. [复习题](review.md)：面试题和自检
+4. [复习题](review.md)：常见问题和自检

@@ -85,4 +85,4 @@ $$
 
 1. [环境与奖励从哪里来](environments-and-rewards.md)：代码沙盒、浏览、模拟用户、工具 API 和电脑操作环境；四种奖励来源；已经测到的钻空子；测试只抓住一部分失败时，期望奖励和真实成功率差多少
 2. [多步回合的信用分配与训练系统](credit-and-training.md)：3 轮回合、4 条轨迹的组相对 advantage；哪些 token 有梯度；GiGPO、turn 级 critic 和逐轮奖励；长上下文、截断和异步 rollout
-3. [复习题](review.md)：面试题和自检
+3. [复习题](review.md)：常见问题和自检

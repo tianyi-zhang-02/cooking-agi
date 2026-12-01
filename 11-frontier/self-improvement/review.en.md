@@ -4,7 +4,9 @@
 
 > Reading time: ~4 min · Last reviewed: 2026-10
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>What does "recursive self-improvement" mean in different settings, and how do you tell them apart quickly?</summary>

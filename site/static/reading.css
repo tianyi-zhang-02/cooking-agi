@@ -32,15 +32,12 @@
 :root .page-reading article.prose { max-width: var(--read-w); margin-inline: auto; }
 :root .page-reading .article-head { margin: 0 0 28px; padding: 0 0 18px; border-bottom: 1px solid var(--rule); background: none; }
 :root .page-reading .article-head::before, :root .page-reading .article-head::after { content: none; }
-:root .page-reading .article-kicker { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 14px; line-height: 1.65; letter-spacing: 0; text-transform: none; }
-:root .page-reading .article-kicker > span { padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); }
-:root .page-reading .article-kicker :is(i, a) { color: var(--muted); font-style: normal; }
+:root .page-reading .article-kicker { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-size: 14px; line-height: 1.65; letter-spacing: 0; text-transform: none; }
+:root .page-reading .article-kicker a { color: var(--muted); }
 :root .page-reading .prose .article-head h1 { max-width: none; margin: 12px 0 0; color: var(--ink-soft); font-family: var(--display); font-size: clamp(1.85rem, 1.3rem + 1.8vw, min(var(--fs-48), 2.5rem)); line-height: 1.25; font-weight: 500; letter-spacing: 0; text-wrap: pretty; overflow-wrap: anywhere; }
 :root .page-reading:lang(zh) .prose .article-head h1 { line-height: 1.35; font-weight: 600; }
 :root .page-reading .article-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 :root .page-reading .article-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 9px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
-:root .page-reading .article-meta .page-position { display: none; }
-:root .page-reading .article-meta b:has(+ .page-position) { display: none; }
 :root .page-reading .note-tools:not([hidden]) { display: inline-flex; margin: 0; vertical-align: baseline; }
 :root .page-reading .note-tools button { min-height: 44px; margin-block: -12px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 14px; }
 :root .page-reading .note-tools button:hover { color: var(--ember); }
@@ -117,6 +114,9 @@
 :root .page-reading .article-body details:not(.atlas-chapter) > summary :is(b, strong) { font-weight: 600; }
 :root .page-reading .article-body details[open]:not(.atlas-chapter) > :not(summary):last-child { margin-bottom: 18px; }
 :root .page-reading .article-body details:not(.atlas-chapter) > summary:hover { color: var(--ember); }
+/* the question "随机抽一题" drew: an ember rule at its left, and the line saying so on its own row above it */
+:root .page-reading .article-body :is(details.qa, .qa-ask li).is-picked { padding-left: 14px; border-left: 2px solid var(--ember); }
+:root .page-reading .article-body .qb-picked-label { display: block; margin-bottom: 2px; }
 :root .page-reading .article-body :is(.study-route a, details > summary):focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; border-radius: var(--r-2); }
 /* code: a tint, no frame */
 :root .page-reading .prose pre { margin: 0; padding: 16px 20px; border: 0; border-radius: var(--r-6); background: var(--code-bg); box-shadow: none;
@@ -217,9 +217,7 @@
   :root .page-reading .side-scrim:not([hidden]) { display: block !important; position: fixed; inset: var(--site-header-height) 0 0; z-index: 45; background: rgba(10, 12, 15, .32); }
   :root[data-bar-hidden] .page-reading .side { top: 0; height: 100dvh; }
   :root[data-bar-hidden] .page-reading .rail { top: 0; }
-  :root .page-reading .side .grp-count, :root .page-reading .side .zone small,
-  :root .page-reading .side-directory-actions, :root .page-reading .side-route-link { display: none !important; }
-  :root .page-reading .side :is(summary, a) { font-weight: 400 !important; }
+  :root .page-reading .side-directory-actions { display: none !important; }
   :root .page-reading .side a.active { color: var(--page-ink) !important; }
 
   /* the page's own contents: section names only, short */

@@ -73,8 +73,8 @@ better_zh = "loss 变小了：在训练数据上更合适了。"
 better_en = "Loss went down: the weight fits the training data better."
 worse_zh = "步子太大，越过了最低点，loss 反而变大。"
 worse_en = "The step is too large: it overshoots, and loss goes up."
-next_zh = ["下一步：算 loss", "下一步：更新参数", "从头再来"]
-next_en = ["Next: take the loss", "Next: update the weight", "Start over"]
+next_zh = ["下一步：算 loss →", "下一步：更新参数 →", "从头再来"]
+next_en = ["Next: take the loss →", "Next: update the weight →", "Start over"]
 curve_zh = "loss 随 weight 的变化"
 curve_en = "Loss against weight"
 slope_zh = "斜率"
@@ -138,6 +138,7 @@ note_en = "now with a visual lab, and the same step in code"
 links = [
   { href = "community/roadmap.md", zh = "后续计划", en = "Roadmap" },
   { href = "community/updates.md", zh = "更新记录", en = "Updates" },
+  { href = "learn/coverage.md", zh = "覆盖与待补", en = "Coverage & gaps" },
   { href = "CONTRIBUTING.md", zh = "参与贡献", en = "Contribute" },
   { readme = "contributors", zh = "贡献者与本地阅读", en = "Contributors and running locally" },
 ]

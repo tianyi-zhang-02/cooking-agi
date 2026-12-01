@@ -1,8 +1,8 @@
-# 技术编年史：RL 与后训练（post-training）
+# 编年史：RL 与后训练（post-training）
 
 **中文** · [English](rl-timeline.en.md)
 
-[← 返回技术树](technology-timeline.md#branch-rl)
+[← 返回编年史](technology-timeline.md#branch-rl)
 
 > 阅读时间：约 9–12 分钟 · 最近审阅：2026-10
 
@@ -10,7 +10,7 @@
 
 这一页先整理 **RL 到 LLM 后训练（post-training）**的一条技术线，不冒充完整 AI 史。年份按原始工作首次发表或公开的时间标注；后续修订不改写首发年份。每个节点回答三件事：当时遇到什么问题、方法改了哪里、今天还留下什么取舍。详细公式放在相应章节，不要求先把整条时间线背下来。
 
-<nav class="timeline-jumps" aria-label="按阶段浏览技术编年史">
+<nav class="timeline-jumps" aria-label="按阶段浏览编年史">
 <a href="#learning">1989–2015 · 学会决策</a>
 <a href="#feedback">2017–2024 · 学习反馈</a>
 <a href="#scale">2025–2026 · 成本与稳定性</a>

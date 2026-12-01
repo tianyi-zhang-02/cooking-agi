@@ -275,7 +275,7 @@ Tokenizer 结束于 `(B, T)`；神经网络从 `(B, T, d)` 开始。
 
 **快速记忆**：Chat Template 先按约定格式排列不同角色的消息，Tokenizer 再把文本切成 token，转成整数 ID。Special tokens 也是词表中的 token，只是用来标记角色、消息边界等特殊位置。
 
-**面试回答**
+**参考回答**
 
 > 完整路径是 messages 经 chat template 变成带角色边界的文本，再由 tokenizer 变成 token IDs，最后通过 embedding lookup 得到连续向量。Transformer 从未直接看到字符串，也没有在架构中写死 system、user 或 assistant。
 

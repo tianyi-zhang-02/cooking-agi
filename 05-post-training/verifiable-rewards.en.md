@@ -140,7 +140,7 @@ A task can use several checks. For a report, code might verify numbers and links
 
 **Remember**: a test establishes specific properties, not necessarily the whole task. High reward, low entropy, and high quality are different measurements.
 
-**Interview answer**
+**Reference answer**
 
 > I would state what the verifier checks, then construct an answer that passes while violating the task. For sorting, for instance, checking order is not enough; the check must also confirm that every element and its count are preserved. I would then evaluate models with held-out tests and a fixed sampling budget rather than reporting training reward alone.
 

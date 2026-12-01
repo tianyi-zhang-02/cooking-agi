@@ -58,7 +58,7 @@ class ReaderHubTests(unittest.TestCase):
         palettes = (ROOT / "site/static/palettes.css").read_text()
         self.assertIn(":is(.reader-hub, .reader-page) {", styles)
         self.assertNotIn(" .reader-hub {", palettes)
-        self.assertIn("Filled stops are ones you have opened in this browser, not ones you have finished.",
+        self.assertIn("Dark segments are stops you have opened in this browser, not ones you have finished.",
                       (ROOT / "site/static/reader-hub.js").read_text())
 
     def test_drawer_layout_matches_header_and_keeps_quiet_statistics(self):
@@ -77,8 +77,9 @@ class ReaderHubTests(unittest.TestCase):
         for forbidden in ("innerHTML", "sessionStorage", "XMLHttpRequest", "eval("):
             self.assertNotIn(forbidden, script)
         self.assertNotIn("localStorage", script)  # all writes go through the shared progress controller
-        self.assertEqual(script.count("fetch("), 1)  # only the public note catalog
+        self.assertEqual(script.count("fetch("), 2)  # only the site's own files: the note catalog and section headings
         self.assertIn("static/prep-progress-catalog.json", script)
+        self.assertIn("static/note-headings.${lang}.json", script)
 
     def test_every_page_loads_the_hub_after_the_progress_controller(self):
         source = (ROOT / "site/build.py").read_text()

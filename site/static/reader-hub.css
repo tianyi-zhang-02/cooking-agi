@@ -39,7 +39,7 @@
 .reader-hub-resume > div { min-width: 0; }
 .reader-hub-resume-label, .reader-hub-resume-hint { color: var(--muted); font-size: .83rem; line-height: 1.6; margin: 0; }
 .reader-hub-resume h3 { margin: .55rem 0; color: var(--ink); font: 500 1.35rem/1.5 var(--body); overflow-wrap: anywhere; }
-.reader-hub-continue { flex: none; max-width: 10rem; padding: .8rem 1rem; border: 1px solid var(--rh-line); border-radius: 5px; color: var(--paper); background: var(--ink); text-decoration: none; font: 500 .88rem/1.5 var(--body); }
+.reader-hub-continue { flex: none; max-width: 10rem; padding: .8rem 1rem; border: 1px solid var(--rh-line); border-radius: var(--r-4); color: var(--paper); background: var(--ink); text-decoration: none; font: 500 .88rem/1.5 var(--body); }
 .reader-hub-continue:hover { opacity: .88; }
 .reader-hub-activity { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rh-line); }
 .reader-hub-activity > summary { width: fit-content; padding: .6rem 0; color: var(--muted); font-size: .87rem; cursor: pointer; }
@@ -166,30 +166,10 @@
   100% { opacity: 0; transform: translate(var(--drift), -26px) scale(.85); }
 }
 
-/* Star notice: an ordinary toast, shown at most once a day. */
-.star-toast { position: fixed; z-index: 70; right: 20px; bottom: 20px; display: flex; align-items: flex-start; gap: .75rem; width: min(400px, calc(100vw - 32px)); padding: .9rem 2.2rem .9rem 1rem;
-  border: 1px solid var(--rule); border-radius: 12px; color: var(--ink); background: var(--paper);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .12); animation: toast-in .28s cubic-bezier(.2, .8, .2, 1); }
-.star-toast[hidden] { display: none; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.star-toast-mark { flex: none; margin-top: .1rem; fill: currentColor; }
-.star-toast-body { min-width: 0; }
-.star-toast-text { margin: 0; font-size: .86rem; line-height: 1.55; }
-.star-toast-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-top: .7rem; }
-.star-toast-cta { display: inline-flex; align-items: center; gap: .35rem; padding: .42rem .75rem; border-radius: var(--r-8); background: var(--ink); color: var(--paper); font: 600 .78rem/1 var(--sans); text-decoration: none; }
-.star-toast-cta svg { fill: #f5b83d; stroke: #f5b83d; }
-.star-toast-cta:hover { opacity: .9; }
-.star-toast-choice { padding: .42rem .7rem; border: 1px solid var(--rule); border-radius: var(--r-8); background: none; color: var(--ink); font: 500 .76rem/1 var(--sans); cursor: pointer; }
-.star-toast-choice:hover { background: var(--rule-soft); }
-.star-toast-quiet { border-color: transparent; color: var(--muted); }
-.star-toast-close { display: grid; place-items: center; position: absolute; top: .45rem; right: .45rem; width: 26px; height: 26px; border: 0; border-radius: var(--r-6); background: none; color: var(--muted); font-size: 1rem; line-height: 1; cursor: pointer; }
-.star-toast-close:hover { background: var(--rule-soft); color: var(--ink); }
-.star-toast a:focus-visible, .star-toast button:focus-visible, .repo-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 @media (max-width: 1080px) {
   html:has(.reader-hub:not([hidden])) { overflow: hidden; }
   .reader-hub-label { display: none; }
-  .star-toast { right: 12px; bottom: 76px; }
    .repo-pill-label { display: none; }
   .repo-btn.repo-pill { padding: 0 .55rem; }
   :root .reader-hub { --rh-padding: 1.25rem; top: 64px; right: 0; bottom: 0; width: min(820px, 100vw); border-radius: 0; border-right: 0; border-bottom: 0; }
@@ -232,12 +212,12 @@
   .reader-hub-nav { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reader-hub, .star-toast, .reader-hub-badge.is-bump, .reader-hub .is-new .bar, .reader-hub rect.is-new { animation: none; }
+  .reader-hub, .reader-hub-badge.is-bump, .reader-hub .is-new .bar, .reader-hub rect.is-new { animation: none; }
   .reader-hub-ring .arc, .reader-hub-ring .check { transition: none; }
   .repo-pill-hearts { display: none; }
   .repo-pill-star, .reader-hub-switch, .reader-hub-switch::after { transition: none; }
 }
-@media print { .star-toast, .reader-hub, .reader-hub-toggle { display: none !important; } }
+@media print { .reader-hub, .reader-hub-toggle { display: none !important; } }
 
 /* the colour options (palettes.css holds their values and swatches) */
 .reader-hub-setting[data-palette-row] { flex-direction: column; align-items: stretch; gap: .65rem; }
@@ -250,20 +230,38 @@
 .reader-hub-palette[aria-checked="true"] .reader-hub-swatch { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .35), 0 0 0 2px var(--paper), 0 0 0 3px var(--ink-soft); }
 
 /* ---------------------------------------------------------------- tracks, for the reader
-   One row per Foundations track: a dot per stop, filled once this browser has opened it.
-   Used on the home cover for a returning reader and on the My reading page. */
-.reader-tracks { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.reader-tracks li { display: grid; grid-template-columns: minmax(8.5rem, 12rem) minmax(0, 1fr) 2.6rem; align-items: center; gap: 2px 14px; margin: 0; font-size: 13.5px; line-height: 1.5; }
+   One row per Foundations track: its name, a thin bar with a segment per stop (ink once this
+   browser has opened it), the count and the next stop. Home cover and My reading page. */
+.reader-tracks { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.reader-tracks li { display: grid; grid-template-columns: minmax(8.5rem, 12rem) minmax(0, 1fr) 2.6rem; align-items: center; gap: 4px 14px; margin: 0; font-size: 13.5px; line-height: 1.5; }
 .reader-track-name a { color: var(--ink-soft); text-decoration: none; }
-.reader-track-name a:hover { color: var(--ember); }
+.reader-track-name a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 .reader-tracks li:not(.has-opened) .reader-track-name a { color: var(--muted); }
-.reader-track-dots { display: flex; flex-wrap: wrap; gap: 5px; }
-.reader-track-dots i { box-sizing: border-box; width: 10px; height: 10px; border: 1.5px solid var(--ember); border-radius: 50%; }
-.reader-track-dots i.is-on { background: var(--ember); }
-.reader-track-count { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.reader-track-bar { display: flex; gap: 2px; height: 4px; }
+.reader-track-bar i { flex: 1; border-radius: 1px; background: var(--rule); }
+.reader-track-bar i.is-on { background: var(--ink); }
+.reader-track-count { color: var(--muted); font: 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
 .reader-track-next { grid-column: 2 / -1; color: var(--link); font-size: 13px; text-decoration: none; }
 .reader-track-next:hover { text-decoration: underline; text-underline-offset: .2em; }
 .reader-tracks-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+
+/* ---------------------------------------------------------------- pick up where you left off
+   Hairlines, no box. An ember dot says where you stopped; one filled ink button goes on. */
+:is(.hero-continue, .reader-page-continue) { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 0 20px; border-block: 1px solid var(--rule); color: inherit; text-decoration: none; }
+:is(.hero-continue-label, .reader-page-continue-label) { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.reader-here { flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); }
+:is(.hero-continue, .reader-page-continue) strong { color: var(--ink); font: 400 24px/1.3 var(--display); text-wrap: pretty; }
+html.lang-zh :is(.hero-continue, .reader-page-continue) strong { font-weight: 600; line-height: 1.4; }
+:is(.hero-continue, .reader-page-continue):hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+:is(.hero-continue-section, .reader-page-continue-section) { color: var(--muted); font-size: 14px; line-height: 1.6; }
+:is(.hero-continue-section, .reader-page-continue-section)[hidden] { display: none; }
+:is(.hero-continue-go, .reader-page-continue-go) { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; padding: 0 16px; border-radius: var(--r-4); background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; }
+.repo-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* the footer's Star link: quiet, like the links beside it */
+.star-link { display: inline-flex; gap: .55rem; margin-left: .55rem; }
+.star-link[hidden] { display: none; }
+.star-link a { color: var(--muted); text-decoration: none; }
+.star-link a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 .reader-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------------------------------------------------------------- the My reading page */
@@ -272,19 +270,12 @@
 .reader-page > .reader-hub-status { margin: 0; padding: 10px 14px; border: 1px solid var(--rh-line); border-radius: var(--r-6); color: var(--ink); font-size: 14px; }
 :root .page-reading .prose .reader-page-section > h2 { margin: 0 0 16px; }
 .reader-page .is-tracks .reader-tracks-note { margin: 0 0 14px; }
-.reader-page .is-tracks .reader-tracks { gap: 12px; }
 .reader-page .is-saved .reader-hub-group-head { display: none; }
 .reader-page h3 { margin: 1.2rem 0 .65rem; color: var(--muted); font: 500 .85rem/1.5 var(--body); }
 .reader-page :is(button, a, summary):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-.reader-page-continue { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; padding: 20px 22px; border: 1px solid var(--ember); border-radius: var(--r-10); background: var(--ember-bg); text-decoration: none; }
-.reader-page-continue-label { color: var(--ember); font-size: 13.5px; }
-.reader-page-continue strong { color: var(--ink); font: 400 23px/1.3 var(--display); }
-html.lang-zh .reader-page-continue strong { font-weight: 600; }
-.reader-page-continue-meta { color: var(--muted); font-size: 14px; }
-.reader-page-continue-go { align-self: flex-start; margin-top: 4px; padding: 8px 15px; border-radius: var(--r-8); background: var(--ember); color: var(--paper); font-size: 14px; font-weight: 600; }
 @media (max-width: 600px) {
   .reader-tracks li { grid-template-columns: minmax(0, 1fr) 2.6rem; }
-  .reader-track-dots { grid-column: 1 / -1; grid-row: 2; }
+  .reader-track-bar { grid-column: 1 / -1; grid-row: 2; }
   .reader-track-next { grid-column: 1 / -1; }
 }
 /* inside the article column: the prose list indent and link underline do not apply */

@@ -262,7 +262,7 @@ $W_Q,W_K,W_V$ 的单个坐标没有固定的人类语义，但三套投影承担
 
 $$QK^\top=\text{addressing / routing},\qquad V=\text{retrieved content}.$$
 
-分开的 $W_Q,W_K$ 让“$i$ 查询 $j$”和“$j$ 查询 $i$”可以有不同分数，分开的 $W_V$ 把“怎样找到信息”和“找到后读取什么”解耦；强制 $Q=K$ 会怎样，见[多头注意力的面试常见问题](multi-head-attention.md#_7)。
+分开的 $W_Q,W_K$ 让“$i$ 查询 $j$”和“$j$ 查询 $i$”可以有不同分数，分开的 $W_V$ 把“怎样找到信息”和“找到后读取什么”解耦；强制 $Q=K$ 会怎样，见[多头注意力的常见问题](multi-head-attention.md#_7)。
 
 </div>
 <div class="concept-face concept-en" data-concept-en markdown="1">
@@ -294,7 +294,7 @@ matched, and V what content should be transmitted after a match. In short,
 
 $$QK^\top=\text{addressing / routing},\qquad V=\text{retrieved content}.$$
 
-Separate $W_Q,W_K$ let “i queries j” and “j queries i” score differently, and a separate $W_V$ decouples how information is located from what is read; what forcing $Q=K$ does is covered in the [multi-head attention interview questions](multi-head-attention.md#_7).
+Separate $W_Q,W_K$ let “i queries j” and “j queries i” score differently, and a separate $W_V$ decouples how information is located from what is read; what forcing $Q=K$ does is covered in the [multi-head attention common questions](multi-head-attention.md#_7).
 
 </div>
 </section>
@@ -716,7 +716,7 @@ predicted.
 
 **快速记忆**：Encoder 由自注意力（self-attention）和 FFN 组成；Decoder 使用带掩码的自注意力（masked self-attention），并增加一段交叉注意力（cross-attention）；每个子层都配有残差连接与归一化。
 
-**面试回答**
+**参考回答**
 
 > 源文本的 token 经嵌入与位置编码后进入 encoder；decoder 对右移后的目标序列做带掩码的自注意力，再通过交叉注意力读取 encoder 的输出状态，最后经线性词表输出层与 softmax 预测下一个 token。训练时可以并行计算所有目标位置，生成时仍需自回归地逐步预测。
 

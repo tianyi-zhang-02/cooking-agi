@@ -41,7 +41,9 @@ From launch to feeding failures back into training, work in this order:
 | A program can judge right or wrong | verifier case |
 | The problem lies in format, permissions, or call flow | system rule; the model may not need to change |
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>What roles appear in typical PPO-style RLHF, and which train?</summary>

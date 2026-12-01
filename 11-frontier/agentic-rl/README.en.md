@@ -85,4 +85,4 @@ For background: how policy gradients, GRPO and critics apply to LLMs is in [The 
 
 1. [Where environments and rewards come from](environments-and-rewards.en.md): code sandboxes, browsing, simulated users, tool APIs and computer-use environments; four sources of reward; documented exploits; how far expected reward and true success drift apart when tests catch only some failures
 2. [Credit assignment over multi-step episodes, and the training system](credit-and-training.en.md): group-relative advantages for four 3-turn trajectories; which tokens receive gradient; GiGPO, turn-level critics and per-turn rewards; long contexts, truncation and asynchronous rollouts
-3. [Review questions](review.en.md): interview questions and a self-check
+3. [Review questions](review.en.md): common questions and a self-check

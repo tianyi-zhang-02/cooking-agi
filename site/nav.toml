@@ -612,8 +612,8 @@ summary_en = "Moving targets such as world models and recursive self-improvement
 id = "history"
 category = "learn"
 zone = "deeper"
-zh = "技术发展"
-en = "How the field developed"
+zh = "编年史"
+en = "Tech history"
 home = "learn/technology-timeline.md"
 
 [[group]]
@@ -646,7 +646,7 @@ order = ["README.md", "choose-your-path.md", "start-small.md", "self-check.md", 
 [[section]]
 dir = "learn/history"
 group = "history"
-zh = "技术世界树"
+zh = "编年史"
 en = "Tech history"
 include = ["learn/technology-timeline.md", "learn/rl-timeline.md"]
 order = ["technology-timeline.md", "rl-timeline.md"]
@@ -1137,8 +1137,8 @@ en  = "Templates"
 # without a label falls back to its title up to the first colon.
 [label]
 "learn/coverage.md" = ["覆盖与待补", "Coverage & gaps"]
-"learn/technology-timeline.md" = ["技术树 · 全景", "Technology tree"]
-"learn/rl-timeline.md" = ["技术编年史 · RL", "RL timeline"]
+"learn/technology-timeline.md" = ["编年史", "Tech history"]
+"learn/rl-timeline.md" = ["编年史 · 强化学习", "Tech history · RL"]
 "learn/pretraining/README.md" = ["训练路线导读", "Training route"]
 "learn/inference/README.md" = ["推理路线导读", "Inference route"]
 "00-foundations/core/ffn-and-gates.md" = ["FFN 与 SwiGLU", "FFN & SwiGLU"]

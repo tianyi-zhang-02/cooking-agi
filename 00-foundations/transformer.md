@@ -58,7 +58,7 @@ $$\operatorname{softmax}(z)_i=\frac{e^{z_i}}{\sum_j e^{z_j}}.$$
 
 - <span id="sqrtd_k"></span>**为什么除以 $\sqrt{d_k}$**：在各分量相互独立、均值为 0、方差为 1 的简化假设下，点积的方差是 $d_k$；除以 $\sqrt{d_k}$ 把它拉回 1，避免 softmax 只因维度变大就过早变尖。方差推导、`[8, −8]` 的例子和梯度为什么变小，见[那一节](core/multi-head-attention.md#sqrtd_k)。
 - **mask 放在哪**：softmax 之前把禁止位置设为 `-inf`；设成 0 仍会分到权重，softmax 之后只置零又不重新归一化，也不等价。两个分数的例子见[六个易错处](core/multi-head-attention.md#_5)。
-- **$Q=K$ 会怎样**：缩放前的分数 $QQ^\top$ 对称，逐行 softmax 之后一般不再对称，注意力也不会失效；见[面试常见问题](core/multi-head-attention.md#_7)。
+- **$Q=K$ 会怎样**：缩放前的分数 $QQ^\top$ 对称，逐行 softmax 之后一般不再对称，注意力也不会失效；见[常见问题](core/multi-head-attention.md#_7)。
 
 ### 三个投影矩阵到底有没有“实际意义” {#_3}
 
@@ -242,7 +242,7 @@ $$2 \cdot n_{\text{layer}} \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot T \cd
 ## 快速学习：Transformer 到底做了什么 {#transformer_1}
 
 <details class="interview" markdown="1">
-<summary>先记主线，再展开标准回答与 deep dive</summary>
+<summary>先记主线，再展开参考回答与 deep dive</summary>
 
 **快速记忆**
 
@@ -251,7 +251,7 @@ $$2 \cdot n_{\text{layer}} \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot T \cd
 - Residual + Norm：让两类计算可以稳定堆深。
 - Position information：让模型知道顺序与相对距离。
 
-**面试回答**
+**参考回答**
 
 > Transformer block 交替执行 token mixing 和 channel mixing。Self-attention 根据 QK 相似度在序列位置间汇总 V；FFN 对每个位置独立地扩维、激活再压回。Residual path 保留旧表示并提供梯度通路，Norm 控制子层输入尺度，位置编码补上 attention 本身缺失的顺序信息。
 

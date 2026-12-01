@@ -138,7 +138,7 @@ match.” Hence
 
 $$QK^\top=\text{addressing / routing},\qquad V=\text{retrieved content}.$$
 
-Separate $W_Q,W_K$ let “$i$ queries $j$” and “$j$ queries $i$” score differently, and a separate $W_V$ decouples “how the information is found” from “what is read once it is found”; what forcing $Q=K$ does is covered in the [multi-head attention interview questions](multi-head-attention.en.md#common-interview-questions).
+Separate $W_Q,W_K$ let “$i$ queries $j$” and “$j$ queries $i$” score differently, and a separate $W_V$ decouples “how the information is found” from “what is read once it is found”; what forcing $Q=K$ does is covered in the [multi-head attention common questions](multi-head-attention.en.md#common-interview-questions).
 
 ### 2. What one encoder layer computes {#2-what-one-encoder-layer-computes}
 
@@ -356,7 +356,7 @@ Choose a task next: [BERT](bert.en.md) uses the encoder for bidirectional pretra
 
 **Quick memory**: an encoder is self-attention plus an FFN. A decoder makes its self-attention causal (masked) and adds cross-attention. Residual paths and normalization wrap every sublayer.
 
-**Interview answer**
+**Reference answer**
 
 > Source tokens enter the encoder after embedding and positional encoding. The decoder applies masked self-attention to the right-shifted target, reads the encoder states through cross-attention, and finally uses a linear vocabulary head plus softmax to predict the next token. Training parallelizes over all target positions; generation still has to be autoregressive.
 

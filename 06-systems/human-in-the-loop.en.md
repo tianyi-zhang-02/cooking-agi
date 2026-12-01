@@ -176,7 +176,7 @@ HITL should put decisions in the right hands, not simply minimize manual involve
 
 **In brief**: model confidence alone does not determine whether to ask for confirmation. Consider the potential loss, reversibility, permissions, and conflicting evidence. Record what the person changed and why, so those decisions can guide later improvements.
 
-**Interview answer**
+**Reference answer**
 
 > HITL is a selective escalation policy. The system combines model uncertainty, action risk, reversibility, permissions, and business rules to decide between automatic execution, requesting confirmation, or handing off to a human. It records what the human changed, on what basis, and the final outcome, and uses them to update rules, data, and evaluation.
 

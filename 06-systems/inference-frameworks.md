@@ -133,7 +133,7 @@ SGLang 可以沿着 [Scheduler.run_batch](https://github.com/sgl-project/sglang/
 
 PyTorch、Triton、CUDA 和厂商库可能出现在不同后端，但不是每次请求都要依次经过的几个“服务”。例如 CUDA Graph 主要减少 CPU 发起 GPU 工作的开销；小批次里，这部分开销可能尤其明显，见[框架这一层](../12-infra/frameworks.md)。它不会减少 KV 必需的存储空间，也不会自动消除 TP 通信。FlashAttention 和分页 KV 管理解决的也不是同一个问题：前者优化注意力计算中的数据读写，后者管理 KV 的分配与寻址，详见[attention kernel 与缓存布局](../00-foundations/deep-dives/attention-kernels.md)。
 
-SGLang 的 [ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/model_executor/model_runner.py) 是继续阅读这些选择的入口。源码能解释它为什么走这条路径；至于在某块 GPU 上快了多少，还需要实测。面试时把读过的实现和亲自做过的调优分开讲就好。
+SGLang 的 [ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/model_executor/model_runner.py) 是继续阅读这些选择的入口。源码能解释它为什么走这条路径；至于在某块 GPU 上快了多少，还需要实测。讲的时候，把读过的实现和亲自做过的调优分开。
 
 ## 多卡部署：加副本、拆模型、分阶段 {#deployment-map}
 
@@ -290,9 +290,9 @@ A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是�
 
 最后留下软件版本、配置、输入集、结果和失败样本。这样换模型、升级引擎时，才能用同一组请求重新比较。选好引擎之后，[上线与反馈](../14-production-ml-and-recs/ml-system/serving-and-feedback.md)继续讲怎样把它接进完整服务。
 
-## 面试时，先把一条请求讲完整 {#interview-walkthrough}
+## 先把一条请求讲完整 {#interview-walkthrough}
 
-面试里被问到“你怎么理解 vLLM”，可以沿着请求讲，不必先报一串功能名。例如：
+被问到“你怎么理解 vLLM”时，可以沿着请求讲，不必先报一串功能名。例如：
 
 > 我会先按请求路径拆。应用负责权限、prompt 和流量入口；推理引擎维护请求队列、计算预算和 KV，安排每轮执行；worker 跑模型与底层算子，再把结果交回流式输出。接下来我会用输入输出长度、到达率和延迟目标判断瓶颈，再决定调 batch、加副本，还是做模型或阶段拆分。
 

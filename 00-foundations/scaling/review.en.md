@@ -4,9 +4,11 @@
 
 > Reading time: ~5 min · Last reviewed: 2026-10
 
-This page condenses the series into interview questions and a self-check; every number in the answers can be traced to the first three notes, and the hand-worked parts use teaching numbers.
+This page condenses the series into common questions and a self-check; every number in the answers can be traced to the first three notes, and the hand-worked parts use teaching numbers.
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>Where does $C\approx6ND$ come from? With 64 H100s for 4.6 days, how big a model does Chinchilla suggest?</summary>

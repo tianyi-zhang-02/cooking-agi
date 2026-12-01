@@ -121,6 +121,6 @@ To go faster, you can read less by quantizing or using a smaller model, spread t
 6. [Performance: the roofline, arithmetic intensity, and MFU](performance.en.md): which side of the ridge three operations fall on, how batching and KV change decode, how MFU is counted, all-reduce time, the order of profiling
 7. [The framework layer: from one line of PyTorch to kernels on the GPU](frameworks.en.md): the dispatcher, ATen and autograd, eager-mode overhead, torch.compile, XLA and TensorRT, where distributed APIs and inference engines sit
 8. [Kubernetes and GPU clusters: handing GPUs to jobs](kubernetes.en.md): device plugins and DRA, MIG/time-slicing/MPS, gang scheduling and topology, the comparison with Slurm, inference autoscaling and cold starts
-9. [Review questions](review.en.md): interview questions and a self-check
+9. [Review questions](review.en.md): common questions and a self-check
 
 After this series, continue with [Quantization: what fewer bits buy, and what they cost](quantization/README.en.md) (draft, pending review): how many bits for weights, activations and the KV cache, how much memory and bandwidth that saves, and how to measure the accuracy loss.

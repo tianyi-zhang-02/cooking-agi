@@ -49,7 +49,7 @@ html.figure-is-open { overflow: hidden; }
   html.lang-zh .article-body > :is(p, ul, ol, blockquote) { line-height: 1.85; }
   .article-body :is(p, li, td, figcaption) { overflow-wrap: anywhere; }
   .article-body .term-en { white-space: normal; word-break: normal; }
-  .prose .mobile-toc a, .side .nav .chapter-pages > li > a, .side .nav details > summary, .side .side-page-toc a { min-height: 44px; padding-block: .65rem; }
+  .prose .mobile-toc a { min-height: 44px; padding-block: .65rem; }
   .prose .table-wrap table { min-width: var(--reading-table-width, 100%); }
   .prose .table-wrap :is(th, td) { line-height: 1.65; }
   .prose .table-wrap :is(th, td):first-child { min-width: 6rem; }

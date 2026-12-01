@@ -155,18 +155,22 @@ class CurriculumTests(unittest.TestCase):
         self.assertIsNone(curriculum.track_position(rloo, self.navigation, self.catalog))
         self.assertEqual(curriculum.track_context(rloo, self.navigation, self.catalog), '')
 
-    def test_a_stop_names_its_track_above_the_title_and_its_position_below(self):
+    def test_the_line_above_the_title_says_where_the_note_sits_on_the_map(self):
+        # one map: a stop gives its track and position, another note its track and "More notes"
         build.NAV.clear()
         build.NAV.update(self.navigation)
         kv = self.catalog['00-foundations/deep-dives/kv-cache-and-inference.md']['zh']
         head = build.page_header_html(kv)
-        self.assertIn('<span>基础与原理</span>', head)
-        self.assertIn('#track-runs">模型怎么跑起来</a>', head)
-        self.assertLess(head.index('<h1>'), head.index('第 2 站，共 7 站'))
-        self.assertLess(head.index('第 2 站，共 7 站'), head.index('class="track-context"'))
+        kicker = head[head.index('class="article-kicker"'):head.index('<h1>')]
+        self.assertIn('#track-runs">模型怎么跑起来</a>', kicker)
+        self.assertIn('第 2 站，共 7 站', kicker)
+        self.assertNotIn('基础与原理', kicker)          # the page kind and category are gone
+        self.assertLess(head.index('<h1>'), head.index('class="track-context"'))
         other = build.page_header_html(self.catalog['05-post-training/rloo.md']['zh'])
         self.assertNotIn('track-context', other)
-        self.assertNotIn('站，共', other)
+        self.assertIn('模型怎么被教会做事</a> <span aria-hidden="true">·</span> <span class="kicker-place">更多笔记</span>', other)
+        english = build.page_header_html(self.catalog['05-post-training/rloo.md']['en'])
+        self.assertIn('<span class="kicker-place">More notes</span>', english)
 
     def test_subject_overviews_keep_their_chapters_open(self):
         for source in ('learn/pretraining/README.md', 'learn/inference/README.md'):

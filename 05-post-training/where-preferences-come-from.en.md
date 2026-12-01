@@ -168,7 +168,7 @@ Look for three things: the annotation criteria, an assessment of the reward mode
 
 **Remember**: a chosen/rejected pair records a relative preference, not proof that one answer is acceptable and the other is not. A reward model fits these choices; its scores are not universal units of utility. Adding a shared constant leaves Bradley–Terry probabilities unchanged, while scaling the differences generally changes them.
 
-**Interview answer**
+**Reference answer**
 
 > Preference data records choices for the same prompt. Bradley–Terry fits choice probabilities using score differences, whose magnitudes matter as well as their signs. Scores are not objective utility units: check annotator disagreement, position and length bias, and distribution shifts after policy updates.
 

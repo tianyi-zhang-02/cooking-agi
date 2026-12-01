@@ -62,11 +62,13 @@ Once you know the Transformer's parts, the next step is not to memorise more mod
 
 Start with the [model-family map](model-families/README.en.md) for the reading method. To compare exactly what changes inside the block, open the [interactive architecture map](transformer-lab.en.md#tx-arch).
 
-## Interview quick reference
+<span id="interview-quick-reference"></span>
+
+## Quick reference
 
 | Topic | Focus |
 | --- | --- |
-| [ML interview mathematics: the main line](ml-math-interview.en.md) | Softmax / CE / LSE, L1 / L2, Bias–Variance, MLE / MAP, BLUE |
+| [ML mathematics: the main line](ml-math-interview.en.md) | Softmax / CE / LSE, L1 / L2, Bias–Variance, MLE / MAP, BLUE |
 | [Whiteboard hand-writing kit](hand-write-kit.en.md) | stable implementations, gradients, and numerical checks |
 
 These chapters are useful when a model misbehaves: they help you trace an interrupted gradient, find positions hidden by an incorrect mask, and explain a mismatch between training and generation.

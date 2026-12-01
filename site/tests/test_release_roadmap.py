@@ -72,7 +72,7 @@ class ReleaseRoadmapTests(unittest.TestCase):
                     header = build.page_header_html(page)
                     self.assertNotIn('data-prep-note', header)
                     self.assertNotIn('page-position', header)
-                    self.assertIn('项目进展' if language == 'zh' else 'Project updates', header)
+                    self.assertIn('<div class="article-kicker">开始</div>' if language == 'zh' else '<div class="article-kicker">Start</div>', header)
                     build.build_page(page, [], nav['site']['repo'], known)
                     self.assertNotIn('.md)', page.body)
                     self.assertNotIn('<script', page.body)

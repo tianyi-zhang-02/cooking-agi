@@ -68,4 +68,4 @@
 1. [给定算力，模型多大、数据多少](compute-optimal.md)：$C\approx6ND$，幂律，用几个小 run 手拟一条线，Kaplan 与 Chinchilla 为什么不同，20 tokens/parameter 的条件，小模型拟合能信多少
 2. [为什么现在的模型都训练得比 Chinchilla 久](beyond-chinchilla.md)：把推理算进总账，过度训练，数据重复几遍还值，开源模型的实际配比，这些修正的边界
 3. [学习率、batch size 和 schedule 怎么跟着放大](hyperparameters.md)：临界 batch size，学习率换算与拟合，cosine 与 WSD，µP 和一次手算的学习率迁移
-4. [复习题](review.md)：面试题和自检
+4. [复习题](review.md)：常见问题和自检

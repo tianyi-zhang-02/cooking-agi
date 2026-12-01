@@ -104,7 +104,7 @@ Once that feels familiar, try writing the tests first. Include large logits, par
 
 For every formula, ask: what are the inputs and outputs, why is it defined this way, what is the gradient, what can fail numerically, and under which assumptions is the claim valid?
 
-**Interview answer**
+**Reference answer**
 
 > I do not stop at the formula. I define variables and shapes, derive it from a probabilistic or optimization objective, give the key gradient and stable implementation, and state the assumptions. For example, CE has logit gradient $p-y$, is implemented with LogSumExp, and equals maximum likelihood only for the corresponding conditional likelihood.
 

@@ -151,22 +151,14 @@ html.lang-zh .page-home .hero-title { font-size: 58px; line-height: 1.3; font-we
 .hero-return { display: none; }
 .reader-back .page-home .hero-ways { display: none; }
 .reader-back .page-home .hero-return { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 20px; align-items: stretch; }
-.hero-continue { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; border: 1px solid var(--ember); border-radius: var(--r-10);
-  background: linear-gradient(var(--ember-bg), var(--ember-bg)), color-mix(in srgb, var(--paper) 86%, transparent); text-decoration: none; }
-.hero-continue-label { color: var(--ember); font-size: 14px; }
-.hero-continue strong { color: var(--ink); font: 400 26px/1.25 var(--display); text-wrap: pretty; }
-html.lang-zh .hero-continue strong { font-weight: 600; line-height: 1.4; }
-.hero-continue-meta { color: var(--muted); font-size: 14px; }
-.hero-continue-go { align-self: flex-start; margin-top: auto; padding: 9px 16px; border-radius: var(--r-8); background: var(--ember); color: var(--paper); font-size: 15px; font-weight: 600; }
-.hero-continue:hover .hero-continue-go { background: var(--link-hover); }
-.hero-tracks { padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: var(--r-10); background: color-mix(in srgb, var(--paper) 86%, transparent); }
+.hero-tracks { padding: 18px 0 20px; border-block: 1px solid var(--rule); }
 .hero-tracks-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 12px; }
 .hero-tracks-head h2 { margin: 0; color: var(--ink); font: 600 16px/1.4 var(--body); }
 .hero-tracks-head a { color: var(--link); font-size: 13.5px; text-decoration: none; }
 .hero-tracks-head a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .hero-return-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 0; font-size: 15px; line-height: 1.6; }
-.hero-return-links a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--ember) 45%, transparent); }
-.hero-return-links a:hover { color: var(--ember); }
+.hero-return-links a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; }
+.hero-return-links a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
 /* ---------------------------------------------------------------- three doors, and what changed lately */
 .page-home .home-doors .home-section-heading p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
@@ -203,7 +195,6 @@ html.lang-zh .hero-continue strong { font-weight: 600; line-height: 1.4; }
 @media (max-width: 760px) {
   .hero-ways-grid { grid-template-columns: 1fr; gap: 10px; }
   .hero-way { padding: 14px 16px 16px; }
-  .hero-continue strong { font-size: 22px; }
 }
 @media (max-width: 600px) {
   .page-home .hero { padding-block: 40px 36px; }

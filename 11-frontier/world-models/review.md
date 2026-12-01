@@ -4,7 +4,7 @@
 
 > 阅读时间：约 4 分钟 · 最近审阅：2026-10
 
-## 面试常见问题
+## 常见问题
 
 <details class="interview" markdown="1">
 <summary>别人说“世界模型”，你先问哪几个问题，才知道他指的是哪一种？</summary>

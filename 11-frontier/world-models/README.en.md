@@ -95,4 +95,4 @@ The easiest confusion is between (c) and ordinary video generation. Sora and Veo
 3. [Video you can act in (Genie and playable worlds)](interactive-video.en.md): real-time interactive video world models such as Genie
 4. [For robots and cars: simulator, evaluator, and policy](robotics-driving.en.md): world models as data engines, as policy evaluators, and as the policy itself
 5. [Do they actually understand the world?](do-they-understand.en.md): what probes, physics benchmarks and memory tests show
-6. [Review questions](review.en.md): interview questions and a self-check
+6. [Review questions](review.en.md): common questions and a self-check

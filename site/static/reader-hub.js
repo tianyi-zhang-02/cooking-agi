@@ -405,7 +405,7 @@
   document.addEventListener('click', event => {
     // Use the path from dispatch time: a button that re-rendered itself is no longer inside the drawer.
     const path = event.composedPath();
-    if (!drawer.hidden && !path.includes(drawer) && !path.includes(toggle) && !path.includes(mascot) && !(themeButton && path.includes(themeButton))) shut();
+    if (!drawer.hidden && !path.includes(drawer) && !path.includes(toggle) && !(themeButton && path.includes(themeButton))) shut();
   });
 
   const dateLabel = date => (zh ? `${date.getMonth() + 1}月${date.getDate()}日` : date.toLocaleDateString('en', {month: 'short', day: 'numeric'}));
@@ -756,11 +756,10 @@
     }
     const textSize = segment(say('字号', 'Text size'), TEXT_SIZES, root.dataset.text || '',
       value => { scope.dispatchEvent(new CustomEvent('notes:text-size', {detail: value})); render(); });
-    const star = segment(say('Star 提示', 'Star notice'), [['collapsed', say('显示', 'Show')], ['hidden', say('隐藏', 'Hide')]],
+    const star = segment(say('页脚的 Star 链接', 'Star link in the footer'), [['collapsed', say('显示', 'Show')], ['hidden', say('隐藏', 'Hide')]],
       config.mascot === 'hidden' ? 'hidden' : 'collapsed',
       value => {
         saveSettings({mascot: value, snoozedUntil: '', ...(value === 'collapsed' ? {starDone: false} : {})});
-        renderMascot({show: value === 'collapsed'});
         render();
       });
     const buddy = segment(say('学习小伙伴', 'Study buddy'), [['shown', say('显示', 'Show')], ['hidden', say('隐藏', 'Hide')]],
@@ -794,22 +793,24 @@
   const savedCount = state => Object.entries(state).filter(([key, record]) => key.startsWith('bookmark-') && record?.saved).length;
   const stopLabel = (number, total) => say(`第 ${number} 站，共 ${total} 站`, `stop ${number} of ${total}`);
 
-  /* One row per track: its name, a dot per stop (filled when opened), and the count. */
-  function trackRows(tracks, withNext) {
+  /* One row per track: its name, a thin bar with one segment per stop (ink once opened), the
+     count, and on a track already started, a link to the next stop. */
+  function trackRows(tracks) {
     return el('ol', {class: 'reader-tracks'}, tracks.map(track => {
-      const dots = el('span', {class: 'reader-track-dots', 'aria-hidden': 'true'}, track.stops.map(stop =>
+      const bar = el('span', {class: 'reader-track-bar', 'aria-hidden': 'true'}, track.stops.map(stop =>
         el('i', {class: stop.opened ? 'is-on' : '', title: stop.title})));
-      const count = say(`${track.opened}/${track.stops.length}`, `${track.opened}/${track.stops.length}`);
+      const count = `${track.opened}/${track.stops.length}`;
       const name = track.href ? el('a', {href: track.href, text: track.name}) : el('span', {text: track.name});
       const spoken = el('span', {class: 'reader-sr', text: say(`，打开过 ${track.opened} 站，共 ${track.stops.length} 站`, `, ${track.opened} of ${track.stops.length} stops opened`)});
-      const next = withNext && track.next ? el('a', {class: 'reader-track-next', href: track.next.href,
-        text: say(`下一站：${track.next.title}`, `Next: ${track.next.title}`)}) : null;
-      return el('li', {class: track.opened ? 'has-opened' : ''}, [el('span', {class: 'reader-track-name'}, [name, spoken]), dots,
+      // only a track already started says where to go next; the others link from their name
+      const next = track.opened && track.next ? el('a', {class: 'reader-track-next', href: track.next.href,
+        text: say(`下一站：${track.next.title} →`, `Next: ${track.next.title} →`)}) : null;
+      return el('li', {class: track.opened ? 'has-opened' : ''}, [el('span', {class: 'reader-track-name'}, [name, spoken]), bar,
         el('span', {class: 'reader-track-count', 'aria-hidden': 'true', text: count}), next]);
     }));
   }
-  const tracksNote = () => el('p', {class: 'reader-tracks-note', text: say('实心的站是在这个浏览器里打开过的，不代表已经读完。',
-    'Filled stops are ones you have opened in this browser, not ones you have finished.')});
+  const tracksNote = () => el('p', {class: 'reader-tracks-note', text: say('深色的段是在这个浏览器里打开过的站，不代表已经读完。',
+    'Dark segments are stops you have opened in this browser, not ones you have finished.')});
 
   /* The note to pick up: the last saved position, else the note read most recently. */
   function pickUp(state, tracks) {
@@ -820,15 +821,35 @@
     const target = new URL(page.href);
     if (position) target.hash = position.anchor;
     const place = stopOf(tracks, id);
-    return {href: target.href, title: page.title, positioned: Boolean(position),
+    return {href: target.href, title: page.title, positioned: Boolean(position), id, anchor: position ? position.anchor : '',
       meta: place ? `${place.track.name} · ${stopLabel(place.number, place.total)}` : ''};
   }
+  /* The section a saved position points at, by its heading (static/note-headings.<lang>.json,
+     written by the build). Loaded once, and only when a position is on record. */
+  let headingsLoading = null;
+  function sectionName(id, anchor) {
+    if (!headingsLoading) {
+      headingsLoading = fetch(new URL(`static/note-headings.${lang}.json`, base))
+        .then(response => (response.ok ? response.json() : {})).catch(() => ({}));
+    }
+    return headingsLoading.then(headings => headings?.[id]?.[anchor] || '');
+  }
+  /* Hairlines, no box. An ember dot says "you stopped here"; the title is ink, then the section
+     the position points at, and one filled ink button to go on. */
   function continueCard(item, cls) {
+    const label = item.positioned ? say('接着上次读', 'Pick up where you left off') : say('最近读过', 'Recently read');
+    const section = el('span', {class: `${cls}-section`, hidden: true});
+    if (item.positioned) sectionName(item.id, item.anchor).then(name => {
+      if (!name) return;
+      section.textContent = say(`读到“${name}”`, `You were at “${name}”`);
+      section.hidden = false;
+    });
     return el('a', {class: cls, href: item.href}, [
-      el('span', {class: `${cls}-label`, text: item.positioned ? say('接着上次读', 'Pick up where you left off') : say('最近读过', 'Recently read')}),
+      el('span', {class: `${cls}-label`}, [el('i', {class: 'reader-here', 'aria-hidden': 'true'}),
+        el('span', {text: item.meta ? `${label} · ${item.meta}` : label})]),
       el('strong', {text: item.title}),
-      item.meta ? el('span', {class: `${cls}-meta`, text: item.meta}) : null,
-      el('span', {class: `${cls}-go`, text: say('继续读', 'Continue')})]);
+      section,
+      el('span', {class: `${cls}-go`, text: say('继续读 →', 'Continue →')})]);
   }
 
   /* The home cover for a returning reader. The class that swaps the three ways for this panel is
@@ -850,7 +871,7 @@
     const panel = el('div', {class: 'hero-tracks'}, [
       el('div', {class: 'hero-tracks-head'}, [el('h2', {text: say('你的学习线', 'Your tracks')}),
         el('a', {href: returning.dataset.readingHref, text: say('我的阅读 →', 'All of My reading →')})]),
-      trackRows(tracks, false), tracksNote()]);
+      trackRows(tracks), tracksNote()]);
     returning.replaceChildren(...[item ? continueCard(item, 'hero-continue') : null, panel, links].filter(Boolean));
   }
 
@@ -881,17 +902,40 @@
       renderReading(pageSections.continue, state);
       if (item) pageSections.continue.prepend(continueCard(item, 'reader-page-continue'));
       pageSections.continue.querySelector('.reader-hub-resume')?.remove();   // the card above says the same
-      pageSections.tracks.replaceChildren(tracksNote(), trackRows(tracks, true));
+      pageSections.tracks.replaceChildren(tracksNote(), trackRows(tracks));
       renderSaved(pageSections.saved, state);
       renderSettings(pageSections.settings, state);
     });
   }
   if (returning || pageRoot) loadCatalog().then(() => { returnReady = true; render(); });
 
+  /* The Foundations tracks page: stops this browser has opened read bright; on a track already
+     started, the first stop not yet opened gets an ember dot and the count says how far. */
+  const trackMap = Array.from(document.querySelectorAll('.track-map .track'));
+  function renderTrackMap(state) {
+    if (!trackMap.length) return;
+    const opened = openedNotes(state);
+    for (const track of trackMap) {
+      const stops = Array.from(track.querySelectorAll('.track-stops li[data-progress-id]'));
+      const done = stops.filter(stop => opened.has(stop.dataset.progressId)).length;
+      for (const stop of stops) {
+        stop.classList.toggle('is-opened', opened.has(stop.dataset.progressId));
+        stop.classList.remove('is-next');
+      }
+      if (done) stops.find(stop => !opened.has(stop.dataset.progressId))?.classList.add('is-next');
+      const count = track.querySelector('[data-track-count]');
+      if (!count) continue;
+      count.dataset.total ||= count.textContent;
+      count.textContent = done ? say(`打开过 ${done} 站，共 ${stops.length} 站`, `${done} of ${stops.length} stops opened`) : count.dataset.total;
+    }
+  }
+
   let renderedDay = dayKey(new Date());
   let badgeCount = null;
   function render() {
     const state = records();
+    renderTrackMap(state);
+    renderStarLinks();
     const summary = summarize(state, new Date());
     renderedDay = dayKey(new Date());
     const badge = toggle.querySelector('.reader-hub-badge');
@@ -933,7 +977,6 @@
      The way most project sites do it: a quiet "Star" pill next to the GitHub
      icon in the top bar, plus at most one small notice a day that the reader
      can snooze or switch off. Hovering the pill lets a few tiny hearts rise. */
-  const snoozed = config => Boolean(config.snoozedUntil) && Date.parse(config.snoozedUntil) > Date.now();
   const HEART = 'M12 21s-7.2-4.6-9.6-8.8C.7 9 2.6 4.8 6.7 4.8c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 4.1 0 6 4.2 4.3 7.4C19.2 16.4 12 21 12 21z';
   let pill = null;
   if (repoLink) {
@@ -962,43 +1005,16 @@
     pill.addEventListener('click', () => saveSettings({starDone: true, starAskedOn: todayKey()}));
   }
 
-  const mascot = el('aside', {class: 'star-toast', role: 'dialog', 'aria-labelledby': 'star-toast-text', hidden: true});
-  const github = svg('svg', {class: 'star-toast-mark', viewBox: '0 0 16 16', width: '20', height: '20', 'aria-hidden': 'true'});
-  github.append(svg('path', {d: 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z'}));
-  const message = el('p', {class: 'star-toast-text', id: 'star-toast-text', text: say('喜欢这些笔记的话，可以去 GitHub 点个 Star。', 'If you like these notes, you can star the repo on GitHub.')});
-  const actions = el('div', {class: 'star-toast-actions'});
-  const toastClose = el('button', {type: 'button', class: 'star-toast-close', 'aria-label': say('这次先不显示', 'Not now')}, [lucide(14, CLOSE)]);
-  mascot.append(github, el('div', {class: 'star-toast-body'}, [message, actions]), toastClose);
-  document.body.append(mascot);
-  function hideToast() { mascot.hidden = true; }
-  const later = () => { saveSettings({snoozedUntil: new Date(Date.now() + 12 * 3600 * 1000).toISOString(), starAskedOn: todayKey()}); hideToast(); };
-  const cta = el('a', {class: 'star-toast-cta', href: repo, target: '_blank', rel: 'noopener'});
-  const ctaStar = lucide(13, [STAR]);
-  cta.append(ctaStar, document.createTextNode(say('去点 Star', 'Star on GitHub')));
-  cta.addEventListener('click', () => { saveSettings({starDone: true, starAskedOn: todayKey()}); hideToast(); });
-  const notNow = el('button', {type: 'button', class: 'star-toast-choice', text: say('这次先不显示', 'Not now')});
-  notNow.addEventListener('click', later);
-  const never = el('button', {type: 'button', class: 'star-toast-choice star-toast-quiet', text: say('不再显示', 'Don’t show again')});
-  never.addEventListener('click', () => { saveSettings({mascot: 'hidden'}); hideToast(); });
-  actions.append(cta, notNow, never);
-  toastClose.addEventListener('click', later);
-  function renderMascot({show = false} = {}) {
-    const config = settings(records());
-    if (config.mascot === 'hidden' || config.starDone || snoozed(config)) hideToast();
-    else if (show) {
-      saveSettings({starAskedOn: todayKey()});
-      mascot.hidden = false;
+  /* Asking for a Star is a quiet link in the page footer (.star-link, built into every footer),
+     not a pop-up. The reader can hide it in the settings; following it counts as starred. */
+  function renderStarLinks() {
+    const hidden = settings(records()).mascot === 'hidden';
+    for (const link of document.querySelectorAll('.star-link')) {
+      link.hidden = hidden;
+      if (link.dataset.bound) continue;
+      link.dataset.bound = '1';
+      link.addEventListener('click', () => saveSettings({starDone: true, starAskedOn: todayKey()}));
     }
-  }
-  // At most once a day, after the reader has been on the page for a while.
-  const initial = settings(records());
-  if (initial.mascot !== 'hidden' && !initial.starDone && !snoozed(initial) && initial.starAskedOn !== todayKey()) {
-    scope.setTimeout(() => {
-      const now = settings(records());
-      if (now.mascot === 'hidden' || now.starDone || snoozed(now) || document.visibilityState !== 'visible') return;
-      saveSettings({starAskedOn: todayKey()});
-      mascot.hidden = false;
-    }, 20000);
   }
 
   scope.addEventListener('notes:prep-storage', render);

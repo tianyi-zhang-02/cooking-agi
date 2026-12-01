@@ -54,22 +54,18 @@ class GoalRoutesTests(unittest.TestCase):
             self.assertNotIn("onclick", cards)
             self.assertNotIn("<button", cards)
 
-    def test_all_primary_areas_have_a_path_back_to_the_guide(self):
-        for source in ("learn/README.md",):
+    def test_the_drawer_starts_with_the_route_finder(self):
+        # "Find a route for your goal" sits in the drawer's Start group on every page, once
+        for source in ("learn/README.md", "learn/choose-your-path.md", "00-foundations/core/decoding.md"):
             for language in ("zh", "en"):
                 page = self.catalog[source][language]
                 markup = build.sidebar_html(page, self.sections, self.nav["group"])
-                routes = [link for link in RouteLinks(markup).links if link.get("class") == "side-route-link"]
-                self.assertEqual(len(routes), 1)
+                start = markup[markup.index('class="drawer-start"'):markup.index('</li></ul></li>', markup.index('class="drawer-start"'))]
                 suffix = "" if language == "zh" else ".en"
-                self.assertEqual(routes[0]["href"], page.rel(f"learn/choose-your-path{suffix}.html"))
-                self.assertIn(f"choose-your-path{suffix}.md", page.src.read_text())
-
-    def test_guide_does_not_link_to_itself_in_the_sidebar(self):
-        for language in ("zh", "en"):
-            page = self.catalog["learn/choose-your-path.md"][language]
-            markup = build.sidebar_html(page, self.sections, self.nav["group"])
-            self.assertNotIn('class="side-route-link"', markup)
+                self.assertEqual(start.count(f'href="{page.rel(f"learn/choose-your-path{suffix}.html")}"'), 1)
+                self.assertNotIn('class="side-route-link"', markup)
+                self.assertNotIn("learn/coverage", start)      # the authors' coverage table is in the footer
+                self.assertIn(f"choose-your-path{suffix}.md", self.catalog["learn/README.md"][language].src.read_text())
 
     def test_all_guide_note_links_exist_and_stay_in_language(self):
         for language in ("zh", "en"):

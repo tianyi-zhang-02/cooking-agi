@@ -4,9 +4,11 @@
 
 > Reading time: ~5 min · Last reviewed: 2026-10
 
-This page ties the series together with interview questions and a self-check; every answer points to the note where you can look it up again.
+This page ties the series together with common questions and a self-check; every answer points to the note where you can look it up again.
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>How does mechanistic interpretability differ from behavioural evaluation, and when is it worth using?</summary>

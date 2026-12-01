@@ -4,9 +4,11 @@
 
 > Reading time: ~3 min · Last reviewed: 2026-10
 
-This page organizes the series' main points into interview questions and a self-check; every number and conclusion in the answers can be traced to the first four notes.
+This page organizes the series' main points into common questions and a self-check; every number and conclusion in the answers can be traced to the first four notes.
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>What do W4A16, W8A8 and an FP8 KV cache each buy? When do you pick which?</summary>

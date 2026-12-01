@@ -98,4 +98,4 @@ It helps to read these first: [BERT](../../00-foundations/core/bert.en.md) (mask
 3. [Decoding steps, caching and real speed](decoding-and-speed.en.md): step-by-step filling and remasking, how many tokens per step, why the KV cache breaks and how block diffusion fixes it; a teaching cost model of low and high concurrency on one H100, by hand; vendor numbers and third-party measurements; the relation to DFlash
 4. [Autoregressive and diffusion LMs: comparing and combining them](ar-and-diffusion.en.md): conditional advantages, a block-cache walkthrough, AR planning with diffusion generation, and recent results with their limitations
 5. [Context reuse and caching](context-reuse.en.md): fixed KV need not give fixed attention outputs; worked examples of the costs and errors behind E2D2, FlashBlock, and MAGE
-6. [Review questions](review.en.md): interview questions and a self-check
+6. [Review questions](review.en.md): common questions and a self-check

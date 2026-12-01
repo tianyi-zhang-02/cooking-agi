@@ -11,8 +11,8 @@ nothing generated is committed. Any agent can read it over HTTPS:
 
 Questions come from the same sources learn/self-check.md uses:
 
-- interview Q&A: <details class="interview"> / <details class="qa"> anywhere, plus any top-level
-  <details> under an "interview" heading (answer included)
+- Q&A: <details class="interview"> / <details class="qa"> anywhere, plus any top-level
+  <details> under a "常见问题 / Common questions" heading (answer included)
 - quick-learning cards: <details> under a "Quick learning" heading (answer included)
 - self-check items: the <li> of a note's taste-check box (no answer: grade against the note)
 
@@ -112,7 +112,8 @@ def note_title(text: str, fallback: str) -> str:
     return m.group(1).strip() if m else fallback
 
 
-INTERVIEW = re.compile(r"interview|面试", re.I)
+# a note's Q&A section ("常见问题" / "Common questions"; headed 面试… / Interview… until 2026-11)
+QA_HEADING = re.compile(r"常见问题|common questions", re.I)
 QUICK = re.compile(r"quick (learning|review)|快速学习", re.I)
 # fold-outs that sit beside the questions but are not questions: deep dives, code, full derivations
 NOT_A_QUESTION = re.compile(r"(deep dive|deeper|further detail|code|show|full|derivation|worked example|深挖|进阶|完整|代码|推导|展开|算例)", re.I)
@@ -120,7 +121,7 @@ NOT_A_QUESTION = re.compile(r"(deep dive|deeper|further detail|code|show|full|de
 
 def questions(text: str):
     """(kind, section heading, section anchor, question, answer markdown as written) for every
-    question a note contains, in either language: the Q&A in its interview sections (kind
+    question a note contains, in either language: the Q&A in its common-questions sections (kind
     "interview"), the summary cards of a quick-learning section ("concept") and the items of its
     self-check box ("self-check", no answer)."""
     out, seen = [], set()
@@ -129,7 +130,7 @@ def questions(text: str):
     for head, body in sections:
         h = re.sub(r"\s*\{#.*", "", head.lstrip("# ")).strip()
         anchor = (re.search(r"\{#([^}\s]+)\}", head) or [None, ""])[1]
-        is_interview = bool(INTERVIEW.search(h))
+        is_interview = bool(QA_HEADING.search(h))
         is_quick = bool(QUICK.search(h))
         for tag, q, answer in top_level_details(body):
             if not q or NOT_A_QUESTION.match(q):

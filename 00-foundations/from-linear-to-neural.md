@@ -448,11 +448,11 @@ for segments in (4, 10):
 ## 快速学习：从 linear readout 到 learned feature map {#linear-readout-learned-feature-map}
 
 <details class="interview" markdown="1">
-<summary>一句话主线与标准回答</summary>
+<summary>一句话主线与参考回答</summary>
 
 **快速记忆**：线性模型在给定特征空间里画超平面；神经网络用非线性层学习新的坐标 $\phi_\theta(x)$，再由线性输出头（linear head）读出结果。
 
-**面试回答**
+**参考回答**
 
 > 多个线性层没有激活函数时，仍可合并成一个矩阵。加入 ReLU 等非线性后，网络可以学习分段非线性的特征映射，使原空间中的复杂边界在隐藏空间（hidden space）里变得线性可分。最后一层线性不代表整个模型线性。
 

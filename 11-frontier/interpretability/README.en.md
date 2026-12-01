@@ -100,4 +100,4 @@ Each cell corresponds to a dated public record; the "what to watch" column descr
 1. [Features, superposition, and linear probes](features-and-superposition.en.md): the linear representation hypothesis, what probe accuracy shows, a hand-worked example of 3 features squeezed into 2 dimensions, and activation steering
 2. [Sparse autoencoders](sparse-autoencoders.en.md): the reconstruction-plus-sparsity objective, two values of λ worked by hand, dead latents and feature splitting, automated labelling, scaling numbers, and the 2025–2026 critiques
 3. [Circuits, attribution, and causal interventions](circuits.en.md): activation and path patching, a 3-node example by hand, the IOI circuit, attribution graphs, and how this connects to safety evaluation
-4. [Review questions](review.en.md): interview questions and self-check
+4. [Review questions](review.en.md): common questions and a self-check

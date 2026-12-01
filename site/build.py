@@ -771,7 +771,7 @@ def roadmap_html(page) -> str:
             n_q = len(collect_bank(page).get(ref["id"], []))
             bank_link = note_link(page, QUESTION_BANK) if n_q else None
             if bank_link:
-                label = f"这一层的 {n_q} 道考题 →" if zh else f"{n_q} interview questions for this layer →"
+                label = f"这一层的 {n_q} 道题 →" if zh else f"{n_q} questions for this layer →"
                 shared_html += f'<p class="sl-questions"><a href="{html.escape(bank_link[0], quote=True)}#q-{ref["id"]}">{label}</a></p>'
             slabs.append(
                 f'<details class="stack-layer is-{weight}"{" open" if li == 0 else ""}><summary>'
@@ -853,14 +853,14 @@ def top_level_details(body: str):
 
 
 def note_questions(src_path: Path):
-    """(question, anchor, answer markdown) triples a note already contains: the Q&A of its interview
+    """(question, anchor, answer markdown) triples a note already contains: the Q&A of its common-questions
     section (answer included), and the items of its self-check box (no answer: go back and read).
     The note stays the single source; nothing is copied by hand."""
     text = src_path.read_text(encoding="utf-8")
     out = []
     parts = re.split(r"(?m)^(#{2,3} .*)$", text)
     for i in range(1, len(parts), 2):
-        if re.search(r"面试|interview", parts[i], re.I):
+        if agent_api.QA_HEADING.search(parts[i]):
             for q, answer in top_level_details(parts[i + 1]):
                 if q and not re.match(r"(深挖|进阶|deep dive|deeper)", q, re.I):
                     out.append((q, "interview", answer))
@@ -949,6 +949,13 @@ def bank_counts(lang: str) -> tuple:
     return len(rows), sum(1 for r in rows if r["answer"])
 
 
+def bank_meta(lang: str) -> str:
+    """The line under the self-check page's title: how many questions, how many with an answer."""
+    total, answered = bank_counts(lang)
+    return (f"{total} 道题 · {answered} 道有参考答案" if lang == "zh"
+            else f"{total} questions · {answered} with a reference answer")
+
+
 def question_bank_md(page) -> str:
     """Self-check questions: every question the notes hold, track by track. A question with an
     answer opens in place, with the note it comes from; one whose answer is the note itself links
@@ -975,26 +982,30 @@ def question_bank_md(page) -> str:
         head = re.split(r"[：:]", title, maxsplit=1)[0].strip()
         return curriculum.stop_label(NAV, row["note"], page.lang) or (head if 1 < len(head) < len(title) else title)
 
-    total, answered_total = bank_counts(page.lang)
-    count = (f"{total} 道题 · {answered_total} 道有参考答案" if zh
-             else f"{total} questions · {answered_total} with a reference answer")
+    # the counts sit in the line under the title (bank_meta); the controls are the labs' buttons:
+    # the one forward action filled, the filters a set of toggles, open / close all as text
     shows = [("all", "全部", "All"), ("answered", "有答案的", "With an answer"), ("ask", "再问自己", "Ask yourself")]
     tools = (f'<div class="qb-tools" data-qbank-tools hidden>'
-             f'<button type="button" class="qb-random" data-qb="random">{"随机抽一题" if zh else "Random question"}</button>'
-             f'<div class="qb-show" role="group" aria-label="{"显示" if zh else "Show"}">'
-             + "".join(f'<button type="button" data-qb-show="{key}" aria-pressed="{"true" if key == "all" else "false"}">'
+             f'<button type="button" class="lab-btn is-primary qb-random" data-qb="random">{"随机抽一题" if zh else "Random question"}</button>'
+             f'<div class="lab-seg qb-show" role="group" aria-label="{"显示" if zh else "Show"}">'
+             + "".join(f'<button type="button" class="lab-btn" data-qb-show="{key}" aria-pressed="{"true" if key == "all" else "false"}">'
                        f'{zh_label if zh else en_label}</button>' for key, zh_label, en_label in shows)
              + f'</div><button type="button" class="qb-all" data-qb="open">{"全部展开" if zh else "Open all"}</button>'
              f'<button type="button" class="qb-all" data-qb="close">{"全部收起" if zh else "Close all"}</button></div>')
+    stopped = {z["id"] for z in NAV.get("zone", []) if z.get("stops")}
     index = []
     for b in buckets:
         name = esc(b["zh" if zh else "en"])
         n = len(b["rows"])
         if n:
             index.append(f'<li><a href="#q-{esc(b["id"])}"><span>{name}</span><small>{n}</small></a></li>')
+        elif home and b["id"] in stopped:   # no questions yet: send the reader to the track itself
+            index.append(f'<li><a class="qb-empty" href="{esc(to(home), quote=True)}#track-{esc(b["id"])}"><span>{name}</span>'
+                         f'<small>{"还没有题 · 先读这条线" if zh else "No questions yet · read the track"}'
+                         f'<span aria-hidden="true"> →</span></small></a></li>')
         else:
             index.append(f'<li><span class="qb-empty"><span>{name}</span><small>{"还没有题" if zh else "none yet"}</small></span></li>')
-    out = [f'<p class="qb-count">{count}</p>', "", tools, "",
+    out = [tools, "",
            f'<nav class="qb-index" aria-labelledby="qb-index-title"><p class="qb-index-title" id="qb-index-title">'
            f'{"按学习线" if zh else "By track"}</p><ol>{"".join(index)}</ol></nav>', ""]
     for b in buckets:
@@ -1063,7 +1074,7 @@ def blocks_html(page) -> str:
                 meta.append(f"{figures} 个交互图" if zh else f"{figures} live figures")
             n_q = len(collect_bank(page).get(layer["id"], []))
             if n_q:
-                meta.append(f"{n_q} 道考题" if zh else f"{n_q} questions")
+                meta.append(f"{n_q} 道题" if zh else f"{n_q} questions")
             routes = " · ".join(html.escape(r) for r in used.get(layer["id"], []))
             inner = (f'<strong>{main}</strong>{f"<em>{alt}</em>" if alt else ""}'
                      f'<span class="kb-meta">{" · ".join(meta)}</span>'
@@ -1377,7 +1388,7 @@ def home_html(page) -> str:
         f'<section class="home-block home-updates" aria-labelledby="recently-updated">'
         f'<h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol class="home-updates-list">{"".join(updates)}</ol></section>',
         f'<section class="home-block home-foot">{legacy}<nav aria-label="{"站点信息" if lang == "zh" else "About the site"}">'
-        f'{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}</p></section>',
+        f'{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}{star_link(NAV["site"]["repo"], lang == "zh")}</p></section>',
     ]
     return "\n\n" + "".join(parts) + "\n\n"
 
@@ -2025,7 +2036,7 @@ SEARCH_VERSIONS = {"zh": "", "en": ""}
 def search_index(pages, language):
     """One language's index, and a version that changes only when the index does."""
     entries = [{"u": page.url, "t": page.title, "l": page.lang,
-                "s": page.section["zh" if page.lang == "zh" else "en"],
+                "s": " · ".join(bit for bit in map_place(page)[::2] if bit),
                 "a": getattr(getattr(page, "sibling", None), "title", ""),
                 "h": page.search_sections}
                for page in pages if page.lang == language]
@@ -2081,10 +2092,11 @@ def build_page(page: Page, terms, repo: str, known: set):
     if page.lang == "zh":
         body, used = annotate(body, glossary_for_page(page, terms))
     body = rewrite_links(body, page, repo, known)
-    # stable targets for the question bank, whatever the heading slug turned out to be (notes only:
-    # the home page's "interview coach" heading is not a question bank)
+    # a stable target for a note's Q&A section, whatever the heading slug turned out to be; the id
+    # predates the rename to 常见问题 / Common questions and stays so shared links keep landing
+    # (notes only: the home page has no question section)
     if page.url not in {"index.html", "index.zh.html"}:
-        body = re.sub(r'(<h[23] id="[^"]*">)(?=[^<]*(?:面试|[Ii]nterview))', r'<a id="interview"></a>\1', body, count=1)
+        body = re.sub(r'(<h[23] id="[^"]*">)(?=[^<]*(?:常见问题|[Cc]ommon questions))', r'<a id="interview"></a>\1', body, count=1)
     body = body.replace('<div class="taste-check', '<div id="self-check" class="taste-check', 1)
     page.body = wrap_tables(body)
     page.toc = [{"id": t["id"], "name": strip_tags(t["name"]), "level": t["level"],
@@ -2121,98 +2133,171 @@ def nav_label(page) -> str:
     return head if 1 < len(head) < len(page.title) else page.title
 
 
-def section_html(page, sec, show_head=True):
-    """Render a chapter with native folding when its parent contains multiple chapters."""
-    label = html.escape(sec["zh" if page.lang == "zh" else "en"])
-    items, has_active = [], False
-    for pair in sec["pages"]:
-        target = pair[page.lang] or pair["zh"]
-        active = target.url == page.url
-        has_active = has_active or active
-        cls = ' class="active" aria-current="page"' if active else ""
-        note = target.src.relative_to(ROOT).as_posix().replace('.en.md', '.md')
-        if note == "README.zh.md":
-            note = "README.md"
-        items.append(f'<li><a{cls} data-note="{html.escape(note, quote=True)}" data-progress-id="{prep_progress.identifier(note)}" '
-                     f'href="{page.rel(target.url)}" title="{html.escape(target.title, quote=True)}">'
-                     f'{html.escape(nav_label(target))}</a></li>')
-    links = f'<ul class="chapter-pages">{"".join(items)}</ul>'
-    if show_head:
-        key = html.escape(sec['dir'], quote=True)
-        links = (f'<details data-chapter="{key}"{" open" if has_active else ""}>'
-                 f'<summary><span class="chapter-chevron" aria-hidden="true">›</span>'
-                 f'<span class="grp-name">{label}</span>'
-                 f'<span class="grp-count">{len(items)}</span></summary>{links}</details>')
-    return f'<li class="sec{"" if show_head else " sec-flat"}">{links}</li>', has_active
+def note_source(target) -> str:
+    """A page's note key as the drawer and the reader's records use it (the Chinese source path)."""
+    note = target.src.relative_to(ROOT).as_posix().replace(".en.md", ".md")
+    return "README.md" if note == "README.zh.md" else note
+
+
+def drawer_link(page, target, text, number=""):
+    """One note in the drawer. Every link carries the note's key and progress ID, which is how
+    saved notes and reading positions find their titles (sidebar.js, note-reading.js)."""
+    note = note_source(target)
+    active = target.url == page.url
+    cls = ' class="active" aria-current="page"' if active else ""
+    num = f'<span class="stop-n">{number}</span>' if number else ""
+    return (f'<li><a{cls} data-note="{html.escape(note, quote=True)}" data-progress-id="{prep_progress.identifier(note)}" '
+            f'href="{page.rel(target.url)}" title="{html.escape(target.title, quote=True)}">'
+            f'{num}<span class="drawer-name">{html.escape(text)}</span></a></li>'), active
+
+
+START_LINKS = ("learn/README.md", "learn/start-small.md", "learn/choose-your-path.md", "learn/self-check.md")
+
+
+def start_label(note: str, zh: bool) -> str:
+    if note == "learn/README.md":
+        count = track_counts()[0]
+        return f"{count} 条学习线" if zh else f"{count} tracks"
+    if note == "learn/start-small.md":
+        way = next((w for w in home_data().get("cover", {}).get("way", []) if w.get("href") == note), {})
+        return way.get("title_zh" if zh else "title_en") or ("从一个小模型开始" if zh else "From one small model")
+    return ""
+
+
+def stop_notes() -> set:
+    return {stop["note"] for zone in NAV.get("zone", []) for stop in zone.get("stops", [])}
+
+
+def zone_notes(page, zone_id, sections, groups):
+    """The notes of a track that are not its stops, under the old small groups they came from:
+    [(group id, heading, [Page])]. A stop of any track is listed on that track only. zone_id None
+    collects the groups that sit on no track (besides Start), so no note drops out of the drawer."""
+    on_tracks = stop_notes()
+    out = []
+    for group in groups:
+        if group.get("zone") != zone_id or not group.get("category") or group.get("id") == "study":
+            continue
+        secs = [sec for sec in sections if sec.get("group") == group["id"]]
+        for sec in secs:
+            targets = [pair[page.lang] or pair["zh"] for pair in sec["pages"]
+                       if note_source(pair["zh"]) not in on_tracks]
+            if not targets:
+                continue
+            heading = group if len(secs) == 1 else sec
+            name = re.sub(r"^\d+\s*·\s*", "", heading["zh" if page.lang == "zh" else "en"])
+            out.append((group["id"], name, targets))
+    return out
 
 
 def sidebar_html(page, sections, groups):
-    """Show the current direction; keep the full catalog so saved notes resolve to their IDs."""
-    by_group = {}
-    for sec in sections:
-        by_group.setdefault(sec.get("group", "reference"), []).append(sec)
+    """The drawer follows the tracks, the same map as the Foundations page and the line above
+    each title: "Start", then each track's stops in order, then its other notes folded under
+    "More notes". Areas without stops (Go deeper, Still moving) list their groups."""
+    zh = page.lang == "zh"
+    lang = "zh" if zh else "en"
+    learn = BY_SRC.get("learn/README.md", {}).get(page.lang)
+    out = []
 
-    out, seen_zone = [], None
-    cats = {c["id"]: c for c in NAV.get("category", [])}
-    zones = {z["id"]: z for z in NAV.get("zone", [])}
-    scope = page_category(page)
-    visible_groups = [group for group in groups if group.get("category") == scope]
-    ordered = sorted(groups, key=lambda g: list(cats).index(g["category"]) if g.get("category") in cats else -1)
-    for g in ordered:
-        if not g.get("category"):          # "start" is the home page itself; the top bar links it
+    rows = []
+    for note in START_LINKS:
+        target = BY_SRC.get(note, {}).get(page.lang)
+        if target:
+            rows.append(drawer_link(page, target, start_label(note, zh) or nav_label(target))[0])
+    out.append(f'<li class="drawer-start"><span class="drawer-head">{"开始" if zh else "Start"}</span>'
+               f'<ul class="drawer-list">{"".join(rows)}</ul></li>')
+
+    here = note_source(page)
+    # every track, then any group that sits on no track as an area of its own
+    areas = list(NAV.get("zone", [])) + [{"id": None, "zh": "其他", "en": "Other"}]
+    for zone in areas:
+        stops = zone.get("stops", [])
+        more = zone_notes(page, zone["id"], sections, groups)
+        if not stops and not more:
             continue
-        secs = [s for s in by_group.get(g["id"], []) if s["pages"]]
-        if not secs:
-            continue
-        visible = g["category"] == scope
-        category_attr = (f' data-category="{html.escape(g["category"], quote=True)}"'
-                         f'{"" if visible else " hidden"}')
-        zone = g.get("zone")                # study notes split by what each role is tested on
-        if zone in zones and zone != seen_zone:
-            seen_zone = zone
-            zone_active = any(group.get("zone") == zone and group["id"] == page.section.get("group") for group in groups)
-            out.append(f'<li class="zone{" is-current" if zone_active else ""}"{category_attr}>'
-                       f'<span>{both(zones[zone], page.lang == "zh")[0]}</span>'
-                       f'{"<small>当前</small>" if zone_active and page.lang == "zh" else "<small>Current</small>" if zone_active else ""}</li>')
-        # a heading only where it adds something: several sections in the block, and
-        # more than one note in this one (a lone note's label already names it)
-        heads = [len(secs) > 1 and len(s["pages"]) > 1 for s in secs]
-        rendered = [section_html(page, s, head) for s, head in zip(secs, heads)]
-        body = "".join(h for h, _ in rendered)
-        is_active = any(a for _, a in rendered)
-        n_pages = sum(len(s["pages"]) for s in secs)
-        label = html.escape(g["zh" if page.lang == "zh" else "en"])
-        if n_pages == 1:
-            out.append(f'<li class="grp grp-single"{category_attr}><div data-grp="{g["id"]}">'
-                       f'<span class="grp-name" hidden>{label}</span><ul class="grp-body">{body}</ul></div></li>')
-            continue
-        expanded = is_active or (visible and len(visible_groups) <= 3)
-        out.append(
-            f'<li class="grp"{category_attr}><details data-grp="{g["id"]}"'
-            f'{" open" if expanded else ""}>'
-            f'<summary>{icon("chevron-right", 13, "chev")}'
-            f'<span class="grp-name">{label}</span>'
-            f'<span class="grp-count">{n_pages} {"篇" if page.lang == "zh" else "notes"}</span></summary>'
-            f'<ul class="grp-body">{body}</ul></details></li>')
-    zh = page.lang == 'zh'
-    context = cats[scope]["zh" if zh else "en"] if scope in cats else ("本页导航" if zh else "On this page")
-    route_url = 'learn/choose-your-path.html' if zh else 'learn/choose-your-path.en.html'
-    route_link = (f'<a class="side-route-link" href="{page.rel(route_url)}">'
-                  f'{"按目标找路线" if zh else "Find a route for your goal"}'
-                  '<span aria-hidden="true"> →</span></a>') if page.url != route_url else ''
-    local_toc = ""
-    if scope not in cats:
-        local_toc = (f'<div class="side-page-toc">{toc_html(page)}</div>' if getattr(page, "toc", [])
-                     else f'<p class="side-empty">{"从顶部选择一个板块开始阅读。" if zh else "Choose a direction from the top navigation to get started."}</p>')
+        name = html.escape(zone[lang])
+        if stops and learn:
+            name = f'<a href="{page.rel(learn.url)}#track-{html.escape(zone["id"], quote=True)}">{name}</a>'
+        current = next((i for i, stop in enumerate(stops) if stop["note"] == here), None)
+        count = ""
+        if stops:
+            count = (f"{current + 1} / {len(stops)}" if current is not None
+                     else (f"{len(stops)} 站" if zh else f"{len(stops)} stops"))
+        parts = [f'<div class="drawer-track-head"><span class="drawer-track-name">{name}</span>'
+                 f'{f"<span class=drawer-count>{count}</span>" if count else ""}</div>']
+        if stops:
+            items = []
+            for index, stop in enumerate(stops):
+                target = BY_SRC.get(stop["note"], {}).get(page.lang) or BY_SRC.get(stop["note"], {}).get("zh")
+                if target:
+                    items.append(drawer_link(page, target, stop[lang], f"{index + 1:02d}")[0])
+            parts.append(f'<ol class="drawer-stops">{"".join(items)}</ol>')
+            if more:
+                body, active = [], False
+                for _, heading, targets in more:
+                    links = [drawer_link(page, target, nav_label(target)) for target in targets]
+                    active = active or any(a for _, a in links)
+                    body.append(f'<li><span class="drawer-sub">{html.escape(heading)}</span>'
+                                f'<ul class="drawer-list">{"".join(h for h, _ in links)}</ul></li>')
+                total = sum(len(targets) for _, _, targets in more)
+                parts.append(f'<details class="drawer-more" data-grp="more-{zone["id"]}"{" open" if active else ""}>'
+                             f'<summary>{"更多笔记" if zh else "More notes"}<span class="drawer-count">{total}</span></summary>'
+                             f'<ul class="drawer-groups">{"".join(body)}</ul></details>')
+        else:
+            by_group = {}
+            for group_id, heading, targets in more:
+                by_group.setdefault(group_id, []).append((heading, targets))
+            for group_id, chunks in by_group.items():
+                group = next(g for g in groups if g["id"] == group_id)
+                links = [[drawer_link(page, target, nav_label(target)) for target in targets] for _, targets in chunks]
+                active = any(a for row in links for _, a in row)
+                if len(chunks) == 1:
+                    body = f'<ul class="drawer-list">{"".join(h for h, _ in links[0])}</ul>'
+                else:
+                    body = '<ul class="drawer-groups">' + "".join(
+                        f'<li><span class="drawer-sub">{html.escape(heading)}</span>'
+                        f'<ul class="drawer-list">{"".join(h for h, _ in row)}</ul></li>'
+                        for (heading, _), row in zip(chunks, links)) + '</ul>'
+                total = sum(len(row) for row in links)
+                parts.append(f'<details class="drawer-more" data-grp="{html.escape(group_id, quote=True)}"{" open" if active else ""}>'
+                             f'<summary>{html.escape(group[lang])}<span class="drawer-count">{total}</span></summary>{body}</details>')
+        out.append(f'<li class="drawer-track{" is-current" if current is not None else ""}" data-track="{html.escape(zone["id"] or "other", quote=True)}">'
+                   + "".join(parts) + '</li>')
+
     return (
-        f'<div class="side-context">{html.escape(context)}</div>'
-        f'{route_link}'
-        f'<div class="side-scroll"><div id="side-directory">{local_toc}'
+        f'<div class="side-context">{"全部笔记" if zh else "All notes"}</div>'
+        f'<div class="side-scroll"><div id="side-directory">'
         f'<div class="side-directory-actions" hidden>'
-        f'<button type="button" data-side-current>{"定位本章" if zh else "Current chapter"}</button>'
+        f'<button type="button" data-side-current>{"定位本篇" if zh else "Find this note"}</button>'
         f'<button type="button" data-side-collapse>{"收起其他" if zh else "Collapse others"}</button></div>'
-        f'<ul class="nav">{"".join(out)}</ul></div>'
+        f'<ul class="nav drawer">{"".join(out)}</ul></div>'
         '</div>')
+
+
+def map_place(page):
+    """Where a page sits on the one map, as the line above its title and its search result say it:
+    (area name, area link or "", place). A stop gives its track and position; another note in a
+    track's area gives the track and "More notes"; Go deeper and Still moving give their group;
+    everything else (the tracks page, self-check, My reading) is "Start"."""
+    zh = page.lang == "zh"
+    lang = "zh" if zh else "en"
+    learn = BY_SRC.get("learn/README.md", {}).get(page.lang)
+    source = note_source(page)
+    zone, index = curriculum.track_of(NAV, source)
+    if zone is not None:
+        count = len(zone["stops"])
+        href = f'{learn.url}#track-{zone["id"]}' if learn else ""
+        return zone[lang], href, (f"第 {index + 1} 站，共 {count} 站" if zh else f"Stop {index + 1} of {count}")
+    group = {g["id"]: g for g in NAV.get("group", [])}.get(page.section.get("group"), {})
+    zones = {z["id"]: z for z in NAV.get("zone", [])}
+    area = zones.get(group.get("zone"))
+    if area and area.get("stops"):
+        href = f'{learn.url}#track-{area["id"]}' if learn else ""
+        return area[lang], href, ("更多笔记" if zh else "More notes")
+    if area:
+        return area[lang], "", group[lang]
+    if group.get("category") or group.get("id") == "start":
+        return ("开始" if zh else "Start"), "", ""
+    return group.get(lang, ""), "", ""
 
 
 def page_category(page):
@@ -2395,35 +2480,16 @@ def is_reading_page(page):
 
 
 def page_header_html(page):
+    """Above the title, where the note sits on the one map (map_place); below it, the reading
+    time, the review date and, for a stop, what to read first and the next stop."""
     zh = page.lang == "zh"
-    section = page.section["zh" if zh else "en"]
-    labels = {
-        "home": "学习笔记" if zh else "Study notes",
-        "index": "本章导读" if zh else "Chapter overview",
-        "workshop": "实践" if zh else "Practice",
-        "guide": "参考资料" if zh else "Reference",
-        "article": "概念笔记" if zh else "Concept note",
-        "project": "项目进展" if zh else "Project updates",
-        "reader": "阅读工具" if zh else "Reading tools",
-    }
-    if page.section.get("group") == "study":
-        labels["article"] = "阅读导航" if zh else "Reading guide"
-    if page_category(page) == "practice":
-        labels["article"] = "工程笔记" if zh else "Engineering note"
-    read = f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min read"
-    position = ((f"本章 {page.position} / {page.section_count} 篇" if zh else f"Note {page.position} of {page.section_count}")
-                if page.kind not in {"home", "project", "reader"} and page.section_count > 1 else "")
+    read = (bank_meta(page.lang) if note_source(page) == QUESTION_BANK
+            else f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min read")
     reviewed = (("最近核对 " if zh else "Reviewed ") + page.reviewed
                 if page.reviewed else "")
     bits = [] if page.kind == "reader" else [f'<span>{html.escape(read)}</span>']
     if reviewed:
         bits.append(f'<span>{html.escape(reviewed)}</span>')
-    if position:
-        bits.append(f'<span class="page-position">{position}</span>')
-    overview = chapter_home(page)
-    section_label = html.escape(section)
-    if overview and overview.url != page.url:
-        section_label = f'<a href="{html.escape(page.rel(overview.url), quote=True)}">{section_label}</a>'
     tools = ""
     if page.kind not in {"home", "index", "reader"}:
         note = html.escape(page.src.relative_to(ROOT).as_posix().replace(".en.md", ".md"), quote=True)
@@ -2431,19 +2497,16 @@ def page_header_html(page):
                  f'<button type="button" data-side-save aria-pressed="false">{"收藏本页" if zh else "Save this page"}</button>'
                  '<a class="note-resume" data-note-resume hidden></a>'
                  f'<span class="note-tool-status" role="status" aria-live="polite"></span></div>')
-    kicker = f'<span>{html.escape(labels[page.kind])}</span>\n    <i>{section_label}</i>'
+    area, href, place = map_place(page)
+    area_html = html.escape(area)
+    if href:
+        area_html = f'<a href="{html.escape(page.rel(href), quote=True)}">{area_html}</a>'
+    kicker = area_html + (f' <span aria-hidden="true">·</span> <span class="kicker-place">{html.escape(place)}</span>' if place else "")
     source = page.src.relative_to(ROOT).as_posix().replace(".en.md", ".md")
-    stop = curriculum.track_position(page, NAV, BY_SRC, source)
-    if stop:   # a stop on a track: name the track above the title, the position below it
-        track_name, stop_position = stop
-        category = {c["id"]: c for c in NAV.get("category", [])}.get(page_category(page), {})
-        kicker = (f'<span>{html.escape(category.get("zh" if zh else "en", labels[page.kind]))}</span>\n'
-                  f'    <i>{track_name}</i>')
-        bits.insert(0, f'<span class="stop-position">{html.escape(stop_position)}</span>')
     track = curriculum.track_context(page, NAV, BY_SRC, source)
     return f"""
 <header class="article-head">
-  <div class="article-kicker">{kicker}</div>
+  {f'<div class="article-kicker">{kicker}</div>' if area else ''}
   <h1>{html.escape(page.title)}</h1>
   <div class="article-line">
     <div class="article-meta">{'<b aria-hidden="true"></b>'.join(bits)}</div>
@@ -2488,6 +2551,14 @@ def page_nav_html(page):
     return f'<nav class="page-turn" aria-label="{"继续阅读" if zh else "Continue reading"}">' + context + "".join(items) + "</nav>"
 
 
+def star_link(repo: str, zh: bool) -> str:
+    """The one place the site asks for a GitHub Star: a quiet footer link (reader-hub.js hides it
+    when the reader turns it off in the settings)."""
+    return (f'<span class="star-link"><span class="sep" aria-hidden="true">·</span>'
+            f'<a href="https://github.com/{repo}" target="_blank" rel="noopener">'
+            f'{"☆ 在 GitHub 上给个 Star" if zh else "☆ Star it on GitHub"}</a></span>')
+
+
 def footer_html(page, repo, built):
     if page.kind == "home":   # the home page ends on its own footer (home.toml)
         return ""
@@ -2502,6 +2573,7 @@ def footer_html(page, repo, built):
       <time datetime="{page.updated or built}">{when}</time></span>
     <span class="sep">·</span>
     <a href="{src}">{'查看源文件' if zh else 'View source'}</a>
+    {star_link(repo, zh)}
   </div>
 </footer>"""
 
@@ -2805,6 +2877,13 @@ def main():
     shutil.copytree(SITE / "static", OUT / "static")
     (OUT / 'static/prep-progress-catalog.json').write_text(
         json.dumps(prep_progress.catalog(BY_SRC), ensure_ascii=False), encoding='utf-8')
+    # each note's section headings by anchor, so "pick up where you left off" can say which section
+    # (reader-hub.js loads one language's file only when a reading position is on record)
+    for language in ("zh", "en"):
+        headings = {prep_progress.identifier(note_source(page)): {t["id"]: html.unescape(t["name"]) for t in page.toc if t["level"] == 2}
+                    for page in pages if page.lang == language and page.toc}
+        (OUT / f"static/note-headings.{language}.json").write_text(
+            json.dumps(headings, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # the README embeds these from the deployed site, so GitHub shows current numbers
     coverage = coverage_rows()
     for language in ("zh", "en"):

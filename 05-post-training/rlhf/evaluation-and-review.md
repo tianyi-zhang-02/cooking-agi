@@ -41,7 +41,7 @@
 | 能用程序判对错 | verifier 用例 |
 | 问题出在格式、权限或调用流程 | 系统侧规则，不一定要改模型 |
 
-## 面试常见问题
+## 常见问题
 
 <details class="interview" markdown="1">
 <summary>典型 PPO-style RLHF 有哪些角色？分别训不训？</summary>

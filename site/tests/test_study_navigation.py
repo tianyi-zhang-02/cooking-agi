@@ -78,7 +78,9 @@ class StudyNavigationTests(unittest.TestCase):
         for page in (self.chinese['learn/README.md'], self.chinese['learn/README.md'].sibling):
             sidebar = build.sidebar_html(page, self.sections, self.nav['group'])
             self.assertNotIn('data-grp="reference"', sidebar)
-            self.assertIn('data-grp="ml-exercises"', sidebar)
+            self.assertIn('data-track="code"', sidebar)                       # the exercises sit on their track
+            self.assertIn('data-note="learn/ml-exercises/README.md"', sidebar)
+            self.assertNotIn('data-note="papers/README.md"', sidebar)
 
     def test_includes_have_a_single_owner(self):
         included = [source for section in self.nav["section"] for source in section.get("include", [])]

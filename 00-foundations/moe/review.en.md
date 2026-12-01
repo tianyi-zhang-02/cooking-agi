@@ -4,7 +4,9 @@
 
 > Reading time: ~4 min · Last reviewed: 2026-10
 
-## Interview questions
+<span id="interview-questions"></span>
+
+## Common questions
 
 <details class="interview" markdown="1">
 <summary>What sets the total and the active parameter count? Why is Mixtral 8x7B not 56B?</summary>
