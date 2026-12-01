@@ -1489,3 +1489,11 @@ html.lang-zh .prose .code-tab { font-family: var(--body); }
 .shelf-index { margin: 34px 0 44px; }
 .shelf-index-title { margin: 0 0 4px !important; color: var(--ink); font: 500 var(--fs-19)/1.4 var(--display) !important; }
 @media (max-width: 640px) { .cells { --cols: 1; } }
+
+/* ---------------------------------------------------------------- a pull-request preview says so
+   build.py --preview adds this pill (and noindex); the live site never has it. */
+.preview-pill { position: fixed; left: 14px; bottom: 14px; z-index: 95; padding: 6px 12px; border-radius: var(--r-6);
+  background: var(--ember); color: var(--on-ember); font: 600 var(--fs-13)/1.4 var(--sans); text-decoration: none; }
+.preview-pill:hover { background: color-mix(in srgb, var(--ember) 88%, var(--ink)); color: var(--on-ember); }
+html.has-reading-bar .preview-pill { bottom: 58px; }   /* above the reading bar on a note */
+@media print { .preview-pill { display: none; } }
