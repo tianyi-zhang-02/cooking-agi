@@ -108,7 +108,8 @@
       button.hidden = false;
       button.disabled = !current;
       button.setAttribute("aria-pressed", String(saved));
-      button.textContent = saved ? (zh ? "已收藏 · 取消" : "Saved · Unsave") : (zh ? "＋ 收藏本页" : "+ Save this page");
+      button.textContent = saved ? (zh ? "已收藏" : "Saved") : (zh ? "收藏" : "Save");
+      button.title = saved ? (zh ? "再点一下取消收藏" : "Press again to unsave") : "";
     });
   }
 
@@ -125,7 +126,7 @@
     window.dispatchEvent(new Event("notes:prep-storage"));
     renderSave();
     announce(!stored ? (zh ? "本页已更新，但浏览器无法保存。" : "Updated for this page, but browser storage is unavailable.")
-      : saved ? (zh ? "已取消收藏。" : "Note unsaved.") : (zh ? "已加入收藏，右上角「我的阅读」里能找到。" : "Saved. Find it under “My reading” at the top right."));
+      : saved ? (zh ? "已取消收藏。" : "Note unsaved.") : (zh ? "已收藏，侧栏的“收藏”里能找到。" : "Saved. Find it under Saved in the sidebar."));
   }); });
 
   // stops this browser has opened read bright, as on the tracks page (reader-hub.js keeps the records)

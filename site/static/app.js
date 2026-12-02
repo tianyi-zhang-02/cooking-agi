@@ -97,7 +97,7 @@
   // every width too, opened from the "全部笔记 / All notes" button in the left margin.
   var side = $("#side"), scrim = $(".side-scrim"), menu = $(".icon-btn.menu"), opener = $("[data-side-open]");
   var drawerScreen = matchMedia("(max-width: 1080px)");
-  var drawerAlways = !!(document.body && document.body.classList.contains("page-reading"));
+  var drawerAlways = false;   // round 10: the sidebar stays open beside the note on wide screens
   var trigger = menu;
   function drawerMode() { return drawerAlways || drawerScreen.matches; }
   function drawer(open) {

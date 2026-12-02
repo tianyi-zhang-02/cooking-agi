@@ -1,0 +1,93 @@
+"""The note catalogue's topics (round 10): every note is in exactly one topic, every topic has its page
+in both languages, the rules in topics.toml point at notes that exist, and the sidebar, the note head
+and the home page all read the same topics."""
+from pathlib import Path
+import re
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build
+import topics
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class TopicTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages, cls.sections = build.discover(build.load_nav())
+        cls.tree = build.topic_tree()
+        cls.notes = [build.note_source(pair["zh"]) for section in cls.sections for pair in section["pages"]]
+
+    def test_every_note_is_in_one_topic_or_is_a_site_page(self):
+        self.assertEqual(topics.unassigned(self.sections, build.note_source), [])
+        listed = [build.note_source(pair["zh"]) for topic in self.tree for group in topic["groups"] for pair in group["pairs"]]
+        self.assertEqual(len(listed), len(set(listed)))
+        site = [note for note in self.notes if topics.is_site_page(note)]
+        self.assertEqual(len(listed) + len(site), len(self.notes))
+        self.assertGreater(len(listed), 250)
+
+    def test_eleven_topics_each_with_its_page_in_both_languages(self):
+        self.assertEqual(len(self.tree), 11)
+        for topic in self.tree:
+            with self.subTest(topic=topic["id"]):
+                self.assertTrue((ROOT / "topics" / f"{topic['id']}.md").is_file())
+                self.assertTrue((ROOT / "topics" / f"{topic['id']}.en.md").is_file())
+                self.assertIn("<!-- widget:topic-index -->", (ROOT / "topics" / f"{topic['id']}.md").read_text(encoding="utf-8"))
+                self.assertGreater(topic["count"], 5)
+                self.assertTrue(topic["summary_zh"] and topic["summary_en"])
+
+    def test_the_rules_point_at_notes_and_folders_that_exist(self):
+        notes = set(self.notes)
+        for topic in topics.TOPICS:
+            rules = [topic] + topic.get("group", [])
+            for rule in rules:
+                for note in rule.get("notes", []):
+                    with self.subTest(topic=topic["id"], note=note):
+                        self.assertIn(note, notes)
+                        self.assertEqual(topics.topic_of(note), topic["id"])
+                for folder in rule.get("folders", []):
+                    with self.subTest(topic=topic["id"], folder=folder):
+                        self.assertTrue(any(note.startswith(folder.rstrip("/") + "/") for note in notes), folder)
+        for note in topics.DATA.get("start", []):
+            self.assertIn(note, notes)
+
+    def test_the_sidebar_lists_every_note_once_under_its_topic(self):
+        page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]
+        side = build.sidebar_html(page, self.sections, build.NAV.get("group", []))
+        self.assertEqual(side.count('class="lib-topic"'), 11)
+        listed = re.findall(r'data-note="([^"]+)"', side)
+        self.assertEqual(len(listed), len(set(listed)))
+        self.assertEqual(len(listed), sum(topic["count"] for topic in self.tree))
+        # the note's own topic and group are open, and it is the active link
+        self.assertRegex(side, r'data-grp="topic-transformer" open')
+        self.assertIn('aria-current="page"', side)
+        for view in ("topics", "recent", "saved"):
+            self.assertIn(f'data-lib-view="{view}"', side)
+
+    def test_a_note_head_names_its_topic_and_links_the_topic_page(self):
+        page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]
+        head = build.page_header_html(page)
+        self.assertIn("Transformer 与模型结构", head)
+        self.assertIn('href="../../topics/transformer.html"', head)
+        self.assertIn("data-side-save", head)
+        self.assertNotIn("article-kicker", head)
+        english = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["en"]
+        self.assertIn("Transformers and architecture", build.page_header_html(english))
+
+    def test_a_note_ends_with_its_neighbours_in_the_topic(self):
+        page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]
+        end = build.page_nav_html(page)
+        self.assertIn("page-turn-prev", end)
+        self.assertIn("page-turn-next", end)
+        self.assertIn("topics/transformer.html", end)
+
+    def test_search_results_say_the_topic(self):
+        page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]
+        self.assertTrue(build.search_place(page).startswith("Transformer 与模型结构"))
+        self.assertEqual(build.search_place(build.BY_SRC["learn/self-check.md"]["zh"]), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

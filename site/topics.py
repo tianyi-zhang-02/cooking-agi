@@ -1,0 +1,86 @@
+"""The note catalogue's topics (topics.toml): which topic each note belongs to, and each topic's notes
+in reading order, grouped under the sections they come from.
+
+The sidebar, the topic pages, search results and the breadcrumb above each title all use this; a
+note's file and URL never move. Site pages (home, tracks, self-check, guides) belong to no topic.
+"""
+import re
+import tomllib
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = tomllib.loads((HERE / "topics.toml").read_text(encoding="utf-8"))
+TOPICS = DATA["topic"]
+BY_ID = {topic["id"]: topic for topic in TOPICS}
+SITE_PAGES = set(DATA.get("site_pages", []))
+SITE_FOLDERS = tuple(folder.rstrip("/") + "/" for folder in DATA.get("site_folders", []))
+
+_EXACT = {note: topic["id"] for topic in TOPICS for note in topic.get("notes", [])}
+_FOLDERS = sorted(((folder.rstrip("/") + "/", topic["id"]) for topic in TOPICS for folder in topic.get("folders", [])),
+                  key=lambda item: len(item[0]), reverse=True)
+
+
+def is_site_page(note: str) -> bool:
+    return note in SITE_PAGES or note.startswith(SITE_FOLDERS)
+
+
+def topic_of(note: str):
+    """The topic id a note (its Chinese source path, e.g. "00-foundations/core/bert.md") belongs to,
+    or None for a site page or a note no rule covers."""
+    if is_site_page(note):
+        return None
+    if note in _EXACT:
+        return _EXACT[note]
+    return next((topic for folder, topic in _FOLDERS if note.startswith(folder)), None)
+
+
+def group_name(section: dict, lang: str) -> str:
+    """A section's name as a group heading inside a topic ("03 · 注意力" -> "注意力")."""
+    return re.sub(r"^\d+\s*·\s*", "", section.get(lang) or section.get("zh", ""))
+
+
+def _in_group(group: dict, note: str) -> bool:
+    return note in group.get("notes", []) or any(note.startswith(f.rstrip("/") + "/") for f in group.get("folders", []))
+
+
+def tree(sections: list, source) -> list:
+    """Each topic with its groups in the site's reading order:
+    [{**topic, "groups": [{"zh", "en", "pairs": [{"zh": Page, "en": Page|None}]}], "count": n}].
+    `source(page)` gives a page's note key. The groups topics.toml names come first; the rest of a
+    topic's notes are grouped by the section they come from (a section spanning topics shows in each)."""
+    out = {}
+    for topic in TOPICS:
+        named = [{"zh": g["zh"], "en": g["en"], "pairs": [], "rule": g} for g in topic.get("group", [])]
+        out[topic["id"]] = dict(topic, groups=named, count=0, _by_section={})
+    for section in sections:
+        for pair in section["pages"]:
+            note = source(pair["zh"])
+            topic = topic_of(note)
+            if not topic:
+                continue
+            entry = out[topic]
+            entry["count"] += 1
+            group = next((g for g in entry["groups"] if "rule" in g and _in_group(g["rule"], note)), None)
+            if group is None:
+                key = id(section)
+                if key not in entry["_by_section"]:
+                    entry["_by_section"][key] = {"zh": group_name(section, "zh"), "en": group_name(section, "en"), "pairs": []}
+                    entry["groups"].append(entry["_by_section"][key])
+                group = entry["_by_section"][key]
+            group["pairs"].append(pair)
+    result = []
+    for topic in TOPICS:
+        entry = out[topic["id"]]
+        # named groups first, then the section groups, then named groups marked `after = true`
+        rank = lambda g: 0 if "rule" in g and not g["rule"].get("after") else (2 if "rule" in g else 1)
+        ordered = sorted((g for g in entry["groups"] if g["pairs"]), key=rank)
+        entry["groups"] = [{k: v for k, v in g.items() if k != "rule"} for g in ordered]
+        entry.pop("_by_section")
+        result.append(entry)
+    return result
+
+
+def unassigned(sections: list, source) -> list:
+    """Notes neither in a topic nor a site page: should always be empty (a test checks)."""
+    return [source(pair["zh"]) for section in sections for pair in section["pages"]
+            if topic_of(source(pair["zh"])) is None and not is_site_page(source(pair["zh"]))]

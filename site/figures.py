@@ -43,7 +43,7 @@ NAMED = {
     "kv-cache": "code",
 }
 # widgets that are page furniture, not figures
-NOT_FIGURES = {"study-atlas", "track-map", "track-map-build", "area-index", "question-bank", "my-reading",
+NOT_FIGURES = {"study-atlas", "topic-index", "track-map", "track-map-build", "area-index", "question-bank", "my-reading",
                "reference-coverage", "appendix-coverage", "topic-coverage", "roadmap"}
 
 

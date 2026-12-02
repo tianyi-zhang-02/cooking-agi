@@ -52,11 +52,11 @@ function mount(blocked = false) {
   page.currentGroup.open = false;
   page.locate.click();
   assert.equal(page.currentGroup.open, true);
-  assert.equal(page.inlineSave.textContent, '+ Save this page');
+  assert.equal(page.inlineSave.textContent, 'Save');
   page.inlineSave.click();
   assert.equal(page.inlineSave.attributes['aria-pressed'], 'true');
   assert.equal(page.selectors['[data-side-save]'].attributes['aria-pressed'], 'true');
-  assert.match(page.inlineStatus.textContent, /Saved\. Find it under “My reading”/);
+  assert.match(page.inlineStatus.textContent, /Saved\. Find it under Saved in the sidebar/);
   assert.deepEqual(JSON.parse(page.storage.get('cooking-agi:reading:v1')).saved, ['learn/one.md']);
   assert.ok(page.dispatched.includes('notes:prep-storage'));
   assert.equal(page.noteTools.hidden, false);

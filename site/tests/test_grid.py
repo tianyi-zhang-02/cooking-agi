@@ -29,20 +29,6 @@ class GridTests(unittest.TestCase):
         for item in cls.patches:
             item.stop()
 
-    def test_every_shelf_opens_on_a_grid_of_its_other_notes(self):
-        shelf_zones = {"deeper", "moving"}
-        homes = [g for g in self.nav["group"] if g.get("zone") in shelf_zones and g.get("home") and g["id"] != "history"]
-        self.assertGreaterEqual(len(homes), 9)
-        self.assertEqual(len({g["home"] for g in homes}), len(homes))         # each shelf has its own first note
-        for group in homes:
-            for language in ("zh", "en"):
-                with self.subTest(shelf=group["id"], language=language):
-                    page = build.BY_SRC[group["home"]][language]
-                    index = build.shelf_index_html(page)
-                    notes = sum(len(sec["pages"]) for sec in self.sections if sec["group"] == group["id"])
-                    self.assertEqual(len(re.findall(r'class="cell-link"', index)), notes - 1)
-                    self.assertNotIn(f'href="{page.rel(page.url)}"', index)  # not itself
-
     def test_a_stop_has_no_shelf_index(self):
         page = build.BY_SRC["00-foundations/deep-dives/training-step.md"]["zh"]
         self.assertEqual(build.shelf_index_html(page), "")

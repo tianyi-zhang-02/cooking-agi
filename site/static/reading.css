@@ -188,52 +188,8 @@
 }
 
 
-/* ---------------------------------------------------------------- the columns around the text */
-/* the directory is a drawer at every width (app.js opens it from the 目录 / Contents button) */
-@media (min-width: 1081px) {
-  :root .page-reading .shell { grid-template-columns: minmax(0, 1fr) minmax(0, var(--read-w)) minmax(0, 1fr); gap: 0 56px; max-width: none; padding-inline: 28px; }
-  :root .page-reading .shell > main { grid-column: 2; min-width: 0; }
-  :root .page-reading .shell > .rail { grid-column: 3; justify-self: start; width: 200px; top: var(--site-header-height); padding-top: 136px; }
-  /* the directory button sits in the empty left margin, level with the page head, and stays in view */
-  :root .page-reading .shell > .side-open:not([hidden]) {
-    display: inline-flex; grid-column: 1; grid-row: 1; justify-self: end; align-self: start;
-    position: sticky; top: calc(var(--site-header-height) + 24px); margin-top: 48px;
-    align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
-    border: 1px solid var(--rule); border-radius: var(--r-4); background: none;
-    color: var(--muted); font: 400 14px/1 var(--body); cursor: pointer;
-  }
-  :root .page-reading .shell > .side-open:hover { color: var(--ink-soft); border-color: var(--muted); }
-  :root .page-reading .shell > .side-open:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-  :root[data-bar-hidden] .page-reading .shell > .side-open { top: 24px; }
-  :root .page-reading .shell > main { grid-row: 1; }
-  :root .page-reading .shell > .rail { grid-row: 1; }
-  :root .page-reading .side {
-    --ink: var(--page-muted); --ink-soft: var(--page-muted); --link: var(--page-muted);
-    position: fixed; z-index: 50; top: var(--site-header-height); left: 0;
-    width: 320px; height: calc(100dvh - var(--site-header-height)); padding: 1.3rem 1rem 3rem;
-    border-right: 1px solid var(--rule); background: var(--panel); mask-image: none;
-    transform: translateX(-102%); transition: transform .22s ease, top .2s ease;
-  }
-  :root .page-reading .side.open { transform: none; }
-  :root .page-reading .side-scrim:not([hidden]) { display: block !important; position: fixed; inset: var(--site-header-height) 0 0; z-index: 45; background: rgba(10, 12, 15, .32); }
-  :root[data-bar-hidden] .page-reading .side { top: 0; height: 100dvh; }
-  :root[data-bar-hidden] .page-reading .rail { top: 0; }
-  :root .page-reading .side-directory-actions { display: none !important; }
-  :root .page-reading .side a.active { color: var(--page-ink) !important; }
-
-  /* the page's own contents: section names only, short */
-  :root .page-reading .rail { --rule: var(--page-rule-soft); }
-  :root .page-reading .rail-title { display: block; margin: 0 0 12px; color: var(--page-muted); font: 400 13px/1.5 var(--body); text-transform: none; letter-spacing: 0; }
-  :root .page-reading .toc ul { border-left: 0; }
-  :root .page-reading .toc li a { margin: 0; padding: 5px 0 5px 12px; border-left: 2px solid var(--page-rule-soft); color: var(--page-muted); font-size: 13px; line-height: 1.5; font-weight: 400; }
-  :root .page-reading .toc li a:hover { color: var(--page-soft); }
-  :root .page-reading .toc li a.active { color: var(--page-soft); border-left-color: var(--ember); font-weight: 400; }
-}
-/* too narrow for the contents column: the folded contents at the top of the note take over */
-@media (min-width: 1081px) and (max-width: 1239px) {
-  :root .page-reading .shell > .rail { display: none; }
-  :root .page-reading .mobile-toc { display: block; }
-}
+/* ---------------------------------------------------------------- the columns around the text
+   shell.css (round 10) lays out the sidebar, the note and its contents. */
 :root .page-reading .prose .mobile-toc { margin: 0 0 28px; border: 0; border-block: 1px solid var(--rule); border-radius: 0 !important; background: none; box-shadow: none; }
 :root .page-reading .prose .article-head + .mobile-toc { margin-top: -28px; border-top: 0; }   /* the head already ends on a rule */
 :root .page-reading .mobile-toc summary { padding: 12px 0; list-style: none; cursor: pointer; color: var(--ink-soft); font: 400 14px/1.5 var(--body); }

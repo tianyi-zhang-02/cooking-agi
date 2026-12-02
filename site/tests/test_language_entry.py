@@ -65,9 +65,8 @@ class LanguageEntryTests(unittest.TestCase):
                                      'class': 'lang-' + language}), elements)
             switches = [attrs for tag, attrs in elements if tag == 'a' and attrs.get('class') == 'lang-btn']
             self.assertEqual([attrs['href'] for attrs in switches], [target])
-            self.assertIn(html.escape(build.home_data()['cover']['start_' + language]), output)   # the one red button
-            self.assertIn('class="hero"', output)
-            self.assertIn('class="strip"', output)   # the stop strip on the cover
+            self.assertEqual(output.count('class="home-topic"'), 11)      # every topic, in plain HTML
+            self.assertIn('class="home-card home-start"', output)
             self.assertNotIn('{{', output)
 
     def test_brand_matches_navigation_readmes_and_hero_assets(self):
@@ -137,33 +136,20 @@ class LanguageEntryTests(unittest.TestCase):
         return page, build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
 
     def test_home_cover_starts_one_way_and_names_the_language(self):
-        # issue #77 kept: the home page goes straight on, now from one red button and the strip
-        expected = {'en': ('learn/start-small.en.html', 'learn/index.en.html#tracks', 'Reading in English', 'index.zh.html', 'zh',
-                           '00-foundations/from-linear-to-neural.en.html'),
-                    'zh': ('learn/start-small.html', 'learn/index.html#tracks', '正在读中文版', 'index.html?lang=en', 'en',
-                           '00-foundations/from-linear-to-neural.html')}
-        for language, (start, tracks_href, reading, other, switch, first_stop) in expected.items():
+        # round 10: the home opens beside the sidebar; the first visit starts from a five-note route,
+        # and the top bar names the other language
+        expected = {'en': ('00-foundations/from-linear-to-neural.en.html', 'index.zh.html', 'topics/basics.en.html'),
+                    'zh': ('00-foundations/from-linear-to-neural.html', 'index.html?lang=en', 'topics/basics.html')}
+        for language, (first, other, topic) in expected.items():
             with self.subTest(language=language):
                 page, output = self.home_output(language)
                 self.assertEqual(build.page_nav_html(page), '')
-                self.assertRegex(output, rf'<a class="hero-primary" href="{re.escape(start)}">')
-                self.assertRegex(output, rf'<a class="hero-secondary" href="{re.escape(tracks_href)}">')
-                fine = re.search(r'<p class="hero-fine">.*?</p>', output, re.S).group()
-                self.assertIn(reading, fine)
-                self.assertRegex(fine, rf'href="{re.escape(other)}"[^>]*data-language-switch="{switch}"')
-                self.assertIn(str(build.foundation_count()), re.search(r'<p class="hero-intro">.*?</p>', output, re.S).group())
-                # the strip: the reader's tracks as data; reader-hub.js moves the red line, the build draws the bars
-                strip = re.search(r'<div class="strip" data-reader-return data-tracks="([^"]*)">', output)
-                self.assertIsNotNone(strip)
-                tracks, stops = build.track_counts()
-                data = json.loads(html.unescape(strip.group(1)))
-                self.assertEqual(len(data), tracks)
-                self.assertEqual(sum(len(track['stops']) for track in data), stops)
-                for track in data:
-                    self.assertTrue(track['href'].endswith('#track-' + track['id']))
-                    for stop in track['stops']:
-                        self.assertRegex(stop['id'], r'^note-[a-f0-9]{16}$')
-                self.assertRegex(output, rf'<a class="strip-go" data-strip-go href="{re.escape(first_stop)}">')
+                start = re.search(r'<section class="home-card home-start".*?</section>', output, re.S).group()
+                self.assertRegex(start, rf'<a class="home-start-link" href="{re.escape(first)}"')
+                self.assertEqual(start.count('class="home-start-link"'), len(build.topics.DATA['start']))
+                self.assertIn(f'href="{topic}"', output)
+                self.assertRegex(output, rf'class="lang-btn" href="{re.escape(other)}"')
+                self.assertIn('data-lib-continue hidden', output)       # shown only when this browser has read something
 
     def test_home_navigation_stays_in_its_language(self):
         for language in ['en', 'zh']:
@@ -196,33 +182,25 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertIn('## ' + ('Contributors and reviewers' if language == 'en' else '贡献者与审稿人'), source)
 
     def test_home_blocks_come_from_home_toml_and_the_navigation(self):
+        # round 10: continue reading and saved (drawn from this browser's records), every topic, a short
+        # route to start from, and what changed lately (home.toml), newest first
         data = build.home_data()
         for language in ['en', 'zh']:
             with self.subTest(language=language):
                 page = self.home[language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = [html.unescape(h) for h in re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                tracks, stops = build.track_counts()
-                notes, areas = str(build.foundation_count()), build.count_word(len(build.map_areas()), language == 'zh')
-                fill = lambda text: (text.replace('{notes}', notes).replace('{areas}', areas)
-                                     .replace('{tracks}', str(tracks)).replace('{stops}', str(stops)))
-                self.assertEqual(heads[:4], [data['example'][language], fill(data['areas'][language]),
-                                             fill(data['tracks'][language]), data['updates'][language]])
-                self.assertNotIn('interview-coach" aria', page.body)       # the coach left with the interview skill
-                # every count on the bands comes from the navigation, never from home.toml
-                for row, (area, tracks_in, shelves) in zip(re.findall(r'<p class="area-meta">(.*?)</p>', page.body), build.map_areas()):
-                    if tracks_in:
-                        self.assertIn(f'{len(tracks_in)} ', row)
-                        self.assertIn(f'{sum(len(z["stops"]) for z in tracks_in)} ', row)
-                    else:
-                        self.assertIn(f'{sum(build.group_notes(g["id"]) for g in shelves)} ', row)
-                self.assertNotIn('home-door', page.body)
-                # recent updates: the page's own title, newest first
+                expected = (['继续阅读', '按主题浏览', '从这里开始', '收藏', data['updates']['zh']] if language == 'zh'
+                            else ['Continue reading', 'Browse by topic', 'Start here', 'Saved', data['updates']['en']])
+                self.assertEqual(heads, expected)
+                self.assertNotIn('interview-coach" aria', page.body)
+                # every topic is a card, with its count from the catalogue
+                cards = re.findall(r'<a class="home-topic" style="--topic:[^"]+" href="([^"]+)">', page.body)
+                self.assertEqual(len(cards), len(build.topic_tree()))
+                for topic in build.topic_tree():
+                    self.assertIn(f'<span class="home-topic-n">{topic["count"]}', page.body)
                 items = data['updates']['item']
                 self.assertEqual([item['date'] for item in items], sorted((item['date'] for item in items), reverse=True))
-                titles = re.findall(r'<li><time datetime="[^"]+">[^<]+</time><a href="[^"]+">(.*?)</a>', page.body)
-                self.assertEqual([html.unescape(title) for title in titles],
-                                 [build.BY_SRC[item['href']][language].title for item in items])
                 # GitHub keeps the routes table and the contribution details
                 source = page.src.read_text()
                 table = re.search(r'^\| .+ \|\n\| --- \| --- \|\n((?:\|.+\|\n)+)', source, re.M).group(1)

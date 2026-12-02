@@ -1,0 +1,223 @@
+# The note catalogue's eleven topics (round 10). Every note belongs to exactly one topic; the sidebar,
+# the topic pages, search results and the line above each title all read this file (site/topics.py).
+# A note goes where `notes` names it; otherwise to the topic with the longest matching folder.
+# URLs never change: a topic is where a note is listed, not where its file lives.
+# Inside a topic, notes are grouped: first the groups listed under [[topic.group]] (by notes or folders),
+# then the rest under the names of the sections they come from, then named groups marked `after = true`.
+# The site's own pages (home, tracks, self-check, guides) belong to no topic: see `site_pages`.
+
+site_pages = [
+  "README.md", "my-reading.md", "EDITORIAL.md", "CONTRIBUTING.md",
+  "learn/README.md", "learn/choose-your-path.md", "learn/coverage.md", "learn/self-check.md",
+  "learn/technology-timeline.md", "00-foundations/study-guide.md", "00-foundations/README.md",
+]
+site_folders = ["community", "papers", "templates", "topics"]
+
+# the home page's short route for a first visit, in order
+start = ["00-foundations/from-linear-to-neural.md", "00-foundations/core/tokenization.md", "00-foundations/core/multi-head-attention.md",
+         "00-foundations/deep-dives/training-step.md", "00-foundations/deep-dives/kv-cache-and-inference.md"]
+
+[[topic]]
+id = "basics"
+zh = "基础：数学与神经网络"
+en = "Foundations: math and neural networks"
+color = "#5B8DEF"
+summary_zh = "从一个线性模型到反向传播，再到把公式写成能跑的 PyTorch。"
+summary_en = "From one linear model to backpropagation, then the formulas as PyTorch that runs."
+folders = ["00-foundations/pytorch", "00-foundations/code", "learn/ml-exercises"]
+notes = [
+  "learn/start-small.md", "00-foundations/from-linear-to-neural.md", "00-foundations/ml-math-interview.md",
+  "00-foundations/hand-write-kit.md", "00-foundations/core/embeddings-and-similarity.md",
+  "00-foundations/core/recurrent-models.md", "00-foundations/core/seq2seq.md",
+  "00-foundations/deep-dives/recurrent-dynamics.md", "00-foundations/deep-dives/matrix-gradients-to-systems.md",
+  "00-foundations/deep-dives/generalization.md", "00-foundations/deep-dives/activation-and-initialization.md",
+  "00-foundations/deep-dives/optimizers.md", "00-foundations/deep-dives/muon.md", "00-foundations/deep-dives/training-step.md",
+]
+
+[[topic.group]]
+zh = "从预测到神经网络"
+en = "From prediction to neural networks"
+notes = ["learn/start-small.md", "00-foundations/ml-math-interview.md", "00-foundations/from-linear-to-neural.md",
+         "00-foundations/core/embeddings-and-similarity.md", "00-foundations/deep-dives/matrix-gradients-to-systems.md"]
+
+[[topic.group]]
+zh = "训练一步发生了什么"
+en = "What one training step does"
+notes = ["00-foundations/deep-dives/training-step.md", "00-foundations/deep-dives/generalization.md",
+         "00-foundations/deep-dives/activation-and-initialization.md", "00-foundations/deep-dives/optimizers.md",
+         "00-foundations/deep-dives/muon.md"]
+
+[[topic.group]]
+zh = "序列模型"
+en = "Sequence models"
+notes = ["00-foundations/core/recurrent-models.md", "00-foundations/core/seq2seq.md", "00-foundations/deep-dives/recurrent-dynamics.md"]
+
+[[topic.group]]
+zh = "PyTorch：从张量到训练"
+en = "PyTorch: from tensors to training"
+folders = ["00-foundations/pytorch"]
+
+[[topic.group]]
+zh = "动手写代码"
+en = "Writing the code"
+folders = ["00-foundations/code", "learn/ml-exercises"]
+notes = ["00-foundations/hand-write-kit.md"]
+
+[[topic]]
+id = "transformer"
+zh = "Transformer 与模型结构"
+en = "Transformers and architecture"
+color = "#7C6CF0"
+summary_zh = "从 token 到一整个模型：注意力、位置、FFN，再到 MoE 和各家模型的取舍。"
+summary_en = "From tokens to a whole model: attention, position, FFNs, then MoE and how model families trade off."
+folders = ["00-foundations/core", "00-foundations/deep-dives", "00-foundations/model-families", "00-foundations/moe", "00-foundations/looped"]
+notes = ["00-foundations/transformer.md", "00-foundations/transformer-lab.md", "00-foundations/deep-dives/tokenizer-algorithms.md"]
+
+[[topic]]
+id = "pretraining"
+zh = "预训练与扩展"
+en = "Pretraining and scaling"
+color = "#3FA7C9"
+summary_zh = "一堆文本怎样变成一个模型：目标、数据、精度与显存，和给定算力该怎么分。"
+summary_en = "How a pile of text becomes a model: the objective, data, precision and memory, and how to spend a compute budget."
+folders = ["00-foundations/scaling", "01-data-and-feedback", "learn/pretraining"]
+notes = [
+  "00-foundations/deep-dives/language-model-objective.md", "00-foundations/deep-dives/precision-and-memory.md",
+  "00-foundations/deep-dives/pretraining-pipeline.md", "00-foundations/deep-dives/multi-token-prediction.md",
+]
+
+[[topic.group]]
+zh = "预训练"
+en = "Pretraining"
+folders = ["learn/pretraining"]
+notes = ["00-foundations/deep-dives/language-model-objective.md", "00-foundations/deep-dives/pretraining-pipeline.md",
+         "00-foundations/deep-dives/multi-token-prediction.md", "00-foundations/deep-dives/precision-and-memory.md"]
+
+[[topic]]
+id = "post-training"
+zh = "后训练与强化学习"
+en = "Post-training and RL"
+color = "#E07A9B"
+summary_zh = "SFT、奖励模型、PPO、GRPO、DPO，以及它们背后的经典强化学习。"
+summary_en = "SFT, reward models, PPO, GRPO, DPO, and the classic reinforcement learning underneath."
+folders = ["05-post-training"]
+notes = ["learn/rl-timeline.md"]
+
+[[topic.group]]
+zh = "经典强化学习"
+en = "Classic reinforcement learning"
+after = true
+folders = ["05-post-training/deep-rl"]
+
+[[topic]]
+id = "inference"
+zh = "推理与部署"
+en = "Inference and serving"
+color = "#3BB58A"
+summary_zh = "下一个 token 怎样生成、KV cache 存了什么、量化丢了什么、一张卡能接多少请求。"
+summary_en = "How the next token is produced, what the KV cache holds, what quantization loses, how many requests one GPU takes."
+folders = ["learn/inference", "12-infra/quantization"]
+notes = [
+  "00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md",
+  "00-foundations/deep-dives/attention-kernels.md", "00-foundations/deep-dives/dflash.md",
+  "00-foundations/deep-dives/hybrid-prefix-cache.md", "06-systems/runtime-reading/prefill-decode.md",
+  "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "06-systems/serving-capacity.md",
+]
+
+[[topic.group]]
+zh = "生成与推理引擎"
+en = "Generation and inference engines"
+folders = ["learn/inference"]
+notes = ["00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md",
+         "06-systems/runtime-reading/prefill-decode.md", "06-systems/llm-serving.md", "06-systems/inference-frameworks.md",
+         "06-systems/serving-capacity.md", "00-foundations/deep-dives/hybrid-prefix-cache.md"]
+
+[[topic.group]]
+zh = "加速"
+en = "Making it faster"
+notes = ["00-foundations/deep-dives/attention-kernels.md", "00-foundations/deep-dives/dflash.md"]
+
+[[topic]]
+id = "systems"
+zh = "GPU 与系统"
+en = "GPUs and systems"
+color = "#D9A13B"
+summary_zh = "从芯片和 CUDA，到并行训练、训练框架和 RL 系统的运行时。"
+summary_en = "From chips and CUDA to parallel training, training frameworks and the runtime of RL systems."
+folders = ["12-infra", "06-systems", "15-ai-infrastructure-and-distributed-systems"]
+
+[[topic.group]]
+zh = "硬件：芯片、GPU 与 CUDA"
+en = "Hardware: chips, GPUs and CUDA"
+folders = ["12-infra"]
+
+[[topic.group]]
+zh = "多卡训练"
+en = "Training on many GPUs"
+notes = ["06-systems/distributed-training.md", "06-systems/tensor-parallel.md", "06-systems/training-frameworks.md"]
+
+[[topic.group]]
+zh = "训练与 RL 系统的运行时"
+en = "Runtimes of training and RL systems"
+folders = ["06-systems/runtime-reading"]
+notes = ["06-systems/mlsys-llmsys-map.md", "06-systems/execution-boundaries.md", "06-systems/megatron-basics.md",
+         "06-systems/rl-systems.md", "06-systems/async-rl.md"]
+
+[[topic.group]]
+zh = "AI 基础设施与服务"
+en = "AI infrastructure and services"
+folders = ["15-ai-infrastructure-and-distributed-systems"]
+notes = ["06-systems/README.md", "06-systems/failure-and-recovery.md"]
+
+[[topic]]
+id = "evaluation"
+zh = "评测"
+en = "Evaluation"
+color = "#8C9AAE"
+summary_zh = "分数凭什么说明变好了：指标、基准、消融和切片、LLM 评审。"
+summary_en = "When a score says a model got better: metrics, benchmarks, ablations and slices, LLM judges."
+folders = ["07-evaluation"]
+
+[[topic]]
+id = "agents"
+zh = "检索、记忆与 Agent"
+en = "Retrieval, memory and agents"
+color = "#5DB7A4"
+summary_zh = "模型怎样找到资料、记住用户、调用工具，以及 agent 的结构和可观测性。"
+summary_en = "How a model finds material, remembers a user and calls tools, and how agents are built and observed."
+folders = ["02-memory", "04-search", "10-agents", "08-model-experience", "09-personal-agi"]
+notes = ["06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
+
+[[topic.group]]
+zh = "体验、监控与人工参与"
+en = "Experience, observability and people in the loop"
+after = true
+folders = ["08-model-experience", "09-personal-agi"]
+notes = ["06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
+
+[[topic]]
+id = "multimodal"
+zh = "多模态与具身"
+en = "Multimodal and embodied"
+color = "#C08CE0"
+summary_zh = "图片和文字怎样对上，模型怎样看懂三维世界、开车和控制机器人。"
+summary_en = "How images and text line up, and how models read the 3D world, drive and control robots."
+folders = ["03-multimodal-learning", "13-embodied"]
+
+[[topic]]
+id = "practice"
+zh = "工程实践"
+en = "Engineering practice"
+color = "#B08D6E"
+summary_zh = "一个上线的 ML 系统：数据、推荐和排序、实验，以及几道系统设计题。"
+summary_en = "A production ML system: data, recommendation and ranking, experiments, and a few system design problems."
+folders = ["14-production-ml-and-recs", "learn/system-design"]
+
+[[topic]]
+id = "frontier"
+zh = "前沿"
+en = "Frontier"
+color = "#E58E5A"
+summary_zh = "还在变的方向：世界模型、测试时计算、自我改进、可解释性、扩散语言模型。"
+summary_en = "Directions still moving: world models, test-time compute, self-improvement, interpretability, diffusion LMs."
+folders = ["11-frontier"]

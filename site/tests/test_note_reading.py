@@ -30,15 +30,15 @@ class NoteReadingTests(unittest.TestCase):
         return page
 
     def test_both_languages_link_back_to_their_own_chapter(self):
-        # the page turn at the end links the chapter; the head names the place on the one map
-        # (map_place), not the folder's chapter or a "note 2 of 3" count
+        # round 10: the page turn at the end goes to the neighbouring notes (of the note's topic, when it
+        # has one); the head carries the reading tools, not the folder's chapter or a "note 2 of 3" count
         for language in ('zh', 'en'):
             page = self.page(language)
             suffix = '.en' if language == 'en' else ''
             link = f'href="../../00-foundations/core/index{suffix}.html"'
             header = build.page_header_html(page)
             self.assertNotIn(link, header)
-            self.assertIn(link, build.page_nav_html(page))
+            self.assertIn('page-turn-next', build.page_nav_html(page))
             self.assertIn('data-reading-note="00-foundations/core/attention.md"', header)
             self.assertIn('data-note-resume hidden', header)
             self.assertIn('data-side-save', header)

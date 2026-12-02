@@ -30,9 +30,9 @@ class ReadingLayoutTests(unittest.TestCase):
     def test_reading_pages_keep_the_sky_and_the_ember_touches(self):
         for language in ("zh", "en"):
             with self.subTest(language=language):
-                for key in ("home", "note"):
-                    self.assertIn('<canvas class="sky"', self.output[key, language])
-                    self.assertIn("static/sky.js", self.output[key, language])
+                for key in ("home", "note"):     # round 10: white paper, no sky behind the page
+                    self.assertNotIn('<canvas class="sky"', self.output[key, language])
+                    self.assertIn("static/shell.css", self.output[key, language])
         rules = re.sub(r"/\*.*?\*/", "", READING, flags=re.S)
         for touch in ("--ember:", "reading-progress", "study-buddy", "sb-bubble", "widget-kicker", "canvas.sky"):
             with self.subTest(touch=touch):
@@ -43,20 +43,6 @@ class ReadingLayoutTests(unittest.TestCase):
             with self.subTest(language=language):
                 self.assertRegex(self.output["note", language], r'<body class="page-article page-reading">')
                 self.assertNotIn("page-reading", self.output["home", language])
-
-    def test_the_drawer_keeps_every_track_while_reading(self):
-        # every track stays listed while reading; at most the fold holding this note is open
-        for language in ("zh", "en"):
-            with self.subTest(language=language):
-                note = self.output["note", language]
-                side = note[note.index('<ul class="nav drawer">'):note.index('</ul></div></div>', note.index('<ul class="nav drawer">'))]
-                tracks = re.findall(r'<li class="drawer-track[^"]*" data-track="([^"]+)"', side)
-                self.assertGreater(len(tracks), 1, tracks)
-                self.assertLessEqual(len(re.findall(r'<details class="drawer-more" data-grp="[^"]+" open', side)), 1)
-                self.assertNotIn("side-all", note)
-        rules = re.sub(r"/\*.*?\*/", "", READING, flags=re.S)
-        self.assertNotRegex(rules, r"\.nav[^{]*details[^{]*\{[^}]*display: none")
-        self.assertNotRegex(rules, r":has\([^()]*:has\(")   # :has() cannot nest; browsers drop the rule
 
     def test_reading_styles_load_last_and_stay_scoped(self):
         self.assertLess(TEMPLATE.index("static/mobile-reading.css"), TEMPLATE.index("static/reading.css"))
@@ -97,8 +83,8 @@ class ReadingLayoutTests(unittest.TestCase):
         # so the directory button sits in the page's left margin, not in the bar
         self.assertNotRegex(READING, r":root \.page-reading \{[^}]*--side-w")
         self.assertNotRegex(READING, r"\.page-reading \.topbar[^{]*\{[^}]*(?<![\w-])(display|grid-template-columns|order)\s*:")
-        self.assertIn(":root .page-reading .shell > .side-open:not([hidden])", READING)
-        self.assertIn('class="side-open" data-side-open aria-controls="side"', TEMPLATE)
+        # round 10: the sidebar stays beside the note on wide screens (shell.css); the margin button is retired
+        self.assertIn(":root:root .shell > .side-open { display: none !important; }", (Path(__file__).resolve().parents[1] / "static/shell.css").read_text())
 
 
 if __name__ == "__main__":

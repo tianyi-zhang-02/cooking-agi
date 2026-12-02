@@ -22,52 +22,12 @@ class ReadingRoomTests(unittest.TestCase):
                 cls.home[language] = build.assemble(page, sections, cls.nav, 'test', (build.SITE / 'template.html').read_text())
         cls.styles = (build.SITE / 'static/reading-room.css').read_text()
 
-    def test_cover_and_routes_are_localized(self):
-        for language, output in self.home.items():
-            with self.subTest(language=language):
-                cover = build.home_data()['cover']
-                self.assertIn(cover['eyebrow_' + language], output)
-                for line in cover['title_' + language]:
-                    self.assertIn(line, output)
-                self.assertIn('class="side-primary"', output)
-                self.assertIn('class="side-search" data-search-open', output)
-                self.assertIn('static/reading-room.css', output)
-
-    def test_old_home_anchors_and_complete_example_are_preserved(self):
+    def test_old_home_anchors_are_preserved(self):
+        # round 10: the new home keeps every old anchor, so links into the old cover, 例 01 and the bands land
         for output in self.home.values():
             for anchor in ('_1', '_2', 'start-here', 'first-calculation', 'whats-inside',
                            'how-the-notes-are-written', 'interview-coach', *build.HOME_LEGACY_IDS):
                 self.assertIn(f'id="{anchor}"', output)
-            for marker in ('data-home-example=', 'data-part="predict"', 'data-part="loss"',
-                           'data-part="update"', 'data-rate="0.1"', 'data-rate="1"'):
-                self.assertIn(marker, output)
-
-    def test_home_runs_in_bands_that_show_without_scripts(self):
-        # cover, then 例 01 on paper, the areas on the red, the tracks on the night, then updates
-        for output in self.home.values():
-            for band in ('band-paper home-example', 'band-red home-areas', 'band-night home-tracks'):
-                self.assertIn(f'<section class="home-band {band}"', output)
-            areas = re.search(r'<section class="home-band band-red home-areas".*?</section>', output, re.S).group()
-            self.assertEqual(areas.count('class="area-row"'), len(self.nav['area']))
-            self.assertNotRegex(areas, r'\shidden[\s>=]')
-            cards = re.search(r'<div class="track-cards".*?</section>', output, re.S).group()
-            self.assertEqual(cards.count('class="track-card"'), len([z for z in self.nav['zone'] if z.get('stops')]))
-            self.assertEqual(len(re.findall(r'class="ex-card[ "]', output)), 3)
-            self.assertLess(output.index('id="start-here"'), output.index('id="first-calculation"'))
-            self.assertLess(output.index('id="first-calculation"'), output.index('id="whats-inside"'))
-            self.assertLess(output.index('id="whats-inside"'), output.index('id="recently-updated"'))
-
-    def test_the_cover_strip_holds_every_stop_and_starts_at_the_first(self):
-        tracks = len([z for z in self.nav['zone'] if z.get('stops')])
-        stops = sum(len(z['stops']) for z in self.nav['zone'] if z.get('stops'))
-        for output in self.home.values():
-            strip = re.search(r'<div class="strip-bars".*?</div><p class="strip-note">', output, re.S).group()
-            self.assertEqual(len(re.findall(r'class="strip-bar[ "]', strip)), stops)
-            self.assertEqual(strip.count('class="strip-track"'), tracks)
-            self.assertEqual(strip.count('is-here'), 1)
-            self.assertIn('class="strip-bar is-here"', strip[:strip.index('</span>') + 200])   # the first stop of the first track
-            for attribute in ('data-progress-id=', 'data-href=', 'data-pos=', 'data-min='):
-                self.assertIn(attribute, strip)
 
     def test_returning_readers_move_the_red_line_not_the_layout(self):
         template = (build.SITE / 'template.html').read_text()

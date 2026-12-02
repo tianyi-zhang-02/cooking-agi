@@ -17,8 +17,7 @@
 <meta name="twitter:title" content="{{document_title}}">
 <meta name="twitter:description" content="{{description}}">
 {{social_image}}
-<meta name="theme-color" content="#15120F" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Cpath d=%27M4.5 6.5h6.8c1.5 0 2.7 1.2 2.7 2.7v12.3c0-1.5-1.2-2.7-2.7-2.7H4.5z%27 fill=%27none%27 stroke=%27%23E8A672%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M23.5 6.5h-6.8c-1.5 0-2.7 1.2-2.7 2.7v12.3c0-1.5 1.2-2.7 2.7-2.7h6.8z%27 fill=%27none%27 stroke=%27%23E8A672%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{prefix}}static/style.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/language.css?v={{built}}">
@@ -30,6 +29,7 @@
 <link rel="stylesheet" href="{{prefix}}static/mobile-reading.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/reading.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/reading-room.css?v={{built}}">
+<link rel="stylesheet" href="{{prefix}}static/shell.css?v={{built}}">
 <!-- if:math --><link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
       integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous"><!-- /if -->
@@ -37,15 +37,9 @@
   // set the theme before first paint so there is no flash
   (function () {
     try {
-      // a pinned choice wins; otherwise follow the system, and keep following it
-      var t = localStorage.getItem("theme"), system = window.matchMedia && matchMedia("(prefers-color-scheme: light)");
-      if (!t && system) t = system.matches ? "light" : "dark";
-      if (t) document.documentElement.dataset.theme = t;
-      if (system && system.addEventListener) system.addEventListener("change", function (event) {
-        if (localStorage.getItem("theme")) return;
-        document.documentElement.dataset.theme = event.matches ? "light" : "dark";
-        window.dispatchEvent(new CustomEvent("themechange"));
-      });
+      // white paper by default (round 10); a reader who picks the dark page keeps it
+      var t = localStorage.getItem("theme");
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
       var p = localStorage.getItem("palette");
       if (p && /^[a-z]+$/.test(p)) document.documentElement.dataset.palette = p;
       var s = localStorage.getItem("text-size");
@@ -103,8 +97,6 @@
     </button>
   </div>
 </header>
-
-<canvas class="sky" aria-hidden="true"></canvas>
 
 {{hero}}
 
@@ -172,12 +164,12 @@
 <script defer src="{{prefix}}static/mobile-reading.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/search.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/sidebar.js?v={{built}}"></script>
+<script defer src="{{prefix}}static/library.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/note-reading.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/page-feedback.js?v={{built}}"></script>
 <!-- if:reading-bar --><script defer src="{{prefix}}static/reading-bar.js?v={{built}}"></script><!-- /if -->
 <!-- if:data-clip-lab --><script defer src="{{prefix}}static/clip-lab.js?v={{built}}"></script><!-- /if -->
 <!-- if:data-home-example --><script defer src="{{prefix}}static/home-example.js?v={{built}}"></script><!-- /if -->
 <!-- if:code-lines|code-variants --><script defer src="{{prefix}}static/code-blocks.js?v={{built}}"></script><!-- /if -->
-<script defer src="{{prefix}}static/sky.js?v={{built}}"></script>
 </body>
 </html>

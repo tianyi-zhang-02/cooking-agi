@@ -751,6 +751,13 @@ en    = "Start here"
 order = ["README.md", "my-reading.md"]
 
 [[section]]
+dir = "topics"
+group = "start"
+zh = "主题"
+en = "Topics"
+order = ["basics.md", "transformer.md", "pretraining.md", "post-training.md", "inference.md", "systems.md", "evaluation.md", "agents.md", "multimodal.md", "practice.md", "frontier.md"]
+
+[[section]]
 dir = "community"
 group = "start"
 zh = "一起参与"

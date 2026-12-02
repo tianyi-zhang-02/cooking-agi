@@ -32,23 +32,6 @@ class OneMapTests(unittest.TestCase):
         page = build.BY_SRC[source][language]
         return build.sidebar_html(page, self.sections, self.nav["group"])
 
-    def test_the_drawer_lists_each_track_in_order_and_every_note_once(self):
-        markup = self.drawer("00-foundations/deep-dives/training-step.md")
-        notes = re.findall(r'data-note="([^"]+)"', markup)
-        self.assertEqual(len(notes), len(set(notes)))
-        tracks = re.findall(r'data-track="([^"]+)"', markup)
-        self.assertEqual([zone["id"] for zone in self.nav["zone"]], tracks)
-        for zone in self.nav["zone"]:
-            block = markup[markup.index(f'data-track="{zone["id"]}"'):]
-            stops = re.findall(r'class="drawer-stops">(.*?)</ol>', block)
-            listed = re.findall(r'data-note="([^"]+)"', stops[0]) if zone.get("stops") else []
-            self.assertEqual(listed, [stop["note"] for stop in zone.get("stops", [])])
-        # every note that belongs to a Foundations group is in the drawer, except the authors' coverage table
-        expected = {build.note_source(pair["zh"]) for section in self.sections
-                    for pair in section["pages"]
-                    if {g["id"]: g for g in self.nav["group"]}.get(section["group"], {}).get("category")}
-        self.assertEqual(expected - set(notes), {"learn/coverage.md"})
-
     def test_the_line_above_the_title_names_the_place_on_the_map(self):
         cases = {
             "00-foundations/deep-dives/training-step.md": ("模型怎么学", "第 2 站，共 8 站"),
@@ -62,14 +45,6 @@ class OneMapTests(unittest.TestCase):
                 self.assertEqual(build.map_place(build.BY_SRC[source]["zh"])[::2], (area, place))
         english = build.map_place(build.BY_SRC["00-foundations/deep-dives/training-step.md"]["en"])
         self.assertEqual(english[::2], ("How a model learns", "Stop 2 of 8"))
-
-    def test_search_results_say_where_a_note_sits_not_its_folder(self):
-        kv_page = build.BY_SRC["00-foundations/deep-dives/kv-cache-and-inference.md"]["zh"]
-        kv_page.search_sections = []          # filled by build_page in a real build
-        kv = build.json.loads(build.search_index([kv_page], "zh")[0])[0]
-        self.assertEqual(kv["s"], "模型怎么跑起来 · 第 2 站，共 9 站")
-        script = (STATIC / "search.js").read_text(encoding="utf-8")
-        self.assertNotIn("note-search-path", script)
 
     def test_one_name_for_the_chronicle_and_for_start(self):
         for language, name in (("zh", "编年史"), ("en", "Tech history")):
