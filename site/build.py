@@ -1324,9 +1324,10 @@ def update_date(value, lang: str) -> str:
 
 
 def home_html(page) -> str:
-    """The home page (round 10): where this browser left off and what it saved (library.js fills both
-    from the reading records), a short route to start from, every topic, what changed lately, then 例 01.
-    Old anchors (#start-here, #whats-inside, #interview-coach, ...) still land."""
+    """The home page (round 11), one column in reading order: where this browser left off (library.js
+    fills it from the reading records), five notes to start with as one path, every topic as a plain
+    list, 例 01, what this browser saved, and what changed lately. Old anchors (#start-here,
+    #whats-inside, #interview-coach, ...) still land."""
     lang = "zh" if page.lang == "zh" else "en"
     zh = lang == "zh"
     esc = lambda value: html.escape(value, quote=True)
@@ -1337,10 +1338,9 @@ def home_html(page) -> str:
     for topic in tree:
         target = topic_page_of(page, topic["id"])
         groups = " · ".join(group[lang] for group in topic["groups"][:3])
-        cards.append(f'<a class="home-topic" {topic_style(topic)} href="{esc(md_link(page, "topics/" + topic["id"] + ".md"))}">'
-                     f'<span class="home-topic-top"><i class="topic-chip" aria-hidden="true"><i></i></i>'
-                     f'<span class="home-topic-n">{topic["count"]}{" 篇" if zh else ""}</span></span>'
-                     f'<strong>{esc(topic[lang])}</strong><span class="home-topic-groups">{esc(groups)}</span></a>')
+        cards.append(f'<a class="home-topic" href="{esc(md_link(page, "topics/" + topic["id"] + ".md"))}">'
+                     f'<strong>{esc(topic[lang])}</strong><span class="home-topic-n">{topic["count"]}{" 篇" if zh else ""}</span>'
+                     f'<span class="home-topic-groups">{esc(groups)}</span></a>')
     start = []
     for number, note in enumerate(topics.DATA.get("start", []), 1):
         target = BY_SRC.get(note, {}).get(page.lang)
@@ -1369,15 +1369,12 @@ def home_html(page) -> str:
 <header class="home-head"><h1 id="home-title" data-lib-greeting>{esc(NAV["site"]["title_" + lang])}</h1><p>{esc(lead)}</p></header>
 <section class="home-continue" data-lib-continue hidden aria-labelledby="home-continue-title">
 <h2 id="home-continue-title">{"继续阅读" if zh else "Continue reading"}</h2><div class="home-continue-list" data-lib-list="continue"></div></section>
-<div class="home-grid">
+<section class="home-start" aria-labelledby="home-start-title"><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
 <section class="home-topics" aria-labelledby="home-topics-title"><h2 id="home-topics-title">{"按主题浏览" if zh else "Browse by topic"}</h2>
 <div class="home-topic-grid">{"".join(cards)}</div></section>
-<div class="home-side">
-<section class="home-card home-start" aria-labelledby="home-start-title"><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
-<section class="home-card home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
-<section class="home-card home-updates" aria-labelledby="recently-updated"><h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol>{"".join(updates)}</ol></section>
-</div></div>
 {example_html(page)}
+<section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
+<section class="home-updates" aria-labelledby="recently-updated"><h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol>{"".join(updates)}</ol></section>
 <footer class="home-foot"><nav aria-label="{"站点信息" if zh else "About the site"}">{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}{star_link(NAV["site"]["repo"], zh)}</p></footer>
 </div>
 """
@@ -1410,8 +1407,9 @@ def note_summary(src: Path, limit: int = 46) -> str:
 
 
 def topic_index_html(page) -> str:
-    """A topic page's list: its notes by group, each with a one-line summary, reading time and last
-    update. library.js marks each row, counts what this browser has read and filters and sorts them."""
+    """A topic page's list: its notes by group, each with a one-line summary and reading time (the last
+    update stays on the row as data, for sorting and the "updated" mark). library.js marks each row,
+    shows how much of the topic this browser has read, and filters and sorts the rows."""
     zh = page.lang == "zh"
     topic_id = note_source(page).split("/")[-1][:-3]
     topic = next((t for t in topic_tree() if t["id"] == topic_id), None)
@@ -1421,7 +1419,7 @@ def topic_index_html(page) -> str:
     filters = (("all", "全部" if zh else "All", topic["count"]), ("unread", "没读过" if zh else "Not opened", ""),
                ("half", "读到一半" if zh else "Half read", ""), ("done", "读完" if zh else "Read", ""), ("saved", "收藏" if zh else "Saved", ""))
     chips = "".join(f'<button type="button" data-topic-filter="{key}" aria-pressed="{"true" if key == "all" else "false"}">'
-                    f'{label}<span class="topic-filter-n" data-topic-count="{key}">{count}</span></button>' for key, label, count in filters)
+                    f'{label}</button>' for key, label, _ in filters)
     sorts = (("order", "推荐顺序" if zh else "Suggested order"), ("recent", "最近看过" if zh else "Recently opened"),
              ("updated", "最近更新" if zh else "Recently updated"), ("short", "篇幅短的先" if zh else "Shortest first"))
     options = "".join(f'<option value="{key}">{label}</option>' for key, label in sorts)
@@ -1441,12 +1439,11 @@ def topic_index_html(page) -> str:
                         f'<a class="topic-link" href="{esc(md_link(page, note))}"><strong>{html.escape(target.title)}</strong>'
                         + (f'<span>{html.escape(summary)}</span>' if summary else "") + '</a>'
                         f'<span class="topic-row-min">{minutes}{" 分钟" if zh else " min"}</span>'
-                        f'<time datetime="{esc(updated)}">{esc(updated[:7]) if updated else ""}</time>'
                         f'<span class="lib-flags" aria-hidden="true"></span></li>')
             order += 1
         groups.append(f'<section class="topic-group"><h2>{html.escape(group["zh" if zh else "en"])}'
                       f'<span>{len(rows)}{" 篇" if zh else ""}</span></h2><ol class="topic-rows">{"".join(rows)}</ol></section>')
-    return (f'<div class="topic-index" data-topic-index {topic_style(topic)}>'
+    return (f'<div class="topic-index" data-topic-index>'
             f'<div class="topic-progress" data-topic-progress hidden><span class="topic-bar"><i></i></span><span data-topic-progress-text></span></div>'
             f'<div class="topic-tools"><div class="topic-filters" role="group" aria-label="{"筛选" if zh else "Filter"}">{chips}</div>'
             f'<label class="topic-sort"><span class="visually-hidden">{"排序" if zh else "Sort"}</span><select data-topic-sort>{options}</select></label></div>'
@@ -2242,10 +2239,6 @@ def md_link(page, note: str) -> str:
     return os.path.relpath(note, here).replace(os.sep, "/")
 
 
-def topic_style(topic) -> str:
-    return f'style="--topic:{html.escape(topic["color"], quote=True)}"'
-
-
 def drawer_link(page, target, text, number=""):
     """One note in the sidebar. Every link carries the note's key, progress ID and last update, which is
     how the marks (saved, half read, read, updated since) and the Recent and Saved views find it (library.js)."""
@@ -2298,34 +2291,33 @@ def zone_notes(page, zone_id, sections, groups):
 
 
 def sidebar_html(page, sections, groups):
-    """The sidebar (round 10): three views of the same notes. Topics is the catalogue, every note under
-    its topic and group; Recent and Saved are drawn by library.js from this browser's reading records,
-    using the links here for titles and places. The same four marks show in every view."""
+    """The sidebar: three views of the same notes. Topics is the catalogue, every note under its topic
+    and group (the topic's name opens its page, the chevron folds it); Recent and Saved are drawn by
+    library.js from this browser's reading records, using the links here for titles and places. The same
+    four marks show in every view; each says what it means when pointed at (library.js)."""
     zh = page.lang == "zh"
     lang = "zh" if zh else "en"
     tree = topic_tree()
     here = note_source(page)
-    total = sum(topic["count"] for topic in tree)
     rows = []
     for topic in tree:
         holds = any(note_source(pair["zh"]) == here for group in topic["groups"] for pair in group["pairs"])
         topic_page = topic_page_of(page, topic["id"])
         on_topic_page = topic_page is not None and topic_page.url == page.url
         groups_html = []
-        if topic_page is not None:
-            groups_html.append(f'<li class="lib-topic-page"><a href="{html.escape(page.rel(topic_page.url), quote=True)}"'
-                               f'{" aria-current=page" if on_topic_page else ""}>'
-                               f'{"全部 " + str(topic["count"]) + " 篇" if zh else "All " + str(topic["count"]) + " notes"}'
-                               f'<span aria-hidden="true"> →</span></a></li>')
         for number, group in enumerate(topic["groups"]):
             links = [drawer_link(page, target, nav_label(target)) for target in (pair.get(page.lang) or pair["zh"] for pair in group["pairs"])]
             active = any(a for _, a in links)
             groups_html.append(f'<li><details class="lib-group" data-grp="{topic["id"]}-{number}"{" open" if active else ""}>'
-                               f'<summary><span class="lib-name">{html.escape(group[lang])}</span><span class="lib-count">{len(links)}</span></summary>'
+                               f'<summary><span class="lib-name">{html.escape(group[lang])}</span></summary>'
                                f'<ul class="lib-notes">{"".join(h for h, _ in links)}</ul></details></li>')
-        rows.append(f'<li class="lib-topic" data-topic="{topic["id"]}" data-topic-name="{html.escape(topic[lang], quote=True)}" {topic_style(topic)}>'
+        name = html.escape(topic[lang])
+        if topic_page is not None:      # a link inside the summary opens the page; the rest of the row folds
+            name = (f'<a class="lib-topic-link" href="{html.escape(page.rel(topic_page.url), quote=True)}"'
+                    f'{" aria-current=page" if on_topic_page else ""}>{name}</a>')
+        rows.append(f'<li class="lib-topic" data-topic="{topic["id"]}" data-topic-name="{html.escape(topic[lang], quote=True)}">'
                     f'<details class="lib-topic-d" data-grp="topic-{topic["id"]}"{" open" if holds or on_topic_page else ""}>'
-                    f'<summary><i class="topic-dot" aria-hidden="true"></i><span class="lib-name">{html.escape(topic[lang])}</span>'
+                    f'<summary><span class="lib-name">{name}</span>'
                     f'<span class="lib-count">{topic["count"]}</span></summary><ul class="lib-groups">{"".join(groups_html)}</ul></details></li>')
     views = (("topics", "主题" if zh else "Topics", "grid"), ("recent", "最近" if zh else "Recent", "clock"),
              ("saved", "收藏" if zh else "Saved", "star"))
@@ -2336,22 +2328,16 @@ def sidebar_html(page, sections, groups):
                     else "Nothing read yet. Open a note and it shows up here, newest first.")
     empty_saved = ("还没有收藏。在笔记标题下点“收藏”，这里就会有。" if zh
                    else "Nothing saved yet. Press Save under a note's title and it appears here.")
-    legend = "".join(f'<span class="lib-legend-{key}"><i aria-hidden="true"></i>{label}</span>' for key, label in (
-        ("saved", "收藏" if zh else "Saved"), ("half", "读到一半" if zh else "Half read"),
-        ("done", "读完" if zh else "Read"), ("new", "有更新" if zh else "Updated")))
     return (
         f'<div class="lib-views" role="tablist" aria-label="{"侧栏怎么排" if zh else "Sidebar view"}">{tabs}</div>'
         f'<div class="side-scroll"><div id="side-directory">'
         f'<section class="lib-panel" id="lib-panel-topics" role="tabpanel" aria-labelledby="lib-tab-topics" data-lib-panel="topics">'
-        f'<div class="lib-meta">{f"{len(tree)} 个主题 · {total} 篇" if zh else f"{len(tree)} topics · {total} notes"}</div>'
         f'<ul class="lib-tree">{"".join(rows)}</ul></section>'
         f'<section class="lib-panel" id="lib-panel-recent" role="tabpanel" aria-labelledby="lib-tab-recent" data-lib-panel="recent" hidden>'
-        f'<div class="lib-meta">{"按上次打开排，新的在前" if zh else "By last opened, newest first"}</div>'
         f'<div data-lib-list="recent"></div><p class="lib-empty" data-lib-empty="recent">{empty_recent}</p></section>'
         f'<section class="lib-panel" id="lib-panel-saved" role="tabpanel" aria-labelledby="lib-tab-saved" data-lib-panel="saved" hidden>'
-        f'<div class="lib-meta">{"按主题分组" if zh else "Grouped by topic"}</div>'
         f'<div data-lib-list="saved"></div><p class="lib-empty" data-lib-empty="saved">{empty_saved}</p></section>'
-        f'</div></div><div class="lib-legend" aria-hidden="true">{legend}</div>')
+        f'</div></div>')
 
 
 def map_place(page):
@@ -2698,8 +2684,7 @@ def page_header_html(page):
         sub = ""
         if group is not None and len(topic["groups"]) > 1:
             sub = f'<span class="crumb-sep" aria-hidden="true">›</span><span>{html.escape(group["zh" if zh else "en"])}</span>'
-        crumbs = (f'<nav class="crumbs" aria-label="{"所在主题" if zh else "Topic"}" {topic_style(topic)}>'
-                  f'<i class="topic-dot" aria-hidden="true"></i>{link}{sub}</nav>')
+        crumbs = f'<nav class="crumbs" aria-label="{"所在主题" if zh else "Topic"}">{link}{sub}</nav>'
     bits = []
     if page.kind != "reader" and not note_source(page).startswith("topics/"):
         bits.append(html.escape(bank_meta(page.lang) if bank else (f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min read")))
@@ -2766,8 +2751,8 @@ def page_nav_html(page):
         count_text = f" · 全部 {topic['count']} 篇" if zh else f" · all {topic['count']} notes"
         context = ""
         if home is not None:
-            context = (f'<div class="page-turn-context" {topic_style(topic)}><a href="{html.escape(page.rel(home.url), quote=True)}">'
-                       f'<i class="topic-dot" aria-hidden="true"></i>{html.escape(topic["zh" if zh else "en"])}'
+            context = (f'<div class="page-turn-context"><a href="{html.escape(page.rel(home.url), quote=True)}">'
+                       f'{html.escape(topic["zh" if zh else "en"])}'
                        f'<span>{count_text}</span></a></div>')
         return f'<nav class="page-turn" aria-label="{label}">{context}{"".join(items)}</nav>'
     if not page.previous and not page.next:
@@ -3069,7 +3054,6 @@ def assemble(page, sections, nav, built, template):
             .replace("{{search_current}}", "中文笔记" if zh else "English notes")
             .replace("{{search_all}}", "中英一起搜" if zh else "Both languages")
             .replace("{{search_hint}}", "↑ ↓ 选择 · Enter 打开 · Esc 关闭" if zh else "↑ ↓ navigate · Enter open · Esc close")
-            .replace("{{search_privacy}}", "仅在站内搜索" if zh else "Search stays on this site")
             .replace("{{lang_href}}", lang_href)
             .replace("{{lang_cls}}", lang_cls)
             .replace("{{lang_label}}", "EN" if zh else "中文")

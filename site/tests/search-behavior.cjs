@@ -14,9 +14,15 @@ function mount(language = 'zh', prefix = '../') {
       replaceChildren(...nodes) { this.children = nodes; },
       addEventListener(name, callback) { this.listeners[name] = callback; },
       setAttribute(name, value) { this.attributes[name] = value; },
+      getAttribute(name) { return this.attributes[name]; },
+      removeAttribute(name) { delete this.attributes[name]; },
+      classList: {toggle() {}, add() {}, remove() {}, contains() { return false; }},
+      scrollIntoView() {},
+      querySelector(selector) { return this.querySelectorAll(selector)[0] || null; },
       focus() { document.activeElement = this; }, select() {}, closest() { return null; },
       querySelectorAll(selector) {
-        return this.children.flatMap(child => [child, ...child.querySelectorAll(selector)]).filter(child => child.tag === selector);
+        return this.children.flatMap(child => [child, ...child.querySelectorAll(selector)])
+          .filter(child => child.tag === selector || (selector === '[role=option]' && child.attributes.role === 'option'));
       },
       click() { this.clicked = true; return this.listeners.click?.({target: this}); },
       showModal() { this.open = true; },
@@ -32,7 +38,7 @@ function mount(language = 'zh', prefix = '../') {
   dialog.querySelectorAll = () => scopes;
   document = element('document');
   document.querySelector = selector => selector === '.note-search' ? dialog : null;
-  document.querySelectorAll = () => [opener];
+  document.querySelectorAll = selector => selector === '[data-search-open]' ? [opener] : [];
   document.createElement = element;
   document.createTextNode = text => Object.assign(element('text'), {textContent: text});
   document.documentElement = {classList: {add() {}, remove() {}}};
@@ -83,9 +89,12 @@ function answer(request, items = index) {
   answer(page.requests[1]);
   await tick();
   assert.equal(page.status.textContent, '2 篇笔记');
+  // the arrows move the highlight; the cursor stays in the field so typing goes on
+  const before = page.input.attributes['aria-activedescendant'];
   page.dialog.listeners.keydown({key: 'ArrowDown', preventDefault() {}});
-  assert.equal(page.document.activeElement, page.results.querySelectorAll('a')[0]);
+  assert.notEqual(page.input.attributes['aria-activedescendant'], before);
   page.dialog.listeners.keydown({key: 'ArrowUp', preventDefault() {}});
+  assert.equal(page.input.attributes['aria-activedescendant'], before);
   assert.equal(page.document.activeElement, page.input);
   page.input.listeners.compositionstart();
   page.type('not-a-match');

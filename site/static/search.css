@@ -21,8 +21,6 @@
 :root[data-theme="light"] .note-search::backdrop { background: rgba(37, 42, 45, .20); }
 .search-is-open { overflow: hidden; }
 .note-search-shell { display: flex; flex-direction: column; max-height: inherit; }
-.note-search-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.65rem .25rem; }
-.note-search-heading h2 { margin: 0; font: 400 .85rem/1.5 var(--body); color: var(--muted); }
 .note-search-close {
   display: grid; place-items: center; flex: 0 0 auto; width: 2.75rem; height: 2.75rem; margin-right: -.6rem;
   border: 1px solid transparent; border-radius: var(--r-4); color: var(--muted); background: transparent; cursor: pointer;
@@ -72,12 +70,11 @@
 .note-search-topics button:hover, .note-search-retry:hover { border-color: var(--muted); color: var(--ink); }
 .note-search-retry { margin-top: 1rem; }
 .note-search-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; padding: .9rem 1.65rem; border-top: 1px solid var(--rule); color: var(--muted); font: .75rem/1.6 var(--body); }
-.note-search-heading, .note-search-tools, .note-search-footer { flex-shrink: 0; }
+.note-search-tools, .note-search-footer { flex-shrink: 0; }
 .note-search button:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
 .note-search [hidden], [data-search-open][hidden] { display: none !important; }
 @media (max-width: 580px) {
   .note-search { width: calc(100vw - 2rem); margin-top: max(1rem, env(safe-area-inset-top)); max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: var(--r-6); }
-  .note-search-heading { padding: .65rem 1rem .15rem; }
   .note-search-field { gap: .75rem; margin: 0 1rem; }
   .note-search-field input { height: 3.75rem; font-size: 1.25rem; }
   .note-search-field input::placeholder { font-size: 1rem; }
@@ -91,7 +88,6 @@
 }
 @media (max-height: 480px) {
   .note-search { margin-top: .5rem; max-height: calc(100dvh - 1rem); }
-  .note-search-heading { padding-top: .25rem; }
   .note-search-field input { height: 3rem; }
   .note-search-tools { padding-top: .25rem; padding-bottom: .25rem; }
 }

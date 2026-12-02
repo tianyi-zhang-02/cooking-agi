@@ -107,8 +107,8 @@
     var terms = fold(query).split(" ").filter(Boolean);
     var positions = terms.map(function (term) { return clean.toLowerCase().indexOf(term); })
       .filter(function (position) { return position >= 0; });
-    var start = Math.max(0, (positions.length ? Math.min(...positions) : 0) - 32);
-    return (start ? "…" : "") + clean.slice(start, start + 150) + (clean.length > start + 150 ? "…" : "");
+    var start = Math.max(0, (positions.length ? Math.min(...positions) : 0) - 16);
+    return (start ? "…" : "") + clean.slice(start, start + 90) + (clean.length > start + 90 ? "…" : "");
   }
 
   if (typeof module !== "undefined" && module.exports) {
@@ -119,24 +119,26 @@
   var dialog = document.querySelector(".note-search");
   if (!dialog || typeof dialog.showModal !== "function") return;
   var language = window.SITE.lang === "en" ? "en" : "zh";
+  var LIMIT = 20;
   var copy = language === "zh" ? {
-    start: "从一个问题开始", hint: "中文概念、英文术语，都可以试试。",
+    start: "最近看过", hint: "中文概念、英文术语都能搜。试试：",
     loading: "正在查找…", empty: "还没找到这条笔记", emptyHint: "试试更短的关键词，或切换到「中英一起搜」。",
-    failed: "搜索暂时没加载出来", failedHint: "笔记还在，可以重试一次，或先从目录浏览。",
-    retry: "重新加载", count: " 篇笔记", single: " 篇笔记", limited: " · 显示前 12 篇"
+    failed: "搜索暂时没加载出来", failedHint: "笔记还在，可以重试一次，或先从侧栏浏览。",
+    retry: "重新加载", count: " 篇笔记", single: " 篇笔记", limited: " · 显示前 " + LIMIT + " 篇", notes: "笔记", sections: "小节"
   } : {
-    start: "Start with a question", hint: "Look up a concept, a model, or something you want to practice.",
+    start: "Recently read", hint: "Search a concept, a model or a term. Try:",
     loading: "Searching…", empty: "No matching notes yet", emptyHint: "Try a shorter term, or search both languages.",
-    failed: "Search couldn't load", failedHint: "You can try again, or browse the notes from the navigation.",
-    retry: "Try again", count: " notes", single: " note", limited: " · Showing the first 12"
+    failed: "Search couldn't load", failedHint: "You can try again, or browse the notes from the sidebar.",
+    retry: "Try again", count: " notes", single: " note", limited: " · Showing the first " + LIMIT, notes: "Notes", sections: "Sections"
   };
+  var SUGGEST = ["Attention", "KV cache", "RLHF", "LoRA"];
   var input = dialog.querySelector("input");
   var results = dialog.querySelector("ol");
   var empty = dialog.querySelector(".note-search-empty");
   var status = dialog.querySelector("[role=status]");
   var scopeButtons = Array.from(dialog.querySelectorAll("[data-search-scope]"));
   var openers = Array.from(document.querySelectorAll("[data-search-open]"));
-  var indexes = {}, allLanguages = false, request = 0, timer = null, composing = false, opener = null;
+  var indexes = {}, allLanguages = false, request = 0, timer = null, composing = false, opener = null, active = -1;
 
   // One file per language, versioned by its content: the other language loads only when asked
   // for, and a reader keeps the cached copy until the notes change.
@@ -185,16 +187,18 @@
   function emptyState(title, hint, suggestions, retry) {
     results.hidden = true;
     empty.hidden = false;
-    empty.replaceChildren(element("h3", "", title), element("p", "", hint));
+    setActive(-1);
+    var hintNode = element("p", "", hint);
+    empty.replaceChildren(element("h3", "", title), hintNode);
     if (suggestions) {
       var topics = element("div", "note-search-topics");
-      ["Attention", "CLIP", "RLHF", "LeetCode"].forEach(function (topic) {
+      SUGGEST.forEach(function (topic) {
         var button = element("button", "", topic);
         button.type = "button";
         button.addEventListener("click", function () { input.value = topic; input.focus(); render(); });
         topics.append(button);
       });
-      empty.append(topics);
+      hintNode.append(topics);
     }
     if (retry) {
       var button = element("button", "note-search-retry", copy.retry);
@@ -204,53 +208,114 @@
     }
   }
 
+  // one row of the list: an option the arrow keys reach with the cursor still in the field
+  function option(link) {
+    var row = element("li");
+    row.setAttribute("role", "option");
+    row.id = "note-search-option-" + results.querySelectorAll("[role=option]").length;
+    link.tabIndex = -1;
+    link.addEventListener("click", function () { dialog.close(); });   // a section on this page only scrolls
+    link.addEventListener("pointermove", function () { setActive(options().indexOf(row)); });
+    row.append(link);
+    results.append(row);
+  }
+
+  function options() { return Array.from(results.querySelectorAll("[role=option]")); }
+
+  function setActive(position) {
+    var rows = options();
+    active = rows.length ? Math.max(-1, Math.min(position, rows.length - 1)) : -1;
+    rows.forEach(function (row, index) {
+      row.classList.toggle("is-active", index === active);
+      row.setAttribute("aria-selected", String(index === active));
+    });
+    if (active >= 0) {
+      input.setAttribute("aria-activedescendant", rows[active].id);
+      rows[active].scrollIntoView({ block: "nearest" });
+    } else input.removeAttribute("aria-activedescendant");
+    input.setAttribute("aria-expanded", String(rows.length > 0 && !results.hidden));
+  }
+
+  function label(text) {
+    var item = element("li", "note-search-group", text);
+    item.setAttribute("role", "presentation");
+    results.append(item);
+  }
+
+  // nothing typed: the notes this browser read last, then a few words to try
+  function recent() {
+    var read = Array.from(document.querySelectorAll('#side-directory [data-lib-list="recent"] a.lib-item')).slice(0, 6);
+    if (!read.length) { emptyState(language === "zh" ? "从一个词开始" : "Start with a word", copy.hint, true); return; }
+    empty.hidden = true;
+    results.hidden = false;
+    label(copy.start);
+    read.forEach(function (item) {
+      var link = element("a", "note-search-result");
+      link.href = item.getAttribute("href");
+      var place = item.querySelector("small");
+      link.append(element("strong", "note-search-title", (item.querySelector("strong") || item).textContent.trim()));
+      if (place) link.append(element("span", "note-search-context", place.textContent.trim()));
+      option(link);
+    });
+    var tail = element("li", "note-search-tail");
+    tail.setAttribute("role", "presentation");
+    var tip = element("p", "", copy.hint);
+    var topics = element("span", "note-search-topics");
+    SUGGEST.forEach(function (topic) {
+      var button = element("button", "", topic);
+      button.type = "button";
+      button.addEventListener("click", function () { input.value = topic; input.focus(); render(); });
+      topics.append(button);
+    });
+    tip.append(topics);
+    tail.append(tip);
+    results.append(tail);
+    setActive(0);
+  }
+
   async function render() {
     clearTimeout(timer);
     var current = ++request;
     var query = input.value.trim();
     status.textContent = "";
     results.replaceChildren();
-    if (!query) { emptyState(copy.start, copy.hint, true); return; }
+    if (!query) { recent(); return; }
     emptyState(copy.loading, "");
     status.textContent = copy.loading;
     try {
       var index = await loadIndexes();
       if (current !== request || !dialog.open) return;
       var hits = rankNotes(index, query, language, allLanguages);
-      status.textContent = hits.length + (hits.length === 1 ? copy.single : copy.count) + (hits.length > 12 ? copy.limited : "");
+      status.textContent = hits.length + (hits.length === 1 ? copy.single : copy.count) + (hits.length > LIMIT ? copy.limited : "");
       if (!hits.length) { emptyState(copy.empty, copy.emptyHint); return; }
       empty.hidden = true;
       results.hidden = false;
       // notes named for the query first, then the sections that mention it (round 10)
-      var shown = hits.slice(0, 12);
+      var shown = hits.slice(0, LIMIT);
       var named = shown.filter(function (item) { return !item.heading; });
       var inSections = shown.filter(function (item) { return item.heading; });
       var ordered = named.concat(inSections);
       ordered.forEach(function (item, position) {
         if (named.length && inSections.length && (position === 0 || position === named.length)) {
-          var label = element("li", "note-search-group", position === 0 ? (language === "zh" ? "笔记" : "Notes") : (language === "zh" ? "小节" : "Sections"));
-          label.setAttribute("role", "presentation");
-          results.append(label);
+          label(position === 0 ? copy.notes : copy.sections);
         }
-        var row = element("li");
         var link = element("a", "note-search-result");
         var explicitLanguage = item.u === "index.html" && item.l === "en" ? "?lang=en" : "";
         link.href = (window.SITE.prefix || "") + item.u + explicitLanguage + (item.anchor ? "#" + encodeURIComponent(item.anchor) : "");
         link.lang = item.l;
-        // a section on the page already open only scrolls, so the dialog must step aside
-        link.addEventListener("click", function () { dialog.close(); });
-        // where the note sits on the map ("How a model runs · Stop 2 of 7"); a language tag only
-        // on a note in the other language, when both are searched
+        // the title (and the section a hit opens at); on the right, where the note sits ("topic · group"),
+        // with a language tag only on a note in the other language; under it, one line of the text
+        link.append(highlighted("strong", "note-search-title", item.t, query));
         var context = element("span", "note-search-context");
         context.append(highlighted("span", "note-search-category", item.s, query));
         if (item.l !== language) context.append(element("span", "note-search-language", item.l === "en" ? "EN" : "ZH"));
-        link.append(context, highlighted("strong", "note-search-title", item.t, query));
+        link.append(context);
         if (item.heading) link.append(highlighted("span", "note-search-section", item.heading, query));
         link.append(highlighted("span", "note-search-excerpt", excerpt(item.preview, query), query));
-        row.append(link);
-        results.append(row);
+        option(link);
       });
       dialog.querySelector(".note-search-body").scrollTop = 0;
+      setActive(0);
     } catch (error) {
       if (current !== request || !dialog.open) return;
       status.textContent = copy.failed;
@@ -263,11 +328,26 @@
     opener = trigger;
     var menu = document.querySelector(".icon-btn.menu");
     if (menu && menu.getAttribute("aria-expanded") === "true") { menu.click(); opener = menu; }
+    place(trigger);
     dialog.showModal();
     document.documentElement.classList.add("search-is-open");
     input.focus();
     input.select();
     render();
+  }
+
+  // on a wide screen the dialog opens over the field in the top bar, centred on it; elsewhere near the top
+  function place(trigger) {
+    if (!dialog.style) return;
+    dialog.style.removeProperty("left");
+    dialog.style.removeProperty("margin-left");
+    var field = trigger && trigger.closest && trigger.closest(".topbar .search-toggle");
+    if (!field || window.innerWidth < 900) return;
+    var box = field.getBoundingClientRect();
+    var width = Math.min(680, window.innerWidth - 32);
+    var left = Math.max(16, Math.min(box.left + box.width / 2 - width / 2, window.innerWidth - width - 16));
+    dialog.style.marginLeft = "0";
+    dialog.style.left = left + "px";
   }
 
   // start fetching the moment a reader reaches for search, not when the dialog opens
@@ -301,7 +381,8 @@
     clearTimeout(timer);
     results.replaceChildren();
     status.textContent = "";
-    emptyState(input.value.trim() ? copy.loading : copy.start, input.value.trim() ? "" : copy.hint, !input.value.trim());
+    if (!input.value.trim()) { render(); return; }     // back to the notes read last
+    emptyState(copy.loading, "");
     if (!composing) timer = setTimeout(render, 140);
   });
   scopeButtons.forEach(function (button) {
@@ -314,7 +395,7 @@
   dialog.addEventListener("keydown", function (event) {
     if (event.key === "Tab") {
       var controls = Array.from(dialog.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href]"))
-        .filter(function (control) { return !control.closest("[hidden]"); });
+        .filter(function (control) { return !control.closest("[hidden]") && control.tabIndex !== -1; });
       var boundary = event.shiftKey ? controls[0] : controls[controls.length - 1];
       if (controls.length && document.activeElement === boundary) {
         event.preventDefault();
@@ -328,18 +409,16 @@
       dialog.close();
       return;
     }
-    var links = Array.from(results.querySelectorAll("a"));
-    var focused = document.activeElement;
-    if (!links.length || (focused !== input && !links.includes(focused))) return;
+    var rows = options();
+    if (!rows.length || document.activeElement !== input || results.hidden) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      var position = links.indexOf(focused);
-      if (event.key === "ArrowDown") links[(position + 1) % links.length].focus();
-      else if (position === 0) input.focus();
-      else links[position < 0 ? links.length - 1 : position - 1].focus();
-    } else if (event.key === "Enter" && focused === input) {
+      setActive((active + (event.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length);
+    } else if (event.key === "Enter" && active >= 0) {
       event.preventDefault();
-      links[0].click();
+      var link = rows[active].querySelector("a");
+      if (event.metaKey || event.ctrlKey) window.open(link.href, "_blank", "noopener");
+      else link.click();
     }
   });
   document.addEventListener("keydown", function (event) {

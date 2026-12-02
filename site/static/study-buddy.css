@@ -34,6 +34,9 @@ body:has(> .study-buddy:not([hidden])) :is(.home-foot, .page-foot) { padding-bot
   transition: opacity .25s ease, transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 .sb-avatar:hover { transform: translateY(-3px); }
+/* round 11: closed, the buddy is a small grey window that takes its colour back when pointed at */
+.study-buddy:not(.is-open) .sb-avatar { width: 36px; height: 36px; filter: saturate(0); opacity: .72; box-shadow: none; }
+.study-buddy:not(.is-open) .sb-avatar:is(:hover, :focus-visible) { filter: none; opacity: 1; }
 .study-buddy.is-open .sb-avatar { opacity: 0; transform: scale(.6); pointer-events: none; visibility: hidden; }
 .study-buddy button:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
 
