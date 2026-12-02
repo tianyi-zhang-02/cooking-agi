@@ -72,7 +72,7 @@ class ReleaseRoadmapTests(unittest.TestCase):
                     header = build.page_header_html(page)
                     self.assertNotIn('data-prep-note', header)
                     self.assertNotIn('page-position', header)
-                    self.assertIn('aria-hidden="true"></i>开始</div>' if language == 'zh' else 'aria-hidden="true"></i>Start</div>', header)
+                    self.assertNotIn('class="crumbs"', header)        # a site page belongs to no topic
                     build.build_page(page, [], nav['site']['repo'], known)
                     self.assertNotIn('.md)', page.body)
                     self.assertNotIn('<script', page.body)

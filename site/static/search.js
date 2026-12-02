@@ -221,7 +221,17 @@
       if (!hits.length) { emptyState(copy.empty, copy.emptyHint); return; }
       empty.hidden = true;
       results.hidden = false;
-      hits.slice(0, 12).forEach(function (item) {
+      // notes named for the query first, then the sections that mention it (round 10)
+      var shown = hits.slice(0, 12);
+      var named = shown.filter(function (item) { return !item.heading; });
+      var inSections = shown.filter(function (item) { return item.heading; });
+      var ordered = named.concat(inSections);
+      ordered.forEach(function (item, position) {
+        if (named.length && inSections.length && (position === 0 || position === named.length)) {
+          var label = element("li", "note-search-group", position === 0 ? (language === "zh" ? "笔记" : "Notes") : (language === "zh" ? "小节" : "Sections"));
+          label.setAttribute("role", "presentation");
+          results.append(label);
+        }
         var row = element("li");
         var link = element("a", "note-search-result");
         var explicitLanguage = item.u === "index.html" && item.l === "en" ? "?lang=en" : "";

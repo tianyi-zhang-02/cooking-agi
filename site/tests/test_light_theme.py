@@ -55,8 +55,8 @@ class LightThemeTests(unittest.TestCase):
 
     def test_dark_theme_is_a_lifted_near_black_with_one_reading_colour(self):
         tokens = declarations(STYLE, ":root")
-        self.assertEqual(tokens["--paper"], "#13151C")    # 靛: a grey that leans blue-violet, not near-black
-        self.assertEqual(tokens["--ink-soft"], "#C8CDDC")
+        self.assertEqual(tokens["--paper"], "#111316")    # round 10: a neutral near-black; the default page is white
+        self.assertEqual(tokens["--ink-soft"], "#BEC2CA")
         for theme in (":root", ':root[data-theme="light"]'):
             values = declarations(STYLE, theme)
             ratio = contrast(values["--ink-soft"], values["--paper"])

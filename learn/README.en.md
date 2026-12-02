@@ -1,12 +1,10 @@
-# All notes
+# Learning routes
 
 <span id="study-notes"></span>
 
 [中文](README.md) · **English**
 
-The notes are arranged in six areas. How it works, How it runs, Using it and Building it each hold tracks, read stop by stop, one idea per stop; Go deeper and Still moving are shelves, read in any order. Open any name below.
-
-<!-- widget:area-index -->
+To read in order, follow a route: each one puts a few notes in sequence, so you finish one and go on to the next. Every note is also listed by topic in the sidebar, so you can step off at any point.
 
 <nav class="study-route reading-entry" aria-label="Choose a reading route">
 <a href="#start-with-the-foundations"><strong>Start from scratch</strong><span>Follow a computation, then a training update.</span></a>
@@ -18,7 +16,7 @@ For hands-on work, try the experiments alongside the notes. The [reading routes]
 
 ## Start with the foundations
 
-Below are the tracks of the four areas. Each track is a line of stops in reading order; the top of every stop says which track it is on, what to read first, and where to go next. If vectors, losses, and gradients are still unfamiliar, start at the first stop of the first track, [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
+Each route below lists its notes in reading order. If vectors, losses, and gradients are still unfamiliar, start at the first note of the first route, [linear models to neural networks](../00-foundations/from-linear-to-neural.en.md). Pair your reading with the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
 
 <!-- widget:track-map -->
 

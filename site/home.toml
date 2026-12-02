@@ -25,35 +25,35 @@ fine_en = "No sign-in. Where you are and what you saved stay in this browser."
 reading_zh = "正在读中文版"
 reading_en = "Reading in English"
 
-[example]   # 例 01: the paper band. One small model, followed through the home page and two stops
+[example]   # 例 01 on the home page: one small model, drawn twice (the line and its errors, the loss curve), one step by hand
 zh = "例 01：一步训练，手算一遍"
 en = "Example 01: one training step, by hand"
-text_zh = "全站用同一个小模型讲到底：输入 1 和 2，目标 2 和 4，起点 weight = 1。首页先算一步；“优化器”和“训练循环”两站换个角度再看它。"
-text_en = "One small model runs through the site: inputs 1 and 2, targets 2 and 4, starting at weight = 1. Work one step here; the optimizers and training-loop stops look at the same model another way."
-label_zh = "01 · 首页 · 一步训练"
-label_en = "01 · Home · one training step"
+lead_zh = "输入 1 和 2，目标 2 和 4，从 weight = 1 开始。拖动直线或曲线上的点，看误差怎么变；再按“走一步”，沿梯度更新一次。"
+lead_en = "Inputs 1 and 2, targets 2 and 4, starting at weight = 1. Drag the line or the point on the curve to see the errors change, then take one step down the gradient."
+panels_zh = ["预测和误差", "loss 和梯度"]
+panels_en = ["Predictions and errors", "Loss and gradient"]
+terms_zh = ["预测", "loss", "梯度", "走一步后"]
+terms_en = ["Prediction", "Loss", "Gradient", "After a step"]
+marks_zh = ["现在", "走一步后", "走过的点"]
+marks_en = ["Now", "After a step", "Earlier steps"]
+step_zh = "走一步"
+step_en = "Take a step"
+reset_zh = "重来"
+reset_en = "Reset"
 optimizer = "00-foundations/deep-dives/optimizers.md"
-optimizer_label_zh = "02 · 模型怎么学 · 优化器"
-optimizer_label_en = "02 · How a model learns · Optimizers"
-optimizer_lead_zh = "同一个梯度，走一步："
-optimizer_lead_en = "The same gradient, one step:"
-optimizer_note_zh = "Adam 的第一步只走学习率那么远，和梯度多大无关。"
-optimizer_note_en = "Adam's first step moves exactly the learning rate, however large the gradient."
-optimizer_read_zh = "读“优化器” →"
-optimizer_read_en = "Read Optimizers →"
 loop = "00-foundations/pytorch/training-loop.md"
-loop_label_zh = "03 · 从公式到代码 · 训练循环"
-loop_label_en = "03 · From formulas to code · Training loop"
-loop_read_zh = "读“训练循环” →"
-loop_read_en = "Read Training loop →"
+more_zh = "同一个模型，换个角度："
+more_en = "The same model, another way:"
+optimizer_read_zh = "优化器：SGD 和 Adam 各走一步"
+optimizer_read_en = "Optimizers: one step of SGD and of Adam"
+loop_read_zh = "训练循环：这一步写成 PyTorch"
+loop_read_en = "Training loop: this step in PyTorch"
 inputs = [1, 2]
 targets = [2, 4]
 weight = 1
 rates = [0.1, 1]          # the lesson's step, then the one it warns about
 lesson = "learn/start-small.md#prediction"
 update = "learn/start-small.md#update"
-steps_zh = ["预测", "算 loss", "更新参数"]
-steps_en = ["Predict", "Loss", "Update"]
 columns_zh = ["输入", "目标", "预测", "误差的平方"]
 columns_en = ["Input", "Target", "Prediction", "Squared error"]
 rule_zh = "预测 = weight × 输入"
@@ -70,18 +70,16 @@ better_zh = "loss 变小了：在训练数据上更合适了。"
 better_en = "Loss went down: the weight fits the training data better."
 worse_zh = "步子太大，越过了最低点，loss 反而变大。"
 worse_en = "The step is too large: it overshoots, and loss goes up."
-next_zh = ["下一步：算 loss →", "下一步：更新参数 →", "从头再来"]
-next_en = ["Next: take the loss →", "Next: update the weight →", "Start over"]
-curve_zh = "loss 随 weight 的变化"
-curve_en = "Loss against weight"
+still_zh = "梯度是 0：已经在最低点，这一步不动。"
+still_en = "The gradient is 0: this is the minimum, so the step goes nowhere."
 slope_zh = "斜率"
 slope_en = "slope"
 axis_zh = ["weight", "loss"]
 axis_en = ["weight", "loss"]
 caption_zh = "数字和起步路线里的算例一致；梯度这一步的推导见[为什么往这个方向改](learn/start-small.md#update)。"
 caption_en = "The numbers are the worked example in Starting out; the gradient step is derived in [why the weight moves this way](learn/start-small.md#update)."
-read_zh = "读这一课"
-read_en = "Read the lesson"
+read_zh = "读这一课 →"
+read_en = "Read the lesson →"
 
 # The red band: every note in its area (build.py area_index_html counts them from site/nav.toml)
 [areas]

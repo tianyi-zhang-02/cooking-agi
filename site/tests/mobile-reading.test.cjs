@@ -168,7 +168,7 @@ test('lazy images are enhanced once; icons and unsupported dialogs are left alon
   assert.equal(mount('en', {noDialog: true}).article.querySelector('.figure-expand'), null);
 });
 
-test('a reading page keeps the directory in a drawer on wide screens too', () => {
+test('round 10: on wide screens the sidebar stays beside the note, never a drawer', () => {
   const start = app.indexOf('  var side = $("#side")');
   const end = app.indexOf('  /* ---------------------------------------------------------- code copy */', start);
   const root = new Element('html');
@@ -183,10 +183,10 @@ test('a reading page keeps the directory in a drawer on wide screens too', () =>
     root, LANG: 'zh', document: {body, activeElement: null, addEventListener() {}},
     matchMedia: () => wide, $: selector => ({'#side': side, '.side-scrim': scrim, '.icon-btn.menu': menu})[selector], $$: () => []
   });
-  assert.equal(side.inert, true);
+  assert.equal(side.inert, false);
   menu.events.click();
-  assert.equal(root.classList.contains('drawer-is-open'), true);
-  assert.equal(scrim.hidden, false);
+  assert.equal(root.classList.contains('drawer-is-open'), false);
+  assert.equal(scrim.hidden, true);
 });
 
 test('animated SVG updates do not repeatedly rescan the article', () => {

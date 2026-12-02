@@ -1,10 +1,8 @@
-# 全部笔记
+# 学习路线
 
 **中文** · [English](README.en.md)
 
-笔记分成六个区。原理、运行、应用、动手四个区各有几条学习线，按站读，每站讲清楚一个概念；延伸和前沿是书架，不排站，挑着读。点下面任何一个名字就能打开。
-
-<!-- widget:area-index -->
+想按顺序读，就跟一条路线走：每条路线把几篇笔记排好先后，读完一篇接下一篇。全部笔记也都按主题列在左边，随时可以跳出去读别的。
 
 <nav class="study-route reading-entry" aria-label="选择阅读方式">
 <a href="#_1"><strong>从头开始</strong><span>按顺序读，先弄懂一次计算和更新。</span></a>
@@ -16,7 +14,7 @@
 
 ## 从基础开始 {#_1}
 
-下面是四个区的学习线。每条线按阅读顺序排了几站；文章顶部会标出它在哪条线的第几站、先读哪一篇、下一站去哪。向量、loss 和梯度还不熟，从第一条线的第一站[从线性模型到神经网络](../00-foundations/from-linear-to-neural.md)开始。阅读时可以配合 [PyTorch 小实验](../00-foundations/pytorch/README.md)。
+下面每条路线按阅读顺序排了几篇。向量、loss 和梯度还不熟，从第一条路线的第一篇[从线性模型到神经网络](../00-foundations/from-linear-to-neural.md)开始。阅读时可以配合 [PyTorch 小实验](../00-foundations/pytorch/README.md)。
 
 <!-- widget:track-map -->
 

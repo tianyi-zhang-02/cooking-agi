@@ -21,8 +21,7 @@ class Elements(HTMLParser):
 
 
 class SidebarTests(unittest.TestCase):
-    """The drawer is one map: Start, then each track's stops in order, then the track's other notes
-    folded under "More notes"; areas without stops list their groups; nothing drops out."""
+    """The reading-state guard in sidebar.js, checked on a small made-up catalogue."""
 
     def setUp(self):
         self.old_nav = build.NAV
@@ -71,62 +70,6 @@ class SidebarTests(unittest.TestCase):
     def notes(self, markup):
         return [attrs["data-note"] for tag, attrs in Elements(markup).elements if "data-note" in attrs]
 
-    def test_stops_come_first_in_track_order_then_the_other_notes(self):
-        markup = self.render()
-        self.assertEqual(self.notes(markup)[:2], ["learn/models/example.md", "learn/core/example.md"])
-        self.assertIn('<span class="stop-n">01</span><span class="drawer-name">第一站</span>', markup)
-        more = markup[markup.index('data-grp="more-models"'):]
-        self.assertIn("更多笔记", more)
-        self.assertLess(more.index("learn/core/README.md"), more.index("learn/models/README.md"))
-        self.assertIn('<span class="drawer-sub">learn/core</span>', more)   # the old group, without "01 ·"
-
-    def test_every_note_is_listed_once_including_those_on_no_track(self):
-        notes = self.notes(self.render())
-        self.assertEqual(len(notes), len(set(notes)))
-        self.assertEqual(set(notes), set(build.BY_SRC))
-        self.assertIn('data-track="other"', self.render())
-
-    def test_the_current_stop_shows_its_position_and_only_its_own_fold_opens(self):
-        elements = Elements(self.render()).elements
-        self.assertIn("2 / 2", self.render())
-        self.assertFalse(any(tag == "details" and "open" in attrs for tag, attrs in elements))
-        active = [attrs for tag, attrs in elements if tag == "a" and attrs.get("class") == "active"]
-        self.assertEqual(len(active), 1)
-        self.assertEqual(active[0]["aria-current"], "page")
-        readme = self.sections[0]["pages"][0]["zh"]   # not a stop: its "More notes" opens
-        opened = [attrs["data-grp"] for tag, attrs in Elements(self.render(readme)).elements if tag == "details" and "open" in attrs]
-        self.assertEqual(opened, ["more-models"])
-        self.assertIn("2 站", self.render(readme))
-
-    def test_an_area_without_stops_lists_its_groups(self):
-        markup = self.render()
-        area = markup[markup.index('data-track="deeper"'):markup.index('data-track="other"')]
-        self.assertIn("延伸阅读", area)
-        self.assertIn('data-grp="extra"', area)
-        self.assertIn("<summary>强化学习", area)
-
-    def test_bilingual_links_share_bookmark_identity(self):
-        versions = [self.notes(self.render(self.sections[0]["pages"][1][language])) for language in ["zh", "en"]]
-        self.assertEqual(versions[0], versions[1])
-        markup = self.render(self.sections[0]["pages"][1]["en"])
-        self.assertIn("example.en.html", markup)
-        self.assertIn("Find this note", markup)
-        self.assertIn("More notes", markup)
-        self.assertNotIn("定位本篇", markup)
-
-    def test_titles_escaped(self):
-        markup = self.render()
-        self.assertIn("&lt;example&gt;", markup)
-        self.assertNotIn("<example>", markup)
-
-    def test_controls_have_no_javascript_fallback(self):
-        elements = Elements(self.render()).elements
-        controls = next(attrs for tag, attrs in elements if attrs.get("class") == "side-directory-actions")
-        self.assertIn("hidden", controls)
-        self.assertTrue(any(tag == "details" for tag, attrs in elements))
-        ids = [attrs["id"] for tag, attrs in elements if "id" in attrs]
-        self.assertEqual(len(ids), len(set(ids)))
-
     @unittest.skipUnless(shutil.which("node"), "Node is required for sidebar state tests")
     def test_reading_state_is_bounded_and_filters_untrusted_values(self):
         script = """
@@ -143,6 +86,54 @@ assert.equal(bounded.recent.length, 8);
         result = subprocess.run([shutil.which("node"), "-e", script,
                                  str(build.ROOT / "site/static/sidebar.js")], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+
+class TopicSidebarTests(unittest.TestCase):
+    """Round 10: the sidebar on the real catalogue. Three views, every note once under its topic, the
+    same notes in both languages, and titles escaped."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pages, cls.sections = build.discover(build.load_nav())
+
+    def render(self, source="00-foundations/core/multi-head-attention.md", language="zh"):
+        return build.sidebar_html(build.BY_SRC[source][language], self.sections, build.NAV.get("group", []))
+
+    def notes(self, markup):
+        return [attrs["data-note"] for tag, attrs in Elements(markup).elements if "data-note" in attrs]
+
+    def test_both_languages_list_the_same_notes_with_the_same_bookmark_ids(self):
+        zh, en = self.render(language="zh"), self.render(language="en")
+        self.assertEqual(self.notes(zh), self.notes(en))
+        ids = lambda markup: [attrs["data-progress-id"] for tag, attrs in Elements(markup).elements if "data-progress-id" in attrs]
+        self.assertEqual(ids(zh), ids(en))
+        self.assertIn("multi-head-attention.en.html", en)
+        for word in ("Topics", "Recent", "Saved"):
+            self.assertIn(word, en)
+        self.assertNotIn("最近", en)
+
+    def test_views_start_on_topics_and_ids_are_unique(self):
+        elements = Elements(self.render()).elements
+        panels = {attrs["data-lib-panel"]: attrs for tag, attrs in elements if "data-lib-panel" in attrs}
+        self.assertEqual(set(panels), {"topics", "recent", "saved"})
+        self.assertNotIn("hidden", panels["topics"])
+        self.assertIn("hidden", panels["recent"])
+        self.assertIn("hidden", panels["saved"])
+        ids = [attrs["id"] for tag, attrs in elements if "id" in attrs]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(any(tag == "details" for tag, attrs in elements))
+
+    def test_titles_are_escaped(self):
+        page = build.BY_SRC["00-foundations/core/bert.md"]["zh"]
+        old = page.title
+        try:
+            page.title = 'A & B <example> "title"'
+            markup = self.render()
+        finally:
+            page.title = old
+        self.assertIn("&lt;example&gt;", markup)
+        self.assertNotIn("<example>", markup)
 
 
 if __name__ == "__main__":

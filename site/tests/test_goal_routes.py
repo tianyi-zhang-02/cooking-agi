@@ -54,18 +54,15 @@ class GoalRoutesTests(unittest.TestCase):
             self.assertNotIn("onclick", cards)
             self.assertNotIn("<button", cards)
 
-    def test_the_drawer_starts_with_the_route_finder(self):
-        # "Find a route for your goal" sits in the drawer's Start group on every page, once
-        for source in ("learn/README.md", "learn/choose-your-path.md", "00-foundations/core/decoding.md"):
-            for language in ("zh", "en"):
-                page = self.catalog[source][language]
-                markup = build.sidebar_html(page, self.sections, self.nav["group"])
-                start = markup[markup.index('class="drawer-start"'):markup.index('</li></ul></li>', markup.index('class="drawer-start"'))]
-                suffix = "" if language == "zh" else ".en"
-                self.assertEqual(start.count(f'href="{page.rel(f"learn/choose-your-path{suffix}.html")}"'), 1)
-                self.assertNotIn('class="side-route-link"', markup)
-                self.assertNotIn("learn/coverage", start)      # the authors' coverage table is in the footer
-                self.assertIn(f"choose-your-path{suffix}.md", self.catalog["learn/README.md"][language].src.read_text())
+    def test_the_routes_page_leads_to_the_route_finder(self):
+        # round 10: the sidebar lists notes by topic; "Find a route for your goal" is linked from the
+        # learning routes page, and the authors' coverage table stays in the footer, not the sidebar
+        for language in ("zh", "en"):
+            suffix = "" if language == "zh" else ".en"
+            self.assertIn(f"choose-your-path{suffix}.md", self.catalog["learn/README.md"][language].src.read_text())
+            markup = build.sidebar_html(self.catalog["00-foundations/core/decoding.md"][language], self.sections, self.nav["group"])
+            self.assertNotIn("learn/coverage", markup)
+            self.assertNotIn('class="side-route-link"', markup)
 
     def test_all_guide_note_links_exist_and_stay_in_language(self):
         for language in ("zh", "en"):

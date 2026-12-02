@@ -20,28 +20,22 @@
    primary button, and a lighter lavender carries links and labels. */
 :root {
   color-scheme: dark;
-  --paper: #13151C; --panel: #1A1D26;
-  --ink: #E3E6F0; --ink-soft: #C8CDDC; --muted: #8F96AA; --faint: #6F768A;
-  --rule: #2A2F3D; --rule-soft: #20242F;
-  --link: #C3CAFF; --link-hover: #E0E4FF;
-  --ember: #8D9CFF; --ember-bg: rgba(141, 156, 255, .12); --on-ember: #13151C;
-  --ember-soft: #C3CAFF;   /* the accent's lighter step: links and labels */
-  --code-bg: #171A22; --mark: rgba(141, 156, 255, .22);
-  /* the home bands: a raised surface, and one band tinted with the indigo (8%) */
-  --band-paper: #1A1D26; --band-paper-2: #20242F; --band-ink: #E3E6F0; --band-muted: #8F96AA; --band-rule: #2A2F3D;
-  --band-red: #1D202E;
-  /* one soft hue per area, for the drawings on the cover and the track cards */
+  --paper: #111316; --panel: #181A1F;
+  --ink: #DADCE1; --ink-soft: #BEC2CA; --muted: #9196A1; --faint: #858A95;
+  --rule: #2A2D34; --rule-soft: #1F2126;
+  --link: #8FA9FF; --link-hover: #B5C6FF;
+  --ember: #7E9BFF; --ember-bg: rgba(126, 155, 255, .13); --on-ember: #111316;
+  --ember-soft: #A9BBFF;
+  --code-bg: #16181C; --mark: rgba(126, 155, 255, .22);
+  --band-paper: #181A1F; --band-paper-2: #1F2126; --band-ink: #DADCE1; --band-muted: #9196A1; --band-rule: #2A2D34;
+  --band-red: #1A1D24;
   --hue-works: #B7C0E8; --hue-runs: #9FC9C4; --hue-uses: #C6B7E2; --hue-builds: #D9C3A5;
-  /* states, the same in both themes: a wrong step in a widget, an open question, a star */
-  --bad: #d6455a; --warn: #e9a23b; --star: #f5b83d;
-  /* data in the labs' drawings: Q = blue (attention), K = warm (FFN, experts, what changes), V = green
-     (embeddings, what is kept); --c-on is text on a full-strength cell. Reader palettes leave these alone.
-     The blue is a more saturated sibling of --link, and the trio passes the CVD and contrast checks
-     on both surfaces. */
-  --c-q: #4a8ad4; --c-q-soft: rgba(74, 138, 212, .15);
-  --c-k: #d9622b; --c-k-soft: rgba(217, 98, 43, .16);
-  --c-v: #199e70; --c-v-soft: rgba(25, 158, 112, .16);
-  --c-on: #14161a;
+  --bad: #E0566A; --warn: #e9a23b; --star: #F4C553;
+  /* data in the labs' drawings, tied to the words in the text: query blue, key amber, value green */
+  --c-q: #6E9BFF; --c-q-soft: rgba(110, 155, 255, .16);
+  --c-k: #F0A64A; --c-k-soft: rgba(240, 166, 74, .16);
+  --c-v: #3FCB91; --c-v-soft: rgba(63, 203, 145, .16);
+  --c-on: #111316;
   --shadow: none;
   --elev-search: 0 12px 40px #0003;
   --elev-reader: 0 20px 60px -30px rgba(0, 0, 0, .45);
@@ -58,23 +52,25 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #ECEEF4; --panel: #F6F7FB;
-  --ink: #12141C; --ink-soft: #2A2F3D; --muted: #565D71; --faint: #5F667A;
-  --rule: #D5D9E4; --rule-soft: #E2E5ED;
-  --link: #3B4BD6; --link-hover: #2B39B0;
-  --ember: #3B4BD6; --ember-bg: rgba(59, 75, 214, .09); --on-ember: #FFFFFF;
-  --ember-soft: #3B4BD6;
-  --code-bg: #E8EBF2; --mark: rgba(59, 75, 214, .14);
-  --band-paper: #F6F7FB; --band-paper-2: #FFFFFF; --band-ink: #12141C; --band-muted: #565D71; --band-rule: #D5D9E4;
-  --band-red: #DEE1F2;
+  --paper: #FFFFFF; --panel: #F7F8FA;
+  --ink: #15171C; --ink-soft: #373C47; --muted: #5F6573; --faint: #686E7C;
+  --rule: #E5E7EB; --rule-soft: #EEF0F2;
+  --link: #2E5BEA; --link-hover: #1F45C2;
+  --ember: #2E5BEA; --ember-bg: rgba(46, 91, 234, .08); --on-ember: #FFFFFF;
+  --ember-soft: #2E5BEA;
+  --code-bg: #F4F5F7; --mark: rgba(46, 91, 234, .12);
+  --band-paper: #F7F8FA; --band-paper-2: #FFFFFF; --band-ink: #15171C; --band-muted: #5F6573; --band-rule: #E5E7EB;
+  --band-red: #EEF2FE;
   --hue-works: #4F5A8C; --hue-runs: #3F6E69; --hue-uses: #6A5590; --hue-builds: #7D6440;
-  --c-q: #2b6aa6; --c-q-soft: rgba(43, 106, 166, .10);
-  --c-k: #c8501e; --c-k-soft: rgba(200, 80, 30, .10);
-  --c-v: #16996b; --c-v-soft: rgba(22, 153, 107, .10);
+  --bad: #D23F55; --star: #E2A100;
+  /* query blue, key amber, value green: the same three colours as the words they stand for in the text */
+  --c-q: #2F6FEB; --c-q-soft: rgba(47, 111, 235, .10);
+  --c-k: #B86A0C; --c-k-soft: rgba(194, 118, 18, .12);
+  --c-v: #1A8F60; --c-v-soft: rgba(30, 154, 105, .11);
   --c-on: #ffffff;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05);
   --elev-search: 0 16px 56px rgba(37, 42, 45, .14);
-  --elev-3: 0 30px 70px -28px rgba(20, 16, 8, .28);
+  --elev-3: 0 30px 70px -28px rgba(16, 24, 40, .28);
 }
 
 /* ---------------------------------------------------------------- type and spacing scale

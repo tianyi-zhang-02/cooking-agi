@@ -66,8 +66,9 @@ class InterfaceTests(unittest.TestCase):
 
     def test_the_sites_own_touches_stay(self):
         template = (build.SITE / "template.html").read_text(encoding="utf-8")
-        self.assertIn('<canvas class="sky"', template)
-        self.assertIn("static/sky.js", template)
+        # round 10: white paper; the night sky behind the page is gone, the shell's own stylesheet comes last
+        self.assertNotIn('<canvas class="sky"', template)
+        self.assertLess(template.index("static/reading-room.css"), template.index("static/shell.css"))
         self.assertIn('<div class="reading-progress"', template)
         reading = css("reading.css")
         self.assertIn("the ember", reading)                                   # the reading layout's own promise

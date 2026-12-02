@@ -66,8 +66,10 @@ class StudyNavigationTests(unittest.TestCase):
         self.assertIn('class="side-search" data-search-open hidden', template)
         self.assertNotIn("{{subtabs}}", template)
         self.assertNotIn("search-launch", template)
-        # one area: nothing to choose between, so the top bar shows no tabs
-        self.assertEqual(build.tabs_html(self.chinese["learn/README.md"]), "")
+        # round 10: the top bar's four places, the routes page marked as the current one
+        tabs = build.tabs_html(self.chinese["learn/README.md"])
+        self.assertEqual(tabs.count("<a "), 4)
+        self.assertIn("class=active aria-current=page><span>学习路线</span>", tabs)
 
     def test_papers_leave_primary_navigation_without_breaking_old_urls(self):
         for source in ('papers/README.md', 'EDITORIAL.md'):
@@ -78,7 +80,7 @@ class StudyNavigationTests(unittest.TestCase):
         for page in (self.chinese['learn/README.md'], self.chinese['learn/README.md'].sibling):
             sidebar = build.sidebar_html(page, self.sections, self.nav['group'])
             self.assertNotIn('data-grp="reference"', sidebar)
-            self.assertIn('data-track="code"', sidebar)                       # the exercises sit on their track
+            self.assertIn('data-topic="basics"', sidebar)                     # the exercises sit in Foundations
             self.assertIn('data-note="learn/ml-exercises/README.md"', sidebar)
             self.assertNotIn('data-note="papers/README.md"', sidebar)
 

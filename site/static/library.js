@@ -1,0 +1,352 @@
+/* The reader's library (round 10): the sidebar's three views, the four marks on every note link, the
+   home page's "continue reading" and saved list, the topic pages' filters and sort, and the line under
+   a note's title that says how far this browser got.
+
+   Everything comes from the reading records this browser already keeps (PreparationProgress):
+     position-<lang>-note-<id>  {anchor, updatedAt}  the last section reached in a note
+     reads-YYYYMMDD             {notes: {id: count}}  which notes were opened that day
+     bookmark-note-<id>         {saved, updatedAt}    saved notes
+   How far a note is read is the reached section's place among its h2 sections
+   (static/note-headings.<lang>.json). Nothing leaves the browser. */
+(function (scope) {
+  'use strict';
+  const DAY = /^reads-(\d{4})(\d{2})(\d{2})$/;
+  const POSITION = /^position-(zh|en)-(note-[a-f0-9]{16})$/;
+  const BOOKMARK = /^bookmark-(note-[a-f0-9]{16})$/;
+
+  /* id -> {when (ms, last opened), anchor, saved, savedAt} from the records; pure, for tests */
+  function readState(records, lang) {
+    const out = {};
+    const of = id => (out[id] = out[id] || {when: 0, anchor: '', saved: false, savedAt: 0});
+    for (const [key, record] of Object.entries(records || {})) {
+      let match = DAY.exec(key);
+      if (match && record && record.notes) {
+        const day = Date.UTC(+match[1], +match[2] - 1, +match[3], 12);
+        for (const [id, count] of Object.entries(record.notes)) {
+          if (/^note-[a-f0-9]{16}$/.test(id) && count > 0) { const s = of(id); s.when = Math.max(s.when, day); }
+        }
+        continue;
+      }
+      match = POSITION.exec(key);
+      if (match && record && typeof record.anchor === 'string') {
+        const s = of(match[2]);
+        const at = Date.parse(record.updatedAt) || 0;
+        if (match[1] === lang && (!s.anchorAt || at > s.anchorAt)) { s.anchor = record.anchor; s.anchorAt = at; }
+        s.when = Math.max(s.when, at);
+        continue;
+      }
+      match = BOOKMARK.exec(key);
+      if (match && record && record.saved === true) {
+        const s = of(match[1]);
+        s.saved = true;
+        s.savedAt = Date.parse(record.updatedAt) || 0;
+      }
+    }
+    return out;
+  }
+
+  /* how far: 0 (opened) .. 1 (reached the last section); null if never opened */
+  function fraction(state, headings) {
+    if (!state || !state.when) return null;
+    const anchors = headings ? Object.keys(headings) : [];
+    const index = state.anchor ? anchors.indexOf(state.anchor) : -1;
+    if (index < 0 || !anchors.length) return 0.08;
+    return Math.min(1, (index + 1) / anchors.length);
+  }
+
+  /* the mark a note gets: 'done' | 'half' | '' (never opened) */
+  function markOf(p) { return p === null ? '' : p >= 1 ? 'done' : 'half'; }
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = {readState, fraction, markOf}; return; }
+
+  const doc = scope.document;
+  const progress = scope.PreparationProgress;
+  const zh = (doc.documentElement.lang || '').startsWith('zh');
+  const lang = zh ? 'zh' : 'en';
+  const say = (chinese, english) => (zh ? chinese : english);
+  const base = new URL((scope.SITE && scope.SITE.prefix) || './', location.href);
+  let headings = null, headingsLoading = null;
+
+  function records() {
+    try { return (progress && progress.getState && progress.getState()?.workspace?.records) || {}; } catch (error) { return {}; }
+  }
+  function loadHeadings() {
+    if (headings || headingsLoading) return headingsLoading || Promise.resolve(headings);
+    headingsLoading = fetch(new URL(`static/note-headings.${lang}.json`, base)).then(r => (r.ok ? r.json() : {}))
+      .catch(() => ({})).then(data => { headings = data || {}; headingsLoading = null; return headings; });
+    return headingsLoading;
+  }
+
+  /* every note this page links to with an id: title, href, topic (from the sidebar's tree) */
+  function catalog() {
+    const notes = new Map();
+    doc.querySelectorAll('#side-directory .lib-tree a[data-progress-id]').forEach(link => {
+      const topic = link.closest('.lib-topic');
+      if (!notes.has(link.dataset.progressId)) {
+        notes.set(link.dataset.progressId, {
+          id: link.dataset.progressId, href: link.getAttribute('href'), current: link.classList.contains('active'),
+          title: link.getAttribute('title') || link.textContent.trim(), short: (link.querySelector('.drawer-name') || link).textContent.trim(),
+          topic: topic ? topic.dataset.topicName : '', color: topic ? topic.style.getPropertyValue('--topic') : '',
+          updated: Date.parse(link.dataset.updated || '') || 0});
+      }
+    });
+    return notes;
+  }
+
+  function mark(element, state, p, updated) {
+    const kind = markOf(p);
+    element.classList.toggle('is-done', kind === 'done');
+    element.classList.toggle('is-half', kind === 'half');
+    element.classList.toggle('is-saved', Boolean(state && state.saved));
+    element.classList.toggle('is-new', Boolean(state && state.when && updated && updated > state.when + 36e5 * 24));
+    if (kind === 'half') element.style.setProperty('--p', Math.max(.12, p).toFixed(2));
+    else element.style.removeProperty('--p');
+  }
+
+  function el(tag, cls, text) {
+    const node = doc.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function when(ms) {
+    const days = Math.floor((Date.now() - ms) / 864e5);
+    if (days < 1) return new Date(ms).toTimeString().slice(0, 5);
+    if (days < 2) return say('昨天', 'yesterday');
+    if (days < 7) return say(`${days} 天前`, `${days} days ago`);
+    const d = new Date(ms);
+    return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function item(note, state, p) {
+    const link = el('a', 'lib-item' + (note.current ? ' is-here' : ''));
+    link.href = note.href;
+    const markSpan = el('span', 'lib-mark');
+    markSpan.setAttribute('aria-hidden', 'true');
+    const text = el('span', 'lib-item-text');
+    text.append(el('strong', '', note.short));
+    const place = el('small');
+    const dot = el('i', 'topic-dot');
+    if (note.color) dot.style.setProperty('--topic', note.color);
+    place.append(dot, doc.createTextNode(note.topic));
+    text.append(place);
+    const flags = el('span', 'lib-flags');
+    flags.setAttribute('aria-hidden', 'true');
+    link.append(markSpan, text, flags);
+    mark(link, state, p, note.updated);
+    return link;
+  }
+
+  function render() {
+    const notes = catalog();
+    const states = readState(records(), lang);
+    const pOf = id => fraction(states[id], headings && headings[id]);
+
+    // the marks on every note link in the sidebar, the home route and the topic page
+    doc.querySelectorAll('.lib-tree a[data-progress-id], .home-start a[data-progress-id], [data-topic-row]').forEach(node => {
+      const id = node.dataset.progressId;
+      mark(node, states[id], pOf(id), Date.parse(node.dataset.updated || '') || 0);
+    });
+
+    // Recent: by last opened, grouped today / this week / earlier
+    const recentBox = doc.querySelector('[data-lib-list="recent"]');
+    const opened = [...notes.values()].filter(note => states[note.id] && states[note.id].when)
+      .sort((a, b) => states[b.id].when - states[a.id].when);
+    if (recentBox) {
+      recentBox.replaceChildren();
+      const now = new Date();
+      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - now.getTimezoneOffset() * 6e4;
+      let last = '';
+      opened.slice(0, 40).forEach(note => {
+        const age = states[note.id].when;
+        const band = age >= today ? say('今天', 'Today') : age >= today - 6 * 864e5 ? say('这周', 'This week') : say('更早', 'Earlier');
+        if (band !== last) { recentBox.append(el('div', 'lib-section', band)); last = band; }
+        const row = item(note, states[note.id], pOf(note.id));
+        row.append(el('time', '', when(age)));
+        recentBox.append(row);
+      });
+      const empty = doc.querySelector('[data-lib-empty="recent"]');
+      if (empty) empty.hidden = opened.length > 0;
+    }
+
+    // Saved: grouped by topic, in catalogue order
+    const saved = [...notes.values()].filter(note => states[note.id] && states[note.id].saved);
+    const savedBox = doc.querySelector('[data-lib-list="saved"]');
+    if (savedBox) {
+      savedBox.replaceChildren();
+      let last = null;
+      saved.forEach(note => {
+        if (note.topic !== last) {
+          const head = el('div', 'lib-section');
+          const dot = el('i', 'topic-dot');
+          if (note.color) dot.style.setProperty('--topic', note.color);
+          head.append(dot, doc.createTextNode(note.topic));
+          savedBox.append(head);
+          last = note.topic;
+        }
+        savedBox.append(item(note, states[note.id], pOf(note.id)));
+      });
+      const empty = doc.querySelector('[data-lib-empty="saved"]');
+      if (empty) empty.hidden = saved.length > 0;
+    }
+
+    // home: continue reading (the last two notes not finished) and the saved list
+    const continueBox = doc.querySelector('[data-lib-list="continue"]');
+    if (continueBox) {
+      const unfinished = opened.filter(note => (pOf(note.id) ?? 0) < 1).slice(0, 2);
+      continueBox.replaceChildren(...unfinished.map(note => {
+        const p = pOf(note.id) ?? 0;
+        const card = el('a', 'home-continue-card');
+        card.href = note.href;
+        const place = el('small');
+        const dot = el('i', 'topic-dot');
+        if (note.color) dot.style.setProperty('--topic', note.color);
+        place.append(dot, doc.createTextNode(note.topic), el('time', '', when(states[note.id].when)));
+        const bar = el('span', 'home-bar');
+        const track = el('i');
+        track.style.setProperty('--p', p.toFixed(2));
+        bar.append(track, doc.createTextNode(`${Math.round(p * 100)}%`));
+        card.append(place, el('strong', '', note.title), bar);
+        return card;
+      }));
+      const section = doc.querySelector('[data-lib-continue]');
+      if (section) section.hidden = unfinished.length === 0;
+      const greeting = doc.querySelector('[data-lib-greeting]');
+      if (greeting && unfinished.length) greeting.textContent = say('欢迎回来', 'Welcome back');
+    }
+    const homeSaved = doc.querySelector('[data-lib-list="home-saved"]');
+    if (homeSaved) {
+      homeSaved.replaceChildren(...saved.slice(0, 6).map(note => item(note, states[note.id], pOf(note.id))));
+      const section = doc.querySelector('[data-lib-saved-home]');
+      if (section) section.hidden = saved.length === 0;
+    }
+
+    // a note's head: how far this browser got
+    const tools = doc.querySelector('.note-tools[data-progress-id]');
+    const readState_ = doc.querySelector('[data-read-state]');
+    if (tools && readState_) {
+      const id = tools.dataset.progressId;
+      const p = pOf(id);
+      readState_.hidden = p === null;
+      if (p !== null) {
+        readState_.replaceChildren();
+        const ringSpan = el('span', 'lib-mark');
+        const holder = el('span', p >= 1 ? 'is-done' : 'is-half');
+        holder.style.setProperty('--p', Math.max(.12, p).toFixed(2));
+        holder.append(ringSpan);
+        readState_.append(holder, doc.createTextNode(p >= 1 ? say('读完了', 'Read') : say(`读到 ${Math.round(p * 100)}%`, `${Math.round(p * 100)}% read`)));
+      }
+    }
+
+    topicPage(states, pOf);
+  }
+
+  /* ---------------------------------------------------------------- topic pages */
+  let topicState = {filter: 'all', sort: 'order'};
+  function topicPage(states, pOf) {
+    const index = doc.querySelector('[data-topic-index]');
+    if (!index) return;
+    const rows = [...index.querySelectorAll('[data-topic-row]')];
+    const kind = row => {
+      const id = row.dataset.progressId;
+      return {p: pOf(id), saved: Boolean(states[id] && states[id].saved), when: (states[id] && states[id].when) || 0};
+    };
+    const counts = {all: rows.length, unread: 0, half: 0, done: 0, saved: 0};
+    rows.forEach(row => {
+      const k = kind(row);
+      const m = markOf(k.p);
+      if (!m) counts.unread += 1; else counts[m] += 1;
+      if (k.saved) counts.saved += 1;
+    });
+    index.querySelectorAll('[data-topic-count]').forEach(node => { node.textContent = String(counts[node.dataset.topicCount]); });
+    const bar = index.querySelector('[data-topic-progress]');
+    if (bar) {
+      const read = counts.done + counts.half;
+      bar.hidden = read === 0;
+      bar.querySelector('.topic-bar i').style.setProperty('--p', (counts.done / Math.max(1, rows.length)).toFixed(3));
+      bar.querySelector('[data-topic-progress-text]').textContent = say(
+        `读完 ${counts.done} 篇、读到一半 ${counts.half} 篇，共 ${rows.length} 篇`, `${counts.done} read, ${counts.half} half read, of ${rows.length}`);
+    }
+    const keep = row => {
+      const k = kind(row);
+      const m = markOf(k.p);
+      return topicState.filter === 'all' || (topicState.filter === 'unread' ? !m : topicState.filter === 'saved' ? k.saved : m === topicState.filter);
+    };
+    const grouped = index.querySelector('[data-topic-groups]');
+    const flat = index.querySelector('[data-topic-flat]');
+    const none = index.querySelector('[data-topic-none]');
+    let shown = 0;
+    if (topicState.sort === 'order') {
+      // the groups, in suggested order, with rows that pass the filter
+      rows.forEach(row => { const ok = keep(row); row.hidden = !ok; if (ok) shown += 1; });
+      grouped.querySelectorAll('.topic-group').forEach(group => {
+        group.hidden = ![...group.querySelectorAll('[data-topic-row]')].some(row => !row.hidden);
+      });
+      rows.forEach(row => { if (row.parentElement === flat) originalHome.get(row).append(row); });
+      grouped.hidden = false;
+      flat.hidden = true;
+    } else {
+      const key = {recent: row => -kind(row).when, updated: row => -(Date.parse(row.dataset.updated) || 0),
+                   short: row => +row.dataset.minutes}[topicState.sort];
+      const list = rows.filter(keep).sort((a, b) => key(a) - key(b) || a.dataset.order - b.dataset.order);
+      rows.forEach(row => { row.hidden = !list.includes(row); });
+      flat.replaceChildren(...list);
+      shown = list.length;
+      grouped.hidden = true;
+      flat.hidden = false;
+    }
+    if (none) none.hidden = shown > 0;
+  }
+  const originalHome = new Map();
+  function setupTopicPage() {
+    const index = doc.querySelector('[data-topic-index]');
+    if (!index) return;
+    index.querySelectorAll('[data-topic-row]').forEach(row => originalHome.set(row, row.parentElement));
+    index.querySelectorAll('[data-topic-filter]').forEach(button => button.addEventListener('click', () => {
+      topicState.filter = button.dataset.topicFilter;
+      index.querySelectorAll('[data-topic-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      render();
+    }));
+    const select = index.querySelector('[data-topic-sort]');
+    if (select) select.addEventListener('change', () => { topicState.sort = select.value; render(); });
+  }
+
+  /* ---------------------------------------------------------------- the sidebar's views */
+  const VIEW_KEY = 'cooking-agi:side-view';
+  function setupViews() {
+    const tabs = [...doc.querySelectorAll('[data-lib-view]')];
+    if (!tabs.length) return;
+    function show(view, focus) {
+      tabs.forEach(tab => {
+        const on = tab.dataset.libView === view;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus();
+      });
+      doc.querySelectorAll('[data-lib-panel]').forEach(panel => { panel.hidden = panel.dataset.libPanel !== view; });
+      try { localStorage.setItem(VIEW_KEY, view); } catch (error) { /* private mode: the choice lasts this page */ }
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(tab.dataset.libView));
+      tab.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const next = tabs[(i + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        show(next.dataset.libView, true);
+      });
+    });
+    let saved = 'topics';
+    try { saved = localStorage.getItem(VIEW_KEY) || 'topics'; } catch (error) { /* keep Topics */ }
+    if (tabs.some(tab => tab.dataset.libView === saved)) show(saved);
+  }
+
+  setupViews();
+  setupTopicPage();
+  render();
+  loadHeadings().then(render);
+  scope.addEventListener('notes:prep-storage', render);
+  scope.addEventListener('notes:prep-restored', render);
+  scope.addEventListener('notes:bookmark-action', () => setTimeout(render, 0));
+  scope.addEventListener('storage', render);
+}(typeof window !== 'undefined' ? window : globalThis));
