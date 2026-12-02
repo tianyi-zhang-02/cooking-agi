@@ -26,33 +26,11 @@ body .topbar {
 .topbar .repo-pill { background: none; border-color: transparent; }
 .side-primary { display: none; }
 
-.page-home .sky { position: absolute; top: var(--site-header-height); height: var(--home-cover-height); opacity: .82;
-  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }   /* the cover can grow past the sky */
-:root.sky-back .page-home .sky { opacity: .82; }
-.page-home .hero {
-  min-height: var(--home-cover-height);
-  height: auto;
-  padding: 64px 0 52px;
-  text-align: left;
-  align-items: stretch;
-  border-bottom: 1px solid var(--rule);
-}
-.page-home .hero::before { inset: 0; width: auto; height: auto; transform: none; background: linear-gradient(90deg, rgba(12,10,8,.88), rgba(12,10,8,.35) 58%, transparent); }
-.page-home .hero-inner { position: relative; width: calc(100% - 80px); max-width: 1232px; margin-inline: auto; }
-:root[data-theme="light"] .page-home .hero::before { background: linear-gradient(110deg, var(--paper), var(--panel)); }
 .page-home .shell { max-width: 1312px; padding: 0 40px; background: var(--paper); }
 .page-home main { padding-top: 0; }   /* the first band meets the cover */
-.page-home .prose .home-block { border-top: 0; padding-top: 0; }
-.page-home .prose .home-block + .home-block { margin-top: 56px; }
-.page-home .prose .home-block h2 { font-size: 30px; line-height: 1.45; font-weight: 500; margin-bottom: 24px; }
-.page-home .home-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
-.page-home .home-section-heading > a { color: var(--muted); font-size: 14px; white-space: nowrap; }
-.page-home .prose .home-go { display: inline; padding: 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; color: var(--ink); font-weight: 400; }
-.page-home .prose .home-block a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .page-home .home-foot { border-top: 1px solid var(--rule); padding-top: 24px; }
 
 :root .page-reading { background: var(--paper); }
-:root .page-reading > .sky { display: none; }
 /* the reading page itself (column, type, blocks, the directory drawer) lives in reading.css */
 @media (min-width: 1081px) {
   .topbar > .menu { display: none; }
@@ -92,15 +70,8 @@ body .topbar {
   .page-home:lang(en) { --home-cover-height: 540px; }
   body .topbar { padding-inline: 20px; gap: 6px; }
   body .topbar .search-toggle:not([hidden]) { display: none; }
-  .page-home .hero { height: auto; min-height: var(--home-cover-height); padding-block: 40px; }
-  .page-home .hero-inner { width: calc(100% - 44px); }
-  .page-home .hero::before { background: linear-gradient(90deg,rgba(12,10,8,.7),rgba(12,10,8,.18)); }
   .page-home .shell { padding-inline: 22px; }
   .page-home main { padding-top: 32px; }
-  .page-home .prose .home-block h2 { font-size: 26px; margin-bottom: 18px; }
-  .page-home .home-section-heading { flex-wrap: wrap; gap: 0; margin-bottom: 18px; }
-  .page-home .home-section-heading h2 { margin-bottom: 8px; }
-  .page-home .prose .home-block + .home-block { margin-top: 38px; }
   :root .page-reading .shell { padding-inline: 22px; }
 }
 @media (max-width: 360px) {
@@ -111,51 +82,17 @@ body .topbar {
   .side-primary { display: none; }
 }
 
-/* ---------------------------------------------------------------- what changed lately */
-
-.prose .home-updates-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
-.prose .home-updates-list li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 2px 24px; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--rule); }
-.home-updates-list time { grid-row: span 2; color: var(--muted); font-size: 14px; line-height: 1.8; font-variant-numeric: tabular-nums; }
-.prose .home-updates-list a { color: var(--ink); font-size: 17px; line-height: 1.6; }
-.prose .home-updates-list a:hover { color: var(--ember); }
-.home-updates-list span { color: var(--muted); font-size: 14px; line-height: 1.6; }
-
-@media (max-width: 600px) {
-  .page-home .hero { padding-block: 40px 36px; }
-  .prose .home-updates-list li { grid-template-columns: 1fr; }
-  .home-updates-list time { grid-row: auto; }
-}
-
 /* ---------------------------------------------------------------- the cover (round 7)
    The title in the heavy face, then the stop strip: every stop is a thin bar, its height the
    reading time, grouped by track in map order. One red line marks "here", with a readout above
    (the first stop on a first visit; reader-hub.js moves it to where a returning reader stopped).
    Then one red button to start, and one plain one. Nothing moves on its own. */
-.page-home .hero { padding: 72px 0 64px; }
-.page-home .hero-eyebrow { margin: 0 0 22px; color: var(--muted); font: 14px/1.5 var(--body); }
-.page-home .hero-title { max-width: none; margin: 0; color: var(--ink); text-align: left; text-shadow: none; animation: none;
-  font: 600 clamp(2.6rem, 5.6vw, 4.6rem)/1.06 var(--display); letter-spacing: -.025em; }
-html.lang-zh .page-home .hero-title { font-size: clamp(2.3rem, 4.8vw, 4.1rem); line-height: 1.16; letter-spacing: 0; }
 /* the cover's grid (round 8): hairline cells, like a page ruled for notes. Title on the left, the
    lead and the two ways in on the right, the strip across the full width below. */
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); border: 1px solid var(--rule); background: color-mix(in srgb, var(--paper) 72%, transparent); }
-.hero-cell { min-width: 0; padding: 36px 36px 34px; }
-.hero-cell-title { border-right: 1px solid var(--rule); }
-.hero-cell-lead { display: flex; flex-direction: column; justify-content: flex-end; }
-.hero-cell-strip { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 30px; }
 .strip { margin-top: 0; }
-.strip-readout { display: inline-block; padding-left: 16px; border-left: 2px solid var(--ember); }
-.strip-readout p { margin: 0; }
-.strip-pos { color: var(--ink); font: 34px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
-.strip-where { margin-top: 6px !important; color: var(--muted); font: 14px/1.5 var(--body); }
-.strip-go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 14px; padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: var(--r-4); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
-.strip-go:hover { border-color: var(--ink); }
-.strip-go i { width: 7px; height: 7px; border-radius: 1px; background: var(--ember); }
 /* the strip: each track drawn as what it teaches (track_art.py), in its area's hue, seen through
    vertical slats; each stop a short tick above and below (further out for a longer stop); the
    cinnabar line is "here". Tracks this browser has opened are full strength, the rest dimmed. */
-.strip-bars { display: flex; align-items: flex-start; gap: 1.2%; margin-top: 34px; --art-h: calc(120px * var(--strip-scale, 1)); }
 .strip-track { position: relative; flex: var(--n) 1 0; display: flex; flex-direction: column; min-width: 0; color: var(--hue, var(--muted)); }
 .strip-art { display: block; height: var(--art-h); opacity: .58;
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); }
@@ -172,53 +109,15 @@ html.lang-zh .page-home .hero-title { font-size: clamp(2.3rem, 4.8vw, 4.1rem); l
 .strip .strip-bar.is-here { background: linear-gradient(var(--ember), var(--ember)) 50% 0 / 2px 100% no-repeat; }
 .strip .strip-bar.is-here::before, .strip .strip-bar.is-here::after { background: var(--ember); }
 .strip-n { margin-top: 34px; color: var(--faint); font: 10px/1 var(--mono); }
-.strip-note { margin: 12px 0 0; color: var(--faint); font: 13px/1.5 var(--body); }
-.page-home .hero-intro { max-width: 34em; margin: 0; color: var(--ink-soft); font-size: 19px; line-height: 1.65; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; max-width: 760px; margin-top: 24px; }
-.hero-actions a { flex: 1 1 13rem; display: flex; white-space: nowrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0 18px; border-radius: var(--r-6);
-  font-size: 16px; font-weight: 500; text-align: left; text-decoration: none; }
-.hero-actions .hero-primary { background: var(--ember); color: var(--on-ember); }   /* the one filled button, in the indigo */
-.hero-actions .hero-primary:hover { background: color-mix(in srgb, var(--ember) 88%, var(--ink)); }
-.hero-actions .hero-secondary { border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); color: var(--ink); font-weight: 600; }
-.hero-actions .hero-secondary:hover { border-color: var(--ink); }
-.hero-fine { margin: 16px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
-.hero-language { margin-left: .75em; }
-.hero-language a { color: var(--ink); text-underline-offset: 3px; }
 
 /* ---------------------------------------------------------------- the bands (round 7)
    Below the cover the home page runs in full-width bands: 例 01 on paper, every note in its area
    on the red, the tracks on the night. The band colours are tokens; inside a band the reading
    tokens are swapped, so the parts in it (the calculation, its buttons) take the band's colours. */
-.page-home .prose .home-band { margin: 0; padding: 88px 0; border-image: conic-gradient(var(--band-bg, var(--paper)) 0 0) fill 0 // 0 100vw; color: var(--ink); }
-.page-home .prose .home-band + .home-band { margin-top: 0; }
-.page-home .prose .home-band + .home-block { margin-top: 72px; }
-.band-paper { --band-bg: var(--band-paper); --paper: var(--band-paper); --panel: var(--band-paper-2); --ink: var(--band-ink); --ink-soft: var(--band-ink);
-  --muted: var(--band-muted); --faint: var(--band-muted); --rule: var(--band-rule); --rule-soft: var(--band-rule); --link: var(--band-ink); --link-hover: var(--band-ink);
-  --code-bg: var(--band-paper-2); }
 /* the six-area index: the page with an 8% cinnabar tint, text as usual */
-.band-red, .area-band { --band-bg: var(--band-red); --paper: var(--band-red); --rule: color-mix(in srgb, var(--ink) 16%, transparent); }
-.page-home .prose .home-band h2::before { content: none; display: none; }
-.page-home .prose .home-band h2 { margin: 0; color: var(--ink); font: var(--display-weight) clamp(1.9rem, 3.4vw, 2.75rem)/1.15 var(--display); letter-spacing: -.01em; }
-.page-home .prose .band-lead { max-width: 46em; margin: 20px 0 0; color: var(--muted); font-size: 19px; line-height: 1.65; }
-.band-red .band-lead { color: var(--ink-soft); }
-.band-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
-.page-home .prose .band-head p { margin: 0; color: var(--muted); font-size: 15px; }
+.area-band { --band-bg: var(--band-red); --paper: var(--band-red); --rule: color-mix(in srgb, var(--ink) 16%, transparent); }
 
-/* 例 01: three cards, the live calculation first and tall, the other two stacked beside it */
-.ex-cards { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px; align-items: start; margin-top: 44px; }
-.ex-card.is-live { grid-row: span 2; }
-.ex-card.is-live .hx { display: block; }
-.ex-card.is-live .hx-plot { margin-top: 20px; }
-.ex-card { min-width: 0; padding: 22px; border: 1px solid var(--rule); background: var(--panel); }
-.page-home .prose .ex-card p { margin: 0; }
-.page-home .prose .ex-name { color: var(--ink); font: var(--display-weight) 30px/1 var(--display); letter-spacing: -.02em; }
-.page-home .prose .ex-label { margin: 6px 0 18px; color: var(--muted); font: 13px/1.5 var(--body); }
-.page-home .prose :is(.ex-lead, .ex-note) { color: var(--muted); font-size: 15px; line-height: 1.7; }
-.page-home .prose .ex-mono { margin: 8px 0 12px; color: var(--ink); font: 15px/2 var(--mono); }
-.page-home .prose .ex-code { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: 12.5px/1.9 var(--mono); white-space: pre; overflow-x: auto; }
-.page-home .prose .ex-code code { padding: 0; background: none; font: inherit; color: inherit; }
-.page-home .prose .ex-read { display: inline-block; margin-top: 14px; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
-.ex-card.is-live .hx { margin: 0; }
+/* a row of small labelled numbers (build.py writes it into the track cards) */
 .plate { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 18px 0 0; }
 .plate div { min-width: 0; padding: 10px 12px 0 0; border-top: 1px solid var(--rule); }
 .plate dt { color: var(--faint); font: 12px/1.4 var(--body); }
@@ -236,49 +135,19 @@ html.lang-zh .page-home .hero-title { font-size: clamp(2.3rem, 4.8vw, 4.1rem); l
 /* the track cards: a row that scrolls sideways */
 .track-cards { display: flex; gap: 16px; margin-top: 36px; padding-bottom: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .track-card { flex: none; width: 300px; padding: 20px; border: 1px solid var(--rule); background: var(--panel); scroll-snap-align: start; }
-.page-home .prose .track-card p { margin: 0; }
-.page-home .prose .track-card-n { color: var(--muted); font: 13px/1.5 var(--body); font-variant-numeric: tabular-nums; }
-.page-home .prose .track-card h3 { margin: 8px 0 0; padding: 0; border: 0; font: var(--display-weight) 28px/1.1 var(--display); letter-spacing: -.02em; }
-.page-home .prose .track-card h3 a { color: var(--ink); text-decoration: none; }
-.page-home .prose .track-card h3 a:hover { text-decoration: underline; text-underline-offset: .12em; }
 .track-card-art { display: block; height: 92px; margin-top: 16px; color: var(--hue, var(--muted));
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); mask-image: repeating-linear-gradient(90deg, #000 0 4.5px, transparent 4.5px 6px); }
 /* under the drawing, one thin segment per stop: bright once opened */
 .track-card-strip { display: flex; align-items: stretch; gap: 3px; height: 3px; margin-top: 12px; }
 .track-card-strip .strip-bar { flex: 1 1 0; max-width: none; height: 3px; background: var(--rule); }
 .track-card-strip .strip-bar.is-opened { background: var(--ink-soft); }
-.page-home .prose .track-card-stops { margin: 14px 0 0; padding: 0; list-style: none; }
-.page-home .prose .track-card-stops li { display: flex; gap: 10px; margin: 0; padding: 3px 0; font-size: 14px; line-height: 1.5; }
 .track-card-stops .stop-n { flex: none; color: var(--muted); font: 12px/1.75 var(--mono); }
-.page-home .prose .track-card-stops a { color: var(--muted); text-decoration: none; }
-.page-home .prose .track-card-stops li.is-opened a, .page-home .prose .track-card-stops a:hover { color: var(--ink); }
 .track-card-more { color: var(--muted); }
 
-@media (max-width: 1080px) {
-  .ex-cards { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x proximity; }
-  .ex-card { flex: none; width: min(84vw, 400px); scroll-snap-align: start; }
-  .ex-card.is-live { width: min(90vw, 560px); }
-}
 @media (max-width: 600px) {
-  .page-home .hero { padding: 44px 0 40px; }
-  .page-home .hero-title { font-size: 44px; line-height: 1.02; }
-  html.lang-zh .page-home .hero-title { font-size: 40px; line-height: 1.12; }
   .strip { margin-top: 0; --strip-scale: .8; }
-  .hero-grid { grid-template-columns: 1fr; }
-  .hero-cell { padding: 24px 20px; }
-  .hero-cell-title { border-right: 0; border-bottom: 1px solid var(--rule); }
-  .strip-pos { font-size: 26px; }
   /* on a phone the strip keeps its drawings readable and scrolls sideways */
-  .strip-bars { gap: 14px; overflow-x: auto; padding: 26px 2px 4px; margin-top: 8px; scrollbar-width: none; }
   .strip-track { flex: none; width: calc(var(--n) * 11px); }
   .strip-n { font-size: 9px; }
-  .page-home .hero-intro { margin-top: 0; font-size: 17px; }
-  .hero-actions { flex-direction: column; }
-  .hero-actions a { min-height: 52px; font-size: 17px; }
-  .page-home .prose .home-band { padding: 56px 0; }
-  .page-home .prose .band-lead { font-size: 17px; }
   .track-card { width: 260px; }
-}
-@media (pointer: coarse) {
-  .page-home .prose .track-card-stops li { min-height: 44px; align-items: center; }
 }

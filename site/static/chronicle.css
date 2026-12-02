@@ -15,7 +15,6 @@
 .page-technology-tree [data-layer="people"] { --layer: var(--ch-people); }
 
 /* Page frame */
-.page-technology-tree .sky { display: none; }
 .page-technology-tree .shell { display: block; max-width: 1240px; padding: 0 var(--ch-gutter); }
 .page-technology-tree .shell > .side, .page-technology-tree .rail, .page-technology-tree .mobile-toc { display: none; }
 .page-technology-tree .shell > .side.open { display: block; }
@@ -23,10 +22,7 @@
 .page-technology-tree main { padding-top: 1rem; }
 .page-technology-tree .article-head { margin: 2.6rem 0 0; padding: 0; border: 0; }
 /* a reference to browse, not a note to read through: no reading time; the field bar is a framed strip like the other grids */
-.page-technology-tree .article-plate { display: none; }
-.page-technology-tree .article-head::before, .page-technology-tree .article-head .note-tools,
-.page-technology-tree .article-head .prep-note, .page-technology-tree .article-kicker,
-.page-technology-tree .article-meta { display: none; }
+.page-technology-tree .article-head::before, .page-technology-tree .article-head .note-tools, .page-technology-tree .article-head .prep-note { display: none; }
 .page-technology-tree .article-head h1 { max-width: none; margin: 0; font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.1; }
 .prose .tree-intro { max-width: 44rem; margin: 1rem 0 0; }
 .prose .tree-lead { margin: 0; color: var(--muted); font-size: var(--fs-16); line-height: 1.75; }

@@ -106,7 +106,7 @@ class TechnologyTreeTests(unittest.TestCase):
                     build.build_page(page, [], nav["site"]["repo"], known)
                     output = build.assemble(page, sections, nav, "test",
                                             (ROOT / "site/template.html").read_text())
-                    for retired in ("technology-tree.js", "technology-atlas.js", "world-exhibit.js", "world-grove.js"):
+                    for retired in ("technology-tree.js", "technology-atlas.js", "world-exhibit.js", "world-grove.js", "sky.js", "reading-bar.js"):
                         self.assertNotIn(f"static/{retired}", output)
                     self.assertEqual("static/chronicle.js" in output, source == CHAPTERS[0])
                     self.assertEqual("static/chronicle-artifacts.js" in output, source == CHAPTERS[0])
@@ -116,7 +116,6 @@ class TechnologyTreeTests(unittest.TestCase):
                     self.assertEqual("static/technology-tree.css" in output, source == CHAPTERS[1])
                     self.assertEqual("page-technology-tree" in output, source == CHAPTERS[0])
                     if source == CHAPTERS[0]:
-                        self.assertNotIn("static/sky.js", output)
                         self.assertNotIn('href="rl-timeline.md', output)
                         self.assertIn(f'rl-timeline{".en" if language == "en" else ""}.html', output)
                         self.assertNotIn('.html#robot-control', output)

@@ -48,12 +48,6 @@ class ReadingRoomTests(unittest.TestCase):
         self.assertNotIn('text-overflow', self.styles)
         self.assertNotIn('line-clamp', self.styles)
 
-    def test_sky_measures_its_displayed_area(self):
-        script = (build.SITE / 'static/sky.js').read_text()
-        self.assertIn('canvas.getBoundingClientRect()', script)
-        self.assertIn('prefers-reduced-motion: reduce', script)
-        self.assertIn('document.hidden', script)
-
 
 if __name__ == '__main__':
     unittest.main()
