@@ -41,9 +41,7 @@ class InterfaceTests(unittest.TestCase):
 
     def test_labels_drop_tracked_capitals_and_the_chapter_numeral(self):
         style = css("style.css")
-        kicker = rule(style, ".article-kicker")
-        self.assertNotIn("uppercase", kicker)
-        self.assertNotIn("letter-spacing", kicker)
+        self.assertNotIn("article-kicker", style)     # the kicker above a note's title is gone (round 10)
         self.assertNotIn("chapter-mark", style)
         self.assertNotIn("chapter-mark", (build.SITE / "build.py").read_text(encoding="utf-8"))
 
