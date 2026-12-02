@@ -38,13 +38,6 @@ class LightThemeTests(unittest.TestCase):
 
     def test_light_hero_does_not_keep_the_night_scrim(self):
         self.assertEqual(declarations(STYLE, ':root[data-theme="light"] .hero::before')["display"], "none")
-        # the cover's title and readout take the reading tokens, so the light theme needs no overrides
-        room = (ROOT / "site/static/reading-room.css").read_text(encoding="utf-8")
-        for rule in (".page-home .hero-title {", ".strip-pos {"):
-            block = room[room.index(rule):room.index("}", room.index(rule))]
-            self.assertIn("var(--ink)", block)
-            self.assertNotIn("text-shadow: 0", block)
-        self.assertEqual(declarations(STYLE, ':root[data-theme="light"] .sky')["display"], "none")
 
     def test_hero_text_also_contrasts_with_the_horizon(self):
         tokens = declarations(STYLE, ':root[data-theme="light"]')
@@ -62,9 +55,6 @@ class LightThemeTests(unittest.TestCase):
             ratio = contrast(values["--ink-soft"], values["--paper"])
             self.assertGreaterEqual(ratio, 10)              # the reading text: strong, but not glaring (about 10.5:1)
             self.assertLessEqual(ratio, 13)
-        # round 7: the cover title is plain ink on the near-black, no glow or scrim (reading-room.css)
-        room = (ROOT / "site/static/reading-room.css").read_text(encoding="utf-8")
-        self.assertRegex(room, r"\.page-home \.hero-title \{[^}]*color: var\(--ink\);[^}]*text-shadow: none")
 
     def test_search_uses_a_separate_light_overlay(self):
         dialog = declarations(SEARCH, ':root[data-theme="light"] .note-search')

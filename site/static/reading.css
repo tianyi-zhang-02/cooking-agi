@@ -32,19 +32,11 @@
 :root .page-reading article.prose { max-width: var(--read-w); margin-inline: auto; }
 :root .page-reading .article-head { margin: 0 0 28px; padding: 0 0 18px; border-bottom: 1px solid var(--rule); background: none; }
 :root .page-reading .article-head::before, :root .page-reading .article-head::after { content: none; }
-:root .page-reading .article-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--muted); font: 14px/1.65 var(--body); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
-:root .page-reading .article-kicker a { color: var(--muted); text-decoration: none; }
-:root .page-reading .article-kicker a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
 :root .page-reading .prose .article-head h1 { max-width: none; margin: 14px 0 0; color: var(--ink); font-family: var(--display); font-size: clamp(1.85rem, 1.3rem + 1.8vw, min(var(--fs-48), 2.5rem)); line-height: 1.25; font-weight: var(--display-weight); letter-spacing: -.01em; text-wrap: pretty; overflow-wrap: anywhere; }
 :root .page-reading:lang(zh) .prose .article-head h1 { line-height: 1.35; letter-spacing: 0; }
-:root .page-reading .article-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-:root .page-reading .article-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 9px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 :root .page-reading .note-tools:not([hidden]) { display: inline-flex; margin: 0; vertical-align: baseline; }
 :root .page-reading .note-tools button { min-height: 44px; margin-block: -12px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 14px; }
 :root .page-reading .note-tools button:hover { color: var(--ember); }
-:root .page-reading .article-line .track-context { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 0 auto; color: var(--muted); font-size: 14px; }
-:root .page-reading .article-line .track-context a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
-:root .page-reading .article-line .track-context a:hover { color: var(--ember); text-decoration-color: currentColor; }
 
 /* ---------------------------------------------------------------- text */
 :root .page-reading .article-body { font-size: calc(var(--fs-19) * var(--text-scale, 1)); }
@@ -187,7 +179,6 @@
   :root .page-reading :is(.lesson-recipe, .lab-matrix, .curriculum-hero) { grid-template-columns: 1fr; }
 }
 
-
 /* ---------------------------------------------------------------- the columns around the text
    shell.css (round 10) lays out the sidebar, the note and its contents. */
 :root .page-reading .prose .mobile-toc { margin: 0 0 28px; border: 0; border-block: 1px solid var(--rule); border-radius: 0 !important; background: none; box-shadow: none; }
@@ -207,8 +198,6 @@
   :root .page-reading .prose .article-head h1 { font-size: 30px; }
   :root .page-reading .prose h2 { margin-top: 48px; }
   :root .page-reading .prose h3 { margin-top: 32px; }
-  :root .page-reading .article-line { font-size: 13px; }
-  :root .page-reading .article-line .track-context { margin-left: 0; }
   :root .page-reading .mobile-toc ul { columns: 1; }
   :root .page-reading .prose pre { padding: 14px 16px; font-size: calc(13px * var(--text-scale, 1)); }
 }
@@ -248,4 +237,3 @@
 :root .page-reading .prose :is(ul.cells, ol.cells) { margin: 0; padding: 0; list-style: none; }
 :root .page-reading .prose .cells > li { margin: 0; padding: 0; }
 :root .page-reading .prose .cells > li::before { content: none; }
-:root .page-reading .prose .cell-link { text-decoration: none; }

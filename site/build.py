@@ -2931,8 +2931,6 @@ def page_needs(condition, page, output):
     if condition == "math":
         return bool(MATH.search(NOT_PROSE.sub(" ", TEMPLATE_IF.sub(" ", output)))) or "data-widget=" in page.body \
             or re.search(r"data-[a-z-]+-lab\b", page.body) is not None
-    if condition == "reading-bar":
-        return "data-reading-bar" in output
     return any(marker in page.body for marker in condition.split("|"))
 
 
@@ -3012,8 +3010,6 @@ def assemble(page, sections, nav, built, template):
         template = template.replace('</head>', f'<script defer src="{prefix}static/chronicle-designs.js?v={built}"></script>\n</head>')
         template = template.replace('</head>', f'<script defer src="{prefix}static/chronicle-artifacts.js?v={built}"></script>\n</head>')
         template = template.replace('</head>', f'<script defer src="{prefix}static/chronicle-starmap.js?v={built}"></script>\n</head>')
-        template = template.replace('<canvas class="sky" aria-hidden="true"></canvas>\n', "")
-        template = re.sub(r'<script defer src="\{\{prefix\}\}static/sky\.js[^>]*></script>\n?', "", template)
     if 'class="paper-fig' in page.body:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/paper-figures.css?v={built}">\n</head>')
     if 'class="method-map"' in page.body:

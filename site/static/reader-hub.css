@@ -167,7 +167,6 @@ to { opacity: 1; transform: none; } }
   100% { opacity: 0; transform: translate(var(--drift), -26px) scale(.85); }
 }
 
-
 @media (max-width: 1080px) {
   html:has(.reader-hub:not([hidden])) { overflow: hidden; }
   .reader-hub-label { display: none; }
@@ -249,14 +248,10 @@ to { opacity: 1; transform: none; } }
 /* ---------------------------------------------------------------- pick up where you left off
    Hairlines, no box. An ember dot says where you stopped; one filled ink button goes on. */
 :is(.hero-continue, .reader-page-continue) { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 0 20px; border-block: 1px solid var(--rule); color: inherit; text-decoration: none; }
-:is(.hero-continue-label, .reader-page-continue-label) { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 .reader-here { flex: none; align-self: center; width: 6px; height: 6px; border-radius: 1px; background: var(--ember); }
 :is(.hero-continue, .reader-page-continue) strong { color: var(--ink); font: 400 24px/1.3 var(--display); text-wrap: pretty; }
 html.lang-zh :is(.hero-continue, .reader-page-continue) strong { font-weight: 600; line-height: 1.4; }
 :is(.hero-continue, .reader-page-continue):hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-:is(.hero-continue-section, .reader-page-continue-section) { color: var(--muted); font-size: 14px; line-height: 1.6; }
-:is(.hero-continue-section, .reader-page-continue-section)[hidden] { display: none; }
-:is(.hero-continue-go, .reader-page-continue-go) { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; padding: 0 16px; border-radius: var(--r-4); background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; }
 .repo-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* the footer's Star link: quiet, like the links beside it */
 .star-link { display: inline-flex; gap: .55rem; margin-left: .55rem; }
