@@ -2125,6 +2125,11 @@ def search_sections(prose, title_only=False):
     return sections
 
 
+# pages that list other notes (home, the track map, self-check, My reading, route finders): their body
+# repeats every title and summary, so search finds them by name and headings only
+SEARCH_HUBS = {"README.md", "learn/README.md", "learn/self-check.md", "my-reading.md",
+               "learn/choose-your-path.md", "00-foundations/README.md"}
+
 # each language's index version, set once the indexes are written and stamped into every page
 SEARCH_VERSIONS = {"zh": "", "en": ""}
 
@@ -2135,7 +2140,17 @@ def search_place(page) -> str:
     if topic is None:
         return ""
     lang = "zh" if page.lang == "zh" else "en"
-    return topic[lang] + (f" · {group[lang]}" if group is not None and len(topic["groups"]) > 1 else "")
+    deep = (" · 深入" if lang == "zh" else " · deep dive") if topics.parent_of(note_source(page)) else ""
+    return topic[lang] + (f" · {group[lang]}" if group is not None and len(topic["groups"]) > 1 else "") + deep
+
+
+def reading_order(page) -> int:
+    """A note's place across all topics in reading order (site pages come last): search's tie-breaker."""
+    topic, _, position = topic_place(page)
+    if topic is None:
+        return 10000
+    offset = sum(t["count"] for t in topic_tree()[:next(i for i, t in enumerate(topic_tree()) if t["id"] == topic["id"])])
+    return offset + position
 
 
 def search_index(pages, language):
@@ -2144,6 +2159,7 @@ def search_index(pages, language):
                 "s": search_place(page),
                 "a": getattr(getattr(page, "sibling", None), "title", ""),
                 "d": written_summaries().get(note_source(page), {}).get(language, ""),
+                "o": reading_order(page), "x": 1 if topics.parent_of(note_source(page)) else 0,
                 "h": page.search_sections}
                for page in pages if page.lang == language]
     text = json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
@@ -2213,8 +2229,9 @@ def build_page(page: Page, terms, repo: str, known: set):
     # the generated home blocks (routes, category cards) are navigation, not reading
     prose_only = re.sub(r'<section class="[^"]*home-block.*?</section>', " ", body, flags=re.S)
     page.text = strip_tags(prose_only)[:1500]
-    page.search_sections = search_sections(prose_only, title_only=any(
-        marker in body for marker in ('data-technology-tree', 'class="reference-coverage"')))
+    page.search_sections = search_sections(prose_only, title_only=note_source(page) in SEARCH_HUBS
+        or note_source(page).startswith("topics/")
+        or any(marker in body for marker in ('data-technology-tree', 'class="reference-coverage"')))
     plain = strip_tags(prose_only)
     cjk = len(re.findall(r"[\u3400-\u9fff]", plain))
     latin = len(re.findall(r"\b[\w'-]+\b", re.sub(r"[\u3400-\u9fff]", " ", plain)))
@@ -2365,7 +2382,7 @@ def sidebar_html(page, sections, groups):
                 inner = any(a for _, a in kids)
                 items.append(link)
                 if kids:
-                    items.append(f'<li class="lib-deep-li"><details class="lib-deep"{" open" if inner else ""}>'
+                    items.append(f'<li class="lib-deep-li"><details class="lib-deep" data-grp="deep-{prep_progress.identifier(note)}"{" open" if inner else ""}>'
                                  f'<summary>{"深入" if zh else "Deep dives"} {len(kids)}</summary>'
                                  f'<ul class="lib-notes">{"".join(h for h, _ in kids)}</ul></details></li>')
                 active = active or on or inner
@@ -2437,13 +2454,14 @@ def page_category(page):
 
 
 def tabs_html(page):
-    """The top bar's four places (round 10): the notes (home, topics, every note), the learning routes,
-    the self-check questions and My reading. Search sits next to them."""
+    """The top bar's places: the notes (home, topics, every note), the self-check questions and My reading.
+    Search sits next to them. The track map (learn/README.md) is not a place of its own any more: the
+    topics, with their core notes first, are the reading order."""
     zh = page.lang == "zh"
     source = note_source(page)
-    places = (("notes", "README.md", "笔记", "Notes"), ("routes", "learn/README.md", "学习路线", "Routes"),
-              ("check", QUESTION_BANK, "自测题", "Self-check"), ("reading", "my-reading.md", "我的阅读", "My reading"))
-    current = {"learn/README.md": "routes", QUESTION_BANK: "check", "my-reading.md": "reading"}.get(source, "notes")
+    places = (("notes", "README.md", "笔记", "Notes"), ("check", QUESTION_BANK, "自测题", "Self-check"),
+              ("reading", "my-reading.md", "我的阅读", "My reading"))
+    current = {QUESTION_BANK: "check", "my-reading.md": "reading"}.get(source, "notes")
     links = []
     for key, note, label_zh, label_en in places:
         target = BY_SRC.get(note, {}).get(page.lang)

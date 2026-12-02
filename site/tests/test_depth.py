@@ -61,7 +61,7 @@ class DepthTests(unittest.TestCase):
     def test_sidebar_lists_deep_dives_under_their_core_note(self):
         page = build.BY_SRC["05-post-training/rloo.md"]["zh"]
         side = build.sidebar_html(page, self.sections, build.NAV.get("group", []))
-        folded = re.search(r'<details class="lib-deep" open>.*?</details>', side, re.S).group()
+        folded = re.search(r'<details class="lib-deep"[^>]* open>.*?</details>', side, re.S).group()
         self.assertIn('data-note="05-post-training/rloo.md"', folded)
         self.assertNotIn('data-note="05-post-training/after-ppo.md"', folded)
 
