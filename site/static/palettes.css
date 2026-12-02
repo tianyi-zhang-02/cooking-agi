@@ -126,11 +126,6 @@
 }
 :root[data-palette="firefly"][data-theme="light"] :is(.reader-hub, .reader-page) { --rh-accent: #1F7A0E; --rh-accent-text: #1F7A0E; --rh-glow: rgba(31, 122, 14, 0.3); --rh-l1: #C7DCC1; --rh-l2: #95BF8D; --rh-l3: #5B9D4E; --rh-l4: #1F7A0E; }
 /* the sunrise glow under long pages takes the chosen accent */
-:root[data-palette].sky-back::after {
-  background:
-    radial-gradient(ellipse 62% 58% at 16% 108%, color-mix(in srgb, var(--ember) 16%, transparent), transparent 70%),
-    linear-gradient(to top, color-mix(in srgb, var(--ember) 8%, transparent), color-mix(in srgb, var(--ember) 3%, transparent) 48%, transparent);
-}
 /* swatches in the settings list: paper, then accent */
 .reader-hub-palette[data-palette-option="night"] .reader-hub-swatch { background: linear-gradient(90deg, #15120F 0 64%, #E8A672 64% 100%); }
 .reader-hub-palette[data-palette-option="eyecare"] .reader-hub-swatch { background: linear-gradient(90deg, #DFEEDC 0 64%, #7A4E26 64% 100%); }

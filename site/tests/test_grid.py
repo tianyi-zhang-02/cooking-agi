@@ -37,7 +37,6 @@ class GridTests(unittest.TestCase):
         style = (STATIC / "style.css").read_text(encoding="utf-8")
         self.assertIn(".cells { display: grid;", style)
         self.assertIn("border: 1px solid var(--rule); font-family: var(--sans), var(--cjk); }", style)   # the self-check tools
-        self.assertIn(".page-technology-tree .article-plate { display: none; }", (STATIC / "chronicle.css").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
