@@ -1456,8 +1456,11 @@ def topic_index_html(page) -> str:
                         f'<span class="topic-row-min">{minutes}{" 分钟" if zh else " min"}</span>'
                         f'<span class="lib-flags" aria-hidden="true"></span></li>')
             order += 1
+        line = group.get("line_zh" if zh else "line_en", "")
         groups.append(f'<section class="topic-group"><h2>{html.escape(group["zh" if zh else "en"])}'
-                      f'<span>{len(rows)}{" 篇" if zh else ""}</span></h2><ol class="topic-rows">{"".join(rows)}</ol></section>')
+                      f'<span>{len(rows)}{" 篇" if zh else ""}</span></h2>'
+                      + (f'<p class="topic-group-line">{html.escape(line)}</p>' if line else "")
+                      + f'<ol class="topic-rows">{"".join(rows)}</ol></section>')
     return (f'<div class="topic-index" data-topic-index>'
             f'<div class="topic-progress" data-topic-progress hidden><span class="topic-bar"><i></i></span><span data-topic-progress-text></span></div>'
             f'<div class="topic-tools"><div class="topic-filters" role="group" aria-label="{"筛选" if zh else "Filter"}">{chips}</div>'
