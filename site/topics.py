@@ -45,12 +45,14 @@ def _in_group(group: dict, note: str) -> bool:
 
 def tree(sections: list, source) -> list:
     """Each topic with its groups in the site's reading order:
-    [{**topic, "groups": [{"zh", "en", "pairs": [{"zh": Page, "en": Page|None}]}], "count": n}].
-    `source(page)` gives a page's note key. The groups topics.toml names come first; the rest of a
-    topic's notes are grouped by the section they come from (a section spanning topics shows in each)."""
+    [{**topic, "groups": [{"zh", "en", "line_zh", "line_en", "pairs": [{"zh": Page, "en": Page|None}]}], "count": n}].
+    `source(page)` gives a page's note key. The groups topics.toml names come first, their notes in the
+    order the group lists them (then the rest of its folders in section order); the rest of a topic's notes
+    are grouped by the section they come from (a section spanning topics shows in each)."""
     out = {}
     for topic in TOPICS:
-        named = [{"zh": g["zh"], "en": g["en"], "pairs": [], "rule": g} for g in topic.get("group", [])]
+        named = [{"zh": g["zh"], "en": g["en"], "line_zh": g.get("line_zh", ""), "line_en": g.get("line_en", ""),
+                  "pairs": [], "rule": g} for g in topic.get("group", [])]
         out[topic["id"]] = dict(topic, groups=named, count=0, _by_section={})
     for section in sections:
         for pair in section["pages"]:
@@ -64,15 +66,20 @@ def tree(sections: list, source) -> list:
             if group is None:
                 key = id(section)
                 if key not in entry["_by_section"]:
-                    entry["_by_section"][key] = {"zh": group_name(section, "zh"), "en": group_name(section, "en"), "pairs": []}
+                    entry["_by_section"][key] = {"zh": group_name(section, "zh"), "en": group_name(section, "en"),
+                                                 "line_zh": "", "line_en": "", "pairs": []}
                     entry["groups"].append(entry["_by_section"][key])
                 group = entry["_by_section"][key]
             group["pairs"].append(pair)
     result = []
     for topic in TOPICS:
         entry = out[topic["id"]]
-        # named groups first, then the section groups, then named groups marked `after = true`
-        rank = lambda g: 0 if "rule" in g and not g["rule"].get("after") else (2 if "rule" in g else 1)
+        # named groups first, then any section group
+        rank = lambda g: 0 if "rule" in g else 1
+        for group in entry["groups"]:
+            if "rule" in group:   # a group's listed notes first, in the order listed
+                listed = {note: i for i, note in enumerate(group["rule"].get("notes", []))}
+                group["pairs"].sort(key=lambda pair: listed.get(source(pair["zh"]), len(listed)))
         ordered = sorted((g for g in entry["groups"] if g["pairs"]), key=rank)
         entry["groups"] = [{k: v for k, v in g.items() if k != "rule"} for g in ordered]
         entry.pop("_by_section")

@@ -2,8 +2,9 @@
 # the topic pages, search results and the line above each title all read this file (site/topics.py).
 # A note goes where `notes` names it; otherwise to the topic with the longest matching folder.
 # URLs never change: a topic is where a note is listed, not where its file lives.
-# Inside a topic, notes are grouped: first the groups listed under [[topic.group]] (by notes or folders),
-# then the rest under the names of the sections they come from, then named groups marked `after = true`.
+# Inside a topic, notes are grouped: first the groups listed under [[topic.group]] (by notes or folders), each
+# with its notes in the order `notes` lists them and a one-line summary (line_zh / line_en) under its heading;
+# then any note no group claims, under the name of the section it comes from.
 # The site's own pages (home, tracks, self-check, guides) belong to no topic: see `site_pages`.
 
 site_pages = [
@@ -16,6 +17,7 @@ site_folders = ["community", "papers", "templates", "topics"]
 # the home page's short route for a first visit, in order
 start = ["00-foundations/from-linear-to-neural.md", "00-foundations/core/tokenization.md", "00-foundations/core/multi-head-attention.md",
          "00-foundations/deep-dives/training-step.md", "00-foundations/deep-dives/kv-cache-and-inference.md"]
+
 
 [[topic]]
 id = "basics"
@@ -30,37 +32,58 @@ notes = [
   "00-foundations/core/recurrent-models.md", "00-foundations/core/seq2seq.md",
   "00-foundations/deep-dives/recurrent-dynamics.md", "00-foundations/deep-dives/matrix-gradients-to-systems.md",
   "00-foundations/deep-dives/generalization.md", "00-foundations/deep-dives/activation-and-initialization.md",
-  "00-foundations/deep-dives/optimizers.md", "00-foundations/deep-dives/muon.md", "00-foundations/deep-dives/training-step.md",
+  "00-foundations/deep-dives/optimizers.md", "00-foundations/deep-dives/muon.md",
+  "00-foundations/deep-dives/training-step.md"
 ]
 
 [[topic.group]]
 zh = "从预测到神经网络"
 en = "From prediction to neural networks"
-notes = ["learn/start-small.md", "00-foundations/ml-math-interview.md", "00-foundations/from-linear-to-neural.md",
-         "00-foundations/core/embeddings-and-similarity.md", "00-foundations/deep-dives/matrix-gradients-to-systems.md"]
+line_zh = "一个线性模型怎样变成神经网络，要用到哪些数学，向量为什么能表示意思"
+line_en = "How a linear model becomes a network, the maths it needs, and why vectors carry meaning"
+notes = [
+  "learn/start-small.md", "00-foundations/from-linear-to-neural.md", "00-foundations/ml-math-interview.md",
+  "00-foundations/core/embeddings-and-similarity.md", "00-foundations/deep-dives/matrix-gradients-to-systems.md"
+]
 
 [[topic.group]]
 zh = "训练一步发生了什么"
 en = "What one training step does"
-notes = ["00-foundations/deep-dives/training-step.md", "00-foundations/deep-dives/generalization.md",
-         "00-foundations/deep-dives/activation-and-initialization.md", "00-foundations/deep-dives/optimizers.md",
-         "00-foundations/deep-dives/muon.md"]
+line_zh = "一次更新从 loss 走到参数：为什么学不动、学过头，优化器各改了什么"
+line_en = "One update from loss to weights: why training stalls or overfits, and what optimizers change"
+notes = [
+  "00-foundations/deep-dives/training-step.md", "00-foundations/deep-dives/generalization.md",
+  "00-foundations/deep-dives/activation-and-initialization.md", "00-foundations/deep-dives/optimizers.md",
+  "00-foundations/deep-dives/muon.md"
+]
 
 [[topic.group]]
 zh = "序列模型"
 en = "Sequence models"
-notes = ["00-foundations/core/recurrent-models.md", "00-foundations/core/seq2seq.md", "00-foundations/deep-dives/recurrent-dynamics.md"]
+line_zh = "Transformer 之前怎样处理序列：RNN、LSTM、Seq2Seq，以及梯度为什么会消失"
+line_en = "Sequences before Transformers: RNN, LSTM, Seq2Seq, and why gradients vanish"
+notes = [
+  "00-foundations/core/recurrent-models.md", "00-foundations/core/seq2seq.md",
+  "00-foundations/deep-dives/recurrent-dynamics.md"
+]
 
 [[topic.group]]
 zh = "PyTorch：从张量到训练"
 en = "PyTorch: from tensors to training"
+line_zh = "把公式写成能训练的代码：存储、形状、交叉熵、autograd 和训练循环里的坑"
+line_en = "Formulas as training code: storage, shapes, cross-entropy, autograd and the training loop"
 folders = ["00-foundations/pytorch"]
 
 [[topic.group]]
 zh = "动手写代码"
 en = "Writing the code"
+line_zh = "不靠框架手写一遍：BPE、LSTM、attention、loss 和采样，再对照 PyTorch"
+line_en = "Write it once without a framework: BPE, LSTM, attention, losses and sampling"
 folders = ["00-foundations/code", "learn/ml-exercises"]
-notes = ["00-foundations/hand-write-kit.md"]
+notes = [
+  "00-foundations/code/README.md", "learn/ml-exercises/README.md", "00-foundations/hand-write-kit.md",
+  "learn/ml-exercises/attention-ladder.md"
+]
 
 [[topic]]
 id = "transformer"
@@ -68,8 +91,104 @@ zh = "Transformer 与模型结构"
 en = "Transformers and architecture"
 summary_zh = "从 token 到一整个模型：注意力、位置、FFN，再到 MoE 和各家模型的取舍。"
 summary_en = "From tokens to a whole model: attention, position, FFNs, then MoE and how model families trade off."
-folders = ["00-foundations/core", "00-foundations/deep-dives", "00-foundations/model-families", "00-foundations/moe", "00-foundations/looped"]
-notes = ["00-foundations/transformer.md", "00-foundations/transformer-lab.md", "00-foundations/deep-dives/tokenizer-algorithms.md"]
+folders = [
+  "00-foundations/core", "00-foundations/deep-dives", "00-foundations/model-families", "00-foundations/moe",
+  "00-foundations/looped"
+]
+notes = [
+  "00-foundations/transformer.md", "00-foundations/transformer-lab.md",
+  "00-foundations/deep-dives/tokenizer-algorithms.md"
+]
+
+[[topic.group]]
+zh = "序列与分词"
+en = "Sequences & tokens"
+line_zh = "文本怎样变成 token ID 和向量，BPE 这类分词算法到底学到了什么"
+line_en = "How text becomes token IDs and vectors, and what BPE-style tokenizers learn"
+notes = ["00-foundations/core/tokenization.md", "00-foundations/deep-dives/tokenizer-algorithms.md"]
+
+[[topic.group]]
+zh = "Transformer 全貌"
+en = "The whole Transformer"
+line_zh = "先看整体：从 token 到生成的必修路线，框图拆回矩阵运算，六个优化放在一张图里"
+line_en = "The whole model first: the core path, the diagram as matrix maths, six optimizations"
+notes = ["00-foundations/core/README.md", "00-foundations/transformer.md", "00-foundations/transformer-lab.md"]
+
+[[topic.group]]
+zh = "一层里的部件"
+en = "The parts of a layer"
+line_zh = "注意力、残差、归一化和 FFN 各算什么，为什么缺一个都不行"
+line_en = "What attention, residuals, normalization and the FFN each compute"
+notes = [
+  "00-foundations/core/multi-head-attention.md", "00-foundations/core/residual-connections.md",
+  "00-foundations/core/normalization.md", "00-foundations/core/ffn-and-gates.md"
+]
+
+[[topic.group]]
+zh = "三种结构"
+en = "Three architectures"
+line_zh = "encoder-decoder、只用 encoder、只用 decoder：同一套部件的三种接法和用途"
+line_en = "Encoder-decoder, encoder-only and decoder-only: three ways to wire the same parts"
+notes = ["00-foundations/core/vanilla-transformer.md", "00-foundations/core/bert.md", "00-foundations/core/decoder-only.md"]
+
+[[topic.group]]
+zh = "位置与长上下文"
+en = "Position and long context"
+line_zh = "顺序信息从哪来，上下文变长以后怎样少存状态、少读位置"
+line_en = "Where order comes from, and how long contexts store less and read less"
+notes = [
+  "00-foundations/deep-dives/position-and-context.md", "00-foundations/deep-dives/nope-and-order.md",
+  "00-foundations/deep-dives/latent-and-sparse-attention.md"
+]
+
+[[topic.group]]
+zh = "新部件：门控与记忆"
+en = "New parts: gates and memory"
+line_zh = "近年的新部件各改了计算的哪一步：输出门、线性记忆、查表和跨层连接"
+line_en = "What recent parts change in the computation: gates, linear memory, lookups, links across depth"
+notes = [
+  "00-foundations/deep-dives/README.md", "00-foundations/deep-dives/gated-attention.md",
+  "00-foundations/deep-dives/gated-deltanet.md", "00-foundations/deep-dives/engram.md",
+  "00-foundations/deep-dives/attention-residuals.md"
+]
+
+[[topic.group]]
+zh = "MoE：专家与路由"
+en = "MoE: experts and routing"
+line_zh = "参数很多、每次只用一部分：路由怎么学，负载怎么均衡，专家怎么切，部署时付出什么"
+line_en = "Many parameters, few used per token: routing, balance, expert shapes and serving costs"
+folders = ["00-foundations/moe"]
+notes = [
+  "00-foundations/moe/README.md", "00-foundations/moe/router.md", "00-foundations/moe/load-balancing.md",
+  "00-foundations/moe/fine-grained-and-shared.md", "00-foundations/moe/latent-moe.md",
+  "00-foundations/moe/systems.md", "00-foundations/moe/review.md"
+]
+
+[[topic.group]]
+zh = "Looped：深度与参数共享"
+en = "Looped: depth and shared weights"
+line_zh = "同一个 block 重复用：多转几圈换来什么，代价落在延迟、缓存和训练上"
+line_en = "Reuse one block: what extra loops buy, and what they cost in latency, cache and training"
+folders = ["00-foundations/looped"]
+notes = [
+  "00-foundations/looped/README.md", "00-foundations/looped/why-loops-reason.md",
+  "00-foundations/looped/adaptive-depth.md", "00-foundations/looped/models.md", "00-foundations/looped/costs.md",
+  "00-foundations/looped/review.md"
+]
+
+[[topic.group]]
+zh = "读模型报告"
+en = "Reading model reports"
+line_zh = "前面的部件学完，再用同一组问题读 GPT、Llama、Qwen、DeepSeek 和 Gemma 的报告"
+line_en = "With the parts in hand, read GPT, Llama, Qwen, DeepSeek and Gemma with the same questions"
+folders = ["00-foundations/model-families"]
+notes = [
+  "00-foundations/model-families/README.md", "00-foundations/model-families/how-to-read.md",
+  "00-foundations/model-families/gpt.md", "00-foundations/model-families/llama.md",
+  "00-foundations/model-families/qwen-early.md", "00-foundations/model-families/qwen.md",
+  "00-foundations/model-families/deepseek.md", "00-foundations/model-families/deepseek-v4.md",
+  "00-foundations/model-families/gemma.md"
+]
 
 [[topic]]
 id = "pretraining"
@@ -80,15 +199,43 @@ summary_en = "How a pile of text becomes a model: the objective, data, precision
 folders = ["00-foundations/scaling", "01-data-and-feedback", "learn/pretraining"]
 notes = [
   "00-foundations/deep-dives/language-model-objective.md", "00-foundations/deep-dives/precision-and-memory.md",
-  "00-foundations/deep-dives/pretraining-pipeline.md", "00-foundations/deep-dives/multi-token-prediction.md",
+  "00-foundations/deep-dives/pretraining-pipeline.md", "00-foundations/deep-dives/multi-token-prediction.md"
 ]
 
 [[topic.group]]
 zh = "预训练"
 en = "Pretraining"
+line_zh = "目标怎么算、数据怎么混、序列怎么拼，MTP 多学了什么，显存都花在哪"
+line_en = "The objective, the data mix, packing, what MTP adds, and where the memory goes"
 folders = ["learn/pretraining"]
-notes = ["00-foundations/deep-dives/language-model-objective.md", "00-foundations/deep-dives/pretraining-pipeline.md",
-         "00-foundations/deep-dives/multi-token-prediction.md", "00-foundations/deep-dives/precision-and-memory.md"]
+notes = [
+  "learn/pretraining/README.md", "00-foundations/deep-dives/language-model-objective.md",
+  "00-foundations/deep-dives/pretraining-pipeline.md", "00-foundations/deep-dives/multi-token-prediction.md",
+  "00-foundations/deep-dives/precision-and-memory.md"
+]
+
+[[topic.group]]
+zh = "Scaling law"
+en = "Scaling laws"
+line_zh = "给定算力怎样分给参数和数据，为什么现在都训得更久，学习率和 batch 怎样跟着放大"
+line_en = "Splitting compute between size and data, training past Chinchilla, scaling LR and batch"
+folders = ["00-foundations/scaling"]
+notes = [
+  "00-foundations/scaling/README.md", "00-foundations/scaling/compute-optimal.md",
+  "00-foundations/scaling/beyond-chinchilla.md", "00-foundations/scaling/hyperparameters.md",
+  "00-foundations/scaling/review.md"
+]
+
+[[topic.group]]
+zh = "数据与反馈"
+en = "Data & feedback"
+line_zh = "模型从什么里学：数据怎样充当监督，用户的点击和反馈怎样变成训练目标"
+line_en = "What a model learns from: data as supervision, and user feedback turned into targets"
+folders = ["01-data-and-feedback"]
+notes = [
+  "01-data-and-feedback/README.md", "01-data-and-feedback/data-as-supervision.md",
+  "01-data-and-feedback/feedback-to-objectives.md"
+]
 
 [[topic]]
 id = "post-training"
@@ -100,10 +247,106 @@ folders = ["05-post-training"]
 notes = ["learn/rl-timeline.md"]
 
 [[topic.group]]
-zh = "经典强化学习"
-en = "Classic reinforcement learning"
-after = true
-folders = ["05-post-training/deep-rl"]
+zh = "微调与蒸馏"
+en = "Fine-tuning & distillation"
+line_zh = "预训练之后先用示范教：SFT 和拒绝采样，改全部参数还是一小块，学生向老师学什么"
+line_en = "Teaching by example after pretraining: SFT, rejection sampling, LoRA-style tuning, distillation"
+notes = [
+  "05-post-training/README.md", "05-post-training/sft-and-its-ceiling.md", "05-post-training/rejection-sampling.md",
+  "05-post-training/model-adaptation.md", "05-post-training/parameter-efficient-tuning.md",
+  "05-post-training/lora-and-qlora.md", "05-post-training/distillation.md"
+]
+
+[[topic.group]]
+zh = "奖励与偏好"
+en = "Rewards & preferences"
+line_zh = "反馈从哪来：奖励模型学到什么，一题多答怎样训练排序，程序判分有哪些盲区"
+line_en = "Where feedback comes from: what reward models learn, ranking answers, programmatic checks"
+notes = [
+  "05-post-training/where-preferences-come-from.md", "05-post-training/reward-signals.md",
+  "05-post-training/reward-ranking.md", "05-post-training/verifiable-rewards.md"
+]
+
+[[topic.group]]
+zh = "RLHF 的过程"
+en = "How RLHF runs"
+line_zh = "把 RL 搬到语言模型上：三个阶段四个模型，value、advantage、KL 和 clipping 各管什么"
+line_en = "RL on a language model: three stages, four models, and what value, KL and clipping do"
+folders = ["05-post-training/rlhf"]
+notes = [
+  "05-post-training/rlhf/README.md", "05-post-training/rlhf/rl-for-language-models.md",
+  "05-post-training/rlhf/value-and-advantage.md", "05-post-training/rlhf/on-off-policy.md",
+  "05-post-training/rlhf/three-stages.md", "05-post-training/rlhf/reference-and-critic.md",
+  "05-post-training/rlhf/kl-estimators.md", "05-post-training/rlhf/ppo-clipping.md",
+  "05-post-training/rlhf/after-rlhf.md", "05-post-training/rlhf/evaluation-and-review.md"
+]
+
+[[topic.group]]
+zh = "PPO 之后的方法"
+en = "Methods after PPO"
+line_zh = "GRPO、DPO、RLOO、DAPO、GSPO 各改了哪一处：baseline、采样、clipping 还是梯度分配"
+line_en = "GRPO, DPO, RLOO, DAPO, GSPO: which part each changes, from baselines to clipping"
+notes = [
+  "05-post-training/after-ppo.md", "05-post-training/rloo.md", "05-post-training/dapo.md",
+  "05-post-training/clipping-variants.md", "05-post-training/policy-ratios.md",
+  "05-post-training/async-policy-learning.md"
+]
+
+[[topic.group]]
+zh = "实验与取舍"
+en = "Experiments & trade-offs"
+line_zh = "真正跑起来：采样和数值的基础设施，同一个基座能走多远，对齐税，以及这条线的来龙去脉"
+line_en = "Running it for real: infrastructure, how far one base goes, alignment tax, and history"
+notes = [
+  "05-post-training/post-training-infrastructure.md", "05-post-training/same-base-different-posttraining.md",
+  "05-post-training/alignment-tax.md", "learn/rl-timeline.md"
+]
+
+[[topic.group]]
+zh = "经典 RL：从 MDP 到 PPO"
+en = "Classic RL: from MDPs to PPO"
+line_zh = "价值怎样估，奖励怎样变成梯度，一步该改多大：从 Bellman 方程一路走到 PPO"
+line_en = "Estimating value, turning reward into gradients, sizing a step: from Bellman to PPO"
+notes = [
+  "05-post-training/deep-rl/README.md", "05-post-training/deep-rl/methods-map.md",
+  "05-post-training/deep-rl/mdp-bellman.md", "05-post-training/deep-rl/returns-and-td.md",
+  "05-post-training/deep-rl/policy-gradients.md", "05-post-training/deep-rl/actor-critic-gae.md",
+  "05-post-training/deep-rl/trust-region.md"
+]
+
+[[topic.group]]
+zh = "价值方法与模型式 RL"
+en = "Value methods and model-based RL"
+line_zh = "学到的 Q 为什么会跑偏，连续动作怎样选，学会环境模型以后怎样规划"
+line_en = "Why a learned Q drifts, choosing continuous actions, and planning with a learned model"
+notes = [
+  "05-post-training/deep-rl/fitted-q.md", "05-post-training/deep-rl/dqn.md",
+  "05-post-training/deep-rl/continuous-control.md", "05-post-training/deep-rl/soft-actor-critic.md",
+  "05-post-training/deep-rl/model-based.md", "05-post-training/deep-rl/model-types.md",
+  "05-post-training/deep-rl/planning-and-control.md", "05-post-training/deep-rl/planning-and-learning.md"
+]
+
+[[topic.group]]
+zh = "模仿、离线与探索"
+en = "Imitation, offline data and exploration"
+line_zh = "没有奖励时从示范学，只有旧数据时评估策略，奖励稀少时怎样探索"
+line_en = "Learning from demos, judging policies from old data, and exploring when rewards are rare"
+notes = [
+  "05-post-training/deep-rl/imitation-and-rewards.md", "05-post-training/deep-rl/maxent-irl.md",
+  "05-post-training/deep-rl/gail.md", "05-post-training/deep-rl/offline-and-ope.md",
+  "05-post-training/deep-rl/offline-models.md", "05-post-training/deep-rl/ope-estimators.md",
+  "05-post-training/deep-rl/exploration-and-hierarchy.md", "05-post-training/deep-rl/exploration-uncertainty.md"
+]
+
+[[topic.group]]
+zh = "排错与接到 LLM"
+en = "Debugging, and the bridge to LLMs"
+line_zh = "先确认学对了，再看哪些 RL 直觉能搬到 LLM 上，以及 RL 为什么还是难训"
+line_en = "Check that RL learns the right thing, carry its intuitions to LLMs, and see why it stays hard"
+notes = [
+  "05-post-training/deep-rl/experiments.md", "05-post-training/deep-rl/llm-bridge.md",
+  "05-post-training/deep-rl/why-rl-is-hard.md"
+]
 
 [[topic]]
 id = "inference"
@@ -116,21 +359,48 @@ notes = [
   "00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md",
   "00-foundations/deep-dives/attention-kernels.md", "00-foundations/deep-dives/dflash.md",
   "00-foundations/deep-dives/hybrid-prefix-cache.md", "06-systems/runtime-reading/prefill-decode.md",
-  "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "06-systems/serving-capacity.md",
+  "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "06-systems/serving-capacity.md"
 ]
 
 [[topic.group]]
-zh = "生成与推理引擎"
-en = "Generation and inference engines"
+zh = "一次生成"
+en = "One generation"
+line_zh = "下一个 token 怎样采出来，KV cache 省了什么、多存了什么，prefill 和 decode 为何不同"
+line_en = "How the next token is sampled, what the KV cache saves, and why prefill and decode differ"
 folders = ["learn/inference"]
-notes = ["00-foundations/core/decoding.md", "00-foundations/deep-dives/kv-cache-and-inference.md",
-         "06-systems/runtime-reading/prefill-decode.md", "06-systems/llm-serving.md", "06-systems/inference-frameworks.md",
-         "06-systems/serving-capacity.md", "00-foundations/deep-dives/hybrid-prefix-cache.md"]
+notes = [
+  "learn/inference/README.md", "00-foundations/core/decoding.md",
+  "00-foundations/deep-dives/kv-cache-and-inference.md", "06-systems/runtime-reading/prefill-decode.md"
+]
+
+[[topic.group]]
+zh = "服务与引擎"
+en = "Serving and engines"
+line_zh = "很多请求一起来：排队和调度，引擎怎样排批、复用前缀，一张卡能接多少请求"
+line_en = "Many requests at once: queueing, batching, prefix reuse, and how much one GPU can take"
+notes = [
+  "06-systems/llm-serving.md", "06-systems/inference-frameworks.md", "06-systems/serving-capacity.md",
+  "00-foundations/deep-dives/hybrid-prefix-cache.md"
+]
 
 [[topic.group]]
 zh = "加速"
 en = "Making it faster"
+line_zh = "同样的结果算得更快：注意力 kernel 少搬数据，先草拟再验证一次多出几个 token"
+line_en = "Same output, faster: kernels that move less data, and drafting tokens then verifying them"
 notes = ["00-foundations/deep-dives/attention-kernels.md", "00-foundations/deep-dives/dflash.md"]
+
+[[topic.group]]
+zh = "量化"
+en = "Quantization"
+line_zh = "少存几位换来什么：误差从哪来，只压权重、FP8 和 KV 量化，怎样测出丢了多少"
+line_en = "What fewer bits buy: where error comes from, weight-only, FP8 and KV, and measuring the loss"
+folders = ["12-infra/quantization"]
+notes = [
+  "12-infra/quantization/README.md", "12-infra/quantization/formats-and-error.md",
+  "12-infra/quantization/weight-only-and-ptq.md", "12-infra/quantization/fp8-and-kv-cache.md",
+  "12-infra/quantization/checking-quality.md", "12-infra/quantization/review.md"
+]
 
 [[topic]]
 id = "systems"
@@ -141,27 +411,59 @@ summary_en = "From chips and CUDA to parallel training, training frameworks and 
 folders = ["12-infra", "06-systems", "15-ai-infrastructure-and-distributed-systems"]
 
 [[topic.group]]
+zh = "系统全貌"
+en = "The whole system"
+line_zh = "四张地图由窄到宽：从晶圆到产品，从数据到上线，模型之外的环节，服务怎样稳住"
+line_en = "Four maps, narrow to wide: wafer to product, data to serving, beyond the model, staying up"
+notes = [
+  "12-infra/README.md", "06-systems/mlsys-llmsys-map.md", "06-systems/README.md",
+  "15-ai-infrastructure-and-distributed-systems/README.md"
+]
+
+[[topic.group]]
 zh = "硬件：芯片、GPU 与 CUDA"
 en = "Hardware: chips, GPUs and CUDA"
-folders = ["12-infra"]
+line_zh = "芯片怎么造，GPU 怎样组织计算和显存，kernel 怎么写，性能瓶颈怎么算"
+line_en = "How chips are made, how GPUs organize compute and memory, kernels, and finding the bottleneck"
+notes = [
+  "12-infra/chips-and-fabs.md", "12-infra/cpu-architecture.md", "12-infra/gpu-architecture.md",
+  "12-infra/nvidia-generations.md", "12-infra/cuda.md", "12-infra/performance.md", "12-infra/frameworks.md",
+  "12-infra/review.md"
+]
 
 [[topic.group]]
 zh = "多卡训练"
 en = "Training on many GPUs"
-notes = ["06-systems/distributed-training.md", "06-systems/tensor-parallel.md", "06-systems/training-frameworks.md"]
+line_zh = "一张卡放不下或太慢时怎样切：DDP、FSDP、TP、PP，Megatron 怎样分组，框架怎么选"
+line_en = "When one GPU is too small or slow: DDP, FSDP, TP, PP, Megatron's groups, picking a framework"
+notes = [
+  "06-systems/distributed-training.md", "06-systems/tensor-parallel.md", "06-systems/megatron-basics.md",
+  "06-systems/training-frameworks.md"
+]
 
 [[topic.group]]
 zh = "训练与 RL 系统的运行时"
 en = "Runtimes of training and RL systems"
+line_zh = "沿源码看一次 RL 更新：谁在执行，数据怎样流，异步带来多旧的样本，训练为什么不稳"
+line_en = "One RL update through the code: who runs what, how stale async data gets, why it destabilizes"
 folders = ["06-systems/runtime-reading"]
-notes = ["06-systems/mlsys-llmsys-map.md", "06-systems/execution-boundaries.md", "06-systems/megatron-basics.md",
-         "06-systems/rl-systems.md", "06-systems/async-rl.md"]
+notes = [
+  "06-systems/execution-boundaries.md", "06-systems/rl-systems.md", "06-systems/async-rl.md",
+  "06-systems/runtime-reading/README.md", "06-systems/runtime-reading/nemo-rl.md",
+  "06-systems/runtime-reading/training-stability.md"
+]
 
 [[topic.group]]
-zh = "AI 基础设施与服务"
-en = "AI infrastructure and services"
-folders = ["15-ai-infrastructure-and-distributed-systems"]
-notes = ["06-systems/README.md", "06-systems/failure-and-recovery.md"]
+zh = "服务、排队与故障"
+en = "Serving, queues and failures"
+line_zh = "服务要接住一整天的请求：拆开服务栈，排队和扩容，超时以后怎么办，集群怎样分卡"
+line_en = "Serving all day: the stack, queues and scaling, timeouts and retries, sharing GPUs in a cluster"
+folders = ["15-ai-infrastructure-and-distributed-systems/"]
+notes = [
+  "15-ai-infrastructure-and-distributed-systems/serving-system.md",
+  "15-ai-infrastructure-and-distributed-systems/queues-and-failures.md", "06-systems/failure-and-recovery.md",
+  "12-infra/kubernetes.md"
+]
 
 [[topic]]
 id = "evaluation"
@@ -170,6 +472,24 @@ en = "Evaluation"
 summary_zh = "分数凭什么说明变好了：指标、基准、消融和切片、LLM 评审。"
 summary_en = "When a score says a model got better: metrics, benchmarks, ablations and slices, LLM judges."
 folders = ["07-evaluation"]
+
+[[topic.group]]
+zh = "评估基础"
+en = "Evaluation basics"
+line_zh = "分数凭什么说明变好了：先定义什么算好，再公平比较，查切片和运气，最后接到线上"
+line_en = "When a score means better: define it, compare fairly, check slices and luck, then go live"
+notes = [
+  "07-evaluation/README.md", "07-evaluation/evaluation-stack.md", "07-evaluation/text-metrics.md",
+  "07-evaluation/benchmark-protocols.md", "07-evaluation/ablation-and-slices.md",
+  "07-evaluation/metric-robustness.md", "07-evaluation/eval-observability.md"
+]
+
+[[topic.group]]
+zh = "LLM 当裁判"
+en = "LLMs as judges"
+line_zh = "让模型打分：标准怎么写，分数怎么出，哪些变化不该影响评分，judge 怎样校准"
+line_en = "Models as graders: writing criteria, choosing a score, testing bias, calibrating the judge"
+folders = ["07-evaluation/llm-as-a-judge"]
 
 [[topic]]
 id = "agents"
@@ -181,10 +501,44 @@ folders = ["02-memory", "04-search", "10-agents", "08-model-experience", "09-per
 notes = ["06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
 
 [[topic.group]]
-zh = "体验、监控与人工参与"
-en = "Experience, observability and people in the loop"
-after = true
-folders = ["08-model-experience", "09-personal-agi"]
+zh = "检索"
+en = "Search"
+line_zh = "怎样找到要的资料：关键词和向量检索，索引，融合与重排，以及 RAG 为什么找到了还答错"
+line_en = "Finding the right material: keyword and vector search, indexes, reranking, and RAG errors"
+folders = ["04-search"]
+notes = [
+  "04-search/README.md", "04-search/tfidf-and-bm25.md", "04-search/dual-encoder.md", "04-search/embedding-models.md",
+  "04-search/vector-indexes.md", "04-search/hybrid-and-reranking.md", "04-search/rag-evidence.md"
+]
+
+[[topic.group]]
+zh = "记忆与长期使用"
+en = "Memory and long-term use"
+line_zh = "记住一个人：记忆怎样写入、更新和遗忘，用得久了是否真的更好用"
+line_en = "Remembering a person: writing, updating and forgetting, and whether long use really helps"
+folders = ["02-memory", "08-model-experience", "09-personal-agi"]
+notes = [
+  "02-memory/README.md", "02-memory/memory-lifecycle.md", "08-model-experience/README.md",
+  "09-personal-agi/README.md"
+]
+
+[[topic.group]]
+zh = "Agent"
+en = "Agents"
+line_zh = "什么时候值得用 agent：常见结构，一个还是多个，工具怎样接入，模型怎么选"
+line_en = "When an agent is worth it: common patterns, one or many, connecting tools, choosing models"
+folders = ["10-agents"]
+notes = [
+  "10-agents/README.md", "10-agents/prompting.md", "10-agents/patterns.md", "10-agents/single-vs-multi-agent.md",
+  "10-agents/tools-and-skills.md", "10-agents/deep-research.md", "10-agents/scenarios.md",
+  "10-agents/model-choice.md", "10-agents/review.md"
+]
+
+[[topic.group]]
+zh = "上线以后：可观测与人工参与"
+en = "In production: observability and people"
+line_zh = "哪一步出了错，什么时候交给人判断，建议怎样帮人而不替人拍板"
+line_en = "Which step went wrong, when to hand over to a person, and advising without deciding"
 notes = ["06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
 
 [[topic]]
@@ -195,6 +549,62 @@ summary_zh = "图片和文字怎样对上，模型怎样看懂三维世界、开
 summary_en = "How images and text line up, and how models read the 3D world, drive and control robots."
 folders = ["03-multimodal-learning", "13-embodied"]
 
+[[topic.group]]
+zh = "图文对齐"
+en = "Matching images and text"
+line_zh = "图片怎样变成 Transformer 的输入，图和文字怎样对上：ViT、CLIP、SigLIP"
+line_en = "Images as Transformer input, and lining them up with text: ViT, CLIP, SigLIP"
+notes = [
+  "03-multimodal-learning/README.md", "03-multimodal-learning/vit.md", "03-multimodal-learning/clip.md",
+  "03-multimodal-learning/siglip.md"
+]
+
+[[topic.group]]
+zh = "视觉语言模型"
+en = "Vision-language models"
+line_zh = "把图片交给语言模型：怎样接上，细节留多少，再加上声音、生成图片，微调前先查什么"
+line_en = "Handing images to a language model: connectors, detail, audio, generation and fine-tuning"
+notes = [
+  "03-multimodal-learning/vision-to-language.md", "03-multimodal-learning/blip-and-q-former.md",
+  "03-multimodal-learning/vlm-designs.md", "03-multimodal-learning/qwen-vl.md",
+  "03-multimodal-learning/omni-streaming.md", "03-multimodal-learning/ocr-compression.md",
+  "03-multimodal-learning/image-generation.md", "03-multimodal-learning/vlm-finetuning.md"
+]
+
+[[topic.group]]
+zh = "感知与几何"
+en = "Perception and geometry"
+line_zh = "从像素到三维：相机投影、跟踪、检测与分割、几何基础模型和三维重建"
+line_en = "From pixels to 3D: camera projection, tracking, detection, geometry models, reconstruction"
+folders = ["13-embodied/perception"]
+notes = [
+  "13-embodied/README.md", "13-embodied/perception/README.md", "13-embodied/perception/camera-geometry.md",
+  "13-embodied/perception/tracking.md", "13-embodied/perception/detection.md",
+  "13-embodied/perception/foundation-models.md", "13-embodied/perception/reconstruction.md"
+]
+
+[[topic.group]]
+zh = "自动驾驶"
+en = "Autonomous driving"
+line_zh = "从环视相机到一条轨迹：鸟瞰图与占用，预测与规划，端到端和闭环评测"
+line_en = "From surround cameras to a trajectory: bird's-eye view, prediction, planning, end-to-end"
+folders = ["13-embodied/driving"]
+notes = [
+  "13-embodied/driving/README.md", "13-embodied/driving/bev-occupancy.md",
+  "13-embodied/driving/prediction-planning.md", "13-embodied/driving/end-to-end.md"
+]
+
+[[topic.group]]
+zh = "机器人学习"
+en = "Robot learning"
+line_zh = "从示范学动作：模仿学习为什么会把两条路平均成一条错路，VLA 模型怎样上真机"
+line_en = "Learning actions from demos: why imitation averages two paths into a bad one, and VLAs"
+folders = ["13-embodied/robot-learning"]
+notes = [
+  "13-embodied/robot-learning/README.md", "13-embodied/robot-learning/imitation.md",
+  "13-embodied/robot-learning/vla.md"
+]
+
 [[topic]]
 id = "practice"
 zh = "工程实践"
@@ -203,6 +613,38 @@ summary_zh = "一个上线的 ML 系统：数据、推荐和排序、实验，�
 summary_en = "A production ML system: data, recommendation and ranking, experiments, and a few system design problems."
 folders = ["14-production-ml-and-recs", "learn/system-design"]
 
+[[topic.group]]
+zh = "从数据到用户"
+en = "From data to users"
+line_zh = "一个 ML 系统的完整交付：数据怎样变成模型，上线后的请求、故障和反馈怎样接起来"
+line_en = "Shipping an ML system: data into a model, then requests, failures and feedback"
+folders = ["14-production-ml-and-recs/ml-system"]
+notes = [
+  "14-production-ml-and-recs/ml-system/README.md", "14-production-ml-and-recs/ml-system/data-to-model.md",
+  "14-production-ml-and-recs/ml-system/serving-and-feedback.md"
+]
+
+[[topic.group]]
+zh = "推荐与实验"
+en = "Recommendation and experiments"
+line_zh = "一次推荐请求怎样从候选走到反馈，离线分数为什么没有变成线上收益"
+line_en = "One recommendation from candidates to feedback, and offline gains that don't ship"
+notes = [
+  "14-production-ml-and-recs/README.md", "14-production-ml-and-recs/ranking-system.md",
+  "14-production-ml-and-recs/data-and-experiments.md"
+]
+
+[[topic.group]]
+zh = "系统设计练习"
+en = "System design practice"
+line_zh = "三道设计题：不只推荐重复内容的 Feed，有据可查的 RAG，记得住也改得掉的记忆"
+line_en = "Three design problems: a feed beyond repeats, a RAG you can check, memory you can correct"
+folders = ["learn/system-design"]
+notes = [
+  "learn/system-design/README.md", "learn/system-design/feed.md", "learn/system-design/rag.md",
+  "learn/system-design/memory.md", "learn/system-design/reading.md"
+]
+
 [[topic]]
 id = "frontier"
 zh = "前沿"
@@ -210,3 +652,57 @@ en = "Frontier"
 summary_zh = "还在变的方向：世界模型、测试时计算、自我改进、可解释性、扩散语言模型。"
 summary_en = "Directions still moving: world models, test-time compute, self-improvement, interpretability, diffusion LMs."
 folders = ["11-frontier"]
+
+[[topic.group]]
+zh = "先读这篇"
+en = "Start here"
+line_zh = "“前沿”里的词常常一词多义：先问清指的是哪件事，再把实测结果和预测分开"
+line_en = "Frontier terms mean several things: pin down which one, and keep results apart from forecasts"
+notes = ["11-frontier/README.md"]
+
+[[topic.group]]
+zh = "世界模型"
+en = "World models"
+line_zh = "“世界模型”指哪几种东西：在想象里学、预测表示、可玩的视频、当模拟器，以及它懂不懂世界"
+line_en = "What “world model” means: learning in imagination, JEPA, playable video, simulators"
+folders = ["11-frontier/world-models"]
+notes = [
+  "11-frontier/world-models/README.md", "11-frontier/world-models/dreamer.md", "11-frontier/world-models/jepa.md",
+  "11-frontier/world-models/interactive-video.md", "11-frontier/world-models/robotics-driving.md",
+  "11-frontier/world-models/do-they-understand.md", "11-frontier/world-models/review.md"
+]
+
+[[topic.group]]
+zh = "递归自我改进（RSI）"
+en = "Recursive self-improvement"
+line_zh = "模型改进自己时改的是什么：验证器定上限，改代码不改权重，“AI 加速 AI”怎么量"
+line_en = "What self-improvement changes: verifiers cap it, code not weights, measuring the speed-up"
+folders = ["11-frontier/self-improvement"]
+
+[[topic.group]]
+zh = "测试时计算"
+en = "Test-time compute"
+line_zh = "多想一会儿什么时候有用：多采样、投票与验证器，长思维链怎样训出来，结果怎样比较"
+line_en = "When thinking longer helps: sampling, voting and verifiers, long chains, fair comparison"
+folders = ["11-frontier/test-time-compute"]
+
+[[topic.group]]
+zh = "用强化学习训练 agent"
+en = "Agentic RL"
+line_zh = "从一问一答到多步任务：环境和奖励从哪来，一整段交互怎样分功劳"
+line_en = "From one answer to many steps: where environments and rewards come from, credit across turns"
+folders = ["11-frontier/agentic-rl"]
+
+[[topic.group]]
+zh = "机制可解释性"
+en = "Mechanistic interpretability"
+line_zh = "打开模型看它怎么算：特征与叠加，稀疏自编码器，电路、归因和因果干预"
+line_en = "Opening the model: features and superposition, sparse autoencoders, circuits and interventions"
+folders = ["11-frontier/interpretability"]
+
+[[topic.group]]
+zh = "扩散语言模型（dLLM）"
+en = "Diffusion language models"
+line_zh = "不从左到右生成：掩码扩散在训练什么，解码步数与缓存，和自回归怎样比较、结合"
+line_en = "Not left to right: what masked diffusion trains, decoding steps and caching, versus AR"
+folders = ["11-frontier/diffusion-lm"]
