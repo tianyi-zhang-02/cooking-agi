@@ -433,10 +433,6 @@ en = "One k1 sample is −0.92, the mean 0.19; backprop through k3 gives 0.30, n
 zh = "“5”的概率从 40% 涨到 60%，比值 1.5 截到 1.2：不再追加激励，也不拉回"
 en = "“5” goes from 40% to 60%; ratio 1.5 is capped at 1.2: no extra push, no rollback"
 
-["05-post-training/rlhf/after-rlhf.md"]
-zh = "更新方式和打分来源是两层：RLVR 只换打分，可配 PPO 或 GRPO"
-en = "Update rule and reward source are separate: RLVR swaps the scorer, not the algorithm"
-
 ["05-post-training/rlhf/evaluation-and-review.md"]
 zh = "单次 0.5，试四次至少对一次是 0.9375：奖励涨了，先排除预算、长度和 judge"
 en = "At 0.5 per try, four tries succeed 93.75% of the time: rule out budget, length, judge"
@@ -720,10 +716,6 @@ en = "A refund-capable support agent: how data, memory, retrieval and tools shap
 ["06-systems/failure-and-recovery.md"]
 zh = "退款超时，钱可能已经退了：结果未知要单独记下，重试和取消都要有边界"
 en = "A timed-out refund may have gone through: record the unknown, then bound every retry"
-
-["15-ai-infrastructure-and-distributed-systems/README.md"]
-zh = "输入变长、流量突增、worker 掉线时：先拆开服务，再算 KV 预算、排队和故障"
-en = "Longer inputs, bursts, a lost worker: take a service apart, then queues and failures"
 
 ["15-ai-infrastructure-and-distributed-systems/serving-system.md"]
 zh = "首 token 156 ms 里排队占 80 ms；并发 32 时输入从 2K 到 8K，KV 多 24 GiB"

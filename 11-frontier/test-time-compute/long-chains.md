@@ -13,7 +13,7 @@ DeepSeek-R1-Zero 的奖励只看两件事：最终答案对不对，思考过程
 [DeepSeek-R1 报告](https://arxiv.org/abs/2501.12948)（v1 2025-01-22；经同行评审的版本 2025-09-17 发表于 [*Nature*](https://doi.org/10.1038/s41586-025-09422-z)，对应 arXiv v2）的摘要称“the reasoning abilities of LLMs can be incentivized through pure reinforcement learning (RL) …”，即 LLM 的推理能力可以单靠强化学习激发出来。R1-Zero 是这样训练的：
 
 - **起点**：DeepSeek-V3-Base，不先做 SFT。
-- **算法**：GRPO。同一道题采一组回答，用组内奖励的均值和标准差算 advantage，不训练 critic。组内信号怎么算，见 [GRPO 的四份回答算例](../../05-post-training/rlhf/after-rlhf.md#group-example)。
+- **算法**：GRPO。同一道题采一组回答，用组内奖励的均值和标准差算 advantage，不训练 critic。组内信号怎么算，见 [GRPO 的四份回答算例](../../05-post-training/after-ppo.md#group-example)。
 - **奖励**：准确率奖励（数学题按指定格式给出答案后用规则比对，代码题跑测试用例）加格式奖励，两者等权。不用神经网络奖励模型，理由是大规模 RL 中它会被 reward hacking。规则奖励能查什么、查不出什么，见[可验证奖励](../../05-post-training/verifiable-rewards.md)。
 - **模板**：只要求先写推理、再写答案，不规定推理写什么。
 - **超参数（v2）**：学习率 3e-6，KL 系数 0.001，rollout 温度 1，每题采 16 个回答；最大长度在第 8.2k 步之前是 32,768 token，之后是 65,536；共 10,400 步（1.6 个 epoch），每步 32 道题。

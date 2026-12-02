@@ -132,7 +132,6 @@ reviewed = [
     "05-post-training/post-training-infrastructure.md",
     "05-post-training/rejection-sampling.md",
     "05-post-training/rlhf/README.md",
-    "05-post-training/rlhf/after-rlhf.md",
     "05-post-training/rlhf/evaluation-and-review.md",
     "05-post-training/rlhf/kl-estimators.md",
     "05-post-training/rlhf/on-off-policy.md",

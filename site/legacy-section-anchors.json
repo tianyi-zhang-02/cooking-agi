@@ -140,7 +140,7 @@
     ]
   },
   {
-    "source": "05-post-training/rlhf/after-rlhf.en.md",
+    "source": "05-post-training/after-ppo.en.md",
     "lost": [
       "what-happened-next"
     ]

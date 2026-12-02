@@ -80,7 +80,7 @@ class CurriculumTests(unittest.TestCase):
         post_sections = [section['dir'] for section in self.sections if section['group'] == 'posttrain']
         self.assertLess(post_sections.index('05-post-training/rlhf'), post_sections.index('05-post-training/experiments-and-tradeoffs'))
         self.assertEqual(self.catalog['05-post-training/sft-and-its-ceiling.md']['zh'].previous.src.name, 'README.md')
-        self.assertEqual(self.catalog['05-post-training/rlhf/ppo-clipping.md']['zh'].next.src.name, 'after-rlhf.md')
+        self.assertEqual(self.catalog['05-post-training/rlhf/ppo-clipping.md']['zh'].next.src.name, 'evaluation-and-review.md')
         self.assertEqual(self.catalog['00-foundations/deep-dives/muon.md']['zh'].previous.src.name, 'optimizers.md')
         self.assertEqual(self.catalog['06-systems/llm-serving.md']['zh'].previous.src.name, 'kv-cache-and-inference.md')
         self.assertEqual(self.catalog['06-systems/inference-frameworks.md']['zh'].previous.src.name, 'llm-serving.md')
@@ -114,7 +114,7 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(len(stops), len(set(stops)))
         tracks = [zone for zone in self.navigation['zone'] if zone.get('stops')]
         self.assertEqual(len(tracks), 14)
-        self.assertEqual(sum(len(zone['stops']) for zone in tracks), 103)   # #164: the runs track re-cut around prefill and decode
+        self.assertEqual(sum(len(zone['stops']) for zone in tracks), 102)   # #164 re-cut runs; 12-02 the AI Infra route page folded into its serving note
         areas = {area['id']: area for area in self.navigation['area']}
         self.assertEqual([zone['id'] for zone in tracks if zone['area'] == 'builds'], ['code', 'production', 'design'])
         self.assertTrue(all(zone['area'] in areas and not areas[zone['area']].get('shelf') for zone in tracks))

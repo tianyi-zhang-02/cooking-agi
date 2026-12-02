@@ -42,4 +42,4 @@ This series connects the system. Detailed derivations and implementations of ind
 
 Data, modeling, infrastructure, and product work often belong to different people. Understanding the whole path does not mean implementing everything yourself. It means knowing what happens when an input is missing, who rejects incompatible versions, who investigates an unhealthy metric, and what evidence confirms a fix.
 
-The [AI Infra route](../15-ai-infrastructure-and-distributed-systems/README.en.md) continues below the same product: why requests queue, why replicas do not absorb traffic immediately, and how training and serving share resources.
+The [AI Infra route](../15-ai-infrastructure-and-distributed-systems/serving-system.en.md) continues below the same product: why requests queue, why replicas do not absorb traffic immediately, and how training and serving share resources.

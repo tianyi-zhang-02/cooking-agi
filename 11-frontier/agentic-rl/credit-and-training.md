@@ -35,7 +35,7 @@ Search-R1（Jin 等，2025-03，[论文](https://arxiv.org/abs/2503.09516) §3.1
 | τ3 | 搜索 `parse_date` 的调用点 | 改对，跑可见测试 | 提交 | 1 |
 | τ4 | 先跑一遍测试 | 改对，跑可见测试 | 提交 | 1 |
 
-按组内总体标准差做标准化（和站内 [GRPO 算例](../../05-post-training/rlhf/after-rlhf.md)同一约定）：均值 $\bar R=0.75$，标准差 $\sqrt{0.1875}\approx0.433$，
+按组内总体标准差做标准化（和站内 [GRPO 算例](../../05-post-training/after-ppo.md#group-example)同一约定）：均值 $\bar R=0.75$，标准差 $\sqrt{0.1875}\approx0.433$，
 
 $$
 \hat A_i=\frac{R_i-\bar R}{\operatorname{std}(R)}\quad\Rightarrow\quad \hat A=[+0.577,\;-1.732,\;+0.577,\;+0.577]

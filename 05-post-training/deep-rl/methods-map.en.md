@@ -69,7 +69,7 @@ In an original two-response toy distribution, set $\beta=1$. The reference assig
 
 One subtlety: **a lower loss does not guarantee a higher absolute probability for the chosen response.** In a separate three-response example, keep $\beta=1$ and fix the reference at $(0.2,0.2,0.6)$. The current policy changes from that same distribution to $(0.15,0.05,0.80)$, with chosen / rejected in the first two positions. Chosen probability falls, but rejected probability falls further. The ratio of reference-relative ratios is 3, so DPO loss falls from $\log2$ to $\log(4/3)\approx0.2877$. This counterexample describes what the objective constrains; it does not simulate a gradient step.
 
-If preference labels reward length or a pleasing tone, the model may learn those shortcuts. DPO removes some online RL machinery, not the need for clear labeling criteria, coverage, or independent evaluation. See [DPO, GRPO, and RLVR](../rlhf/after-rlhf.en.md) for the fuller derivation.
+If preference labels reward length or a pleasing tone, the model may learn those shortcuts. DPO removes some online RL machinery, not the need for clear labeling criteria, coverage, or independent evaluation. See [DPO, GRPO, and RLVR](../after-ppo.en.md) for the fuller derivation.
 
 ## Three kinds of “old model” {#model-roles}
 

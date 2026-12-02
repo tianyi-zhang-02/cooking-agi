@@ -2,7 +2,7 @@
 
 [中文](dapo.md) · **English**
 
-> Last reviewed: 2026-10-08 · Prerequisite: [GRPO's group-relative signal](rlhf/after-rlhf.en.md)
+> Last reviewed: 2026-10-08 · Prerequisite: [GRPO's group-relative signal](after-ppo.en.md#grpos-group-relative-advantage)
 
 Two training scripts both say GRPO, yet behave very differently. What should we inspect besides learning rate and model size? Small batches make it easier to see when an apparent implementation detail changes the objective itself.
 

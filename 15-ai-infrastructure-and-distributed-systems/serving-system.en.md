@@ -31,9 +31,19 @@ Start with one request, then separate the decisions happening alongside it. Thes
 | Workers | Which operators and collectives execute? | Tensors, execution plans, parallel groups | Kernel time, bandwidth, communication waits, failures |
 | Deployment control | Load, warm up, shift traffic, drain, roll back | Ready versions, health, resource requests | Time to readiness, failed releases, capacity shortfalls |
 
-For example, the [vLLM V1 architecture](https://docs.vllm.ai/en/stable/design/arch_overview/) separates HTTP/input handling, engine-core scheduling and KV management, and GPU-worker model execution. These responsibilities provide useful source-reading entry points; process layouts and options should match the deployed version.
+For example, the [vLLM V1 architecture](https://docs.vllm.ai/en/stable/design/arch_overview/) separates HTTP/input handling, engine-core scheduling and KV management, and GPU-worker model execution. These responsibilities provide useful source-reading entry points; process layouts and options should match the deployed version. How one engine batches each round and handles cancellation is in [What happens between an LLM request and the answer on screen?](../06-systems/llm-serving.en.md).
 
 Choosing vLLM versus SGLang is not simply “throughput versus caching.” Check models, hardware, parallelism, quantization, and integrations, then compare on the same workload. The [framework chapter](../06-systems/inference-frameworks.en.md) covers mechanisms and ecosystems. Replacing the engine does not remove admission control, recovery, or end-to-end evaluation.
+
+## Three decisions that are easy to confuse {#boundaries}
+
+| Decision | Typical responsibility | Not the same as |
+| --- | --- | --- |
+| Which replica receives this request? | Gateway and routing | Which tokens the engine computes in this step |
+| Which requests enter the next computation? | Engine scheduler | How much capacity the cluster allocates to the service |
+| When can a new replica accept traffic? | Deployment and resource control | A process starting successfully before weights load and warmup finishes |
+
+There are several kinds of scheduling. Naming the scheduled object and the time scale matters more than memorizing a component name. Different teams may own these layers, so their interfaces need to carry deadlines, cancellation, versions, and failure reasons.
 
 ## A slow response may not be slow model computation {#timeline}
 

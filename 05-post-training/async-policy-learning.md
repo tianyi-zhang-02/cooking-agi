@@ -112,4 +112,4 @@ value 更新更频繁，可能更快跟上策略，也可能更快拟合旧轨�
 
 异步算法可以处理一部分旧数据问题，但不会替你处理训练数据泄漏、工具副作用或真实用户的同意。仿真中的在线学习也不等于已经可以在真实用户流量里直接更新模型。
 
-继续读：[训练基础设施](post-training-infrastructure.md) · [实验与排错](deep-rl/experiments.md)。
+继续读：[训练基础设施](post-training-infrastructure.md) · [实验与排错](deep-rl/experiments.md)；同一件事在系统一侧的版本落后和队列，见 [异步 RL 与 AReaL](../06-systems/async-rl.md)。

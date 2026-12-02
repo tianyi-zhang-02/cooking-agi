@@ -37,7 +37,6 @@ class LessonDepthTests(unittest.TestCase):
             "04-search/hybrid-and-reranking",
             "07-evaluation/metric-robustness",
             "05-post-training/rlhf/reference-and-critic",
-            "05-post-training/rlhf/after-rlhf",
             "05-post-training/rlhf/on-off-policy",
         )
         for lesson in lessons:
@@ -59,7 +58,7 @@ class LessonDepthTests(unittest.TestCase):
             "07-evaluation/metric-robustness": {"population-mix", "paired-comparison"},
             "07-evaluation/evaluation-stack": {"failure-location", "controlled-changes"},
             "05-post-training/rlhf/reference-and-critic": {"kl-example"},
-            "05-post-training/rlhf/after-rlhf": {"group-example", "dpo-example"},
+            "05-post-training/after-ppo": {"group-example", "dpo-example"},
             "05-post-training/rlhf/on-off-policy": {"reweighting"},
             "05-post-training/rlhf/evaluation-and-review": {"independent-evaluation"},
             "05-post-training/rlhf/ppo-clipping": {"worked-update"},

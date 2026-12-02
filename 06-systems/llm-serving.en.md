@@ -121,7 +121,7 @@ Measured from time 0 until all requests finish, the completion rates are `4 / 16
 
 Fitting model weights on one GPU does not establish that the GPU can serve your target concurrency. A [complete memory budget](../00-foundations/deep-dives/kv-cache-and-inference.en.md#inference-budget) includes weights, KV, and runtime headroom. Identify the resource you are short of before scaling. [vLLM and SGLang: several ways to use several GPUs](inference-frameworks.en.md#deployment-map) compares the benefits and costs of independent replicas, TP, PP, and prefill/decode separation, with an eight-GPU weight-storage example. For scheduling and scaling replicas across a cluster, see [Kubernetes and GPU clusters](../12-infra/kubernetes.en.md).
 
-This is not a framework ranking. Start with a simple working deployment, measure quality, cost, and latency on representative traffic, and then decide whether another system layer is worth it. [Parallelism mechanics](distributed-training.en.md) explains partitioning; inference capacity and service behavior still need their own validation.
+This is not a framework ranking. Start with a simple working deployment, measure quality, cost, and latency on representative traffic, and then decide whether another system layer is worth it. [Parallelism mechanics](distributed-training.en.md) explains partitioning; inference capacity and service behavior still need their own validation. The layers outside one engine, gateway, replica routing, scaling and releases, are in [From request to GPU: taking a model service apart](../15-ai-infrastructure-and-distributed-systems/serving-system.en.md).
 
 ## Where to enter the source code {#source-route}
 

@@ -128,4 +128,4 @@ $$
 | 回报尺度 | 奖励乘十倍却把原 $\beta$ 当成同样约束 | 明确归一化位置，再比较系数 |
 | Critic 目标 | 回报与优势混淆，或 bootstrap 越过终止 | 用短轨迹核对 value target 与 advantage |
 
-下一篇看 [PPO clipping](ppo-clipping.md)，再看[GRPO、DPO、RLVR 的取舍](after-rlhf.md)。目标是什么、梯度怎么估、数据从哪里来（见[数据由谁采出来](on-off-policy.md)），这三个问题需要一起说清楚。
+下一篇看 [PPO clipping](ppo-clipping.md)，再看[GRPO、DPO、RLVR 的取舍](../after-ppo.md)。目标是什么、梯度怎么估、数据从哪里来（见[数据由谁采出来](on-off-policy.md)），这三个问题需要一起说清楚。

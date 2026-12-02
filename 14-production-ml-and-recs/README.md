@@ -42,4 +42,4 @@
 
 数据、模型、平台和产品往往由不同的人负责。学全链路不是要求一个人做完所有工作，而是要能说清边界：输入缺了怎么办，版本不匹配由谁拦下，指标异常先找谁，以及修复后如何证明问题确实消失。
 
-下一条[AI Infra 路线](../15-ai-infrastructure-and-distributed-systems/README.md)从同一个产品继续往下拆：请求为什么排队，副本为什么没及时接住流量，训练作业和在线服务又该怎样共享资源。
+下一条[AI Infra 路线](../15-ai-infrastructure-and-distributed-systems/serving-system.md)从同一个产品继续往下拆：请求为什么排队，副本为什么没及时接住流量，训练作业和在线服务又该怎样共享资源。

@@ -278,7 +278,7 @@ notes = [
   "05-post-training/rlhf/value-and-advantage.md", "05-post-training/rlhf/on-off-policy.md",
   "05-post-training/rlhf/three-stages.md", "05-post-training/rlhf/reference-and-critic.md",
   "05-post-training/rlhf/kl-estimators.md", "05-post-training/rlhf/ppo-clipping.md",
-  "05-post-training/rlhf/after-rlhf.md", "05-post-training/rlhf/evaluation-and-review.md"
+  "05-post-training/rlhf/evaluation-and-review.md"
 ]
 
 [[topic.group]]
@@ -413,12 +413,9 @@ folders = ["12-infra", "06-systems", "15-ai-infrastructure-and-distributed-syste
 [[topic.group]]
 zh = "系统全貌"
 en = "The whole system"
-line_zh = "四张地图由窄到宽：从晶圆到产品，从数据到上线，模型之外的环节，服务怎样稳住"
-line_en = "Four maps, narrow to wide: wafer to product, data to serving, beyond the model, staying up"
-notes = [
-  "12-infra/README.md", "06-systems/mlsys-llmsys-map.md", "06-systems/README.md",
-  "15-ai-infrastructure-and-distributed-systems/README.md"
-]
+line_zh = "两张地图：从晶圆到产品的硬件栈，从数据、训练到上线服务的 ML 系统"
+line_en = "Two maps: the hardware stack from wafer to product, and ML systems from data to serving"
+notes = ["12-infra/README.md", "06-systems/mlsys-llmsys-map.md"]
 
 [[topic.group]]
 zh = "硬件：芯片、GPU 与 CUDA"
@@ -498,7 +495,7 @@ en = "Retrieval, memory and agents"
 summary_zh = "模型怎样找到资料、记住用户、调用工具，以及 agent 的结构和可观测性。"
 summary_en = "How a model finds material, remembers a user and calls tools, and how agents are built and observed."
 folders = ["02-memory", "04-search", "10-agents", "08-model-experience", "09-personal-agi"]
-notes = ["06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
+notes = ["06-systems/README.md", "06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
 
 [[topic.group]]
 zh = "检索"
@@ -537,9 +534,9 @@ notes = [
 [[topic.group]]
 zh = "上线以后：可观测与人工参与"
 en = "In production: observability and people"
-line_zh = "哪一步出了错，什么时候交给人判断，建议怎样帮人而不替人拍板"
-line_en = "Which step went wrong, when to hand over to a person, and advising without deciding"
-notes = ["06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
+line_zh = "结果不只取决于模型：哪一步出了错，什么时候交给人判断，建议怎样帮人而不替人拍板"
+line_en = "Results depend on more than the model: the failing step, handing over, advising"
+notes = ["06-systems/README.md", "06-systems/agent-observability.md", "06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
 
 [[topic]]
 id = "multimodal"

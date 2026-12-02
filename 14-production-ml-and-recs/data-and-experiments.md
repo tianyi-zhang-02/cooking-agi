@@ -130,4 +130,4 @@ python3 -m unittest discover -s site/tests -p 'test_public_learning_routes.py'
 
 接着改一个条件：把 B 的可用时间提前到 09:59，结果应变成 7；将 TTL 缩到五分钟，原始例子应返回缺失，而不是偷偷用 3。真实流水线也需要这种会失败的小例子。
 
-如果数据和实验已经对齐，服务仍然不稳定，继续看 [AI Infra](../15-ai-infrastructure-and-distributed-systems/README.md)：排队、缓存和降级也会改变用户实际看到的结果。
+如果数据和实验已经对齐，服务仍然不稳定，继续看 [AI Infra](../15-ai-infrastructure-and-distributed-systems/serving-system.md)：排队、缓存和降级也会改变用户实际看到的结果。

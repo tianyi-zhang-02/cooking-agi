@@ -42,7 +42,7 @@ There is no need to memorize every role at once. Follow how one answer is genera
 4. [Three stages and four models](three-stages.en.md): demonstrations, preferences, and policy updates
 5. [Reference and Critic](reference-and-critic.en.md): estimating drift versus estimating return
 6. [PPO clipping](ppo-clipping.en.md): why one good result should not keep earning more encouragement
-7. [GRPO, DPO, and RLVR](after-rlhf.en.md): which part each changes
+7. [GRPO, DPO, and RLVR](../after-ppo.en.md): which part each changes
 8. [Did training help?](evaluation-and-review.en.md): separating a score change from a useful improvement
 
 On a first pass, follow that sequence. When implementing a loss or inspecting training logs, turn to [Three KL estimators](kl-estimators.en.md): why a sample estimate can be negative, and why a correct value does not necessarily give the gradient you intended.

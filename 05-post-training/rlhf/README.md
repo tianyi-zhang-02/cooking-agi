@@ -38,7 +38,7 @@ RLHF 想利用的就是这类反馈，让模型在预训练和 SFT 之后继续�
 4. [三个阶段和四个模型](three-stages.md)：从示范到偏好，再到策略更新
 5. [Reference 与 Critic](reference-and-critic.md)：一个估计偏离，一个估计回报
 6. [PPO clipping](ppo-clipping.md)：为什么得到一次好反馈，也不一直往上加
-7. [GRPO、DPO、RLVR](after-rlhf.md)：它们分别改了哪一环
+7. [GRPO、DPO、RLVR](../after-ppo.md)：它们分别改了哪一环
 8. [怎么判断训练有用](evaluation-and-review.md)：把分数变化和真实收益分开
 
 第一次读，先把这条主线串起来。写 loss 或看训练日志时，再看 [KL 的三种估计](kl-estimators.md)：为什么有的样本估计是负数，为什么数值算对了，梯度却未必对。
