@@ -1265,81 +1265,50 @@ def example_numbers(example: dict) -> dict:
             "gradient": gradient, "steps": steps}
 
 
-def example_html(lang: str) -> str:
-    """The first calculation, worked out in full. Without JavaScript this is the whole example;
-    static/home-example.js turns it into three steps and draws the loss curve beside it."""
+def example_html(page) -> str:
+    """例 01 below the home sections: one training step of the smallest model. Without JavaScript the
+    whole calculation is written out (the table and four lines); static/home-example.js replaces it with
+    two linked drawings, the line with its errors drawn as squares and the loss curve with its slope,
+    that the reader drags and steps, and the arithmetic for the current numbers under each."""
+    lang = "zh" if page.lang == "zh" else "en"
+    zh = lang == "zh"
     example = home_data()["example"]
     esc = lambda value: html.escape(str(value), quote=True)
     text = lambda key: example[f"{key}_{lang}"]
     n = example_numbers(example)
     weight = number(example["weight"])
     columns = text("columns")
-    last = ' data-part="loss"'     # the squared errors arrive with the loss step
-    head = "".join(f'<th scope="col"{last if i == len(columns) - 1 else ""}>{esc(name)}</th>' for i, name in enumerate(columns))
-    rows = "".join(f'<tr><td>{number(x)}</td><td>{number(y)}</td><td>{number(p)}</td><td data-part="loss">{number(e)}</td></tr>'
+    head = "".join(f'<th scope="col">{esc(name)}</th>' for name in columns)
+    rows = "".join(f'<tr><td>{number(x)}</td><td>{number(y)}</td><td>{number(p)}</td><td>{number(e)}</td></tr>'
                    for x, y, p, e in zip(example["inputs"], example["targets"], n["predictions"], n["errors"]))
     mean = lambda values: f'({" + ".join(number(v) for v in values)}) / {len(values)}'.replace("+ −", "− ")
-    results = []
-    for step in n["steps"]:
-        better = step["loss"] < n["loss"]
-        results.append(
-            f'<p class="hx-line hx-result" data-part="update" data-rate="{esc(number(step["rate"]))}">'
-            f'<span class="hx-label">{esc(text("rate"))} {number(step["rate"])}</span>'
-            f'{weight} − {number(step["rate"])} × ({number(n["gradient"])}) = <b>{number(step["weight"])}</b>'
-            f'<span class="hx-then">loss {number(n["loss"])} → <b>{number(step["loss"])}</b></span>'
-            f'<span class="hx-verdict" data-good="{str(better).lower()}">{esc(text("better" if better else "worse"))}</span></p>')
-    labels = "".join(f"<li>{esc(name)}</li>" for name in text("steps"))
+    results = "".join(
+        f'<p class="hx-line" data-part="update" data-rate="{esc(number(step["rate"]))}">'
+        f'<span class="hx-label">{esc(text("rate"))} {number(step["rate"])}</span>'
+        f'{weight} − {number(step["rate"])} × ({number(n["gradient"])}) = <b>{number(step["weight"])}</b>, '
+        f'loss {number(n["loss"])} → <b>{number(step["loss"])}</b>. '
+        f'{esc(text("better" if step["loss"] < n["loss"] else "worse"))}</p>'
+        for step in n["steps"])
+    keys = ("panels", "terms", "marks", "columns", "axis", "rate", "step", "reset", "better", "worse", "still", "slope")
     data = {"inputs": example["inputs"], "targets": example["targets"], "weight": example["weight"],
-            "rates": example["rates"], "next": text("next"), "rate": text("rate"), "axis": text("axis"),
-            "curve": text("curve"), "slope": text("slope")}
-    zh = lang == "zh"
-    step = n["steps"][0]                      # the lesson's learning rate
-    adam = example["weight"] - step["rate"] * (1 if n["gradient"] > 0 else -1)   # Adam's first step: lr × sign(g)
-    adam_loss = sum((adam * x - y) ** 2 for x, y in zip(example["inputs"], example["targets"])) / len(example["inputs"])
-    plate = lambda cells: '<dl class="plate">' + "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in cells) + '</dl>'
-    card = lambda label, body, cells, extra="": (f'<article class="ex-card{extra}"><p class="ex-name">{"例 01" if zh else "Example 01"}</p>'
-                                                 f'<p class="ex-label">{esc(label)}</p>{body}{plate(cells)}</article>')
-    floats = lambda values: ", ".join(f"{number(v)}." if float(v).is_integer() else number(v) for v in values)
-    code = "\n".join([
-        f"x = torch.tensor([{floats(example['inputs'])}])",
-        f"y = torch.tensor([{floats(example['targets'])}])",
-        f"w = torch.tensor({number(example['weight'])}., requires_grad=True)",
-        f"loss = ((w * x - y) ** 2).mean()   # {number(n['loss'])}",
-        f"loss.backward()                    # w.grad = {number(n['gradient']).replace('−', '-')}",
-        f"w.data -= {number(step['rate'])} * w.grad             # w = {number(step['weight'])}"])
-    rate_word = "学习率" if zh else "Rate"
-    second = card(text("optimizer_label"),
-                  f'<p class="ex-lead">{esc(text("optimizer_lead"))}</p>'
-                  f'<p class="ex-mono">SGD&#8195;w {weight} → {number(step["weight"])}&#8195;loss {number(step["loss"])}<br>'
-                  f'Adam&#8194;w {weight} → {number(adam)}&#8195;loss {number(adam_loss)}</p>'
-                  f'<p class="ex-note">{esc(text("optimizer_note"))}</p>'
-                  f'<a class="ex-read" href="{esc(example["optimizer"])}">{esc(text("optimizer_read"))}</a>',
-                  [("梯度" if zh else "Grad", number(n["gradient"])), (rate_word, number(step["rate"])),
-                   ("SGD", number(step["weight"])), ("Adam", number(adam))])
-    third = card(text("loop_label"),
-                 f'<pre class="ex-code"><code>{html.escape(code)}</code></pre>'
-                 f'<a class="ex-read" href="{esc(example["loop"])}">{esc(text("loop_read"))}</a>',
-                 [("loss", number(n["loss"])), ("w.grad", number(n["gradient"])), ("w", number(step["weight"]))])
-    first = [("w", f'{weight} → {number(step["weight"])}'), ("loss", f'{number(n["loss"])} → {number(step["loss"])}'),
-             ("梯度" if zh else "Grad", number(n["gradient"])), (rate_word, number(step["rate"]))]
+            "rates": example["rates"], **{key: text(key) for key in keys}}
+    tag, _, title = example[lang].partition("：" if zh else ": ")
+    title = title[:1].upper() + title[1:]
+    more = "".join(f'<a href="{esc(md_link(page, example[key]))}">{esc(text(key + "_read"))} →</a>' for key in ("optimizer", "loop"))
     return (
-        f'<section class="home-band band-paper home-example" aria-labelledby="first-calculation"><div class="band-inner">'
-        f'<h2 id="first-calculation">{esc(example[lang])}</h2>'
-        f'<p class="band-lead">{esc(text("text"))}</p><div class="ex-cards">'
-        f'<article class="ex-card is-live"><p class="ex-name">{"例 01" if zh else "Example 01"}</p><p class="ex-label">{esc(text("label"))}</p>'
-        f'<figure class="hx" data-home-example="{esc(json.dumps(data, ensure_ascii=False))}">'
-        f'<div class="hx-work"><ol class="hx-steps">{labels}</ol>'
+        f'<section class="home-ex" aria-labelledby="first-calculation">'
+        f'<div class="home-ex-head"><div><p class="home-ex-tag">{esc(tag)}</p><h2 id="first-calculation">{esc(title)}</h2>'
+        f'<p class="home-ex-lead">{esc(text("lead"))}</p></div>'
+        f'<a class="home-ex-read" href="{esc(md_link(page, example["lesson"]))}">{esc(text("read"))}</a></div>'
+        f'<figure class="ex1" data-home-example="{esc(json.dumps(data, ensure_ascii=False))}">'
+        f'<div class="ex1-static">'
         f'<p class="hx-line" data-part="predict"><span class="hx-label">{esc(text("rule"))}</span>weight = <b>{weight}</b></p>'
         f'<div class="hx-table compact-table"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
-        f'<p class="hx-line" data-part="loss"><span class="hx-label">{esc(text("loss"))}</span>'
-        f'{mean(n["errors"])} = <b>{number(n["loss"])}</b></p>'
-        f'<p class="hx-line" data-part="update"><span class="hx-label">{esc(text("gradient"))}</span>'
-        f'{mean(n["terms"])} = <b>{number(n["gradient"])}</b></p>'
-        f'<p class="hx-line hx-rule" data-part="update">{esc(text("step_rule"))}</p>'
-        + "".join(results) +
-        f'</div><div class="hx-plot" hidden></div>'
-        f'<figcaption>{inline_links(text("caption"))} <a class="hx-read" href="{esc(example["lesson"])}">{esc(text("read"))}</a></figcaption>'
-        f'</figure>{plate(first)}</article>{second}{third}</div></div></section>')
+        f'<p class="hx-line" data-part="loss"><span class="hx-label">{esc(text("loss"))}</span>{mean(n["errors"])} = <b>{number(n["loss"])}</b></p>'
+        f'<p class="hx-line" data-part="update"><span class="hx-label">{esc(text("gradient"))}</span>{mean(n["terms"])} = <b>{number(n["gradient"])}</b></p>'
+        f'<p class="hx-line hx-rule">{esc(text("step_rule"))}</p>{results}</div>'
+        f'<figcaption>{inline_links(text("caption"))}</figcaption></figure>'
+        f'<p class="home-ex-more"><span>{esc(text("more"))}</span>{more}</p></section>')
 
 
 @functools.cache
@@ -1356,7 +1325,7 @@ def update_date(value, lang: str) -> str:
 
 def home_html(page) -> str:
     """The home page (round 10): where this browser left off and what it saved (library.js fills both
-    from the reading records), a short route to start from, every topic, and what changed lately.
+    from the reading records), a short route to start from, every topic, what changed lately, then 例 01.
     Old anchors (#start-here, #whats-inside, #interview-coach, ...) still land."""
     lang = "zh" if page.lang == "zh" else "en"
     zh = lang == "zh"
@@ -1388,7 +1357,7 @@ def home_html(page) -> str:
                        + (f'<span>{esc(note)}</span>' if note else "")
                        + f'<time datetime="{item["date"].isoformat()}">{update_date(item["date"], lang)}</time></li>')
     # old links into the home page still land: #_1 #start-here (the start), #_2 #whats-inside (the contents), ...
-    legacy = "".join(f'<span id="{name}"></span>' for name in ("_1", "start-here", "_2", "whats-inside", "first-calculation",
+    legacy = "".join(f'<span id="{name}"></span>' for name in ("_1", "start-here", "_2", "whats-inside",
                                                                 "home-study-route", "how-the-notes-are-written") + HOME_LEGACY_IDS)
     readme = "README.zh.md" if zh else "README.md"
     foot_links = "".join(f'<a href="{esc(readme + "#" + link["readme"] if "readme" in link else link["href"])}">{esc(link[lang])}</a>'
@@ -1408,6 +1377,7 @@ def home_html(page) -> str:
 <section class="home-card home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
 <section class="home-card home-updates" aria-labelledby="recently-updated"><h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol>{"".join(updates)}</ol></section>
 </div></div>
+{example_html(page)}
 <footer class="home-foot"><nav aria-label="{"站点信息" if zh else "About the site"}">{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}{star_link(NAV["site"]["repo"], zh)}</p></footer>
 </div>
 """

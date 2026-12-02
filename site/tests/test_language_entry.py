@@ -183,15 +183,16 @@ class LanguageEntryTests(unittest.TestCase):
 
     def test_home_blocks_come_from_home_toml_and_the_navigation(self):
         # round 10: continue reading and saved (drawn from this browser's records), every topic, a short
-        # route to start from, and what changed lately (home.toml), newest first
+        # route to start from, what changed lately (home.toml), newest first, then 例 01 below them
         data = build.home_data()
         for language in ['en', 'zh']:
             with self.subTest(language=language):
                 page = self.home[language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = [html.unescape(h) for h in re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                expected = (['继续阅读', '按主题浏览', '从这里开始', '收藏', data['updates']['zh']] if language == 'zh'
-                            else ['Continue reading', 'Browse by topic', 'Start here', 'Saved', data['updates']['en']])
+                expected = (['继续阅读', '按主题浏览', '从这里开始', '收藏', data['updates']['zh'], '一步训练，手算一遍'] if language == 'zh'
+                            else ['Continue reading', 'Browse by topic', 'Start here', 'Saved', data['updates']['en'],
+                                  'One training step, by hand'])
                 self.assertEqual(heads, expected)
                 self.assertNotIn('interview-coach" aria', page.body)
                 # every topic is a card, with its count from the catalogue

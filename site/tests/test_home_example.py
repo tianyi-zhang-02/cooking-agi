@@ -13,8 +13,10 @@ class FirstCalculationTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        build.discover(build.load_nav())
         cls.example = build.home_data()["example"]
         cls.numbers = build.example_numbers(cls.example)
+        cls.home = {language: build.BY_SRC["README.md"][language] for language in ("en", "zh")}
 
     def test_the_numbers_are_the_lessons_numbers(self):
         n = self.numbers
@@ -41,7 +43,7 @@ class FirstCalculationTests(unittest.TestCase):
     def test_without_javascript_the_whole_calculation_is_on_the_page(self):
         for language in ("en", "zh"):
             with self.subTest(language=language):
-                markup = build.example_html(language)
+                markup = build.example_html(self.home[language])
                 for part in ("predict", "loss", "update"):
                     self.assertIn(f'data-part="{part}"', markup)
                 self.assertIn("(1 + 4) / 2 = <b>2.5</b>", markup)
@@ -50,7 +52,9 @@ class FirstCalculationTests(unittest.TestCase):
                 self.assertIn('data-rate="1"', markup)
                 self.assertIn("= <b>1.5</b>", markup)
                 self.assertIn("→ <b>40</b>", markup)
-                self.assertIn('<div class="hx-plot" hidden></div>', markup)   # the curve is drawn by the script only
+                self.assertIn('class="ex1-static"', markup)
+                self.assertNotIn("<svg", markup)        # the two drawings are the script's; the page carries the arithmetic
+                self.assertIn('id="first-calculation"', markup)
                 self.assertIn(f'href="{self.example["lesson"]}"', markup)
 
     def test_on_a_phone_the_table_scrolls_in_its_own_box_never_the_page(self):
@@ -61,7 +65,7 @@ class FirstCalculationTests(unittest.TestCase):
         # headers wrap between words before anything scrolls; all four columns stay
         self.assertIn(".prose .hx-table .table-wrap th { color: var(--muted); white-space: normal; overflow-wrap: normal; word-break: normal; }", styles)
         self.assertIn(".prose .hx-table .table-wrap :is(th, td):first-child { min-width: 0; }", styles)
-        self.assertEqual(build.example_html("en").count('<th scope="col"'), 4)
+        self.assertEqual(build.example_html(self.home["en"]).count('<th scope="col"'), 4)
 
     def test_the_script_loads_only_where_the_example_is(self):
         template = (build.SITE / "template.html").read_text(encoding="utf-8")
@@ -71,8 +75,18 @@ class FirstCalculationTests(unittest.TestCase):
         self.assertNotIn("setInterval", script)        # nothing moves on its own
         self.assertIn("aria-pressed", script)
         self.assertIn("aria-live", script)
-        styles = (build.SITE / "static/style.css").read_text(encoding="utf-8")
-        self.assertIn("@media (prefers-reduced-motion: reduce) { .hx-after, .hx-move, .hx-head, .hx-drop { animation: none; } }", styles)
+        self.assertIn("prefers-reduced-motion: reduce", script)   # a step jumps instead of gliding
+        self.assertIn('type: \'range\'', script)                 # the weight can be set from the keyboard too
+
+    def test_the_example_sits_on_the_home_page_below_the_topics(self):
+        for language, page in self.home.items():
+            with self.subTest(language=language):
+                home = build.home_html(page)
+                self.assertLess(home.index('class="home-grid"'), home.index('class="home-ex"'))
+                self.assertLess(home.index('class="home-ex"'), home.index('class="home-foot"'))
+                self.assertEqual(home.count('id="first-calculation"'), 1)
+                for key in ("optimizer", "loop"):
+                    self.assertIn(f'href="{self.example[key]}"', home)
 
 
 class TypeScaleTests(unittest.TestCase):
