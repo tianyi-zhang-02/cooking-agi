@@ -1,0 +1,215 @@
+# Deep dives (深入): each listed under the core note (基础) it extends, inside the same group.
+# Every note in a topic that is not listed here is core. Core notes show first; their deep dives fold under them.
+
+# ---------------------------------------------------------------- basics
+["00-foundations/from-linear-to-neural.md"]
+deep = ["00-foundations/deep-dives/matrix-gradients-to-systems.md"]
+
+["00-foundations/deep-dives/optimizers.md"]
+deep = ["00-foundations/deep-dives/muon.md"]
+
+["00-foundations/core/recurrent-models.md"]
+deep = ["00-foundations/deep-dives/recurrent-dynamics.md"]
+
+["00-foundations/pytorch/README.md"]
+deep = ["00-foundations/pytorch/python-objects.md"]
+
+["00-foundations/hand-write-kit.md"]
+deep = ["00-foundations/code/README.md", "learn/ml-exercises/README.md", "learn/ml-exercises/attention-ladder.md"]
+
+# ---------------------------------------------------------------- transformer
+["00-foundations/core/tokenization.md"]
+deep = ["00-foundations/deep-dives/tokenizer-algorithms.md"]
+
+["00-foundations/transformer.md"]
+deep = ["00-foundations/core/README.md", "00-foundations/transformer-lab.md"]
+
+["00-foundations/deep-dives/position-and-context.md"]
+deep = ["00-foundations/deep-dives/nope-and-order.md"]
+
+["00-foundations/deep-dives/README.md"]
+deep = ["00-foundations/deep-dives/gated-attention.md", "00-foundations/deep-dives/gated-deltanet.md",
+        "00-foundations/deep-dives/engram.md", "00-foundations/deep-dives/attention-residuals.md"]
+
+["00-foundations/moe/README.md"]
+deep = ["00-foundations/moe/fine-grained-and-shared.md", "00-foundations/moe/latent-moe.md", "00-foundations/moe/systems.md"]
+
+["00-foundations/looped/README.md"]
+deep = ["00-foundations/looped/why-loops-reason.md", "00-foundations/looped/adaptive-depth.md",
+        "00-foundations/looped/models.md", "00-foundations/looped/costs.md"]
+
+["00-foundations/model-families/README.md"]
+deep = ["00-foundations/model-families/how-to-read.md", "00-foundations/model-families/gemma.md"]
+
+["00-foundations/model-families/qwen.md"]
+deep = ["00-foundations/model-families/qwen-early.md"]
+
+["00-foundations/model-families/deepseek.md"]
+deep = ["00-foundations/model-families/deepseek-v4.md"]
+
+# ---------------------------------------------------------------- pretraining
+["00-foundations/deep-dives/pretraining-pipeline.md"]
+deep = ["00-foundations/deep-dives/multi-token-prediction.md"]
+
+["00-foundations/scaling/compute-optimal.md"]
+deep = ["00-foundations/scaling/beyond-chinchilla.md", "00-foundations/scaling/hyperparameters.md"]
+
+["01-data-and-feedback/README.md"]
+deep = ["01-data-and-feedback/data-as-supervision.md", "01-data-and-feedback/feedback-to-objectives.md"]
+
+# ---------------------------------------------------------------- post-training
+["05-post-training/sft-and-its-ceiling.md"]
+deep = ["05-post-training/rejection-sampling.md"]
+
+["05-post-training/model-adaptation.md"]
+deep = ["05-post-training/parameter-efficient-tuning.md"]
+
+["05-post-training/where-preferences-come-from.md"]
+deep = ["05-post-training/reward-signals.md", "05-post-training/reward-ranking.md"]
+
+["05-post-training/rlhf/reference-and-critic.md"]
+deep = ["05-post-training/rlhf/kl-estimators.md"]
+
+["05-post-training/after-ppo.md"]
+deep = ["05-post-training/rloo.md", "05-post-training/policy-ratios.md", "05-post-training/async-policy-learning.md"]
+
+["05-post-training/dapo.md"]
+deep = ["05-post-training/clipping-variants.md"]
+
+["05-post-training/post-training-infrastructure.md"]
+deep = ["05-post-training/same-base-different-posttraining.md", "learn/rl-timeline.md"]
+
+["05-post-training/deep-rl/dqn.md"]
+deep = ["05-post-training/deep-rl/fitted-q.md", "05-post-training/deep-rl/continuous-control.md",
+        "05-post-training/deep-rl/soft-actor-critic.md"]
+
+["05-post-training/deep-rl/model-based.md"]
+deep = ["05-post-training/deep-rl/model-types.md", "05-post-training/deep-rl/planning-and-control.md",
+        "05-post-training/deep-rl/planning-and-learning.md"]
+
+["05-post-training/deep-rl/imitation-and-rewards.md"]
+deep = ["05-post-training/deep-rl/maxent-irl.md", "05-post-training/deep-rl/gail.md"]
+
+["05-post-training/deep-rl/offline-and-ope.md"]
+deep = ["05-post-training/deep-rl/offline-models.md", "05-post-training/deep-rl/ope-estimators.md"]
+
+["05-post-training/deep-rl/exploration-uncertainty.md"]
+deep = ["05-post-training/deep-rl/exploration-and-hierarchy.md"]
+
+["05-post-training/deep-rl/why-rl-is-hard.md"]
+deep = ["05-post-training/deep-rl/experiments.md"]
+
+# ---------------------------------------------------------------- inference
+["06-systems/llm-serving.md"]
+deep = ["06-systems/serving-capacity.md"]
+
+["06-systems/inference-frameworks.md"]
+deep = ["00-foundations/deep-dives/hybrid-prefix-cache.md"]
+
+["12-infra/quantization/README.md"]
+deep = ["12-infra/quantization/fp8-and-kv-cache.md", "12-infra/quantization/checking-quality.md"]
+
+# ---------------------------------------------------------------- systems
+["12-infra/gpu-architecture.md"]
+deep = ["12-infra/chips-and-fabs.md", "12-infra/cpu-architecture.md", "12-infra/nvidia-generations.md"]
+
+["12-infra/cuda.md"]
+deep = ["12-infra/frameworks.md"]
+
+["06-systems/tensor-parallel.md"]
+deep = ["06-systems/megatron-basics.md"]
+
+["06-systems/rl-systems.md"]
+deep = ["06-systems/execution-boundaries.md", "06-systems/async-rl.md", "06-systems/runtime-reading/README.md",
+        "06-systems/runtime-reading/nemo-rl.md"]
+
+["15-ai-infrastructure-and-distributed-systems/serving-system.md"]
+deep = ["15-ai-infrastructure-and-distributed-systems/queues-and-failures.md", "06-systems/failure-and-recovery.md",
+        "12-infra/kubernetes.md"]
+
+# ---------------------------------------------------------------- evaluation
+["07-evaluation/README.md"]
+deep = ["07-evaluation/evaluation-stack.md", "07-evaluation/eval-observability.md"]
+
+["07-evaluation/benchmark-protocols.md"]
+deep = ["07-evaluation/ablation-and-slices.md", "07-evaluation/metric-robustness.md"]
+
+["07-evaluation/llm-as-a-judge/README.md"]
+deep = ["07-evaluation/llm-as-a-judge/case-studies.md", "07-evaluation/llm-as-a-judge/implementation.md"]
+
+["07-evaluation/llm-as-a-judge/scoring.md"]
+deep = ["07-evaluation/llm-as-a-judge/probability-scores.md"]
+
+["07-evaluation/llm-as-a-judge/bias-and-workflow.md"]
+deep = ["07-evaluation/llm-as-a-judge/calibration.md"]
+
+# ---------------------------------------------------------------- agents
+["04-search/dual-encoder.md"]
+deep = ["04-search/embedding-models.md"]
+
+["02-memory/README.md"]
+deep = ["02-memory/memory-lifecycle.md", "08-model-experience/README.md", "09-personal-agi/README.md"]
+
+["10-agents/README.md"]
+deep = ["10-agents/model-choice.md"]
+
+["10-agents/patterns.md"]
+deep = ["10-agents/single-vs-multi-agent.md", "10-agents/deep-research.md", "10-agents/scenarios.md"]
+
+["06-systems/README.md"]
+deep = ["06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
+
+# ---------------------------------------------------------------- multimodal
+["03-multimodal-learning/clip.md"]
+deep = ["03-multimodal-learning/siglip.md"]
+
+["03-multimodal-learning/vision-to-language.md"]
+deep = ["03-multimodal-learning/blip-and-q-former.md", "03-multimodal-learning/omni-streaming.md",
+        "03-multimodal-learning/image-generation.md", "03-multimodal-learning/vlm-finetuning.md"]
+
+["03-multimodal-learning/vlm-designs.md"]
+deep = ["03-multimodal-learning/qwen-vl.md", "03-multimodal-learning/ocr-compression.md"]
+
+["13-embodied/README.md"]
+deep = ["13-embodied/perception/README.md"]
+
+["13-embodied/perception/camera-geometry.md"]
+deep = ["13-embodied/perception/reconstruction.md"]
+
+["13-embodied/perception/detection.md"]
+deep = ["13-embodied/perception/tracking.md", "13-embodied/perception/foundation-models.md"]
+
+["13-embodied/driving/README.md"]
+deep = ["13-embodied/driving/prediction-planning.md"]
+
+# ---------------------------------------------------------------- practice
+["14-production-ml-and-recs/ml-system/README.md"]
+deep = ["14-production-ml-and-recs/ml-system/data-to-model.md", "14-production-ml-and-recs/ml-system/serving-and-feedback.md"]
+
+["learn/system-design/README.md"]
+deep = ["learn/system-design/reading.md"]
+
+# ---------------------------------------------------------------- frontier: each series' opening note and review are core
+["11-frontier/world-models/README.md"]
+deep = ["11-frontier/world-models/dreamer.md", "11-frontier/world-models/jepa.md", "11-frontier/world-models/interactive-video.md",
+        "11-frontier/world-models/robotics-driving.md", "11-frontier/world-models/do-they-understand.md"]
+
+["11-frontier/self-improvement/README.md"]
+deep = ["11-frontier/self-improvement/generate-verify-train.md", "11-frontier/self-improvement/code-not-weights.md",
+        "11-frontier/self-improvement/measuring.md"]
+
+["11-frontier/test-time-compute/README.md"]
+deep = ["11-frontier/test-time-compute/parallel-and-verify.md", "11-frontier/test-time-compute/long-chains.md",
+        "11-frontier/test-time-compute/measuring.md"]
+
+["11-frontier/agentic-rl/README.md"]
+deep = ["11-frontier/agentic-rl/environments-and-rewards.md", "11-frontier/agentic-rl/credit-and-training.md"]
+
+["11-frontier/interpretability/README.md"]
+deep = ["11-frontier/interpretability/features-and-superposition.md", "11-frontier/interpretability/sparse-autoencoders.md",
+        "11-frontier/interpretability/circuits.md"]
+
+["11-frontier/diffusion-lm/README.md"]
+deep = ["11-frontier/diffusion-lm/masked-diffusion.md", "11-frontier/diffusion-lm/mdlm-walkthrough.md",
+        "11-frontier/diffusion-lm/decoding-and-speed.md", "11-frontier/diffusion-lm/ar-and-diffusion.md",
+        "11-frontier/diffusion-lm/context-reuse.md"]

@@ -1440,28 +1440,57 @@ def topic_index_html(page) -> str:
     options = "".join(f'<option value="{key}">{label}</option>' for key, label in sorts)
     order = 0
     groups = []
+    core_minutes, core_count, deep_count = 0, 0, 0
     for group in topic["groups"]:
         rows = []
+        here = {note_source(pair["zh"]) for pair in group["pairs"]}
         for pair in group["pairs"]:
             target = pair.get(page.lang) or pair["zh"]
             note = note_source(target)
             minutes = estimate_minutes(target.src)
             summary = summary_of(target)
             updated = (target.updated or "")[:10]
-            rows.append(f'<li class="topic-row" data-topic-row data-progress-id="{prep_progress.identifier(note)}" data-order="{order}" '
-                        f'data-minutes="{minutes}" data-updated="{esc(updated)}">'
+            parent = topics.parent_of(note) if topics.parent_of(note) in here else None
+            kids = [child for child in topics.deep_of(note) if child in here]
+            depth = ""
+            if parent:
+                depth = f' data-deep-of="{prep_progress.identifier(parent)}"'
+                deep_count += 1
+            else:
+                core_minutes += minutes
+                core_count += 1
+            toggle = ""
+            if kids:
+                word = f"深入 {len(kids)} 篇" if zh else f"{len(kids)} deep dive{'s' if len(kids) > 1 else ''}"
+                toggle = (f'<button type="button" class="topic-deep-toggle" data-deep-toggle="{prep_progress.identifier(note)}" '
+                          f'aria-expanded="false">{word}</button>')
+            rows.append(f'<li class="topic-row{" topic-row--deep" if parent else ""}" data-topic-row data-progress-id="{prep_progress.identifier(note)}" data-order="{order}" '
+                        f'data-minutes="{minutes}" data-updated="{esc(updated)}"{depth}>'
                         f'<span class="lib-mark" aria-hidden="true"></span>'
                         f'<a class="topic-link" href="{esc(md_link(page, note))}"><strong>{html.escape(target.title)}</strong>'
                         + (f'<span>{html.escape(summary)}</span>' if summary else "") + '</a>'
+                        f'<span class="topic-row-deep">{toggle}</span>'
                         f'<span class="topic-row-min">{minutes}{" 分钟" if zh else " min"}</span>'
                         f'<span class="lib-flags" aria-hidden="true"></span></li>')
             order += 1
         line = group.get("line_zh" if zh else "line_en", "")
+        deep_here = sum(1 for row in rows if "topic-row--deep" in row)
+        count = (f"{len(rows) - deep_here} 篇" + (f" · 深入 {deep_here}" if deep_here else "")) if zh else \
+                (f"{len(rows) - deep_here} core · {deep_here} deep" if deep_here else f"{len(rows)}")
         groups.append(f'<section class="topic-group"><h2>{html.escape(group["zh" if zh else "en"])}'
-                      f'<span>{len(rows)}{" 篇" if zh else ""}</span></h2>'
+                      f'<span>{count}</span></h2>'
                       + (f'<p class="topic-group-line">{html.escape(line)}</p>' if line else "")
                       + f'<ol class="topic-rows">{"".join(rows)}</ol></section>')
-    return (f'<div class="topic-index" data-topic-index>'
+    hours = core_minutes / 60
+    span = (f"约 {core_minutes} 分钟" if zh else f"about {core_minutes} min") if core_minutes < 60 else \
+           (f"约 {round(hours * 2) / 2:g} 小时" if zh else f"about {round(hours * 2) / 2:g} h")
+    depth_line = ""
+    if deep_count:
+        depth_line = (f'<p class="topic-depth"><span>'
+                      + (f"基础 {core_count} 篇，{span}。另有 {deep_count} 篇深入，收在它接着讲的那篇下面。" if zh else
+                         f"{core_count} core notes, {span}. {deep_count} deep dives fold under the notes they extend.")
+                      + f'</span><button type="button" data-deep-all aria-pressed="false">{"全部展开" if zh else "Expand all"}</button></p>')
+    return (f'<div class="topic-index" data-topic-index>{depth_line}'
             f'<div class="topic-progress" data-topic-progress hidden><span class="topic-bar"><i></i></span><span data-topic-progress-text></span></div>'
             f'<div class="topic-tools"><div class="topic-filters" role="group" aria-label="{"筛选" if zh else "Filter"}">{chips}</div>'
             f'<label class="topic-sort"><span class="visually-hidden">{"排序" if zh else "Sort"}</span><select data-topic-sort>{options}</select></label></div>'
@@ -2325,11 +2354,24 @@ def sidebar_html(page, sections, groups):
         on_topic_page = topic_page is not None and topic_page.url == page.url
         groups_html = []
         for number, group in enumerate(topic["groups"]):
-            links = [drawer_link(page, target, nav_label(target)) for target in (pair.get(page.lang) or pair["zh"] for pair in group["pairs"])]
-            active = any(a for _, a in links)
+            targets = {note_source(pair["zh"]): pair.get(page.lang) or pair["zh"] for pair in group["pairs"]}
+            items, active = [], False
+            for note, target in targets.items():
+                if topics.parent_of(note) in targets:
+                    continue                                  # listed under its core note
+                link, on = drawer_link(page, target, nav_label(target))
+                kids = [drawer_link(page, targets[child], nav_label(targets[child]))
+                        for child in topics.deep_of(note) if child in targets]
+                inner = any(a for _, a in kids)
+                items.append(link)
+                if kids:
+                    items.append(f'<li class="lib-deep-li"><details class="lib-deep"{" open" if inner else ""}>'
+                                 f'<summary>{"深入" if zh else "Deep dives"} {len(kids)}</summary>'
+                                 f'<ul class="lib-notes">{"".join(h for h, _ in kids)}</ul></details></li>')
+                active = active or on or inner
             groups_html.append(f'<li><details class="lib-group" data-grp="{topic["id"]}-{number}"{" open" if active else ""}>'
                                f'<summary><span class="lib-name">{html.escape(group[lang])}</span></summary>'
-                               f'<ul class="lib-notes">{"".join(h for h, _ in links)}</ul></details></li>')
+                               f'<ul class="lib-notes">{"".join(items)}</ul></details></li>')
         name = html.escape(topic[lang])
         if topic_page is not None:      # a link inside the summary opens the page; the rest of the row folds
             name = (f'<a class="lib-topic-link" href="{html.escape(page.rel(topic_page.url), quote=True)}"'
@@ -2703,6 +2745,13 @@ def page_header_html(page):
         sub = ""
         if group is not None and len(topic["groups"]) > 1:
             sub = f'<span class="crumb-sep" aria-hidden="true">›</span><span>{html.escape(group["zh" if zh else "en"])}</span>'
+        parent = topics.parent_of(note_source(page))
+        if parent and parent in BY_SRC:
+            core = BY_SRC[parent].get(page.lang) or BY_SRC[parent]["zh"]
+            head = re.split(r"[：:]", core.title, maxsplit=1)[0].strip()     # its own name, not a sidebar label like "Overview"
+            name_of_core = head if 1 < len(head) < len(core.title) else core.title
+            sub += (f'<span class="crumb-sep" aria-hidden="true">›</span><span class="crumb-deep">{"深入 · 接着" if zh else "Deep dive · after"} '
+                    f'<a href="{html.escape(page.rel(core.url), quote=True)}">{html.escape(name_of_core)}</a></span>')
         crumbs = f'<nav class="crumbs" aria-label="{"所在主题" if zh else "Topic"}">{link}{sub}</nav>'
     bits = []
     if page.kind != "reader" and not note_source(page).startswith("topics/"):
@@ -2773,7 +2822,14 @@ def page_nav_html(page):
             context = (f'<div class="page-turn-context"><a href="{html.escape(page.rel(home.url), quote=True)}">'
                        f'{html.escape(topic["zh" if zh else "en"])}'
                        f'<span>{count_text}</span></a></div>')
-        return f'<nav class="page-turn" aria-label="{label}">{context}{"".join(items)}</nav>'
+        deep = ""
+        kids = [BY_SRC[child].get(page.lang) or BY_SRC[child]["zh"] for child in topics.deep_of(note_source(page)) if child in BY_SRC]
+        if kids:
+            rows = "".join(f'<li><a href="{html.escape(page.rel(kid.url), quote=True)}"><strong>{html.escape(kid.title)}</strong>'
+                           f'<span>{html.escape(summary_of(kid))}</span></a></li>' for kid in kids)
+            deep = (f'<section class="note-deep" aria-label="{"继续深入" if zh else "Go deeper"}">'
+                    f'<h2>{"继续深入" if zh else "Go deeper"}</h2><ul>{rows}</ul></section>')
+        return f'{deep}<nav class="page-turn" aria-label="{label}">{context}{"".join(items)}</nav>'
     if not page.previous and not page.next:
         return ""
     items = []
