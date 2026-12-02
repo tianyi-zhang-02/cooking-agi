@@ -44,7 +44,7 @@ class TrackArtTests(unittest.TestCase):
         page = build.BY_SRC["README.md"]["zh"]
         strip = build.stop_strip_html(page)
         self.assertEqual(strip.count('class="strip-art"'), 14)
-        self.assertEqual(len(re.findall(r'class="strip-bar[ "]', strip)), 103)
+        self.assertEqual(len(re.findall(r'class="strip-bar[ "]', strip)), 102)   # one stop per bar; the AI Infra route page folded 12-02
         self.assertEqual(strip.count("is-here"), 1)
         self.assertIn("--hue: var(--hue-works)", strip)
         self.assertRegex(strip, r"--d: \d+px")

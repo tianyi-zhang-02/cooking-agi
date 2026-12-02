@@ -99,21 +99,21 @@ class BilingualReadabilityTests(unittest.TestCase):
                     self.assertIn("传入", figure)
                     self.assertNotIn("Contributes", figure)
 
-    def test_dpo_derivation_is_optional_but_example_is_visible(self):
+    def test_dpo_example_and_derivation_are_visible(self):
         for suffix in ["", ".en"]:
             with self.subTest(language=suffix):
-                body, _ = build.render_markdown(self.source("05-post-training/rlhf/after-rlhf", suffix))
+                body, _ = build.render_markdown(self.source("05-post-training/after-ppo", suffix))
                 parsed = ReadingMarkup(body)
                 self.assertEqual(parsed.ids["dpo-example"], 0)
                 self.assertEqual(parsed.ids["method-comparison"], 0)
-                self.assertIn("Bradley", "".join(parsed.folded_text))
+                self.assertIn("Bradley", "".join(parsed.visible_text))
                 self.assertIn("0.513", "".join(parsed.visible_text))
                 self.assertIn("Reference", "".join(parsed.visible_text))
 
     def test_dpo_example_matches_the_displayed_comparison(self):
         codes = []
         for suffix in ["", ".en"]:
-            source = self.source("05-post-training/rlhf/after-rlhf", suffix)
+            source = self.source("05-post-training/after-ppo", suffix)
             example = source.split("{#dpo-example}", 1)[1]
             code = re.search(r"```python\n(.*?)```", example, re.S).group(1)
             codes.append(code)

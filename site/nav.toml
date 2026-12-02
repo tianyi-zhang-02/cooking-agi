@@ -26,6 +26,12 @@ origin      = "https://tianyi-zhang-02.github.io/cooking-agi"
 "05-post-training/rlhf-pipeline.en.html" = "05-post-training/rlhf/index.en.html"
 "07-evaluation/llm-as-a-judge.html" = "07-evaluation/llm-as-a-judge/index.html"
 "07-evaluation/llm-as-a-judge.en.html" = "07-evaluation/llm-as-a-judge/index.en.html"
+# folded into PPO, GRPO and DPO on 2026-12-02; its sections kept their ids there
+"05-post-training/rlhf/after-rlhf.html" = "05-post-training/after-ppo.html"
+"05-post-training/rlhf/after-rlhf.en.html" = "05-post-training/after-ppo.en.html"
+# the AI Infra route page folded into the serving note it pointed to (2026-12-02)
+"15-ai-infrastructure-and-distributed-systems/index.html" = "15-ai-infrastructure-and-distributed-systems/serving-system.html"
+"15-ai-infrastructure-and-distributed-systems/index.en.html" = "15-ai-infrastructure-and-distributed-systems/serving-system.en.html"
 # the study dashboard was folded into the reading drawer on 2026-10-14
 "interview/dashboard.html" = "learn/index.html"
 "interview/dashboard.en.html" = "learn/index.en.html"
@@ -439,7 +445,6 @@ stops = [
   { note = "14-production-ml-and-recs/README.md", zh = "Production ML", en = "Production ML" },
   { note = "14-production-ml-and-recs/ranking-system.md", zh = "一次推荐请求", en = "One recommendation request" },
   { note = "14-production-ml-and-recs/data-and-experiments.md", zh = "离线与线上", en = "Offline vs online" },
-  { note = "15-ai-infrastructure-and-distributed-systems/README.md", zh = "AI Infra", en = "AI Infra" },
   { note = "15-ai-infrastructure-and-distributed-systems/serving-system.md", zh = "从请求到 GPU", en = "Request to GPU" },
   { note = "15-ai-infrastructure-and-distributed-systems/queues-and-failures.md", zh = "排队与故障", en = "Queues & failures" },
 ]
@@ -634,7 +639,7 @@ category = "learn"
 zone = "production"
 zh = "AI Infra 与分布式系统"
 en = "AI Infra & distributed systems"
-home = "15-ai-infrastructure-and-distributed-systems/README.md"
+home = "15-ai-infrastructure-and-distributed-systems/serving-system.md"
 summary_zh = "拆开服务与训练，复算缓存、排队、扩容和故障预算。"
 summary_en = "Trace serving and training, then calculate cache, queue, capacity, and failure budgets."
 
@@ -1035,7 +1040,7 @@ sequence = 3
 zh = "RLHF 的过程"
 en = "Inside RLHF"
 order = ["README.md", "rl-for-language-models.md", "value-and-advantage.md", "on-off-policy.md",
-         "three-stages.md", "reference-and-critic.md", "kl-estimators.md", "ppo-clipping.md", "after-rlhf.md",
+         "three-stages.md", "reference-and-critic.md", "kl-estimators.md", "ppo-clipping.md",
          "evaluation-and-review.md"]
 
 [[section]]
@@ -1186,7 +1191,7 @@ dir = "15-ai-infrastructure-and-distributed-systems"
 group = "ai-platforms"
 zh = "AI Infra 与分布式系统"
 en = "AI Infra & distributed systems"
-order = ["README.md", "serving-system.md", "queues-and-failures.md"]
+order = ["serving-system.md", "queues-and-failures.md"]
 
 # --- 强化学习：训练那一侧的语义，和 post-training 直接相连
 
@@ -1404,7 +1409,6 @@ en  = "Templates"
 "05-post-training/rlhf/on-off-policy.md" = ["On / off-policy", "On- vs off-policy"]
 "05-post-training/rlhf/three-stages.md" = ["三个阶段 · 四个模型", "Stages & models"]
 "05-post-training/rlhf/reference-and-critic.md" = ["Reference 与 Critic", "Reference & Critic"]
-"05-post-training/rlhf/after-rlhf.md" = ["后来：GRPO · DPO · RLVR", "Then: GRPO · DPO · RLVR"]
 "05-post-training/rlhf/ppo-clipping.md" = ["PPO clipping", "PPO clipping"]
 "05-post-training/rlhf/evaluation-and-review.md" = ["评估与复习题", "Evaluation & review"]
 "05-post-training/after-ppo.md"                         = ["PPO 之后", "After PPO"]

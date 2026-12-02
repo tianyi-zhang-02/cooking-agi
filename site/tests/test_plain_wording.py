@@ -50,12 +50,13 @@ class PlainWordingTest(unittest.TestCase):
                 self.assertNotRegex(text, r"(?m)^\*\*(面试(版)?回答|Interview answer)\*\*$")
 
     def test_the_question_sections_are_still_found(self):
-        # the floor is the count before the rename (2026-11-30); new questions only raise it
+        # the floor is the count before the rename (2026-11-30), less one duplicate "how to choose" question
+        # dropped when after-rlhf folded into after-ppo (2026-12-02); new questions only raise it
         for language in ("zh", "en"):
             with self.subTest(language=language):
                 questions, answered = build.bank_counts(language)
-                self.assertGreaterEqual(questions, 268)
-                self.assertGreaterEqual(answered, 141)
+                self.assertGreaterEqual(questions, 267)
+                self.assertGreaterEqual(answered, 140)
         self.assertEqual(build.bank_counts("zh"), build.bank_counts("en"))
         for head in ("## 常见问题", "## Common questions"):
             self.assertRegex(head, agent_api.QA_HEADING)

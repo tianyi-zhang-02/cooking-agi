@@ -2,7 +2,7 @@
 
 [中文](policy-ratios.md) · **English**
 
-> Last reviewed: 2026-10 · Prerequisites: [PPO clipping](rlhf/ppo-clipping.en.md) and [GRPO](rlhf/after-rlhf.en.md)
+> Last reviewed: 2026-10 · Prerequisites: [PPO clipping](rlhf/ppo-clipping.en.md) and [GRPO](after-ppo.en.md#grpos-group-relative-advantage)
 
 An answer is correct overall, yet one token has become less likely. Should training raise the whole answer together, or give that token extra attention? GSPO and ASPO take different approaches. Start with where their weights enter the update, rather than the acronyms.
 

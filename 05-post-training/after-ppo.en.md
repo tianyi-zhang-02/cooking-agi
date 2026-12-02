@@ -2,7 +2,7 @@
 
 [中文](after-ppo.md) · **English**
 
-> Reading time: ~18 min · Type: chapter · Last reviewed: 2026-10
+> Reading time: ~25 min · Type: chapter · Last reviewed: 2026-10
 
 ## Start with how feedback enters training {#start-with-what-each-algorithm-removes}
 
@@ -13,6 +13,32 @@ PPO, GRPO, and DPO answer the same question: once an SFT model exists, how can r
 - **PPO** uses response rewards, a Critic's value baseline, and clipped policy updates;
 - **GRPO** samples a group of responses to one prompt and replaces the Critic with group-relative rewards;
 - **DPO** reads chosen/rejected pairs and updates the policy through a preference-classification loss.
+
+### Separate three decisions first {#three-decisions}
+
+| Decision | Possible choices | Important distinction |
+|---|---|---|
+| Where feedback comes from | Human preferences, a Reward Model, program checks, environment outcomes | RLVR primarily addresses this axis |
+| How to construct an update signal | Critic-based advantages, within-group rewards, preference pairs | GRPO and DPO construct different signals |
+| How training obtains data | Fresh policy samples, reused rollouts, a fixed preference dataset | An algorithm name does not specify the entire data pipeline |
+
+<section class="method-map" lang="en" aria-labelledby="method-map-title" id="method-comparison">
+  <header class="method-map-header"><span>At a glance</span><strong id="method-map-title">The update rule and the reward source are separate choices</strong></header>
+  <p class="method-map-label"><span>01</span> How does the model learn?</p>
+  <div class="method-map-methods">
+    <div class="method-map-card"><strong>PPO</strong><p>Generate → score → update</p><dl><dt>The comparison</dt><dd>Returns against value estimates.</dd><dt>Typical setup</dt><dd>A trained value model (Critic) helps estimate advantages.</dd></dl></div>
+    <div class="method-map-card"><strong>GRPO</strong><p>Several answers to one prompt</p><dl><dt>The comparison</dt><dd>Each answer against the rest of its group.</dd><dt>What it removes</dt><dd>No separately trained Critic. Generation and scoring still cost compute.</dd></dl></div>
+    <div class="method-map-card"><strong>Offline DPO</strong><p>Answer pairs with a preference</p><dl><dt>The comparison</dt><dd>Changes in the two answers’ probabilities relative to a reference model.</dd><dt>The data</dt><dd>A fixed preference dataset, not fresh rollouts at each update.</dd></dl></div>
+  </div>
+  <p class="method-map-label"><span>02</span> Who decides what is good?</p>
+  <div class="method-map-feedback">
+    <div><strong>PPO / GRPO</strong><p>A reward model can score answers, or a verifier can check results, such as passing tests. RLVR uses the latter; it does not require a particular update rule.</p></div>
+    <div><strong>Offline DPO</strong><p>Preference labels say which answer is better. People or other judges can provide them; their quality still needs checking.</p></div>
+  </div>
+  <p class="method-map-note">Model counts alone do not determine memory use. Weight sharing, caching, and offloading matter too.</p>
+</section>
+
+For example, “GRPO with verifiable rewards” is a valid combination. RLVR can also use a Critic-based method; it does not inherently mean “only two models.” Weight sharing, caching, and offloading further change the actual memory footprint.
 
 ### Build intuition with one problem {#build-intuition-with-one-problem}
 
@@ -65,7 +91,9 @@ For a worked baseline calculation, continue with [RLOO: use the other answers as
 
 ### GRPO's group-relative advantage {#grpos-group-relative-advantage}
 
-Sample $G$ responses for one prompt and score them $R_1,\ldots,R_G$. A common response-level advantage is $\hat A_i=(R_i-\mu_R)/(\sigma_R+\varepsilon)$, where $\mu_R$ is the group mean, $\sigma_R$ the group's population standard deviation (divide by $G$), and $\varepsilon$ prevents division by zero. The formula written out term by term, with a full worked example for `[0, 1, 0, 0]`, is in [four answers, one correct](rlhf/after-rlhf.en.md#group-example). For the opening rewards $[1,0,1,0]$, $\mu_R$ and $\sigma_R$ are both 0.5, giving advantages approximately $[1,-1,1,-1]$ when the small $\varepsilon$ is ignored. A sample-standard-deviation convention changes the scale. Rewards may come from a Reward Model, humans, a math verifier, unit tests, code execution, or a format checker.
+Sample $G$ responses for one prompt and score them $R_1,\ldots,R_G$. A common response-level advantage is $\hat A_i=(R_i-\mu_R)/(\sigma_R+\varepsilon)$, where $\mu_R$ is the group mean, $\sigma_R$ the group's population standard deviation (divide by $G$), and $\varepsilon$ prevents division by zero. The formula written out term by term, with a full worked example for `[0, 1, 0, 0]`, follows in [four answers, one correct](#group-example). For the opening rewards $[1,0,1,0]$, $\mu_R$ and $\sigma_R$ are both 0.5, giving advantages approximately $[1,-1,1,-1]$ when the small $\varepsilon$ is ignored. A sample-standard-deviation convention changes the scale. Rewards may come from a Reward Model, humans, a math verifier, unit tests, code execution, or a format checker.
+
+The group contains **several responses sampled from one policy for one prompt**, not a team of different models. The comparison updates that same policy; it does not aim to make every response in the group more likely.
 
 <!-- widget:step-grpo-baseline -->
 
@@ -93,6 +121,84 @@ Here $G$ counts responses to one prompt, and $|o_i|$ counts valid tokens in resp
 | Granularity | can vary with each prefix/token state | commonly one relative advantage for a whole response |
 | Main cost | train a value function | multiple rollouts per prompt |
 | Typical failure | Critic is inaccurate or unstable | no reward variation within the group, hence no learning signal |
+
+### Four answers, one correct {#group-example}
+
+For example, a model writes four implementations for the same coding problem, and only the second passes the current test suite. Assigning 1 for a pass and 0 otherwise gives `[0, 1, 0, 0]`. This is a teaching example, not an experimental result; passing those tests does not prove correctness on every input.
+
+Using the population standard deviation within a group of size $G$, and temporarily ignoring the stabilizer $\epsilon$:
+
+$$
+\begin{aligned}
+\bar r &= \frac{1}{G}\sum_i r_i,\\
+s &= \sqrt{\frac{1}{G}\sum_i(r_i-\bar r)^2},\\
+\hat A_i &= \frac{r_i-\bar r}{s+\epsilon}.
+\end{aligned}
+$$
+
+The mean is $0.25$ and the standard deviation is about $0.433$. The implementation that passes receives an advantage of about $1.732$; each other answer receives $-0.577$. This does not identify useful lines of code. It says **which result was better than the group average under the current scoring rule**.
+
+```python
+import math
+
+rewards = [0.0, 1.0, 0.0, 0.0]
+mean_reward = sum(rewards) / len(rewards)
+variance = sum((reward - mean_reward) ** 2 for reward in rewards) / len(rewards)
+deviation = math.sqrt(variance)
+advantages = [(reward - mean_reward) / deviation for reward in rewards]
+assert math.isclose(advantages[1], math.sqrt(3))
+assert math.isclose(sum(advantages), 0, abs_tol=1e-12)
+print([round(advantage, 3) for advantage in advantages])
+```
+
+If all four rewards are zero, or all four are one, centering produces zeros. That group provides no distinguishing policy-gradient signal. The total gradient need not vanish if other terms, such as KL, remain active. For how common such groups are in a batch, and how to resample them, see [DAPO's dynamic sampling](dapo.en.md#dynamic-sampling).
+
+### Reward, advantage, and loss are different numbers {#reward-to-update}
+
+The passing answer earned a reward of 1. Why did `1.732` then appear? The first number records a test result; the second compares that answer with its group. Updating the model also involves how its probability of producing the answer has changed.
+
+<figure class="worked-update" lang="en" id="grpo-signal-path">
+  <figcaption>The same four answers · Follow the one that passed the tests.</figcaption>
+  <ol>
+    <li><small>1 · Test result</small><strong>Reward = 1</strong><span>A pass earns one point. No comparison with other answers has happened yet.</span></li>
+    <li><small>2 · Group comparison</small><strong>Advantage ≈ 1.732</strong><span>Above average in [0, 1, 0, 0]. A different group can give the same answer a different advantage.</span></li>
+    <li><small>3 · Policy update</small><strong>Include the probability ratio</strong><span>Compare the current policy with the policy that sampled the answer, then apply clipping and the rest of the objective.</span></li>
+  </ol>
+</figure>
+
+Take one token from that passing response. Given the same prompt and response prefix, suppose the old policy assigned probability `0.20` and the current policy assigns `0.26`. The ratio is `1.3`. Its denominator is neither the reward nor a probability from the Reference model.
+
+With a clipping interval of `[0.8, 1.2]` and this positive advantage, the clipped objective takes the smaller of `1.3 × 1.732` and `1.2 × 1.732`, approximately **2.078**. That is a single-token policy objective to maximize; a loss to minimize uses its negative. It is not the whole batch loss and does not include KL or other terms. [DeepSeekMath §4.1.1–4.1.2](https://arxiv.org/html/2402.03300v3#S4.SS1)
+
+<details markdown="1">
+<summary>Check the calculation, then increase the probability ratio</summary>
+
+```python
+import math
+
+def clipped_policy_term(ratio, advantage, epsilon=0.2):
+    clipped_ratio = min(max(ratio, 1 - epsilon), 1 + epsilon)
+    return min(ratio * advantage, clipped_ratio * advantage)
+
+advantage = math.sqrt(3)
+old_probability, current_probability = 0.20, 0.26
+ratio = current_probability / old_probability
+objective = clipped_policy_term(ratio, advantage)
+loss_term = -objective
+assert math.isclose(objective, 1.2 * math.sqrt(3))
+assert math.isclose(clipped_policy_term(1.6, advantage), objective)
+print(round(objective, 3), round(loss_term, 3))
+```
+
+Increasing the ratio from `1.3` to `1.6` does not increase this positive-advantage term. Clipping is not a hard limit on the whole model's change: other tokens, shared parameters, and other loss terms still affect the update. Negative advantages need their own sign analysis; see [PPO clipping](rlhf/ppo-clipping.en.md).
+
+</details>
+
+Two roles are easy to confuse here. The **old policy** generated the batch, and its saved log-probabilities supply the ratio denominator. The **Reference** supplies a baseline for a KL constraint when one is enabled. Their weights may coincide at some point, but their jobs differ. With log-probabilities, compute the ratio as `exp(current_logp - old_logp)`, not by dividing them. If sampling settings change the generation distribution, check which distribution those probabilities describe.
+
+The Reference is neither the training dataset nor a gold answer. Given the same prompt and response prefix, the current policy might assign `[0.8, 0.2]` to two candidate tokens while the Reference assigns `[0.5, 0.5]`. KL compares those conditional distributions, not generated text directly against a dataset. See the [two-token KL example](rlhf/kl-estimators.en.md#two-tokens) for exact sums and sampled estimates. The Reference stays fixed during an optimization phase; if an algorithm refreshes it between outer iterations, record that schedule rather than assuming it stays unchanged throughout training.
+
+Returning to that one-point reward: it records a pass on the current tests. The advantage gives a relative signal, and the probability ratio and clipping determine its contribution to the objective. None guarantees that the next answer will be correct. That still needs evaluation on new problems not used for training.
 
 ## How can a zero loss still train the policy? {#zero-loss-gradient}
 
@@ -165,11 +271,16 @@ PPO flattens surrogate gains on selected branches rather than hard-constraining 
 **Four: sequence-level loss dilutes long answers.**
 Averaging within each response and then across responses gives a 1000-token answer the same total weight as a 50-token answer. Each token in the longer answer gets 1/20 the weight of a token in the shorter one; actual gradients also depend on advantages and the model. This deserves inspection if important reasoning steps occur in longer answers, but length alone does not make reasoning better.
 
+**Five: tokens in one answer share one advantage.**
+Terminal feedback enters a token-level loss this way, but a correct final answer does not imply that every intermediate step was correct. Applying a sequence reward to its tokens is a training estimator, not stepwise causal attribution. The [TRL GRPO documentation](https://huggingface.co/docs/trl/grpo_trainer) exposes choices for reward scaling, KL, and loss aggregation; implementations called GRPO may differ in group standard deviation, length normalization, and KL handling, so record those settings when reading code.
+
 DAPO combines changes to sampling, clipping, token weighting, and overlong responses. Soft length penalties do not remove the generation cap or within-group standardization. Work through [DAPO's sampling, length, and clipping examples](dapo.en.md).
 
 ## DPO: train directly on preference pairs {#another-line-delete-the-rl-loop-entirely}
 
 DPO takes a different approach: its standard offline training phase needs **no explicit Reward Model, Critic, or online rollout loop**.
+
+Ask, for example, “Explain overfitting in one sentence.” One answer says, “The model learns incidental details in the training examples and performs worse on new data”; another says, “The model has not learned the training data yet.” An annotator prefers the first. DPO learns directly from that **relative preference**, without first asking a reward model to score each sentence separately. Learning this pair does not guarantee correct choices on every new question.
 
 Each record is $(x,y_w,y_l)$: a prompt, chosen response, and rejected response. Define how each response's log probability changes relative to a frozen Reference:
 
@@ -192,7 +303,45 @@ Do not memorize the expansion. It says only:
 
 **Relative to the Reference, chosen should improve more than rejected.**
 
-To compute the loss for one pair by hand, see [calculate the loss for one pair](rlhf/after-rlhf.en.md#dpo-example) in the introductory note: with a relative gap of 2 and $\beta=0.2$, it is about 0.513.
+The Reference is a **frozen model, not a reference answer**. It assigns probabilities to both responses in the dataset, giving us a starting point for comparison. It does not need to generate another answer to imitate. The preference label—not the Reference—says which response is better.
+
+For our overfitting example, score the same prompt and response with the current model and the Reference. This tells us whether that response has become more or less likely relative to the starting point. DPO compares that change for the preferred answer against the change for the rejected one. [Original paper §4](https://arxiv.org/html/2305.18290v3#S4)
+
+### Calculate the loss for one pair {#dpo-example}
+
+Suppose the current model assigns sequence log-probabilities of $-2,-4$ to the preferred and rejected answers, while the Reference assigns $-3$ to both. These are illustrative numbers; a higher log-probability means the model assigns more probability to that response:
+
+<figure class="worked-update worked-update--pairs" lang="en" id="dpo-score-changes">
+  <figcaption>Each response scored by the Reference and the current model, in log-probability.</figcaption>
+  <ol>
+    <li><small>Preferred response</small><strong>−3 → −2</strong><span>Reference → current model<br>Change: +1</span></li>
+    <li><small>Rejected response</small><strong>−3 → −4</strong><span>Reference → current model<br>Change: −1</span></li>
+  </ol>
+</figure>
+
+Subtracting the two changes gives $1-(-1)=2$. With $\beta=0.2$, the sigmoid input is $0.4$ and loss is about $0.513$. If the current model equals the Reference, both changes are zero and loss is $\log 2\approx0.693$—even when the two responses originally had different probabilities.
+
+<details markdown="1">
+<summary>Check the calculation in Python</summary>
+
+```python
+import math
+
+chosen_logp, rejected_logp = -2.0, -4.0
+reference_chosen, reference_rejected = -3.0, -3.0
+beta = 0.2
+relative_gap = (chosen_logp - reference_chosen) - (rejected_logp - reference_rejected)
+preference_logit = beta * relative_gap
+loss = math.log1p(math.exp(-preference_logit))
+assert math.isclose(preference_logit, 0.4)
+assert math.isclose(loss, 0.5130152523999526)
+assert loss < math.log(2)
+print(round(loss, 4))
+```
+
+</details>
+
+These small values are convenient for hand calculations; production implementations should use stable `logsigmoid` / `softplus` operations. Standard sequence log-probability sums answer-token log-probabilities, with correct prompt, padding, and EOS handling. Replacing the sum with a token mean changes the objective. The [TRL DPO documentation](https://huggingface.co/docs/trl/dpo_trainer) helps connect the equations to data formats and loss implementations.
 
 ### Why is a separate Reward Model unnecessary? {#dpo-derivation}
 
@@ -267,7 +416,9 @@ Two follow-ups:
 
 Math answers can be checked, and code can be tested. When a reliable checker is available, its result can supply that part of the reward without a separately trained Reward Model. [DeepSeek-R1-Zero's reward setup](https://arxiv.org/html/2501.12948v1#S2.SS2.SSS2) is one example. This specifies a feedback source, not a choice between PPO and GRPO.
 
-A deterministic result does not mean the checker captures the whole requirement: a function that hard-codes answers for the public tests also gets full marks. [Verifiable rewards](verifiable-rewards.en.md) takes this kind of loophole apart with a sorting check. It avoids the corresponding learned reward's fitting error, but does not guarantee less reward hacking. Test coverage, execution isolation, and independent evaluation still matter.
+“Deterministic” does not mean “complete”: a “sorting function” that always returns `[1, 2, 3]` passes a test containing only `[3, 1, 2]`. [Verifiable rewards](verifiable-rewards.en.md) starts from this example and takes apart, item by item, what the verifier failed to check. Other gaps can lie in answer extraction, empty test sets, exception handling, or timeouts. **An optimizer receives the score you implemented, not the requirements you forgot to implement.** A deterministic verifier can remove some subjective scoring errors without eliminating specification gaming. [Anthropic's controlled study](https://www.anthropic.com/research/reward-tampering) illustrates how gaps between reward and intent can be exploited; it does not establish that every training run will do so.
+
+Separate training checks from independent evaluation: reserve unseen problems and boundary cases, test new input types, and add human audits where needed. Changing the question while retaining the same faulty checker is not enough independence.
 
 RLVR suits the parts with verifiable outcomes. A broader task can combine program checks, human judgments, and learned rewards rather than force every requirement into one checker.
 
@@ -282,6 +433,18 @@ RLVR suits the parts with verifiable outcomes. A broader task can combine progra
 The extensions change different parts of training: RLOO changes baseline estimation, REINFORCE++ uses batch statistics, RLVR changes the reward source, and DAPO adjusts sampling, clipping, token weighting, and overlong-response handling. These are not all competing choices at the same level, nor are they necessarily mutually exclusive.
 
 ## How to choose {#how-to-choose}
+
+<span id="quick-learning-what-do-ppo-grpo-and-dpo-remove"></span>
+<span id="what-happened-next"></span>
+
+| Current situation | A reasonable starting point | What a comparison must include |
+|---|---|---|
+| Good static preference pairs | Standard DPO as a baseline | Label consistency, coverage, held-out preference accuracy, and task outcomes |
+| Fresh generation and reliable scoring are available | PPO or GRPO | Equal generation budgets, reward quality, Critic cost or useful group signals |
+| Reliable automatic task verification exists | Connect a verifier to an appropriate RL method | Coverage, shortcuts, independent tests, and inference cost |
+| A multi-turn environment gives delayed feedback | Specify state, termination, and credit assignment before choosing updates | Do not treat a trajectory as unrelated responses |
+
+Before asking which name is newer, sketch where data comes from, who scores it, how the loss is computed, and who independently checks the result. Those four questions tell you what an algorithm change actually changes.
 
 <details class="interview" markdown="1">
 <summary>Step 1: can the reward be verified automatically?</summary>
@@ -375,22 +538,11 @@ Not in general. Ask where data comes from and when feedback is refreshed. Offlin
 
 ## Where to read next {#where-to-read-next}
 
-- [The three stages of RLHF, and what came after](rlhf/README.en.md): what each model does, plus introductory GRPO and DPO examples
+- [How RLHF runs](rlhf/README.en.md): three stages, four models, and what value, KL and clipping do
+- [Evaluation and review](rlhf/evaluation-and-review.en.md): whether “the score went up” supports your conclusion; for reusing old data, see [on-policy / off-policy](rlhf/on-off-policy.en.md)
 - [Data and feedback](../01-data-and-feedback/): the quality of preference labels themselves
 - [Evaluation](../07-evaluation/): telling whether alignment actually helped
 - [Clipping and gradients](clipping-variants.en.md): compare Dual-clip, CISPO, and SAPO on identical inputs; optional on a first pass
-
-## Back to the choice: what feedback do you have? {#quick-learning-what-do-ppo-grpo-and-dpo-remove}
-
-<details class="interview" markdown="1">
-<summary>Choose from data availability and reward verifiability, not algorithm fashion</summary>
-
-**Keep three distinctions in mind:** classic PPO-RLHF estimates a baseline with a Critic, while reward and Reference serve different roles. GRPO estimates relative advantages from responses to the same prompt. Standard offline DPO reads preference pairs without an online rollout loop. Whether roles share a model, or a program supplies the reward, is a separate configuration question.
-
-**Reference answer**
-
-> With high-quality preference pairs, offline DPO offers a simpler training loop, but does not collect new failures from the current policy by itself. If you can keep sampling and obtaining reliable rewards, compare online methods such as PPO and GRPO. The need for a Critic and the cost of group sampling depend on the task and budget; changing the loss does not guarantee stability.
-</details>
 
 ## Starting papers {#starting-papers}
 

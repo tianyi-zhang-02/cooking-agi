@@ -116,7 +116,7 @@ class LocalizedFigureTests(unittest.TestCase):
     def test_comparison_is_localized_readable_without_javascript(self):
         for suffix, language in [("", "zh-CN"), (".en", "en")]:
             with self.subTest(language=language):
-                source = (ROOT / f"05-post-training/rlhf/after-rlhf{suffix}.md").read_text()
+                source = (ROOT / f"05-post-training/after-ppo{suffix}.md").read_text()
                 body, _ = build.render_markdown(source)
                 markup = MethodMapMarkup(body)
                 self.assertEqual(len(markup.regions), 1)
@@ -143,7 +143,7 @@ class LocalizedFigureTests(unittest.TestCase):
             pages, sections = build.discover(nav)
             known = {page.url for page in pages}
             template = (ROOT / "site/template.html").read_text()
-            for source, expected in [("05-post-training/rlhf/after-rlhf.md", True),
+            for source, expected in [("05-post-training/after-ppo.md", True),
                                      ("00-foundations/core/bert.md", False)]:
                 for language in ("zh", "en"):
                     with self.subTest(source=source, language=language):

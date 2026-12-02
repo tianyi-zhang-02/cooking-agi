@@ -35,7 +35,7 @@ Everything below is a teaching assumption. The task is to fix a bug in `parse_da
 | τ3 | Search for callers of `parse_date` | Correct edit, run visible tests | Submit | 1 |
 | τ4 | Run the tests first | Correct edit, run visible tests | Submit | 1 |
 
-Normalising by the group's population standard deviation (the same convention as the site's [GRPO example](../../05-post-training/rlhf/after-rlhf.en.md)): the mean is $\bar R=0.75$ and the standard deviation is $\sqrt{0.1875}\approx0.433$, so
+Normalising by the group's population standard deviation (the same convention as the site's [GRPO example](../../05-post-training/after-ppo.en.md#group-example)): the mean is $\bar R=0.75$ and the standard deviation is $\sqrt{0.1875}\approx0.433$, so
 
 $$
 \hat A_i=\frac{R_i-\bar R}{\operatorname{std}(R)}\quad\Rightarrow\quad \hat A=[+0.577,\;-1.732,\;+0.577,\;+0.577]

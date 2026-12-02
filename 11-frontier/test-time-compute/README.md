@@ -68,7 +68,7 @@ Snell 等在 PaLM 2-S* 和 MATH 数据集上发现，各种方法的效果“cri
 
 ## 这一组怎么读
 
-先读这些会更顺：[解码策略](../../00-foundations/core/decoding.md)（采样参数）、[拒绝采样与 best-of-N](../../05-post-training/rejection-sampling.md)、[可验证奖励](../../05-post-training/verifiable-rewards.md)、[GRPO 的组相对信号](../../05-post-training/rlhf/after-rlhf.md#group-example)和 [DAPO](../../05-post-training/dapo.md)。相邻的几篇：[生成、验证、再训练](../self-improvement/generate-verify-train.md)讲同一个验证器上限在训练回路里的样子；[Agent 选模型](../../10-agents/model-choice.md#thinking-control)讲“谁决定要不要思考”；[Looped Transformer](../../00-foundations/looped/README.md)讲不写出 token、在隐藏状态里多算几圈；judge 的可靠性见 [LLM-as-a-Judge](../../07-evaluation/llm-as-a-judge/README.md)。
+先读这些会更顺：[解码策略](../../00-foundations/core/decoding.md)（采样参数）、[拒绝采样与 best-of-N](../../05-post-training/rejection-sampling.md)、[可验证奖励](../../05-post-training/verifiable-rewards.md)、[GRPO 的组相对信号](../../05-post-training/after-ppo.md#group-example)和 [DAPO](../../05-post-training/dapo.md)。相邻的几篇：[生成、验证、再训练](../self-improvement/generate-verify-train.md)讲同一个验证器上限在训练回路里的样子；[Agent 选模型](../../10-agents/model-choice.md#thinking-control)讲“谁决定要不要思考”；[Looped Transformer](../../00-foundations/looped/README.md)讲不写出 token、在隐藏状态里多算几圈；judge 的可靠性见 [LLM-as-a-Judge](../../07-evaluation/llm-as-a-judge/README.md)。
 
 1. [多采样、投票与验证器](parallel-and-verify.md)：投票为什么只在正确答案是众数时有用，验证器的误判率怎样定下上限，过程奖励模型和搜索，以及 Snell 等的 compute-optimal 到底说了什么
 2. [长思维链是怎样训练出来的](long-chains.md)：R1-Zero 做了什么、长度为什么涨，蒸馏，想多久怎么控制，想太多与想太少，思维链是否忠实

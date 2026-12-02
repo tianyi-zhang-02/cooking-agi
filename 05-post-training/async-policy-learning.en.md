@@ -112,4 +112,4 @@ Replay one trajectory: check action-prefix alignment, reward alignment, exclusio
 
 An asynchronous algorithm addresses some staleness problems, not leakage, tool side effects, or user consent. Online-learning simulation is not permission to update a model directly on live user traffic.
 
-Continue with [training infrastructure](post-training-infrastructure.en.md) and [experiments and debugging](deep-rl/experiments.en.md).
+Continue with [training infrastructure](post-training-infrastructure.en.md) and [experiments and debugging](deep-rl/experiments.en.md); for the system side of the same problem, version lag and queues, see [Async RL and AReaL](../06-systems/async-rl.en.md).

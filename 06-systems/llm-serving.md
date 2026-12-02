@@ -121,7 +121,7 @@ assert prefill_chunks(10, 2, 12) == [10]
 
 模型能装进一张卡，不代表这张卡能满足目标并发。[完整显存账](../00-foundations/deep-dives/kv-cache-and-inference.md#inference-budget)要把权重、键值缓存和运行时余量一起算。需要扩容时，先问自己缺的是哪一种资源。多开独立副本、张量并行（TP）、流水线并行（PP）、预填充 / 解码分离各解决什么、要付出什么，以及同样 8 张卡怎样算权重账，见 [vLLM 与 SGLang：多张 GPU 的拼法](inference-frameworks.md#deployment-map)；副本在集群里怎样调度和扩容，见 [Kubernetes 与 GPU 集群](../12-infra/kubernetes.md)。
 
-这里不是框架排行榜。先选一种能跑通的简单部署，在代表性请求上测清质量、成本和延迟，再决定多加一层系统复杂度是否值得。[并行原理](distributed-training.md)可以解释拆分方式；推理的容量和服务指标仍要单独验证。
+这里不是框架排行榜。先选一种能跑通的简单部署，在代表性请求上测清质量、成本和延迟，再决定多加一层系统复杂度是否值得。[并行原理](distributed-training.md)可以解释拆分方式；推理的容量和服务指标仍要单独验证。入口、副本路由、扩缩容和发布这些引擎之外的层，见[从请求到 GPU：拆开一个模型服务](../15-ai-infrastructure-and-distributed-systems/serving-system.md)。
 
 ## 源码从哪里读？ {#source-route}
 

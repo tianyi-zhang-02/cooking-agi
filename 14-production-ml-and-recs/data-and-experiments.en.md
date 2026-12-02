@@ -130,4 +130,4 @@ It should select feature value 3, correct sampled probability 0.5 to about 0.090
 
 Then change one condition. Move B's availability to 09:59: the selected value should become 7. Shorten the TTL to five minutes: the original example should return missing rather than silently reuse 3. Real pipelines need small examples that fail this way too.
 
-If data and experiments agree but the service is still unreliable, continue to [AI Infra](../15-ai-infrastructure-and-distributed-systems/README.en.md). Queueing, caching, and fallback behavior also change what users actually receive.
+If data and experiments agree but the service is still unreliable, continue to [AI Infra](../15-ai-infrastructure-and-distributed-systems/serving-system.en.md). Queueing, caching, and fallback behavior also change what users actually receive.

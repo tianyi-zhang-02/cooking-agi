@@ -128,4 +128,4 @@ OpenAI's [Spinning Up PPO implementation](https://spinningup.openai.com/en/lates
 | Reward scale | Multiplying rewards by ten while treating the old $\beta$ as equivalent | Specify normalization before comparing coefficients |
 | Critic target | Confusing returns with advantages, or bootstrapping through termination | Check value targets and advantages on a short trajectory |
 
-Next, read [PPO clipping](ppo-clipping.en.md), then [GRPO, DPO, and RLVR](after-rlhf.en.md). The objective, its gradient estimate, and its data source (see [who generated the data](on-off-policy.en.md)) need to be stated together.
+Next, read [PPO clipping](ppo-clipping.en.md), then [GRPO, DPO, and RLVR](../after-ppo.en.md). The objective, its gradient estimate, and its data source (see [who generated the data](on-off-policy.en.md)) need to be stated together.

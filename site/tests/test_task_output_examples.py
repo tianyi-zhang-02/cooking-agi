@@ -121,15 +121,20 @@ class TaskOutputExamplesTests(unittest.TestCase):
                     self.assertEqual(decode(start_scores, end_scores, allowed, max_length), expected)
 
     def test_grpo_example_and_loss_sign(self):
-        result = self.run_example("05-post-training/rlhf/after-rlhf", "reward-to-update")
+        result = self.run_example("05-post-training/after-ppo", "reward-to-update")
         self.assertAlmostEqual(result["ratio"], 1.3)
         self.assertAlmostEqual(result["objective"], 2.0784609690826525)
         self.assertEqual(result["loss_term"], -result["objective"])
         log_ratio = math.exp(math.log(result["current_probability"]) - math.log(result["old_probability"]))
         self.assertAlmostEqual(log_ratio, result["ratio"])
 
+    def test_four_answer_group_example(self):
+        result = self.run_example("05-post-training/after-ppo", "group-example")
+        self.assertAlmostEqual(result["advantages"][1], 3 ** 0.5)
+        self.assertAlmostEqual(sum(result["advantages"]), 0, places=12)
+
     def test_clipping_handles_both_advantage_signs(self):
-        term = self.run_example("05-post-training/rlhf/after-rlhf", "reward-to-update")["clipped_policy_term"]
+        term = self.run_example("05-post-training/after-ppo", "reward-to-update")["clipped_policy_term"]
         self.assertAlmostEqual(term(1.3, 2), term(1.6, 2))
         self.assertAlmostEqual(term(0.4, -2), term(0.7, -2))
         self.assertLess(term(1.6, -2), term(1.3, -2))
@@ -138,7 +143,7 @@ class TaskOutputExamplesTests(unittest.TestCase):
 
     def test_figures_are_localized_and_visible_code_is_optional(self):
         for path, identifier, cards in [("00-foundations/core/bert", "answer-boundaries", 2),
-                                        ("05-post-training/rlhf/after-rlhf", "grpo-signal-path", 3)]:
+                                        ("05-post-training/after-ppo", "grpo-signal-path", 3)]:
             for suffix, language in [("", "zh-CN"), (".en", "en")]:
                 with self.subTest(path=path, language=language):
                     body, _ = build.render_markdown(self.source(path, suffix))

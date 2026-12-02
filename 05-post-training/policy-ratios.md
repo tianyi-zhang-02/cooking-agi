@@ -2,7 +2,7 @@
 
 **中文** · [English](policy-ratios.en.md)
 
-> 最近审阅：2026-10 · 先读：[PPO clipping](rlhf/ppo-clipping.md)与 [GRPO](rlhf/after-rlhf.md)
+> 最近审阅：2026-10 · 先读：[PPO clipping](rlhf/ppo-clipping.md)与 [GRPO](after-ppo.md#grpo-advantage)
 
 一段回答整体答对了，其中某个 token 的概率却下降了。训练时，是把整段回答一起推高，还是单独照顾那个 token？GSPO 和 ASPO 从不同方向处理这个问题。先别背缩写，看看它们把权重放在哪里。
 
