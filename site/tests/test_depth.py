@@ -1,0 +1,79 @@
+"""Core notes and deep dives (site/depth.toml): each deep dive sits under the core note it extends, in the same
+group. Topic pages and the sidebar list core notes first and fold deep dives under them; a core note ends with
+its deep dives, and a deep dive's head names its core note."""
+from pathlib import Path
+import re
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build
+import prep_progress
+import topics
+
+
+class DepthTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages, cls.sections = build.discover(build.load_nav())
+        cls.tree = build.topic_tree()
+        cls.group_of = {build.note_source(pair["zh"]): (topic["id"], group["zh"])
+                        for topic in cls.tree for group in topic["groups"] for pair in group["pairs"]}
+
+    def test_each_deep_dive_sits_under_a_core_note_of_its_group(self):
+        seen = set()
+        for parent, entry in topics.DEPTH.items():
+            with self.subTest(parent=parent):
+                self.assertIn(parent, self.group_of)
+                self.assertIsNone(topics.parent_of(parent))          # one level: a core note is never itself deep
+                for child in entry["deep"]:
+                    self.assertNotIn(child, seen)
+                    seen.add(child)
+                    self.assertEqual(self.group_of.get(child), self.group_of[parent], child)
+        for topic in self.tree:
+            for group in topic["groups"]:
+                with self.subTest(group=group["zh"]):
+                    self.assertTrue(any(topics.parent_of(build.note_source(pair["zh"])) is None for pair in group["pairs"]))
+
+    def test_a_deep_dive_follows_its_core_note_in_reading_order(self):
+        for topic in self.tree:
+            for group in topic["groups"]:
+                keys = [build.note_source(pair["zh"]) for pair in group["pairs"]]
+                for i, key in enumerate(keys):
+                    parent = topics.parent_of(key)
+                    if parent:
+                        with self.subTest(note=key):
+                            between = keys[keys.index(parent) + 1:i]
+                            self.assertTrue(all(topics.parent_of(other) == parent for other in between))
+
+    def test_topic_page_folds_deep_dives_under_their_core_note(self):
+        for language in ("zh", "en"):
+            with self.subTest(language=language):
+                page = build.BY_SRC["topics/post-training.md"][language]
+                index = build.topic_index_html(page)
+                core = prep_progress.identifier("05-post-training/after-ppo.md")
+                self.assertIn(f'data-deep-toggle="{core}"', index)
+                self.assertEqual(index.count(f'data-deep-of="{core}"'), len(topics.deep_of("05-post-training/after-ppo.md")))
+                self.assertIn("data-deep-all", index)
+                rows = re.findall(r'data-progress-id="([^"]+)" data-order', index)
+                self.assertEqual(rows[rows.index(core) + 1], prep_progress.identifier("05-post-training/rloo.md"))
+
+    def test_sidebar_lists_deep_dives_under_their_core_note(self):
+        page = build.BY_SRC["05-post-training/rloo.md"]["zh"]
+        side = build.sidebar_html(page, self.sections, build.NAV.get("group", []))
+        folded = re.search(r'<details class="lib-deep" open>.*?</details>', side, re.S).group()
+        self.assertIn('data-note="05-post-training/rloo.md"', folded)
+        self.assertNotIn('data-note="05-post-training/after-ppo.md"', folded)
+
+    def test_core_note_ends_with_its_deep_dives_and_a_deep_dive_names_its_core(self):
+        end = build.page_nav_html(build.BY_SRC["05-post-training/after-ppo.md"]["zh"])
+        self.assertIn('class="note-deep"', end)
+        self.assertIn("RLOO", end)
+        self.assertNotIn('class="note-deep"', build.page_nav_html(build.BY_SRC["05-post-training/rloo.md"]["zh"]))
+        head = build.page_header_html(build.BY_SRC["05-post-training/rloo.md"]["en"])
+        self.assertIn('class="crumb-deep"', head)
+        self.assertIn("after-ppo.en.html", head)
+
+
+if __name__ == "__main__":
+    unittest.main()

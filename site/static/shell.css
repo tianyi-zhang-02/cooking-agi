@@ -212,7 +212,7 @@
 :root:root .prose .topic-group-line { margin: 0 0 12px; max-width: 46em; color: var(--muted); font-size: 14px; line-height: 1.6; }
 :root:root .prose .topic-rows { list-style: none; margin: 0; padding: 0; }
 :root:root .prose .topic-row {
-  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 16px; align-items: center; gap: 14px;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto 16px; align-items: center; gap: 14px;
   margin: 0; padding: 11px 10px; border-top: 1px solid var(--rule); border-radius: 0;
 }
 :root:root .prose .topic-row::marker { content: none; }
@@ -355,7 +355,7 @@
   :root:root .home-start ol { grid-template-columns: minmax(0, 1fr); }
   :root:root .home-start li + li { border-left: 0; border-top: 1px solid var(--rule); }
   :root:root .prose .home-start li + li a { padding-left: 0; }
-  :root:root .prose .topic-row { grid-template-columns: 16px minmax(0, 1fr) 16px; }
+  :root:root .prose .topic-row { grid-template-columns: 16px minmax(0, 1fr) auto 16px; }
   .topic-row-min { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -471,3 +471,50 @@
   .ex1-panel + .ex1-panel { border-left: 0; border-top: 1px solid var(--rule); }
   .home-ex-head { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
+
+/* ---------------------------------------------------------------- core and deep (depth.toml)
+   Core notes (基础) list first; each deep dive (深入) folds under the core note it extends, on the topic
+   page and in the sidebar. A core note ends with its deep dives; a deep dive's head names its core note. */
+:root:root .prose .topic-depth {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.6;
+}
+.topic-depth span { flex: 1 1 24em; }
+.topic-depth button, .topic-deep-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); font: 400 12.5px/1 var(--body); cursor: pointer; white-space: nowrap;
+}
+.topic-deep-toggle::after {
+  content: ""; width: 5px; height: 5px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg); transition: transform .12s ease;
+}
+.topic-deep-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
+.topic-depth button:hover, .topic-deep-toggle:hover { border-color: var(--ember); color: var(--ember); }
+.topic-depth button[aria-pressed="true"], .topic-deep-toggle[aria-expanded="true"] { border-color: var(--ember); background: var(--ember-bg); color: var(--ember); }
+.topic-row-deep:empty { display: none; }
+:root:root .prose .topic-row-deep:empty + .topic-row-min { grid-column: 4; }
+:root:root .prose [data-topic-groups] .topic-row--deep:not(.is-open) { display: none; }
+:root:root .prose .topic-row--deep { padding-left: 36px; border-top-style: dashed; }
+:root:root .prose .topic-row--deep > a strong { font-size: 14.5px; font-weight: 400; color: var(--ink-soft); }
+:root:root .prose .topic-row--deep > a:hover strong { color: var(--ember); }
+.lib-deep-li { list-style: none; }
+.lib-deep > summary {
+  display: flex; align-items: center; height: 26px; margin-left: 42px; padding: 0 10px 0 20px; border-radius: 8px;
+  position: relative; color: var(--faint); font-size: 12.5px; cursor: pointer; list-style: none;
+}
+.lib-deep > summary::-webkit-details-marker { display: none; }
+.lib-deep > summary::before { left: 6px; }
+.lib-deep[open] > summary { color: var(--muted); }
+.lib-deep .lib-notes a { margin-left: 46px; font-size: 13px; color: var(--muted); }
+.lib-deep .lib-notes a.active { color: var(--ink); }
+.crumb-deep { color: var(--muted); }
+.crumb-deep a { color: inherit; }
+:root:root .prose .note-deep { margin: 40px 0 8px; padding-top: 18px; border-top: 1px solid var(--rule); }
+:root:root .prose .note-deep h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 16px; }
+:root:root .prose .note-deep h2::before, :root:root .prose .note-deep h2::after { content: none; display: none; }
+:root:root .prose .note-deep ul { list-style: none; margin: 0; padding: 0; }
+:root:root .prose .note-deep li { margin: 0; border-top: 1px solid var(--rule); }
+:root:root .prose .note-deep li:first-child { border-top: 0; }
+:root:root .prose .note-deep a { display: block; padding: 10px 0; text-decoration: none; }
+.note-deep a strong { display: block; color: var(--ink); font-size: 15px; font-weight: 500; }
+.note-deep a span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.note-deep a:hover strong { color: var(--ember); }

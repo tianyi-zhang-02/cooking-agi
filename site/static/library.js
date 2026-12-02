@@ -249,6 +249,7 @@
 
   /* ---------------------------------------------------------------- topic pages */
   let topicState = {filter: 'all', sort: 'order'};
+  const openDeep = new Set();    // core notes whose deep dives are unfolded on this topic page
   function topicPage(states, pOf) {
     const index = doc.querySelector('[data-topic-index]');
     if (!index) return;
@@ -282,9 +283,27 @@
     const flat = index.querySelector('[data-topic-flat]');
     const none = index.querySelector('[data-topic-none]');
     let shown = 0;
+    // a deep dive shows under its core note once that note is unfolded, or whenever a reading filter is on
+    rows.forEach(row => {
+      if (row.dataset.deepOf) row.classList.toggle('is-open', topicState.filter !== 'all' || openDeep.has(row.dataset.deepOf));
+    });
+    index.querySelectorAll('[data-deep-toggle]').forEach(button => {
+      button.setAttribute('aria-expanded', String(openDeep.has(button.dataset.deepToggle)));
+    });
+    const all = index.querySelector('[data-deep-all]');
+    if (all) {
+      const toggles = [...index.querySelectorAll('[data-deep-toggle]')];
+      const every = toggles.length > 0 && toggles.every(button => openDeep.has(button.dataset.deepToggle));
+      all.setAttribute('aria-pressed', String(every));
+      all.textContent = every ? say('全部收起', 'Fold all') : say('全部展开', 'Expand all');
+    }
     if (topicState.sort === 'order') {
       // the groups, in suggested order, with rows that pass the filter
-      rows.forEach(row => { const ok = keep(row); row.hidden = !ok; if (ok) shown += 1; });
+      rows.forEach(row => {
+        const ok = keep(row) && (!row.dataset.deepOf || row.classList.contains('is-open'));
+        row.hidden = !ok;
+        if (ok) shown += 1;
+      });
       grouped.querySelectorAll('.topic-group').forEach(group => {
         group.hidden = ![...group.querySelectorAll('[data-topic-row]')].some(row => !row.hidden);
       });
@@ -315,6 +334,18 @@
     }));
     const select = index.querySelector('[data-topic-sort]');
     if (select) select.addEventListener('change', () => { topicState.sort = select.value; render(); });
+    index.querySelectorAll('[data-deep-toggle]').forEach(button => button.addEventListener('click', () => {
+      const id = button.dataset.deepToggle;
+      if (openDeep.has(id)) openDeep.delete(id); else openDeep.add(id);
+      render();
+    }));
+    const all = index.querySelector('[data-deep-all]');
+    if (all) all.addEventListener('click', () => {
+      const ids = [...index.querySelectorAll('[data-deep-toggle]')].map(button => button.dataset.deepToggle);
+      const every = ids.every(id => openDeep.has(id));
+      ids.forEach(id => { if (every) openDeep.delete(id); else openDeep.add(id); });
+      render();
+    });
   }
 
   /* ---------------------------------------------------------------- the sidebar's views */
