@@ -66,7 +66,7 @@ class LanguageEntryTests(unittest.TestCase):
             switches = [attrs for tag, attrs in elements if tag == 'a' and attrs.get('class') == 'lang-btn']
             self.assertEqual([attrs['href'] for attrs in switches], [target])
             self.assertEqual(output.count('class="home-topic"'), 11)      # every topic, in plain HTML
-            self.assertIn('class="home-card home-start"', output)
+            self.assertIn('class="home-start"', output)
             self.assertNotIn('{{', output)
 
     def test_brand_matches_navigation_readmes_and_hero_assets(self):
@@ -144,7 +144,7 @@ class LanguageEntryTests(unittest.TestCase):
             with self.subTest(language=language):
                 page, output = self.home_output(language)
                 self.assertEqual(build.page_nav_html(page), '')
-                start = re.search(r'<section class="home-card home-start".*?</section>', output, re.S).group()
+                start = re.search(r'<section class="home-start".*?</section>', output, re.S).group()
                 self.assertRegex(start, rf'<a class="home-start-link" href="{re.escape(first)}"')
                 self.assertEqual(start.count('class="home-start-link"'), len(build.topics.DATA['start']))
                 self.assertIn(f'href="{topic}"', output)
@@ -182,21 +182,21 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertIn('## ' + ('Contributors and reviewers' if language == 'en' else '贡献者与审稿人'), source)
 
     def test_home_blocks_come_from_home_toml_and_the_navigation(self):
-        # round 10: continue reading and saved (drawn from this browser's records), every topic, a short
-        # route to start from, what changed lately (home.toml), newest first, then 例 01 below them
+        # round 11, one column in reading order: continue reading (this browser's records), a short route to
+        # start from, every topic, 例 01, saved, then what changed lately (home.toml), newest first
         data = build.home_data()
         for language in ['en', 'zh']:
             with self.subTest(language=language):
                 page = self.home[language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = [html.unescape(h) for h in re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                expected = (['继续阅读', '按主题浏览', '从这里开始', '收藏', data['updates']['zh'], '一步训练，手算一遍'] if language == 'zh'
-                            else ['Continue reading', 'Browse by topic', 'Start here', 'Saved', data['updates']['en'],
-                                  'One training step, by hand'])
+                expected = (['继续阅读', '从这里开始', '按主题浏览', '一步训练，手算一遍', '收藏', data['updates']['zh']] if language == 'zh'
+                            else ['Continue reading', 'Start here', 'Browse by topic', 'One training step, by hand', 'Saved',
+                                  data['updates']['en']])
                 self.assertEqual(heads, expected)
                 self.assertNotIn('interview-coach" aria', page.body)
                 # every topic is a card, with its count from the catalogue
-                cards = re.findall(r'<a class="home-topic" style="--topic:[^"]+" href="([^"]+)">', page.body)
+                cards = re.findall(r'<a class="home-topic" href="([^"]+)">', page.body)   # one colour: no hue per topic
                 self.assertEqual(len(cards), len(build.topic_tree()))
                 for topic in build.topic_tree():
                     self.assertIn(f'<span class="home-topic-n">{topic["count"]}', page.body)

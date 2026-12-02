@@ -27,6 +27,11 @@ function mount(language = 'en') {
       replaceChildren(...children) { this.children = children; this.textContent = ''; },
       addEventListener(name, callback) { this.listeners[name] = callback; },
       setAttribute(name, value) { this.attributes[name] = value; },
+      getAttribute(name) { return this.attributes[name]; },
+      removeAttribute(name) { delete this.attributes[name]; },
+      classList: {toggle() {}, add() {}, remove() {}, contains() { return false; }},
+      scrollIntoView() {},
+      querySelector(selector) { return this.querySelectorAll(selector)[0] || null; },
       focus() { document.activeElement = this; },
       select() {},
       closest(selector) {
@@ -35,7 +40,8 @@ function mount(language = 'en') {
       },
       querySelectorAll(selector) {
         return this.children.flatMap(child => [child, ...child.querySelectorAll('*')])
-          .filter(child => selector === '*' || child.tag === selector || child.className === selector.slice(1));
+          .filter(child => selector === '*' || child.tag === selector || child.className === selector.slice(1) ||
+            (selector === '[role=option]' && child.attributes.role === 'option'));
       },
       click() { return this.listeners.click?.({target: this}); },
       showModal() { this.open = true; },
@@ -53,7 +59,7 @@ function mount(language = 'en') {
     [close, input, ...scopes, ...results.querySelectorAll('a'), ...empty.querySelectorAll('button')];
   document = element('document');
   document.querySelector = selector => selector === '.note-search' ? dialog : null;
-  document.querySelectorAll = () => [opener];
+  document.querySelectorAll = selector => selector === '[data-search-open]' ? [opener] : [];
   document.createElement = element;
   document.createTextNode = text => Object.assign(element('text'), {textContent: text});
   document.documentElement = {classList: {add() {}, remove() {}}};
@@ -174,7 +180,7 @@ test('editing a query clears stale counts and stale keyboard targets immediately
   assert.match(textOf(page.empty), /No matching notes/);
   page.type('');
   await tick();
-  assert.match(textOf(page.empty), /Start with a question/);
+  assert.match(textOf(page.empty), /Start with a word/);      // nothing read yet in this browser
 });
 
 test('IME composition blocks navigation and shortcuts, and closing resets composition', async () => {
@@ -191,26 +197,31 @@ test('IME composition blocks navigation and shortcuts, and closing resets compos
   assert.equal(page.results.querySelectorAll('a')[0].href, '../core/clip.en.html#zero-shot');
 });
 
-test('keyboard result navigation wraps and restores the query field', async () => {
-  const page = await search('LoRA');
-  const result = page.results.querySelectorAll('a')[0];
-  page.dialog.listeners.keydown({key: 'ArrowUp', preventDefault() {}});
-  assert.equal(page.document.activeElement, result);
+test('the arrows move the highlighted result and wrap, while the cursor stays in the field', async () => {
+  const two = [notes[0], {...notes[0], u: 'core/lora-2.en.html', t: 'LoRA ranks'}];
+  const page = await search('LoRA', 'en', two);
+  const id = () => page.input.attributes['aria-activedescendant'];
+  const [first, second] = page.results.querySelectorAll('[role=option]').map(row => row.id);
+  assert.equal(id(), first);                                  // the first result is ready for Enter
   page.dialog.listeners.keydown({key: 'ArrowDown', preventDefault() {}});
-  assert.equal(page.document.activeElement, result);
+  assert.equal(id(), second);
+  page.dialog.listeners.keydown({key: 'ArrowDown', preventDefault() {}});
+  assert.equal(id(), first);
   page.dialog.listeners.keydown({key: 'ArrowUp', preventDefault() {}});
+  assert.equal(id(), second);
   assert.equal(page.document.activeElement, page.input);
+  assert.equal(page.input.attributes['aria-expanded'], 'true');
 });
 
 test('Tab and Shift+Tab stay inside the modal at either boundary', async () => {
   const page = await search('LoRA');
-  const result = page.results.querySelectorAll('a')[0];
   let prevented = 0;
-  result.focus();
+  const last = page.scopes[1];                                // result rows are reached with the arrows, not Tab
+  last.focus();
   page.dialog.listeners.keydown({key: 'Tab', preventDefault() { prevented++; }});
   assert.equal(page.document.activeElement, page.close);
   page.dialog.listeners.keydown({key: 'Tab', shiftKey: true, preventDefault() { prevented++; }});
-  assert.equal(page.document.activeElement, result);
+  assert.equal(page.document.activeElement, last);
   assert.equal(prevented, 2);
 });
 
@@ -224,9 +235,9 @@ test('Escape closes the search field without first clearing the query', async ()
   assert.equal(page.document.activeElement, page.opener);
 });
 
-test('result counts reflect the full index rather than only the displayed twelve', async () => {
-  const many = Array.from({length: 15}, (_, position) => ({...notes[0], u: `core/lora-${position}.en.html`}));
+test('result counts reflect the full index rather than only the displayed twenty', async () => {
+  const many = Array.from({length: 25}, (_, position) => ({...notes[0], u: `core/lora-${position}.en.html`}));
   const page = await search('LoRA', 'en', many);
-  assert.equal(page.status.textContent, '15 notes · Showing the first 12');
-  assert.equal(page.results.querySelectorAll('a').length, 12);
+  assert.equal(page.status.textContent, '25 notes · Showing the first 20');
+  assert.equal(page.results.querySelectorAll('a').length, 20);
 });

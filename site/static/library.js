@@ -86,7 +86,7 @@
         notes.set(link.dataset.progressId, {
           id: link.dataset.progressId, href: link.getAttribute('href'), current: link.classList.contains('active'),
           title: link.getAttribute('title') || link.textContent.trim(), short: (link.querySelector('.drawer-name') || link).textContent.trim(),
-          topic: topic ? topic.dataset.topicName : '', color: topic ? topic.style.getPropertyValue('--topic') : '',
+          topic: topic ? topic.dataset.topicName : '',
           updated: Date.parse(link.dataset.updated || '') || 0});
       }
     });
@@ -101,6 +101,21 @@
     element.classList.toggle('is-new', Boolean(state && state.when && updated && updated > state.when + 36e5 * 24));
     if (kind === 'half') element.style.setProperty('--p', Math.max(.12, p).toFixed(2));
     else element.style.removeProperty('--p');
+    // with no legend on screen, each mark says what it is when pointed at
+    const markNode = element.querySelector(':scope > .lib-mark');
+    if (markNode) {
+      if (kind === 'done') markNode.title = say('读完', 'Read');
+      else if (kind === 'half') markNode.title = say(`读到一半（${Math.round(p * 100)}%）`, `Half read (${Math.round(p * 100)}%)`);
+      else markNode.removeAttribute('title');
+    }
+    const flagNode = element.querySelector(':scope > .lib-flags');
+    if (flagNode) {
+      const said = [];
+      if (element.classList.contains('is-new')) said.push(say('读过之后有更新', 'Updated since you read it'));
+      if (element.classList.contains('is-saved')) said.push(say('已收藏', 'Saved'));
+      if (said.length) flagNode.title = said.join(say('，', ', '));
+      else flagNode.removeAttribute('title');
+    }
   }
 
   function el(tag, cls, text) {
@@ -126,11 +141,7 @@
     markSpan.setAttribute('aria-hidden', 'true');
     const text = el('span', 'lib-item-text');
     text.append(el('strong', '', note.short));
-    const place = el('small');
-    const dot = el('i', 'topic-dot');
-    if (note.color) dot.style.setProperty('--topic', note.color);
-    place.append(dot, doc.createTextNode(note.topic));
-    text.append(place);
+    text.append(el('small', '', note.topic));
     const flags = el('span', 'lib-flags');
     flags.setAttribute('aria-hidden', 'true');
     link.append(markSpan, text, flags);
@@ -178,11 +189,7 @@
       let last = null;
       saved.forEach(note => {
         if (note.topic !== last) {
-          const head = el('div', 'lib-section');
-          const dot = el('i', 'topic-dot');
-          if (note.color) dot.style.setProperty('--topic', note.color);
-          head.append(dot, doc.createTextNode(note.topic));
-          savedBox.append(head);
+          savedBox.append(el('div', 'lib-section', note.topic));
           last = note.topic;
         }
         savedBox.append(item(note, states[note.id], pOf(note.id)));
@@ -200,9 +207,7 @@
         const card = el('a', 'home-continue-card');
         card.href = note.href;
         const place = el('small');
-        const dot = el('i', 'topic-dot');
-        if (note.color) dot.style.setProperty('--topic', note.color);
-        place.append(dot, doc.createTextNode(note.topic), el('time', '', when(states[note.id].when)));
+        place.append(el('span', '', note.topic), el('time', '', when(states[note.id].when)));
         const bar = el('span', 'home-bar');
         const track = el('i');
         track.style.setProperty('--p', p.toFixed(2));

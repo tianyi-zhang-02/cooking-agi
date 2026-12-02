@@ -82,7 +82,7 @@ class FirstCalculationTests(unittest.TestCase):
         for language, page in self.home.items():
             with self.subTest(language=language):
                 home = build.home_html(page)
-                self.assertLess(home.index('class="home-grid"'), home.index('class="home-ex"'))
+                self.assertLess(home.index('class="home-topics"'), home.index('class="home-ex"'))
                 self.assertLess(home.index('class="home-ex"'), home.index('class="home-foot"'))
                 self.assertEqual(home.count('id="first-calculation"'), 1)
                 for key in ("optimizer", "loop"):
