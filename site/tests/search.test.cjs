@@ -116,6 +116,15 @@ test('results show where the note sits on the map, no file path, and escaped sni
   assert.deepEqual(result.querySelectorAll('mark').map(textOf), ['LoRA', 'LoRA']);
 });
 
+test('a note found as a whole shows its own one line; a section match shows its text', async () => {
+  const withLine = [{...notes[0], d: 'Train a small low-rank update instead of every weight'}, notes[2]];
+  const whole = await search('LoRA', 'en', withLine);
+  assert.equal(textOf(childWithClass(whole.results.querySelectorAll('a')[0], 'note-search-excerpt')),
+    'Train a small low-rank update instead of every weight');
+  const section = await search('zero-shot', 'en', [{...notes[2], d: 'A line about the whole note'}]);
+  assert.match(textOf(childWithClass(section.results.querySelectorAll('a')[0], 'note-search-excerpt')), /unseen classes/);
+});
+
 test('section matches keep their anchor and language when opened with Enter', async () => {
   const page = await search('zero-shot');
   const result = page.results.querySelectorAll('a')[0];

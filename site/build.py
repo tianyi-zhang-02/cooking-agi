@@ -1390,8 +1390,23 @@ def my_reading_html(page) -> str:
             f'<noscript><p>{note}</p></noscript></div>\n\n')
 
 
+@functools.cache
+def written_summaries() -> dict:
+    """site/summaries.toml: each note's one line, written for its topic page and search, by source path."""
+    path = SITE / "summaries.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def summary_of(page) -> str:
+    """A note's one line in its page's language: the written one (site/summaries.toml) when there is one,
+    otherwise its first sentence, cut to length."""
+    written = written_summaries().get(note_source(page), {}).get("zh" if page.lang == "zh" else "en")
+    return written or note_summary(page.src)
+
+
 def note_summary(src: Path, limit: int = 46) -> str:
-    """A note's one line for lists: its first prose paragraph, up to the first full stop."""
+    """A note's first prose paragraph, up to the first full stop: the line it shows until it has a
+    written one in site/summaries.toml."""
     text = src.read_text(encoding="utf-8")
     text = re.sub(r"```.*?```|<!--.*?-->|<[^>]+>|\$\$.*?\$\$", " ", text, flags=re.S)
     text = re.sub(r"(?<!\\)\$([^$\n]+)\$", lambda m: plain_tex(m.group(1)), text)   # inline math reads as text
@@ -1431,7 +1446,7 @@ def topic_index_html(page) -> str:
             target = pair.get(page.lang) or pair["zh"]
             note = note_source(target)
             minutes = estimate_minutes(target.src)
-            summary = note_summary(target.src)
+            summary = summary_of(target)
             updated = (target.updated or "")[:10]
             rows.append(f'<li class="topic-row" data-topic-row data-progress-id="{prep_progress.identifier(note)}" data-order="{order}" '
                         f'data-minutes="{minutes}" data-updated="{esc(updated)}">'
@@ -2096,6 +2111,7 @@ def search_index(pages, language):
     entries = [{"u": page.url, "t": page.title, "l": page.lang,
                 "s": search_place(page),
                 "a": getattr(getattr(page, "sibling", None), "title", ""),
+                "d": written_summaries().get(note_source(page), {}).get(language, ""),
                 "h": page.search_sections}
                for page in pages if page.lang == language]
     text = json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
