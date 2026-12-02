@@ -46,7 +46,7 @@
         [item.t, item.s].every(function (value) { return typeof value === "string"; }) &&
         Array.isArray(item.h);
     }).map(function (item) {
-      return { u: item.u, t: item.t, s: item.s, l: item.l,
+      return { u: item.u, t: item.t, s: item.s, l: item.l, d: typeof item.d === "string" ? item.d : "",
         // the other language's title too, so an English term finds the Chinese note
         title: fold(item.t + " " + (typeof item.a === "string" ? item.a : "")),
         name: fold(item.t), section: fold(item.s),
@@ -94,7 +94,7 @@
       // a note about the query opens at the top; otherwise at the section that matched
       var open = best && best.anchor && !aboutIt ? best : null;
       var preview = (best && best.text) || (item.sections.find(function (section) { return section.text; }) || { text: "" }).text;
-      return { score: score, hit: { u: item.u, t: item.t, s: item.s, l: item.l,
+      return { score: score, hit: { u: item.u, t: item.t, s: item.s, l: item.l, d: item.d,
         anchor: open ? open.anchor : "", heading: open ? open.heading : "", preview: preview } };
     }).sort(function (left, right) {
       return right.score - left.score || (right.hit.l === language) - (left.hit.l === language) ||
@@ -311,7 +311,8 @@
         if (item.l !== language) context.append(element("span", "note-search-language", item.l === "en" ? "EN" : "ZH"));
         link.append(context);
         if (item.heading) link.append(highlighted("span", "note-search-section", item.heading, query));
-        link.append(highlighted("span", "note-search-excerpt", excerpt(item.preview, query), query));
+        // a note found as a whole shows its own one line (site/summaries.toml); a section shows its text
+        link.append(highlighted("span", "note-search-excerpt", !item.heading && item.d ? item.d : excerpt(item.preview, query), query));
         option(link);
       });
       dialog.querySelector(".note-search-body").scrollTop = 0;

@@ -1,0 +1,1180 @@
+# Each note's one line: what it works out or answers, shown under its title on its topic page and on
+# search results that match the note as a whole. Keyed by the note's Chinese source path; zh and en
+# are written for their readers, not translated word for word.
+#
+# How a line is written (site/tests/test_summaries.py checks the mechanical parts):
+# - say what the note works out or answers, with its own concrete hook (a number, an example) when it has one;
+# - only what the note itself says; never the title again; no 本文 / 这篇 / 本篇 / 这一部分 / This note;
+# - one line: about 36 Chinese characters or at most 85 English ones (longer is cut off on iPad); no full stop at the end.
+#
+# A note without a line here keeps its first sentence, cut to length.
+
+# ---------------------------------------------------------------- 基础：数学与神经网络 / Foundations: math and neural networks
+
+["learn/start-small.md"]
+zh = "先手算预测和 loss，再走一步梯度把 2.5 降到 0.625，最后接张量和模型"
+en = "Compute a loss by hand; one gradient step takes it from 2.5 to 0.625, then tensors"
+
+["00-foundations/ml-math-interview.md"]
+zh = "CE 梯度为何是 p−y，L1 为何得到精确的零，BLUE 为何不要求误差正态"
+en = "Why the CE gradient is p − y, L1 gives exact zeros, and BLUE needs no normality"
+
+["00-foundations/from-linear-to-neural.md"]
+zh = "XOR 上同样 33 个参数：不加激活准确率 50%，加一个 ReLU 就到 100%"
+en = "On XOR, the same 33 parameters score 50% without an activation and 100% with one ReLU"
+
+["00-foundations/core/embeddings-and-similarity.md"]
+zh = "向量的意思来自训练时谁被拉近；同一查询，点积选 (2,2)，余弦却选 (1,0)"
+en = "Meaning comes from training; for one query, dot product picks (2,2) and cosine (1,0)"
+
+["00-foundations/deep-dives/matrix-gradients-to-systems.md"]
+zh = "手算 dW = XᵀG：反向要用前向的 X，所以要存激活；多卡为何要汇总梯度"
+en = "Work out dW = XᵀG: why backward needs saved inputs, and why GPUs combine gradients"
+
+["00-foundations/deep-dives/generalization.md"]
+zh = "验证集差先查切分和泄漏，再看 L1 为什么把权重直接压成 0，L2 只缩小"
+en = "Check splits and leakage first, then why L1 zeroes a weight while L2 only shrinks it"
+
+["00-foundations/deep-dives/activation-and-initialization.md"]
+zh = "自信地分错，CE 梯度仍近 1；穿过 20 层 ReLU，Xavier 剩千分之一，He 仍约 1"
+en = "Confidently wrong, the CE gradient is still near 1; after 20 ReLU layers, He keeps ~1"
+
+["00-foundations/deep-dives/optimizers.md"]
+zh = "动量和自适应步长各管什么；AdamW 的权重衰减为什么不等于 Adam 加 L2"
+en = "What momentum and adaptive steps do, and why AdamW's decay isn't Adam plus L2"
+
+["00-foundations/deep-dives/muon.md"]
+zh = "更新 diag(6,2)：按范数缩放仍是 3:1，Muon 正交化后变成 1:1"
+en = "Scaling the update diag(6,2) keeps 3:1; Muon's orthogonalization makes it 1:1"
+
+["00-foundations/deep-dives/training-step.md"]
+zh = "SEP 处的输出预测“答案”：logits 错开一位对齐，三种 mask 各管一件事"
+en = "The output at SEP predicts the answer: shift by one, and what three masks each do"
+
+["00-foundations/core/recurrent-models.md"]
+zh = "隔 50 步，普通 RNN 的梯度剩约 2.9×10⁻⁹，forget 为 0.99 的 LSTM 剩 0.61"
+en = "50 steps back: plain RNN gradient 2.9×10⁻⁹, an LSTM with forget gate 0.99 still 0.61"
+
+["00-foundations/core/seq2seq.md"]
+zh = "attention 让 decoder 每步重读输入；训练喂真前缀，生成时却接自己的输出"
+en = "Attention rereads the input each step; training on true prefixes leaves exposure bias"
+
+["00-foundations/deep-dives/recurrent-dynamics.md"]
+zh = "每步乘 0.9，50 步后只剩 0.005；截断 BPTT 保留状态值，却切断了梯度路径"
+en = "0.9 per step leaves 0.005 after 50 steps; truncated BPTT keeps state, cuts gradients"
+
+["00-foundations/pytorch/README.md"]
+zh = "存储、维度、CE、autograd 到训练循环；手算一步，CE 从 0.693 降到 0.579"
+en = "Storage, shapes, CE, autograd, then the loop; one step takes CE from 0.693 to 0.579"
+
+["00-foundations/pytorch/python-objects.md"]
+zh = "只改了副本，原数据也变了：分清改对象和换指向，再看拷贝、传参和闭包"
+en = "Why editing a copy changes the original: mutation versus rebinding, copies, calls"
+
+["00-foundations/pytorch/tensors-and-storage.md"]
+zh = "改切片，原张量也变：view 共享存储，stride 决定读法，reshape 换不了轴"
+en = "Edit a slice and the original changes: views share storage; reshape is not transpose"
+
+["00-foundations/pytorch/operations-and-shapes.md"]
+zh = "预测全对，MSE 却是 2：[2,1] 减 [2] 广播成 [2,2]，每个预测比了所有标签"
+en = "Exact predictions, MSE 2: [2,1] minus [2] broadcasts to [2,2] and compares all pairs"
+
+["00-foundations/pytorch/cross-entropy.md"]
+zh = "正确类别拿 0.9 罚 0.105，拿 0.01 罚 4.605；再从 logits 稳定地算"
+en = "0.9 on the right class costs 0.105, 0.01 costs 4.605; computing it stably from logits"
+
+["00-foundations/pytorch/autograd.md"]
+zh = "默认只有叶节点存 .grad；backward 累加，detach、no_grad、eval 各管一件事"
+en = "Only leaf tensors keep .grad; backward accumulates; detach, no_grad and eval differ"
+
+["00-foundations/pytorch/training-loop.md"]
+zh = "16 个与 1 个样本的 batch，loss 为 1 和 9，合起来是 1.47 不是 5：先看分母"
+en = "Batches of 16 and 1 with losses 1 and 9 average 1.47, not 5: count the denominator"
+
+["00-foundations/code/README.md"]
+zh = "每样写两遍：先不用框架算清 BPE、LSTM、attention，再用 PyTorch 训练"
+en = "Each piece twice: BPE, LSTM and attention without a framework, then in PyTorch"
+
+["learn/ml-exercises/README.md"]
+zh = "两条线：用 PyTorch 接起训练，或把 attention、loss、采样写成小函数"
+en = "Two routes: PyTorch training code, or attention, losses and sampling by hand"
+
+["00-foundations/hand-write-kit.md"]
+zh = "softmax 先减 max，mask 加在 softmax 前，[2,2,2,1] 取 top-2 该留哪两个"
+en = "Subtract the max, mask before softmax, and which two of [2,2,2,1] top-2 keeps"
+
+["learn/ml-exercises/attention-ladder.md"]
+zh = "每步只改几行再对答案；每个 token 缓存从 MHA 的 64 降到 GQA 32、MLA 16"
+en = "A few lines at a time; per-token cache goes 64 (MHA), 32 (GQA), 16 (MLA)"
+
+# ---------------------------------------------------------------- Transformer 与模型结构 / Transformers and architecture
+
+["00-foundations/core/tokenization.md"]
+zh = "文本怎样切成 token、查成向量，分词为什么会改变序列长度和计算量"
+en = "How text becomes token IDs and vectors, and why the split changes length and cost"
+
+["00-foundations/deep-dives/tokenizer-algorithms.md"]
+zh = "手算两轮 BPE，比较 WordPiece 和 Unigram，看小改动为何会弄坏模型"
+en = "BPE by hand, WordPiece and Unigram compared, and why tokenizer changes break models"
+
+["00-foundations/core/README.md"]
+zh = "从分词到生成的必修篇目：每个组件先问它算什么、为什么、还缺什么"
+en = "The core path from tokens to generation: what each part computes, and why"
+
+["00-foundations/transformer.md"]
+zh = "把框图拆回矩阵运算，并亲手检查因果性、位置和 KV cache 等价"
+en = "The diagram as matrix maths, checking causality, position and cache equivalence"
+
+["00-foundations/transformer-lab.md"]
+zh = "一张会变形的结构图，看六个优化各省显存、访存还是计算"
+en = "One morphing diagram: what six optimizations save in memory, traffic or compute"
+
+["00-foundations/core/multi-head-attention.md"]
+zh = "从一次加权求和算起：Q、K 怎样给出权重，mask 遮哪里，多头怎样拼起来"
+en = "From a weighted sum: how Q and K set weights, what masks hide, how heads combine"
+
+["00-foundations/core/residual-connections.md"]
+zh = "每层只学“改多少”：残差加法怎样留住输入，也给梯度一条直通路"
+en = "Each layer learns an edit: the residual keeps the input and gives gradients a path"
+
+["00-foundations/core/normalization.md"]
+zh = "三种归一化沿哪个轴统计，为什么 train 和 eval 结果不同"
+en = "Which axis each norm averages over, and why train and eval modes behave differently"
+
+["00-foundations/core/ffn-and-gates.md"]
+zh = "注意力之后每个位置自己再算什么：先升维再降回，SwiGLU 多一条门控通路"
+en = "What each position computes after attention: widen, narrow, and SwiGLU's gated path"
+
+["00-foundations/core/vanilla-transformer.md"]
+zh = "沿一句翻译走过 encoder 和 decoder：三处 attention 各在问什么"
+en = "One translation through encoder and decoder, and the question each attention asks"
+
+["00-foundations/core/bert.md"]
+zh = "同一个“冷”在不同句子里得到不同向量：BERT 怎样预训练，又怎样接上任务"
+en = "Same word, different vectors: how BERT is pretrained and then given a task"
+
+["00-foundations/core/decoder-only.md"]
+zh = "训练时整句并行，生成时逐个往后：causal mask、prefill 与 decode 的区别"
+en = "Parallel in training, token by token in generation: causal masks, prefill and decode"
+
+["00-foundations/deep-dives/position-and-context.md"]
+zh = "能塞进 128K 不等于读得懂：RoPE、YaRN 各改了什么，怎样测长文本"
+en = "Fitting 128K is not reading it: what RoPE and YaRN change, and how to test"
+
+["00-foundations/deep-dives/nope-and-order.md"]
+zh = "“先付款再发货”与反过来：不加位置编码，顺序信息还能从哪里来"
+en = "“Pay, then ship” or the reverse: where order comes from with no positional encoding"
+
+["00-foundations/deep-dives/latent-and-sparse-attention.md"]
+zh = "MLA 少存状态，稀疏注意力少读位置：长历史的两笔成本分开算"
+en = "MLA stores less, sparse attention reads less: two separate costs of a long history"
+
+["00-foundations/model-families/README.md"]
+zh = "用同一组问题读各家技术报告：解决什么、为何这样设计、怎样训练"
+en = "Read every model report with the same questions: problem, design, training"
+
+["00-foundations/model-families/how-to-read.md"]
+zh = "练读报告：追一个 token、算一次 GQA，再把结论分成三栏"
+en = "Practice: trace a token, cost out GQA, and sort the claims into three columns"
+
+["00-foundations/model-families/gpt.md"]
+zh = "从 GPT-1 到 InstructGPT：能力是写进参数，还是由上下文临时给出"
+en = "GPT-1 to InstructGPT: skills learned into the weights versus supplied in the context"
+
+["00-foundations/model-families/llama.md"]
+zh = "把 Llama 当基线：一个 token 走过哪里，GQA 省下多少缓存"
+en = "Llama as a baseline: where a token goes, and how much cache GQA saves"
+
+["00-foundations/model-families/qwen-early.md"]
+zh = "Qwen 1–2.5 的进步拆开看：tokenizer、架构、数据还是后训练"
+en = "Qwen 1–2.5 gains, separated into tokenizer, architecture, data and post-training"
+
+["00-foundations/model-families/qwen.md"]
+zh = "一个家族怎样覆盖不同预算：dense 与 MoE，thinking 与 non-thinking"
+en = "One family across budgets: dense and MoE, many sizes, thinking and non-thinking modes"
+
+["00-foundations/model-families/deepseek.md"]
+zh = "把 V3 的架构和 R1 的后训练分开读：MLA、细粒度 MoE、MTP 与推理训练"
+en = "V3's architecture and R1's post-training, read separately: MLA, fine-grained MoE, MTP"
+
+["00-foundations/model-families/deepseek-v4.md"]
+zh = "V4 压缩历史以后：两种注意力各省哪一笔，存储和读取要分开算"
+en = "What V4's two attention types save, counting storage and reads separately"
+
+["00-foundations/model-families/gemma.md"]
+zh = "Gemma 3 的局部与全局注意力省多少缓存，3n 和 4 又改了哪里"
+en = "How much cache Gemma 3's local/global attention saves, and what 3n and 4 change"
+
+["00-foundations/deep-dives/gated-attention.md"]
+zh = "给注意力输出加一道门：手算两个 head，看它帮什么、不保证什么"
+en = "A learned gate on attention output, worked through two heads by hand"
+
+["00-foundations/deep-dives/gated-deltanet.md"]
+zh = "固定大小的记忆怎样写、改、忘：先衰减，再按预测误差更新"
+en = "How a fixed-size memory forgets a little, then updates on its prediction error"
+
+["00-foundations/deep-dives/engram.md"]
+zh = "常见短语交给可学习的查表，再由上下文决定查到的要不要用"
+en = "A learned lookup for recurring phrases, with context deciding how much of it to use"
+
+["00-foundations/deep-dives/attention-residuals.md"]
+zh = "换一个轴：同一个 token 在这一层怎样组合前面各层的信息"
+en = "Attention across depth: how a token at one layer combines what earlier layers left"
+
+["00-foundations/deep-dives/README.md"]
+zh = "新组件各改了什么：把 FlashAttention、MLA、MoE 和各种门放回计算过程"
+en = "Put FlashAttention, MLA, MoE and gates back in the computation: what each changes"
+
+["00-foundations/moe/README.md"]
+zh = "8 个 FFN 每次只用 2 个：MoE 要把“存了多少”和“这次用了多少”分开算"
+en = "Eight FFNs, two used per token: count what MoE stores apart from what it uses"
+
+["00-foundations/moe/router.md"]
+zh = "top-k 不可导，router 怎么学；token 分发出去，结果怎么加回来"
+en = "How the router learns despite top-k, and how tokens are dispatched and combined back"
+
+["00-foundations/moe/load-balancing.md"]
+zh = "每个专家收多少 token：容量上限、辅助 loss，还是只调 bias"
+en = "How many tokens each expert gets: capacity limits, auxiliary loss, or just a bias"
+
+["00-foundations/moe/fine-grained-and-shared.md"]
+zh = "把专家切细，组合数随之暴涨：16 选 2 只有 120 种，64 选 8 约 44 亿种"
+en = "Finer experts, far more combinations: 2 of 16 gives 120, 8 of 64 about 4.4 billion"
+
+["00-foundations/moe/latent-moe.md"]
+zh = "先把表示缩窄再交给专家：省下的搬运和读权重，够不够多开几个专家"
+en = "Narrow the representation before the experts: do the savings buy more experts?"
+
+["00-foundations/moe/systems.md"]
+zh = "用 DeepSeek-V3 的尺寸，算 MoE 部署时的通信与显存账"
+en = "MoE's serving bill at DeepSeek-V3 size: all-to-all traffic and GPU memory"
+
+["00-foundations/moe/review.md"]
+zh = "复习：总参数与激活参数怎么算，Mixtral 8x7B 为什么是 46.7B 而非 56B"
+en = "Review: total versus active parameters, and why Mixtral 8x7B has 46.7B, not 56B"
+
+["00-foundations/looped/README.md"]
+zh = "4 层 block 算 3 遍：12 次层计算，只存 4 层权重"
+en = "Run a four-layer block three times: twelve layer passes from four layers of weights"
+
+["00-foundations/looped/why-loops-reason.md"]
+zh = "循环加的是串行计算深度，不等于自动多一步推理"
+en = "Loops add serial depth, which is not the same as an extra reasoning step"
+
+["00-foundations/looped/adaptive-depth.md"]
+zh = "哪些位置值得多转几圈：从 ACT、PonderNet 到 Mixture-of-Recursions"
+en = "Which positions deserve more loops: from ACT and PonderNet to Mixture-of-Recursions"
+
+["00-foundations/looped/models.md"]
+zh = "Huginn、Ouro 和从现成模型改出的循环模型：结构与训练数字怎么读"
+en = "Huginn, Ouro and retrofitted loops: their structure, and how to read their numbers"
+
+["00-foundations/looped/costs.md"]
+zh = "圈数是串行的：延迟、按圈增长的 KV cache、训练难度，以及什么时候值得"
+en = "Loops run in series: latency, per-loop KV cache, harder training, and when it pays"
+
+["00-foundations/looped/review.md"]
+zh = "复习：和 ALBERT 的参数共享有什么不同，参数不变为什么计算、KV 和延迟会变"
+en = "Review: loops versus ALBERT's sharing, and why fixed weights still cost more compute"
+
+# ---------------------------------------------------------------- 预训练与扩展 / Pretraining and scaling
+
+["learn/pretraining/README.md"]
+zh = "先在单卡上弄清标签、loss mask 和分母，再看精度、显存与多卡各解决什么"
+en = "Targets, loss masks and denominators on one GPU, then precision, memory and multi-GPU"
+
+["00-foundations/deep-dives/language-model-objective.md"]
+zh = "按 token 平均，200 token 的答案比 20 token 的重十倍；PPL 为何随分词变"
+en = "Averaged per token, a 200-token answer weighs 10× a 20-token one; PPL and tokenizers"
+
+["00-foundations/deep-dives/pretraining-pipeline.md"]
+zh = "按 50/30/20 混合，代码平均读 6 遍；packing 时两种 mask 各管什么"
+en = "A 50/30/20 mix reads code six times; packing needs both an attention and a loss mask"
+
+["00-foundations/deep-dives/multi-token-prediction.md"]
+zh = "标签怎样后移，训练收益和推理加速为何分开算：手算一次草稿的接受与重采样"
+en = "How labels shift, training gains versus speedups, and one draft acceptance by hand"
+
+["00-foundations/deep-dives/precision-and-memory.md"]
+zh = "权重只是一项：10 亿参数未算激活已占 16 GB，BF16、累积和重算各管一部分"
+en = "Weights are one of five items: 1B parameters need 16 GB of state before activations"
+
+["00-foundations/scaling/README.md"]
+zh = "64 张 H100 跑 4.6 天：先分参数和数据，再算进推理，最后定 LR 与 batch"
+en = "A 64-H100, 4.6-day budget, three steps: model and data, inference, then LR and batch"
+
+["00-foundations/scaling/compute-optimal.md"]
+zh = "10²² FLOPs 约配 90 亿参数、1800 亿 token：怎样用小 run 拟出，能外推多远"
+en = "About 9B parameters, 180B tokens for 10²² FLOPs: fitting small runs and extrapolating"
+
+["00-foundations/scaling/beyond-chinchilla.md"]
+zh = "算进 10¹² 推理 token，最优模型小一半；同一份数据重复约 4 遍几乎不亏"
+en = "With 10¹² inference tokens the best model halves; about 4 repeats of data lose little"
+
+["00-foundations/scaling/hyperparameters.md"]
+zh = "超过临界 batch，4M 加到 16M 只省 25% 步数；µP 把宽 512 的 LR 搬到 4096"
+en = "A 4M-to-16M batch jump saves only 25% of steps; µP moves LR from width 512 to 4096"
+
+["00-foundations/scaling/review.md"]
+zh = "复习：6ND 从哪来，Llama 3 8B 为何训 15T，宽度乘 8 时隐藏层学习率怎么改"
+en = "Review: where 6ND comes from, why Llama 3 8B saw 15T tokens, and µP across widths"
+
+["01-data-and-feedback/README.md"]
+zh = "没展示过爵士乐，就不能说你不爱爵士：先分清行为与意图，再谈训练目标"
+en = "Unshown jazz isn't disliked jazz: behavior versus intent, then feedback as targets"
+
+["01-data-and-feedback/data-as-supervision.md"]
+zh = "算法不变，练的却变了：删掉短答案，缺资料的示范从 10% 降到 2.4%"
+en = "Same method, new lesson: dropping short answers cuts missing-evidence demos to 2.4%"
+
+["01-data-and-feedback/feedback-to-objectives.md"]
+zh = "热门文章点击是小众三倍，展示后点击率却是 20% 对 60%；逆概率加权何时管用"
+en = "Triple the clicks, yet 20% vs 60% once shown: when inverse propensity weighting helps"
+
+# ---------------------------------------------------------------- 后训练与强化学习 / Post-training and RL
+
+["05-post-training/README.md"]
+zh = "先分清用什么信号教、改哪些参数，再依次读 SFT、偏好、RL、工程和代价"
+en = "Separate signal from parameters, then SFT, preferences, RL, systems and costs"
+
+["05-post-training/sft-and-its-ceiling.md"]
+zh = "平均 loss 盖住关键 token：退款判断从 0.9 掉到 0.1，整段只涨约 0.011"
+en = "Mean loss hides key tokens: a refund call falling from 0.9 to 0.1 adds only 0.011"
+
+["05-post-training/rejection-sampling.md"]
+zh = "挑一份给用户不同于挑一批去训练；只留通过的，易题和难题样本会变成 8:1"
+en = "Returning the best answer is not training on survivors, which skews easy:hard to 8:1"
+
+["05-post-training/model-adaptation.md"]
+zh = "信号和可改参数是两条轴，可以组合；标签合法要靠标签打分或约束解码"
+en = "Signal and parameters are separate axes; scoring or constraints keep labels valid"
+
+["05-post-training/parameter-efficient-tuning.md"]
+zh = "冻结模型后还能训哪里：同一 6 层模型，软提示、前缀、适配器、LoRA 各训多少"
+en = "Model frozen, what's left to train: prompts, prefixes, adapters and LoRA, counted"
+
+["05-post-training/lora-and-qlora.md"]
+zh = "4096×4096 取 r=8 只训 0.39% 参数，激活值照样要存；QLoRA 再压基础权重"
+en = "r=8 trains 0.39% of a 4096×4096 matrix, yet activations stay; QLoRA shrinks the base"
+
+["05-post-training/distillation.md"]
+zh = "老师可交答案、整组概率，或给学生自己的前缀打分；只存 top-k 看不见尾部"
+en = "Answers, probabilities or feedback on the student's prefixes; top-k hides the tail"
+
+["05-post-training/where-preferences-come-from.md"]
+zh = "偏好只记相对顺序：两个分数都加 10 胜率不变，都乘 2 却让 0.731 变成 0.881"
+en = "Preferences fix order, not scale: adding 10 keeps 0.731, doubling turns it into 0.881"
+
+["05-post-training/reward-signals.md"]
+zh = "同样打 0.8 分，意思取决于标签从哪来、哪些位置算 loss、推理时怎样取分"
+en = "The same 0.8 can mean different things: check labels, loss positions and scoring"
+
+["05-post-training/reward-ranking.md"]
+zh = "一题四个回答排序能拆出六对，却不是六次独立判断；分数也只能在同题内比"
+en = "Four ranked answers give six pairs, not six judgments; scores compare within a prompt"
+
+["05-post-training/after-ppo.md"]
+zh = "同一道 17×24：PPO 算 R−V，GRPO 比组内四个回答，DPO 直接读 408 胜 388"
+en = "One sum, 17×24: PPO uses R−V, GRPO compares four answers, DPO reads 408 over 388"
+
+["05-post-training/verifiable-rewards.md"]
+zh = "测试只有 [3, 1, 2] 时，总返回 [1, 2, 3] 也能过：可复现不等于没漏洞"
+en = "With one test, [3, 1, 2], always returning [1, 2, 3] passes: repeatable, not airtight"
+
+["05-post-training/rloo.md"]
+zh = "用同题其他回答的均值做 baseline；直接减整组均值，优势会缩成 (K−1)/K 倍"
+en = "Baseline from the other answers to a prompt; a plain group mean shrinks it by (K−1)/K"
+
+["05-post-training/dapo.md"]
+zh = "工程细节也改目标：同一批回答，按回答平均得 2，按 token 平均得 2.5"
+en = "Details change the objective: one batch averages 2 per answer but 2.5 per token"
+
+["05-post-training/clipping-variants.md"]
+zh = "比值越过裁剪线，梯度还剩多少：PPO、dual-clip 归零，CISPO、SAPO 留一部分"
+en = "Gradient left past the clip: PPO and dual-clip give zero, CISPO and SAPO keep some"
+
+["05-post-training/policy-ratios.md"]
+zh = "答对的回答里有 token 概率下降：GSPO 按整条取几何平均，ASPO 改用倒数权重"
+en = "A good answer, a falling token: GSPO's sequence-level mean, ASPO's inverted weight"
+
+["05-post-training/async-policy-learning.md"]
+zh = "完成时间 5 到 40 秒，等齐平均多等 23.5 秒；不等就得用生成时的 log-prob"
+en = "Group waits cost 23.5 s on average; skip them and ratios need rollout-time log-probs"
+
+["05-post-training/rlhf/README.md"]
+zh = "比较两份回答比写标准答案容易：从 token 动作、回报读到 clipping 和评估"
+en = "Comparisons as feedback, then token actions, value, old data, clipping and evaluation"
+
+["05-post-training/rlhf/rl-for-language-models.md"]
+zh = "前缀是状态、下个 token 是动作：答“2 + 3 =”时，1 分要到最后一步才给"
+en = "Prefix as state, next token as action: in “2 + 3 =”, the point comes only at the end"
+
+["05-post-training/rlhf/value-and-advantage.md"]
+zh = "回报、价值、优势逐 token 怎么算：结尾给 1 分、每步扣 0.1 KL 的手算例子"
+en = "Return, value and advantage per token, worked on three tokens with a 0.1 KL cost"
+
+["05-post-training/rlhf/on-off-policy.md"]
+zh = "第二步比值全是 1，整段成功率仍从 0.35 变成 0.65：复用旧回答要看前缀"
+en = "Every second-step ratio is 1, yet success goes from 0.35 to 0.65: prefixes shift too"
+
+["05-post-training/rlhf/three-stages.md"]
+zh = "三句话摘要邮件：先示范、再比较、后自己写；第三阶段主要训 Actor 和 Critic"
+en = "A three-sentence email summary via demos, comparisons and RL; Actor and Critic train"
+
+["05-post-training/rlhf/reference-and-critic.md"]
+zh = "同样拿 1 分，易题优势 0.1，难题 0.9；Reference KL 按偏离扣分，不判对错"
+en = "Scoring 1 is +0.1 on an easy prompt, +0.9 on a hard one; the Reference prices drift"
+
+["05-post-training/rlhf/kl-estimators.md"]
+zh = "单条 k1 可为负，均值仍是 0.19；k3 无偏，直接反传梯度却是 0.30 不是 0.22"
+en = "One k1 sample is −0.92, the mean 0.19; backprop through k3 gives 0.30, not 0.22"
+
+["05-post-training/rlhf/ppo-clipping.md"]
+zh = "“5”的概率从 40% 涨到 60%，比值 1.5 截到 1.2：不再追加激励，也不拉回"
+en = "“5” goes from 40% to 60%; ratio 1.5 is capped at 1.2: no extra push, no rollback"
+
+["05-post-training/rlhf/after-rlhf.md"]
+zh = "更新方式和打分来源是两层：RLVR 只换打分，可配 PPO 或 GRPO"
+en = "Update rule and reward source are separate: RLVR swaps the scorer, not the algorithm"
+
+["05-post-training/rlhf/evaluation-and-review.md"]
+zh = "单次 0.5，试四次至少对一次是 0.9375：奖励涨了，先排除预算、长度和 judge"
+en = "At 0.5 per try, four tries succeed 93.75% of the time: rule out budget, length, judge"
+
+["05-post-training/post-training-infrastructure.md"]
+zh = "rollout 要记 token、权重版本和停止原因；分母用错分布，比值连方向都会反"
+en = "Log tokens, weight versions, stop reasons; a wrong denominator can flip a ratio"
+
+["05-post-training/same-base-different-posttraining.md"]
+zh = "厂商称 GLM-5.2 与 5.3 同一基座，4.6% 涨到 28.3%，仍分不清归功哪项改动"
+en = "GLM-5.3 reportedly keeps 5.2's base; no one change can claim the 4.6% to 28.3% rise"
+
+["05-post-training/alignment-tax.md"]
+zh = "后训练后该回头查什么：熵从 0.693 降到 0.325 只说明更集中，不说明更对"
+en = "What to recheck after post-training: lower entropy shows focus, not correctness"
+
+["learn/rl-timeline.md"]
+zh = "从 1989 年的 Q-learning 到 2025 年的 R1、DAPO：各自解决什么、改了哪里"
+en = "From Q-learning in 1989 to R1 and DAPO in 2025: what each solved and changed"
+
+["05-post-training/deep-rl/README.md"]
+zh = "眼前 2 分还是等一步拿 4 分：从 MDP、TD 到策略、价值、模型、离线与模仿"
+en = "Take 2 now or wait for 4: MDPs and TD, then policy, value, models, offline data"
+
+["05-post-training/deep-rl/methods-map.md"]
+zh = "三条路线：估值、改概率、读偏好对；DPO loss 降了，chosen 的概率也可能降"
+en = "Values, probabilities or pairs: DPO loss can fall while the chosen answer gets rarer"
+
+["05-post-training/deep-rl/mdp-bellman.md"]
+zh = "现在拿 2 分还是充电后拿 4 分：γ=0.9 时充电值 3.6，γ=0.4 只值 1.6"
+en = "Stop for 2 or charge for 4 later: charging is worth 3.6 at γ=0.9, only 1.6 at γ=0.4"
+
+["05-post-training/deep-rl/returns-and-td.md"]
+zh = "奖励 [1, 0, 2]：MC 目标 2.62，一步 TD 2.35；时限截断不算终止，仍要自举"
+en = "Rewards [1, 0, 2]: MC targets 2.62, one-step TD 2.35; a time limit is not termination"
+
+["05-post-training/deep-rl/policy-gradients.md"]
+zh = "得 1 分也要降概率，因为低于均值 2；最小方差基线未必是平均回报，本例 1.4"
+en = "Reward 1 loses below a mean of 2; the min-variance baseline is 1.4, not the mean 2.6"
+
+["05-post-training/deep-rl/actor-critic-gae.md"]
+zh = "λ 在偏差和方差之间调：同一串 TD 误差，λ 从 0 到 1，优势从 1 变到 1.99"
+en = "λ trades bias for variance: the same TD errors give advantages from 1 to 1.99"
+
+["05-post-training/deep-rl/trust-region.md"]
+zh = "硬币策略按 KL 预算 0.01 走，logit 加 0.283；直接加 2，KL 会到 0.43"
+en = "A coin policy with a 0.01 KL budget moves its logit 0.283; adding 2 costs KL 0.43"
+
+["05-post-training/deep-rl/fitted-q.md"]
+zh = "两个状态真值全是 0，每轮回归都更准，θ 却每轮乘 1.08，越走越远"
+en = "Two states with true value 0: each regression improves, yet θ grows 1.08× per round"
+
+["05-post-training/deep-rl/dqn.md"]
+zh = "两个动作真值都是 0，取 max 后噪声期望变成 0.5；Double DQN 把选和估拆开"
+en = "True values 0, zero-mean noise, yet the max averages 0.5; Double DQN decouples them"
+
+["05-post-training/deep-rl/continuous-control.md"]
+zh = "连续动作没法枚举，Actor 顺着 Critic 的斜率改；TD3 两个 Q 取小，可能低估"
+en = "The actor follows the Critic's slope; TD3's smaller-of-two Q can underestimate"
+
+["05-post-training/deep-rl/soft-actor-critic.md"]
+zh = "熵写进目标，value 也变了：Q=[0, 1]、α=0.5 时 soft value 1.06，超过最大 Q"
+en = "Entropy redefines value: with Q = [0, 1] and α = 0.5, soft value is 1.06, above max Q"
+
+["05-post-training/deep-rl/model-based.md"]
+zh = "下一位置一半 −1 一半 +1，MSE 最优预测却是 0，可能是墙；搜得越狠越钻漏洞"
+en = "Next state −1 or +1, MSE predicts 0, maybe a wall; harder search exploits the errors"
+
+["05-post-training/deep-rl/model-types.md"]
+zh = "8 个随机云像素每帧罚 2，和箱子放错一格一样多；只学价值又可能丢掉箱子位置"
+en = "Eight cloud pixels cost as much as a misplaced box; value-only models may ignore it"
+
+["05-post-training/deep-rl/planning-and-control.md"]
+zh = "CEM 采 100 条留 10 条，不需要导数；LQR 能解到底，加 |u|≤0.2 约束就失效"
+en = "CEM keeps the best 10 of 100 sampled plans; LQR's exact u = −1 fails once |u| ≤ 0.2"
+
+["05-post-training/deep-rl/planning-and-learning.md"]
+zh = "Dyna 多回放一步就把价值传回起点；规划器蒸馏成策略后，不能再现场重规划"
+en = "Dyna replays one stored step to pass value back; a distilled planner can't replan"
+
+["05-post-training/deep-rl/imitation-and-rewards.md"]
+zh = "每步错 ε、偏离后回不来，损失可累积到 O(T²ε)；DAgger 去学生到的状态问老师"
+en = "Small per-step errors compound to O(T²ε); DAgger asks the expert where learners go"
+
+["05-post-training/deep-rl/maxent-irl.md"]
+zh = "从示范反推奖励：模型的特征均值 1.43 低于示范的 1.6，梯度就是两者之差"
+en = "Inferring reward from demos: the gradient is demo features minus the model's"
+
+["05-post-training/deep-rl/gail.md"]
+zh = "不写奖励，让判别器分辨专家和策略，它的输出当奖励：专家常选的 A 得 1.386"
+en = "No reward written: a discriminator tells expert from policy, and that is the reward"
+
+["05-post-training/deep-rl/offline-and-ope.md"]
+zh = "行为策略从不做的动作，日志重复一百万次也补不出结果：先查支持集"
+en = "A million logs of the same behaviour never reveal an untried action: check support"
+
+["05-post-training/deep-rl/offline-models.md"]
+zh = "模型多算十万步不等于多试十万次：MOPO 扣风险，MOReL 停预测，COMBO 压高估"
+en = "Simulated steps aren't real attempts: MOPO penalizes risk, MOReL halts, COMBO curbs Q"
+
+["05-post-training/deep-rl/ope-estimators.md"]
+zh = "同一个 bandit：IS 方差 21.28，模型有偏的 DR 仍无偏，方差降到 4.75"
+en = "On one bandit, IS has variance 21.28; DR with a biased model stays unbiased at 4.75"
+
+["05-post-training/deep-rl/exploration-and-hierarchy.md"]
+zh = "连续向右 20 步才有奖励，逐步随机约百万分之一；有现成技能，一半机会成功"
+en = "Twenty right steps in a row: one-in-a-million by chance, half the time with skills"
+
+["05-post-training/deep-rl/exploration-uncertainty.md"]
+zh = "A 试 10 次成 8 次，B 试 2 次成 1 次：UCB、后验采样和信息增益怎样选下一次"
+en = "A won 8 of 10, B 1 of 2: how UCB, Thompson sampling and information gain choose"
+
+["05-post-training/deep-rl/experiments.md"]
+zh = "五次训练均值都是 18，一个靠一次 50，一个稳在 16 到 20：只报均值看不出来"
+en = "Both average 18 over five runs, one via a lucky 50, one a steady 16–20: means hide it"
+
+["05-post-training/deep-rl/llm-bridge.md"]
+zh = "成功率 2% 时，一组 8 次只有 14.9% 有组内差异；长轨迹也不必非换成 PPO"
+en = "At 2% success only 14.9% of 8-sample groups differ; long tasks need not drop GRPO"
+
+["05-post-training/deep-rl/why-rl-is-hard.md"]
+zh = "RL 贵在采样：64 题各采 8 个长回答，只留四分之一，丢掉的也都付了钱"
+en = "Sampling costs: keep a quarter of 64 × 8 long answers, still pay for 786,432 tokens"
+
+# ---------------------------------------------------------------- 推理与部署 / Inference and serving
+
+["learn/inference/README.md"]
+zh = "沿一次请求走：先找出慢在排队、prefill 还是 decode，再读采样、缓存和引擎"
+en = "Follow one request to find where the time goes, then read sampling, caching, engines"
+
+["00-foundations/core/decoding.md"]
+zh = "模型只给分布：top-k 固定留几个，top-p 固定留多少概率，温度只改陡峭度"
+en = "The model gives a distribution; top-k fixes the count, top-p the probability mass"
+
+["00-foundations/deep-dives/kv-cache-and-inference.md"]
+zh = "省重算、多存 K/V：24 GiB 卡放下 7B 权重后，8K 长的缓存最多装 6 条"
+en = "Keep old K/V instead of recomputing: with 7B weights, 24 GiB fits six 8K caches"
+
+["06-systems/llm-serving.md"]
+zh = "拆开排队、调度和输出：凑齐 4 个再算，全部更早做完，第一个却从 4 等到 9"
+en = "Queue, schedule, output: batching four finishes all sooner, but the first one later"
+
+["06-systems/inference-frameworks.md"]
+zh = "长文档、短问题、中途关页一起来：引擎怎样排批、复用前缀和分到多卡"
+en = "Long prompts, quick asks, cancellations: how engines batch, reuse prefixes and scale"
+
+["06-systems/serving-capacity.md"]
+zh = "4090 跑 Qwen3-4B：P99 守 1 秒，2 个槽位只用到上限六七成，8 个可到八九成"
+en = "Qwen3-4B on a 4090 at a 1 s P99: two slots reach 60–71% of full load, eight 82–93%"
+
+["00-foundations/deep-dives/hybrid-prefix-cache.md"]
+zh = "状态要么还没存好，要么被 LRU 挤掉：保住状态、限在途组数，快 19%–27%"
+en = "State not cached yet, or evicted by LRU; hold it and cap groups: 19–27% faster"
+
+["06-systems/runtime-reading/prefill-decode.md"]
+zh = "4 个输入生成 3 个 token：1 次 prefill 加 2 次 decode，两段瓶颈为何不同"
+en = "Four tokens in, three out: one prefill, two decodes, and why the bottlenecks differ"
+
+["00-foundations/deep-dives/dflash.md"]
+zh = "drafter 猜一块，目标模型只留连续接受的前缀：X 被拒后，猜对的 D 也得丢"
+en = "The target verifies a drafted block; after a rejected X, even a correct D is dropped"
+
+["00-foundations/deep-dives/attention-kernels.md"]
+zh = "一个省搬运：分块算，不写出整张概率矩阵；一个管存放：多请求的 KV 分页存"
+en = "Flash avoids writing the full probability matrix; Paged stores KV in blocks"
+
+["12-infra/quantization/README.md"]
+zh = "70B 用 BF16 要 140 GB：依次读格式与误差、只压权重、FP8 与 KV、质量验收"
+en = "70B needs 140 GB in BF16; in order: formats, weight-only, FP8 and KV, quality checks"
+
+["12-infra/quantization/formats-and-error.md"]
+zh = "步长由同组最大值定：把 8 个权重里的 1.40 改成 14.0，其余 7 个都舍成 0"
+en = "The largest value sets the step: turn 1.40 into 14.0 and the other seven round to 0"
+
+["12-infra/quantization/weight-only-and-ptq.md"]
+zh = "W4A16 让 batch 1 每步下限从 4.77 降到 1.45 ms；GPTQ、AWQ 怎样减小误差"
+en = "W4A16 cuts the batch-1 step bound from 4.77 to 1.45 ms; GPTQ and AWQ limit the error"
+
+["12-infra/quantization/fp8-and-kv-cache.md"]
+zh = "128K 时一条序列的 KV 有 16 GiB：改存 FP8，一张 H100 从放 3 条变成 6 条"
+en = "At 128K one sequence's KV is 16 GiB; in FP8 an 80 GB H100 holds six, not three"
+
+["12-infra/quantization/checking-quality.md"]
+zh = "MMLU 只掉 0.45 个点，却有 4.26% 的题对错翻转：看 KL、逐题配对和易坏切片"
+en = "MMLU drops 0.45 points yet 4.26% of answers flip: check KL, pairs and weak slices"
+
+["12-infra/quantization/review.md"]
+zh = "复习：W4A16、W8A8、FP8 KV 各换来什么，先算瓶颈在权重、算力还是 KV 再选"
+en = "Review: what W4A16, W8A8 and FP8 KV each buy, and how the bottleneck decides"
+
+# ---------------------------------------------------------------- GPU 与系统 / GPUs and systems
+
+["12-infra/README.md"]
+zh = "一次请求九成以上时间在 decode；从晶圆、CPU、GPU 一路读到框架和集群调度"
+en = "One request, over 90% in decode; then wafers, chips, CUDA, frameworks and clusters"
+
+["12-infra/chips-and-fabs.md"]
+zh = "die 大 8 倍，好 die 少约 20 倍；拆成 chiplet 后，产能又卡在封装和 HBM"
+en = "8× the die area, 20× fewer good dies; with chiplets, packaging and HBM cap supply"
+
+["12-infra/cpu-architecture.md"]
+zh = "按行走缺失 256 次，按列走 4,096 次全缺；喂饱 8 张 GPU 要几个 CPU 核"
+en = "Row order misses 256 times, column order all 4,096; cores needed to feed eight GPUs"
+
+["12-infra/gpu-architecture.md"]
+zh = "H100 的 989.4 TFLOPS 怎么算出来，为什么要挂很多 warp 才藏得住等显存"
+en = "Deriving H100's 989.4 TFLOPS, and why it takes many warps to hide memory waits"
+
+["12-infra/nvidia-generations.md"]
+zh = "带宽追不上算力：屋脊点从 V100 约 140 升到 GB300 约 1,900，70B 要几张卡"
+en = "Bandwidth lags compute: ridge point about 140 on V100, 1,900 on GB300; GPUs for 70B"
+
+["12-infra/cuda.md"]
+zh = "warp 搬来的字节用上多少、数据读几遍：4×4 矩阵乘分块后读取从 128 降到 64"
+en = "Unused warp bytes and repeated reads: tiling cuts a 4×4 matmul from 128 reads to 64"
+
+["12-infra/performance.md"]
+zh = "利用率 100% 只说明有 kernel 在跑；7B 的 decode 每读 1 字节只算约 1 次"
+en = "100% utilization only means a kernel is running; 7B decode does about 1 FLOP per byte"
+
+["12-infra/frameworks.md"]
+zh = "relu(x @ w + b) 变成 3 个算子、两次多余的显存往返；编译省的是调度和读写"
+en = "relu(x @ w + b): three ops, two needless memory trips; what torch.compile removes"
+
+["12-infra/kubernetes.md"]
+zh = "24 张卡只有 8 张在干活：逐个放 Pod 卡住 16 卡训练，成组调度怎样解开"
+en = "Only 8 of 24 GPUs working: why a 16-GPU job stalls, and what gang scheduling changes"
+
+["12-infra/review.md"]
+zh = "复习：节点名为何不是尺寸，batch 1 decode 为何受带宽限制，MFU 算什么"
+en = "Review: node names aren't sizes, why batch-1 decode is memory-bound, what MFU counts"
+
+["06-systems/distributed-training.md"]
+zh = "多份模型各看不同数据，还是每卡只拿一部分：DDP、FSDP、TP、PP 各切什么"
+en = "Replicas on different data, or one model split up: what DDP, FSDP, TP and PP divide"
+
+["06-systems/tensor-parallel.md"]
+zh = "部分和 [1, 2] 与 [8, 4] 相加才是 [9, 6]：TP 在哪里必须通信，一层几次"
+en = "Partial sums [1, 2] + [8, 4] give [9, 6]: where TP must communicate, and how often"
+
+["06-systems/training-frameworks.md"]
+zh = "先分清太慢还是放不下；16 GB 状态分给 4 卡各 4 GB，反向某一刻却要 7.9 GB"
+en = "Too slow or won't fit? 4 GB of sharded state per GPU, yet backward reaches 7.9 GB"
+
+["06-systems/mlsys-llmsys-map.md"]
+zh = "沿一个资料助手看请求、训练与 RL；训练提速两倍，整轮只快约 1.16 倍"
+en = "A document assistant, request to RL; halving training time speeds a round only 1.16×"
+
+["06-systems/execution-boundaries.md"]
+zh = "GPU 空着任务还在等：没分到设备、等数据、等 KV 缓存，还是等其他进程"
+en = "An idle GPU, a waiting job: no device, no data, no KV-cache space, or peers not ready"
+
+["06-systems/megatron-basics.md"]
+zh = "手算 w 从 2 更新到 3.2，再看 TP、PP、DP 各为 2 时八个进程怎样分组"
+en = "One update by hand, w from 2 to 3.2, then eight ranks grouped as TP=2, PP=2, DP=2"
+
+["06-systems/rl-systems.md"]
+zh = "一题四个回答，奖励 [1,0,1,0] 怎样变成训练信号，新权重何时才算发布完成"
+en = "Rewards [1,0,1,0] for four answers become a training signal; when new weights go live"
+
+["06-systems/async-rl.md"]
+zh = "v10 开始、v12 才交付的回答还能不能用：版本年龄、完整组与中途换权重"
+en = "Started on v10, delivered at v12: version age, complete groups and partial rollouts"
+
+["06-systems/runtime-reading/README.md"]
+zh = "先看 4 个输入怎样生成 3 个 token，再看回答怎样更新模型，最后查能跑却学错"
+en = "Four tokens in, three out; answers updating a model; code that runs but learns wrong"
+
+["06-systems/runtime-reading/nemo-rl.md"]
+zh = "两道题各四个回答，从评分、掩码、损失一路跟到新权重回到生成端"
+en = "Two questions, four answers each: scoring, masks, loss, weights back to generation"
+
+["06-systems/runtime-reading/training-stability.md"]
+zh = "100 和 10 个 token 的微批次各自平均，1.182 变成 2；再查 NaN 和旧样本"
+en = "Per-batch means of 100 and 10 tokens give 2, not 1.182; then NaNs and stale rollouts"
+
+["06-systems/README.md"]
+zh = "以能查订单、能退款的客服 Agent 为例：数据、记忆、检索和工具怎样决定结果"
+en = "A refund-capable support agent: how data, memory, retrieval and tools shape results"
+
+["06-systems/failure-and-recovery.md"]
+zh = "退款超时，钱可能已经退了：结果未知要单独记下，重试和取消都要有边界"
+en = "A timed-out refund may have gone through: record the unknown, then bound every retry"
+
+["15-ai-infrastructure-and-distributed-systems/README.md"]
+zh = "输入变长、流量突增、worker 掉线时：先拆开服务，再算 KV 预算、排队和故障"
+en = "Longer inputs, bursts, a lost worker: take a service apart, then queues and failures"
+
+["15-ai-infrastructure-and-distributed-systems/serving-system.md"]
+zh = "首 token 156 ms 里排队占 80 ms；并发 32 时输入从 2K 到 8K，KV 多 24 GiB"
+en = "Queueing is 80 of 156 ms to first token; at 32 requests, 8K prompts add 24 GiB of KV"
+
+["15-ai-infrastructure-and-distributed-systems/queues-and-failures.md"]
+zh = "10 秒高峰积压 200 个请求，回落后还要 10 秒清空；三层各试三次最多 27 次"
+en = "A 10 s burst leaves 200 queued, 10 s more to drain; three retry layers mean 27 tries"
+
+# ---------------------------------------------------------------- 评测 / Evaluation
+
+["07-evaluation/README.md"]
+zh = "先写清什么算“好”，再设计公平比较、检查结论，最后接上 judge 和线上评估"
+en = "Define “better”, compare fairly, check the result, then add judges and production"
+
+["07-evaluation/evaluation-stack.md"]
+zh = "从数据到执行逐层定位失败：漏斗剩 55 题，成功率是 55/100 而非 55/60"
+en = "Find the failing layer; a nested funnel ending at 55 means 55/100 success, not 55/60"
+
+["07-evaluation/text-metrics.md"]
+zh = "时间写错的句子 BLEU-2 为 0.77，少说半句的只有 0.51：各指标到底在数什么"
+en = "Wrong time, BLEU-2 0.77; correct but short, 0.51: what each metric actually counts"
+
+["07-evaluation/benchmark-protocols.md"]
+zh = "200 题多对 4 题，McNemar p 约 0.45：先锁定协议，再挑测试、解读分差"
+en = "Four more right of 200 gives McNemar p ≈ 0.45: fix the protocol, then read the gap"
+
+["07-evaluation/ablation-and-slices.md"]
+zh = "平均分涨到 0.588，历史稀疏人群却从 0.50 跌到 0.30：先锁条件再看切片"
+en = "Lock conditions, then slice: the average rises to 0.588 as sparse users drop to 0.30"
+
+["07-evaluation/metric-robustness.md"]
+zh = "新用户占 10% 时涨 3.5 点，占 50% 时跌 2.5 点：平均按谁算，涨分是否运气"
+en = "New users at 10% give +3.5 points, at 50% −2.5; then test whether a gain is luck"
+
+["07-evaluation/eval-observability.md"]
+zh = "抽 1% 给 judge，日环比掉约 5.3 点才有八成把握发现，小切片几乎看不见"
+en = "A 1% judged sample catches daily drops of about 5.3 points; small slices barely show"
+
+["07-evaluation/llm-as-a-judge/README.md"]
+zh = "编错政策的回答 3 项过 2 项也该拦下：先定标准，再验 judge，再回到任务"
+en = "Passing 2 of 3 checks can't excuse invented policy: define, verify, then apply judges"
+
+["07-evaluation/llm-as-a-judge/criteria.md"]
+zh = "“综合打 1–10 分”各说各话：写成带 pass/fail/unknown 和边界例子的 rubric"
+en = "Turn “rate it 1 to 10” into a rubric with pass, fail, unknown and borderline cases"
+
+["07-evaluation/llm-as-a-judge/scoring.md"]
+zh = "按要做的决定选通过、分档或两两比较：交换 A/B 防位置偏差，先定胜率分母"
+en = "Match the output to the decision; swap A/B and fix the win-rate denominator first"
+
+["07-evaluation/llm-as-a-judge/probability-scores.md"]
+zh = "原始概率直接加权得 3.28，按评分标签的总质量 0.80 归一化才是 4.1"
+en = "Raw token probabilities weight to 3.28; renormalized over the 0.80 label mass, 4.1"
+
+["07-evaluation/llm-as-a-judge/bias-and-workflow.md"]
+zh = "换顺序、加寒暄不该改分，把“7 天”改成“30 天”就该改：一次只动一处"
+en = "Reordering or adding filler shouldn't move the score; changing 7 days to 30 should"
+
+["07-evaluation/llm-as-a-judge/calibration.md"]
+zh = "阈值从 3.5 调到 4.0，误放少 1 条、误拦多 1 条，准确率仍是 7/12"
+en = "Threshold 3.5 to 4.0: one fewer wrong pass, one more wrong block, still 7/12 correct"
+
+["07-evaluation/llm-as-a-judge/case-studies.md"]
+zh = "说了“先别订”却多出一次 create_booking：RAG、Agent、记忆各该看哪种证据"
+en = "Told not to book, the agent still calls create_booking: the evidence each task needs"
+
+["07-evaluation/llm-as-a-judge/implementation.md"]
+zh = "坏输出别算通过，失败调用别从分母消失：用四种状态在本地跑通一次评估"
+en = "Bad output never passes and failed calls stay counted: four states, run locally"
+
+# ---------------------------------------------------------------- 检索、记忆与 Agent / Retrieval, memory and agents
+
+["02-memory/README.md"]
+zh = "记忆分几层、做好哪四件事；8 次 ML、2 次爵士，一个平均向量就挤掉爵士"
+en = "Four jobs of memory, and why averaging 8 ML and 2 jazz interactions loses the jazz"
+
+["02-memory/memory-lifecycle.md"]
+zh = "“晚上别开会”遇上本周例外：得知和适用分开记，过期能恢复，删除追到摘要"
+en = "A week's exception to a standing preference: two clocks, expiry, and real deletion"
+
+["04-search/README.md"]
+zh = "从关键词打分、双塔向量、索引、融合重排，到 RAG 为什么找到了仍答错"
+en = "From keyword scores to dense vectors, indexes, fusion and reranking, then RAG errors"
+
+["04-search/tfidf-and-bm25.md"]
+zh = "4 段短文本手算：TF-IDF 让重复 cache 的 A 领先，BM25 换成更短的 B 略高"
+en = "Four tiny documents: TF-IDF rewards a repeated word, BM25 tips to the shorter one"
+
+["04-search/dual-encoder.md"]
+zh = "文档提前编码、提问只算查询：手算一步对比训练，看只换查询端为何搜不到"
+en = "Documents encoded ahead, queries on demand: one contrastive step, and stale indexes"
+
+["04-search/embedding-models.md"]
+zh = "末位 token 对 CLS、带不带指令：同是 1024 维也不能混用，换模型要重建索引"
+en = "Last token versus CLS, instructions or none: same 1024 dims, yet indexes don't mix"
+
+["04-search/vector-indexes.md"]
+zh = "1000 万条 768 维向量约 28.61 GiB：IVF、PQ、HNSW 各拿什么换速度和内存"
+en = "10M 768-d vectors take 28.61 GiB: what IVF, PQ and HNSW each trade away"
+
+["04-search/hybrid-and-reranking.md"]
+zh = "BM25 的 12.4 和余弦 0.81 不能相加：RRF 只看名次，重排只能排已召回的"
+en = "BM25's 12.4 and a cosine of 0.81 don't add up: fuse ranks with RRF, then rerank"
+
+["04-search/rag-evidence.md"]
+zh = "标题相同的旧通知被检索到还附了引用：证据是没找到、没保住，还是没用对"
+en = "A cited but outdated notice: was the evidence not found, not kept, or not used?"
+
+["10-agents/README.md"]
+zh = "模型、工具、循环和停止条件；三问定要不要 agent，再从 prompt 读到选模型"
+en = "Model, tools, loop, stop rule; three checks before an agent, then prompts to routing"
+
+["10-agents/prompting.md"]
+zh = "从通知里提取日期和地点：先写清缺失与格式约定，再决定加示范还是 CoT"
+en = "Extracting a date and place: fix the contract first, then decide on examples or CoT"
+
+["10-agents/patterns.md"]
+zh = "五种 workflow 和一种 agent：差在下一步由谁定，跟一遍预约规则查询"
+en = "Five workflows and one agent: who picks the next step, traced through a booking query"
+
+["10-agents/single-vs-multi-agent.md"]
+zh = "三个独立子问题：拆开后 130 秒降到 60 秒，token 却从 53k 涨到 71k"
+en = "Three independent subquestions: 130 s falls to 60 s, but tokens grow from 53k to 71k"
+
+["10-agents/tools-and-skills.md"]
+zh = "模型只提出调用，MCP 负责接入，Skill 写步骤，真正执行和授权的是应用"
+en = "The model proposes calls, MCP connects, a skill holds the steps; the app executes"
+
+["10-agents/deep-research.md"]
+zh = "图书馆开放时间拆成待查问题：五个部件，证据带版本，5 篇转载不算 5 次确认"
+en = "Library hours as a question queue: five parts, and why five reprints are one source"
+
+["10-agents/scenarios.md"]
+zh = "成功率 90% 时跑 8 次：能验证几乎必有一份对，不能验证则全对只剩 0.43"
+en = "At 90% per run, 8 tries almost surely yield one pass; all 8 correct is only 0.43"
+
+["10-agents/model-choice.md"]
+zh = "模型、部署位置和计算预算分开选；花费相同时，路由选错就少完成一条"
+en = "Choose model, host and compute separately; at equal cost, bad routing loses a task"
+
+["10-agents/review.md"]
+zh = "复习：何时不该用 agent，每步 95% 为何 20 步只剩约 36%，级联和路由差在哪"
+en = "Review: when to skip agents, 95% per step over 20 steps, and cascades versus routing"
+
+["08-model-experience/README.md"]
+zh = "纠正少不等于好用：算上退出的人，无记忆版完成率 36%，有记忆版 72%"
+en = "Fewer corrections, yet worse: counting dropouts, no memory completes 36%, memory 72%"
+
+["09-personal-agi/README.md"]
+zh = "认识一个人：哪些旧判断还适用，连选三次海边为什么未必说明偏好"
+en = "Which old judgments still apply, and why three beach picks may prove little"
+
+["06-systems/agent-observability.md"]
+zh = "订周五却订成周六：工具成功，错在参数；并行两段按关键路径算，是 1,200 ms"
+en = "Friday booked as Saturday, tool “success”; parallel spans: 1,200 ms, not 1,400"
+
+["06-systems/human-in-the-loop.md"]
+zh = "转人工先算账：错一次代价 100 时审核净赚 3，写草稿反亏，还要人手接得住"
+en = "Review pays 3 when an error costs 100, loses on drafts, and needs people to keep up"
+
+["06-systems/decision-support.md"]
+zh = "AI 80%、人 70%：按把握分工到 85%，把握信号没信息时只有 76%，低于 AI"
+en = "AI at 80%, people at 70%: splitting by confidence reaches 85%, a useless signal 76%"
+
+# ---------------------------------------------------------------- 多模态与具身 / Multimodal and embodied
+
+["03-multimodal-learning/README.md"]
+zh = "找图、读图答题、生成图片是三件事：依次读 ViT、CLIP、接入 LLM 与微调"
+en = "Finding, reading and generating images differ: ViT, CLIP, VLMs, then fine-tuning"
+
+["03-multimodal-learning/vit.md"]
+zh = "16×16 切块，224×224 的图是 196 个 token；边长翻倍，注意力分数变 16 倍"
+en = "224×224 in 16×16 patches is 196 tokens; double the side, 16× the attention scores"
+
+["03-multimodal-learning/clip.md"]
+zh = "按行、按列手算三对图文的 loss；多一个同分候选，0.881 就降到 0.468"
+en = "Row and column losses on a 3×3 score table; a tied candidate cuts 0.881 to 0.468"
+
+["03-multimodal-learning/siglip.md"]
+zh = "每对图文单独判：多一句同分描述，softmax 降到 0.495，sigmoid 仍是 0.881"
+en = "Each pair judged alone: a tied caption drops softmax to 0.495; sigmoid stays 0.881"
+
+["03-multimodal-learning/vision-to-language.md"]
+zh = "projector 把维度接上不等于含义接上；208 个位置里只有答案的 2 个算 loss"
+en = "Matching widths is not matching meaning; of 208 positions only 2 answer tokens count"
+
+["03-multimodal-learning/blip-and-q-former.md"]
+zh = "Q-Former 用 32 个向量替下 257 个视觉 token；InstructBLIP 让问题参与汇总"
+en = "Q-Former passes 32 vectors, not 257 tokens; InstructBLIP lets the question steer"
+
+["03-multimodal-learning/vlm-designs.md"]
+zh = "菜单小字要靠切块保住：4 块加 1 张全局图，就是 2880 个视觉位置"
+en = "Tiles keep small menu text: four tiles plus a thumbnail cost 2880 visual positions"
+
+["03-multimodal-learning/qwen-vl.md"]
+zh = "不再固定 256 个 query：280×280 合并后 100 个视觉位置，560×560 是 400 个"
+en = "From 256 fixed queries to size-based length: 100 positions at 280×280, 400 at 560×560"
+
+["03-multimodal-learning/omni-streaming.md"]
+zh = "先对齐声音和画面的时间：2 秒 16 kHz 音频是 32000 个样本、198 个频谱帧"
+en = "Align audio and video in time: 2 s at 16 kHz is 32,000 samples, 198 spectral frames"
+
+["03-multimodal-learning/ocr-compression.md"]
+zh = "2000 个文本 token 压成 200 个视觉 token，抄回整页时输出可能仍有 2000 个"
+en = "2000 text tokens fit in 200 visual ones, yet a full transcript may still output 2000"
+
+["03-multimodal-learning/image-generation.md"]
+zh = "把海报的周五改成周六：flow matching 学速度，奖励分开看文字、范围和背景"
+en = "Friday to Saturday on a poster: what flow matching learns, and rewards split by part"
+
+["03-multimodal-learning/vlm-finetuning.md"]
+zh = "遮住图片还答 22:40，可能没学会看图：先查一批数据的 labels，再做改图对照"
+en = "Still 22:40 with the image hidden? It may not read images: check one batch first"
+
+["13-embodied/perception/README.md"]
+zh = "五篇依次讲投影、跟踪、检测分割、几何基础模型和三维重建，附按岗位的读法"
+en = "Five notes: projection, tracking, detection, geometry models, 3D reconstruction"
+
+["13-embodied/README.md"]
+zh = "感知与几何、自动驾驶、机器人学习三条线；做驾驶的先读感知的前两篇"
+en = "Three series, perception, driving and robot learning, and where to start in each"
+
+["13-embodied/perception/camera-geometry.md"]
+zh = "像素 (860, 690) 只是一条射线：靠地面、第二视角或深度先验才找回 10 m"
+en = "Pixel (860, 690) is just a ray; the ground or a second view recovers its 10 m depth"
+
+["13-embodied/perception/tracking.md"]
+zh = "预测 12 m、检测 13 m，Kalman 加权得 12.75 m；很多 ID 跳变出在数据关联"
+en = "Predict 12 m, detect 13 m, Kalman gives 12.75 m; many ID switches come from matching"
+
+["13-embodied/perception/detection.md"]
+zh = "3 个真值、5 个预测手算 AP：AP50 是 0.756，十个 IoU 阈值平均后只剩 0.358"
+en = "AP by hand with 3 truths and 5 boxes: 0.756 at IoU 0.5, 0.358 over ten thresholds"
+
+["13-embodied/perception/foundation-models.md"]
+zh = "像素级任务 DINO 特征好于 CLIP；场景放大 2 倍像素不变，深度要先定尺度"
+en = "DINO beats CLIP on pixel tasks; a 2× larger scene gives the same pixels, so fix scale"
+
+["13-embodied/perception/reconstruction.md"]
+zh = "20 秒日志重建成 3DGS 再换路线渲染；日志从没拍到的行人，换道后也画不出"
+en = "Re-render a 20 s log from new paths in 3DGS; a pedestrian it never saw stays missing"
+
+["13-embodied/driving/README.md"]
+zh = "12 m/s 追近 8 m/s 的前车：拆成感知、预测、规划、控制四问，再比端到端"
+en = "Closing at 12 m/s on an 8 m/s car: four questions, modular stacks and end-to-end"
+
+["13-embodied/robot-learning/README.md"]
+zh = "两篇：均方误差为何把左右绕障平均成撞向杯子，VLA 怎样出动作、怎样上真机"
+en = "Two notes: why MSE averages two detours into the cup, then how VLAs run real robots"
+
+["13-embodied/driving/bev-occupancy.md"]
+zh = "lift-splat 把一个像素按深度分布摊到视线上：车在 8 m 时，八成特征落对格"
+en = "Lift-splat spreads a pixel along its ray; with the car at 8 m, 80% lands in its cell"
+
+["13-embodied/driving/prediction-planning.md"]
+zh = "预测交几条带概率的轨迹而非平均；四条候选里，安全权重加倍就改选减速"
+en = "Forecast several paths, not an average; double the safety weight and the plan brakes"
+
+["13-embodied/driving/end-to-end.md"]
+zh = "开环 L2 一样的两个策略，闭环里一个 2 秒内压线，另一个一直留在车道"
+en = "Same 0.4 m open-loop L2, yet in closed loop one policy hits the lane line within 2 s"
+
+["13-embodied/robot-learning/imitation.md"]
+zh = "左右绕障各 50 条示范，均方误差训出的策略直冲杯子；动作头和动作块怎样补"
+en = "50 demos go left and 50 right, so an MSE policy heads into the cup; what fixes that"
+
+["13-embodied/robot-learning/vla.md"]
+zh = "50 步 × 7 维的动作块：逐 token 约 3.5 秒，flow-matching 专家约 70 毫秒"
+en = "A 50 × 7 action chunk: about 3.5 s as tokens, 70 ms from a flow-matching expert"
+
+# ---------------------------------------------------------------- 工程实践 / Engineering practice
+
+["14-production-ml-and-recs/ml-system/README.md"]
+zh = "以资料搜索为例：先看三条时间线和各环节交接，再读数据到模型、上线与反馈"
+en = "A document search system: three loops and handoffs, then data to model, then serving"
+
+["14-production-ml-and-recs/ml-system/data-to-model.md"]
+zh = "10:02 才到的行为不能进 10:00 的样本；新旧 encoder 同为 768 维也未必兼容"
+en = "A 10:02 arrival can't feed a 10:00 sample; two 768-dim encoders may still not match"
+
+["14-production-ml-and-recs/ml-system/serving-and-feedback.md"]
+zh = "模型快 3 倍，500 ms 的请求只快约 1.67 倍；另有降级、版本兼容与反馈记录"
+en = "A 3x faster model speeds a 500 ms request only 1.67x; fallbacks, releases, feedback"
+
+["14-production-ml-and-recs/README.md"]
+zh = "从推荐 Feed 讲起：先读一次请求，再读数据与实验，查召回、指标与时间一致性"
+en = "From a feed: one request, then data and experiments; retrieval, metrics and timing"
+
+["14-production-ml-and-recs/ranking-system.md"]
+zh = "一万条选 20 条：10 条相关内容在漏斗里只剩 5 条，排序找不回召回时漏掉的"
+en = "10,000 items to 20: where relevant ones are lost, and why ranking can't recover them"
+
+["14-production-ml-and-recs/data-and-experiments.md"]
+zh = "负例只留 1/10 训练，预测 0.5 实际约 9.09%；总点击率涨，新用户却跌"
+en = "Keep 1 in 10 negatives and a predicted 0.5 is really 9.09%; CTR up, new users down"
+
+["learn/system-design/README.md"]
+zh = "三道自拟题：推荐 Feed、带引用的 RAG、可更正的记忆，先做简单版再改条件"
+en = "Feed, cited RAG, correctable memory: build it simply, then change one condition"
+
+["learn/system-design/feed.md"]
+zh = "100 万篇里选 20 条，p95 200 ms：多路召回、多样性重排和超时回退怎样取舍"
+en = "20 of a million posts in 200 ms p95: trade-offs in retrieval, diversity and fallback"
+
+["learn/system-design/rag.md"]
+zh = "证据须有权限、版本对、撑得住结论；用跨段落、过期、无答案、无权限四类题测"
+en = "Evidence must be authorized, current and sufficient; test four kinds of hard question"
+
+["learn/system-design/memory.md"]
+zh = "“周二有空”改成“周四”再要求删除：更新、遗忘、删除各该做到哪一步"
+en = "Tuesday changes to Thursday, then is deleted: what update, forget and delete each do"
+
+["learn/system-design/reading.md"]
+zh = "没有可背的模板，只问问题、数据、约束和每步放弃什么；附推荐例子与公开资源"
+en = "No template to memorize: the problem, data, constraints and what each choice gives up"
+
+# ---------------------------------------------------------------- 前沿 / Frontier
+
+["11-frontier/world-models/README.md"]
+zh = "先问预测什么、在什么空间、有没有动作、拿来做什么，把这个词拆成 6 种含义"
+en = "What, in what space, given which actions, for what: six meanings of the term"
+
+["11-frontier/README.md"]
+zh = "六个系列从世界模型到扩散语言模型：先问清指哪件事，再分开实测与预测"
+en = "Six series, world models to diffusion LMs, keeping results apart from forecasts"
+
+["11-frontier/world-models/dreamer.md"]
+zh = "在 RSSM 想象的轨迹里训练策略；纯离线的 Dreamer 4 拿到钻石的回合仅 0.7%"
+en = "Policies learn in imagination; offline Dreamer 4 gets a diamond in 0.7% of episodes"
+
+["11-frontier/world-models/jepa.md"]
+zh = "像素损失里杯子掉没掉只占 4%：改在 embedding 上算误差，但要防编码器塌缩"
+en = "Whether the cup falls is 4% of a pixel loss; predict embeddings, but avoid collapse"
+
+["11-frontier/world-models/interactive-video.md"]
+zh = "24 fps 时每帧只有约 42 毫秒：因果生成、延迟和记忆三条约束要同时满足"
+en = "About 42 ms per frame at 24 fps: causal generation, latency and memory at once"
+
+["11-frontier/world-models/robotics-driving.md"]
+zh = "造数据、打分、当策略各验什么；评测器和真机相关性高，也未必挑对最好的"
+en = "Data, scoring or acting: a well-correlated evaluator can still miss the best policy"
+
+["11-frontier/world-models/do-they-understand.md"]
+zh = "读得出、改得动、换说法仍一致、分布对得上：现有正面证据大多只到“读得出”"
+en = "Readable, editable, consistent, calibrated: most positive evidence stops at readable"
+
+["11-frontier/world-models/review.md"]
+zh = "复习：用四个问题分清是哪种世界模型，相关系数 0.86 的评测器能否直接挑策略"
+en = "Review: four questions to tell world models apart, and what a 0.86 correlation proves"
+
+["11-frontier/self-improvement/README.md"]
+zh = "沿一次改动问改什么、谁来改、凭什么保留；公开系统多是改代码或自产数据"
+en = "Ask what changes, who does it, what keeps it; most systems edit code or self-train"
+
+["11-frontier/self-improvement/generate-verify-train.md"]
+zh = "测试放过 10% 的错解，回路就停在 87% 真实正确率，测试却一直显示 100%"
+en = "If tests pass 10% of wrong solutions, the loop stops at 87% while tests show 100%"
+
+["11-frontier/self-improvement/code-not-weights.md"]
+zh = "冻结权重只改 agent 代码：DGM 把 SWE-bench 从 20% 提到 50%，上限看评估器"
+en = "Weights frozen, code edited: DGM lifts SWE-bench from 20% to 50%; evaluators cap it"
+
+["11-frontier/self-improvement/measuring.md"]
+zh = "代码份额和任务时长都不是研发提速；外部量尺已到顶，提速估计都不到 2 倍"
+en = "Code share and task length aren't R&D speed; overall speed-up estimates are under 2x"
+
+["11-frontier/self-improvement/review.md"]
+zh = "复习：按改什么、谁改、凭什么接受分四类；测试放过 10% 错解时最多能到多少"
+en = "Review: four kinds of self-improvement, and the ceiling when tests pass wrong answers"
+
+["11-frontier/test-time-compute/README.md"]
+zh = "多算就是多生成 token：并行采多份再挑，还是串行想得更长，看题目难度"
+en = "Extra compute is extra tokens: sample many or think longer, depending on difficulty"
+
+["11-frontier/test-time-compute/parallel-and-verify.md"]
+zh = "投票只在正确答案是众数时有用；验证器放过错解的比例决定上限"
+en = "Voting helps only when the right answer is the mode; verifier errors set the ceiling"
+
+["11-frontier/test-time-compute/long-chains.md"]
+zh = "R1-Zero 只奖励答案对错，回答自己变长，AIME pass@1 从 15.6% 涨到 71.0%"
+en = "Rewarding only right answers grew R1-Zero's replies and lifted AIME from 15.6% to 71%"
+
+["11-frontier/test-time-compute/measuring.md"]
+zh = "o4-mini 的 AIME 99.5% 用了 Python：先对齐计算量、指标、污染和题量再比较"
+en = "o4-mini's 99.5% on AIME used Python: match compute, metric, contamination and size"
+
+["11-frontier/test-time-compute/review.md"]
+zh = "复习：投票何时反而降低准确率，验证器的上限由什么定，长链为何越来越长"
+en = "Review: when voting lowers accuracy, what caps a verifier, and why chains grow longer"
+
+["11-frontier/agentic-rl/README.md"]
+zh = "一条样本变成整段交互：奖励可不可靠、多步怎样分功劳、rollout 太慢怎么办"
+en = "A sample becomes a whole episode: reliable rewards, multi-step credit, rollout cost"
+
+["11-frontier/agentic-rl/environments-and-rewards.md"]
+zh = "检查器就在 agent 能改的沙盒里：算例中奖励涨 35 点，真实成功率只涨 5 点"
+en = "Checkers inside the sandbox: in a worked example, reward rises 35 points, success 5"
+
+["11-frontier/agentic-rl/credit-and-training.md"]
+zh = "整条轨迹一个组相对 advantage，只给模型生成的 token，工具输出不进 loss"
+en = "One advantage per trajectory, given to model tokens only; tool output is masked"
+
+["11-frontier/agentic-rl/review.md"]
+zh = "复习：奖励 [1, 0, 1, 1] 时的组相对 advantage，工具 token 为何不进 loss"
+en = "Review: group advantages for rewards [1, 0, 1, 1], and why tool tokens skip the loss"
+
+["11-frontier/interpretability/README.md"]
+zh = "金门大桥实验背后：找特征和电路，再用干预验证；整个前沿模型还解释不了"
+en = "Behind the Golden Gate demo: local circuits checked by intervening, not whole models"
+
+["11-frontier/interpretability/features-and-superposition.md"]
+zh = "探针准确率 95% 只说明读得出，用没用要靠干预；特征多于维度且稀疏时会叠加"
+en = "A 95% probe shows a fact is readable, not used; sparse features share neurons"
+
+["11-frontier/interpretability/sparse-autoencoders.md"]
+zh = "3400 万个特征怎么来：SAE 不用标签就能找方向，下游却常不如线性探针"
+en = "How SAEs find 34 million features without labels, and why probes often beat them"
+
+["11-frontier/interpretability/circuits.md"]
+zh = "电路是能用干预检验的因果假设；归因图只在约四分之一的提示词上给出满意解释"
+en = "Circuits are testable causal claims; attribution graphs work on about 1 prompt in 4"
+
+["11-frontier/interpretability/review.md"]
+zh = "复习：探针 95% 说明什么，DeepMind 为何暂缓 SAE，激活修补和归因图怎么追问"
+en = "Review: what a 95% probe shows, why DeepMind paused SAEs, how to question circuits"
+
+["11-frontier/diffusion-lm/README.md"]
+zh = "同一句话两种写法：区别在训练目标、能看见什么、哪些计算能复用"
+en = "One sentence written two ways: what is trained, what is seen, what can be reused"
+
+["11-frontier/diffusion-lm/masked-diffusion.md"]
+zh = "遮盖比例随机抽、损失乘 1/t，目标就等于所有生成顺序下自回归损失的平均"
+en = "Random mask ratios and a 1/t weight make the loss an average over all AR orders"
+
+["11-frontier/diffusion-lm/mdlm-walkthrough.md"]
+zh = "只有“猫追狗，狗跑”两句的数据：一步填完 8 种组合只对 2 种，所以要分轮揭开"
+en = "Two training sentences: filling every blank at once gets 2 of 8 combinations right"
+
+["11-frontier/diffusion-lm/decoding-and-speed.md"]
+zh = "每步落 4 个，LLaDA 的 GSM8K 从 73.6 掉到 61.7；提速看落几个、重算几个"
+en = "4 tokens a step cut LLaDA's GSM8K from 73.6 to 61.7; speed hinges on recompute too"
+
+["11-frontier/diffusion-lm/ar-and-diffusion.md"]
+zh = "步数减半反而更慢：AR 6 步共 6 ms，扩散 3 步共 9 ms；再看两者怎样结合"
+en = "Half the steps, yet slower: 6 ms for AR, 9 ms for diffusion, and how to combine them"
+
+["11-frontier/diffusion-lm/context-reuse.md"]
+zh = "KV 不用重算不等于不用再读：E2D2、FlashBlock、MAGE 各省的不是同一处"
+en = "Skipping KV recompute still means rereading it: what E2D2, FlashBlock and MAGE save"
+
+["11-frontier/diffusion-lm/review.md"]
+zh = "复习：1/t 起什么作用，KV cache 为何不能直接用，并行解码为何不会自动变快"
+en = "Review: the 1/t weight, KV caching, and why parallel decoding needn't be faster"
