@@ -43,9 +43,31 @@ class FigureRegistryTests(unittest.TestCase):
         tagged = figures.tag(body)
         self.assertIn('data-widget="step-bpe-merges" data-figure-kind="stepper"', tagged)
         self.assertNotIn('data-widget="track-map" data-figure-kind', tagged)        # page furniture
-        self.assertIn('data-drl-lab data-figure-kind="explorer"', tagged)
+        self.assertIn('data-drl-lab="x" data-figure-kind="explorer"', tagged)
         self.assertIn('data-learning-views="kv-cache" data-figure-kind="code"', tagged)
         self.assertEqual(figures.tag(tagged), tagged)                               # tagging twice changes nothing
+
+    def test_a_lab_with_a_value_keeps_its_attribute_whole(self):
+        body = '<div data-judge-lab="pairwise"><p>x</p></div><div data-drl-lab="double-q"></div>'
+        tagged = figures.tag(body)
+        self.assertIn('data-judge-lab="pairwise" data-figure-kind="explorer"', tagged)
+        self.assertIn('data-drl-lab="double-q" data-figure-kind="explorer"', tagged)
+        self.assertEqual(figures.tag(tagged), tagged)
+
+    def test_the_built_labs_keep_their_names(self):
+        """Each lab's script reads its name from the attribute; a kind written inside it leaves the
+        reader with the no-JavaScript fallback."""
+        site = ROOT / "_site"
+        if not site.exists():
+            self.skipTest("build the site first")
+        broken, labs = [], 0
+        for path in site.rglob("*.html"):
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            labs += len(re.findall(r'data-(?:drl|judge|encoder)-lab="[a-z0-9-]+"', text))
+            if re.search(r'data-figure-kind="[a-z]+"="', text):
+                broken.append(path.relative_to(site).as_posix())
+        self.assertEqual(broken, [])
+        self.assertGreaterEqual(labs, 30)
 
     def test_both_languages_carry_the_same_figures(self):
         site = ROOT / "_site"

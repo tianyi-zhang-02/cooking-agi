@@ -60,7 +60,9 @@ def kind(name: str) -> str | None:
 
 
 WIDGET = re.compile(r'data-widget="([a-z0-9-]+)"(?! data-figure-kind)')
-LAB = re.compile(r'data-(drl|judge|encoder|clip)-lab\b(?! data-figure-kind)')
+# a lab attribute may carry a value (data-judge-lab="pairwise"): match all of it, so the kind goes after
+# the closing quote and not inside the attribute
+LAB = re.compile(r'data-(drl|judge|encoder|clip)-lab(?:="[^"]*")?(?![="\w-])(?! data-figure-kind)')
 VIEWS = re.compile(r'data-learning-views="([a-z0-9-]+)"(?! data-figure-kind)')     # the lab with steps, code and a check
 HOME = re.compile(r'data-home-example="[^"]*"(?! data-figure-kind)')
 
