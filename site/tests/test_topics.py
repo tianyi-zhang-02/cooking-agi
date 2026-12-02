@@ -53,6 +53,24 @@ class TopicTests(unittest.TestCase):
         for note in topics.DATA.get("start", []):
             self.assertIn(note, notes)
 
+    def test_every_note_sits_in_a_named_group_with_its_line(self):
+        for topic in self.tree:
+            for group in topic["groups"]:
+                with self.subTest(topic=topic["id"], group=group["zh"]):
+                    self.assertTrue(group["line_zh"] and group["line_en"])   # no note falls back to a section group
+        # a group lists its notes in reading order: the overview of one training step comes first
+        basics = next(topic for topic in self.tree if topic["id"] == "basics")
+        step = next(group for group in basics["groups"] if group["en"] == "What one training step does")
+        self.assertEqual(build.note_source(step["pairs"][0]["zh"]), "00-foundations/deep-dives/training-step.md")
+
+    def test_a_topic_page_says_what_each_group_covers(self):
+        for language in ("zh", "en"):
+            with self.subTest(language=language):
+                page = build.BY_SRC["topics/inference.md"][language]
+                index = build.topic_index_html(page)
+                first = next(topic for topic in self.tree if topic["id"] == "inference")["groups"][0]
+                self.assertIn(f'<p class="topic-group-line">{first["line_" + language]}</p>', index)
+
     def test_the_sidebar_lists_every_note_once_under_its_topic(self):
         page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]
         side = build.sidebar_html(page, self.sections, build.NAV.get("group", []))
