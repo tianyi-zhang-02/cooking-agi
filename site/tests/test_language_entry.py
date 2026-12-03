@@ -327,7 +327,7 @@ class LanguageEntryTests(unittest.TestCase):
             suffix = '.en.html' if language == 'en' else '.html'
             output = build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
             links |= {attrs['href'] for tag, attrs in Elements(output).elements if tag == 'a' and 'href' in attrs}
-            self.assertIn(f'learn/index{suffix}', links)
+            # the track map left the top bar on 2026-12-02 (topics, core notes first, are the reading order)
             self.assertIn(f'learn/self-check{suffix}', links)
             self.assertFalse(any(target.startswith(('interview/', 'practice/')) for target in links))
             self.assertIn('learn/coverage' + suffix, links)
