@@ -1,0 +1,181 @@
+# Pretraining: objective, pipeline, precision and memory, scaling, data and feedback. Format and limits: see post-training.toml.
+
+["00-foundations/deep-dives/language-model-objective.md".zh]
+answers = "训练和生成怎样用同一个 next-token 分布，loss 怎样平均会改变训练目标。"
+points = ["按 token 平均和按样本平均，权重差在哪", "为什么不同 tokenizer 的 PPL 不能直接比", "想用 RL 改善生成之前，先排除哪几类原因"]
+
+["00-foundations/deep-dives/language-model-objective.md".zh.lines]
+"_2" = "训练时整条序列已知，各位置可以并行算；生成要先采出下一个 token 才能往下走，瓶颈变成显存带宽和串行步数。"
+"cross-entropy" = "平均方式决定样本权重：按 token 平均，200 个 token 的答案权重是 20 个的十倍。跨 tokenizer 比较用 bpb，不用 PPL。"
+"_3" = "训练在真实前缀上预测，生成接着自己的输出写，一步错可能越走越偏。上 RL 前，先排除数据、mask、模板和采样的问题。"
+"cache" = "增量解码要和一次完整前向在容差内一致。位置、mask 或 K/V 顺序错了，文本可能照样通顺，所以要逐步比 logits。"
+"post-training" = "SFT、偏好学习和 RL 不换模型，改的是样本从哪来、哪些 token 算 loss、输出怎样比较、回报怎样分配。"
+
+["00-foundations/deep-dives/language-model-objective.md".en]
+answers = "How training and generation use the same next-token model, and how averaging the loss changes the objective."
+points = ["How token-mean and sample-mean averaging weight samples", "Why perplexity cannot be compared across tokenizers", "What to rule out before using RL to fix generation"]
+
+["00-foundations/deep-dives/language-model-objective.md".en.lines]
+"the-core-question-why-training-and-generation-run-at-different-rhythms" = "Training knows every token and runs positions in parallel; generation picks one token at a time, limited by memory bandwidth and serial steps."
+"dissection-one-cross-entropy-does-not-decide-what-matters-for-you" = "Averaging decides sample weight: by token, a 200-token answer counts ten times a 20-token one. Across tokenizers, compare bits per byte, not perplexity."
+"dissection-two-training-uses-the-true-prefix-generation-depends-on-the-models-own-output" = "Training sees the true prefix; generation continues its own output and can drift. Before RL, rule out data, mask, template and sampling problems."
+"the-correctness-floor-a-cache-is-not-fine-as-long-as-it-runs-it-must-be-equivalent" = "Incremental decoding must match a full forward pass. A wrong position, mask or K/V order can still read fluently, so compare logits step by step."
+"what-post-training-actually-changes" = "SFT, preference learning and RL keep the same model; they change the data source, the scored tokens, how outputs compare and how return is assigned."
+
+["00-foundations/deep-dives/pretraining-pipeline.md".zh]
+answers = "一堆文本怎样变成预训练更新，哪些看似实现细节的选择会改变模型学到的东西。"
+points = ["混合比例怎样决定每类数据被重复几遍", "attention mask 和 loss mask 各管什么", "续训要存哪些状态，才算接上同一次训练"]
+
+["00-foundations/deep-dives/pretraining-pipeline.md".zh.lines]
+"_1" = "清洗前先记下来源、hash 和处理版本，某批解析出错时才找得回来。能抓取不等于有权训练；验证集按来源或重复簇切开。"
+"_2" = "改混合比例就是改重复次数：2000 万 token 的预算里让代码占 30%，100 万唯一代码 token 要读 6 遍，记忆和过拟合风险随之上升。"
+"packing-padding" = "拼接后能否跨文档看，是训练定义的一部分：attention mask 管能看谁，loss mask 管哪项预测算分，不能互相替代。"
+"_3" = "各 microbatch 的有效 target 数不同时，先各自求均值再平均就换了目标。一次更新要固定有效 token 总数作分母。"
+"_4" = "warmup 和退火修不了数据或 mask 的错。6ND 只估矩阵计算，不等于耗时；Chinchilla 讲预算分配，不是固定比例。"
+"_5" = "续训要一起存 optimizer、调度、随机状态和数据位置。扩规模前先查：小 batch 能拟合，续训一步与连续训练一致。"
+
+["00-foundations/deep-dives/pretraining-pipeline.md".en]
+answers = "How text becomes pretraining updates, and which small-looking choices change what the model learns."
+points = ["How mixture weights set how often each source repeats", "What the attention mask and the loss mask each control", "What to save so a resumed run continues the same trajectory"]
+
+["00-foundations/deep-dives/pretraining-pipeline.md".en.lines]
+"preserve-provenance-before-transforming-text" = "Record source, hash and version before cleaning, so bad filtering can be traced. Crawling grants no training rights; split validation by source."
+"mixture-weights-determine-what-gets-repeated" = "Changing the mixture changes repetition: in a 20M-token budget, making code 30% reads its 1M unique tokens 6 times, raising memorization risk."
+"packing-is-more-than-reducing-padding" = "Cross-document attention in a packed sequence is a training choice. Attention masks set what is visible; loss masks set what is scored."
+"what-is-averaged-in-one-update" = "If microbatches hold different numbers of valid targets, averaging their means changes the objective. Divide by the update's total valid tokens."
+"why-consider-the-schedule-and-budget-together" = "Warmup and decay cannot fix bad data or masks. 6ND counts matrix work, not time; Chinchilla is about splitting a given budget, not a fixed ratio."
+"what-makes-a-run-reproducible" = "Save optimizer, scheduler, RNG state and data position, not just weights. Before scaling, check a tiny batch fits and a resumed step matches."
+
+["00-foundations/deep-dives/precision-and-memory.md".zh]
+answers = "换成 BF16 为什么还会 OOM：算得准和放得下是两件事，各有各的办法。"
+points = ["BF16 和 FP16 在范围和精度上各让了什么", "loss scaling 为什么要先 unscale 再裁剪", "10 亿参数的 Adam 训练状态怎样算出 16 GB"]
+
+["00-foundations/deep-dives/precision-and-memory.md".zh.lines]
+"fp16-bf16" = "BF16 范围大、分辨率粗，FP16 更细但最大只到 65504。权重从 1 起每步减 0.001，写回 BF16 次次舍回 1，在 FP32 里才攒得下。"
+"autocast-fp16" = "`model.half()` 改的是参数存储，autocast 按算子选计算精度；参数、激活和梯度的 dtype 要分开查。"
+"loss-scaling" = "放大 loss 能防 FP16 小梯度下溢，救不了前向已出现的 Inf。要先 unscale 再裁剪；顺序反了，例子里的更新小了 4 倍。"
+"5" = "显存分五项：权重、梯度、optimizer 状态、激活、临时区。本例的混合精度 Adam 不算激活，每参数就要 16 bytes。"
+"microbatch" = "梯度累积只省同时存活的 microbatch 激活，权重和 Adam 状态不变；有效 token 数不等时，按总有效 token 数加权。"
+"checkpointing" = "activation checkpointing 少存中间量，反向时用原输入和权重重算：梯度不变，多花计算。重算必须和原前向一致。"
+"_1" = "固定模型、序列、有效 token 和 optimizer，同时比峰值显存、吞吐、数值偏差和续训；改了训练目标就不是同一次比较。"
+
+["00-foundations/deep-dives/precision-and-memory.md".en]
+answers = "Why BF16 can still run out of memory: accurate arithmetic and fitting in memory are separate problems."
+points = ["What BF16 and FP16 each give up in range and precision", "Why loss scaling must unscale before clipping", "How Adam training state for 1B parameters comes to 16 GB"]
+
+["00-foundations/deep-dives/precision-and-memory.md".en.lines]
+"fp16-and-bf16-trade-range-against-resolution" = "BF16 has FP32-like range but coarse resolution; FP16 is finer but stops at 65504. In BF16, 1 − 0.001 rounds back to 1 every step; FP32 keeps the change."
+"autocast-does-not-convert-the-whole-model-to-fp16" = "`model.half()` changes parameter storage; autocast picks precision per operation. Check parameter, activation and gradient dtypes separately."
+"what-does-loss-scaling-protect" = "Loss scaling keeps small FP16 gradients from underflowing but cannot fix a forward Inf. Unscale before clipping; the wrong order shrank the example update 4×."
+"five-parts-of-the-training-memory-bill" = "Five parts: weights, gradients, optimizer state, activations, workspace. The example mixed-precision Adam setup needs 16 bytes per parameter before activations."
+"accumulation-reduces-concurrent-microbatch-activations" = "Accumulation keeps one microbatch's activations alive at a time; weights and Adam state do not shrink. Weight losses by total valid tokens."
+"checkpointing-recomputes-what-it-did-not-retain" = "Checkpointing recomputes dropped activations from the same inputs and weights: same gradients, more compute. The rerun must match the original forward."
+"when-is-a-memory-optimization-worth-using" = "Fix model, sequences, valid tokens and optimizer, then compare peak memory, throughput, numerics and resume. A changed objective is not the same run."
+
+["00-foundations/scaling/README.md".zh]
+answers = "开训前怎样用小实验定下模型大小、数据量和学习率；这组笔记按什么顺序读。"
+points = ["开训前要定哪几个数，各由什么决定", "算上推理成本，最优模型为什么变小、训得更久", "哪些 scaling 结论已较确定，哪些还在变"]
+
+["00-foundations/scaling/README.md".zh.lines]
+"_1" = "要定的是算力、参数与 token 数、batch、学习率和 schedule。常见的错：照搬每参数 20 个 token，按 sparse 峰值算预算。"
+"_2" = "一份约 10²² FLOPs 的预算贯穿三篇：只看训练，最优约 90 亿参数；算上推理，缩到约 46 亿，训练多花 24%。"
+"_3" = "Kaplan 给出幂律，Chinchilla 改为参数和数据同比例放大；LLaMA 起按推理成本训得更久。"
+"_4" = "已较确定：算力增加时参数和数据同比例放大，上线模型训得远超这个点。仍在变：比例怎样随数据移动，临界 batch 跟什么变。"
+"_5" = "先读预训练流程和一次训练。三篇依次定参数和数据、算进推理和数据重复、定学习率和 batch，最后做复习题。"
+
+["00-foundations/scaling/README.md".en]
+answers = "How small runs fix model size, data and learning rate before launch, and how to read this series."
+points = ["Which numbers to fix before launch, and what sets each", "Why counting inference favors a smaller, longer-trained model", "Which scaling results have settled and which are still moving"]
+
+["00-foundations/scaling/README.md".en.lines]
+"the-numbers-to-fix-before-launch" = "Fix compute, parameters and tokens, batch size, learning rate and schedule. Typical errors: budgeting at the sparse peak and copying 20 tokens per parameter."
+"one-teaching-example-throughout" = "One ~10²² FLOP budget runs through the series: about 9B parameters for training alone; with inference counted, about 4.6B at 24% more compute."
+"timeline" = "Kaplan gave power laws, Chinchilla scaled parameters and data together, and since LLaMA, models train longer to cut inference cost."
+"what-has-settled-and-what-is-still-moving" = "Settled: parameters and data scale together, and deployed models train far past that. Moving: how data shifts the ratio, what the critical batch tracks."
+"how-to-read-this-series" = "Start with the pretraining pipeline. Then: parameters and data, inference cost and repetition, learning rate and batch, and review questions."
+
+["00-foundations/scaling/compute-optimal.md".zh]
+answers = "算力固定时，模型该多大、数据该多少，「每参数 20 个 token」能信到什么程度。"
+points = ["怎样从 GPU 数和天数算出训练 FLOPs", "Kaplan 和 Chinchilla 的指数为什么不同", "几个小 run 拟合出的结论能外推多远"]
+
+["00-foundations/scaling/compute-optimal.md".zh.lines]
+"flops" = "训练算力 C≈6ND。64 张 H100 按 40% MFU 跑 4.6 天约 10²² FLOPs；预算固定时，参数翻倍，token 就减半。"
+"loss" = "loss 随参数量按幂律下降，参数翻倍约降 5%。Chinchilla 加了去不掉的常数项；参数该随算力涨多快，由一个指数决定。"
+"run" = "取几个小预算下 loss 最低的模型大小，连线外推。指数差 ±0.04，外推 1000 倍后最优大小在 700 亿到 1210 亿之间。"
+"kaplan-chinchilla" = "Kaplan 要参数涨得比数据快，Chinchilla 要两者同比例。分歧来自 cosine 长度固定、不计 embedding、模型偏小、超参没按规模调。"
+"20-token" = "每参数 20 个 token 只在数据约看一遍、按原 tokenizer 计数、schedule 对准训练长度时成立。最优点附近很平，20 是区间中心。"
+"_3" = "拟合范围附近内插可靠；外推越远，曲线弯曲、定律失效和种子噪声越要紧。loss 平滑不代表下游能力平滑。"
+
+["00-foundations/scaling/compute-optimal.md".en]
+answers = "At a fixed budget, how big a model and how much data, and how far to trust “20 tokens per parameter”."
+points = ["How GPU count and days turn into training FLOPs", "Why Kaplan and Chinchilla got different exponents", "How far a fit on a few small runs can be extrapolated"]
+
+["00-foundations/scaling/compute-optimal.md".en.lines]
+"first-turn-the-budget-into-flops" = "Training costs C≈6ND. 64 H100s at 40% MFU for 4.6 days give about 10²² FLOPs; with C fixed, doubling parameters halves the tokens."
+"loss-falls-as-a-power-law-in-scale" = "Loss falls as a power law, about 5% per parameter doubling. Chinchilla adds an irreducible term; one exponent says how fast parameters grow with compute."
+"fit-a-line-by-hand-from-a-few-small-runs" = "Find the best size at several small budgets and fit a log–log line. An exponent error of ±0.04 spans 70B–121B at 1000× extrapolation."
+"why-kaplan-and-chinchilla-disagree" = "Kaplan grows parameters faster than data, Chinchilla grows both equally. Causes: a fixed-length cosine, uncounted embeddings, small models, untuned settings."
+"where-20-tokens-per-parameter-comes-from" = "20 tokens per parameter holds for data seen once, their tokenizer and a schedule matched to run length. The optimum is flat; read 20 as a range's center."
+"how-far-to-trust-a-small-model-fit" = "Fits interpolate well. Further out, curvature, the law's eventual failure and seed noise matter, and smooth loss does not mean smooth downstream scores."
+
+["00-foundations/scaling/review.md".zh]
+answers = "八道题加五道自检：能否手算训练预算，讲清最优配比的条件、推理量的影响和 µP。"
+points = ["怎样从 GPU 时间一路算到参数量和 token 数", "推理量和数据重复怎样改变最优配置", "µP 为什么让隐藏层学习率随宽度缩小"]
+
+["00-foundations/scaling/review.md".zh.lines]
+"_1" = "八道题：从 GPU 时间算到模型大小，Kaplan 与 Chinchilla 为什么分歧，推理量、重复数据、batch 和 µP 怎样改配置。"
+"_2" = "五道题：检查你能否手算预算，解释固定 cosine 怎样推高指数、指数误差外推后有多大，说出 µP 保证不了什么。"
+
+["00-foundations/scaling/review.md".en]
+answers = "Eight questions and a self-check on the compute budget, the optimal ratio, inference volume and µP."
+points = ["How to go from GPU time to parameters and tokens", "How inference volume and data repetition change the best setup", "Why µP shrinks the hidden-layer learning rate with width"]
+
+["00-foundations/scaling/review.md".en.lines]
+"common-questions" = "Eight questions: GPU time to model size, the Kaplan–Chinchilla gap, and how inference, repetition, batch size and µP change the setup."
+"self-check" = "Five items: compute a budget by hand, explain how a fixed cosine inflates the exponent, size exponent error, and say what µP cannot guarantee."
+
+["01-data-and-feedback/README.md".zh]
+answers = "行为日志能告诉我们多少用户偏好，拿到一份数据先问什么，这一组从哪篇读起。"
+points = ["为什么没展示过的选项不能当成不喜欢", "反馈数据最常见的五个问题", "一条记录要带上哪些信息才能被用对"]
+
+["01-data-and-feedback/README.md".zh.lines]
+"_1" = "日志记的是用户在当时的选项和曝光下做了什么。它是线索，不等于用户真正想要什么。"
+"_2" = "系统从没展示过爵士乐，点了流行歌也证明不了只爱流行：展示策略决定了能收到哪些反馈。"
+"_3" = "一次点击里混着展示策略和用户偏好。没曝光的选项没有反馈，不能据此标成不喜欢。"
+"_4" = "没反馈不等于不喜欢，价值可能晚到，系统只收到自己展示过的反馈，零散记录看不出变化，同一信号可有多种含义。"
+"_5" = "记录要让后来的人看懂含义：谁做了什么、为什么被看到、反馈何时发生、证据多强、能支持哪种目标、怎样复现。"
+"_6" = "数据的价值看新增了什么：查不满的原因，一百次带纠正理由的交互可能胜过一百万次相关点击；估罕见事件仍要样本量。"
+"_8" = "先不问有多少行，先问：谁的策略产生的、谁没被记录、信号离目标多远、有无时间和上下文、优化它会钻什么空子。"
+
+["01-data-and-feedback/README.md".en]
+answers = "How much a behavior log says about preferences, what to ask of a dataset first, and where to start."
+points = ["Why an option never shown cannot count as disliked", "The five most common problems with feedback data", "What a record must carry to be used correctly"]
+
+["01-data-and-feedback/README.md".en.lines]
+"logs-record-behavior-not-complete-intent" = "Logs record what users did with the choices and exposure they had. They are clues, not a statement of what the user wanted."
+"start-with-one-click" = "If jazz was never shown, clicks on pop do not prove the user only likes pop. The display policy decides which feedback can arrive at all."
+"what-one-log-entry-actually-mixes-together" = "A click mixes the display policy with the user's preference. An option that was never shown has no feedback and is not evidence of dislike."
+"the-five-most-common-problems" = "Silence is not dislike, value can arrive late, systems hear only about what they showed, isolated events hide change, and signals are ambiguous."
+"what-better-data-design-looks-like" = "A record should say who did what, why it was visible, when feedback came, how strong it is, which objective it supports and how to reproduce it."
+"more-data-is-not-more-information" = "Value is what new records add: to learn why users are unhappy, a hundred explained interactions can beat a million correlated clicks."
+"the-questions-i-now-ask-first" = "Before counting rows, ask which policy produced the data, who was never recorded, how far the signal is from the goal, and what a model would exploit."
+
+["learn/pretraining/README.md".zh]
+answers = "从文本到一次可靠的更新，这一章按什么顺序读，出了 NaN 或 OOM 先查哪里。"
+points = ["按 token 平均和按序列平均为什么是两个目标", "BF16、重算、FSDP、TP 各改的是哪一层", "loss 变 NaN、反向 OOM 时先查哪里"]
+
+["learn/pretraining/README.md".zh.lines]
+"_1" = "两段长短不同的文本，按 token 平均 loss 是 1.25，按序列平均是 1.5。先定目标、mask 和分母，再求算得快。"
+"_2" = "BF16 改数字表示，重算改存哪些中间量，FSDP 改状态放哪张卡，TP 拆开矩阵计算；都能省显存，但不能互相替代。"
+"_3" = "全章分三组：先是目标、数据流程、一次训练和多 token 预测，再是精度、显存与多卡，最后是 scaling law。"
+"_4" = "用固定的小 batch 跑通一次更新，每次只改一个条件，比较输出、梯度和更新是否在容差内一致，再扩大规模。"
+
+["learn/pretraining/README.md".en]
+answers = "How to read this chapter, from text to a reliable update, and what to check first when training breaks."
+points = ["Why token mean and sequence mean are different objectives", "What BF16, recomputation, FSDP and TP each change", "Where to look first for a NaN loss or a backward OOM"]
+
+["learn/pretraining/README.md".en.lines]
+"first-understand-one-small-step-on-one-device" = "Get one update right on one device: two sequences give 1.25 by token mean and 1.5 by sequence mean. Fix target, mask and denominator before speed."
+"then-consider-precision-memory-and-multiple-devices" = "BF16 changes number format, recomputation what is stored, FSDP where state lives, TP how a matmul is split. All save memory; none replaces another."
+"chapter-contents" = "Three groups: objective, data pipeline, one training step and multi-token prediction; then precision, memory and many GPUs; then scaling laws."
+"put-it-to-use" = "Run one update on a fixed tiny batch, change one condition at a time, and check outputs, gradients and the update agree before scaling up."

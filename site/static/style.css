@@ -52,14 +52,15 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #FFFFFF; --panel: #F7F8FA;
-  --ink: #15171C; --ink-soft: #373C47; --muted: #5F6573; --faint: #686E7C;
-  --rule: #E5E7EB; --rule-soft: #EEF0F2;
+  /* round 12 · warm paper instead of white, so long reading does not glare (body text about 10.5 to 1) */
+  --paper: #F5F2EB; --panel: #FBFAF6;
+  --ink: #1F2126; --ink-soft: #35383F; --muted: #5E6068; --faint: #66686F;
+  --rule: #DFDACE; --rule-soft: #E9E5DA;
   --link: #2E5BEA; --link-hover: #1F45C2;
   --ember: #2E5BEA; --ember-bg: rgba(46, 91, 234, .08); --on-ember: #FFFFFF;
   --ember-soft: #2E5BEA;
-  --code-bg: #F4F5F7; --mark: rgba(46, 91, 234, .12);
-  --band-paper: #F7F8FA; --band-paper-2: #FFFFFF; --band-ink: #15171C; --band-muted: #5F6573; --band-rule: #E5E7EB;
+  --code-bg: #EFEBE2; --mark: rgba(46, 91, 234, .12);
+  --band-paper: #FBFAF6; --band-paper-2: #F5F2EB; --band-ink: #1F2126; --band-muted: #5E6068; --band-rule: #DFDACE;
   --band-red: #EEF2FE;
   --hue-works: #4F5A8C; --hue-runs: #3F6E69; --hue-uses: #6A5590; --hue-builds: #7D6440;
   --bad: #D23F55; --star: #E2A100;

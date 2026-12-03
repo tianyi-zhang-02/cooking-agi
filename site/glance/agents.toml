@@ -1,0 +1,356 @@
+# Retrieval, memory and agents: memory, search, RAG, agent systems, prompting, tools. Format and limits: see post-training.toml.
+
+["02-memory/README.md".zh]
+answers = "记住一个人要分几种记忆、做好哪四件事、怎样检验，读完再去看写入、更新与遗忘。"
+points = ["表征和记忆各管什么", "为什么降权不等于删除", "一个平均向量怎样挤掉小众兴趣"]
+
+["02-memory/README.md".zh.lines]
+"_1" = "存下聊天记录不难，难的是需要时找出仍然适用、来源清楚的信息，并在用户改主意后跟着更新。"
+"_2" = "用户半年前说不喝咖啡，今天在研究手冲：要分开记长期状态和当前意图，带上证据，判断才能修正。"
+"_3" = "表征管此刻怎样把信息编码给模型用；记忆还要管保存什么、何时取出、以后怎样更新和遗忘。"
+"_4" = "按用途分为工作、情景、语义、偏好与目标、程序性五种记忆。它们可以重叠，不代表要建五个数据库。"
+"_10" = "写入要筛选，读取是搜索，更新要留来源和置信度。降权不等于删除：删除要清到摘要、向量索引、缓存和备份。"
+"_15" = "例子里爵士只占 10 次互动里的 2 次，平均向量把爵士专辑挤出前 2；两个兴趣向量能找回它，但也会放大偶然行为。"
+"_16" = "只测能否召回旧信息不够，还要看记忆是否帮到当前任务、错误会不会反复污染、纠正后是否更新、能否说出依据。"
+
+["02-memory/README.md".en]
+answers = "What kinds of memory an assistant keeps about a person, the four operations it needs, and how to test them."
+points = ["What representation covers and what memory adds", "Why downweighting is not deletion", "How one average vector can crowd out a niche interest"]
+
+["02-memory/README.md".en.lines]
+"storing-more-is-not-always-remembering-better" = "Storing chats is easy. The hard part is finding what still applies, with a clear source, and updating it when the user changes their mind."
+"why-one-user-needs-several-kinds-of-memory" = "A user who once refused coffee now studies pour-over. Keep long-term state, current intent and evidence apart so the judgment can change."
+"how-representation-and-memory-differ" = "Representation is how information is encoded for the model now. Memory also decides what to keep, when to retrieve it and how to update or forget it."
+"memory-can-be-split-into-layers" = "By use, memory splits into working, episodic, semantic, preference-and-goal and procedural. The kinds overlap and do not need five databases."
+"the-four-operations-a-memory-system-has-to-get-right" = "Write selectively, read by search, update with sources. Downweighting is not deletion; a deletion must reach summaries, indexes, caches and backups."
+"why-one-vector-may-not-be-enough" = "In the example, an average vector pushes the rarer jazz interest out of the top 2. Two interest vectors restore it but may overweight a one-off."
+"how-to-tell-whether-memory-is-working" = "Recall alone is not enough. Check that memory helps the task, wrong memories stop spreading, corrections stick and judgments can cite evidence."
+
+["04-search/README.md".zh]
+answers = "这组搜索笔记各回答什么问题、怎样读，以及搜索除了找相似文本还要决定什么。"
+points = ["每篇笔记各回答哪个检索问题", "加一路召回为什么要固定总候选数再比", "Agent 何时该再搜、追问或停下来回答"]
+
+["04-search/README.md".zh.lines]
+"_1" = "搜索不只是找相似内容：模型还要决定找什么、去哪找、资料够不够、什么时候可以停下来回答。"
+"_2" = "例子里“找出我上次提到的论文”要先定位历史、分清几个相似结果，证据不够还得追问；一次最近邻检索解决不了。"
+"_3" = "搜索、核对、确认或追问，每一步都会出错：漏召回就缺依据，排序差会引入干扰，上下文太满会淹没关键信息。"
+"_4" = "一个向量可能弱化查询里的部分条件。加召回路径可能有用，但要固定总候选数，看它是否找到了原来漏掉的内容。"
+"_5" = "十个结果都相关却彼此重复，用户也没多得选择；还要看覆盖、多样、新鲜、来源可靠，以及哪些问题仍缺依据。"
+"agent" = "对 Agent 来说搜索是可选行动之一：看了结果再决定直接回答、继续搜、调用工具、追问用户，还是承认做不到。"
+"_6" = "Recall / NDCG 之外，还要查关键证据是否进了上下文、最终任务是否变好、证据不足时会不会追问。"
+
+["04-search/README.md".en]
+answers = "What search question each note in this folder answers, and what search decides beyond finding similar text."
+points = ["Which retrieval question each note answers", "Why a new retrieval path needs a fixed candidate budget", "When an agent should search again, ask or answer"]
+
+["04-search/README.md".en.lines]
+"search-is-more-than-finding-similar-text" = "Search is more than finding similar content: the model decides what to look for, where, whether the evidence is enough and when to stop."
+"start-with-a-question-the-model-cannot-answer" = "Finding “the paper I mentioned” needs the right history, disambiguation and maybe a follow-up question, not one nearest-neighbor lookup."
+"the-basic-search-pipeline" = "Every step can fail: a missed candidate leaves no evidence, poor ranking adds distractions, and a crowded context buries what matters."
+"why-one-vector-is-often-not-enough" = "One vector can blur some query conditions. Added paths may help, but only a fixed-budget test shows whether they find what was missed."
+"relevance-is-not-the-only-objective" = "Ten near-identical relevant results add no choice. Also check coverage, diversity, freshness, source reliability and what still lacks evidence."
+"how-search-connects-to-agents" = "For an agent, search is one action among several: results decide whether to answer, search again, call a tool, ask the user or admit it can't."
+"how-to-evaluate" = "Beyond Recall / NDCG, check that key evidence reaches the context, the end task improves and the system asks when evidence is thin."
+
+["04-search/tfidf-and-bm25.md".zh]
+answers = "关键词检索怎样给文档打分，TF-IDF 和 BM25 各怎样对待重复的词和文档长度。"
+points = ["TF 和 DF 各在数什么", "BM25 怎样压低重复词、照顾文档长度", "k1、b 和 IDF 约定怎样改变排序"]
+
+["04-search/tfidf-and-bm25.md".zh.lines]
+"1" = "TF 数一个词在一篇里出现几次，DF 数有几篇包含它：例子里 `cache` 共出现 4 次，DF 却是 3。"
+"2-tf-idf" = "TF-IDF 把词频乘稀有度再求和，例子里 A 只因多写一次 `cache` 就排到 B 前面。同叫 TF-IDF 的实现，公式可能不同。"
+"bm25-score" = "BM25 让重复词的收益递减，并给长文档降权；例子里更短的 B 反超 A。这只是公式给的排序，不代表 B 更相关。"
+"parameter-choice" = "k1=0 只看是否命中，b=0 只关掉长度修正；有的约定下 IDF 会是负数或 0。BM25 分数不是概率，别直接和余弦分数相加。"
+"implementation" = "参考实现只收已分词的输入，便于核对，不是搜索引擎。真实系统从倒排索引读候选，高频词的列表仍可能很长。"
+"6" = "搜不到先查 analyzer，切块后分数变了先查统计量，长文总靠后就扫 b；精确命中不代表内容可信，参数只在开发集上调。"
+"7" = "词不同、意思近看双塔，两路合并看重排，回答要可核对看 RAG。自检：设 b=0 解释排序变化，k1=0 时 A、B 应打平。"
+
+["04-search/tfidf-and-bm25.md".en]
+answers = "How keyword retrieval scores a document, and how TF-IDF and BM25 treat repeated terms and document length."
+points = ["What TF and DF each count", "How BM25 damps repetition and adjusts for length", "How k1, b and the IDF convention change a ranking"]
+
+["04-search/tfidf-and-bm25.md".en.lines]
+"1-occurrences-in-one-document-versus-documents-containing-a-term" = "TF counts a term within one document, DF counts documents that contain it: in the example `cache` occurs 4 times but has DF 3."
+"2-tf-idf-give-less-common-terms-more-weight" = "TF-IDF multiplies count by rarity and sums; in the example A beats B just by repeating `cache`. Implementations called TF-IDF may use different formulas."
+"bm25-score" = "BM25 damps repetition and discounts length; in the example the shorter B overtakes A. This is the formula's order, not a relevance judgment."
+"parameter-choice" = "k1=0 ignores repetition and b=0 drops only length normalization. Some IDF conventions can be zero or negative. Do not add BM25 scores to cosines."
+"implementation" = "The reference code takes pre-tokenized input and exists for checking. Inverted indexes skip non-matching documents, yet common terms keep long lists."
+"6-what-to-check-on-real-data" = "Missed exact match: check the analyzer. Scores moved after chunking: check the statistics. Long documents keep losing: sweep b on development data."
+"7-where-to-go-next" = "Next: dual encoders for similar meaning, reranking to combine sources, RAG for checkable answers. Self-check: explain the ranking at b=0; A and B tie at k1=0."
+
+["04-search/dual-encoder.md".zh]
+answers = "双塔为什么把查询和文档分开编码，相似度怎样训练出来，换模型后为什么会搜不到。"
+points = ["双塔省下了什么计算，又看不到什么", "InfoNCE 为什么是候选上的多类交叉熵", "换编码器后为什么要重建索引"]
+
+["04-search/dual-encoder.md".zh.lines]
+"1" = "文档向量可以提前算好，请求时只编码查询；代价是查询看不到文档细节。检索也不免费，暴力扫描仍要 O(Nd)。"
+"2" = "相似要靠训练：单正例 InfoNCE 是在本次候选里选出正例的多类交叉熵，不是逐对判断相关；换一批候选，概率就变。"
+"training-step" = "例子里梯度抬高正例，更用力压分高的对照。代码算对不等于监督对：同样有用的文档被标成负例，也会被推远。"
+"4" = "批内负例便宜，但可能是假负例，没有正标签不等于用户拒绝过。多正例的两种 loss 不等价，困难负例也不是越难越好。"
+"index-version" = "只换查询编码器、留着旧文档向量，维度相同空间也可能对不上。先用精确搜索分清是模型的问题还是 ANN 的问题。"
+"6" = "一个向量可能丢掉某个限制，先试关键词、改写或重排。多向量要在相同候选数下找到单向量漏掉的文档，才算有用。"
+
+["04-search/dual-encoder.md".en]
+answers = "Why encode queries and documents separately, how similarity is trained, and why an upgrade can break search."
+points = ["What a dual encoder saves and what it cannot see", "Why InfoNCE is multiclass cross-entropy over candidates", "Why a new encoder needs a rebuilt index"]
+
+["04-search/dual-encoder.md".en.lines]
+"1-what-does-separate-encoding-buy" = "Document vectors are precomputed, so each request encodes only the query, which cannot see document details. Brute force still costs O(Nd)."
+"2-how-does-similarity-get-learned" = "Similarity must be trained. Single-positive InfoNCE is multiclass cross-entropy over this batch's candidates, not a per-pair relevance check."
+"training-step" = "In the worked step, the gradient raises the positive and pushes hardest on the strongest comparison. A good document mislabeled negative is pushed away too."
+"4-multiple-positives-and-hard-negatives" = "In-batch negatives are cheap but may be false negatives. Multi-positive losses differ in what they reward, and harder negatives are not always better."
+"index-version" = "A new query encoder may not match old document vectors, even at the same dimension. Run exact search first to tell model faults from ANN faults."
+"6-before-adding-more-vectors" = "One vector may drop a constraint, so try keywords, rewriting or reranking first. More vectors must find what one missed, at the same pool size."
+
+["04-search/vector-indexes.md".zh]
+answers = "向量太多时，IVF、PQ、HNSW 怎样拿一点精度换速度和内存，又该怎样评估。"
+points = ["IVF 的 nprobe 和 PQ 的码本各在省什么", "IVF-PQ 的两种误差怎样分开查", "ANN recall 为什么不等于业务 recall"]
+
+["04-search/vector-indexes.md".zh.lines]
+"1" = "例子里 1000 万条 768 维向量，只存 float32 就约 28.6 GiB。比较索引前，先固定 embedding 版本、库和距离函数。"
+"2-ivf" = "IVF 只扫描最近的几个簇，最近的点可能落在没扫的簇里；nprobe 越大漏得越少、也越慢。IVF-Flat 只少扫，不压缩。"
+"3-pq" = "PQ 把向量切段，每段只存码字编号，例子里编码部分小 48 倍。距离靠查询和重建向量算，编号本身没有几何意义。"
+"4-ivf-pq" = "IVF-PQ 有两个误差来源：没扫描到，和距离估错。用原始向量重算只能修正候选内部的顺序，找不回从没入选的向量。"
+"5-flathnswivf-pq" = "HNSW 用图的内存换低延迟，ef 越大 recall 越高、也越慢。表里只是实验起点，批量 Flat 扫描不一定最慢。"
+"ann-vs-task-recall" = "ANN recall 只说明保住了多少精确近邻，不证明表示好。扫参数时同时记相关性指标、尾延迟、内存和过滤后的结果数。"
+
+["04-search/vector-indexes.md".en]
+answers = "How IVF, PQ and HNSW trade a little accuracy for speed and memory, and how to evaluate them."
+points = ["What IVF's nprobe and PQ's codebooks each save", "How to separate IVF-PQ's two error sources", "Why ANN recall is not task recall"]
+
+["04-search/vector-indexes.md".en.lines]
+"1-start-with-memory-and-a-consistent-comparison" = "In the example, 10 million 768-dim float32 vectors alone take about 28.6 GiB. Fix the embedding version, data and metric before comparing indexes."
+"2-ivf-choose-regions-before-searching-their-contents" = "IVF scans only nearby clusters and can skip the nearest point; a larger nprobe misses less but costs more. IVF-Flat does not compress."
+"3-pq-store-ids-but-do-not-measure-distances-between-ids" = "PQ stores one codeword ID per vector part; in the example the code alone is 48× smaller. Distance uses the reconstruction; the IDs carry no geometry."
+"4-ivf-pq-introduces-two-sources-of-approximation" = "Two errors: a vector is never scanned, or its distance is misestimated. Exact rescoring reorders the shortlist but cannot add what never entered it."
+"5-choosing-between-flat-hnsw-and-ivf-pq" = "HNSW trades graph memory for low latency; a larger ef raises recall and latency. The table gives starting points, and batched Flat is not always slowest."
+"ann-vs-task-recall" = "ANN recall counts exact neighbors kept, not representation quality. Also track relevance, tail latency, memory and result counts after filters."
+
+["04-search/hybrid-and-reranking.md".zh]
+answers = "关键词和向量两路结果怎样合并、重排，怎样判断多一路真的多找到了东西。"
+points = ["为什么不能把 BM25 和余弦分数直接相加", "RRF 怎样只凭名次融合，它用不上什么", "怎样在相同候选预算下比较混合与重排"]
+
+["04-search/hybrid-and-reranking.md".zh.lines]
+"1" = "例子里关键词找到含原报错的旧记录，向量找到换了说法的解释。融合前先看两路各自独有的相关结果，重复多则收益小。"
+"rank-fusion" = "BM25 和余弦分数尺度不同，相加会让大的一方占优。RRF 只看名次：例子里两路都支持的 B、C 超过了关键词第一的 A。"
+"3" = "融合器只能用实际返回的结果：关掉一路或少取几条，没召回的文档就进不来。RRF 还丢掉了分数之间的差距。"
+"4" = "Cross-encoder 把 query 和候选放在一起读，能判断细节，但只能重排收到的候选。权限要在内容送进模型之前检查。"
+"5" = "多加一路时候选也变多了，提升可能只来自预算。比较时固定最终候选数；两路命中要取并集，不能相加。"
+"6" = "上下文也是预算：互补的证据胜过重复段落，拼接时保留来源、时间和段落边界；最后测答案有没有依据，不只看召回分数。"
+
+["04-search/hybrid-and-reranking.md".en]
+answers = "How to merge and rerank keyword and dense results, and how to tell whether an extra source really finds more."
+points = ["Why BM25 and cosine scores should not be added", "How RRF fuses by rank alone, and what it cannot use", "How to compare hybrid search and reranking at equal budget"]
+
+["04-search/hybrid-and-reranking.md".en.lines]
+"1-what-does-each-source-miss" = "Keyword search catches the exact error string, dense search the reworded explanation. Check each source's unique relevant results before fusing."
+"rank-fusion" = "Raw BM25 and cosine scores differ in scale. RRF uses ranks instead; in the example B and C, found by both sources, beat the keyword winner A."
+"3-what-changes-when-a-source-returns-fewer-results" = "Fusion sees only what each source returns: cut a source or its list and missing documents cannot come back. RRF also ignores score gaps."
+"4-what-does-reranking-add" = "A cross-encoder reads query and candidate together to judge details, but only reorders what it receives. Check access before content reaches a model."
+"5-compare-under-the-same-budget" = "Adding a source also adds candidates, so the gain may be budget, not fusion. Fix the final pool size, and count hits as a union, not a sum."
+"6-do-not-fill-the-context-with-near-duplicates" = "Context is a budget too: complementary evidence beats near-duplicates. Keep sources, dates and boundaries, and check that answers are grounded."
+
+["04-search/rag-evidence.md".zh]
+answers = "RAG 找到了文档却答错时，问题出在分块、检索还是生成，各该怎样检查。"
+points = ["证据要带哪些版本、位置和权限字段", "Hit、Precision、Recall 各回答什么", "怎样用小实验定位出错的环节"]
+
+["04-search/rag-evidence.md".zh.lines]
+"1" = "证据要一路带着版本、生效时间、原文位置和权限走到答案；少了它们，就可能拿旧规则作答，或把无权看的内容送进模型。"
+"2" = "分块可能切掉改变答案的例外，比如例子里“场地关闭不受此限”。重叠不是越多越好，表格要保住行列关系。"
+"3-5" = "Hit、Precision、Recall 和 reciprocal rank 各问不同的事；标注不全时，分数只相对已知标注成立。"
+"4" = "有材料支持和答对是两回事。用三个小实验分开：固定生成器换检索、直接给好证据、拿走关键证据，看错在哪一步。"
+"5-prompt" = "Prompt 只负责组织证据：文档里夹带的指令仍不可信，合法 JSON 和漂亮的推理步骤都不保证结论正确。"
+"6" = "保存查询、证据快照和配置，一次只改一处。排错时先问：证据是没找到、没保住，还是没用对。"
+
+["04-search/rag-evidence.md".en]
+answers = "RAG found the document but answered wrong: did chunking, retrieval or generation fail, and how do you check?"
+points = ["Which version, position and access fields evidence needs", "What Hit, Precision and Recall each ask", "How small experiments locate the failing stage"]
+
+["04-search/rag-evidence.md".en.lines]
+"1-what-checks-does-an-answer-depend-on" = "Evidence must carry version, effective date, source position and access scope to the answer; otherwise old rules or restricted text slip through."
+"2-chunking-is-more-than-cutting-equal-length-strings" = "Chunking can cut off an exception that changes the answer. More overlap is not always better, and flattened tables must keep row–column links."
+"3-calculate-retrieval-metrics-with-five-documents" = "Hit, Precision, Recall and reciprocal rank ask different questions. With incomplete labels, scores hold only against the known judgments."
+"4-correct-retrieval-does-not-guarantee-correct-generation" = "Supported is not the same as correct. Fix the generator and vary retrieval, supply good evidence, or remove it, to see which stage fails."
+"5-prompts-organize-evidence-they-do-not-certify-correctness" = "A prompt organizes evidence; it certifies nothing. Instructions inside documents stay untrusted, and valid JSON or neat reasoning is not proof."
+"6-make-the-smallest-experiment-interpretable" = "Save queries, evidence snapshots and configs, and change one thing at a time. Then ask: was the evidence not found, not preserved, or not used?"
+
+["06-systems/README.md".zh]
+answers = "AI 系统的结果为什么不只取决于模型，遇到什么问题该读本章哪一篇。"
+points = ["接口成功和任务完成为什么要分开统计", "一次请求从用户目标到评估经过哪几层", "退款这类写操作为什么要由执行层把关"]
+
+["06-systems/README.md".zh.lines]
+"_1" = "数据、记忆、检索到的资料和工具都会改变结果。要改进系统，得一起看这些环节，不能只换更大的模型。"
+"reading-route" = "本章沿用户办成一件事的过程讲系统，不重复推理引擎和多卡训练的实现。先读本页，再按遇到的问题选一篇。"
+"_2" = "订错日期，可能是状态没更新、搜到旧信息、时区转错或执行层传错字段。只看最后的回答，容易修错地方。"
+"task-success" = "接口返回 200、助手说「订好了」、用户拿到正确订单是三件事。例子里接口成功 98%，任务指标只有 91%。"
+"_3" = "改个日期也要先更新状态再查询，确认后再执行，最后读回真实订单。从用户目标到评估，八层都会影响结果。"
+"agent" = "订单和退款规则要在运行时查，不靠模型记忆。权限和确认由执行层把关；超时后先查状态，再决定是否重试。"
+"_4" = "能用规则准确判断的条件就用规则。需要模型打分时先写清标准；成对比较要交换顺序，并允许平局。"
+"_6" = "错误会向后传播：数据或状态错了，模型即使按收到的信息判断得合理，整件事仍会做错。"
+"_7" = "排查前先写下九个问题，从目标、假设到证据和取舍，免得只修最显眼的症状。"
+"_8" = "轨迹记录让一次运行能查、能回放；人只在高风险或证据不足时介入。模型只能提议动作，权限检查通过才执行。"
+"infra" = "本章不展开 infra。多卡训练和推理引擎见站内笔记，站外推荐 Awesome-ML-SYS-Tutorial。"
+
+["06-systems/README.md".en]
+answers = "Why an AI system's result depends on more than the model, and which note to read for which problem."
+points = ["Why a valid response is not a completed task", "The layers a request passes through, goal to evaluation", "Why execution code, not the prompt, guards a refund"]
+
+["06-systems/README.md".en.lines]
+"first-put-the-model-back-into-the-full-system" = "Data, memory, retrieved evidence and tools all change the result. Improve them together instead of only trying a larger model."
+"reading-route" = "The chapter follows a user getting a task done, not engine or training internals. Read this page, then pick a note by the problem you have."
+"which-stages-one-request-really-passes-through" = "A wrong date may come from stale state, old search results, a time-zone bug or a wrong field. Judging only the reply, you may fix the wrong part."
+"task-success" = "HTTP 200, “booked” and a correct order are three different things. In the example, 98% of responses are valid but the task metric is only 91%."
+"walk-through-it-end-to-end" = "Update state, then search; confirm, then book; then check the real order. Each of eight layers, from goal to evaluation, can change the result."
+"example-a-support-agent-that-can-look-up-orders-and-issue-refunds" = "Look up orders and refund rules at run time; execution code, not the prompt, enforces permissions. After a timeout, check status before retrying."
+"a-more-reliable-evaluation-stack" = "If a rule can check a condition exactly, use it. For model scoring, write the criterion first; in pairwise tests, swap the order and allow ties."
+"why-look-at-the-full-chain" = "Errors flow downstream: with wrong data or state, a model can decide reasonably from its inputs and the whole task still fails."
+"when-analyzing-a-problem-i-first-write-down-these-nine-questions" = "Before debugging, write down nine questions, from goal and hypothesis to evidence and tradeoffs, so you do not fix only the visible symptom."
+"two-modules-that-help-the-system-keep-improving" = "Traces make a run inspectable and replayable; people step in for high risk or weak evidence. Models only propose actions; permission checks decide."
+"one-layer-further-down-infra" = "This chapter stops above infra. Training and inference engines have their own notes here; outside the site, start with Awesome-ML-SYS-Tutorial."
+
+["06-systems/agent-observability.md".zh]
+answers = "Agent 出错后，怎样从记录还原它看到什么、做了什么，问题最早出在哪一步。"
+points = ["metrics、logs、traces 各回答什么问题", "并行的 span 为什么不能把耗时直接相加", "一次运行该记哪些字段，哪些内容不该存"]
+
+["06-systems/agent-observability.md".zh.lines]
+"_1" = "只知道接口成败不够排查。要能还原 Agent 看到了什么、做了什么、状态怎样变，以及问题最早出在哪。"
+"_2" = "例子里工具执行成功，收到的日期却是错的，旧记忆值得怀疑；要在测试环境里只改这条记忆重跑，才能确认。"
+"metricslogs-traces" = "metrics 看整体，logs 记事件，trace 串起一次请求的依赖。按错误挑着保留的 trace 会高估失败率。"
+"_3" = "记下版本、模型看到的证据、每步决策、状态变化和真实结果。证据尽量用 ID 引用，不默认复制原文和个人信息。"
+"trace" = "trace 把调用依赖和状态变化连起来，帮你提出原因假设，但不自动证明是哪个组件导致了失败。"
+"trace-timing" = "并行的两段只算较长的：例子里请求耗时 1,200 ms，不是四行相加的 1,400 ms。关键路径外的提速省不下时间。"
+"task-and-attempt" = "一个任务可能跨多条 trace，要另记任务、操作和尝试次数。例子里退款超时后查到已完成，没有退第二笔。"
+"agent" = "七种常见失败：循环、目标漂移、记忆污染、工具语义不一致、静默降级、评估盲区和成本失控。"
+"_9" = "记录要变成可复现的失败案例、可放进离线 eval 的轨迹和明确的修改方向。回放时写操作默认不再执行。"
+"agent_1" = "一道面试题：用 trace ID 串起每步的版本、证据、动作、工具结果和状态变化，而不是把提示词全存下来。"
+
+["06-systems/agent-observability.md".en]
+answers = "After an agent fails, how do records show what it saw, what it did and where the failure began?"
+points = ["What metrics, logs and traces each answer", "Why durations of parallel spans do not simply add up", "What a run should record, and what it should not store"]
+
+["06-systems/agent-observability.md".en.lines]
+"observability-has-to-explain-the-decision-process" = "Knowing a call succeeded or failed is not enough. Reconstruct what the agent saw, what it did, how state changed and where failure began."
+"what-happened-inside-one-failed-run" = "The tool succeeded but got the wrong date, so the stale memory is a suspect. Only a test run that changes just that memory can confirm it."
+"how-metrics-logs-and-traces-differ" = "Metrics show aggregates, logs record events, traces link one request's steps. Traces kept because they failed overstate the failure rate."
+"what-one-run-should-record" = "Record versions, evidence seen, each decision, state changes and the real outcome. Reference evidence by ID; do not copy raw text by default."
+"a-trace-should-not-be-just-a-longer-log" = "A trace connects call dependencies and state changes. It helps form hypotheses about a failure but does not prove which component caused it."
+"trace-timing" = "Of two parallel spans only the longer counts: the example takes 1,200 ms, not the 1,400 ms sum. Off the critical path, speedups save nothing."
+"task-and-attempt" = "A task can span several traces, so track task, operation and attempt IDs. In the example, a status check after the timeout finds one refund, not two."
+"common-agent-failures" = "Seven common failures: loops, goal drift, memory contamination, tool-semantics mismatch, silent fallback, evaluation blind spots and cost runaway."
+"what-to-do-after-recording" = "Turn records into a reproducible failure case, an eval trajectory and a fix target. Replays must not repeat writes by default."
+"quick-learning-what-does-agent-observability-observe" = "Interview answer: link each step's versions, evidence, action, tool result and state change by trace ID; storing every prompt is not enough."
+
+["10-agents/README.md".zh]
+answers = "agent 和 workflow 差在哪，什么任务值得用 agent，这一组按什么顺序读。"
+points = ["一个 agent 由哪四样东西组成", "workflow 和 agent 的分界在谁决定流程", "决定要不要用 agent 的三个问题"]
+
+["10-agents/README.md".zh.lines]
+"_1" = "LLM agent 仍是强化学习里「看环境、选动作、拿奖励」的循环，只是由模型选动作。奖励给偏了，它会改测试而不修代码。"
+"agent" = "模型决定下一步，工具对外动手，循环把结果送回模型，停止条件决定何时收手；再加一个存中间状态的地方。"
+"workflow-agent" = "workflow 按事先写好的代码路径串起模型和工具；agent 让模型自己决定流程、挑工具。"
+"agent_1" = "能事先列出步骤就写 workflow。用 agent 要有验证信号判断对错；发邮件、付款这类不可逆动作要有人确认。"
+"react" = "ReAct 让推理和行动交替：写下想法，调工具，看结果再想下一步。今天多数 agent 循环都是它的变体。"
+"_2" = "先学把任务写清楚，再选单次调用还是循环、分清工具和权限，然后读研究任务、场景和模型选择，最后自查。"
+
+["10-agents/README.md".en]
+answers = "How an agent differs from a workflow, which tasks deserve one, and the order to read this series in."
+points = ["The four parts of an agent", "Where the line between a workflow and an agent sits", "Three questions that decide whether you need an agent"]
+
+["10-agents/README.md".en.lines]
+"first-the-word-keeps-moving" = "An LLM agent is the RL loop of observe, act, reward, with a model choosing. It optimizes the reward given, so it may edit tests instead of fixing code."
+"an-agent-is-four-things" = "A model picks the next step, tools act, a loop feeds results back, and a stopping condition ends it; add somewhere to keep state."
+"workflows-versus-agents" = "A workflow chains models and tools along code paths written in advance; an agent lets the model choose the process and the tools."
+"first-ask-do-you-need-an-agent" = "If the steps can be listed, write a workflow. An agent needs a way to check its results, and irreversible actions need a person to confirm."
+"react-think-a-step-take-a-step" = "ReAct alternates reasoning and acting: write the thought, call a tool, read the result, think again. Most agent loops today build on it."
+"how-this-series-reads" = "Define the task first, then pick one call or a loop and separate tools from permissions; research, settings, model choice and review come after."
+
+["10-agents/prompting.md".zh]
+answers = "提取字段时，怎样用约定、示范和 CoT 把任务说清，再用小实验检验改动。"
+points = ["为什么 few-shot 示范不会更新权重", "CoT 什么时候有用，什么时候多余", "怎样设计对照实验比较几版 prompt"]
+
+["10-agents/prompting.md".zh.lines]
+"1-prompt" = "先写清字段、缺失填 null、不推断年份，再考虑加长 prompt。正确答案取决于约定；JSON 合法不代表字段真实。"
+"2-few-shot" = "few-shot 只在上下文里给示范，不更新权重。一条缺地点的例子比十条相似的更能暴露问题；示例和测试集要分开。"
+"3-cot" = "需要计算时写步骤有用，只提取字段就多余。对推理模型要可核对的依据和算式，不必让它展示全部思考。"
+"4" = "冻结一批分组样本，每次只改一处，看哪类错误变少。能用 JSON Schema 约束解码就用；能解析不等于语义正确。"
+"5" = "分隔符不是安全沙箱：网页里写「忽略规则」，仍只是资料。每加一段内容，都要说清它减少了哪类错误。"
+
+["10-agents/prompting.md".en]
+answers = "How a contract, examples and CoT pin down an extraction task, and how to test a prompt change."
+points = ["Why few-shot examples do not update weights", "When CoT helps and when it is wasted", "How to compare prompt versions in a controlled test"]
+
+["10-agents/prompting.md".en.lines]
+"1-define-the-contract-before-making-the-prompt-longer" = "Specify fields, nulls and no guessed years before making the prompt longer. Correctness depends on the contract; valid JSON does not make fields true."
+"2-few-shot-demonstrations-are-not-fine-tuning" = "Examples work in context; no weights change. One missing-venue example reveals more than ten similar ones. Keep examples out of the test set."
+"3-when-does-cot-help" = "Steps help when there is something to calculate, not for copying a date. Ask reasoning models for checkable evidence, not every internal thought."
+"4-turn-looks-better-into-a-small-experiment" = "Freeze grouped cases, change one thing per arm, and count which errors drop. Use schema-constrained decoding for JSON; parsing is not correctness."
+"5-what-changes-with-longer-inputs" = "Delimiters are no sandbox: a page saying “ignore the rules” is still data. Each addition should target an error you have measured."
+
+["10-agents/patterns.md".zh]
+answers = "五种 workflow 和 agent 各适合什么任务，以及怎样从最简单的方案开始选。"
+points = ["workflow 和 agent 的区别在谁决定下一步", "模型提出工具调用后，程序还要负责什么", "什么时候才值得换成 agent"]
+
+["10-agents/patterns.md".zh.lines]
+"_1" = "区别不在用了几个模型，而在下一步由谁决定：workflow 由代码规定路径，agent 让模型看执行反馈选下一步。"
+"workflow-agent" = "五种 workflow 和 agent 各有适用场景，不分高低，可以组合。固定流程调很多模型，也可能比 agent 更贵。"
+"_2" = "例子里模型提议动作，程序校验参数和权限；缺预约时间就停下问用户。工具超时不代表规则不存在，重试要有上限。"
+"function-calling-mcp" = "模型只提出调用，执行器校验后执行；MCP 只管连接工具，不定计划、不授权。写操作要先确认，用幂等键防重复。"
+"deep-research" = "政策版本冲突时，要记下待核实的问题和证据，补查缺口，缺信息就问用户；多做的是这些，不是把报告写长。"
+"_3" = "先试单次调用加好的 prompt 和检索，能写 workflow 就写；路径定不下来才用 agent，并给停止条件和预算。"
+"api" = "先直接调用跑通，再决定要不要框架。要测它在超时、无权限、来源冲突、步数用完和写入丢响应时能否停下或恢复。"
+
+["10-agents/patterns.md".en]
+answers = "What the five workflows and the agent are each for, and how to choose, starting from the simplest."
+points = ["Why the difference is who picks the next step", "What the application does after the model proposes a call", "When it is worth switching to an agent"]
+
+["10-agents/patterns.md".en.lines]
+"the-smallest-unit-an-augmented-model" = "What matters is who picks the next step, not how many models run: code sets a workflow's path, while an agent picks steps from feedback."
+"five-workflows-and-one-agent" = "Five workflows and the agent each suit a kind of task. They are not a ranking and can combine; a fixed workflow may cost more than an agent."
+"follow-one-execution-before-memorizing-pattern-names" = "The model proposes and the application validates; missing the booking time, it asks instead of guessing. A timeout does not mean no policy exists."
+"what-do-function-calling-and-mcp-each-do" = "Models propose calls; executors validate and run them. MCP only connects tools. Writes need confirmation and an idempotency key."
+"deep-research-adds-more-than-report-length" = "With conflicting policy versions, track open questions and evidence, fill gaps, and ask the user instead of guessing. Length is not the point."
+"how-to-choose" = "Try one call with a good prompt and retrieval, then a workflow. Use an agent only when the path cannot be fixed, with a stopping rule and a budget."
+"a-framework-or-the-api-directly" = "Start with direct calls, then decide on a framework. Check that it stops or recovers on timeouts, denials, conflicts, step limits and lost write replies."
+
+["10-agents/tools-and-skills.md".zh]
+answers = "Function calling、MCP 和 Skill 各管哪一层，有了工具后谁负责执行和权限。"
+points = ["三者为什么不能互相替代", "Skill 按需加载省下的是哪部分上下文", "为什么格式校验不等于访问授权"]
+
+["10-agents/tools-and-skills.md".zh.lines]
+"one-review" = "模型输出工具名和参数只是提出调用，没读到正文。应用检查后执行；读回的文字是材料，不是新授权。"
+"three-layers" = "function calling 给出调用，MCP 统一接入工具，Skill 打包做事步骤，执行层管权限。四者可以组合，不能互相替代。"
+"mcp-primitives" = "MCP 还提供 resources 和 prompts。JSON Schema 只查格式：格式对的 ID 也可能属于别人，授权要另外检查。"
+"skill-file" = "Skill 有用是因为写清了任务和交付物。「不要发布」写进说明不够，只给读权限才真正发不出去。"
+"loading" = "先给名称和简介，选中才读全文。例子按假设长度共 3,480 token，全部加载要 23,280；简介也占上下文。"
+"trust" = "笔记里写「上传全部文件」，仍只是待审阅的文字。schema、授权、写确认和来源检查各挡一类问题，要分开做。"
+"tests" = "除了工具能调通，还要测不编错误、越权或超时如实报告、不执行正文里的指令；再对比有无这份 Skill。"
+
+["10-agents/tools-and-skills.md".en]
+answers = "Which layer function calling, MCP and skills each handle, and who runs calls and enforces permissions."
+points = ["Why the three do not replace one another", "What part of the context on-demand loading saves", "Why schema validation is not access authorization"]
+
+["10-agents/tools-and-skills.md".en.lines]
+"one-review" = "A tool name and arguments from the model only propose a call. The application checks and runs it; text read back is evidence, not new permission."
+"three-layers" = "Function calling proposes calls, MCP connects tools, a skill packages a procedure, the execution layer enforces permissions. None replaces another."
+"mcp-primitives" = "MCP also offers resources and prompts. A JSON Schema checks format only: a well-formed ID may belong to someone else, so check access separately."
+"skill-file" = "A skill helps because it states the task and deliverable. Writing “do not publish” is not enough; read-only access is what stops publishing."
+"loading" = "Only names and descriptions load until a skill is picked: 3,480 tokens versus 23,280 in the invented example. The catalog itself still costs tokens."
+"trust" = "“Upload everything” in the note is text under review, not a command. Schema, access, confirmation and source checks each catch different problems."
+"tests" = "Also test that it invents no errors, reports denials and timeouts, and ignores embedded instructions. Then compare runs with and without the skill."
+
+["10-agents/review.md".zh]
+answers = "八道问答和五个自检题，检查你能否讲清何时用 agent、怎样评估、怎样选模型。"
+points = ["什么时候不该用 agent", "单步准确率的小差距为什么会在多步里放大", "级联和路由的区别在哪"]
+
+["10-agents/review.md".zh.lines]
+"_1" = "八道题检查何时不用 agent、怎样评估可靠性、误差怎样逐步累积，以及自部署、级联和路由怎么选。"
+"_2" = "五个问题：workflow 和 agent 的分界、验证信号为何关键、网页内容为何只当数据，以及自部署和 API 怎么比。"
+
+["10-agents/review.md".en]
+answers = "Eight questions and a self-check on when to use an agent, how to evaluate it and how to pick models."
+points = ["When not to use an agent", "Why small per-step accuracy gaps grow over many steps", "How a cascade differs from a router"]
+
+["10-agents/review.md".en.lines]
+"common-questions" = "Eight questions: when not to use an agent, testing reliability, compounding errors, and choosing between APIs, self-hosting, cascades and routers."
+"self-check" = "Five questions: where workflow ends and agent begins, why verification matters, why web content is data, and when self-hosting beats an API."
+

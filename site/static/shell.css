@@ -8,8 +8,8 @@
   --top-h: 60px;
   --side-w: 268px;
   --rail-w: 232px;
-  --side-bg: #F7F7F5;
-  --side-hover: #EEEFF1;
+  --side-bg: #EEEAE1;
+  --side-hover: #E5E0D4;
   --star: #E2A100;
   --good: #1E9A69;
   --radius-card: 12px;
@@ -496,25 +496,84 @@
 :root:root .prose .topic-row--deep { padding-left: 36px; border-top-style: dashed; }
 :root:root .prose .topic-row--deep > a strong { font-size: 14.5px; font-weight: 400; color: var(--ink-soft); }
 :root:root .prose .topic-row--deep > a:hover strong { color: var(--ember); }
-.lib-deep-li { list-style: none; }
-.lib-deep > summary {
-  display: flex; align-items: center; height: 26px; margin-left: 42px; padding: 0 10px 0 20px; border-radius: 8px;
-  position: relative; color: var(--faint); font-size: 12.5px; cursor: pointer; list-style: none;
+/* the sidebar fold: a small "深入 N" tag at the end of the core note's row; deep dives hang under it on a dashed line */
+:root:root .lib-notes li.lib-has-deep { position: relative; }
+:root:root .lib-group > .lib-notes > li > a { color: var(--ink); font-weight: 500; }
+:root:root .lib-group > .lib-notes > li > a.active { font-weight: 600; }
+:root:root .lib-notes li.lib-has-deep > a { padding-right: 60px; }
+:root:root .lib-notes li.lib-has-deep > .lib-deep > summary {
+  position: absolute; top: 5px; right: 6px; display: flex; align-items: center; height: 21px; margin: 0; padding: 0 8px;
+  border: 1px solid var(--rule); border-radius: 11px; background: var(--paper); color: var(--muted);
+  font-size: 11.5px; font-weight: 500; cursor: pointer; list-style: none;
 }
-.lib-deep > summary::-webkit-details-marker { display: none; }
-.lib-deep > summary::before { left: 6px; }
-.lib-deep[open] > summary { color: var(--muted); }
-.lib-deep .lib-notes a { margin-left: 46px; font-size: 13px; color: var(--muted); }
-.lib-deep .lib-notes a.active { color: var(--ink); }
+:root:root .lib-notes li.lib-has-deep > .lib-deep > summary::-webkit-details-marker { display: none; }
+:root:root .lib-notes li.lib-has-deep > .lib-deep > summary::before { display: none; }
+:root:root .lib-notes li.lib-has-deep > .lib-deep > summary:hover { border-color: var(--ember); color: var(--ember); }
+:root:root .lib-notes li.lib-has-deep > .lib-deep[open] > summary { border-color: transparent; background: var(--ember-bg); color: var(--ember); }
+:root:root .lib-deep > .lib-notes { margin: 0 0 4px 42px !important; border-left: 1px dashed var(--rule); }
+:root:root .lib-deep .lib-notes a { min-height: 27px; margin-left: 2px; padding: 3px 10px; color: var(--muted); font-size: 13px; font-weight: 400; }
+:root:root .lib-deep .lib-notes a.active { color: var(--ink); font-weight: 500; }
 .crumb-deep { color: var(--muted); }
 .crumb-deep a { color: inherit; }
-:root:root .prose .note-deep { margin: 40px 0 8px; padding-top: 18px; border-top: 1px solid var(--rule); }
-:root:root .prose .note-deep h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 16px; }
-:root:root .prose .note-deep h2::before, :root:root .prose .note-deep h2::after { content: none; display: none; }
-:root:root .prose .note-deep ul { list-style: none; margin: 0; padding: 0; }
-:root:root .prose .note-deep li { margin: 0; border-top: 1px solid var(--rule); }
-:root:root .prose .note-deep li:first-child { border-top: 0; }
-:root:root .prose .note-deep a { display: block; padding: 10px 0; text-decoration: none; }
-.note-deep a strong { display: block; color: var(--ink); font-size: 15px; font-weight: 500; }
-.note-deep a span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
-.note-deep a:hover strong { color: var(--ember); }
+
+/* ---------------------------------------------------------------- round 12 · reading
+   Warm paper (the light tokens in style.css). Under the title, what the note answers; under each section
+   heading, its conclusion in one line, also listed in the right rail (site/glance). Bold sentences are
+   marked like a highlighter, so skimming the marks gives the argument. Sections are numbered; tables sit on
+   lighter cards. A note ends in one block: its deep dives, its own reading list, and the next note. */
+:root { --key-mark: rgba(126, 155, 255, .22); }
+:root[data-theme="light"] { --key-mark: rgba(46, 91, 234, .15); }
+:root:root .page-reading .article-body strong { padding: 0 1px; background: linear-gradient(transparent 60%, var(--key-mark) 60%); color: var(--ink); }
+:root:root .page-reading .article-body :is(th, td, summary, h2, h3, h4, a, figure, .method-map, .widget-body, .sec-line) strong { padding: 0; background: none; }
+
+:root:root .page-reading .article-body { counter-reset: sec; }
+:root:root .page-reading .prose .article-body > h2 { padding-top: 26px; border-top: 1px solid var(--rule); }
+:root:root .page-reading .prose .article-body > h2:not(.sec-ref) { counter-increment: sec; }
+:root:root .page-reading .prose .article-body > h2:not(.sec-ref)::before {
+  content: counter(sec, decimal-leading-zero); display: block; position: static; width: auto; height: auto; margin: 0 0 4px;
+  border: 0; background: none; color: var(--ember); font: 600 12.5px var(--mono); letter-spacing: .08em;
+}
+:root:root .page-reading .prose .article-body p.sec-line {
+  margin: -4px 0 22px; padding: 10px 14px 10px 16px; border-left: 3px solid var(--ember); border-radius: 0 8px 8px 0;
+  background: var(--ember-bg); color: var(--ink); font-size: 17px; line-height: 1.7;
+}
+:root:root .page-reading .prose .sec-line span { display: block; margin-bottom: 2px; color: var(--ember); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+:root:root .page-reading .article-body .table-wrap { padding: 6px 18px; border: 1px solid var(--rule); border-radius: 12px !important; background: var(--panel); }
+
+:root:root .page-reading .prose .note-brief { margin: 22px 0 4px; padding: 18px 22px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+:root:root .page-reading .prose .note-brief p { max-width: none; margin: 0; }
+:root:root .page-reading .prose .note-brief .brief-label { color: var(--ember); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; line-height: 1.5; }
+:root:root .page-reading .prose .note-brief .brief-then { margin-top: 14px; color: var(--muted); }
+:root:root .page-reading .prose .note-brief .brief-answers { margin-top: 4px; color: var(--ink); font-size: 18px; font-weight: 600; line-height: 1.6; }
+:root:root .page-reading .prose .brief-points { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: point; }
+:root:root .page-reading .prose .brief-points li { display: flex; gap: 10px; margin: 0; color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; counter-increment: point; }
+:root:root .page-reading .prose .brief-points li::before {
+  content: counter(point); flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 3px;
+  border-radius: 50%; background: var(--ember-bg); color: var(--ember); font: 600 11.5px var(--mono);
+}
+
+:root:root :is(.rail .toc, .mobile-toc) li.has-line a { display: block; padding-top: 6px; padding-bottom: 6px; }
+:root:root :is(.rail .toc, .mobile-toc) li.has-line b { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+:root:root :is(.rail .toc, .mobile-toc) li.has-line a > span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+:root:root :is(.rail .toc, .mobile-toc) li.has-line a.active b { color: var(--ember); }
+:root:root :is(.rail .toc, .mobile-toc) li.has-line a.active > span { color: var(--ink-soft); }
+
+:root:root .prose .note-end { margin: 48px 0 8px; padding: 22px 24px 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+:root:root .prose .note-end h2.note-end-title { margin: 0 0 12px; padding: 0; border: 0; font-size: 18px; }
+:root:root .prose .note-end h2::before, :root:root .prose .note-end h2::after { content: none; display: none; }
+:root:root .prose .note-end-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 28px; margin-bottom: 14px; }
+:root:root .prose .note-end-label { margin: 0 0 4px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+:root:root .prose .note-end ul { margin: 0; padding: 0; list-style: none; }
+:root:root .prose .note-end li { margin: 0; padding: 8px 0; border-top: 1px solid var(--rule-soft); color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+:root:root .prose .note-end .note-deep a { display: block; text-decoration: none; }
+:root:root .prose .note-end .note-deep a strong { display: block; color: var(--ink); font-size: 14.5px; font-weight: 600; line-height: 1.45; }
+:root:root .prose .note-end .note-deep a span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+:root:root .prose .note-end :is(.note-deep a:hover strong, .note-related a:hover) { color: var(--ember); }
+:root:root .prose .note-end .note-related a { color: var(--ink); font-weight: 600; text-decoration: none; }
+:root:root .prose .note-end .page-turn { max-width: none; gap: 6px 12px; margin: 0; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
+:root:root .prose .note-end .page-turn-context { grid-column: 1 / -1; font-size: 13px; }
+:root:root .prose .note-end .page-turn a { min-height: 0; gap: 2px; padding: 10px 14px; border-radius: 10px !important; background: none; box-shadow: none !important; }
+:root:root .prose .note-end .page-turn a:hover { transform: none; background: var(--rule-soft); }
+:root:root .prose .note-end .page-turn .page-turn-next { background: var(--ember-bg); }
+:root:root .prose .note-end .page-turn strong { max-width: none; font-size: 15px; }
+:root:root .prose .note-end .page-turn-context a { display: inline; }

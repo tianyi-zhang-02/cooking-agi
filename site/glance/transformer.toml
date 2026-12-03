@@ -1,0 +1,619 @@
+# Transformer: architecture, attention, model families, MoE, looped models. Format and limits: see post-training.toml.
+
+["00-foundations/transformer.md".zh]
+answers = "Transformer 的部件落到矩阵运算里各做什么，以及怎样用测试检查一份从零实现。"
+points = ["换掉 Q/K/V 的来源，怎样得到三种 attention", "RoPE 为什么要同时旋转 q 和 k", "怎样用测试证明因果性和 KV cache 没写错"]
+
+["00-foundations/transformer.md".zh.lines]
+"attention-ffn" = "attention 在位置之间搬信息，FFN 在每个位置内部加工，两者交替堆叠；最后仍由一个线性分类器读出答案。"
+"_2" = "每个 query 按 Q、K 相似度对 value 加权平均，能同时读多个位置。投影的单个参数没有固定含义，有意义的是三者的分工。"
+"qkv" = "三种 attention 是同一个类，只换 Q、K/V 的来源和 mask；交叉注意力是 decoder 读 encoder 的唯一入口。"
+"_4" = "同样的总宽度拆成 h 个头，在相近成本下得到 h 套注意力权重；代码里仍是一次投影再 reshape。"
+"post-norm-warmup" = "pre-norm 保留残差主干上的恒等项，通常更好训，但未必能省掉 warmup。LambdaLR 挂 Noam 时 base lr 设成 0，学习率永远是 0。"
+"rope" = "RoPE 每层旋转 q 和 k，它给分数带来的位置因子只取决于距离。两种通道配对方式的权重不能互换。"
+"decoder-only" = "本页实现改用 pre-norm RMSNorm、RoPE、GQA 和 SwiGLU。K/V 头减到四分之一，缩小的只是 KV cache 本体。"
+"_6" = "四个测试：因果性、cache 与完整前向一致、同距离的 RoPE 分数相等、初始 loss 约为 ln(V)。带 cache 最易错的是 mask。"
+"_7" = "四道题：为什么缩放分数，pre-norm 多出哪条梯度通路，RoPE 为什么要转 Q 和 K，怎样证明 KV cache 写对了。"
+"transformer_1" = "attention 混合 token，FFN 混合通道。attention 权重随输入变化，所以最后接线性 head，整个模型也不是线性的。"
+
+["00-foundations/transformer.md".en]
+answers = "What each Transformer part does as matrix operations, and how tests check a from-scratch build."
+points = ["How changing Q/K/V sources gives three kinds of attention", "Why RoPE must rotate both q and k", "How tests show that causality and the KV cache are correct"]
+
+["00-foundations/transformer.md".en.lines]
+"attention-gathers-context-the-ffn-transforms-each-position" = "Attention moves information between positions and the FFN works within each one. A linear classifier still reads out the answer."
+"scaled-dot-product-attention" = "A query averages the values by Q–K similarity, so it can read several positions. Single projection weights mean nothing fixed; the three roles do."
+"one-module-three-uses-changing-where-qkv-come-from" = "The three attention sites are one class fed different Q, K/V and masks. Cross-attention is the only place the decoder reads the encoder."
+"multi-head-attention-why-not-one-big-attention" = "Splitting one width into h heads gives h sets of attention weights at similar cost; in code it is one projection, reshaped."
+"training-stability-why-post-norm-depends-on-warmup" = "Pre-norm keeps an identity residual term and usually trains more easily, but may still need warmup. With a Noam LambdaLR, base lr 0 means lr 0 forever."
+"positional-encoding-from-sinusoids-to-rope" = "RoPE rotates q and k in every layer; its positional factor in the score depends only on distance. The two channel pairings need different weights."
+"what-else-the-modern-decoder-only-model-changed" = "The teaching model uses pre-norm RMSNorm, RoPE, GQA and SwiGLU. Cutting K/V heads to a quarter shrinks only the raw KV cache."
+"hands-on-implement-it-from-scratch-and-check-the-common-mistakes" = "Tests check causality, cache-versus-full-forward equality, equal RoPE scores at equal distance and initial loss near ln(V). Cache masks are the usual bug."
+"self-check" = "Four questions: why scores are scaled, what gradient path pre-norm adds, why RoPE rotates both Q and K, and how to prove a KV cache correct."
+"quick-learning-what-does-a-transformer-actually-do" = "Attention mixes tokens, the FFN mixes channels. Attention weights depend on the input, so a linear head at the end leaves the model nonlinear."
+
+["00-foundations/core/vanilla-transformer.md".zh]
+answers = "原版 Transformer 怎样从原文算出下一个译文 token，encoder 和 decoder 差在哪。"
+points = ["三处 attention 的 Q、K/V 和 mask 各从哪里来", "为什么 target 既要右移，又要 causal mask", "原版和现代 decoder-only 模型差在哪些部件"]
+
+["00-foundations/core/vanilla-transformer.md".zh.lines]
+"_1" = "每层先用 attention 从别的位置读信息，再用 FFN 在当前位置变换；原版保留 encoder–decoder，去掉了循环。"
+"_2" = "attention 管 token 之间的交换，FFN 管每个 token 自己的通道；两者各带残差和归一化，堆叠多层就是反复做这两步。"
+"attention" = "三处共用一个公式，只差 Q、K/V 的来源和 mask。decoder 自注意力挡住未来但能读自己，cross-attention 读整句原文。"
+"_3" = "训练时所有位置并行算，可见的两个位置一层就能通信；代价是 T×T 的分数矩阵，开销随长度近似平方增长。"
+"attention_1" = "没有位置编码、也没有 causal mask 时，self-attention 分不出顺序；原版把正弦位置编码加到 embedding 上。"
+"token-id-token" = "encoder 把原文变成 memory；decoder 读右移的译文前缀，用 cross-attention 查 memory，再算出下一个 token 的概率。"
+"2017-decoder-only" = "原版适合学三处 attention 的分工；今天的 LLM 只留 decoder，多用 RMSNorm、RoPE、GQA 和 SwiGLU。"
+"_4" = "`vanilla_demo.py` 把整个原版模型跑通一遍；想不靠 PyTorch 看 attention 前向，用 `sequence_numpy.py`。"
+"_5" = "六道题：三处 Q/K/V 的来源、shape 约束、为什么缩放、Q=K 的限制、为何训练并行而生成串行、去掉位置编码丢了什么。"
+"2017-transformer" = "右移和 causal mask 缺一不可：只右移，位置 t 能从右边一格读到答案；只 mask，当前位置的输入本身就是答案。"
+
+["00-foundations/core/vanilla-transformer.md".en]
+answers = "How the 2017 Transformer predicts each target token from the source, and how encoder and decoder differ."
+points = ["Where Q, K/V and the mask come from at each attention site", "Why the target needs both a shift and a causal mask", "Which parts differ from a modern decoder-only model"]
+
+["00-foundations/core/vanilla-transformer.md".en.lines]
+"move-information-then-transform-it" = "Attention reads from other positions, then the FFN transforms each position. The original is still encoder–decoder, minus recurrence."
+"a-layer-has-only-two-jobs" = "Attention exchanges across tokens; the FFN transforms each token's channels. Both get a residual and a norm, and stacking layers repeats the pair."
+"the-three-attention-sites-ask-different-questions" = "The formula is shared; Q, K/V sources and masks differ. Decoder self-attention blocks the future but not itself; cross-attention reads the full source."
+"why-the-architecture-scales" = "Training computes all positions in parallel, and visible positions connect in one layer. The cost is a T×T score matrix, roughly quadratic in length."
+"the-missing-information-attention-does-not-know-order" = "Without positional encoding or a causal mask, self-attention cannot tell order; the original adds sinusoidal positions to the embeddings."
+"from-token-ids-to-the-next-token-the-complete-path" = "The encoder turns the source into memory. The decoder reads the shifted target, queries memory by cross-attention, and outputs next-token probabilities."
+"do-not-conflate-the-2017-architecture-with-a-modern-decoder-only-llm" = "Learn the three attention roles from the original; today's LLMs keep only the decoder, mostly with RMSNorm, RoPE, GQA and SwiGLU."
+"verify-it-run-the-complete-example" = "`vanilla_demo.py` runs the whole original model end to end; `sequence_numpy.py` shows the attention forward pass without PyTorch."
+"self-check" = "Six questions: Q/K/V sources, shape rules, why scale, what Q=K limits, why training is parallel but generation isn't, what positions add."
+"quick-learning-one-2017-transformer-layer-from-end-to-end" = "The shift and the causal mask are both needed: shift alone lets position t read its answer one step right; mask alone makes the answer its own input."
+
+["00-foundations/core/multi-head-attention.md".zh]
+answers = "attention 权重怎样由 Q、K 算出，哪些位置要遮住，多个头又怎样拼成一个模块。"
+points = ["为什么缩放用每个头的 d_k，而不是 d_model", "mask 为什么要在 softmax 之前加", "多头为什么不加参数，却多出几套注意力权重"]
+
+["00-foundations/core/multi-head-attention.md".zh.lines]
+"_2" = "输出是 value 的加权平均，权重来自 query 和 key 的匹配；多个头各算一份再拼接，分工不是预先指定的。"
+"attention-matrix" = "五步：Q、K 两两打分，mask 删掉不许读的位置，逐行 softmax，再加权汇总 V。Q、K 只定权重，被取出的是 V。"
+"_3" = "没有 attention dropout 时，单个头在 W_O 之前输出的是 value 的凸组合；权重随输入变化，不是固定平均。"
+"sqrtd_k" = "点积方差随 d_k 增长，不缩放时 softmax 只因维度变大就过早变尖，经权重传回的梯度也变小。缩放用每个头的 d_k。"
+"_4" = "单头让所有 value 通道共用一套权重；拆成多头，参数不变，却有多套注意力关系。这加的是表达能力，不保证泛化。"
+"_5" = "reshape 要先拆出头再转置，mask 要在 softmax 前设成 -inf，缩放用 d_head。错的 reshape 形状照样对，不会报错。"
+"_6" = "手写版与 SDPA、`nn.MultiheadAttention` 在同一组权重上输出一致；还要核对 bias、dtype、mask 方向和梯度。"
+"cached-causal-mask" = "接上 cache 后，query 行号不等于文本位置，mask 要按实际位置构造；SDPA 的 `is_causal=True` 左上角对齐，会漏读历史。"
+"_7" = "参数量是 4d²，与头数无关；Q=K 只让原始分数对称，权重不一定对称；部分头能剪掉，但不能推广到所有模型。"
+"_8" = "四道题：先 mask 与事后置零的区别、为什么除以每个头维度的平方根、错的 reshape 为什么不报错、多头把参数量变成几倍。"
+"multi-head-attention" = "Q、K 决定从哪里读，V 提供读到的内容；多头各学一种关系，不是加宽。强制 Q=K 会少一部分有方向的匹配。"
+
+["00-foundations/core/multi-head-attention.md".en]
+answers = "Where attention weights come from, which positions get masked, and how several heads form one module."
+points = ["Why the scale uses each head's d_k, not d_model", "Why the mask goes in before the softmax", "How heads add attention patterns without adding parameters"]
+
+["00-foundations/core/multi-head-attention.md".en.lines]
+"the-core-computation-match-and-aggregate-information" = "Each query averages the values, giving more weight to positions whose keys match it. Heads do this separately; their roles are not assigned."
+"what-the-attention-matrix-represents" = "Five steps: score every Q–K pair, mask forbidden positions, softmax each row, then weight and sum V. Q and K only set the weights; V is what is read."
+"what-a-single-head-computes" = "Without attention dropout, one head's output before W_O is a convex combination of values, with weights that change with the input."
+"why-divide-by-sqrtd_k" = "Unscaled scores spread more as d_k grows, so softmax sharpens just because heads are wider and attention gradients shrink. Use each head's d_k."
+"why-use-multiple-heads-the-goal-is-not-more-dimensions" = "One head gives all value channels one set of weights. Heads add more sets at the same parameter count: more expressivity, no generalization guarantee."
+"the-six-places-a-from-scratch-implementation-goes-wrong" = "Split heads before transposing, mask with -inf before softmax, scale by d_head. A wrong reshape keeps the right shape and raises no error."
+"experiment-verify-three-equivalent-implementations" = "The handwritten version matches SDPA and `nn.MultiheadAttention` on shared weights; also compare biases, dtype, mask direction and gradients."
+"cached-causal-mask" = "With a cache, query row numbers are not positions; build the mask from real positions. SDPA's `is_causal=True` aligns top-left and drops history."
+"common-interview-questions" = "Parameters are 4d² for any head count; Q=K makes raw scores symmetric but not the weights; some heads can be pruned, though not in every model."
+"self-check" = "Four questions: mask before versus zero after softmax, why scale by d_head, why a wrong reshape raises no error, how heads change parameter count."
+"quick-learning-multi-head-attention-in-one-sentence-and-its-boundary-conditions" = "Q and K decide where to read, V what is read. Heads learn separate relations, not extra width; forcing Q=K loses some directional matching."
+
+["00-foundations/core/tokenization.md".zh]
+answers = "一段文字或一轮对话，怎样变成 token ID，再查表成为模型开始计算的向量。"
+points = ["为什么用 subword，而不按单词或字符切", "BPE 怎样从语料里学出有顺序的合并规则", "chat template 为什么必须和 checkpoint 匹配"]
+
+["00-foundations/core/tokenization.md".zh.lines]
+"token-id" = "神经网络不读字符串。Tokenizer 把文本换成整数 ID，ID 只用来查 embedding 表，之后都在向量上计算。"
+"token" = "Tokenizer 决定序列有多长，embedding 表决定每个 ID 从哪个向量开始。"
+"_1" = "按单词切，词永远列不完；按字符切，序列变长。Subword 折中：高频片段整块保留，低频词拆成小单元。"
+"bpe" = "BPE 不懂词根，只反复合并最常相邻的两个符号。合并规则有先后，编码时按学到的顺序使用。"
+"_2" = "词表、合并规则、normalizer、special tokens 各管一件事。PAD 只补齐 batch，EOS 才表示停止生成。"
+"id" = "对话先由 chat template 排成训练时的格式，再切成 ID。角色标记也只是词表里的 token，所以模板要和 checkpoint 配套。"
+"_3" = "Tokenizer 交出形状为 (B, T) 的 ID，embedding 查表后变成 (B, T, d)，神经网络从这里接手。"
+"_4" = "用纯 Python 训练迷你 BPE：换一份语料，同一句话就切成不同的 token；没见过的字符会变成 `<unk>`。"
+"_5" = "三道题：检查你能否说清新词怎样拆开、换 tokenizer 为什么改变推理成本、ID 在哪一步变成向量。"
+"tokenizer" = "面试版：消息经模板变成文本，再变成 ID 和向量。模板和词表属于具体 checkpoint，不能跨模型乱换。"
+
+["00-foundations/core/tokenization.md".en]
+answers = "How text or a conversation becomes token IDs, and then the vectors the model starts computing on."
+points = ["Why subwords, rather than words or characters", "How BPE learns an ordered list of merges from a corpus", "Why a chat template must match its checkpoint"]
+
+["00-foundations/core/tokenization.md".en.lines]
+"the-model-receives-token-ids" = "The network never reads strings. The tokenizer turns text into integer IDs, which only select embeddings; all later computation is on vectors."
+"step-1-how-text-is-split-into-tokens" = "The tokenizer decides how long the sequence is; the embedding table decides which vector each ID starts from."
+"step-2-why-not-just-split-on-words" = "A word list never ends, and characters make sequences long. Subwords split the difference: frequent pieces stay whole, rare words break up."
+"step-3-how-bpe-merges-common-fragments" = "BPE knows no roots or grammar; it keeps merging the most frequent adjacent pair. Merges are learned in order and applied in that order."
+"four-objects-that-are-easy-to-confuse" = "Vocabulary, merge rules, normalizer and special tokens each do one job. PAD only fills out a batch; EOS is the signal to stop."
+"how-a-conversation-becomes-a-string-of-ids-the-model-can-read" = "A chat template writes messages in the training format before tokenizing. Role markers are just tokens, so the template must match the checkpoint."
+"connecting-the-output-shapes-to-the-neural-network" = "The tokenizer hands over IDs shaped (B, T); the embedding lookup makes them (B, T, d), where the network takes over."
+"experiment-compare-different-tokenizations" = "Train a tiny BPE in plain Python: change the corpus and the same sentence splits differently; unseen characters become `<unk>`."
+"self-check" = "Three questions: can you explain how a new word is split, why a new tokenizer changes inference cost, and where IDs become vectors?"
+"quick-learning-what-a-tokenizer-does-at-the-model-boundary" = "The interview version: a template turns messages into text, then IDs, then vectors. Templates and vocabularies belong to one checkpoint."
+
+["00-foundations/core/ffn-and-gates.md".zh]
+answers = "Attention 之后的 FFN 对每个位置做了什么，SwiGLU 的门又多了什么。"
+points = ["去掉激活函数，FFN 为什么只剩一个线性变换", "SwiGLU 的 gate 为什么不是概率，也不是选专家", "同样参数量下，SwiGLU 的中间宽度怎么定"]
+
+["00-foundations/core/ffn-and-gates.md".zh.lines]
+"_1" = "去掉激活函数，两层就合成一个线性变换，加宽也不会变成非线性。FFN 逐位置计算，上下文已由 attention 带进来。"
+"swiglu" = "SwiGLU 用 gate 分支逐元素调制内容分支。gate 不是概率，可以为负或大于 1，也不是离散地选 expert。"
+"_2" = "gate 为 0 时这一维输出为 0，内容分支此刻没有梯度，gate 分支却有，所以这个特征不会就此关死。"
+"_3" = "SwiGLU 有三个矩阵，中间宽度取 d 的 8/3 倍，参数量就和宽 4d 的普通 FFN 一样。比较时要报宽度、参数和算力。"
+"dense-ffn-moe" = "SwiGLU 在特征维上连续调制；MoE 的 router 选哪些 expert 处理 token，expert 内部也能用 SwiGLU。"
+
+["00-foundations/core/ffn-and-gates.md".en]
+answers = "What the FFN after attention does at each position, and what SwiGLU's gate adds."
+points = ["Why an FFN without an activation is one linear map", "Why a SwiGLU gate is neither a probability nor an expert choice", "How wide SwiGLU's hidden layer is at a matched parameter count"]
+
+["00-foundations/core/ffn-and-gates.md".en.lines]
+"why-expand-and-contract-the-representation" = "Without an activation, the two matrices collapse into one linear map at any width. The FFN works per position; context came in through attention."
+"swiglu-adds-an-input-dependent-multiplicative-branch" = "SwiGLU's gate scales the content branch element by element. It is not a probability, can be negative or above 1, and does not pick experts."
+"work-through-two-intermediate-features" = "A zero gate zeroes that output and the content gradient, but the gate itself still gets a gradient, so the feature can switch back on."
+"compare-three-matrices-at-a-matched-budget" = "SwiGLU has three matrices; a hidden width of 8/3 d matches an ordinary 4d FFN in parameters. Report width, parameters and compute when comparing."
+"what-changes-again-when-an-ffn-becomes-moe" = "SwiGLU modulates feature channels continuously; an MoE router picks which experts see a token, and experts can use SwiGLU inside."
+
+["00-foundations/core/residual-connections.md".zh]
+answers = "残差连接这一个加法，为什么让深层网络更容易训练，又有哪些事它保证不了。"
+points = ["导数里多出的恒等项怎样帮梯度穿过深层", "为什么残差首先改善优化，而不是防过拟合", "Dropout 和 Norm 放在哪，才不打断恒等通路"]
+
+["00-foundations/core/residual-connections.md".zh.lines]
+"_2" = "残差层只学在输入上改多少，分支输出为 0 时就是恒等映射。但分支不会因为不确定就自动输出 0。"
+"_3" = "残差层的导数多出一个恒等项，堆多少层，总梯度里都有一条直通的项。但各项相加时可能抵消或放大，残差不保证梯度稳定。"
+"_4" = "40 层 tanh 网络的一次反向：普通堆叠的梯度往输入端明显衰减，残差版保留了较大梯度。这只查传播，不涉及训练。"
+"_5" = "残差最初要解决的是网络变深后训练误差反而升高，不是过拟合。它也不能让网络无限加深。"
+"dropout" = "Dropout 要放在分支输出上，加回输入之前。若丢弃输入本身，直通路径就从恒等变成随机掩码。"
+"_6" = "Post-norm 让每层梯度都再乘一次 Norm 的 Jacobian；pre-norm 把 Norm 挪进分支，主干保住恒等通路。"
+"_7" = "六个常见追问：检查你能否分清残差帮了什么、没保证什么，以及为什么相加而不拼接、Dropout 放在哪。"
+"_8" = "四道题：检查你能否说清残差为什么是优化问题、恒等项的作用、post-norm 怎样破坏通路、方差怎样随深度变。"
+"residual-connection" = "面试版：残差让每块只学增量，给前向和反向都留一条恒等通路。它是有利的结构，不是稳定性的保证。"
+
+["00-foundations/core/residual-connections.md".en]
+answers = "Why one addition makes deep networks easier to train, and what a residual connection does not guarantee."
+points = ["How the identity term helps gradients reach early layers", "Why residuals fix optimization first, not overfitting", "Where dropout and norms go to keep the identity path intact"]
+
+["00-foundations/core/residual-connections.md".en.lines]
+"the-residual-path-provides-an-identity-map" = "A residual layer learns only how much to change its input; with a zero branch it is the identity. The branch does not go to zero on its own."
+"why-the-gradient-gets-through" = "Each layer's Jacobian gains an identity term, so the gradient always has a direct path. But all terms add, and they can still cancel or blow up."
+"how-gradients-change-without-residual-paths" = "In a 40-layer tanh net, the plain stack's gradient fades toward the input while the residual one stays larger. One pass, no training."
+"three-common-misreadings" = "Residuals first fixed deep networks whose training error rose with depth, not overfitting. Nor do they let a network go arbitrarily deep."
+"the-full-sublayer-also-has-a-dropout" = "Put dropout on the branch output, before it is added to the input. Dropping parts of the input itself turns the direct path into a random mask."
+"how-it-interacts-with-normalisation" = "Post-norm multiplies every layer's gradient by the norm's Jacobian; pre-norm moves the norm into the branch, so the trunk keeps its identity path."
+"common-interview-questions" = "Six follow-ups: can you tell what residuals help from what they don't promise, why they add rather than concatenate, and where dropout goes?"
+"self-check" = "Four questions: why residuals fix optimization, what the identity term does, how post-norm breaks the path, and how variance grows with depth."
+"quick-learning-why-residual-connections-make-depth-trainable" = "The interview version: each block learns an update, and an identity path carries signals both ways. Helpful structure, not a stability guarantee."
+
+["00-foundations/core/normalization.md".zh]
+answers = "BatchNorm、LayerNorm 和 RMSNorm 各沿哪条轴统计，Transformer 为什么用后两种。"
+points = ["同一批数据，BN 的 train 和 eval 为什么输出不同", "Pre-LN 为什么比 Post-LN 更容易训练深层网络", "RMSNorm 去掉了什么，为什么通常也够用"]
+
+["00-foundations/core/normalization.md".zh.lines]
+"_1" = "BatchNorm 跨一批样本统计，LayerNorm 只看一个样本自己的特征。是否逐 token，要看 `normalized_shape`。"
+"_2" = "LayerNorm 减均值再除标准差，RMSNorm 只除均方根。输入整体平移，LayerNorm 输出不变，RMSNorm 会变。"
+"train-eval-statistics" = "训练时方差除以样本数，running 方差按样本数减一估计，同一批输入在 train 和 eval 下也不同。梯度累积不扩大 BN 的 batch。"
+"_3" = "四个问答：Norm 稳住子层输入的尺度；BN 依赖 batch，还可能漏进未来；Pre-LN 留下恒等梯度通路；只缩放通常够用。"
+"qk-norm" = "输入归一化后，q、k 的长度仍会随投影权重变大，把 softmax 推向 one-hot。QK-norm 在点积前对 q、k 做 RMSNorm。"
+"_4" = "判据：同一输入在不同 batch 里必须输出相同，就别用 batch 统计量。自回归 Transformer 常用 LayerNorm 或 RMSNorm。"
+"_5" = "单样本 BN 训练会报错，eval 用 running 统计能跑，带时间维的单样本能训练但跨时间统计：三种情况，不是同一个问题。"
+"_6" = "五道题：检查你能否说清统计轴、BN 何时真的泄漏未来、Pre-LN 的恒等通路和 RMSNorm 去掉了什么。"
+"30-mental-model" = "Norm 控制送进每个子层的数值尺度，让深网络容易优化；它不要求表示一直保持均值 0、方差 1。"
+
+["00-foundations/core/normalization.md".en]
+answers = "Which axis BatchNorm, LayerNorm and RMSNorm each average over, and why Transformers use the last two."
+points = ["Why BN gives different train and eval outputs on one batch", "Why Pre-LN trains deep networks more easily than Post-LN", "What RMSNorm drops, and why that is usually enough"]
+
+["00-foundations/core/normalization.md".en.lines]
+"the-core-difference-normalization-axes" = "BatchNorm averages across examples, LayerNorm across one example's features. Check `normalized_shape` to know whether it is per token."
+"three-formulas" = "LayerNorm subtracts the mean, then divides by the standard deviation; RMSNorm only divides by the RMS. After a shift, only RMSNorm's output changes."
+"train-eval-statistics" = "Training divides the variance by n, the running estimate by n − 1, so one batch differs in train and eval. Gradient accumulation does not enlarge BN's batch."
+"four-concepts-answer-first-then-go-deeper" = "Four Q&As: norms steady sublayer inputs; BN depends on the batch and can leak the future; Pre-LN keeps an identity path; rescaling usually suffices."
+"qk-norm" = "q and k grow with the projection weights even after the input is normalized, pushing softmax toward one-hot. QK-norm applies RMSNorm to both first."
+"how-to-choose-a-normalization-method" = "If the same input must give the same output in any batch, avoid batch statistics. Autoregressive Transformers use LayerNorm or RMSNorm."
+"verify-it" = "Single-sample BN training fails, eval with running statistics works, and a sample with a time axis trains but averages over time: three different cases."
+"self-check" = "Five questions: can you explain the reduction axis, when BN really leaks the future, Pre-LN's identity path and what RMSNorm removes?"
+"the-30-second-mental-model" = "Normalization controls the scale fed into each sublayer so deep networks optimize well; it does not keep representations at mean 0 and variance 1."
+
+["00-foundations/deep-dives/position-and-context.md".zh]
+answers = "RoPE 怎样把位置放进 attention，上下文调长以后，模型为什么不一定读得懂。"
+points = ["RoPE 怎样让点积只取决于相对距离", "位置插值和 YaRN 各改了哪些频率", "生成中途改频率，旧 KV cache 为什么不再对"]
+
+["00-foundations/deep-dives/position-and-context.md".zh.lines]
+"_1" = "q、k 各按自己的位置旋转后，点积只取决于两者的距离。这对固定的 q、k 成立，不等于整个模型对平移不变。"
+"_2" = "每对维度用一个频率，不同频率感知不同尺度的距离。维度怎样配对必须和 Q/K 权重一致，shape 对了也可能算错。"
+"_3" = "只在短距离上训练，不保证远处也好用：旋转是周期的，能算不等于能推广。测长文要移动证据、加干扰。"
+"_4" = "插值把位置压回训练范围，可能影响短距离关系；YaRN 按频段调整；继续训练能适应新长度，但要花数据和算力，还要复查短文本。"
+"yarn" = "YaRN 让低频维度插值、高频维度保留原频率，并调整 attention 尺度。生成中途改频率，只重转旧 K 不等于重新 prefill。"
+"dca-chunk" = "DCA 区分同一 chunk、前一个 chunk 和更早的 chunk，把位置差限制在训练过的范围内，代价是远处的距离不再精确。"
+"_5" = "从 8K 到 128K，KV 存储约涨 16 倍，dense prefill 的 attention 配对约涨 256 倍。能读长文，也不代表全文都该塞进去。"
+"_6" = "把同一证据放到开头、中间、结尾，加干扰，再问需要两处证据的问题；同时报成本和短文本回归。"
+
+["00-foundations/deep-dives/position-and-context.md".en]
+answers = "How RoPE puts position into attention, and why a longer context window does not mean the model can use it."
+points = ["How RoPE makes the dot product depend on relative distance", "Which frequencies position interpolation and YaRN change", "Why the KV cache goes stale if frequencies change mid-generation"]
+
+["00-foundations/deep-dives/position-and-context.md".en.lines]
+"start-with-a-two-dimensional-rotation" = "Rotate q and k by their positions and their dot product depends only on the distance. That holds for fixed q and k, not for the whole model."
+"why-use-multiple-frequencies" = "Each dimension pair gets its own frequency and tracks a different distance scale. The pairing must match the Q/K weights, whatever the shapes say."
+"why-can-extrapolation-fail" = "Short-distance training does not make long distances reliable: rotations repeat, and a formula that runs is not behavior that generalizes."
+"interpolation-frequency-scaling-and-continued-training" = "Interpolation squeezes positions into the trained range and may blur short distances; YaRN adjusts per band; continued training costs data and compute."
+"yarn-which-frequencies-should-change" = "YaRN interpolates low frequencies, keeps high ones and rescales attention. If frequencies change mid-generation, rerotating old keys is not a fresh prefill."
+"dca-what-happens-across-a-chunk-boundary" = "DCA treats the same chunk, the previous chunk and earlier chunks differently, keeping distances in the trained range; far distances lose precision."
+"position-handling-does-not-remove-compute-costs" = "From 8K to 128K, KV storage grows about 16-fold and dense prefill attention pairs about 256-fold. Not every task should use the full context."
+"a-useful-long-context-test" = "Move the same evidence to the start, middle and end, add distractors, ask questions that need two pieces, and report cost and short-input regressions."
+
+["00-foundations/deep-dives/latent-and-sparse-attention.md".zh]
+answers = "MLA 让每个 token 少存一点，稀疏注意力让每次少读一点：各省什么，各冒什么风险。"
+points = ["MLA 的矩阵吸收为什么只是交换线性计算顺序", "RoPE 为什么要在 MLA 里单独走一条分支", "NSA、DSA 怎样选位置，选择器本身花多少"]
+
+["00-foundations/deep-dives/latent-and-sparse-attention.md".zh.lines]
+"_1" = "MLA 只缓存一条低维 latent，K、V 都从它投影出来。这是训练出来的结构，不是对已有 K/V 的无损压缩。"
+"_2" = "“吸收”就是交换线性计算的顺序：K 的投影挪到 query 上，V 的投影挪到加权求和之后，结果不变。"
+"rope" = "对整个 key 做 RoPE，投影就没法一次挪到 query 上复用。MLA 另开一条小 RoPE 分支，与内容分数相加后再 softmax。"
+"decode" = "Decode 时要缓存的是历史 latent 和共享的位置 key，当前 query 不进 cache。吸收只对线性投影成立，中间插入非线性就不行。"
+"_3" = "稀疏注意力只在选中的位置里做 softmax，结果通常和 dense 不同；漏选了关键位置，算得再快也找不回来。"
+"nsa" = "NSA 的压缩、选块、局部窗口三条路径各算 attention，再用独立的 sigmoid gate 相加。任何一路碰到未来 token 都会泄漏。"
+"dsa-indexer" = "DSA 先用便宜的 indexer 选 top-k 位置，主 attention 只读这些。选错就丢证据，indexer 的 prefill 仍是二次的。"
+"_9" = "固定长度、batch、dtype 和硬件，分开计时 prefill 和 decode，专门测远处证据；每次只改一项。"
+
+["00-foundations/deep-dives/latent-and-sparse-attention.md".en]
+answers = "MLA stores less per token, sparse attention reads fewer positions: what each saves and what each risks."
+points = ["Why MLA's matrix absorption only reorders linear maps", "Why RoPE needs its own branch in MLA", "How NSA and DSA pick positions, and what the selector costs"]
+
+["00-foundations/deep-dives/latent-and-sparse-attention.md".en.lines]
+"start-with-a-compressed-representation" = "MLA caches one small latent per token and projects K and V from it. It is a learned design, not lossless compression of existing K/V."
+"matrix-absorption-reorders-linear-computation" = "Absorption only reorders linear maps: move K's projection onto the query and V's projection after the weighted sum, and the result is unchanged."
+"why-separate-the-rope-branch" = "With RoPE on the whole key, the projection moved onto the query changes with each position. MLA adds a small RoPE branch and sums its score before softmax."
+"what-actually-survives-a-decode-step" = "Decode caches past latents and one shared positional key, not queries. Absorption needs linear maps; a nonlinearity in between breaks it."
+"sparse-attention-excludes-positions-from-the-computation" = "Sparse attention runs softmax over chosen positions only and usually changes the output. Missed evidence stays missed, however fast the read."
+"how-should-we-read-nsa" = "NSA runs compressed, selected and local-window attention separately and adds them with independent sigmoid gates. Any path that sees future tokens leaks."
+"dsa-use-a-cheaper-indexer-to-choose-positions" = "DSA's cheap indexer picks top-k positions for the main attention to read. A wrong pick loses evidence, and the indexer's prefill is still quadratic."
+"compare-costs-and-failures-separately" = "Fix length, batch, dtype and hardware, time prefill and decode apart, test distant evidence, and change one thing at a time."
+
+["00-foundations/deep-dives/README.md".zh]
+answers = "看懂 Transformer 后，按「改了计算的哪一步」给进阶专题分类，决定先读哪篇。"
+points = ["沿序列、沿深度、选参数为什么是三种改动", "存得少、读得少、搬得快各省的是哪种成本", "读模型报告时，怎样记下一项改动"]
+
+["00-foundations/deep-dives/README.md".zh.lines]
+"_1" = "沿序列找信息、沿深度组合信息、挑一部分参数来算，是三种不同的改动。组件可以组合，但要确认是否一起训练过。"
+"_2" = "训练专题按一次更新的顺序排：文本怎样切、哪些位置受监督、梯度怎样变成参数变化、显存花在哪。"
+"_3" = "上下文变长时，有的方法每个位置存得少，有的读得少，有的只改善数据搬运。比较前先固定任务、长度和 batch。"
+"_4" = "读报告时，每项改动记下：改了什么、解决哪个瓶颈、怎么对照、多付什么代价。算例讲怎样工作，消融讲有没有用。"
+
+["00-foundations/deep-dives/README.md".en]
+answers = "After the Transformer: sort advanced topics by the step of computation they change, then pick what to read."
+points = ["Why changes across positions, depth and parameters differ", "What storing less, reading less and moving data better each save", "How to record one change when reading a model report"]
+
+["00-foundations/deep-dives/README.md".en.lines]
+"separate-sequence-positions-layers-and-parameters" = "Reading across positions, mixing across depth and choosing parameters are different changes. Components combine; check they were trained together."
+"learning-from-inputs-to-an-update" = "Training topics follow one update: how text is split, which positions are scored, how gradients become parameter changes, where memory goes."
+"generation-different-ways-of-saving-resources" = "As context grows, some methods store less per position, some read fewer positions, some only move data better. Fix task, length and batch first."
+"return-to-a-model-report" = "Note four things per change: what changed, which bottleneck it targets, the comparison and the cost. Examples show how; ablations show whether."
+
+["00-foundations/core/bert.md".zh]
+answers = "BERT 怎样从原文自己出题，学出带上下文的 token 表示，再拿去做分类或问答。"
+points = ["为什么要先藏词，训练答案从哪里来", "三种 mask 各管什么，loss 该除以几", "同一个 encoder 怎样换成分类、问答和检索"]
+
+["00-foundations/core/bert.md".zh.lines]
+"context" = "藏掉一个词，模型就没法照抄，只能靠左右文去猜；答案来自原文本身，不用人工标注。"
+"input" = "三个 embedding 相加，形状不变；attention 再混入其他位置的信息，所以同一个词的向量随句子而变。"
+"three-masks" = "输入遮盖改模型看到什么，attention mask 管能读哪里，loss mask 管给哪里评分；选中但没改动的位置也算 loss。"
+"loss" = "只在选中位置算交叉熵，按有效目标数平均；除以含 padding 的长度，loss 会平白变小。"
+"nsp" = "NSP 读 `[CLS]` 判断两段在语料里是否相邻。RoBERTa 去掉了它，但也改了输入组织，收益不全来自删掉这个 loss。"
+"finetuning" = "复用 encoder，只换 head 和标签：分类读 `[CLS]`，问答给起止位置打分。分数最高的片段不代表原文真有答案。"
+"small-lab" = "加 padding、调大被忽略位置的 logits，loss 都不该变；提高正确目标的 logit，loss 应该下降。"
+"checks" = "先查数据再怪模型：用几十条样本排查标签和 mask，看各类召回率；分错一条，先查截断和标签映射。"
+
+["00-foundations/core/bert.md".en]
+answers = "How BERT learns a contextual vector per token from unlabeled text, then reuses it for classification or QA."
+points = ["Why hide words, and where the labels come from", "What the three masks each control, and what the loss divides by", "How one encoder is reused for classification, QA and retrieval"]
+
+["00-foundations/core/bert.md".en.lines]
+"context" = "Hiding a word stops the model from copying it, so it must use the words on both sides. The text itself supplies the answer."
+"input" = "Three embeddings are added, keeping the shape; attention then mixes in other positions, so one word's vector changes with its sentence."
+"three-masks" = "Corruption changes what the model sees, the attention mask what it may read, the loss mask what is scored. Selected but unchanged tokens still count."
+"loss" = "Cross-entropy is taken only at selected positions and averaged over valid targets. Dividing by the padded length makes the loss look smaller."
+"nsp" = "NSP reads `[CLS]` to judge whether two segments were adjacent. RoBERTa dropped it but also changed its inputs, so not all the gain comes from that."
+"finetuning" = "Keep the encoder, swap the head and labels: classification reads `[CLS]`, QA scores start and end positions. The best span does not prove an answer exists."
+"small-lab" = "Padding or huge logits at ignored positions should leave the loss unchanged; raising a correct target's logit should lower it."
+"checks" = "Check data before the model: fit a few dozen examples, read per-class recall, and for a wrong prediction check truncation and label mapping first."
+
+["00-foundations/core/decoder-only.md".zh]
+answers = "只预测下一个 token 的模型，怎样训练、怎样对话，生成时为什么只能一步步来。"
+points = ["输入和标签为什么只错开一位", "prefill 和 decode 的性能为什么差很多", "批量生成为什么常用左填充"]
+
+["00-foundations/core/decoder-only.md".zh.lines]
+"_1" = "指令、上下文和回答排成一条序列，causal mask 让每个位置只看自己和左边，一套结构处理整段。"
+"_2" = "输入和标签只错开一位，每个位置都是一次监督，所以无标注文本直接就能当训练数据。"
+"encoder" = "回答排在 prompt 后面，用 causal attention 读它，所以不需要单独的 encoder；代价是 prompt 内部也只能从左往右读。"
+"messages" = "chat template 把消息拼成一条以 assistant 标记结尾的序列；多轮对话只是更长的左侧上下文，不是跨会话的记忆。"
+"decoder-block" = "相比 2017 原版，常换成 pre-norm、RMSNorm、RoPE、SwiGLU 和 GQA；RoPE 改 Q/K，GQA 改 KV head，MoE 换掉 FFN。"
+"prefill-decode" = "prefill 并行算完整段 prompt 并存下 K/V；decode 每步只算一个新 token，但必须串行，小 batch 时常卡在显存带宽。"
+"left-padding" = "生成循环常取每行最后一格的 logits，左填充让这一格正好是真实前缀的末尾；attention mask 不会替你改这个下标。"
+"sampling" = "模型只给出 logits；temperature、top-k、top-p 改的是怎样从分布里选 token，不改模型。greedy 也不等于整句概率最大。"
+"post-training" = "SFT、偏好学习和 RL 通常不改结构，改的是数据、loss 和哪些位置计入 loss；不计 loss 的 prompt 仍可能收到梯度。"
+"_3" = "手写的 decoder-only 模型配有测试，检查 causal mask、RoPE、GQA 和 KV cache，再训练一个需要跨位置复制的任务。"
+"_4" = "三道题：标签为什么只错开一位，prefill 和 decode 为什么性能不同，sampling 改的是模型还是读取分布的方法。"
+"llm" = "面试版：chat template 把消息拼成一条序列，prefill 并行处理 prompt，decode 再逐个 token 生成，复用缓存的 K/V。"
+
+["00-foundations/core/decoder-only.md".en]
+answers = "How one next-token objective covers both training and chat, and why generation goes one token at a time."
+points = ["Why inputs and labels are shifted by just one token", "Why prefill and decode perform so differently", "Why batched generation usually pads on the left"]
+
+["00-foundations/core/decoder-only.md".en.lines]
+"everything-goes-into-one-sequence" = "Instruction, context and answer form one sequence; a causal mask lets each position see only itself and what is to its left."
+"a-sequence-is-its-own-training-data" = "Labels are the inputs shifted by one, so every position is a training signal and unlabeled text becomes training data directly."
+"why-the-encoder-can-be-dropped" = "The answer reads the prompt to its left through causal attention, so no separate encoder is needed; but the prompt is also read left to right only."
+"from-messages-to-single-turn-or-multi-turn-generation" = "A chat template turns the messages into one sequence ending at the assistant marker. Later turns are a longer left context, not cross-session memory."
+"the-modern-decoder-block-what-actually-changed" = "Compared with 2017, blocks often switch to pre-norm, RMSNorm, RoPE, SwiGLU and GQA. RoPE changes Q/K, GQA the KV heads, MoE replaces the FFN."
+"prefill-is-fast-decode-is-long" = "Prefill runs the prompt in parallel and caches K/V; decode adds one token per step, serially, and at small batch is often memory-bandwidth bound."
+"left-padding" = "Generation usually reads each row's last position; left padding makes that the real end of every prompt. An attention mask does not fix the index."
+"the-model-gives-scores-sampling-decides-how-to-choose" = "The model only gives logits; temperature, top-k and top-p change how a token is picked, not the model. Greedy is not the most probable full sequence."
+"how-post-training-acts-on-the-same-architecture" = "Post-training usually keeps the architecture and changes the data, the loss and which positions are scored. Unscored prompt tokens can still get gradients."
+"experiment-verify-the-training-and-generation-paths" = "A hand-written decoder-only model with tests for the causal mask, RoPE, GQA and KV cache, trained on a task that copies across positions."
+"self-check" = "Three questions: why labels shift by one, why prefill and decode perform differently, and whether sampling changes the model or only how it is read."
+"quick-learning-the-complete-generation-path-of-a-modern-llm" = "The interview version: a chat template makes one sequence; prefill reads the prompt in parallel, then decode adds one token per step, reusing cached K/V."
+
+["00-foundations/model-families/README.md".zh]
+answers = "读模型技术报告时该问哪六个问题，以及按自己的问题先读哪个模型家族。"
+points = ["为什么先看目标与约束，而不是参数量", "总参数、激活参数和每 token 成本为什么分开算", "分数涨了，为什么还不能归功于新组件"]
+
+["00-foundations/model-families/README.md".zh.lines]
+"_1" = "第一次读报告，先做阅读练习，在交互图里看 block 哪里变了；这组精读接着回答为什么变、怎么训练、部署要多少资源。"
+"_2" = "每个家族都问六件事：目标、架构、训练、post-training、系统成本和证据。只看总参数或排行榜都会读偏。"
+"_3" = "每个家族练一种读法：GPT 分清几种“学习”，Llama 做稠密基线，Qwen 看家族设计，DeepSeek 看协同设计，Gemma 看部署。"
+"_4" = "分清几种学习：GPT → Llama；架构：Llama → DeepSeek；后训练：Llama → Qwen → DeepSeek；部署：Gemma → Qwen。"
+"_5" = "遇到新组件，先找它改了计算的哪一步，再看实验；没有只改结构的消融，分数上涨就不能算在结构头上。"
+
+["00-foundations/model-families/README.md".en]
+answers = "The six questions to ask of any model report, and which family to read first for your question."
+points = ["Why to start from goals and constraints, not parameter count", "Why total, active and per-token costs are counted apart", "Why a higher score does not credit the new component"]
+
+["00-foundations/model-families/README.md".en.lines]
+"see-the-map-before-entering-a-family" = "Start with the interactive diagram to see what changed in the block; the deep dives explain why, how it was trained and what deployment costs."
+"ask-every-family-the-same-six-questions" = "Ask every family about objective, architecture, training, post-training, system cost and evidence. Total parameters or a leaderboard alone mislead."
+"five-entrances" = "One lesson per family: GPT separates kinds of learning, Llama is the dense baseline, then Qwen family design, DeepSeek co-design, Gemma deployment."
+"choose-a-route-by-question" = "Kinds of learning: GPT → Llama; architecture: Llama → DeepSeek; post-training: Llama → Qwen → DeepSeek; deployment: Gemma → Qwen."
+"when-a-report-introduces-an-unfamiliar-component" = "Place a new component in the computation, then read the experiments. Without a structure-only ablation, a gain cannot be credited to the structure."
+
+["00-foundations/model-families/gpt.md".zh]
+answers = "模型学会一个新任务，是训练时写进了参数，还是推理时由上下文临时指定。"
+points = ["预训练、SFT、上下文学习和偏好优化各改了什么", "attention sink 为什么能让输出变小", "多投入推理计算时，收益和成本怎样分开记"]
+
+["00-foundations/model-families/gpt.md".zh.lines]
+"_1" = "预训练、SFT、偏好优化都更新参数，上下文学习通常不更新。判断标准是：这一步有没有 backward 和 optimizer step。"
+"gpt-1" = "先在大量文本上预训练，再用任务标签微调参数；辅助 LM loss 前的 λ 只是这一项的权重，不是记忆保留率。"
+"gpt-2" = "输入里同时写内容和任务要求，同一个 next-token 接口就能翻译或摘要，不用给每个任务接分类头。"
+"gpt-3" = "few-shot 把示范放进 prompt，权重不动；去掉示范、对调标签、换种说法，可以检查模型是否真的用了示范。"
+"instructgpt" = "SFT、reward model 和 PPO 让模型学会按要求回答；但优化 reward 会放大打分器的偏好，不会修正它漏掉的东西。"
+"gpt-oss" = "sink 只占 softmax 分母、不带 value，真实 token 权重和小于 1。调高 reasoning effort 不算再训练，收益和耗时分开记。"
+"gpt-4-gpt-6" = "GPT-4 以后的型号都没公开完整架构和训练配置，只能读评估、测试条件和限制；gpt-oss 也不是它们的结构说明。"
+"_5" = "五个问题：改的是架构、训练还是推理预算，条件固定没有，示范和更新混没混，哪些有依据，换个 slice 还成不成立。"
+
+["00-foundations/model-families/gpt.md".en]
+answers = "Is a new task learned by updating weights in training, or specified by the context at inference?"
+points = ["Which of the four kinds of “learning” actually update weights", "Why an attention sink makes the output smaller", "How to log the gains and costs of more reasoning separately"]
+
+["00-foundations/model-families/gpt.md".en.lines]
+"put-four-kinds-of-learning-side-by-side" = "Pretraining, SFT and preference optimization update weights; in-context learning usually does not. Ask: is there a backward pass and optimizer step?"
+"gpt-1-read-text-first-then-adapt-to-a-task" = "Pretrain on lots of text, then fine-tune on task labels. The weight λ on the auxiliary LM loss sets its share; it is not a memory-retention rate."
+"gpt-2-a-task-can-also-be-expressed-in-text" = "When the input carries both content and the task, one next-token interface can translate or summarize, with no classifier head per task."
+"gpt-3-examples-in-context-weights-unchanged" = "Few-shot puts demonstrations in the prompt and leaves weights unchanged. Removing them, swapping labels or paraphrasing tests whether the model used them."
+"instructgpt-fluent-continuation-is-not-enough" = "SFT, a reward model and PPO teach the model to answer as asked. But optimizing reward amplifies what the scorer likes and does not fix what it misses."
+"gpt-oss-which-public-details-are-worth-calculating" = "A sink takes softmax mass but has no value, so real-token weights sum below 1. Higher reasoning effort is not retraining; log gains and time apart."
+"gpt-4-to-gpt-6-architecture-and-training-details-are-still-not-public" = "From GPT-4 on, no full architecture or training setup is public, so read evaluations, test conditions and limits. gpt-oss does not describe them."
+"five-questions-for-the-next-model-release" = "Five questions: architecture, training or inference budget? Conditions fixed? Context confused with updates? Disclosed or guessed? Holds on another slice?"
+
+["00-foundations/model-families/llama.md".zh]
+answers = "拿 Llama 1–3.1 做 dense 基线：token 怎样走过 block，显存花在哪，训练改了什么。"
+points = ["一个 block 里两次更新、两次残差的顺序", "怎样算 KV cache，GQA 为什么不等于 4 倍加速", "DPO 为什么可能让偏好回答的概率下降"]
+
+["00-foundations/model-families/llama.md".zh.lines]
+"_1" = "配置要按版本查：初版 Llama 3 是 8K 上下文，3.1 才扩到 128K；128K 词表说的是 token 种类数，不是上下文长度。"
+"token-block" = "每个 block 两次更新：RMSNorm → 因果 GQA → 加残差，RMSNorm → SwiGLU → 加残差。RoPE 只转 Q/K，不加在 embedding 上。"
+"gqa-cache" = "KV cache 随层数、长度、KV head 数和请求数线性增长；例子里 GQA 省下 3/4 缓存，整机显存和延迟却不会降 4 倍。"
+"_3" = "Llama 3 报告的重点在数据质量、多样性和训练规模，不在新 block。把最大长度调大，模型也不会自动用好长上下文。"
+"decoder" = "生成、筛选、SFT、DPO 是训练时反复跑的循环。筛选器偏了，错会越学越牢；DPO 只拉开相对差，不保证偏好回答概率上升。"
+"_4" = "研究数据、SFT 或评估时，dense baseline 没有路由，结果更好归因；先有可信的对照，再加 MoE 这类结构复杂度。"
+"_5" = "四道题：为什么新架构不等于有价值，4 倍缓存差为什么不是 4 倍加速，怎样拆开收益的来源，何时该用 dense 对照。"
+
+["00-foundations/model-families/llama.md".en]
+answers = "Llama 1–3.1 as a dense baseline: a token's path through a block, where memory goes, what training changed."
+points = ["The order of the two updates and two residuals in a block", "How to size the KV cache, and why GQA is not a 4× speedup", "Why DPO can lower the preferred answer's probability"]
+
+["00-foundations/model-families/llama.md".en.lines]
+"align-the-versions-before-comparing-tables" = "Check settings per release: initial Llama 3 had 8K context and 3.1 extended it to 128K. A 128K vocabulary counts token IDs, not context length."
+"follow-a-token-through-the-block" = "Each block makes two updates: RMSNorm, causal GQA, add the residual; then RMSNorm, SwiGLU, add the residual. RoPE rotates Q and K only."
+"gqa-cache" = "KV cache grows linearly with layers, length, KV heads and requests. In the example GQA saves 3/4 of it, but total memory and latency do not drop 4×."
+"familiar-architecture-still-leaves-much-to-improve-in-training" = "The Llama 3 report centers on data quality, diversity and scale, not a new block. A larger maximum length alone does not give long-context skill."
+"post-training-is-not-another-decoder-layer" = "A training-time loop: generate, select, SFT, DPO. A biased selector gets reinforced; DPO widens a relative gap, even if the preferred answer drops."
+"when-is-this-baseline-useful" = "For research on data, SFT or evaluation, a dense baseline without routing is easier to attribute. Get a credible control before adding MoE."
+"explain-it-back-to-yourself" = "Four questions: why novelty is not value, why 4× less cache is not 4× faster, how to separate the sources of a gain, and when a dense control fits."
+
+["00-foundations/model-families/deepseek.md".zh]
+answers = "DeepSeek 怎样用 MLA、MoE 和 MTP 压低大模型的成本，R1 的后训练为什么要另算。"
+points = ["MLA 为什么只缩小每个 token 的 KV，不压缩历史", "V3 为什么用带 bias 的分数选专家、原始分数混合", "R1 四个阶段各做什么，蒸馏为什么另算"]
+
+["00-foundations/model-families/deepseek.md".zh.lines]
+"_1" = "读 DeepSeek 要看架构、训练和系统怎样配合：MLA 缩小 KV cache，MoE 扩大 FFN 容量，R1 研究推理后训练。"
+"_2" = "V3 对话模型和 R1 都从 V3-Base 出发，是两条后训练路线；R1 不是接在 V3 对话模型后面的模块，但两条线的数据有往来。"
+"_3" = "MLA 缩小的是每个 token 的 KV，缓存仍随历史增长；MoE 分开总容量和每 token 计算；R1-Zero 从预训练好的 V3-Base 做 RL。"
+"v3" = "V3 用加 bias 的分数挑专家，用原始 affinity 混合输出，两种分数混用会改变结果。MTP 多一个训练目标，不能当作免验证的加速。"
+"r1" = "R1 分四阶段，第三步拿 RL checkpoint 的样本重新微调 V3-Base；蒸馏小模型只做 SFT。只核对答案的奖励，未必查得出推理错误。"
+"v4" = "V4 压的是序列，不是 MLA 那样压通道；压缩比和某个长度下的 FLOPs 比例，既不保证无损，也不等于延迟收益。"
+"_5" = "每项设计都拿一种成本换另一种：MLA 缩小 KV 但更难实现，MoE 少算参数但要付通信和均衡，推理 RL 要付 rollout 成本。"
+"_6" = "看到 DeepSeek 的提升，先问来自系统、专家容量、预训练数据还是推理后训练；消融分不开时，先不归因。"
+"_7" = "四道题：检查你能否说清 MLA 为什么只改善缓存而不证明推理更强、MoE 把成本挪到哪里、蒸馏出的 dense 模型为何不是小号 R1。"
+
+["00-foundations/model-families/deepseek.md".en]
+answers = "How DeepSeek cuts a large model's cost with MLA, MoE and MTP, and why R1's post-training is a separate story."
+points = ["Why MLA shrinks KV per token instead of compressing history", "Why V3 picks experts with biased scores but mixes with raw ones", "What R1's four stages do, and why distillation is separate"]
+
+["00-foundations/model-families/deepseek.md".en.lines]
+"one-sentence-position" = "Read DeepSeek for co-design: MLA shrinks the KV cache, MoE adds FFN capacity, systems work makes it run, and R1 studies reasoning post-training."
+"separate-the-two-lines-first" = "V3 chat and R1 branch separately from V3-Base; R1 is not a module added to V3 chat. The split is in the weights; some data still crosses over."
+"three-ideas-worth-keeping" = "MLA shrinks KV per token, but the cache still grows with history. MoE splits capacity from per-token compute. R1-Zero's RL starts from pretrained V3-Base."
+"v3-load-balance-selection-scores-are-not-mixture-weights" = "V3 selects by biased score but weights by raw affinity; confusing the two changes the output. MTP adds a training target; its drafts still need verifying."
+"r1-has-four-stages-distillation-is-separate" = "R1 has four stages; stage three re-tunes V3-Base on RL-checkpoint samples. Distilled models get SFT only. An answer-only reward can miss flawed reasoning."
+"continue-to-v4-the-object-being-compressed-changes" = "V4 compresses the sequence, not MLA's channels. A compression ratio or a FLOPs ratio at one length guarantees neither losslessness nor lower latency."
+"trade-offs" = "Each choice trades costs: MLA shrinks KV but is harder to implement, MoE runs fewer parameters but adds communication, reasoning RL pays for rollouts."
+"how-i-would-use-the-family" = "Ask where a gain came from: systems, expert capacity, pretraining data or reasoning post-training. If the ablations can't tell, leave it unattributed."
+"self-check" = "Four questions: why MLA helps the cache rather than proving better reasoning, where MoE moves cost, why a distilled dense model is not a small R1."
+
+["00-foundations/model-families/qwen.md".zh]
+answers = "一个 Qwen 家族怎样覆盖不同预算，规模、MoE 稀疏和 thinking 预算各改变哪笔成本。"
+points = ["规模、MoE 稀疏和 thinking 预算各改变什么", "thinking 开关改的是模板和请求，不是权重", "激活参数为什么不等于部署时要存的参数"]
+
+["00-foundations/model-families/qwen.md".zh.lines]
+"_1" = "规模、稀疏、推理预算都有可对照的型号；结论要落到具体 checkpoint，thinking 开关改的是模板，不是权重。"
+"_2" = "规模、MoE 稀疏和 thinking 预算是三个独立选择：分别定容量、每个 token 用哪些参数、一次请求生成多少。"
+"_3" = "型号差别在任务，不只在大小；模式切换是具体 checkpoint 的接口，评测要按模式分开报；小模型靠蒸馏向大模型学。"
+"_4" = "每个选择都有代价：产品线越全，训练和评测越复杂；thinking 增加延迟和 token；蒸馏会带上 teacher 的偏差。"
+"_5" = "大模型走四阶段后训练，小模型靠蒸馏，on-policy 蒸馏用的是学生自己写的前缀。Qwen3-Next 已换成 DeltaNet 混合架构。"
+"qwen35" = "DeltaNet 把历史压进固定大小的状态，完整注意力层仍查全部 KV，所以缓存并不恒定；按 key 改记忆也会碰到相近的 key。"
+"2026-qwen38" = "Qwen3.8 各型号结构不同；激活参数之外的权重照样要存；QSA“只读 1/16”只对单个 query 成立，整段 prefill 约读 12%。"
+"_7" = "Qwen 能在同一任务上比 dense 和 MoE，也能固定权重比 thinking 与否；别只报准确率，还要记 token、延迟和失败类型。"
+"_8" = "四道题：检查你能否分清 MoE 的稀疏和多想一会儿、换模式为什么要换评测协议、蒸馏会把哪些 teacher 偏差传下去。"
+
+["00-foundations/model-families/qwen.md".en]
+answers = "How one Qwen family covers different budgets, and what size, MoE sparsity and thinking budget each change."
+points = ["What size, MoE sparsity and thinking budget each change", "Why a thinking switch changes the template, not the weights", "Why active parameters are not what a deployment must store"]
+
+["00-foundations/model-families/qwen.md".en.lines]
+"one-sentence-position" = "Qwen has comparable models for size, sparsity and inference budget. Tie each claim to a checkpoint; a thinking switch changes the template, not the weights."
+"separate-three-ways-to-spend-less-compute" = "Size, MoE sparsity and thinking budget are separate choices: they set capacity, which parameters a token uses, and how much one request generates."
+"three-ideas-worth-keeping" = "Variants target different workloads. Mode switching is a per-checkpoint interface, so report each mode separately. Small models learn by distillation."
+"trade-offs" = "Each choice has a cost: more variants complicate training and evaluation, thinking adds latency and tokens, distillation inherits the teacher's biases."
+"not-every-size-follows-the-same-training-route" = "Large models get four post-training stages; small ones get distillation, where on-policy means the student wrote the context. Qwen3-Next is a DeltaNet hybrid."
+"qwen35-recurrent-state-versus-full-history" = "DeltaNet keeps a fixed-size state, but full-attention layers still read all past KV, so the cache grows. Editing one key can disturb similar ones."
+"2026-update-qwen38-is-not-one-uniform-architecture" = "Qwen3.8 models differ in structure. Inactive weights still need storage, and QSA's “reads 1/16” holds for one query; a full prefill reads about 12%."
+"how-i-would-use-the-family" = "Qwen lets you compare dense with MoE on one task, and thinking with non-thinking on fixed weights. Report tokens, latency and failures, not just accuracy."
+"self-check" = "Four questions: how MoE sparsity differs from thinking longer, why a mode switch changes the eval protocol, and what teacher biases distillation passes on."
+
+["00-foundations/moe/README.md".zh]
+answers = "MoE 存的参数和每个 token 用的参数怎样分开算；这组笔记按什么顺序读。"
+points = ["Mixtral 8x7B 为什么是 46.7B，不是 56B", "稀疏为什么省计算，不省显存", "说 MoE 比 dense 省，为什么要先说跟哪个 dense 比"]
+
+["00-foundations/moe/README.md".zh.lines]
+"dense-block-ffn" = "标准 block 里 FFN 约占 attention 加 FFN 参数的三分之二，且每个 token 都要跑；加宽 FFN 就加每 token 计算。"
+"moe-ffn-n-expert" = "MoE 把一个 FFN 换成 N 个同形状的 expert，加一个小 router；每个 token 只走得分最高的 k 个，输出按门值加权求和。"
+"_1" = "总 expert 参数随 N 增长，每个 token 的计算随 k 增长。Mixtral 8x7B 只复制了 FFN，所以是 46.7B 而不是 56B。"
+"_2" = "少算几个 expert 不等于少存。说比 dense 省，要先说和哪个比：同宽、同算量还是同参数量，结论都不同。"
+"_3" = "从一个 token 讲到整个集群：先看 router 怎样选，再看负载怎样不偏、专家怎么切和变窄，最后算系统代价。"
+
+["00-foundations/moe/README.md".en]
+answers = "How MoE separates the parameters it stores from those each token uses, and in what order to read this series."
+points = ["Why Mixtral 8x7B is 46.7B, not 56B", "Why sparsity saves compute, not memory", "Why “cheaper than dense” needs a named dense baseline"]
+
+["00-foundations/moe/README.md".en.lines]
+"most-of-a-dense-blocks-parameters-sit-in-the-ffn" = "In a standard block the FFN holds about two thirds of the attention-plus-FFN parameters and runs for every token; widening it adds per-token compute."
+"moe-replaces-the-ffn-with-n-experts" = "MoE swaps one FFN for N same-shaped experts and a small router. Each token runs only its top-k experts and sums their outputs by gate weight."
+"total-versus-active-parameters" = "Total expert parameters grow with N, per-token compute with k. Mixtral 8x7B copies only the FFN, so it totals 46.7B, not 56B."
+"sparsity-saves-compute-not-memory" = "Running fewer experts does not mean storing fewer. “Cheaper than dense” depends on which dense: same width, same compute or same parameters."
+"how-this-series-reads" = "From one token to a cluster: how the router picks, how load stays even, how experts are cut and narrowed, then the system cost."
+
+["00-foundations/moe/router.md".zh]
+answers = "router 怎样选专家、算门值，token 怎样分发再合并，router 又从哪里拿到梯度。"
+points = ["top-k 之后在谁上面归一化，各家为什么不同", "分发后的输出为什么要相加，不能覆盖", "top-k 不可导时，router 的梯度从哪里来"]
+
+["00-foundations/moe/router.md".zh.lines]
+"router" = "router 按隐藏状态打分，确定地选出 top-k，不是抽签；门值常在入选的 k 个里归一化，Switch top-1 则保留全体 softmax 概率。"
+"top-1top-2-top-8" = "k 从 1 到 16 不等，专家切得越细，k 往往越大。跨模型不能只比 k：小专家选 8 个，未必比大专家选 2 个更贵。"
+"_1" = "早期在分数上加可学习幅度的噪声，让边界附近的专家有机会入选；这有助探索，但一次扰动不一定换人，也不保证负载均衡。"
+"top-k-router" = "梯度只经入选的门值回到 router。未入选专家的参数拿不到这个 token 的任务梯度，对应 logit 能否拿到看归一化方式。"
+"dispatch-example" = "按专家分发 token，算完按原位置把加权输出加回去；用赋值覆盖会丢掉前一个专家的贡献，shape 却不报错。"
+"routing-gradients" = "用所有专家都算、未选者权重为 0 的 dense 版本对照输出和梯度。top-1 入选后归一化，门值恒为 1，router 拿不到任务梯度。"
+"group-limited-routing" = "限制候选设备组能减少收发目的地，代价是可能放弃别组的高分专家；按组内最大值还是前几名之和选组，结果会不同。"
+"token-expert-expert-token" = "Expert Choice 让专家挑 token，分配数天然均衡，但有的 token 可能没人选；候选若含未来 token，选择本身就会泄漏信息。"
+
+["00-foundations/moe/router.md".en]
+answers = "How a router picks experts and weights, sends tokens out and back, and still gets a gradient."
+points = ["Where normalization after top-k runs, and why models differ", "Why dispatched outputs must be added back, not overwritten", "Where the router's gradient comes from when top-k has none"]
+
+["00-foundations/moe/router.md".en.lines]
+"a-common-router-starts-with-a-linear-layer" = "Routing is a deterministic pick from hidden-state scores, not a draw. Gates often renormalize over the chosen k; Switch top-1 keeps the full-softmax value."
+"top-1-top-2-or-top-8" = "k runs from 1 to 16, and finer experts usually mean larger k. Don't compare k alone: top-8 over small experts can cost less than top-2 over wide ones."
+"why-early-moe-added-noise" = "Early MoE added learned-scale noise so experts near the cutoff sometimes ran. It aids exploration but need not change a pick or ensure balance."
+"top-k-has-no-gradient-how-does-the-router-learn" = "Gradients reach the router only through the chosen gates. Unchosen experts get no task gradient from this token, though their router logits may."
+"dispatch-example" = "Group tokens by expert, then add each weighted output back at its original row. Overwriting instead of adding silently drops earlier experts' work."
+"routing-gradients" = "Test against a dense version that gives unchosen experts weight 0. Renormalized top-1 fixes its gate at 1, so the router gets no task gradient."
+"group-limited-routing" = "Limiting candidates to a few device groups cuts traffic but can drop a better expert; scoring groups by max or by a top-two sum gives different picks."
+"tokens-choose-experts-or-experts-choose-tokens" = "With Expert Choice, experts pick tokens: counts balance, but some tokens go unpicked. If candidates include future tokens, selection itself leaks the future."
+
+["00-foundations/moe/load-balancing.md".zh]
+answers = "top-k 只定每个 token 去几个专家；怎样让每个专家分到的活不太偏，在哪个范围统计。"
+points = ["辅助 loss 为什么是分配比例乘平均概率", "整个 batch 均衡时，单条序列为什么仍可能偏", "只用于挑选的 bias 为什么还会改变输出"]
+
+["00-foundations/moe/load-balancing.md".zh.lines]
+"_1" = "早期多分到 token 的专家训练更多、更容易再被选中，可能形成正反馈；这只是可能，不是每个 MoE 都会塌缩。"
+"capacity-factor-expert-token" = "capacity factor 给每个专家定槽位上限，超出的分支被跳过，token 仍走残差；CF 小多丢分支，大则多留空位，要靠测量来定。"
+"loss" = "Switch 的辅助 loss 用不可导的分配比例乘可导的平均概率，梯度从概率那项回到 router。"
+"sequence-balance" = "按 batch 均衡和按序列均衡是两种约束：batch 很平时，单条序列仍可能只用一个专家。计数不可导，平方差只能当监控指标。"
+"router-z-loss" = "z-loss 把 log-sum-exp 往 0 拉，管的是数值稳定；概率很偏的路由也可能 z-loss 为 0，所以它替代不了负载均衡。"
+"loss-bias" = "DeepSeek-V3 给专家一个只用于挑选的 bias，过载调低、欠载调高，不靠梯度；它仍留一项很小的序列级 balance loss。"
+"bias-example" = "bias 虽不进门值，却能换掉入选的专家；换了专家，权重仍按原始 affinity 算，输出自然变了。"
+"expert" = "专家均衡和卡间均衡要分开看：两张卡负载一样时，可能一半专家没活。超出容量丢掉的是一次分配，不是一个训练样本。"
+
+["00-foundations/moe/load-balancing.md".en]
+answers = "Top-k fixes how many experts each token uses; how do you keep expert load from skewing, and over what scope?"
+points = ["Why the auxiliary loss is load fraction times mean probability", "How a balanced batch can hide skewed sequences", "Why a selection-only bias still changes the output"]
+
+["00-foundations/moe/load-balancing.md".en.lines]
+"left-alone-it-collapses" = "An expert that gets more tokens early trains more and may be picked even more often. That feedback loop can happen; it is not inevitable collapse."
+"capacity-factor-how-many-tokens-an-expert-may-take" = "Capacity factor caps each expert's slots; overflow branches are skipped and the token rides the residual. Small CF drops more, large CF wastes slots."
+"auxiliary-loss-put-the-imbalance-into-the-loss" = "Switch multiplies the load fraction, which has no gradient, by the mean router probability, which does; gradients reach the router through the second."
+"sequence-balance" = "Per-batch and per-sequence balance differ: a flat batch can hide sequences that each use one expert. Counts have no gradient, so use them only to monitor."
+"router-z-loss-for-numerics-not-balance" = "Z-loss pulls the log-sum-exp toward zero for numerical stability. Heavily skewed routing can still have zero z-loss, so it cannot replace load balancing."
+"no-auxiliary-loss-adjust-a-bias-instead" = "DeepSeek-V3 lowers a selection-only bias for overloaded experts and raises it for underloaded ones, without gradients; a tiny sequence-wise loss remains."
+"bias-example" = "The bias never enters the gate, but it can swap which experts run; the new experts are still weighted by raw affinity, so the output changes."
+"expert-balance-and-device-balance-are-different" = "Expert balance and device balance are separate: devices can be even while half the experts sit idle. Overflow drops one assignment, not a training example."
+
+["00-foundations/moe/review.md".zh]
+answers = "七道常见问题加五道自检，检查 MoE 的参数账、路由梯度、负载均衡和部署代价。"
+points = ["总参数和激活参数各由什么决定", "未入选的 expert 和 router logit 能不能拿到梯度", "auxiliary-loss-free 为什么仍有 balance loss"]
+
+["00-foundations/moe/review.md".zh.lines]
+"_1" = "七道题：检查你能否说清 Mixtral 为什么不是 56B、router 怎样在 top-k 不可导时学习、MoE 为什么不省显存。"
+"_2" = "五道题：检查你能否不看笔记讲清 MoE 怎样拆开参数和计算、谁拿得到梯度、溢出的 token 去哪、batch 怎样改变解码的账。"
+
+["00-foundations/moe/review.md".en]
+answers = "Seven questions and a self-check on MoE parameter counts, routing gradients, load balance and serving cost."
+points = ["What sets the total and the active parameter count", "Whether unchosen experts and their router logits get gradients", "Why “auxiliary-loss-free” still keeps a balance loss"]
+
+["00-foundations/moe/review.md".en.lines]
+"common-questions" = "Seven questions: why Mixtral is not 56B, how the router learns without a top-k gradient, and why MoE does not save memory."
+"self-check" = "Five items: explain how MoE unties parameters from compute, who gets a gradient, where overflow tokens go, and how batch size changes decoding cost."
+
+["00-foundations/looped/README.md".zh]
+answers = "循环模型怎样重复用一个 block，多花计算加深度却不加参数；这组笔记按什么顺序读。"
+points = ["为什么同一组参数每圈的输出不同", "循环增加的是计算，不是知识或独立权重", "ALBERT 的参数缩减为什么不能全归于共享"]
+
+["00-foundations/looped/README.md".zh.lines]
+"_1" = "普通 Transformer 每层一套权重，加深就加参数；循环是拆开深度和参数的一种办法，多生成 token 或调用工具则是另外的机制。"
+"block" = "循环块只存 k 层权重，却执行 kL 次层计算；每圈输入的状态不同，所以输出不同，但复用本身不保证收敛，也不保证越算越好。"
+"_2" = "共享参数早有先例；Huginn 和 Ouro 把循环用到 LM 预训练，但超出训练圈数还有没有用，要看具体模型和任务。"
+"_3" = "先讲循环为什么有助推理，再讲每个 token 转几圈、现有模型长什么样，最后算延迟和 KV cache 的代价。"
+
+["00-foundations/looped/README.md".en]
+answers = "How a looped model reuses one block for more depth without more weights, and how to read this series."
+points = ["Why the same weights give a different output each loop", "Why looping adds computation, not knowledge or new weights", "Why ALBERT's smaller size is not due to sharing alone"]
+
+["00-foundations/looped/README.md".en.lines]
+"depth-and-parameters-normally-come-as-a-pair" = "Normally each layer has its own weights, so more depth means more parameters. Looping separates the two; extra tokens and tools are other mechanisms."
+"loop-the-block" = "A looped block stores k layers but runs kL layer passes. The state changes each loop, so outputs do too; reuse alone promises neither convergence nor gains."
+"an-old-idea-used-in-a-new-way" = "Weight sharing is old. Huginn and Ouro bring loops to LM pretraining, but whether loops beyond the training depth help depends on the model and task."
+"how-this-series-reads" = "First why loops help reasoning, then how many loops a token gets and what current models look like, then latency and KV-cache costs."
+
+["00-foundations/looped/review.md".zh]
+answers = "六道题加五道自检：测你能否说清循环加了什么、早退省不省计算、KV 怎样随圈数增长。"
+points = ["循环和 ALBERT 的参数共享差在哪", "Ouro 公开代码里的 early exit 为什么不省计算", "完整 KV cache 为什么要按圈和层区分"]
+
+["00-foundations/looped/review.md".zh.lines]
+"_1" = "六道题：检查你能否说清循环加的是计算不是知识、选中的深度不等于执行的计算、KV cache 为什么按圈存。"
+"_2" = "五道题：检查你能否比较共享与独立参数的预算、分清三种停止规则，并说出 Huginn 转 4 圈为什么只要 2.5 倍 KV。"
+
+["00-foundations/looped/review.md".en]
+answers = "Six questions and a self-check: what looping adds, whether early exit saves compute, how KV grows with loops."
+points = ["How looping differs from ALBERT's parameter sharing", "Why Ouro's released early exit saves no compute", "Why a full KV cache is kept per loop and layer"]
+
+["00-foundations/looped/review.md".en.lines]
+"common-questions" = "Six questions: why looping adds compute but not knowledge, why a selected depth is not executed compute, and why the KV cache is kept per loop."
+"self-check" = "Five items: compare budgets for shared and independent weights, tell three halting rules apart, and explain why Huginn needs only 2.5× the KV at four loops."
