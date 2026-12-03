@@ -35,7 +35,7 @@
 :root:root .topbar-brand { display: inline-flex; align-items: center; gap: 10px; min-width: calc(var(--side-w) - 42px); color: var(--ink); font-size: 15.5px; font-weight: 600; }
 :root:root .topbar-brand svg { width: 26px; height: 26px; padding: 4px; border-radius: 8px; background: var(--ember); color: #fff; }
 :root:root .topbar-brand .brand-short { display: none; }
-:root:root .topbar .topbar-tabs { display: flex; flex: none; gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
+:root:root .topbar .topbar-tabs { display: flex; flex: none; align-self: center; align-items: center; height: auto; gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
 :root:root .topbar .topbar-tabs a {
   display: inline-flex; align-items: center; height: 34px; padding: 0 11px; border-radius: 8px;
   color: var(--muted); font: 400 14px/1 var(--body); text-decoration: none; border: 0; background: none;

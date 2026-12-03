@@ -27,6 +27,9 @@
 
   function has(text, term) { return find(text, term, 0) >= 0; }
 
+  // the same text with its spaces taken out, so "flash attention" meets "FlashAttention" and "kvcache" meets "KV cache"
+  function tight(value) { return value.replace(/\s+/g, ""); }
+
   function count(text, term, cap) {
     var found = 0, at = find(text, term, 0);
     while (at >= 0 && found < cap) { found++; at = find(text, term, at + term.length); }
@@ -46,10 +49,13 @@
         [item.t, item.s].every(function (value) { return typeof value === "string"; }) &&
         Array.isArray(item.h);
     }).map(function (item) {
+      var title = fold(item.t + " " + (typeof item.a === "string" ? item.a : ""));
       return { u: item.u, t: item.t, s: item.s, l: item.l, d: typeof item.d === "string" ? item.d : "",
+        // where the note sits in reading order, and whether it is a deep dive under a core note
+        o: typeof item.o === "number" ? item.o : 10000, x: item.x === 1,
         // the other language's title too, so an English term finds the Chinese note
-        title: fold(item.t + " " + (typeof item.a === "string" ? item.a : "")),
-        name: fold(item.t), section: fold(item.s),
+        title: title, titleTight: tight(title),
+        name: fold(item.t), nameTight: tight(fold(item.t)), section: fold(item.s),
         sections: item.h.filter(isSection).map(function (section) {
           return { anchor: section[0], heading: section[1], text: section[2],
             head: fold(section[1]), body: fold(section[2] + " " + section[3]) };
@@ -61,23 +67,30 @@
     var phrase = fold(query);
     if (!phrase) return [];
     var terms = [...new Set(phrase.split(" "))];
+    var close = tight(phrase);
+    // the title without spaces holds the query: "flashattention" in "FlashAttention", but a Latin query only
+    // where a word starts there, so "lora" is not found inside "exploration"
+    var named = function (item) { return close.length > 2 && find(item.titleTight, close, 0) >= 0; };
     return items.filter(function (item) {
-      return (allLanguages || item.l === language) && terms.every(function (term) {
+      return (allLanguages || item.l === language) && (named(item) || terms.every(function (term) {
         return has(item.title, term) || has(item.section, term) || item.sections.some(function (section) {
           return has(section.head, term) || has(section.body, term);
         });
-      });
+      }));
     }).map(function (item) {
-      var aboutIt = terms.every(function (term) { return has(item.title, term); });
-      var score = has(item.title, phrase) ? 80 : 0;
+      var inTitle = has(item.title, phrase) || named(item);
+      var aboutIt = inTitle || terms.every(function (term) { return has(item.title, term); });
+      var score = inTitle ? 80 : 0;
       // a note named for the query ("KV cache：…", "LoRA 与 QLoRA") comes before one that mentions it
-      if (item.name.indexOf(phrase) === 0) score += 16;
+      if (item.name.indexOf(phrase) === 0 || (close.length > 2 && item.nameTight.indexOf(close) === 0)) score += 16;
+      // the title decides; how often the body repeats a word only separates notes that tie on it
       terms.forEach(function (term) {
-        score += has(item.title, term) ? 24 : has(item.section, term) ? 8 : 1;
+        score += has(item.title, term) || inTitle ? 24 : has(item.section, term) ? 8 : 1;
         score += item.sections.reduce(function (sum, section) {
-          return Math.min(12, sum + count(section.body, term, 12));
+          return Math.min(6, sum + count(section.body, term, 6));
         }, 0);
-        if (item.sections.some(function (section) { return section.anchor && has(section.head, term); })) score += 6;
+        // a heading about the word counts only when the title is not already about it
+        if (!inTitle && item.sections.some(function (section) { return section.anchor && has(section.head, term); })) score += 6;
       });
       // the section that matched best: a heading counts most, then how often the words appear there
       var best = null, bestPoints = 0;
@@ -93,12 +106,14 @@
       });
       // a note about the query opens at the top; otherwise at the section that matched
       var open = best && best.anchor && !aboutIt ? best : null;
+      // a deep dive after the core notes that match as well: a title match (80+) still beats any body mention
+      if (item.x) score -= 20;
       var preview = (best && best.text) || (item.sections.find(function (section) { return section.text; }) || { text: "" }).text;
-      return { score: score, hit: { u: item.u, t: item.t, s: item.s, l: item.l, d: item.d,
+      return { score: score, order: item.o, hit: { u: item.u, t: item.t, s: item.s, l: item.l, d: item.d,
         anchor: open ? open.anchor : "", heading: open ? open.heading : "", preview: preview } };
     }).sort(function (left, right) {
       return right.score - left.score || (right.hit.l === language) - (left.hit.l === language) ||
-        left.hit.t.localeCompare(right.hit.t, language);
+        left.order - right.order || left.hit.t.localeCompare(right.hit.t, language);
     }).map(function (ranked) { return ranked.hit; });
   }
 

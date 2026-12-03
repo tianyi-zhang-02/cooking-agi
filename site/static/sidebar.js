@@ -62,7 +62,10 @@
   var treeState = Object.create(null);
   details.forEach(function (detail) {
     var key = detail.dataset.grp ? "group:" + detail.dataset.grp : "chapter:" + detail.dataset.chapter;
-    if (!detail.querySelector("a.active") && typeof tree[key] === "boolean") detail.open = tree[key];
+    // a topic opens only where the page puts you (its note or its topic page), so topics opened on earlier
+    // pages do not pile up; groups and deep-dive folds inside keep the state the reader left them in
+    var topic = Boolean(detail.classList && detail.classList.contains("lib-topic-d"));
+    if (!topic && !detail.querySelector("a.active") && typeof tree[key] === "boolean") detail.open = tree[key];
     treeState[key] = detail.open;
     detail.addEventListener("toggle", function () {
       treeState[key] = detail.open;

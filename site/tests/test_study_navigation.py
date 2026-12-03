@@ -66,10 +66,11 @@ class StudyNavigationTests(unittest.TestCase):
         self.assertIn('class="side-search" data-search-open hidden', template)
         self.assertNotIn("{{subtabs}}", template)
         self.assertNotIn("search-launch", template)
-        # round 10: the top bar's four places, the routes page marked as the current one
-        tabs = build.tabs_html(self.chinese["learn/README.md"])
-        self.assertEqual(tabs.count("<a "), 4)
-        self.assertIn("class=active aria-current=page><span>学习路线</span>", tabs)
+        # the top bar's three places since 2026-12-02 (the track map left it), the self-check page marked current
+        tabs = build.tabs_html(self.chinese["learn/self-check.md"])
+        self.assertEqual(tabs.count("<a "), 3)
+        self.assertIn("class=active aria-current=page><span>自测题</span>", tabs)
+        self.assertNotIn("学习路线", tabs)
 
     def test_papers_leave_primary_navigation_without_breaking_old_urls(self):
         for source in ('papers/README.md', 'EDITORIAL.md'):

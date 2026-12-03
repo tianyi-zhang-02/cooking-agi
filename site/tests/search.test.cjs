@@ -250,3 +250,35 @@ test('result counts reflect the full index rather than only the displayed twenty
   assert.equal(page.status.textContent, '25 notes · Showing the first 20');
   assert.equal(page.results.querySelectorAll('a').length, 20);
 });
+
+// ranking: the title decides, spacing does not matter, a deep dive follows the core notes, ties keep reading order
+const {prepareIndex, rankNotes} = require('../static/search.js');
+const ranked = (items, query) => rankNotes(prepareIndex(items), query, 'en', false).map(hit => hit.u);
+const note = (u, t, body, extra = {}) => ({u, t, s: 'Topic', l: 'en', h: [['', '', body, '']], ...extra});
+
+test('a query written with a space finds the title written without one', () => {
+  const items = [note('a.en.html', 'DeepSeek-V4: compressed history', 'flash attention and paged attention compared, attention again'),
+                 note('b.en.html', 'FlashAttention and PagedAttention', 'tiles the softmax')];
+  assert.deepEqual(ranked(items, 'flash attention'), ['b.en.html', 'a.en.html']);
+  assert.deepEqual(ranked([note('c.en.html', 'KV cache: what it saves', 'keys and values')], 'kvcache'), ['c.en.html']);
+});
+
+test('a Latin query does not match inside a longer word of a title', () => {
+  const items = [note('x.en.html', 'Exploration and uncertainty', 'bandits'), note('l.en.html', 'LoRA and QLoRA', 'adapters')];
+  assert.deepEqual(ranked(items, 'lora'), ['l.en.html']);
+});
+
+test('a deep dive comes after core notes that match as well, but before notes that only mention it', () => {
+  const items = [note('deep.en.html', 'Attention residuals', 'attention across depth', {x: 1, o: 5}),
+                 note('core.en.html', 'Multi-head attention', 'attention weights', {o: 3}),
+                 note('muon.en.html', 'Muon: updating a matrix', 'orthogonal updates', {x: 1, o: 9}),
+                 note('adam.en.html', 'From SGD to AdamW', 'compare with Muon later', {o: 8})];
+  assert.deepEqual(ranked(items, 'attention'), ['core.en.html', 'deep.en.html']);
+  assert.deepEqual(ranked(items, 'muon'), ['muon.en.html', 'adam.en.html']);
+});
+
+test('notes that tie keep their reading order', () => {
+  const items = [note('review.en.html', 'Quantization: review', 'quantization in review', {o: 9}),
+                 note('overview.en.html', 'Quantization: what fewer bits buy', 'quantization', {o: 4})];
+  assert.deepEqual(ranked(items, 'quantization'), ['overview.en.html', 'review.en.html']);
+});
