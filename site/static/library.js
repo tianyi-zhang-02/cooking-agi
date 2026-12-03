@@ -248,12 +248,14 @@
   }
 
   /* ---------------------------------------------------------------- topic pages */
-  let topicState = {filter: 'all', sort: 'order'};
+  const topicState = {filter: 'all', sort: 'order'};
+  const originalHome = new Map();
+  const topicReturnKey = 'cooking-agi:topic-return';
   const openDeep = new Set();    // core notes whose deep dives are unfolded on this topic page
   function topicPage(states, pOf) {
     const index = doc.querySelector('[data-topic-index]');
     if (!index) return;
-    const rows = [...index.querySelectorAll('[data-topic-row]')];
+    const rows = [...originalHome.keys()];
     const kind = row => {
       const id = row.dataset.progressId;
       return {p: pOf(id), saved: Boolean(states[id] && states[id].saved), when: (states[id] && states[id].when) || 0};
@@ -282,22 +284,26 @@
     const grouped = index.querySelector('[data-topic-groups]');
     const flat = index.querySelector('[data-topic-flat]');
     const none = index.querySelector('[data-topic-none]');
+    const foldable = topicState.sort === 'order' && topicState.filter === 'all';
     let shown = 0;
     // a deep dive shows under its core note once that note is unfolded, or whenever a reading filter is on
     rows.forEach(row => {
       if (row.dataset.deepOf) row.classList.toggle('is-open', topicState.filter !== 'all' || openDeep.has(row.dataset.deepOf));
     });
     index.querySelectorAll('[data-deep-toggle]').forEach(button => {
+      button.hidden = !foldable;
       button.setAttribute('aria-expanded', String(openDeep.has(button.dataset.deepToggle)));
     });
     const all = index.querySelector('[data-deep-all]');
     if (all) {
+      all.hidden = !foldable;
       const toggles = [...index.querySelectorAll('[data-deep-toggle]')];
       const every = toggles.length > 0 && toggles.every(button => openDeep.has(button.dataset.deepToggle));
       all.setAttribute('aria-pressed', String(every));
       all.textContent = every ? say('全部收起', 'Fold all') : say('全部展开', 'Expand all');
     }
     if (topicState.sort === 'order') {
+      if (flat.childElementCount) originalHome.forEach((home, row) => home.append(row));
       // the groups, in suggested order, with rows that pass the filter
       rows.forEach(row => {
         const ok = keep(row) && (!row.dataset.deepOf || row.classList.contains('is-open'));
@@ -307,36 +313,66 @@
       grouped.querySelectorAll('.topic-group').forEach(group => {
         group.hidden = ![...group.querySelectorAll('[data-topic-row]')].some(row => !row.hidden);
       });
-      rows.forEach(row => { if (row.parentElement === flat) originalHome.get(row).append(row); });
       grouped.hidden = false;
       flat.hidden = true;
     } else {
       const key = {recent: row => -kind(row).when, updated: row => -(Date.parse(row.dataset.updated) || 0),
                    short: row => +row.dataset.minutes}[topicState.sort];
-      const list = rows.filter(keep).sort((a, b) => key(a) - key(b) || a.dataset.order - b.dataset.order);
-      rows.forEach(row => { row.hidden = !list.includes(row); });
+      const list = rows.sort((a, b) => key(a) - key(b) || a.dataset.order - b.dataset.order);
+      list.forEach(row => { row.hidden = !keep(row); if (!row.hidden) shown += 1; });
       flat.replaceChildren(...list);
-      shown = list.length;
       grouped.hidden = true;
       flat.hidden = false;
     }
     if (none) none.hidden = shown > 0;
   }
-  const originalHome = new Map();
   function setupTopicPage() {
     const index = doc.querySelector('[data-topic-index]');
     if (!index) return;
     index.querySelectorAll('[data-topic-row]').forEach(row => originalHome.set(row, row.parentElement));
-    index.querySelectorAll('[data-topic-filter]').forEach(button => button.addEventListener('click', () => {
+    const filters = [...index.querySelectorAll('[data-topic-filter]')];
+    const select = index.querySelector('[data-topic-sort]');
+    let saved = history.state?.topicView;
+    if (!saved && doc.referrer) {
+      try {
+        const last = JSON.parse(sessionStorage.getItem(topicReturnKey));
+        const from = new URL(doc.referrer);
+        if (last?.path === location.pathname && from.origin === location.origin &&
+            [...index.querySelectorAll('.topic-link')].some(link => new URL(link.href).pathname === from.pathname)) saved = last;
+      } catch {}
+    }
+    if (saved) {
+      if (filters.some(button => button.dataset.topicFilter === saved.filter)) topicState.filter = saved.filter;
+      if (select && [...select.options].some(option => option.value === saved.sort)) topicState.sort = saved.sort;
+      if (Array.isArray(saved.open)) saved.open.forEach(id => openDeep.add(id));
+    }
+    function remember(row) {
+      const view = {...topicState, path: location.pathname, open: [...openDeep]};
+      if (row) {
+        view.id = row.dataset.progressId;
+        view.top = row.getBoundingClientRect().top;
+        try { sessionStorage.setItem(topicReturnKey, JSON.stringify(view)); } catch {}
+      }
+      try { history.replaceState({...history.state, topicView: view}, ''); } catch {}
+    }
+    function updateFilters() {
+      filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.topicFilter === topicState.filter)));
+    }
+    updateFilters();
+    filters.forEach(button => button.addEventListener('click', () => {
       topicState.filter = button.dataset.topicFilter;
-      index.querySelectorAll('[data-topic-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      updateFilters();
+      remember();
       render();
     }));
-    const select = index.querySelector('[data-topic-sort]');
-    if (select) select.addEventListener('change', () => { topicState.sort = select.value; render(); });
+    if (select) {
+      select.value = topicState.sort;
+      select.addEventListener('change', () => { topicState.sort = select.value; remember(); render(); });
+    }
     index.querySelectorAll('[data-deep-toggle]').forEach(button => button.addEventListener('click', () => {
       const id = button.dataset.deepToggle;
       if (openDeep.has(id)) openDeep.delete(id); else openDeep.add(id);
+      remember();
       render();
     }));
     const all = index.querySelector('[data-deep-all]');
@@ -344,8 +380,20 @@
       const ids = [...index.querySelectorAll('[data-deep-toggle]')].map(button => button.dataset.deepToggle);
       const every = ids.every(id => openDeep.has(id));
       ids.forEach(id => { if (every) openDeep.delete(id); else openDeep.add(id); });
+      remember();
       render();
     });
+    index.addEventListener('click', event => {
+      const link = event.target.closest('.topic-link');
+      if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
+        remember(link.closest('[data-topic-row]'));
+    });
+    if (saved?.id && !location.hash) scope.addEventListener('pageshow', () => {
+      const row = [...originalHome.keys()].find(item => item.dataset.progressId === saved.id);
+      if (row?.offsetHeight && Number.isFinite(saved.top))
+        scope.scrollBy({top: row.getBoundingClientRect().top - saved.top, behavior: 'instant'});
+    }, {once: true});
+    scope.addEventListener('pageshow', event => { if (event.persisted) render(); });
   }
 
   /* ---------------------------------------------------------------- the sidebar's views */

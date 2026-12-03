@@ -489,6 +489,7 @@
 }
 .topic-deep-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
 .topic-depth button:hover, .topic-deep-toggle:hover { border-color: var(--ember); color: var(--ember); }
+.topic-depth button[hidden], .topic-deep-toggle[hidden] { display: none; }
 .topic-depth button[aria-pressed="true"], .topic-deep-toggle[aria-expanded="true"] { border-color: var(--ember); background: var(--ember-bg); color: var(--ember); }
 .topic-row-deep:empty { display: none; }
 :root:root .prose .topic-row-deep:empty + .topic-row-min { grid-column: 4; }

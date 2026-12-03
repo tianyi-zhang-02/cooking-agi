@@ -65,6 +65,28 @@ class DepthTests(unittest.TestCase):
         self.assertIn('data-note="05-post-training/rloo.md"', folded)
         self.assertNotIn('data-note="05-post-training/after-ppo.md"', folded)
 
+    def test_page_turns_distinguish_the_core_route_and_optional_reading(self):
+        for language in ("en", "zh"):
+            for topic in self.tree:
+                notes = build.topic_notes(topic, language)
+                cores = [note for note in notes if not topics.parent_of(build.note_source(note))]
+                for index, note in enumerate(notes):
+                    parent = topics.parent_of(build.note_source(note))
+                    route = notes if parent else cores
+                    position = index if parent else cores.index(note)
+                    footer = build.page_nav_html(note)
+                    for direction, offset in (("prev", -1), ("next", 1)):
+                        with self.subTest(note=note.url, direction=direction):
+                            turn = re.search(fr'class="page-turn-{direction}" href="([^"]+)"><small>([^<]+)', footer)
+                            if not 0 <= position + offset < len(route):
+                                self.assertIsNone(turn)
+                                continue
+                            target = route[position + offset]
+                            self.assertEqual(turn[1], note.rel(target.url))
+                            deep = topics.parent_of(build.note_source(target))
+                            label = ("深读" if deep else "核心笔记") if language == "zh" else ("deep dive" if deep else "core note")
+                            self.assertIn(label, turn[2])
+
     def test_core_note_ends_with_its_deep_dives_and_a_deep_dive_names_its_core(self):
         end = build.page_nav_html(build.BY_SRC["05-post-training/after-ppo.md"]["zh"])
         self.assertIn('class="note-deep"', end)
