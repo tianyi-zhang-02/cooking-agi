@@ -2905,14 +2905,26 @@ def page_nav_html(page):
     topic, _, position = topic_place(page)
     if topic is not None:
         notes = topic_notes(topic, page.lang)
-        previous = notes[position - 1] if position else None
-        following = notes[position + 1] if position + 1 < len(notes) else None
+        parent = topics.parent_of(note_source(page))
+        def on_path(target):
+            target_parent = topics.parent_of(note_source(target))
+            return not target_parent or target_parent == parent
+        previous = next((target for target in reversed(notes[:position]) if on_path(target)), None)
+        following = next((target for target in notes[position + 1:] if on_path(target)), None)
         items = []
         for direction, target in (("prev", previous), ("next", following)):
             if not target:
                 items.append('<span class="page-turn-empty"></span>')
                 continue
-            word = (("上一篇" if zh else "Previous") if direction == "prev" else ("下一篇" if zh else "Next"))
+            deep = topics.parent_of(note_source(target))
+            if zh:
+                word = ("上一篇" if direction == "prev" else "下一篇") + ("深读" if deep else "核心笔记")
+                if note_source(target) == parent:
+                    word = "回到核心笔记"
+            else:
+                word = ("Previous" if direction == "prev" else "Next") + (" deep dive" if deep else " core note")
+                if note_source(target) == parent:
+                    word = "Back to core note"
             arrow = "←" if direction == "prev" else "→"
             items.append(f'<a class="page-turn-{direction}" href="{html.escape(page.rel(target.url), quote=True)}">'
                          f'<small>{arrow} {word}</small><strong>{html.escape(target.title)}</strong></a>')
