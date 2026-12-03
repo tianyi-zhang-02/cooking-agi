@@ -1,0 +1,327 @@
+# Inference: decoding, KV cache, prefill and decode, attention kernels, speculative decoding, serving, quantization. Format and limits: see post-training.toml.
+
+["learn/inference/README.md".zh]
+answers = "「模型慢」时，先分清慢在一次请求的哪一步；这一章按什么顺序读。"
+points = ["prefill、decode、采样和缓存各管哪一步", "名字相近的加速方法，各改的是哪一处", "首 token 延迟和 token 间隔为什么要分开报"]
+
+["learn/inference/README.md".zh.lines]
+"_1" = "prefill 处理已有上下文，decode 借缓存逐步生成。采样管选哪个 token，缓存管存读哪些状态，是两个问题。"
+"_2" = "每种方法只改一处：选 token、存 KV、表示位置、搬数据或算哪些配对。显存省了，不等于端到端就快了。"
+"_3" = "先跟一次请求走完服务，再弄清 prefill 和 decode 各卡在哪，然后算单卡容量；DFlash 这类加速最后读。"
+"_4" = "首 token 前的 800 ms 含排队和 prefill，之后的 20 ms 间隔是 decode。两者要分开测，不能只报平均 tokens/s。"
+
+["learn/inference/README.md".en]
+answers = "How to tell which step of a request is slow, and in what order to read this chapter."
+points = ["What prefill, decode, sampling and caching each handle", "What each similarly named speedup actually changes", "Why first-token latency and token interval are reported apart"]
+
+["learn/inference/README.md".en.lines]
+"follow-one-request" = "Prefill handles the given context; decode extends it from the cache. Sampling picks the token; caching decides which state is kept."
+"similar-names-different-interventions" = "Each method changes one thing, such as token choice, KV layout, positions or data movement. Saving memory does not mean end-to-end speedup."
+"chapter-contents" = "Follow one request through a service, learn where prefill and decode each get stuck, then size one GPU. Read DFlash-style speedups last."
+"a-small-performance-diagnosis" = "The 800 ms before the first token includes queueing and prefill; the 20 ms gaps after it are decode. Measure them apart, not as average tokens/s."
+
+["00-foundations/core/decoding.md".zh]
+answers = "模型给出分布以后，temperature、top-k、top-p 怎样选下一个 token，各有什么坑。"
+points = ["temperature 为什么作用在 logits 上", "top-p 的候选数为什么随分布变化", "温度放在 top-p 前后，候选池为什么不同"]
+
+["00-foundations/core/decoding.md".zh.lines]
+"_1" = "权重不变，换一种选择规则，输出就会变。复现一次生成，要连采样参数一起记下。"
+"temperature" = "logits 除以 T 再 softmax：T<1 分布变陡，T>1 变平。正温度不改排序，调低也不会让答案更对。"
+"top-k-k" = "top-k 固定留下的个数，不固定留下的概率。同样 k=2，陡的分布留住 0.99，平的只留住 0.67。"
+"top-p" = "top-p 留下累积概率刚够 p 的最小集合：陡的分布可能只留 1 个，平的可能留 80 个。p=0.9 不是九成把握答对。"
+"_2" = "正温度不改 top-k 的候选，却会改 top-p 的候选数，所以温度放在前后结果不同；T=1 时一样，默认温度下测不出来。"
+"_3" = "存在惩罚对出现过的 token 扣固定值，频率惩罚按次数扣。两者只认 token 不认话题，过大会压掉标点、括号等必要的重复。"
+"beam-search-llm" = "保留多条前缀，能找到 greedy 错过的高概率序列，但不保证全局最优；似然高也不等于回答好。"
+"_4" = "低温加低 top-p 可能只剩一个候选。RL 要说清 log-prob 来自哪个分布；要复现，就记下种子和全部解码参数。"
+"top-p-example" = "跨过阈值的那个 token 也要留，返回原词表 ID 而不是排序名次。高温先缩放、低温先减最大值，避免溢出。"
+"_5" = "七道题：温度作用在哪、T=0 是否等于 greedy、顺序和惩罚怎样改结果、RL rollout 该怎样设采样。"
+"_6" = "四道题：温度作用在哪一步、top-p 留几个候选、beam search 何时合适、改了 rollout 采样要查什么。"
+"decoding-policy" = "模型只给 logits；解码不改参数，只决定怎样选。惩罚、温度、截断、归一化、采样的顺序要写明。"
+
+["00-foundations/core/decoding.md".en]
+answers = "How temperature, top-k and top-p pick a token from the model's distribution, and where each goes wrong."
+points = ["Why temperature divides logits, not probabilities", "Why the top-p candidate count changes with the distribution", "Why temperature before or after top-p changes the pool"]
+
+["00-foundations/core/decoding.md".en.lines]
+"the-model-outputs-a-probability-distribution-the-decoding-strategy-does-the-choosing" = "Same weights, different selection rule, different output. To reproduce a generation, record the sampling settings too."
+"temperature-adjusting-how-steep-the-distribution-is" = "Divide logits by T before softmax: T below 1 sharpens, above 1 flattens. Ranking is unchanged, and a lower T does not make answers more correct."
+"top-k-keep-only-the-k-most-probable" = "Top-k fixes how many tokens stay, not how much probability: with k=2, a steep distribution keeps 0.99 and a flat one 0.67."
+"top-p-nucleus-sampling-truncate-by-cumulative-probability" = "Top-p keeps the smallest set reaching mass p: maybe 1 token when steep, 80 when flat. p=0.9 is not a 90% chance of being right."
+"the-usual-processing-order" = "Positive temperature leaves top-k alone but resizes the top-p pool, so order matters. At T=1 both orders agree, so default-temperature tests miss it."
+"frequency-penalty-and-presence-penalty" = "Presence penalty subtracts a fixed amount; frequency penalty grows with the count. Both track tokens, not topics, and too much blocks needed repeats."
+"beam-search-why-generative-llms-rarely-use-it" = "Keeping several prefixes can find a higher-probability sequence that greedy misses, but not the global best. Higher likelihood is not a better answer."
+"how-to-set-the-parameters-in-practice" = "Low temperature with low top-p may leave one candidate. In RL, say which distribution the log-probs come from; to reproduce, record seed and settings."
+"top-p-example" = "Keep the token that crosses the threshold and return vocabulary IDs, not ranks. Scale first at high temperature, center first at low, to avoid overflow."
+"common-interview-questions" = "Seven questions: where temperature acts, whether T=0 is greedy, how order and penalties change results, and how to sample RL rollouts."
+"self-check" = "Four questions: where temperature acts, how many tokens top-p keeps, when beam search fits, and what to check after changing rollout sampling."
+"quick-learning-model-probabilities-and-the-decoding-policy-are-two-layers" = "The model gives logits; decoding only chooses. Write the order down: penalties, temperature, truncation, renormalization, sampling."
+
+["00-foundations/deep-dives/kv-cache-and-inference.md".zh]
+answers = "KV cache 在生成时省掉了哪部分计算，又多占多少显存，一张卡能装下几条请求。"
+points = ["为什么采样出 token 时，还没有它的 KV", "怎样手算 KV 显存，看一张卡装得下几条", "开缓存后结果不一致，先查哪几项"]
+
+["00-foundations/deep-dives/kv-cache-and-inference.md".zh.lines]
+"3-token" = "prefill 一次算出 prompt 的 KV；刚采样的 token 要等下一步送回模型，才有自己的 KV。"
+"_1" = "因果 decoder 里，新 token 不改变旧位置能看到的内容，所以旧 K/V 可以复用。这是用存储换掉重复计算。"
+"_2" = "每步仍要和全部历史算分数，成本随长度增长。KV cache 省掉的是重复计算，不是读历史的代价。"
+"_3" = "KV 显存随序列数、层数、长度和 KV 头数线性增长。示例配置每条 8192 token 占 1 GiB，8 条就是 8 GiB。"
+"inference-budget" = "显存先扣权重、运行时和余量，剩下的才给 KV：示例中 24 GiB 跑 7B 模型，只装得下 6 条 8192 token 的缓存。多卡看最紧的卡。"
+"mhagqamqa" = "GQA、MQA 让几个 Query 头共用一组 K/V：KV 头从 32 减到 8，缓存只剩四分之一。已训练的模型删 KV 头，效果不一定保得住。"
+"flashattention-pagedattention" = "FlashAttention 省的是注意力矩阵的读写，PagedAttention 改的是 KV 怎样分块存放。两者都不缩小 K/V 本身。"
+"_4" = "依次查位置、mask、前缀、随机性和缓存生命周期。最有用的测试是比较完整前向与逐步追加的 logits。"
+"_5" = "首 token 延迟、token 间隔、吞吐和峰值显存要分开报，固定负载再比。先查清在等什么，再换 kernel。"
+
+["00-foundations/deep-dives/kv-cache-and-inference.md".en]
+answers = "What a KV cache saves during generation, what memory it costs, and how many requests fit."
+points = ["Why sampling a token and computing its KV are separate steps", "How to work out KV memory and how many requests a GPU holds", "What to check first when caching changes the results"]
+
+["00-foundations/deep-dives/kv-cache-and-inference.md".en.lines]
+"start-with-three-input-tokens" = "Prefill computes the prompt's KV at once; a sampled token gets its own KV only when it is fed back on the next step."
+"why-can-earlier-positions-stay-unchanged" = "In a causal decoder, new tokens do not change what earlier positions see, so their K/V can be reused. Storage replaces recomputation."
+"cheaper-steps-do-not-make-long-context-free" = "Each step still scores the new query against all history, so cost grows with length. The cache removes recomputation, not history reads."
+"calculate-the-memory-yourself" = "KV memory grows linearly with sequences, layers, length and KV heads. The example takes 1 GiB per 8192-token sequence, 8 GiB for eight."
+"inference-budget" = "Subtract weights, runtime and headroom first; the rest holds KV. A 7B model on 24 GiB fits six 8192-token caches here. Across GPUs, the tightest rank decides."
+"mha-gqa-mqa-what-is-shared" = "GQA and MQA let query heads share K/V groups: 32 to 8 KV heads leaves a quarter of the cache. Dropping KV heads from a trained model can hurt quality."
+"what-do-flashattention-and-pagedattention-save" = "FlashAttention cuts reads and writes of the attention matrix; PagedAttention changes how KV is stored in blocks. Neither shrinks K/V itself."
+"different-results-with-caching-what-should-you-check" = "Check positions, masks, prefixes, randomness and cache lifecycle. The useful test compares logits from a full forward with incremental appends."
+"measure-these-separately" = "Report TTFT, inter-token latency, throughput and peak memory separately, under a fixed load. Find what you are waiting on before swapping kernels."
+
+["06-systems/runtime-reading/prefill-decode.md".zh]
+answers = "一条请求怎样走过 prefill 和 decode，两段的瓶颈为何不同，引擎怎样排进同一轮。"
+points = ["生成 3 个 token 为什么只做 2 次 decode", "为什么 prefill 常受算力限制，decode 常受带宽限制", "长 prompt 和正在输出的请求怎样共用一轮"]
+
+["06-systems/runtime-reading/prefill-decode.md".zh.lines]
+"token-trace" = "输入 4 个、输出 3 个，只需一次 prefill 加两次 decode。少排队能让首 token 更早出现，不缩短之后的间隔。"
+"causality" = "prefill 并行算的是已知位置，因果 mask 仍挡住未来。KV cache 省掉重复投影，新 query 仍要读完整段历史。"
+"cost" = "prefill 一次算很多位置，常受算力限制；小 batch 的 decode 主要在读权重和 KV，常受带宽限制。训练一步更像 prefill。"
+"scheduling" = "同一轮可以给正在生成的请求 1 个位置、给新 prompt 的 prefill 7 个。同在一批，做的事不同。"
+"source-paths" = "vLLM 按已算和待算的 token 统一排工作，不必拆成 prefill、decode 两套循环。文本相同，不足以证明缓存能复用。"
+"learning" = "改 batch、输出上限、温度或权重，服务端只看到快慢；RL 还要查 rollout 版本、截断和 logprob 来自哪个分布。"
+"exercise" = "小实验比较完整 attention 与逐 token KV，放开看未来就对不上。比较真实调度时，固定输入输出长度分布。"
+
+["06-systems/runtime-reading/prefill-decode.md".en]
+answers = "How a request moves through prefill and decode, why they bottleneck differently, and how engines batch them."
+points = ["Why three output tokens take only two decode forwards", "Why prefill is often compute-bound and decode bandwidth-bound", "How a long prompt and an ongoing answer share one step"]
+
+["06-systems/runtime-reading/prefill-decode.md".en.lines]
+"token-trace" = "Four inputs and three outputs take one prefill and two decodes. Less queueing brings the first token sooner but does not shorten later gaps."
+"causality" = "Parallel prefill only computes known positions; the causal mask still hides the future. The cache skips re-projection, but each query still reads all history."
+"cost" = "Prefill runs many positions at once and is often compute-bound; small-batch decode mostly reads weights and KV, so it is often bandwidth-bound."
+"scheduling" = "One step can advance an ongoing answer by 1 position and a new prompt's prefill by 7. Same batch, different work."
+"source-paths" = "vLLM schedules by tokens computed and still to go, without needing separate prefill and decode loops. Identical text does not prove reusable cache."
+"learning" = "Batch size, output limits, temperature and weight refreshes change more than speed: RL must also check rollout age, truncation and the logprobs' distribution."
+"exercise" = "The experiment matches full attention against incremental KV and breaks once the future is visible. Compare real schedules on the same length mix."
+
+["00-foundations/deep-dives/attention-kernels.md".zh]
+answers = "FlashAttention 和 PagedAttention 各省什么：一个省数据搬运，一个省 KV 存放浪费。"
+points = ["online softmax 怎样分块算出同一个结果", "分页消除了哪种碎片，又留下哪种", "请求结束后，缓存块何时还能命中、何时被覆盖"]
+
+["00-foundations/deep-dives/attention-kernels.md".zh.lines]
+"attention" = "attention 只需要最后的加权结果，不必把每个 query 的整行概率写进显存。"
+"online-softmax" = "分块时只存最大值、分母和加权分子；新块来了先按新最大值缩放旧统计再相加。各块 softmax 后取平均是错的。"
+"gpu-kernel" = "先用几十行 Python 核对分块结果：换块大小、给分数统一加 1000，结果都应在容差内不变。"
+"flashattention" = "FlashAttention 在片上分块算，不反复读写完整中间矩阵；dense attention 的配对数仍是二次方。"
+"fa2-fa4" = "后续版本改的是工作划分、计算重叠和 exp 等非矩阵乘开销。论文加速比要在自己的硬件和形状上重测。"
+"pagedattention" = "KV 按固定大小的块存，逻辑连续、物理不必连续。外部碎片消失，内部碎片只剩每条请求尾块的空槽。"
+"_1" = "引用归零的块进入空闲队列，被挪作他用前仍可能命中。请求结束、缓存失效、显存归还是三件事。"
+"vllm-sglang" = "复用粒度看配置：7 token 的共同前缀，page size 1 全留、4 只留 4 个，vLLM 块大小 16 时一个不留。这不说明谁更快。"
+"prefill" = "分页管 KV 放哪，连续组批管下一步谁跑，分块 prefill 管长 prompt 一次算多少。三者不是同一个开关。"
+"_2" = "中间矩阵太大看 FlashAttention，碎片多看 PagedAttention，KV 本体太大要改架构。先确认瓶颈，再开优化。"
+
+["00-foundations/deep-dives/attention-kernels.md".en]
+answers = "What FlashAttention and PagedAttention each save: data movement in attention, and wasted KV space."
+points = ["How online softmax gets the same result block by block", "Which fragmentation paging removes and which it leaves", "When a freed cache block can still hit and when it is reused"]
+
+["00-foundations/deep-dives/attention-kernels.md".en.lines]
+"one-attention-row-need-not-store-all-its-probabilities" = "Attention only needs the final weighted output, so a query's full probability row never has to be written to memory."
+"online-softmax-rescales-old-statistics-when-a-new-block-arrives" = "Keep the running max, denominator and weighted numerator, rescaling them when a block raises the max. Averaging per-block softmax outputs is wrong."
+"verify-the-arithmetic-before-writing-a-gpu-kernel" = "A few dozen lines of Python check the blockwise math: changing block size or adding 1000 to every score must not change the result."
+"flashattention-does-not-remove-every-quadratic-pairing" = "FlashAttention works in on-chip tiles instead of round-tripping full intermediates through HBM, but dense attention's pair count stays quadratic."
+"what-remains-for-fa2-through-fa4-to-improve" = "Later versions improve work partitioning, overlap and non-matmul costs such as exp. Re-measure paper speedups on your own hardware and shapes."
+"pagedattention-separates-logical-order-from-physical-placement" = "KV lives in fixed-size blocks, contiguous logically but not physically. External fragmentation goes away; internal waste is confined to each tail block."
+"finishing-a-request-does-not-immediately-erase-its-cache" = "A block with no references waits in the free queue and can still hit until reused. Request end, cache invalidation and freed memory are separate."
+"vllm-versus-sglang-is-not-finer-means-faster" = "Configuration sets reuse granularity: a seven-token prefix keeps 7 at page size 1, 4 at page size 4, none with vLLM's 16-token blocks. Not a speed ranking."
+"paging-continuous-batching-and-chunked-prefill-are-different-mechanisms" = "Paging decides where KV lives, continuous batching who runs next, chunked prefill how much of a prompt runs at once. They are separate switches."
+"how-do-these-optimizations-fit-together" = "Large intermediates point to FlashAttention, fragmentation to PagedAttention, large KV itself to architecture changes. Find the bottleneck first."
+
+["00-foundations/deep-dives/dflash.md".zh]
+answers = "小 drafter 一次猜多个 token、目标模型来验证时，哪些能留下，什么时候真的更快。"
+points = ["为什么只能留下连续接受的前缀", "缓存为什么要回滚，补出的 token 为何还没 KV", "怎样按完整一轮算加速比"]
+
+["00-foundations/deep-dives/dflash.md".zh.lines]
+"3" = "MTP 改训练目标，DFlash 用 drafter 提候选，验证和缓存管理是第三件事。加了 MTP loss 不等于推理变快。"
+"dflash" = "目标模型冻结，小 drafter 读它的上下文特征，从一个已知 anchor 出发一次猜一整块，再由目标模型验证。"
+"_1" = "首次被拒之后的位置即使碰巧猜对也不能留，它们是在错误前缀下算的。只留连续接受的前缀，回滚多算的 KV。"
+"argmax" = "采样时要保持 target 的分布：按 min(1, p/q) 接受，拒绝就从 p−q 的正部补采；q 必须是实际 proposal 分布。"
+"_2" = "加速比约为每轮输出数 × 基线每 token 耗时 ÷ 一轮总耗时。示例中每轮只出 1 个反而更慢，出 4 个才快 2.5 倍。"
+"2026" = "初版并行猜时，后一位看不到前一位的选择；DFlash 2 给相邻候选打分选路径，D-Loop 再跑一次 drafter 修后缀。"
+"_3" = "部署前要证明输出对、边界不出错，并在固定负载下报平均每轮输出和尾延迟，而不是最长接受块。"
+
+["00-foundations/deep-dives/dflash.md".en]
+answers = "When a drafter guesses several tokens and the target verifies them, which survive and when it is faster."
+points = ["Why only a contiguous accepted prefix can be kept", "Why caches roll back, and why the corrected token has no KV yet", "How to compute speedup over one full cycle"]
+
+["00-foundations/deep-dives/dflash.md".en.lines]
+"separate-3-decisions" = "MTP changes the training objective, DFlash proposes with a drafter, and verification is a third job. An MTP loss alone does not speed up inference."
+"one-dflash-generation-cycle" = "The target stays frozen; a small drafter reads its context features and guesses a whole block from one known anchor. The target then verifies it."
+"why-cant-later-correct-guesses-simply-stay" = "Guesses after the first rejection cannot stay even if they match, because their prefix was wrong. Keep the accepted prefix and roll back the rest."
+"sampling-with-temperature-is-not-argmax-matching" = "Sampling must keep the target's distribution: accept with min(1, p/q), else resample from the positive part of p − q. q must be the real proposal."
+"account-for-a-complete-cycle" = "Speedup ≈ tokens per cycle × baseline time per token ÷ cycle time. In the example, 1 token per cycle is slower than baseline; 4 tokens give 2.5×."
+"developments-in-2026-making-parallel-guesses-coherent" = "In original DFlash a position cannot see the token chosen before it. DFlash 2 scores neighboring candidates to pick a path; D-Loop redrafts the suffix."
+"what-evidence-should-precede-deployment" = "Before deploying, show correct output and edge cases, then report mean tokens per cycle and tail latency under fixed load, not the longest accepted block."
+
+["06-systems/llm-serving.md".zh]
+answers = "一次请求从发出到显示在屏幕上，中间谁在做事，为什么吞吐高不等于回答来得早。"
+points = ["API server、调度器、worker 各管请求的哪一段", "每轮 token 预算怎样取舍首 token 和输出节奏", "首 token 慢时，先查排队、输入处理还是计算"]
+
+["06-systems/llm-serving.md".zh.lines]
+"request-map" = "API server 整理输入，调度器决定每轮算谁，worker 计算并返回；没算完的请求回到下一轮。"
+"request-trace" = "采样出的 token 要到下一轮送回模型，才有自己的 K/V。输出端要缓冲，算出 token 不等于有文本可发。"
+"token-budget" = "每轮预算先给解码，余量分块做预填充。预算小，新请求的首 token 晚；预算大，正在输出的回答会停顿。"
+"request-lifecycle" = "用户关掉页面后，服务要通知引擎不再安排计算，并释放缓存引用。释放引用不等于把显存还给系统。"
+"latency-diagnosis" = "先分段测输入处理、排队、计算和输出，再按现象查。凑满一批能更早做完全部请求，却让先到的请求更晚完成。"
+"serving-choices" = "装得进一张卡不代表撑得住目标并发。先找出缺哪种资源，用简单部署测清质量、成本和延迟，再加复杂度。"
+"source-route" = "先用 CS336 的两个函数看批次与延迟的取舍，再在固定提交上从 API 入口读到调度器和输出处理器。"
+
+["06-systems/llm-serving.md".en]
+answers = "Who does what between an LLM request and its answer, and why more throughput need not mean a sooner answer."
+points = ["What the API server, scheduler and workers each handle", "How the token budget trades first-token delay against stalls", "Where to look first when the first token is slow"]
+
+["06-systems/llm-serving.md".en.lines]
+"request-map" = "The API server prepares input, the scheduler picks each round's work, workers compute and return; unfinished requests rejoin the next round."
+"request-trace" = "A sampled token gets its K/V only when the next pass feeds it back. Output is buffered: a computed token is not yet text to send."
+"token-budget" = "Decode gets the budget first; prefill takes the rest in chunks. A small budget delays the new first token, a large one stalls live streams."
+"request-lifecycle" = "When a user leaves, the engine must stop scheduling the request and drop its cache references. That does not return memory to the OS."
+"latency-diagnosis" = "Time each stage separately and check the one the symptom points to. Waiting to fill a batch finishes all requests sooner but the first one later."
+"serving-choices" = "Fitting on one GPU is not serving the target load. Find the resource you lack, and measure quality, cost and latency on a simple setup first."
+"source-route" = "Start with two CS336 functions for the batch–latency tradeoff, then read vLLM at a pinned commit from the API handler to the output processor."
+
+["06-systems/inference-frameworks.md".zh]
+answers = "vLLM、SGLang 这类生成引擎怎样排请求、管 KV 和用多张卡，以及怎样在两者之间选。"
+points = ["选引擎为什么先看模型、硬件和现有系统接不接得上", "副本、TP、PP 和 prefill/decode 分离各解决什么", "前缀缓存命中率高，服务为什么还可能慢"]
+
+["06-systems/inference-frameworks.md".zh.lines]
+"ecosystem" = "两者功能已大量重合。先确认所需模型和功能组合能跑通，再看能否接进现有系统，最后用实际负载比性能。"
+"layers" = "应用管权限和提示词，引擎管排队、批次和 KV，算子层在 GPU 上计算。换更快的算子，解决不了权限或排队问题。"
+"engine-map" = "两套引擎都是处理输入、选批次、执行模型、返回结果。采样出 X 时 X 的 KV 还没算，前缀命中也不等于拿到答案。"
+"runtime-stack" = "ModelRunner 把每轮的批次整理成张量交给算子。CUDA Graph 省的主要是 CPU 发起开销，不省 KV，也不消除 TP 通信。"
+"deployment-map" = "副本分流量但各存一份权重；TP、PP 拆开一份模型，省单卡显存却多了通信或等待。哪种合适，要用相同流量实测。"
+"batching" = "一个请求结束，下一个就补进空位，不用等整批做完。例子从 8 轮缩到 5 轮，但这不是实测加速比。"
+"prefix" = "共同前缀的 KV 还在，就能省掉这段 prefill。vLLM 用块哈希、SGLang 用 radix 树查前缀；分到没缓存的副本仍要重算。"
+"hicache" = "KV 可以存到主机内存和存储里，但搬回 GPU 比重算还慢时就不划算。命中率高，服务不一定更快。"
+"bottlenecks" = "先按现象定位瓶颈再选方案，每种方案都有代价。两套引擎的功能名大多相同，差在调度顺序、缓存结构和默认设置。"
+"benchmark" = "用贴近真实流量的请求，在相同权重、模板和硬件上比较；报告 TTFT、ITL 和尾延迟，失败和超时单列。"
+"interview-walkthrough" = "讲 vLLM 时沿请求路径讲各层做什么，再用长度、到达率和延迟目标判断瓶颈。没测过的，就说准备怎样验证。"
+"further-reading" = "CS336 第 10 讲说明 prefill 和 decode 为何瓶颈不同，Scaling Book 带你自己算显存和带宽；默认值仍查对应版本。"
+
+["06-systems/inference-frameworks.md".en]
+answers = "How engines such as vLLM and SGLang schedule requests, manage KV and use several GPUs, and how to choose one."
+points = ["Why engine choice starts with your model, hardware and stack", "What replicas, TP, PP and prefill/decode separation each solve", "Why a high prefix-hit rate can still leave a service slow"]
+
+["06-systems/inference-frameworks.md".en.lines]
+"ecosystem" = "The engines overlap heavily. Check that your model and feature mix runs, then that it fits your system, then compare speed on real traffic."
+"layers" = "The application owns access and prompts, the engine owns queues, batches and KV, kernels compute. A faster kernel won't fix access or queueing."
+"engine-map" = "Both engines prepare input, pick a batch, run the model and return results. A sampled X has no KV yet, and a prefix hit is not an answer."
+"runtime-stack" = "ModelRunner turns each batch into tensors for the kernels. CUDA Graphs cut CPU launch overhead; they don't shrink KV or remove TP communication."
+"deployment-map" = "Replicas split traffic but each stores full weights; TP and PP split one model, saving memory but adding communication or waiting. Test on equal traffic."
+"batching" = "A finished request's slot goes to the next one at once, without waiting for the batch. The example drops from 8 rounds to 5, not a measured speedup."
+"prefix" = "If a shared prefix's KV is still cached, its prefill is skipped. vLLM finds it by block hash, SGLang by radix tree; another replica must recompute."
+"hicache" = "KV can spill to host memory or storage, but if restoring it is slower than recomputing, it doesn't pay. A high hit rate need not mean faster serving."
+"bottlenecks" = "Find the bottleneck before picking a fix; each fix costs something. Shared feature names hide differences in scheduling, caching and defaults."
+"benchmark" = "Compare on realistic traffic with the same weights, template and hardware; report TTFT, ITL and tail latency, and count failures separately."
+"interview-walkthrough" = "Trace one request through the layers; find the bottleneck from lengths, arrival rate and latency targets. For anything unmeasured, say how you'd test it."
+"further-reading" = "CS336 Lecture 10 shows why prefill and decode hit different limits; the Scaling Book works through memory and bandwidth. Check defaults in versioned docs."
+
+["12-infra/quantization/README.md".zh]
+answers = "压权重、激活或 KV cache 各换来什么，这一组量化笔记按什么顺序读。"
+points = ["70B 模型用哪种权重格式能放进一张 80 GB 卡", "W4A16、W8A8 和 KV 量化各对什么瓶颈有用", "哪些结论已经比较确定，哪些还在变"]
+
+["12-infra/quantization/README.md".zh.lines]
+"70b-80-gb" = "BF16 权重 140 GB，单卡放不下；FP8 只剩 6 GB 给 KV，INT4 g128 剩约 40 GB。容量能先算，质量要另测。"
+"_1" = "只压权重省读取字节，batch 大到算力受限就没优势；W8A8 还能用 8 位 Tensor Core；KV 量化省长上下文的显存。"
+"_2" = "后面几篇都用同一个 8B dense 教学模型，GPU 按 H100 SXM5 的公开规格手算。"
+"_3" = "从整数推理的 scale 映射起步；2022 年起处理大模型的离群值和 4 位权重，之后扩展到 KV、块缩放格式和低精度训练。"
+"_4" = "已较确定：8 位权重基本无损，平均分掩盖逐题翻转，硬件决定能否提速。还在变：4 位及以下怎么做、W4A4 质量、FP4 训练。"
+"_5" = "先读格式与误差，再读只压权重与 PTQ、FP8 与 KV 量化，然后是怎样测质量，最后做复习题。"
+
+["12-infra/quantization/README.md".en]
+answers = "What compressing weights, activations or the KV cache each buys, and in what order to read this series."
+points = ["Which weight format lets a 70B model fit on one 80 GB GPU", "Which bottleneck W4A16, W8A8 and KV quantization each address", "Which findings are fairly settled and which are still moving"]
+
+["12-infra/quantization/README.md".en.lines]
+"first-the-ledger-a-70b-model-and-one-80-gb-gpu" = "BF16 weights (140 GB) don't fit; FP8 leaves 6 GB for KV, INT4 g128 about 40 GB. Capacity can be computed; quality must be tested."
+"three-things-can-be-compressed-and-each-buys-something-different" = "Weight-only cuts bytes read and fades once compute-bound; W8A8 adds 8-bit Tensor Cores; KV quantization saves memory at long context."
+"the-teaching-example-used-in-this-series" = "The later notes share one 8B dense teaching model, worked out by hand from the public H100 SXM5 specs."
+"timeline" = "From integer-inference scales (2017) to LLM outliers and 4-bit weights (2022 on), then KV caches, block-scaled formats and low-precision training."
+"what-is-fairly-settled-and-what-is-still-moving" = "Settled: 8-bit weights are near lossless, averages hide flipped answers, hardware decides speedups. Moving: 4 bits and below, W4A4 quality, FP4 training."
+"how-to-read-this-series" = "Read formats and error first, then weight-only and PTQ, FP8 and KV quantization, then how to measure quality, and finish with the review."
+
+["12-infra/quantization/formats-and-error.md".zh]
+answers = "数值压进少数几个格子时，误差由什么决定，为什么一个离群值能拖累整组。"
+points = ["步长、分组和离群值怎样决定量化误差", "FP8 与 INT8、MXFP4 与 NVFP4 的误差差在哪", "为什么沿输入维分组的 scale 进不了整数 GEMM"]
+
+["12-infra/quantization/formats-and-error.md".zh.lines]
+"scale-zero-point" = "舍入误差不超过半个步长，步长减半，均方误差约降到四分之一。全是非负数时用非对称取法，不浪费负半边的格子。"
+"8" = "一个离群值拉大整组步长，例子里其余数全被舍成 0。分组只能把伤害关在一组里；LLM 激活的离群值不是随机的，固定在少数通道。"
+"scale" = "只有 token 维和输出通道的 scale 能在整数矩阵乘后乘回；沿输入维分组的，要在 kernel 里反量化或靠块缩放 MMA。"
+"_2" = "INT 格子等距，FP 越近 0 越密：远小于最大值的数 FP8 更准，接近最大值的 INT8 更准。同叫 FP8，位模式也可能不同。"
+"4-mxfp4-nvfp4" = "4 位元素太粗，要小块各配 scale。MXFP4 只能用 2 的幂 scale，顶端会浪费或被截；NVFP4 每值多 0.25 位，scale 更细。"
+"_3" = "Tensor Core 不支持的格式只省显存、不提速：H100 没有 INT4；B300 上 INT8 只有 FP8 的 1/24，8 位计算该走 FP8。"
+"_4" = "这段代码复现正文的码值和 MSE；改位数或组长，就能看误差怎样变。"
+"_5" = "单个张量的 MSE 只是起点：推不出模型准确率，也看不出误差怎样跨层累积、哪些层最敏感。"
+
+["12-infra/quantization/formats-and-error.md".en]
+answers = "When numbers are squeezed onto a few grid points, what sets the error, and why one outlier hurts its group."
+points = ["How step size, grouping and outliers set quantization error", "Where FP8 and INT8, and MXFP4 and NVFP4, differ in error", "Why input-dimension group scales can't enter an integer GEMM"]
+
+["12-infra/quantization/formats-and-error.md".en.lines]
+"how-a-real-number-is-stored-as-an-integer-scale-and-zero-point" = "Rounding error is at most half a step; halving the step quarters the MSE. Asymmetric codes let non-negative data use the whole grid."
+"eight-weights-by-hand-how-much-error-does-grouping-save" = "One outlier stretches its group's step; in the example the rest round to 0. Groups only confine the harm; LLM activation outliers sit in a few fixed channels."
+"granularity-who-shares-a-scale" = "Only token and output-channel scales can be applied after an integer matmul; input-dimension groups need in-kernel dequantization or block-scaled MMA."
+"floating-point-formats-a-proportional-grid" = "INT grids are even, FP grids denser near 0: FP8 is more accurate far below the maximum, INT8 near it. Two FP8s can differ in bit patterns."
+"why-4-bit-formats-need-block-scaling-mxfp4-and-nvfp4" = "4-bit elements are too coarse, so each small block gets a scale. MXFP4's power-of-two scale wastes or clips the top; NVFP4 pays 0.25 more bits for a finer one."
+"which-hardware-computes-which-format-directly" = "Formats the Tensor Cores lack save memory, not time. H100 has no INT4 Tensor Cores; on B300 INT8 is 1/24 of FP8, so 8-bit compute should use FP8."
+"compute-it-yourself" = "This code reproduces the note's codes and MSEs; change the bit width or group size to see how the error moves."
+"what-these-grids-cannot-tell-you" = "One tensor's MSE is only a start: it predicts neither model accuracy nor how error builds across layers or which layers are most sensitive."
+
+["12-infra/quantization/weight-only-and-ptq.md".zh]
+answers = "只压权重为何能加快小 batch 的 decode，GPTQ、AWQ 和 SmoothQuant 怎样减小误差。"
+points = ["W4A16 在 batch 多大时不再提速", "GPTQ 怎样把一列的误差推给后面的列", "AWQ 和 SmoothQuant 怎样用等价缩放处理重要通道"]
+
+["12-infra/quantization/weight-only-and-ptq.md".zh.lines]
+"batch-1" = "batch 1 时每步受读权重的字节限制，W4A16 估算快约 3.3 倍；batch 约 90 起它先受算力限制，提速逐渐消失。"
+"rtn" = "逐个就近舍入在 4 bit 加 g128 时常常还行；位数更少又不分组时会崩，因为相关通道的误差在输出里叠加。"
+"gptq" = "量化一列后，按 Hessian 把误差推给还没量化的列。输入通道相关时，本例的输出误差降到 RTN 的约 1/200。"
+"awq" = "权重重不重要，看的是它乘的激活。AWQ 放大重要通道、缩小对应输入，误差约降到 1/s；放太大会撑大步长，所以要搜索。"
+"smoothquant-w8a8" = "激活的离群通道让 INT8 难做。SmoothQuant 用等价变换把难度挪给权重；α 太大，权重又变得难量化。"
+"_1" = "只压权重时，GPTQ、AWQ 用少量校准数据；激活也压就要处理离群值；QAT 能支持更低位数，但要训练。"
+"_2" = "这些精度数字多是较早模型上的困惑度，提速多在 batch 1 测得；任务准确率、长上下文和 KV 都要另外看。"
+
+["12-infra/quantization/weight-only-and-ptq.md".en]
+answers = "Why weight-only quantization speeds up small-batch decode, and how GPTQ, AWQ and SmoothQuant cut the error."
+points = ["At what batch W4A16 stops speeding up decode", "How GPTQ pushes one column's error onto later columns", "How AWQ and SmoothQuant use equivalent scaling on key channels"]
+
+["12-infra/quantization/weight-only-and-ptq.md".en.lines]
+"count-bytes-first-why-batch-1-gets-more-than-three-times-faster" = "At batch 1, weight bytes bound each step and W4A16 is estimated 3.3× faster; from batch ~90 it hits the compute limit first and the gain fades."
+"the-simplest-approach-round-to-nearest-rtn" = "Rounding each weight alone often holds at 4 bits with g128; with fewer bits and no groups it collapses, because errors on correlated channels add up."
+"gptq-quantize-a-column-push-its-error-onto-the-columns-not-yet-quantized" = "After quantizing a column, GPTQ uses the Hessian to push its error onto later columns. With correlated inputs, the example's error drops to ~1/200 of RTN."
+"awq-look-at-the-activations-first-scale-up-the-channels-that-matter" = "A weight's importance comes from its activation. AWQ scales important channels up and their inputs down; too big a scale widens the step, so s is searched."
+"activations-too-smoothquants-w8a8" = "Outlier channels make INT8 activations hard. SmoothQuant's equivalent transform moves that onto the weights; too large an α makes them hard instead."
+"the-methods-side-by-side" = "Weight-only GPTQ and AWQ use a little calibration data; quantizing activations means handling outliers; QAT supports lower bit widths but needs training."
+"where-these-results-stop" = "Most accuracy figures are perplexities on older models; speedups were measured at batch 1. Task accuracy, long context and KV need separate checks."
+
+["12-infra/quantization/review.md".zh]
+answers = "八道问答和五道自检：格式误差、只压权重的提速边界、PTQ、KV 量化和质量评估。"
+points = ["W4A16、W8A8 和 FP8 KV 各在什么瓶颈下选", "GPTQ、AWQ、SmoothQuant 各怎样减小误差", "为什么只看平均准确率，判断不了量化模型能不能用"]
+
+["12-infra/quantization/review.md".zh.lines]
+"_1" = "八道题：检查你能否说清三种压法各换来什么、离群值为何拖垮整组、W4A16 何时不再提速、怎样判断量化模型能用。"
+"_2" = "五道题：检查你能否不看笔记算出显存和读取字节的账，并说清分组 scale、MX scale 的取整和复现量化要记的字段。"
+
+["12-infra/quantization/review.md".en]
+answers = "Eight questions and five self-checks on formats, weight-only limits, PTQ, KV quantization and quality."
+points = ["When to pick W4A16, W8A8 or an FP8 KV cache", "How GPTQ, AWQ and SmoothQuant each reduce error", "Why average accuracy alone can't clear a quantized model"]
+
+["12-infra/quantization/review.md".en.lines]
+"common-questions" = "Eight questions: what each kind of compression buys, why one outlier ruins a group, where W4A16 stops helping, and how to judge a quantized model."
+"self-check" = "Five items: work out the memory and byte budgets by hand, and explain group scales, MX scale rounding and what to record so others can reproduce a run."

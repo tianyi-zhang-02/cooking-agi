@@ -1,0 +1,419 @@
+# Foundations: math and neural networks. Format and limits: see post-training.toml.
+
+["learn/start-small.md".zh]
+answers = "刚学 ML 时，怎样用一个单参数的小模型，把预测、loss、梯度和参数更新串起来。"
+points = ["输入、参数、预测、目标和 loss 各是什么", "梯度怎样告诉你参数该往哪个方向改", "学习率太大时，loss 为什么反而变大"]
+
+["learn/start-small.md".zh.lines]
+"starting-point" = "Python 不熟，先写几个小函数跑一跑；会 Python 的，直接算预测例子，暂时用不到 PyTorch 和 GPU。"
+"first-two" = "`weight` 从 1 改到 1.5，loss 从 2.5 降到 0.625：模型更贴合训练数据了，但还不能说它对新数据更好。"
+"next-four" = "梯度是 loss 曲线在当前点的斜率，逆着它走一小步，loss 下降；学习率太大会跳过头，loss 反而升高。"
+"next-six" = "把小例子接到更大的模型和系统上：说清每层的 shape、一次预测经过哪些环节，不必手写整个网络。"
+"keep-going" = "下次把这一步更新循环十次，先猜每次的参数和 loss 再运行，哪里和预期不同就停下来查。"
+
+["learn/start-small.md".en]
+answers = "How one tiny one-parameter model ties together prediction, loss, gradient and a parameter update."
+points = ["What the input, parameter, prediction, target and loss each are", "How a gradient tells you which way to move a parameter", "Why too large a learning rate makes the loss worse"]
+
+["learn/start-small.md".en.lines]
+"starting-point" = "If functions and dictionaries are new, write a few small ones first; if you know Python, start at the prediction example. No PyTorch or GPU yet."
+"first-two" = "Moving `weight` from 1 to 1.5 cuts the loss from 2.5 to 0.625: a better fit to the training data, not yet proof of doing better on new data."
+"next-four" = "The gradient is the slope of the loss at the current point. A small step against it lowers the loss; too large a learning rate overshoots and raises it."
+"next-six" = "Connect the example to bigger models and systems: explain each layer's shapes and where one prediction goes, without writing a whole network."
+"keep-going" = "Next time, loop the update ten times. Guess each parameter and loss before running, and stop wherever a value surprises you."
+
+["00-foundations/from-linear-to-neural.md".zh]
+answers = "线性模型为什么分不开 XOR，神经网络加了非线性以后多做了什么。"
+points = ["没有激活函数的多层网络为什么仍是线性的", "sigmoid 配交叉熵改善的是优化，不是表达能力", "能表示、能学到、能泛化为什么是三回事"]
+
+["00-foundations/from-linear-to-neural.md".zh.lines]
+"_2" = "分类网络分两段：隐藏层学特征，线性头读出。二分类再接 sigmoid，就像在学到的特征上做逻辑回归。"
+"_3" = "最小二乘有闭式解；拿来分类时，判定面只能是一个超平面。"
+"_4" = "加交互项后，模型对参数仍是线性的，对输入不再是。这相当于手选一个特征映射 φ 再画超平面，问题是 φ 得自己猜。"
+"sigmoid" = "sigmoid 不改边界，改善的是优化：配交叉熵后，logit 的梯度就是预测减标签，分对的远点不再主导训练。"
+"_5" = "sigmoid、ReLU、tanh 各算各的元素；softmax 让整组输出竞争、和为 1。多标签用 sigmoid，互斥的多选一用 softmax。"
+"phi" = "神经网络把 φ 也学出来；去掉激活函数，多少层都会合成一层线性。反向传播就是链式法则，ReLU 门关着的单元拿不到梯度。"
+"xor" = "XOR 上，两层线性网络只有 50%，中间加一个 ReLU 就到 100%：隐藏层把平面折过来，线性头就分得开了。"
+"transformer" = "从线性回归到 Transformer，最后一步都是线性读出；区别在特征映射 φ：没有、自己选，还是从数据里学。"
+"transformer_1" = "`lm_head` 是类别数等于词表大小的线性分类器，梯度仍是预测减真值；下面几十层把表示弯到能被它读出。"
+"function-approximator" = "模型都在逼近函数或条件分布，但最后一层线性不等于整个模型线性。万能逼近定理只保证合适的参数存在。"
+"_1" = "ReLU 折线能把 x² 逼得任意近，但训练不一定找到它；只看两个点，零训练误差也分不清两条不同的曲线。"
+"_12" = "先和更简单的 baseline 比：正则线性模型、boosting、kernel 方法。切分和调参预算相同时，更强的函数族不一定赢。"
+"_9" = "七道题：检查你能否说清激活函数为什么不能省、四个函数的分工，以及万能逼近定理保证了什么。"
+"linear-readout-learned-feature-map" = "面试版的一句话：线性模型在给定特征里画超平面，神经网络学出新坐标，再用线性头读出。"
+
+["00-foundations/from-linear-to-neural.md".en]
+answers = "Why a linear model cannot separate XOR, and what a neural network adds once it has a nonlinearity."
+points = ["Why stacked layers without activations are still linear", "Why sigmoid with cross-entropy helps training, not expressivity", "Why representing, learning and generalizing are different"]
+
+["00-foundations/from-linear-to-neural.md".en.lines]
+"a-linear-models-decision-boundary-is-always-a-hyperplane" = "Hidden layers learn features and a linear head reads them out; with a sigmoid for two classes, that resembles logistic regression on learned features."
+"linear-regression-the-decision-boundary-can-only-be-a-hyperplane" = "Least squares has a closed-form solution, but as a classifier its decision surface can only be a hyperplane."
+"is-it-still-linear-once-you-add-interaction-terms" = "An interaction term keeps the model linear in its parameters, not its inputs. It amounts to a hand-picked feature map φ, and you have to guess φ yourself."
+"sigmoid-changes-the-form-of-the-output-not-the-expressive-power" = "Sigmoid keeps the hyperplane but helps training: with cross-entropy the logit gradient is prediction minus label, so far-off correct points stop dominating."
+"four-common-functions-all-of-them-transform-numbers-but-their-roles-are-entirely-different" = "Sigmoid, ReLU and tanh act on each entry alone; softmax makes outputs compete and sum to 1. Multi-label takes sigmoid, one-of-many takes softmax."
+"what-a-neural-network-really-adds-learning-phi" = "A neural network learns φ too; without activations, stacked layers merge into one. Backprop is the chain rule, and a ReLU that is off passes no gradient."
+"testing-expressive-power-with-xor" = "On XOR, two stacked linear layers get 50%; add one ReLU and they get 100%. The hidden layer folds the plane so a linear head can split it."
+"from-linear-models-all-the-way-to-the-transformer" = "From linear regression to the Transformer, the last step is a linear readout; only the feature map φ differs: none, hand-picked or learned."
+"connecting-to-the-transformer" = "`lm_head` is a linear classifier over the vocabulary, and its gradient is still prediction minus target. The layers below make the next token readable by it."
+"are-they-all-function-approximators-in-the-end" = "Each model approximates a function or distribution, but a linear last layer does not make it linear. Universal approximation only says good parameters exist."
+"representing-learning-and-generalizing-are-different" = "ReLU segments can fit x² as closely as you like, but training may not find them, and zero error on two points cannot tell two curves apart."
+"when-should-a-simpler-method-come-first" = "Compare simpler baselines first: regularized linear models, boosting, kernels. With equal splits and tuning budgets, a more expressive family need not win."
+"self-check" = "Seven questions: can you explain why activations are needed, what the four functions each do, and what universal approximation does not promise?"
+"quick-learning-from-linear-readout-to-learned-feature-map" = "The interview version: a linear model draws a hyperplane in given features; a neural network learns new coordinates and reads them with a linear head."
+
+["00-foundations/ml-math-interview.md".zh]
+answers = "面试常考的几个 ML 公式，怎样不只写出来，还讲清梯度、数值问题和成立条件。"
+points = ["CE 对 logits 的梯度为什么是 p − y", "L1 为什么能得到精确的零，L2 只会收缩", "OLS 是 BLUE 要哪些条件，为什么不要求正态"]
+
+["00-foundations/ml-math-interview.md".zh.lines]
+"_1" = "五道题，各对一个要点：CE 的梯度、L1 的稀疏、bias–variance 依赖的 loss、先验对应的正则、BLUE 的条件。"
+
+["00-foundations/ml-math-interview.md".en]
+answers = "Beyond writing down common ML formulas: how to explain their gradients, numerical risks and conditions."
+points = ["Why the CE gradient with respect to the logits is p − y", "Why L1 gives exact zeros while L2 only shrinks", "What OLS needs to be BLUE, and why normality is not one"]
+
+["00-foundations/ml-math-interview.md".en.lines]
+"self-check" = "Five questions, one per point: the CE gradient, L1 sparsity, the loss bias–variance assumes, priors as penalties, and the conditions for BLUE."
+
+["00-foundations/core/embeddings-and-similarity.md".zh]
+answers = "一串数字为什么能表示意思，点积、余弦和 softmax 各在比较什么。"
+points = ["输入 embedding、hidden state 和检索向量的区别", "点积和余弦为什么可能选出不同的候选", "为什么相似度分数不是概率"]
+
+["00-foundations/core/embeddings-and-similarity.md".zh.lines]
+"_1" = "查表只得到输入 embedding，ID 只是地址。结合上下文的 hidden state 和检索向量是另外两样东西，不能混用。"
+"_2" = "点积同时看方向和长度，余弦只看方向，两者可能选出不同的候选。要不要归一化，看训练时用的是哪种分数。"
+"_3" = "余弦 0.8 不是 80% 的相关概率。softmax 只在给定候选里分配概率：温度改变集中程度，不改变排序。"
+"_4" = "哪些向量算近，由训练目标决定：对比 loss 把配对的样本拉近。数据和 loss 不同，学出的距离也不同。"
+"_5" = "一个不下载模型的纯 Python 脚本：先猜结果，再改数字，看点积、余弦和 softmax 各怎样变。"
+
+["00-foundations/core/embeddings-and-similarity.md".en]
+answers = "Why a list of numbers can carry meaning, and what dot product, cosine and softmax each compare."
+points = ["How input embeddings, hidden states and retrieval vectors differ", "Why dot product and cosine can pick different candidates", "Why a similarity score is not a probability"]
+
+["00-foundations/core/embeddings-and-similarity.md".en.lines]
+"start-with-a-lookup-but-do-not-stop-there" = "A lookup gives only the input embedding, and an ID is just an address. Context-aware hidden states and retrieval vectors are different things."
+"what-a-dot-product-compares" = "Dot product counts direction and length, cosine only direction, so they can rank candidates differently. Pick the one that matches the training score."
+"similarity-is-not-probability" = "A cosine of 0.8 is not an 80% chance of relevance. Softmax shares probability within a candidate set; temperature changes how peaked it is, not the ranking."
+"how-the-space-learns-what-close-means" = "What counts as close is set by training: a contrastive loss pulls paired items together. Different data and losses give different distances."
+"check-it-yourself" = "A pure-Python script with no model download: guess first, then change the numbers and see how dot product, cosine and softmax move."
+
+["00-foundations/deep-dives/training-step.md".zh]
+answers = "语言模型训练一步时，哪些 token 当上下文、哪些被计分，最后什么参数变了。"
+points = ["logits 和标签为什么要错开一位", "causal、padding、loss 三种 mask 各管什么", "梯度累积为什么要按有效 token 总数平均"]
+
+["00-foundations/deep-dives/training-step.md".zh.lines]
+"_1" = "每个位置的输出预测下一个 token，所以 logits 和标签要错开一位，loss mask 也一起移。模型内部已经移过的，别再移一次。"
+"mask" = "三种 mask 分别管：能看见哪些位置、哪些是补齐位、哪些目标计分。问题不计 loss，模型照样看得到它。"
+"batch-5" = "forward 出 logits，对有效目标算交叉熵，backward 累积梯度，optimizer step 才真正更新参数。"
+"batch" = "先求各 microbatch 的平均 loss 再取平均，和按全部 token 平均是两个目标。梯度累积要按有效 token 总数归一化。"
+"pretraining-sft" = "pretraining 和 SFT 走同一条计算链，区别在数据和哪些 token 计分，不在网络结构。"
+"_2" = "先用单元测试查 shift 和 padding，再让小模型记住一个小 batch。记住了只说明训练链通了，不说明能泛化。"
+
+["00-foundations/deep-dives/training-step.md".en]
+answers = "In one language-model training batch, which tokens give context, which get scored, and what changes."
+points = ["Why logits and labels are offset by one position", "What the causal, padding and loss masks each do", "Why gradient accumulation must average over valid tokens"]
+
+["00-foundations/deep-dives/training-step.md".en.lines]
+"align-each-prediction-with-its-target" = "Each position predicts the next token, so logits and labels sit one apart and the loss mask shifts too. If the model already shifts, do not shift twice."
+"three-masks-three-different-jobs" = "The three masks decide what each position can see, which positions are padding and which targets are scored. An unscored question is still visible."
+"five-operations-on-a-batch" = "Forward gives logits, cross-entropy scores only valid targets, backward accumulates gradients, and only the optimizer step changes parameters."
+"what-a-larger-batch-changes" = "Averaging microbatch means is a different objective from averaging over all tokens. Accumulation must divide by the total count of valid tokens."
+"one-computation-chain-different-training-settings" = "Pretraining and SFT share one computation chain. They differ in data and in which tokens are scored, not in architecture."
+"small-checks-before-a-big-run" = "Unit-test the shift and padding, then let a small model memorize a tiny batch. That shows the training path works, not that the model generalizes."
+
+["00-foundations/deep-dives/generalization.md".zh]
+answers = "训练集好、验证集差时，怎样找原因，L1、L2 和 Dropout 实际改了什么。"
+points = ["泛化差距为什么不能直接当作过拟合", "预处理为什么也会造成数据泄漏", "L1 为什么能得到精确的零，Dropout 保持了什么"]
+
+["00-foundations/deep-dives/generalization.md".zh.lines]
+"_1" = "训练和验证的差距只是症状，不是病因。先统一指标、样本权重、预处理和模型模式，再比较两边。"
+"_2" = "按顺序查：先让一小批干净数据被记住，再确认切分对得上要回答的问题，然后看曲线，每次只改一个因素。"
+"_3" = "验证集负责选，测试集只做最后检查；反复按测试分数改方案，测试集也就参与了选择。预处理也只能在训练部分 fit。"
+"l1-l2" = "L1 的软阈值会把小参数直接变成 0，平方 L2 只按比例缩小。特征尺度不同，同一个正则强度的实际约束也不同。"
+"dropout" = "inverted dropout 保住了激活的均值，但经过非线性后，训练和推理的期望就不再相等，所以它不是精确的 ensemble。"
+"norm" = "预处理用训练集上算好的固定统计量，BatchNorm、LayerNorm 的统计量随输入变化，两者不是一回事。"
+"_4" = "别一次堆上所有修法：固定切分和指标，把基线和只加数据、只调正则、只改容量分别对比，每次改动检验一个猜想。"
+
+["00-foundations/deep-dives/generalization.md".en]
+answers = "Good in training, poor on validation: how to find the cause, and what L1, L2 and Dropout change."
+points = ["Why a generalization gap is not a diagnosis of overfitting", "How preprocessing can leak information into training", "Why L1 gives exact zeros, and what Dropout preserves"]
+
+["00-foundations/deep-dives/generalization.md".en.lines]
+"first-make-the-comparison-meaningful" = "A gap between training and validation is a symptom, not a cause. Match metrics, weighting, preprocessing and model mode before comparing."
+"overfitting-underfitting-or-unsuccessful-optimization" = "Debug in order: memorize a tiny clean batch, check the split fits the question, then read the curves and change one factor at a time."
+"validation-selects-test-data-checks-the-final-choice" = "Validation picks, test only confirms; redesigning after each test score makes the test set part of selection. Fit preprocessing on training data only."
+"l1-and-l2-through-one-parameter" = "L1's soft threshold sets small weights exactly to zero; squared L2 only scales them down. Feature units change what the same penalty strength means."
+"dropout-preserves-an-expectation-not-every-output" = "Inverted dropout keeps an activation's mean, but after a nonlinearity training and evaluation no longer agree, so it is not an exact ensemble."
+"preprocessing-is-not-the-same-as-network-normalization" = "Preprocessing applies fixed statistics from training data; BatchNorm and LayerNorm compute theirs from the input, so they are not the same thing."
+"turn-the-diagnosis-into-an-experiment" = "Do not stack every fix at once: hold split and metric fixed and compare the baseline with more data only, regularization only and capacity only."
+
+["00-foundations/deep-dives/activation-and-initialization.md".zh]
+answers = "深层网络的梯度为什么会消失或爆炸，激活函数和初始化尺度各起什么作用。"
+points = ["为什么自信地答错，交叉熵的梯度仍然很大", "Xavier 和 He 的方差各是怎么推出来的", "有残差连接时，为什么光靠 He 不够"]
+
+["00-foundations/deep-dives/activation-and-initialization.md".zh.lines]
+"_1" = "隐藏层的激活让网络不再只是线性变换；输出层要给出合法的概率，不必跟着隐藏层换函数。"
+"_2" = "不会。配交叉熵时 logit 的梯度是 p−y，自信地答错时接近 1；对概率用平方误差，才会多乘一个很小的 p(1−p)。"
+"_3" = "梯度要连乘每层的权重与激活导数，每层因子都小于 1 就衰减，都大于 1 就放大；初始化定的正是这个因子。"
+"xavier" = "一个输出由 n 个输入相加，尺度随宽度变大，所以权重方差约取 1/n_in；兼顾反向，Xavier 取 2/(n_in+n_out)。"
+"he" = "ReLU 让二阶矩减半，He 用权重方差 2/n_in 补回来。加了残差，还要靠 normalization 或缩小分支初始化。"
+"_4" = "核对 Linear 权重的布局和 fan-in，隐藏层权重别全设 0，预训练模型只初始化新模块，再跑一次小 batch 过拟合。"
+
+["00-foundations/deep-dives/activation-and-initialization.md".en]
+answers = "Why gradients vanish or explode in deep networks, and how activations and initialization affect it."
+points = ["Why a confident wrong answer still gets a large gradient", "Where the Xavier and He variances come from", "Why He alone is not enough once there are residual paths"]
+
+["00-foundations/deep-dives/activation-and-initialization.md".en.lines]
+"hidden-layers-and-output-layers-need-different-things" = "Hidden activations make the network nonlinear; the output layer must give valid probabilities, whatever the hidden layers use."
+"does-a-confident-wrong-answer-have-a-vanishing-gradient" = "No. Under cross-entropy the logit gradient is p − y, near 1 for a confident mistake. Squared error on probabilities adds a small p(1−p) factor."
+"deep-gradients-depend-on-the-whole-chain" = "Each layer multiplies the gradient by weight times activation derivative. Factors below 1 shrink it, above 1 grow it; initialization sets that factor."
+"xavier-weight-scale-must-account-for-width" = "Each output sums n inputs, so weight variance should be about 1/n_in to keep scale. Balancing the backward pass, Xavier uses 2/(n_in + n_out)."
+"he-the-second-moment-halves-not-necessarily-the-variance" = "ReLU halves the second moment, so He uses weight variance 2/n_in. With residual blocks you also need normalization or smaller branch initialization."
+"checks-before-a-real-run" = "Check weight layout and fan-in, don't zero hidden weights, initialize only new modules of a pretrained model, then overfit a tiny batch."
+
+["00-foundations/deep-dives/optimizers.md".zh]
+answers = "同一个梯度，SGD、Momentum、Adam 和 AdamW 各会把它变成怎样的一步更新。"
+points = ["动量和自适应步长各自改了更新的哪一部分", "Adam 为什么要在前几步做偏差修正", "AdamW 和「Adam 加 L2」为什么不是同一个更新"]
+
+["00-foundations/deep-dives/optimizers.md".zh.lines]
+"sgd" = "在 ½w² 上，学习率小于 2 才收敛，超过 2 就越走越远。这个界限只属于这个一维例子，不能照搬到神经网络。"
+"momentum-nesterov" = "Momentum 累加历史梯度：一致的方向变强，来回的方向部分抵消。各实现的缩放约定不同，学习率不能直接照搬。"
+"_1" = "用历史平方梯度给每个坐标单独定步长。AdaGrad 一直累加，步长只减不增；RMSProp 用滑动平均，只看近期。"
+"adam" = "两个滑动平均从 0 开始，早期都偏小；除以 1−β^t 修正后，第一步的更新幅度约等于学习率。"
+"adamwweight-decay" = "在 SGD 里 L2 惩罚等于直接衰减权重；放进 Adam 会被逐坐标缩放，就不等价了。AdamW 把衰减单独乘在权重上。"
+"_2" = "核对 scheduler 怎么计步、梯度累积的分母、恢复时是否带回动量状态；比较 optimizer 前先各自调学习率。"
+
+["00-foundations/deep-dives/optimizers.md".en]
+answers = "How SGD, Momentum, Adam and AdamW each turn the same gradient into an update."
+points = ["What momentum and adaptive step sizes each change", "Why Adam corrects its bias in the first steps", "Why AdamW is not the same update as Adam with L2"]
+
+["00-foundations/deep-dives/optimizers.md".en.lines]
+"sgd-start-with-the-learning-rate" = "On ½w², SGD converges only with a learning rate below 2. That bound belongs to this one-dimensional example, not to neural networks."
+"momentum-and-nesterov-remember-the-direction" = "Momentum sums past gradients: steady directions grow, alternating ones partly cancel. Conventions differ, so learning rates don't carry over."
+"adaptive-steps-why-store-squared-gradients" = "Past squared gradients set each coordinate's step size. AdaGrad keeps summing, so steps only shrink; RMSProp's moving average tracks recent scale."
+"adam-why-correct-the-first-steps" = "Both averages start at 0 and are too small at first. Dividing by 1−β^t fixes this, so the first update is about one learning rate long."
+"adamw-why-separate-weight-decay" = "In plain SGD, an L2 penalty equals shrinking the weights. Inside Adam it gets rescaled per coordinate, so AdamW applies the decay separately."
+"connect-it-to-the-training-loop" = "Check step counting, the accumulation denominator and that resume restores optimizer state. Tune each optimizer's learning rate before comparing."
+
+["00-foundations/core/recurrent-models.md".zh]
+answers = "RNN 怎样用一个隐藏状态记住前文，LSTM 的门控改善了什么，又留下了哪些限制。"
+points = ["为什么普通 RNN 的梯度隔几十步就传不回去", "LSTM 的三扇门分别管保留、写入还是读出", "为什么 LSTM 仍然不能按时间并行"]
+
+["00-foundations/core/recurrent-models.md".zh.lines]
+"_1" = "RNN 不存下每个 token，只更新一个固定长度的状态；LSTM 多一个 cell state 专门存记忆。"
+"rnn" = "每步只用当前输入和上一步状态，参数在各时间步共享，所以能处理不同长度的序列。"
+"_2" = "梯度要连乘每一步的导数。即使每步只缩小三分之一，隔 50 步也几乎传不回来；加参数解决不了这个连乘。"
+"lstm" = "cell state 有一条加法通路，每步乘的是 forget gate。它接近 1 时梯度才传得远；能否做到，要看训练学到的门值。"
+"lstm_1" = "LSTM 缓解了遗忘，但仍要一步步串行计算，长序列也仍要挤进固定大小的状态。"
+"_3" = "用延迟复制任务比较 RNN 和 LSTM，把 delay 从 8 调到 64。脚本只打印训练批次指标，跑一次不能给架构排名。"
+"_4" = "三道题：加参数为什么不够，cell state 为什么更好传梯度，LSTM 为什么难以并行训练。"
+"rnnlstm" = "RNN 的梯度要连乘每步的 Jacobian；LSTM 用带门的加法通路缓解衰减，但门也会饱和，长距离依赖仍不保证学会。"
+
+["00-foundations/core/recurrent-models.md".en]
+answers = "How an RNN carries earlier context in a hidden state, what LSTM gates improve, and what limits remain."
+points = ["Why a plain RNN loses the gradient within a few dozen steps", "What each LSTM gate controls: keeping, writing, reading", "Why an LSTM still cannot be parallelized over time"]
+
+["00-foundations/core/recurrent-models.md".en.lines]
+"how-the-hidden-state-carries-information" = "An RNN stores no past tokens, only a fixed-size state it keeps updating; an LSTM adds a cell state just for memory."
+"the-state-update-of-a-vanilla-rnn" = "Each step uses only the current input and the previous state. Shared parameters let the same cell handle any sequence length."
+"why-early-information-gradually-disappears" = "The gradient is multiplied by every step's derivative. Losing a third per step leaves almost nothing after 50 steps; more parameters don't fix that."
+"lstm-manages-information-with-gates" = "The cell state's additive path multiplies by the forget gate at each step. Gradients travel far only when it stays near 1, and that depends on training."
+"what-limits-does-an-lstm-still-have" = "An LSTM eases forgetting, but it still computes one step at a time and still squeezes a long sequence into a fixed-size state."
+"experiment-verify-long-range-dependencies" = "A delayed-copy task compares RNN and LSTM at delays 8 and 64. The script prints training-batch metrics, so one run cannot rank them."
+"self-check" = "Three questions: why more parameters don't help, why the cell state passes gradients better, why an LSTM is hard to parallelize."
+"quick-learning-what-do-rnns-and-lstms-actually-solve" = "An RNN's gradient runs through a product of per-step Jacobians; an LSTM's gated additive path helps, but long-range learning is still not guaranteed."
+
+["00-foundations/core/seq2seq.md".zh]
+answers = "输入和输出长度不同时，怎样用 encoder 和 decoder 把一段序列变成另一段。"
+points = ["为什么一个固定长度的向量会成为瓶颈", "attention 怎样在每一步重新读取输入", "teacher forcing 为什么会带来 exposure bias"]
+
+["00-foundations/core/seq2seq.md".zh.lines]
+"_1" = "输入和输出长度可以不同：encoder 把输入编码成表示，decoder 结合已生成的内容预测下一个 token。"
+"_2" = "只把最后一个状态交给 decoder，生成开始后它就不能再回看某个输入位置。细节更难保留，但长句不一定失败。"
+"attention-encoder-states" = "decoder 每生成一个 token，都重新给各输入位置算权重、加权读取。权重本身不能证明模型依赖了哪个位置。"
+"teacher-forcing" = "训练时 decoder 接正确前缀，生成时接自己的输出，一步出错会传下去。要另测自由生成，看整段是否全对。"
+"_3" = "训练喂右移一位的真实前缀，推理喂自己生成的前缀；beam search 只改推理怎样选候选，不改训练目标。"
+"_4" = "attention 解决了读取，但 RNN 仍要逐步串行；Transformer 改用位置之间的 attention，去掉了逐步的状态更新。"
+"_5" = "反转基线没有 attention，只用来看 teacher forcing 和自由生成的差别；它的分数不能和 Transformer 脚本直接比。"
+"_6" = "三道题：长度不同为什么没关系，attention 放松了哪个假设，teacher forcing 为什么带来 exposure bias。"
+"seq2seq-attention" = "attention 缓解了固定向量的瓶颈，但生成仍要逐个 token，训练和推理的前缀也仍然不同。"
+
+["00-foundations/core/seq2seq.md".en]
+answers = "How an encoder and a decoder turn one sequence into another when the two lengths differ."
+points = ["Why one fixed-length vector becomes a bottleneck", "How attention rereads the input at every step", "Why teacher forcing leads to exposure bias"]
+
+["00-foundations/core/seq2seq.md".en.lines]
+"start-with-the-overall-structure" = "Lengths can differ: the encoder represents the input, and the decoder predicts the next token from it and from what it has already written."
+"a-fixed-length-vector-creates-an-information-bottleneck" = "With only the final encoder state, the decoder cannot look back at any input position. Details get harder to keep; long sentences don't always fail."
+"attention-reads-the-encoder-states-on-demand" = "Keep every input position's state and recompute reading weights at each output step. The weights alone don't prove which position the model used."
+"training-technique-teacher-forcing" = "Training feeds the true prefix, generation feeds the model's own outputs, so one error carries forward. Evaluate free-running generation separately."
+"training-and-generation-see-different-input-distributions" = "Training feeds the true prefix shifted by one; inference feeds the prefix the model wrote. Beam search changes only inference, not the training objective."
+"what-remains-unsolved-recurrent-computation-cannot-be-parallelized" = "Attention fixes reading, but the RNNs still run step by step; the Transformer replaced them with attention between positions."
+"experiment-learn-sequence-reversal" = "The no-attention reversal baseline shows teacher forcing versus free generation; its score is not comparable with the Transformer script's."
+"self-check" = "Three questions: why unequal lengths are fine, which assumption attention relaxes, and why teacher forcing causes exposure bias."
+"quick-learning-how-the-seq2seq-bottleneck-led-to-attention" = "Attention eases the fixed-vector bottleneck, but generation is still token by token, and training and inference prefixes still differ."
+
+["00-foundations/pytorch/README.md".zh]
+answers = "知道公式以后，要补哪几步才能写出能训练的 PyTorch 代码，这几章按什么顺序读。"
+points = ["前向、反向和 optimizer 各自交出什么", "怎样手算一个两样本例子的 CE 梯度", "标签不进前向，怎样决定更新方向"]
+
+["00-foundations/pytorch/README.md".zh.lines]
+"_1" = "五章跟着一个 batch 走：张量、运算与维度、交叉熵、自动求导、训练循环。每章从一个常见困惑开始。"
+"_2" = "两个点手算一次更新：前向算预测，反向算梯度，optimizer 才改参数。标签不进前向，靠 loss 决定更新方向。"
+"_3" = "先试几个反例：`[B,1]` 减 `[B]` 得到 `[B,B]`，`eval()` 不关梯度，最后一个 batch 的 loss 不是整轮平均。"
+
+["00-foundations/pytorch/README.md".en]
+answers = "What it takes to turn an equation into PyTorch code that trains, and in what order to read the chapters."
+points = ["What forward, backward and the optimizer each produce", "How to hand-compute the CE gradient for two samples", "How labels set the update without entering the forward pass"]
+
+["00-foundations/pytorch/README.md".en.lines]
+"reading-order" = "Five chapters follow one batch: tensors, operations and shapes, cross-entropy, autograd, the training loop. Each opens with a common confusion."
+"follow-one-small-update" = "Work one update by hand: forward predicts, backward computes gradients, only the optimizer changes weights. Labels act only through the loss."
+"already-comfortable-with-training-code" = "Try the counterexamples first: `[B,1]` minus `[B]` gives `[B,B]`, `eval()` does not turn off gradients, and the last batch loss is not the epoch mean."
+
+["00-foundations/hand-write-kit.md".zh]
+answers = "七个常被要求手写的 ML 模块，各自容易错在哪里，怎样用小例子检查。"
+points = ["softmax 减 max 为什么结果不变，又管不了什么", "为什么要直接算 log-softmax", "怎样用中心差分检查手写的反向传播"]
+
+["00-foundations/hand-write-kit.md".zh.lines]
+"_3" = "练的是从公式到代码：shape 对不对、哪里会溢出、mask 挡住了什么。先写能跑的版本，再用小例子查边界。"
+"_4" = "每个实现都有一个常见坑：softmax 要减 max，mask 加在 softmax 之前，top-p 要留下跨过阈值的那个 token。"
+"softmax-numerics" = "减去最大值不改结果，能防指数溢出，但管不了 FP16 求和溢出和整行被 mask。要 log 概率就直接算 log-softmax。"
+"_5" = "从单隐层 ReLU 的二分类 MLP 开始，用 mean-BCE 时整个 p−y 都要除以 N；写完梯度，用中心差分对照。"
+"_6" = "一次只写一个模块，查行和为 1、mask 位置为 0、平移后结果不变；熟悉后先写测试，放进超大 logits 和整行 mask。"
+"_2" = "每写一个公式，答五件事：输入输出、为什么这样定义、梯度、数值风险、成立条件。条件最能看出是否真懂。"
+
+["00-foundations/hand-write-kit.md".en]
+answers = "Seven modules worth writing by hand, where each usually breaks, and how to check it with small examples."
+points = ["Why subtracting the max is safe, and what it doesn't fix", "Why to compute log-softmax directly", "How to check backprop with central differences"]
+
+["00-foundations/hand-write-kit.md".en.lines]
+"what-the-seven-formulas-are-checking" = "They practice turning formulas into code: shapes, overflow, what a mask blocks. Get a runnable version, then probe its edges with small examples."
+"the-seven-and-their-traps" = "Each has a usual trap: subtract the max in softmax, mask before the softmax, and in top-p keep the token that crosses the threshold."
+"softmax-numerics" = "Subtracting the max stops overflow without changing the result, but not FP16 sum overflow or all-masked rows. Compute log-softmax directly."
+"the-last-one-is-the-dividing-line" = "Start with a one-hidden-layer ReLU classifier; under mean BCE divide all of p − y by N. Check the gradient against a central difference."
+"how-to-practice" = "One module at a time: check rows sum to 1, masked entries are 0, shifts change nothing. Then write tests first, with huge logits and masked rows."
+"quick-learning-five-questions-to-ask-for-every-handwritten-formula" = "For each formula, answer: inputs and outputs, why it is defined so, gradient, numerical risks, conditions. The conditions show understanding best."
+
+["00-foundations/pytorch/tensors-and-storage.md".zh]
+answers = "一个 tensor 的数值存在哪、按什么形状读；改它时，会不会连带改到别的 tensor。"
+points = ["赋值、view 和 clone 哪些共享存储", "为什么交换轴要用 transpose，不能用 reshape", "哪些索引和 NumPy 转换会复制，哪些共享"]
+
+["00-foundations/pytorch/tensors-and-storage.md".zh.lines]
+"_1" = "轴的名字只是你的约定，PyTorch 并不知道。整数索引会去掉一个轴，切片会保留它。"
+"_2" = "别靠默认 dtype：类别 ID 用 long，特征用浮点，mask 用 bool。`empty` 里是未初始化的值，不是零。"
+"view" = "切片和转置只改读取方式，不搬数据，所以和原 tensor 共享存储。新对象不等于新数据；要独立副本，用 `clone`。"
+"reshape-transpose" = "reshape 按原顺序重新分组，交换轴要用 transpose。reshape 可能共享也可能复制，别依赖它选哪种。"
+"batch" = "基本切片返回 view，整数或布尔索引通常复制；但通过索引赋值，照样会改原 tensor。"
+"numpypython" = "`torch.tensor` 会复制，`from_numpy` 和 `.numpy()` 通常共享存储。要独立快照，就显式复制。"
+
+["00-foundations/pytorch/tensors-and-storage.md".en]
+answers = "Where a tensor's values live, how its shape reads them, and whether changing it changes another tensor."
+points = ["Which of assignment, views and clone share storage", "Why swapping axes needs transpose, not reshape", "Which indexing and NumPy conversions copy and which share"]
+
+["00-foundations/pytorch/tensors-and-storage.md".en.lines]
+"name-the-axes-first" = "Axis names are your convention; PyTorch does not know them. An integer index drops an axis, a slice keeps it."
+"be-explicit-when-creating-tensors" = "Don't rely on default dtypes: long for class IDs, float for features, bool for masks. `empty` holds uninitialized values, not zeros."
+"a-storage-picture" = "Slicing and transposing change how memory is read, not the data, so the result shares storage. A new object is not new data; use `clone` for a copy."
+"reshape-is-not-transpose" = "reshape regroups values in their current order; swapping axes needs transpose. reshape may share or copy, so don't depend on which."
+"selecting-samples-and-assembling-batches" = "Basic slices are views and integer or Boolean indexing usually copies, but assigning through an index still writes to the original."
+"crossing-into-numpy-or-python" = "`torch.tensor` copies, while `from_numpy` and `.numpy()` usually share storage. Copy explicitly when you need a snapshot."
+
+["00-foundations/pytorch/operations-and-shapes.md".zh]
+answers = "代码能跑、结果却不对时，怎样检查谁和谁算、沿哪个轴合并、结果还剩哪些轴。"
+points = ["`[B,1]` 减 `[B]` 为什么得到 `[B,B]`", "token 平均和逐序列平均差在哪里", "怎样用 gather 给每行取出正确类别"]
+
+["00-foundations/pytorch/operations-and-shapes.md".zh.lines]
+"batch" = "广播从右往左对齐轴，只看尺寸不看样本：`[B,1]` 减 `[B]` 得到 `[B,B]`，每个预测和每个标签都比了一遍。"
+"_1" = "`expand` 不复制输入，但广播出的大结果照样占内存。反向时，各条广播路径的梯度会加回原来的元素。"
+"reduction" = "先定分母再归约：按 token 平均和按序列平均给数据的权重不同，梯度也不同。"
+"_2" = "`*` 是逐元素乘；`@` 对最后两个轴做矩阵乘，并广播前面的 batch 轴，`mm` 和 `bmm` 不广播。"
+"gather" = "每行取不同的列用 `gather`，index 要和输入同维数。取出各行正确类别的 log 概率，取负平均就是交叉熵。"
+"_3" = "大 logits 直接 `exp` 会溢出，改用 `logsumexp` 或 `log_softmax`。多打印几位小数，不会提高计算精度。"
+
+["00-foundations/pytorch/operations-and-shapes.md".en]
+answers = "When code runs but the result is wrong: which elements interact, which axes are reduced, which remain?"
+points = ["Why `[B,1]` minus `[B]` gives `[B,B]`", "How token averages and per-sequence averages differ", "How gather picks the correct class from each row"]
+
+["00-foundations/pytorch/operations-and-shapes.md".en.lines]
+"broadcasting-aligns-trailing-axes-not-sample-identities" = "Broadcasting aligns axes from the right and checks sizes, not samples: `[B,1]` minus `[B]` gives `[B,B]`, every prediction against every target."
+"avoiding-input-copies-does-not-eliminate-output-memory" = "`expand` copies no input, yet a large broadcast result still takes memory. Backward sums each broadcast path's gradient back onto the original element."
+"reductions-what-is-the-denominator" = "Pick the denominator before reducing: token means and per-sequence means weight the data differently and give different gradients."
+"matrix-products-what-do-the-last-two-axes-do" = "`*` is elementwise; `@` multiplies the last two axes and broadcasts the batch axes in front, which `mm` and `bmm` do not."
+"one-target-value-per-row-gather" = "`gather` picks a different column per row; its index needs the input's number of dimensions. The negative mean of the picked log probabilities is CE."
+"numerical-functions-choose-the-operation-not-just-more-printed-digits" = "Exponentiating large logits overflows; use `logsumexp` or `log_softmax`. Printing more digits does not make the computation more precise."
+
+["00-foundations/pytorch/cross-entropy.md".zh]
+answers = "怎样把「正确答案拿到多少概率」变成一个 loss，并在语言模型训练里算对。"
+points = ["为什么要从 logits 直接算 CE", "CE 的梯度为什么是预测减目标", "语言模型里哪些位置算 loss，分母用什么"]
+
+["00-foundations/pytorch/cross-entropy.md".zh.lines]
+"one-prediction" = "CE 只看正确类别拿到的概率，越低罚得越重。正确类别从 0.1 涨到 0.4，准确率可能不变，CE 会下降。"
+"stable-ce" = "直接从 logits 算并先减每行最大值，避开 exp 溢出和 log(0)。FP16/BF16 要先升到 FP32 再求和。"
+"soft-targets" = "软标签 CE 对所有类别加权求和，目标变了，数值就不能和硬标签比。无论软硬标签，对 logits 的梯度都是预测概率减目标。"
+"binary-ce" = "先 sigmoid 再 clamp，会让严重错误的梯度变成 0，模型不再纠正。用 BCEWithLogits 直接从 logit 算。"
+"mask-and-reduction" = "目标只移一位，padding 等不监督的位置不计分，再按有效 token 数平均。按 token 和按样本平均是两个不同的目标。"
+"checks" = "用小张量核对实现，例如 logits 加常数 CE 不变、加 padding 平均不变。通过只说明代码没算错，不说明模型好。"
+
+["00-foundations/pytorch/cross-entropy.md".en]
+answers = "How the right answer's probability becomes a loss, and how to get that loss right for a language model."
+points = ["Why CE should be computed straight from logits", "Why the CE gradient is prediction minus target", "Which LM positions count, and what the denominator is"]
+
+["00-foundations/pytorch/cross-entropy.md".en.lines]
+"one-prediction" = "CE looks only at the correct class's probability: the lower it is, the larger the loss. A rise from 0.1 to 0.4 lowers CE even if accuracy stays put."
+"stable-ce" = "Compute from logits and subtract the row maximum, so exp cannot overflow and log never sees 0. Promote FP16/BF16 to FP32 before the sum."
+"soft-targets" = "Soft-target CE weights every class, so its value is not comparable with hard-target CE. For both, the logit gradient is prediction minus target."
+"binary-ce" = "Clamping after sigmoid gives a badly wrong prediction zero gradient, so it is never corrected. Use BCEWithLogits on the raw logit."
+"mask-and-reduction" = "Shift targets once, skip padding and unsupervised positions, and average over valid tokens. Token means and per-example means are different objectives."
+"checks" = "Check the code on small tensors, e.g. adding a constant to all logits must not change CE. Such checks find bugs; they do not show the model is good."
+
+["00-foundations/pytorch/autograd.md".zh]
+answers = "backward 之后 `.grad` 是 None 时，怎样分清梯度是没算出来，还是算了没存下来。"
+points = ["叶节点和中间节点的 `.grad` 为什么不同", "梯度为什么会累加，None 和零有什么区别", "detach、no_grad、eval 各自管什么"]
+
+["00-foundations/pytorch/autograd.md".zh.lines]
+"1" = "默认只有叶节点存下 `.grad`；中间节点的梯度算过也不保留，要 `retain_grad()` 才能查看。反向也不改参数。"
+"2" = "向量输出要先说明怎样合成一个数：传入权重 v，得到的是 v 乘 Jacobian，不是整个 Jacobian。"
+"3" = "backward 把梯度加到 `.grad` 上而不是覆盖，所以每次更新前要清零。`None` 表示没写入，不等于零梯度。"
+"4-detachno_grad-eval" = "clone 复制数据但保留梯度连接，detach 切断梯度但共享存储，no_grad 不记录图，eval 只切换 Dropout 等模块。"
+"5" = "反向后中间结果会被释放，下一步应重新前向。反向要用的张量若被原地改过，PyTorch 通常会报错，别用 `.data` 绕过。"
+"6" = "对光滑函数，用中心差分或 `gradcheck` 核对梯度。反向能跑，不说明标签、mask 或训练目标是对的。"
+
+["00-foundations/pytorch/autograd.md".en]
+answers = "After `backward()`, `.grad` is None: was the gradient never computed, or computed but not stored?"
+points = ["Why leaves and intermediate tensors differ in `.grad`", "Why gradients accumulate, and how None differs from zero", "What detach, no_grad and eval each control"]
+
+["00-foundations/pytorch/autograd.md".en.lines]
+"1-follow-one-chain-first" = "By default only leaf tensors keep `.grad`; an intermediate's gradient is computed but dropped unless you call `retain_grad()`. backward changes no parameters."
+"2-a-vector-output-needs-an-objective" = "A vector output needs weights saying how to combine it: you get the weights times the Jacobian, not the whole Jacobian."
+"3-why-did-the-second-gradient-get-larger" = "backward adds to `.grad` rather than replacing it, so clear gradients before each update. `None` means nothing was written, not a zero gradient."
+"4-detach-no_grad-and-eval-control-different-things" = "clone copies data but keeps the gradient link; detach cuts the link but shares storage; no_grad stops recording; eval only switches modules like Dropout."
+"5-graph-lifetime-and-in-place-changes" = "Backward frees saved intermediates; the next step runs a new forward pass. Editing a saved tensor in place is usually caught; don't bypass it with `.data`."
+"6-check-a-derivative-instead-of-trusting-its-appearance" = "Compare autograd with a central difference or `gradcheck` on smooth functions. A working backward does not show the labels, masks or objective are right."
+
+["00-foundations/pytorch/training-loop.md".zh]
+answers = "训练循环除了前向和反向，还要做对哪些事，才能说模型真的在学。"
+points = ["一次更新里 zero_grad、backward、step 各做什么", "为什么整轮 loss 要按样本数加权平均", "batch 从 CPU 到 GPU 要经过哪几步"]
+
+["00-foundations/pytorch/training-loop.md".zh.lines]
+"1" = "Dataset 取一个样本，DataLoader 组 batch，Module 持有参数并定义前向；backward 只算梯度，更新参数的是 optimizer。"
+"2" = "训练和验证要先分开。类别数由任务决定；CrossEntropyLoss 要的是未经 softmax 的 logits 和 long 标签。"
+"3" = "每批依次清梯度、前向、算 loss、backward、step。训练 loss 来自一轮中不断变化的模型，不能直接和验证 loss 比高低。"
+"4" = "整轮 loss 要按样本数加权，不能把各 batch 的均值等权平均；有 mask 或类别权重时，分母还要换。"
+"5-buffer" = "`parameters()` 只收集注册过的参数，放在普通 list 里的层不会被找到。不训练但要随模型保存的状态，放进 buffer。"
+"6" = "输出一致只说明权重恢复了；要接着训练，还要恢复优化器、scheduler、随机数状态和数据进度。"
+"gpu-data-flow" = "GPU 训练时，CPU 仍负责组 batch。复制调用返回不等于复制完成；吞吐由最慢的一段决定，先找到在等什么再优化。"
+
+["00-foundations/pytorch/training-loop.md".en]
+answers = "Beyond forward and backward, what must a training loop get right before you can say the model is learning?"
+points = ["What zero_grad, backward and step each do in one update", "Why an epoch loss must weight batches by sample count", "Where a batch goes on its way from CPU to GPU"]
+
+["00-foundations/pytorch/training-loop.md".en.lines]
+"1-give-each-component-a-clear-job" = "A Dataset gives one sample, a DataLoader a batch, a Module the parameters and forward pass. backward only computes gradients; the optimizer updates."
+"2-separate-data-before-learning-from-it" = "Split training and validation first. The task sets the class count; CrossEntropyLoss takes raw logits and long labels."
+"3-what-happens-during-one-update" = "Each batch: clear gradients, forward, loss, backward, step. Training loss is measured on a model still changing mid-epoch, unlike validation loss."
+"4-check-the-denominator-before-interpreting-the-metric" = "Weight the epoch loss by sample count instead of averaging batch means equally. With masks or class weights, the denominator changes too."
+"5-parameters-buffers-and-ordinary-attributes" = "`parameters()` finds only registered parameters, so layers in a plain list are missed. State saved with the model but not trained goes in a buffer."
+"6-saving-and-logging-what-exactly-was-restored" = "Matching outputs only show the weights came back; resuming training also needs the optimizer, scheduler, RNG state and data position."
+"gpu-data-flow" = "On a GPU the CPU still builds batches. A returned copy call is not a finished copy, and the slowest stage sets throughput: find the wait first."

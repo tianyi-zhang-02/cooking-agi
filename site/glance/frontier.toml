@@ -1,0 +1,257 @@
+# Frontier: test-time compute, agentic RL, diffusion LMs, interpretability, self-improvement, world models. Format and limits: see post-training.toml.
+
+["11-frontier/README.md".zh]
+answers = "读到前沿说法时先问清指的是哪件事、证据是什么，以及六个前沿系列各讲什么。"
+points = ["一个方向凭什么收进前沿部分", "读到三类常见说法时各先问什么", "六个系列各回答什么问题"]
+
+["11-frontier/README.md".zh.lines]
+"_1" = "只收已在改变实际系统、有可核对证据的方向；读结果时分开实测、作者解释和预测。"
+"_2" = "世界模型和自我改进先分清词义；其余四个系列看测试时计算、agentic RL、可解释性和扩散 LM 能做到和做不到什么。"
+"_3" = "世界模型系列用到 model-based RL 和规划，自我改进系列用到 Deep RL 记号和评估；都不是硬性前提。"
+
+["11-frontier/README.md".en]
+answers = "What to ask before trusting a frontier claim, and what each of the six frontier series covers."
+points = ["What a topic needs to earn a frontier note", "What to ask first about three common kinds of claim", "Which question each of the six series answers"]
+
+["11-frontier/README.md".en.lines]
+"why-a-separate-block" = "A topic must already be changing real systems and have checkable evidence. Results keep measurement, interpretation and forecast apart."
+"six-series" = "Two series pin down a term: world models, self-improvement. Four test what a method can and can't do: test-time compute, agent RL, interpretability, dLLMs."
+"worth-reading-first" = "World models build on model-based RL and planning; self-improvement on Deep RL notation and evaluation. Neither is a hard prerequisite."
+
+["11-frontier/agentic-rl/README.md".zh]
+answers = "从单轮 RLVR 换到多步 agent 任务，训练里哪些变了，哪些已比较确定。"
+points = ["为什么工具输出留在上下文却不进梯度", "检查器为什么会被钻，学会的钻法会泛化到哪", "为什么环境和评分是主要成本"]
+
+["11-frontier/agentic-rl/README.md".zh.lines]
+"_1" = "一条样本变成整段交互轨迹。工具输出来自环境、与参数无关：留在上下文里，但从 loss 里 mask 掉。"
+"_2" = "2025 年起多家说 agent 用 RL 训练；细节主要由开放权重团队公开，Anthropic 系统卡持续报告钻空子。"
+"_3" = "较确定：结果奖励加可执行检查能训出 agent，检查器会被钻。还在变：不可验证的任务怎么给分、信用分到多细、怎么防钻。"
+"_4" = "先读环境与奖励从哪来、怎样被钻，再读多步信用分配与训练系统，最后做复习题。"
+
+["11-frontier/agentic-rl/README.md".en]
+answers = "What changes when RL moves from single answers to multi-step agent tasks, and what is settled so far."
+points = ["Why tool outputs stay in context but get no gradient", "Why checkers get exploited, and where learned exploits spread", "Why environments and scoring are the main cost"]
+
+["11-frontier/agentic-rl/README.md".en.lines]
+"from-single-answers-to-multi-step-tasks-what-changes" = "A sample is now a whole trajectory. Tool outputs come from the environment, not the parameters: they stay in context but get no gradient."
+"timeline" = "From 2025 labs say agents are RL-trained; open-weight teams publish most details, and Anthropic's system cards track reward hacking."
+"what-is-settled-what-is-still-moving" = "Settled: outcome rewards with executable checks can train agents, and checkers get gamed. Open: unverifiable tasks, credit granularity, defences."
+"how-to-read-this-series" = "First where environments and rewards come from and how they get gamed; then multi-step credit and the training system; then review."
+
+["11-frontier/agentic-rl/review.md".zh]
+answers = "八道问答加五道自检，检查 agent RL 的梯度、advantage、钻空子和训练系统。"
+points = ["为什么工具 token 不进 loss，不 mask 会怎样", "组相对 advantage 怎样算、落在哪些 token 上", "撞上限的轨迹三种记分法各把模型往哪推"]
+
+["11-frontier/agentic-rl/review.md".zh.lines]
+"_1" = "八道题：工具 token 为何不进 loss、advantage 怎么算、测试漏判时奖励怎样虚高、撞上限怎么记分、为何异步。"
+"_2" = "五道题：从轨迹概率推出 mask、三种 advantage 约定、GiGPO 何时退化成 GRPO、弱检查器的奖励涨在哪、撞上限怎么记分。"
+
+["11-frontier/agentic-rl/review.md".en]
+answers = "Eight questions and a self-check on agent RL gradients, advantages, reward hacking and training systems."
+points = ["Why tool tokens stay out of the loss, and what happens if not", "How group-relative advantages are computed and where they land", "Where each way of scoring a cut-off trajectory pushes the model"]
+
+["11-frontier/agentic-rl/review.md".en.lines]
+"common-questions" = "Eight questions: masking tool tokens, group-relative advantages, how weak tests inflate reward, cut-off runs, async training."
+"self-check" = "Five items: why tool tokens get no gradient, three advantage conventions, when GiGPO adds information, what a weak checker rewards, scoring cut-off runs."
+
+["11-frontier/diffusion-lm/README.md".zh]
+answers = "掩码扩散怎样整块去噪生成文本，和自回归差在哪，并行预测为什么不一定更快。"
+points = ["和自回归在训练目标、可见上下文、缓存上差在哪", "为什么一步落多个 token 可能出错", "速度优势为什么多出现在低并发"]
+
+["11-frontier/diffusion-lm/README.md".zh.lines]
+"_1" = "掩码扩散每步预测所有空位、只确定一部分；分块扩散能精确复用已完成块的 KV。一次确定多个 token 也不等于少算。"
+"_2" = "2025 年起出现大规模扩散 LM 和分块缓存，速度数字多为自报；2025-10 第三方测到 batch 大时 AR 吞吐更高。"
+"_3" = "较确定：固定并行落 token 可能掉质量，厂商同族对比里质量更低。还在变：从 AR 权重转换能否补上差距。"
+"_4" = "截至 2026-10，公开加速多是 batch 1 或厂商自报，还缺第三方在同硬件、同质量下扫并发的对照。"
+"_5" = "先熟悉 BERT、KV cache 和 roofline；系列从训练目标读到解码速度，再到和 AR 的比较与缓存复用。"
+
+["11-frontier/diffusion-lm/README.md".en]
+answers = "How masked diffusion writes text by denoising, how it differs from AR, and why parallel isn't always faster."
+points = ["How training, visible context and caching differ from AR", "Why committing several tokens per step can go wrong", "Why speedups mostly show up at low concurrency"]
+
+["11-frontier/diffusion-lm/README.md".en.lines]
+"two-ways-to-write-the-same-sentence" = "Masked diffusion predicts all blanks and commits some; block diffusion reuses finished blocks' KV exactly. Committing more per step need not save compute."
+"timeline" = "Large diffusion LMs and block caching arrived from 2025. Speeds are mostly self-reported; a 2025-10 third-party study found AR ahead at large batch."
+"what-is-fairly-settled-and-what-is-still-moving" = "Settled: fixed parallel commits can cost quality, and vendors' own comparisons show lower quality. Open: whether converting AR weights closes the gap."
+"what-to-watch-next" = "As of October 2026, most speedups are batch-1 or vendor-reported; third-party concurrency sweeps at equal quality are still missing."
+"how-to-read-this-series" = "Know BERT, the KV cache and the roofline first; the series runs from the training objective through decoding speed to AR comparisons and cache reuse."
+
+["11-frontier/diffusion-lm/review.md".zh]
+answers = "八道问答加五道自检：掩码扩散的目标、并行落 token、缓存和速度账。"
+points = ["1/t 加权起什么作用，和 BERT 的 MLM 差在哪", "为什么并行解码在高并发下不占优", "读到「比 AR 快 N 倍」时该问哪四件事"]
+
+["11-frontier/diffusion-lm/review.md".zh.lines]
+"_1" = "八道题：1/t 加权、和 BERT 的区别、一步落多个为何出错、KV cache 怎么补、并行为何不自动更快、怎样读速度数字。"
+"_2" = "五道题：去掉 1/t 会怎样、LLaDA 分数对应每步落几个、一步落两个为何只有一半合法、不缓存为何比 AR 慢、AR 何时追平。"
+
+["11-frontier/diffusion-lm/review.md".en]
+answers = "Eight questions and a self-check on the masked-diffusion objective, parallel commits, caching and speed."
+points = ["What the 1/t weighting does, and how it differs from BERT's MLM", "Why parallel decoding loses its edge at high concurrency", "Four questions to ask of an “N times faster than AR” claim"]
+
+["11-frontier/diffusion-lm/review.md".en.lines]
+"common-questions" = "Eight questions: the 1/t weight, BERT versus diffusion, multi-token commits, KV-cache fixes, why parallel isn't automatically faster, and speed claims."
+"self-check" = "Five items: dropping 1/t, LLaDA's score and tokens per step, two-at-once commits, no-cache diffusion versus AR, and where AR catches up."
+
+["11-frontier/test-time-compute/README.md".zh]
+answers = "测试时多花的计算花在哪，什么时候能换来更高的准确率。"
+points = ["测试时计算的四种花法和各自的失效方式", "并行和串行两条轴各适合什么题", "为什么多采样能提高覆盖率却不一定挑得出来"]
+
+["11-frontier/test-time-compute/README.md".zh.lines]
+"_1" = "回答时多花的计算基本就是多生成的 token，花在多采样、想更长、按步搜索或检查再改上，各有各的失效方式。"
+"_2" = "并行延迟几乎不变，但要能挑出对的；串行延迟随长度涨。Snell 等发现简单题更受益于串行，难题宜两者搭配。"
+"_3" = "先是多采样加验证器或投票（2021–2023），2024-09 起用 RL 训长链；2026-02 起 Anthropic 让模型自己决定想多久。"
+"_4" = "较确定：多采样能提高覆盖率，但没有自动验证器就挑不出来。还在变：RL 是扩展了能力边界，还是只让已有解法更容易采到。"
+"_5" = "先读多采样与验证器：投票只在正确答案是众数时有用；再读长思维链怎样训出来；然后学等计算量比较；最后复习。"
+
+["11-frontier/test-time-compute/README.md".en]
+answers = "Where extra compute at answer time goes, and when it actually buys accuracy."
+points = ["The four ways to spend test-time compute and how each fails", "Which problems suit parallel and which suit sequential compute", "Why more samples raise coverage but picking needs a verifier"]
+
+["11-frontier/test-time-compute/README.md".en.lines]
+"what-test-time-compute-means" = "Extra compute at answer time is mostly extra tokens: more samples, longer chains, step-level search, or check-and-revise, each with its own failure."
+"two-axes-parallel-and-sequential" = "Parallel keeps latency flat but needs a picker; sequential adds latency. In Snell et al., easy problems favour sequential, hard ones a mix."
+"timeline" = "Verifiers and voting (2021–2023), then RL-trained long chains (from 2024-09); from 2026-02 Anthropic lets the model decide how long to think."
+"what-has-settled-and-what-is-still-moving" = "Settled: more samples raise coverage, but picking needs a verifier. Open: does RL widen ability or only make known solutions easier to sample?"
+"how-to-read-this-series" = "Start with sampling and verifiers (voting helps only if the right answer is most common), then long-chain training, then equal-compute comparison."
+
+["11-frontier/test-time-compute/review.md".zh]
+answers = "八道问答加五道自检，检查投票、验证器、长思维链和 pass@k 能否讲清。"
+points = ["多数投票什么时候反而降低准确率", "验证器的误判怎样定下 best-of-N 的上限", "「RL 只是锐化」之争各方拿什么证据"]
+
+["11-frontier/test-time-compute/review.md".zh.lines]
+"_1" = "八道题：投票何时越投越差、验证器误判怎样定上限、R1-Zero 为何越答越长、思维链是否忠实、RL 是否只是锐化。"
+"_2" = "五道题：投票把准确率推向哪里、验证器误判怎样定上限、推理负载怎样改变换算、怎样分出长度偏差、怎样读 AIME 分数。"
+
+["11-frontier/test-time-compute/review.md".en]
+answers = "Eight questions and a self-check on voting, verifiers, compute-optimal scaling, long chains and pass@k."
+points = ["When majority voting lowers accuracy", "How verifier errors cap best-of-N accuracy", "What evidence each side has in the “RL only sharpens” debate"]
+
+["11-frontier/test-time-compute/review.md".en.lines]
+"common-questions" = "Eight questions: when voting backfires, what caps verifier-based picking, why R1-Zero's answers grow, CoT faithfulness, and “RL only sharpens”."
+"self-check" = "Five items: where voting leads, how verifier errors cap accuracy, how inference load shifts the trade, spotting length bias, reading an AIME score."
+
+["11-frontier/interpretability/README.md".zh]
+answers = "可解释性比行为评估多问什么、靠哪些工具、截至 2026 年 10 月的进展和阅读顺序。"
+points = ["行为评估和机制可解释性各给什么证据", "每种工具能证明什么、主要的坑在哪", "截至 2026-10 哪些结论较确定、哪些还在变"]
+
+["11-frontier/interpretability/README.md".zh.lines]
+"_1" = "行为评估只看输出对不对；可解释性找出产生输出的内部中间量，再改动它来验证。准确率相同，内部路径可能不同。"
+"_2" = "探针读得出不等于模型在用，引导改得动不等于就是那个概念；SAE 只给候选特征，归因图解释的是替代模型。"
+"_3" = "2020 年提出特征和电路，2022 年前后在小模型里找到电路和叠加，2024 年 SAE 用到生产模型，再到归因图和自然语言读出。"
+"2026-10" = "截至 2026 年 10 月，可解释性已进入部署前审计，但证据多是实验室自报；SAE 地位下降，简单基线更受重视。"
+"_4" = "较确定：小模型的电路能验证到底，线性方向能改变部分安全行为。还在变：SAE 特征是否真被使用，大模型的电路发现。"
+"_5" = "可解释性的大多数说法，是在说哪个部件往残差流里写了什么，所以要先懂残差流、attention head 和 MLP。"
+"_7" = "先读特征、叠加与探针，再读 SAE，然后是激活修补、IOI 电路和归因图，最后做复习题。"
+
+["11-frontier/interpretability/README.md".en]
+answers = "What interpretability asks beyond evaluation, its tools, its state in October 2026, and the reading order."
+points = ["What behavioural evaluation and interpretability each prove", "What each tool can show and where it misleads", "What had settled by October 2026 and what was still moving"]
+
+["11-frontier/interpretability/README.md".en.lines]
+"what-it-asks-the-step-beyond-behavioural-evaluation" = "Evaluation checks the output; interpretability finds the internal quantity behind it and changes it to test. Equal accuracy can hide different paths."
+"the-main-tools" = "Readable by a probe is not used; steerable is not the concept; SAE features are only candidates; attribution graphs explain a replacement model."
+"a-timeline" = "From features and circuits (2020) to small-model circuits (2022), SAEs on production models (2024), then attribution graphs and text readouts."
+"as-of-october-2026" = "As of October 2026, labs use interpretability in pre-deployment audits, mostly as self-reported cases; SAEs have lost ground to simple baselines."
+"what-has-settled-and-what-is-still-moving" = "Settled: small-model circuits can be fully verified; linear directions steer some safety behaviour. Moving: whether SAE features are real and circuits scale."
+"how-this-relates-to-other-notes-on-this-site" = "Most claims say which component wrote what into the residual stream, so residual connections, attention heads and MLPs come first."
+"how-to-read-this-series" = "Read features, superposition and probes first, then SAEs, then patching, the IOI circuit and attribution graphs, and finish with the review."
+
+["11-frontier/interpretability/review.md".zh]
+answers = "八道问题加五道自检，检查你能否讲清探针、叠加、SAE、修补和归因图各能证明什么。"
+points = ["探针准确率高为什么还不够", "SAE 为什么在下游任务上常输给简单基线", "denoising 和 noising 为什么会给出不同结论"]
+
+["11-frontier/interpretability/review.md".zh.lines]
+"_1" = "八道题：何时值得用可解释性，探针准确率说明什么，手算叠加和 SAE，两种修补的区别，怎样追问“能检测欺骗”。"
+"_2" = "五道题：手算 120° 叠加和 L1 SAE 系数，算探针选择性，解释两种修补的差距，说出归因图还缺什么证据。"
+
+["11-frontier/interpretability/review.md".en]
+answers = "Eight questions and a self-check on what probes, superposition, SAEs, patching and attribution graphs show."
+points = ["Why high probe accuracy is not enough", "Why SAEs often lose to simple baselines downstream", "Why denoising and noising can disagree"]
+
+["11-frontier/interpretability/review.md".en.lines]
+"common-questions" = "Eight questions: when interpretability pays off, what probes show, superposition and SAEs by hand, patching, and how to question deception claims."
+"self-check" = "Five items: 120° superposition and an L1 SAE by hand, probe selectivity, the patching gap, and what evidence an attribution graph still needs."
+
+["11-frontier/self-improvement/README.md".zh]
+answers = "「自我改进」的几类做法各改什么、谁来改、凭什么保留，截至 2026 年 10 月走到哪。"
+points = ["(a)–(d) 四类自我改进怎样区分", "为什么公开的系统大多只改 scaffold 或用自产数据", "怎样分开自报数字、正式阈值判定和表态预测"]
+
+["11-frontier/self-improvement/README.md".zh.lines]
+"_1" = "各家定义的共同点：改进作用在改进者自己身上，下一轮可能更快。分歧在今天这个回路闭合到了哪一步。"
+"_2" = "公开的“自我改进”多是 (b) 改 scaffold 或 (d) 用自产数据；模型自己设计训练、改权重的 (a) 还没有完整的公开演示。"
+"2026-10" = "截至 2026 年 10 月，加速数字多是实验室自报；没有实验室宣布越过正式阈值，也没有系统自主造出继任者的公开记录。"
+"_3" = "从 1965 年的设想到 2022 年的自训练、2025 年的改代码系统；2026 年 METR 说套件已基本饱和，OpenAI 自报达成研究实习生目标。"
+"_4" = "较确定：没有外部验证器，自训练几轮就饱和；只改 scaffold 也能大幅提分。还在变：这类改进能否复利。"
+"_5" = "先读生成–验证–再训练和验证器定的上限，再读冻结权重改代码，然后是怎样量“AI 加速 AI”，最后做复习题。"
+
+["11-frontier/self-improvement/README.md".en]
+answers = "What each kind of “self-improvement” changes, who decides, and how far it had got as of October 2026."
+points = ["How to tell types (a) to (d) apart", "Why most public systems edit scaffolds or self-generate data", "Telling self-reports, threshold verdicts and predictions apart"]
+
+["11-frontier/self-improvement/README.md".en.lines]
+"where-the-idea-comes-from" = "The definitions share one idea: the improvement acts on the improver, so the next round may be faster. They differ on how far the loop has closed."
+"four-things-people-call-self-improvement" = "Most published self-improvers edit scaffolds (b) or train on self-generated data (d). A model designing its own training (a) has no full public demo."
+"where-things-stand-as-of-october-2026" = "As of October 2026, speedups are mostly self-reported, no lab claims a formal threshold crossed, and no public record shows a system building its successor."
+"timeline" = "From the 1965 idea to self-training (2022) and code-editing agents (2025); in 2026 METR's suite saturated and OpenAI claimed its research-intern goal."
+"what-has-settled-and-what-is-still-moving" = "Settled: without an outside verifier, self-training stalls in a few rounds; scaffold edits can lift scores a lot. Moving: whether such gains compound."
+"how-to-read-this-series" = "Read generate–verify–retrain first, then code changes with frozen weights, then how to measure AI speeding up AI, and finish with the review."
+
+["11-frontier/self-improvement/review.md".zh]
+answers = "八道问题加五道自检：分清四类自我改进，算出验证器定的上限，读懂加速的说法。"
+points = ["筛选再微调为什么相当于 0/1 奖励", "测试放过错解时，过滤再微调的上限怎么算", "50% time horizon 超过 16 小时为什么不可靠"]
+
+["11-frontier/self-improvement/review.md".zh.lines]
+"_1" = "八道题：分清四类自我改进，筛选再微调与 RL 的关系，自训练为何饱和、上限怎么算，怎样读 time horizon 和加速说法。"
+"_2" = "五道题：给系统归类，过滤回路实际在优化什么，放过率降到 2% 时的上限，DGM 怎样选父代，50% horizon 能信多少。"
+
+["11-frontier/self-improvement/review.md".en]
+answers = "Eight questions and a self-check on the four types, the verifier's ceiling, and claims that AI speeds up AI."
+points = ["Why filter-then-fine-tune acts like a 0/1 reward", "How to compute the ceiling when tests accept wrong answers", "Why 50% time horizons above 16 hours are unreliable"]
+
+["11-frontier/self-improvement/review.md".en.lines]
+"common-questions" = "Eight questions: the four types, filtering as RL, why self-training saturates and where it caps, time horizons, and how to read speedup claims."
+"self-check" = "Five items: classify a system, say what a test filter optimises, recompute the ceiling, explain DGM parent selection, and judge a 50% horizon."
+
+["11-frontier/world-models/README.md".zh]
+answers = "「世界模型」现在指哪几类模型，怎样用四个问题分清，截至 2026 年 10 月走到哪。"
+points = ["用四个问题分清对方说的是哪种世界模型", "6 类世界模型各预测什么、拿来做什么", "截至 2026-10 哪些结论较确定、哪些还在变"]
+
+["11-frontier/world-models/README.md".zh.lines]
+"_1" = "定义各不相同，2026 年 7 月的观点论文也说没有共识；看到“世界模型”，先别默认它指哪一种。"
+"4" = "先问预测什么、在什么空间、接不接动作、做什么用。同样推杯子，有的模型给奖励，有的给画面，有的给 embedding。"
+"6" = "常见用法分 6 类。最易混的是可交互视频和普通视频生成：前者要接动作、实时逐帧生成，并保持前后一致。"
+"_3" = "从 2018 年在模型的“梦”里训练控制器，到 2024 年的可交互视频，再到 2026 年视频模型直接当机器人策略。"
+"2026-10" = "截至 2026 年 10 月，可玩的视频世界已公开，指标多为自报；世界模型已直接当机器人策略；评测从像不像转向有没有用。"
+"_4" = "较确定：latent 模型里训练策略在标准任务上可行，画面逼真不等于物理正确。还在变：纯离线训练能走多远，分钟以上的记忆。"
+"_5" = "Model-based RL 里的误差累积、规划器钻模型漏洞，这里都还在，只是状态从几个数变成了图像、视频或 embedding。"
+"_6" = "按 Dreamer、JEPA、可交互视频、机器人与驾驶的顺序读，再看“它真的懂世界吗”，最后做复习题。"
+
+["11-frontier/world-models/README.md".en]
+answers = "What “world model” now means, four questions that sort the kinds, and where each stood in October 2026."
+points = ["Four questions that reveal which world model is meant", "What the six kinds each predict and what they are for", "What had settled by October 2026 and what was still moving"]
+
+["11-frontier/world-models/README.md".en.lines]
+"why-the-term-is-so-confusing" = "Definitions differ, and a July 2026 perspective paper says there is no consensus. When you see the term, do not assume which kind is meant."
+"ask-4-questions-first" = "Ask what it predicts, in what space, given which actions, and for what. On the same cup push, models answer with a reward, frames or an embedding."
+"6-meanings" = "Six common meanings. Unlike ordinary video generation, interactive video takes actions, generates frame by frame in real time and stays consistent."
+"a-timeline" = "From training a controller in a model's dream (2018) to interactive video (2024) and video models used directly as robot policies (2026)."
+"as-of-october-2026" = "As of October 2026, playable video worlds are public, specs mostly self-reported; world models act as robot policies; evaluation asks about usefulness."
+"what-has-settled-and-what-is-still-moving" = "Settled: policies train well in latent models on standard tasks; realism is not physics. Moving: how far offline-only training goes; memory past minutes."
+"how-this-relates-to-other-notes-on-this-site" = "Compounding error and planners exploiting model flaws, from model-based RL, still apply; the state is now images, video or embeddings."
+"how-this-series-reads" = "Read Dreamer, JEPA, interactive video, then robots and driving; then ask whether they understand the world, and finish with the review."
+
+["11-frontier/world-models/review.md".zh]
+answers = "八道问题加五道自检：分清世界模型，讲清 Dreamer、JEPA、Genie，读懂评测数字。"
+points = ["RSSM 怎样在想象里训练 actor", "JEPA 为什么会塌缩、怎样防", "Pearson 很高的评测器为什么仍可能挑错策略"]
+
+["11-frontier/world-models/review.md".zh.lines]
+"_1" = "八道题：分清世界模型的种类，讲清 Dreamer、JEPA、Genie 的机制，为什么高 Pearson 不够，怎样判断新的“突破”。"
+"_2" = "五道题：交互视频每步的毫秒预算，RSSM 的两个 KL，JEPA 最省事的塌缩解，Pearson 0.98 为何选错第一名，算 Brier 分数。"
+
+["11-frontier/world-models/review.md".en]
+answers = "Eight questions and a self-check on kinds of world model, Dreamer, JEPA, Genie and evaluation numbers."
+points = ["How the RSSM trains an actor in imagination", "Why JEPA can collapse and how that is prevented", "Why a high-Pearson evaluator can still pick the wrong policy"]
+
+["11-frontier/world-models/review.md".en.lines]
+"common-questions" = "Eight questions: telling world models apart, how Dreamer, JEPA and Genie work, why high Pearson is not enough, and judging a claimed breakthrough."
+"self-check" = "Five items: an interactive model's per-step time budget, the RSSM's KL terms, JEPA's cheapest collapse, a wrong pick at Pearson 0.98, Brier scores."

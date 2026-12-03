@@ -1,0 +1,348 @@
+# Multimodal and embodied: ViT, CLIP, VLMs, driving, perception, robot learning. Format and limits: see post-training.toml.
+
+["03-multimodal-learning/README.md".zh]
+answers = "输入里有图片时，先分清要检索、看图回答还是生成；这组笔记按什么顺序读。"
+points = ["检索、看图回答、生成图片各交出什么", "怎样把输入阶段丢的信息和答错分开查", "去图、改图、遮挡各能说明什么"]
+
+["03-multimodal-learning/README.md".zh.lines]
+"_1" = "输入都有图，输出却不同：检索给分数，看图回答给文本，生成给像素。CLIP 只会配对，不会答题。"
+"_2" = "先学配对：向量、ViT、CLIP、SigLIP；再学图片怎样进 LLM 和 Q-Former；最后动手微调。"
+"_3" = "先确认缩放后的字还清楚，再只改图里的时间，看答案变不变。检索、读字、回答要分开查，一个总分讲不清。"
+"_4" = "后续每篇对应一个具体问题，并写明比较时固定什么。多加训练任务，不等于表征更好。"
+"modality-checks" = "答对还不够。去图、只改数字、遮住字段、图文冲突、换版式，各查一种证据使用。"
+
+["03-multimodal-learning/README.md".en]
+answers = "Whether a task with images is retrieval, visual QA or generation, and the order to read this folder in."
+points = ["What retrieval, visual QA and image generation each output", "How to separate lost input detail from wrong answers", "What removing, editing or hiding image evidence can show"]
+
+["03-multimodal-learning/README.md".en.lines]
+"separate-three-tasks" = "Same image input, different outputs: scores for retrieval, text for visual QA, pixels for generation. CLIP only matches; it does not answer."
+"read-from-the-foundations" = "Learn matching first: vectors, ViT, CLIP, SigLIP. Then how images enter an LLM and Q-Former, then hands-on fine-tuning."
+"one-image-three-different-checks" = "Check the resized text is still legible, then change only the pictured time: does the answer follow? Check retrieval, reading and answering apart."
+"continue-into-architectures-budgets-and-new-modalities" = "Each later note answers one concrete question and says what to hold fixed. More training tasks do not mean better representations."
+"modality-checks" = "A right answer is not enough. Removing the image, editing one value, hiding it, conflicting text or a new layout each test one use of evidence."
+
+["03-multimodal-learning/vit.md".zh]
+answers = "ViT 怎样把一张图片切块、投影，变成 Transformer 能处理的一串向量。"
+points = ["一张图切成多少 token，每块多少维", "CLS 和位置向量各解决什么问题", "分辨率翻倍，注意力分数为什么变成 16 倍"]
+
+["03-multimodal-learning/vit.md".zh.lines]
+"token" = "例子里 224×224 的图按 16×16 切成 196 块，每块 768 个数：前者是块数，后者是维度。投影不一定是压缩。"
+"4-4" = "手算 4×4 小图：每块展平后乘同一组权重。只留两个特征时，不同的块会撞成同一个向量，注意力也找不回。"
+"cls" = "CLS 起初只是可学习向量，靠注意力汇总各块，不是标签，也非必需。位置向量加在内容上，标出各块的位置。"
+"block" = "注意力在块之间交换信息，MLP 在块内变换，残差保留原路径。各块双向交流，仍是 encoder。"
+"_1" = "块不变、边长翻倍，token 变 4 倍，注意力分数变 16 倍。放大块能把 token 降回来，但 token 数相同不代表认小字的能力相同。"
+"_2" = "linear probe 只训线性头，测已有特征；fine-tuning 还更新骨干。原始 ViT 迁移是微调，两类数字不能直接比。"
+
+["03-multimodal-learning/vit.md".en]
+answers = "How ViT cuts an image into patches and projects them into a sequence of vectors a Transformer can take."
+points = ["How many tokens an image becomes, and how wide each is", "What CLS and position vectors are each for", "Why doubling resolution gives 16× the attention scores"]
+
+["03-multimodal-learning/vit.md".en.lines]
+"first-count-the-tokens" = "In the example, a 224×224 image in 16×16 patches gives 196 patches of 768 values: a count and a width. Projecting to D need not compress."
+"walk-through-a-4-4-image" = "On a 4×4 image, every flattened patch gets the same weights. With two features, distinct patches can collide, and attention cannot split them."
+"cls-is-not-a-label-and-positions-are-not-decoration" = "CLS is a learned vector that gathers the patches via attention; it is not a label, and it is optional. Position vectors mark where each patch is."
+"what-one-block-does" = "Attention moves information between patches, the MLP transforms each, residuals keep the old path. Patches see both ways: still an encoder."
+"resolution-and-patch-size-change-different-things" = "Double the side, same patch size: 4× the tokens, 16× the attention scores. Bigger patches restore the count, not the ability to read small text."
+"fine-tuning-the-backbone-is-not-a-linear-probe" = "A linear probe trains a head on frozen features; fine-tuning also updates the backbone. Original ViT transfer fine-tunes, so keep the numbers apart."
+
+["03-multimodal-learning/clip.md".zh]
+answers = "CLIP 怎样用一批图文配对，训练两个 encoder，让配对的图和文字得分最高。"
+points = ["分数表为什么要按行、按列各做一次 softmax", "batch 里的其他配对为什么可能是假负例", "zero-shot 的概率为什么随候选列表变"]
+
+["03-multimodal-learning/clip.md".zh.lines]
+"_1" = "图和文各自编码成向量再算分。两边能分开算，适合检索，但细节可能在压成向量时丢掉。"
+"_2" = "一行是拿图找文，一列是拿文找图。列方向要重新做 softmax，不能把行概率转置过来用。"
+"loss" = "按行、按列各算一次交叉熵再取平均，就是 CLIP 的双向 loss；相似度除以的温度在官方实现里是学出来的。"
+"3" = "图文配对本身就是监督。三个误区：其他配对未必都错；梯度累积不会扩大候选池；调低温度修不了错标签。"
+"zero-shot" = "把类别写成描述，和图片比分数，不为下游任务更新权重。原始 CLIP 只会打分，不会逐 token 生成回答。"
+"088" = "softmax 概率取决于候选列表：例子里加一个同分候选，0.88 就降到 0.47，不能读成 88% 的把握。"
+
+["03-multimodal-learning/clip.md".en]
+answers = "How CLIP trains two encoders on a batch of image–text pairs so that each true pair scores highest."
+points = ["Why the score table gets a softmax by row and by column", "Why other pairs in a batch can be false negatives", "Why zero-shot probabilities change with the candidate list"]
+
+["03-multimodal-learning/clip.md".en.lines]
+"encode-separately-then-compare" = "Images and text are encoded to vectors separately, then scored. That suits retrieval, but detail can be lost in the vectors."
+"start-with-a-score-table" = "A row finds captions for an image; a column finds images for a caption. Columns need their own softmax, not transposed row probabilities."
+"write-the-operation-as-a-loss" = "Average the cross-entropy over rows and over columns to get CLIP's symmetric loss; the official code learns the temperature as a logit scale."
+"three-easy-mistakes" = "Pairs are the supervision. Other pairs may also fit, accumulation does not enlarge the pool, and lower temperature cannot fix wrong labels."
+"where-zero-shot-classification-comes-from" = "Write classes as captions and compare scores, with no weight update for the task. Original CLIP scores pairs; it does not generate answers."
+"what-does-a-score-of-088-mean" = "Softmax depends on the candidate list: in the example, one more tied candidate drops 0.88 to 0.47. It is not 88% confidence."
+
+["03-multimodal-learning/vision-to-language.md".zh]
+answers = "视觉特征怎样经过 projector 接进 decoder-only LLM，训练时 loss 算在哪些位置。"
+points = ["projector 改了维度，为什么没改 token 数", "loss mask 和 attention mask 各管什么", "怎样用成对的小图测模型是否真在读图"]
+
+["03-multimodal-learning/vision-to-language.md".zh.lines]
+"_1" = "视觉向量可以保留成序列，projector 只把维度换成 LLM 的。普通线性层或 MLP 不减少 token 数。"
+"_2" = "维度对上只是矩阵能接上，LLM 还得学会这些向量的意思。原始 LLaVA 先只训 projector，再加训 LLM。"
+"loss" = "只有答案位置算 loss，例子里 208 个位置只有 2 个计分。loss mask 管算哪些分，attention mask 管能读哪些输入。"
+"3" = "三个取舍：分辨率越高 token 越多；冻结省梯度，省不了前向；流畅的描述可能漏掉题目要的证据。"
+"_3" = "用答案可核对的成对小图测：只交换两个形状的位置，答案就该变。再看它会不会盲从暗示、硬答看不见的属性。"
+
+["03-multimodal-learning/vision-to-language.md".en]
+answers = "How visual features reach a decoder-only LLM through a projector, and which positions the loss counts."
+points = ["Why a projector changes width but not token count", "What the loss mask and the attention mask each control", "How paired synthetic images test whether a model reads the image"]
+
+["03-multimodal-learning/vision-to-language.md".en.lines]
+"an-image-need-not-become-one-vector" = "Visual vectors can stay a sequence; the projector only maps them to the LLM width. A plain linear layer or MLP keeps the token count."
+"matching-dimensions-is-not-matching-meaning" = "Matching widths only makes the matrices fit; the LLM must still learn what the vectors mean. LLaVA trains the projector first, then the LLM too."
+"which-positions-receive-loss" = "Only answer positions are scored: in the example, 2 of 208. The loss mask picks scored predictions; the attention mask picks readable inputs."
+"three-design-trade-offs-worth-asking-about" = "More resolution means more tokens; freezing saves gradients but not the forward pass; a fluent caption can miss the evidence a question needs."
+"test-more-than-a-plausible-answer" = "Use paired synthetic images: swap only the shapes and the answer should change. Mismatched images and unseeable details test blind guessing."
+
+["03-multimodal-learning/vlm-designs.md".zh]
+answers = "读小字时，LLaVA 和 DeepSeek-VL 各在哪一步保住细节，要多花多少视觉 token。"
+points = ["AnyRes 为什么同时要缩略图和局部切块", "多切几块后，输入长度和 attention 怎样涨", "VL2 的视觉序列长度为什么不只是除以 4"]
+
+["03-multimodal-learning/vlm-designs.md".zh.lines]
+"llava" = "原始 LLaVA 用线性投影，1.5 换成两层 MLP，NeXT 加了 AnyRes 切块。比较时写清具体版本，接口和数据一起看。"
+"anyres" = "缩略图保留版面，局部块保留小字。例子里多切 4 块，attention 分数约多 18.6 倍，这不是实测延迟。"
+"deepseek-vl" = "初版融合 SigLIP 和 SAM-B，序列长度固定，好估预算；VL2 改成动态切块加空间压缩，难图能多分位置。"
+"token-4" = "VL2 把每块 27×27 的特征合并成 14×14，再加行尾和视图分隔符，所以总长不等于块数乘 196。"
+"_1" = "「对齐阶段」不一定只训 projector，VL2 第一阶段就更新了视觉编码器。复现时要记下实际可训练的参数。"
+"_2" = "用原图、只改价格、价格看不清三版菜单测：答案要跟着价格变，看不清时不该猜。按题型分开记分，并报成本。"
+
+["03-multimodal-learning/vlm-designs.md".en]
+answers = "Where LLaVA and DeepSeek-VL keep small visual detail, and how many visual tokens each choice costs."
+points = ["Why AnyRes uses both a thumbnail and local tiles", "How extra tiles grow input length and attention cost", "Why VL2's visual length is not just the grid divided by four"]
+
+["03-multimodal-learning/vlm-designs.md".en.lines]
+"llava-start-with-a-simple-connection" = "Original LLaVA uses a linear projection, 1.5 a two-layer MLP, NeXT adds AnyRes tiles. Name the version; judge connector and data together."
+"anyres-retain-both-layout-and-local-detail" = "The thumbnail keeps layout, tiles keep small text. In the example, four extra tiles mean about 18.6× the attention scores, not 18.6× the latency."
+"deepseek-vl-combining-different-visual-features" = "DeepSeek-VL fuses SigLIP and SAM-B at a fixed, easy-to-budget length; VL2 uses dynamic tiles with spatial compression, so hard images get more room."
+"compression-is-not-just-dividing-by-four" = "VL2 merges each 27×27 grid to 14×14, then adds row markers and view separators, so the length is not just tiles × 196."
+"stage-names-do-not-specify-trainable-parameters" = "“Alignment” need not mean projector-only: VL2's first stage already updates the vision encoder. Record the parameters actually trained."
+"did-the-additional-detail-actually-help" = "Test three menus: original, price changed, price unreadable. The answer should follow the price and not guess when it is gone. Report cost too."
+
+["13-embodied/README.md".zh]
+answers = "从相机画面到动作要经过哪几步，这个板块的三个系列各讲什么、从哪篇读起。"
+points = ["从像素到动作，中间通常要做哪几步", "三个系列各回答什么，从哪篇开始", "想做自动驾驶，建议按什么顺序读"]
+
+["13-embodied/README.md".zh.lines]
+"_1" = "感知讲几何与跟踪，自动驾驶讲 BEV 到闭环评测，机器人学习讲模仿与 VLA。做自动驾驶，先读感知前两篇。"
+"_2" = "视觉表示、控制与学习、世界模型在站内别处讲。这里只讲岗位需要的知识，不收面试题；变化快的事实注明日期和出处。"
+
+["13-embodied/README.md".en]
+answers = "What steps lie between a camera frame and an action, and what each of this section's three series covers."
+points = ["Which steps usually sit between pixels and an action", "What each of the three series answers, and where to start", "What order to read in if you are heading for driving"]
+
+["13-embodied/README.md".en.lines]
+"three-series" = "Perception: geometry and tracking. Driving: BEV to closed-loop tests. Robot learning: imitation and VLA. For driving, read perception 1–2 first."
+"how-this-connects-to-the-rest-of-the-site" = "Vision, control and world models are covered elsewhere. This block teaches the knowledge, collects no interview questions and dates fast-moving facts."
+
+["13-embodied/driving/README.md".zh]
+answers = "自动驾驶怎样把传感器数据变成轨迹，模块化和端到端各有什么代价，这三篇怎么读。"
+points = ["感知、预测、规划、控制各交出什么", "把接口换成梯度，得到什么、丢了什么", "日志上预测得准，为什么还不能说明开起来安全"]
+
+["13-embodied/driving/README.md".zh.lines]
+"_1" = "例子里前车慢、左后有车、右边是路缘。系统依次回答：周围有什么、别人怎么走、我走哪条、车怎样跟上。"
+"_2" = "拆成模块，每个接口都能单独测试和替换。代价是接口由人定：框描述不了的，规划看不到；上游的错会往下传。"
+"_3" = "「端到端」至少有三种：中间任务一起训、一个网络从像素到控制、大模型加结构化输出。真实系统多在两者之间。"
+"_4" = "第 1 篇讲东西在哪，第 2 篇讲别人怎么走、我走哪条，第 3 篇讲怎样判断一个把这些都做了的模型好不好。"
+"_5" = "先读感知系列的相机几何和跟踪。行为克隆的误差累积是第 3 篇开环、闭环对比的基础。"
+"2026-10" = "截至 2026-10，学出来的模拟器成了闭环测试的主方向，nuScenes 开环 L2 基本退场。运营数字多为自报，日期不一。"
+"_6" = "三篇按顺序读：先 BEV 与占用，再预测与规划，最后端到端模型与闭环评测。"
+
+["13-embodied/driving/README.md".en]
+answers = "How sensor data becomes a trajectory, what modular and end-to-end designs cost, and how to read the notes."
+points = ["What perception, prediction, planning and control each output", "What swapping interfaces for gradients gains and loses", "Why accurate predictions on logs do not show safe driving"]
+
+["13-embodied/driving/README.md".en.lines]
+"one-scene-four-questions" = "Slow car ahead, a car closing on the left, a curb on the right: the system asks what is around, how others move, which path, how to follow it."
+"the-classic-modular-stack" = "Modules make each interface testable and replaceable. But people define them: planning cannot see what boxes miss, and upstream errors pass down."
+"end-to-end-replacing-interfaces-with-gradients" = "“End-to-end” can mean jointly trained intermediate tasks, one pixels-to-controls network, or a big model with structured outputs. Most systems sit between."
+"how-the-three-notes-fit" = "Note 1: where things are. Note 2: how others will move and which path to take. Note 3: how to judge a model that does all of this."
+"what-to-read-first" = "Read camera geometry and tracking first. Compounding error in behaviour cloning underlies note 3's open- vs closed-loop comparison."
+"as-of-october-2026-state-of-the-field-and-deployment" = "By 2026-10, learned simulators lead closed-loop testing and nuScenes open-loop L2 is mostly gone. Fleet figures are self-reported, each at its own date."
+"reading-order" = "Read the three notes in order: BEV and occupancy, then forecasting and planning, then end-to-end models and closed-loop evaluation."
+
+["13-embodied/driving/bev-occupancy.md".zh]
+answers = "多个相机的像素怎样放进同一张米制俯视网格，占用网格又比 3D 框多给了什么。"
+points = ["lift-splat 怎样按深度分布把像素摊进格子", "BEV query 不预测深度，为什么仍有同样的歧义", "占用标签从哪来，为什么常只算可见体素"]
+
+["13-embodied/driving/bev-occupancy.md".zh.lines]
+"_1" = "规划需要米制、俯视、所有传感器共用的坐标。lidar 点能直接放进网格；相机缺深度，一个像素对应整条射线。"
+"_2" = "lift 按深度分布把像素特征摊到射线上，splat 把同一格的相加。分布不尖就沿视线拖尾，深度放错车就挪了位置。"
+"_4" = "点数是像素数乘深度档数再乘相机数，论文用 cumsum 技巧求和，训练快一倍。shoot 指在代价图上挑轨迹。"
+"bev-query" = "BEVFormer 从格子出发，把参考点投到图像里取特征，不预测深度。同一射线上的格子，要靠别的视角、高度和时刻分开。"
+"query" = "只用一组 object query，不建稠密网格，计算随 query 数增长；但没有可行驶区域，要另加地图头或占用头。"
+"lidarbevfusion" = "BEVFusion 把相机和 lidar 特征放进同一张 BEV 融合，距离由 lidar 直接测出，不靠深度分布去猜。"
+"_5" = "占用先问每个体素占没占，不先认类别，能表示框描述不好的碎片和树枝。标签多由 lidar 补稠密，常只评可见体素。"
+"_7" = "BEV 和占用没有消失：在端到端栈里，它们成了辅助监督、调试视图，以及安全检查能读懂的中间结果。"
+"_8" = "用 lidar 深度替换预测分布，看拖尾是否消失；按距离分段、只算可见体素，看平均分掩盖了什么。"
+
+["13-embodied/driving/bev-occupancy.md".en]
+answers = "How pixels from many cameras go into one metric top-down grid, and what occupancy adds over 3D boxes."
+points = ["How lift-splat spreads a pixel into cells by depth", "Why BEV queries skip depth yet meet the same ambiguity", "Where occupancy labels come from; why only visible voxels count"]
+
+["13-embodied/driving/bev-occupancy.md".en.lines]
+"why-a-top-down-map" = "Planning needs one metric top-down frame for all sensors. Lidar points drop straight in; cameras lack depth, since one pixel is a whole ray."
+"work-it-once-how-one-pixel-spreads-into-birds-eye-cells" = "Lift spreads a pixel's feature along its ray by a depth distribution; splat sums each cell. A spread-out one smears; a wrong one moves the car."
+"the-papers-real-settings-and-cost" = "The point count is pixels × depth bins × cameras; a cumsum trick for sum pooling doubles training speed. “Shoot” picks a trajectory on a cost map."
+"pulling-instead-bev-queries" = "BEVFormer pulls image features into each cell, predicting no depth. Cells on one ray hit the same pixel; other views, heights and frames split them."
+"not-filling-the-grid-sparse-queries" = "Object queries skip the dense grid, so cost grows with queries, not area. But there is no drivable-area map without a map or occupancy head."
+"cameras-plus-lidar-bevfusion" = "BEVFusion fuses camera and lidar features in one BEV; lidar measures distance directly instead of guessing it from a depth distribution."
+"occupancy-ask-whether-it-is-taken-before-asking-what-it-is" = "Occupancy asks if a voxel is taken before what it is, so it covers debris boxes miss. Labels are densified lidar; often only visible voxels are scored."
+"what-they-became-inside-end-to-end-stacks" = "BEV and occupancy did not disappear: end-to-end stacks keep them as auxiliary supervision, debugging views and outputs safety checks can read."
+"what-to-look-at-when-reproducing-and-debugging" = "Swap in lidar depth to see if the smear goes; split scores by distance and visibility to see what the average hides."
+
+["13-embodied/driving/end-to-end.md".zh]
+answers = "端到端驾驶模型为什么开环分数相同、闭环结局却不同，该用什么评测和安全论证。"
+points = ["开环 L2 一样，为什么一个在闭环里会压线", "NAVSIM、nuPlan、CARLA 各模拟到哪一步", "读端到端论文时先查哪些消融和基线"]
+
+["13-embodied/driving/end-to-end.md".zh.lines]
+"_1" = "共同点是规划目标的梯度能传回感知；差别在内部留多少结构、有没有语言模型参与。"
+"rl-self-play" = "人类日志里几乎没有偏了以后怎么回来的示范，误差会累积。self-play RL 能补上，但策略可能钻模拟器的漏洞。"
+"_2" = "例子里两个策略开环 L2 相同；闭环里只看自车的 2 秒内触线，看车道线的留在道内。日志没有偏离状态，开环问不到。"
+"nuscenes" = "nuScenes 七成以上是直行：只用自车状态的 MLP 能把 L2 压低约 20%，进了闭环成功率却是 0。维护者已停报。"
+"_3" = "按车能否偏离日志、别车会不会反应来分。NAVSIM v1 看不出误差累积；CARLA 2.0 曾让半路停车比跑完得分高。"
+"_4" = "评测分数说它开得怎样，安全论证说凭什么信它够安全。端到端模型没有单独的感知模块可测，逐部件论证变难。"
+"2026-10" = "上路运营是最终的闭环测试。召回暴露的积水、施工区、浓烟都是日志里少见、开环 L2 测不出的情况。"
+"_5" = "先查 benchmark 版本、去掉自车状态的消融、完成率和违规次数、规则基线和城市划分；缺一项，就少一个能下的结论。"
+
+["13-embodied/driving/end-to-end.md".en]
+answers = "Why driving models with equal open-loop scores can end differently in closed loop, and how to evaluate them."
+points = ["Why equal open-loop L2 can hide a closed-loop lane departure", "How far NAVSIM, nuPlan and CARLA each simulate", "Which ablations and baselines to check in an end-to-end paper"]
+
+["13-embodied/driving/end-to-end.md".en.lines]
+"what-end-to-end-actually-means" = "All let the planning gradient reach perception. They differ in how much structure stays inside and whether a language model joins in."
+"beyond-imitation-rl-and-self-play" = "Human logs rarely show recovery from drift, so errors compound. Self-play RL fills that gap, but the policy may exploit simulator flaws."
+"work-it-once-the-same-open-loop-score-opposite-closed-loop-outcomes" = "Two example policies tie on open-loop L2, as the log never leaves the lane centre. In closed loop one touches the line within 2 s; the other stays in lane."
+"why-nuscenes-open-loop-metrics-are-no-longer-trusted" = "nuScenes is about 74% straight: an ego-state MLP cuts L2 by about 20% yet scores 0 success in closed loop. Maintainers stopped reporting it."
+"what-closed-loop-and-near-closed-loop-evaluations-measure" = "Evaluations differ in whether the car leaves the log and others react. NAVSIM v1 misses compounding error; CARLA 2.0 let stopping early beat finishing."
+"safety-cases-what-each-standard-covers" = "Scores say how well it drives; a safety case says why to trust it. With no separate perception module, per-component arguments get harder."
+"as-of-october-2026-deployment-and-public-evidence" = "Public roads are the final closed loop. Recalls for flooded lanes, work zones and smoke show rare cases that open-loop L2 cannot measure."
+"what-to-check-when-reading-an-end-to-end-paper" = "Check benchmark version, an ego-state ablation, completion and infractions, rule-based baselines and city splits; each gap blocks one conclusion."
+
+["13-embodied/perception/camera-geometry.md".zh]
+answers = "一个三维点怎样投到像素上，一个像素又要加什么约束才能找回深度。"
+points = ["外参和内参各把点从哪里变到哪里", "为什么一个像素只给一条射线，深度靠什么补", "双目深度误差为什么随距离平方增长"]
+
+["13-embodied/perception/camera-geometry.md".zh.lines]
+"_1" = "外参把世界坐标变到相机坐标，内参再投到像素；除以深度时，深度就丢了。t 等于 −RC，不是相机装在哪。"
+"_2" = "例子里，前方 12 m、偏左 1 m 的脚落在 (860, 690)。点越远越靠近图像中心；相机俯仰差 1°，像素就挪约 18 px。"
+"_3" = "一个像素只给一条射线，深度要靠已知平面、第二个视角或学到的先验。地面假设只对真在地面上的点成立。"
+"_4" = "畸变越靠边越大：例子里那只脚的像素只挪约 1 px，靠右边缘的点差约 190 px。所以先去畸变，再套针孔公式。"
+"_5" = "一张图里的点，在另一张图里只能落在一条极线上，匹配从二维搜索变成一维。E 或 F 由匹配点估计。"
+"_6" = "双目深度 = 焦距 × 基线 ÷ 视差，误差约随距离平方增长：例子里视差错 1 px，10 m 处约差 0.2 m，40 m 处约差 3.2 m。"
+"homography" = "点都在一个平面上、或相机只转不移时，一个 homography 就能点对点映射；有平移又有起伏，只剩对极约束。"
+"2026-10" = "前馈三维模型一次前向就给出内外参和深度，但输出的还是这些量；要读懂和检查它们，仍得靠这一篇的几何。"
+
+["13-embodied/perception/camera-geometry.md".en]
+answers = "How a 3D point projects to a pixel, and what extra constraint a pixel needs before it gives back depth."
+points = ["What the extrinsics and the intrinsics each map between", "Why a pixel gives only a ray, and what can supply depth", "Why stereo depth error grows with the square of distance"]
+
+["13-embodied/perception/camera-geometry.md".en.lines]
+"which-frames-does-a-point-pass-through" = "Extrinsics move a point into the camera frame, intrinsics onto pixels; dividing by depth loses depth. t is −RC, not where the camera sits."
+"work-it-once-by-hand-from-vehicle-frame-to-pixel" = "In the example, a foot 12 m ahead and 1 m left lands at (860, 690). Farther points sit nearer the centre; 1° of pitch shifts it about 18 px."
+"backwards-a-pixel-gives-only-a-ray" = "A pixel gives only a ray; depth needs a known plane, a second view or a learned prior. The ground-plane trick works only for points on the ground."
+"lens-distortion-worse-towards-the-edges" = "Distortion grows towards the edges: in the example the foot's pixel moves about 1 px, a point near the edge about 190 px. Undistort first."
+"two-views-the-epipolar-constraint-turns-a-2d-search-into-a-line" = "A point in one image can only land on one epipolar line in the other, so matching becomes a 1D search. E or F is estimated from matches."
+"triangulation-getting-depth-back" = "Depth is focal length × baseline ÷ disparity, so its error grows roughly with distance squared: 1 px costs about 0.2 m at 10 m, 3.2 m at 40 m in the example."
+"when-one-homography-is-enough" = "Points on one plane, or a camera that only rotates: one homography maps the images point to point. Translation plus relief leaves only the epipolar constraint."
+"as-of-october-2026-the-geometry-has-not-aged-only-who-computes-it" = "Feed-forward 3D models now output intrinsics, extrinsics and depth in one pass; reading and checking those outputs still takes this geometry."
+
+["13-embodied/perception/detection.md".zh]
+answers = "COCO AP 是怎么算出来的，检测模型该选哪一类，权重能不能商用。"
+points = ["怎样手算一次 AP50 和 AP@[.5:.95]", "NMS 和一对一匹配怎样处理重复框", "闭集、开放词表、可提示三类模型各适合什么"]
+
+["13-embodied/perception/detection.md".zh.lines]
+"iou" = "检测器每张图输出框、类别和分数；框准不准用 IoU 量，即交集面积除以并集面积。"
+"ap3-5" = "AP 汇总整条 precision–recall 曲线。例子里 AP50 是 0.756，10 个 IoU 阈值平均只剩 0.358：主指标奖励框得准。"
+"nms" = "NMS 删掉重叠框，拥挤时会误删真阳性。DETR 训练时一对一匹配，让模型自己学会不出重复框。"
+"_1" = "类别固定、有标注、延迟紧，用闭集实时模型；新类别没标注，先用开放词表模型或 SAM 3 摸底，零样本在某些领域接近 0。"
+"benchmark" = "COCO 只是其中一列，开放词表看 LVIS 的 rare 类，跨领域看 RF100-VL。别靠公共排行榜选型，在自己的数据上量。"
+"checkpoint" = "许可证差别很大：SAM 2、RT-DETR 是 Apache-2.0，YOLO26 是 AGPL-3.0 或企业许可，SAM 3 禁止军事用途。"
+"2026-10" = "YOLO27 还只是预告，SAM 3.1 加了多目标跟踪。同一模型在 README 和论文里的数字可能不同，引用时注明版本。"
+
+["13-embodied/perception/detection.md".en]
+answers = "How COCO AP is computed, which kind of detector to pick, and whether the weights can be shipped."
+points = ["How to compute AP50 and AP@[.5:.95] by hand", "How NMS and one-to-one matching handle duplicate boxes", "What closed-set, open-vocabulary and promptable models each suit"]
+
+["13-embodied/perception/detection.md".en.lines]
+"what-a-detector-outputs-and-how-iou-is-computed" = "A detector outputs boxes, classes and scores for each image; how well a box fits is IoU, intersection area over union area."
+"ap-by-hand-3-ground-truth-boxes-5-predictions" = "AP summarises the whole precision–recall curve. In the example AP50 is 0.756, but the 10-threshold average is 0.358: headline AP rewards tight boxes."
+"duplicate-boxes-nms-or-one-to-one-matching" = "NMS deletes overlapping boxes and can remove a real person in a crowd. DETR's one-to-one matching teaches the model not to output duplicates."
+"closed-set-real-time-open-vocabulary-promptable-which-to-pick" = "Fixed classes, labels, tight latency: a closed-set model. New classes, no labels: survey with open-vocabulary models or SAM 3; zero-shot can be near 0."
+"what-each-benchmark-is-for-now" = "COCO is now one column; open vocabulary is tested on LVIS rare classes, cross-domain transfer on RF100-VL. Measure on your own data."
+"can-you-ship-it-licences-of-common-checkpoints" = "Licences vary: SAM 2 and RT-DETR are Apache-2.0, YOLO26 is AGPL-3.0 or an Enterprise licence, and SAM 3 bans military use."
+"as-of-october-2026" = "YOLO27 is only a preview, and SAM 3.1 adds multi-object tracking. One model's numbers can differ between README and paper; cite the version."
+
+["13-embodied/robot-learning/README.md".zh]
+answers = "两篇各讲动作从示范到电机的哪一段，读之前先补什么，2026-10 这一领域走到了哪。"
+points = ["一条动作从示范到电机要经过哪几步", "2026 年 VLA 的常见配方是什么", "比较机器人“自主”的说法前先问什么"]
+
+["13-embodied/robot-learning/README.md".zh.lines]
+"_1" = "第一篇讲动作怎么表示、怎么学，用左右绕障手算；第二篇讲 VLM 怎样出动作、怎样上真机，用一块动作的延迟手算。"
+"_2" = "第一篇默认读过行为克隆、DAgger 和 flow matching；第二篇默认懂 VLM 结构，讲 RL 时用到 PPO、GAE 和 offline RL。"
+"2026-10" = "VLA 多是 VLM 加 flow-matching 动作专家，人形机器人拆快慢层，RL 开始用在 VLA 上。部署还小，“自主”各家含义不同。"
+"_4" = "底层控制、相机几何与重建、自动驾驶都在别的系列；任何公司的招聘流程和面试题也不收。"
+"_5" = "先读示范学习，再读 VLA：第二篇的动作接法和延迟算例，都建立在第一篇的多峰动作和动作块上。"
+
+["13-embodied/robot-learning/README.md".en]
+answers = "What each note covers from demonstration to motor, what to read first, and the state as of 2026-10."
+points = ["The steps an action takes from demonstration to motor", "The usual VLA recipe as of 2026", "What to ask before comparing claims that a robot is autonomous"]
+
+["13-embodied/robot-learning/README.md".en.lines]
+"how-the-two-notes-divide-the-work" = "Note one: how to learn actions, worked on a left-or-right obstacle. Note two: how a VLM outputs them and reaches a real robot, worked on latency."
+"what-to-read-first" = "Note one assumes behavior cloning, DAgger and flow matching; note two assumes basic VLM structure and draws on PPO, GAE and offline RL."
+"state-as-of-october-2026" = "Most VLAs are a VLM plus a flow-matching expert; humanoids split fast and slow layers; RL now runs on VLAs. Deployments are small; “autonomous” varies."
+"what-this-series-does-not-cover" = "Low-level control, camera geometry, reconstruction and driving are in other series; no company's hiring process or interview questions are collected."
+"reading-order" = "Read demonstrations first, then VLAs: the second note's action designs and latency example build on the first note's multimodal actions and chunks."
+
+["13-embodied/robot-learning/imitation.md".zh]
+answers = "机械臂从示范学动作时，回归为什么会撞上障碍，生成式动作头和动作块各解决什么。"
+points = ["为什么 MSE 在左右各半的示范上选 0", "flow matching 步数太少为什么退回平均", "块长怎样在不换边和反应速度之间取舍"]
+
+["13-embodied/robot-learning/imitation.md".zh.lines]
+"_1" = "行为克隆的老问题不重讲。真机器人多出三件事：动作连续、高维、高频，示范有好几种做法，示范很贵。"
+"_2" = "左右各半的示范上，MSE 的最优输出是 0，正好撞向杯子；L1 也不偏向哪边。学出整个分布再采样，就能绕开。"
+"_3" = "生成式动作头由噪声决定走哪边。但步数太少会退回平均：例子里 flow 只走 1 步，结果总是 0。"
+"_4" = "一次出一段动作，决定次数变少，也不会在两条路线间来回抖，代价是反应变慢。例子里块长到 4 就不再换边。"
+"_6" = "示范从遥操作走向汇总数据集和第一人称人类视频。人类视频便宜、场景多，但没有机器人动作，只能补充机器人数据。"
+"_7" = "四个小实验，各写了该看到什么、不能推出什么：块长变大先止抖再变慢；示范接近单峰时，回归常常够用。"
+
+["13-embodied/robot-learning/imitation.md".en]
+answers = "Why a robot policy trained by regression can hit an obstacle, and what generative heads and chunking fix."
+points = ["Why MSE picks 0 when demonstrations split left and right", "Why flow matching with too few steps falls back to the mean", "How chunk length trades side-switching against reaction time"]
+
+["13-embodied/robot-learning/imitation.md".en.lines]
+"what-changes-on-a-real-robot" = "Behavior cloning basics are not repeated. A real robot adds three things: continuous, high-dimensional, fast actions; several valid modes; costly data."
+"worked-example-why-mean-squared-error-drives-into-the-obstacle" = "With demonstrations split left and right, MSE's optimum is 0, straight into the cup; L1 picks no side. Sampling a learned distribution avoids the cup."
+"generative-action-heads-let-the-noise-pick-the-side" = "In a generative head the noise picks the side. Too few steps fall back to the average: in the example, one flow step always lands on 0."
+"action-chunking-decide-a-stretch-at-once" = "A chunk of actions means fewer decisions and no jitter between routes, but slower reactions. In the example, chunks of 4 already stop side-switching."
+"where-the-data-comes-from" = "Beyond teleoperation, data comes from pooled datasets and first-person human video. Video is cheap and varied but has no robot actions; it only supplements."
+"think-before-you-run-it" = "Four small experiments with what to expect and what not to conclude: longer chunks stop jitter, then slow reactions; regression suits near-unimodal data."
+
+["13-embodied/robot-learning/vla.md".zh]
+answers = "怎样把 VLM 变成能跟上控制频率的机器人策略，仿真里训的策略又怎样上真机。"
+points = ["四种动作接法出一块动作各要多久", "人形机器人为什么拆成快慢两三层", "域随机化和在线适应各怎样补仿真差距"]
+
+["13-embodied/robot-learning/vla.md".zh.lines]
+"_1" = "四种接法：逐维 token、压缩 token、连续动作专家、一次回归出整块。出一块动作，逐维 token 串行 350 次，flow 专家 11 次。"
+"_2" = "按教学数字，逐维 token 出 1 秒的动作要约 3.5 秒，跟不上；flow 专家约 70 ms。要再提速，先压前缀。"
+"_3" = "指令几秒才变，平衡和抓握却要毫秒级反馈：所以大 VLM 低频读场景，小策略高频出关节指令。"
+"vla-rl" = "行为克隆只拟合示范，不直接奖励更快更稳。PI 自报在 VLA 上接 RL 后，吞吐量和速度都有提升。"
+"97" = "LIBERO 分数已到 97%：2,000 次试验里差 0.5 个点还不到 1 个标准误，强方法难分高下。评测正转向双盲真机对比。"
+"_4" = "冰球例子里，按一个摩擦系数调会多滑 0.33 m；域随机化把最坏误差压到 0.20 m；在线适应先估出摩擦再出手。"
+"2026-10-15" = "openpi、SmolVLA、OpenVLA 等可下载，GR00T N1.6 仅限非商用，π0.6/π0.7 和 Helix 没有可下载的权重；几处许可说法互相矛盾。"
+"2026-10-15_1" = "部署有，但规模小：BMW 确认 Figure 02 参与生产；Tesla 只说 Optimus 产线在装；Atlas 和 NEO 的交付未经一手确认。"
+"_5" = "接下来看 GR00T N2 和 π0.6/π0.7 是否开放权重，有没有作者以外的真机对比，Tesla Q3 的信怎样写 Optimus 生产。"
+
+["13-embodied/robot-learning/vla.md".en]
+answers = "How a VLM becomes a robot policy fast enough for control, and how sim-trained policies reach real robots."
+points = ["How long each action design takes to produce a chunk", "Why humanoids split into two or three fast and slow layers", "How domain randomization and online adaptation close the sim gap"]
+
+["13-embodied/robot-learning/vla.md".en.lines]
+"how-actions-are-written-four-designs" = "Four designs: bin tokens, compressed tokens, a flow-matching expert, one regression pass. One chunk: 350 serial passes with bin tokens, 11 with the expert."
+"worked-example-how-long-one-chunk-takes-teaching-numbers" = "With the teaching numbers, bin tokens take about 3.5 s per second of motion and fall behind; a flow expert takes 70 ms. To speed up, shrink the prefix."
+"slow-and-fast-layers-why-humanoids-split-into-two-or-three" = "Balance and grasping need millisecond feedback, instructions change in seconds: a big VLM reads the scene slowly, a small policy sends joint commands fast."
+"rl-on-top-of-vlas-learning-what-demonstrations-lack" = "Behavior cloning fits demonstrations and does not directly reward faster or more reliable work. PI reports throughput and speed gains from RL on VLAs."
+"evaluation-after-scores-reach-97" = "LIBERO scores reach 97%, where a 0.5-point gap over 2,000 trials is under one standard error. Evaluation is moving to blind real-robot comparisons."
+"sim-to-real-where-the-gap-comes-from-and-how-to-close-it" = "Puck example: tuning for one friction value overshoots by 0.33 m; randomization caps the worst error at 0.20 m; online adaptation estimates friction first."
+"which-models-can-you-download-as-of-2026-10-15" = "openpi, SmolVLA and OpenVLA are downloadable; GR00T N1.6 is non-commercial; π0.6/π0.7 and Helix have no downloadable weights. Some licence sources conflict."
+"humanoid-robots-what-the-companies-have-said-as-of-2026-10-15" = "Deployments are real but small: BMW confirms Figure 02 helped build X3s; Tesla only says Optimus lines are going in; Atlas and NEO deliveries are unconfirmed."
+"what-to-watch-next" = "To watch: whether GR00T N2 and π0.6/π0.7 get open weights, whether anyone besides the authors runs real-robot comparisons, and Tesla's Q3 2026 letter."
+

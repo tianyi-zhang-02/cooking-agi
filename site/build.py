@@ -1404,6 +1404,69 @@ def summary_of(page) -> str:
     return written or note_summary(page.src)
 
 
+@functools.cache
+def written_glance() -> dict:
+    """site/glance/*.toml, one file per topic: for a note in each language, what it answers, the three things
+    a reader can explain after it, and one line under each section heading (keyed by the heading's id)."""
+    merged = {}
+    folder = SITE / "glance"
+    for path in sorted(folder.glob("*.toml")) if folder.exists() else []:
+        for note, entry in tomllib.loads(path.read_text(encoding="utf-8")).items():
+            if note in merged:
+                raise ValueError(f"{note} is written twice in site/glance")
+            merged[note] = entry
+    return merged
+
+
+def glance_of(page) -> dict:
+    """The page's own-language entry from site/glance: answers, points, lines; empty when none is written yet."""
+    return written_glance().get(note_source(page), {}).get("zh" if page.lang == "zh" else "en", {})
+
+
+def glance_text(text: str) -> str:
+    """A written line as HTML: plain text, with `code` kept as code."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
+
+
+# Section headings that close a note with a reading list: folded into the note's single ending.
+FURTHER_HEADING = re.compile(r"^(继续阅读|从这里往下读|接下来读|接下来读什么|下一步读什么|接着读什么|接着看哪里|接着去哪里|接着可以看什么|想继续往下看|"
+                             r"Where to read next|Where to go next|Next|Continue reading|Keep reading|Read next|Further reading|"
+                             r"How it connects to other topics|和其他章节的连接|Connections to other chapters)$")
+# Reference lists: kept where they are, but not numbered as sections.
+REFERENCE_HEADING = re.compile(r"^(参考论文|参考资料|参考文献|原始资料|原始资料从哪读起|资料来源|公开参考|中文导读|资料与下一步|工程实践阅读|"
+                               r"References|Reference papers|Starting papers|Papers to start with|Papers|Primary sources|"
+                               r"Where to start in the primary sources|Sources|Public references|Further reading \(Chinese\)|"
+                               r"Sources and next steps|Engineering reading)$")
+
+
+def shape_sections(body: str, page) -> tuple:
+    """One line under each section heading (site/glance), reference lists marked so they are not numbered,
+    and a closing reading list moved out of the body: it shows in the note's ending (page_nav_html)."""
+    zh = page.lang == "zh"
+    lines = glance_of(page).get("lines", {})
+    related, removed = "", None
+    for match in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body):
+        if not FURTHER_HEADING.match(strip_tags(match.group(2)).strip()):
+            continue
+        rest = body[match.end():]
+        stop = re.search(r"<h2 |<section ", rest)
+        part = rest[:stop.start()] if stop else rest
+        if re.fullmatch(r"\s*<ul>(?:(?!<ul>).)*</ul>\s*", part, re.S):
+            related, removed = part.strip(), match.group(1)
+            body = body[:match.start()] + rest[len(part):]
+        break
+
+    def one(match):
+        tag, hid, title = match.group(0), match.group(1), strip_tags(match.group(2)).strip()
+        if REFERENCE_HEADING.match(title):
+            return tag.replace("<h2 ", '<h2 class="sec-ref" ', 1)
+        line = lines.get(hid)
+        if not line:
+            return tag
+        return tag + f'\n<p class="sec-line"><span>{"一句话" if zh else "In one line"}</span>{glance_text(line)}</p>'
+    return re.sub(r'<h2 id="([^"]+)">(.*?)</h2>', one, body), related, removed
+
+
 def note_summary(src: Path, limit: int = 46) -> str:
     """A note's first prose paragraph, up to the first full stop: the line it shows until it has a
     written one in site/summaries.toml."""
@@ -2221,11 +2284,12 @@ def build_page(page: Page, terms, repo: str, known: set):
     if page.url not in {"index.html", "index.zh.html"}:
         body = re.sub(r'(<h[23] id="[^"]*">)(?=[^<]*(?:常见问题|[Cc]ommon questions))', r'<a id="interview"></a>\1', body, count=1)
     body = body.replace('<div class="taste-check', '<div id="self-check" class="taste-check', 1)
+    body, page.related, moved = shape_sections(body, page)
     page.body = wrap_tables(body)
     page.toc = [{"id": t["id"], "name": strip_tags(t["name"]), "level": t["level"],
                  "children": [{"id": c["id"], "name": strip_tags(c["name"])}
                               for c in t.get("children", [])]}
-                for t in toc]
+                for t in toc if t["id"] != moved]
     # the generated home blocks (routes, category cards) are navigation, not reading
     prose_only = re.sub(r'<section class="[^"]*home-block.*?</section>', " ", body, flags=re.S)
     page.text = strip_tags(prose_only)[:1500]
@@ -2380,11 +2444,12 @@ def sidebar_html(page, sections, groups):
                 kids = [drawer_link(page, targets[child], nav_label(targets[child]))
                         for child in topics.deep_of(note) if child in targets]
                 inner = any(a for _, a in kids)
+                if kids:                                      # the fold is a small "深入 N" tag on the core note's row
+                    fold = (f'<details class="lib-deep" data-grp="deep-{prep_progress.identifier(note)}"{" open" if inner or on else ""}>'
+                            f'<summary title="{"展开深入篇" if zh else "Show deep dives"}">{"深入" if zh else "Deep"} {len(kids)}</summary>'
+                            f'<ul class="lib-notes">{"".join(h for h, _ in kids)}</ul></details>')
+                    link = '<li class="lib-has-deep">' + link[len("<li>"):-len("</li>")] + fold + "</li>"
                 items.append(link)
-                if kids:
-                    items.append(f'<li class="lib-deep-li"><details class="lib-deep" data-grp="deep-{prep_progress.identifier(note)}"{" open" if inner else ""}>'
-                                 f'<summary>{"深入" if zh else "Deep dives"} {len(kids)}</summary>'
-                                 f'<ul class="lib-notes">{"".join(h for h, _ in kids)}</ul></details></li>')
                 active = active or on or inner
             groups_html.append(f'<li><details class="lib-group" data-grp="{topic["id"]}-{number}"{" open" if active else ""}>'
                                f'<summary><span class="lib-name">{html.escape(group[lang])}</span></summary>'
@@ -2688,11 +2753,14 @@ def toc_html(page):
     """The page's contents: one line per section, by its short name (the full title on hover)."""
     if not page.toc:
         return ""
+    lines = glance_of(page).get("lines", {})
     li = []
     for t in page.toc:
         short = toc_label(t["name"])
         title = f' title="{html.escape(t["name"], quote=True)}"' if short != t["name"].strip() else ""
-        li.append(f'<li><a href="#{t["id"]}"{title}>{html.escape(short)}</a></li>')
+        line = lines.get(t["id"]) if t["level"] == 2 else None
+        text = f'<b>{html.escape(short)}</b><span>{glance_text(line)}</span>' if line else html.escape(short)
+        li.append(f'<li{" class=has-line" if line else ""}><a href="#{t["id"]}"{title}>{text}</a></li>')
     return f'<ul>{"".join(li)}</ul>'
 
 
@@ -2791,7 +2859,21 @@ def page_header_html(page):
   {crumbs}
   <h1>{html.escape(page.title)}</h1>
   {line}
+  {brief_html(page)}
 </header>"""
+
+
+def brief_html(page):
+    """Under the title: what the note answers and the three things a reader can explain after it (site/glance)."""
+    glance = glance_of(page)
+    if not glance.get("answers"):
+        return ""
+    zh = page.lang == "zh"
+    points = "".join(f"<li>{glance_text(point)}</li>" for point in glance.get("points", []))
+    then = (f'<p class="brief-label brief-then">{"读完能说清" if zh else "After it you can explain"}</p>'
+            f'<ol class="brief-points">{points}</ol>') if points else ""
+    return (f'<div class="note-brief"><p class="brief-label">{"这篇回答" if zh else "This note answers"}</p>'
+            f'<p class="brief-answers">{glance_text(glance["answers"])}</p>{then}</div>')
 
 
 def shelf_index_html(page):
@@ -2808,7 +2890,8 @@ def mobile_toc_html(page):
     toc = toc_html(page)
     if not toc:
         return ""
-    label = "查看本页目录" if page.lang == "zh" else "On this page"
+    zh = page.lang == "zh"
+    label = ("本页要点" if zh else "Key points") if glance_of(page).get("lines") else ("查看本页目录" if zh else "On this page")
     return (f'<details class="mobile-toc"><summary>{label}'
             f'<span>{len(page.toc)}</span></summary><nav>{toc}</nav></details>')
 
@@ -2840,14 +2923,20 @@ def page_nav_html(page):
             context = (f'<div class="page-turn-context"><a href="{html.escape(page.rel(home.url), quote=True)}">'
                        f'{html.escape(topic["zh" if zh else "en"])}'
                        f'<span>{count_text}</span></a></div>')
-        deep = ""
+        cols = []
         kids = [BY_SRC[child].get(page.lang) or BY_SRC[child]["zh"] for child in topics.deep_of(note_source(page)) if child in BY_SRC]
         if kids:
             rows = "".join(f'<li><a href="{html.escape(page.rel(kid.url), quote=True)}"><strong>{html.escape(kid.title)}</strong>'
                            f'<span>{html.escape(summary_of(kid))}</span></a></li>' for kid in kids)
-            deep = (f'<section class="note-deep" aria-label="{"继续深入" if zh else "Go deeper"}">'
-                    f'<h2>{"继续深入" if zh else "Go deeper"}</h2><ul>{rows}</ul></section>')
-        return f'{deep}<nav class="page-turn" aria-label="{label}">{context}{"".join(items)}</nav>'
+            cols.append(f'<div class="note-deep"><p class="note-end-label">{"深入这一篇" if zh else "Deep dives on this note"} · {len(kids)}</p>'
+                        f'<ul>{rows}</ul></div>')
+        related = getattr(page, "related", "")
+        if related:
+            cols.append(f'<div class="note-related"><p class="note-end-label">{"相关笔记" if zh else "Related notes"}</p>{related}</div>')
+        title = "读完以后" if zh else "After this note"
+        grid = f'<div class="note-end-cols">{"".join(cols)}</div>' if cols else ""
+        return (f'<section class="note-end" aria-label="{title}"><h2 class="note-end-title">{title}</h2>{grid}'
+                f'<nav class="page-turn" aria-label="{label}">{context}{"".join(items)}</nav></section>')
     if not page.previous and not page.next:
         return ""
     items = []
@@ -3132,7 +3221,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{tabs}}", tabs_html(page))
             .replace("{{toc}}", toc_html(page))
             .replace("{{mobile_toc}}", mobile_toc_html(page))
-            .replace("{{toc_label}}", "本页目录" if zh else "On this page")
+            .replace("{{toc_label}}", ("本页要点" if zh else "Key points") if glance_of(page).get("lines") else ("本页目录" if zh else "On this page"))
             .replace("{{skip_label}}", "跳到正文" if zh else "Skip to content")
             .replace("{{menu_label}}", "笔记" if zh else "Notes")
             .replace("{{menu_text}}", "笔记" if zh else "Notes")

@@ -1,0 +1,179 @@
+# Practice: production ML and recommendation systems, system design exercises. Format and limits: see post-training.toml.
+
+["14-production-ml-and-recs/README.md".zh]
+answers = "推荐模型离线分数好、上线却出问题时，该查哪几段；这组笔记从哪里读起。"
+points = ["排序模型为什么找不回召回漏掉的内容", "离线 AUC 涨了为什么还不能直接上线", "训练和线上为什么会看到不同的信息"]
+
+["14-production-ml-and-recs/README.md".zh.lines]
+"route" = "按起点选路线：不熟完整产品，先走一遍推荐请求和数据实验；做过模型，先查时间、发布和切片；练设计题，从延迟预算开始。"
+"core" = "排序补不回召回的遗漏；离线 AUC 涨了不等于产品变好；同一张特征表，也可能让训练多看到当时还拿不到的信息。"
+"deeper" = "这组笔记只负责把系统串起来，单个模块的推导和实现留在原文章里；每篇带一个具体问题去读。"
+"ownership" = "学全链路不是一个人做完所有事，而是说清边界：输入缺了怎么办，版本不匹配谁拦下，修好后怎样证明。"
+
+["14-production-ml-and-recs/README.md".en]
+answers = "Where to look when a recommender scores well offline but fails in the product, and where to start reading."
+points = ["Why a ranker cannot recover items retrieval missed", "Why higher offline AUC is not enough to launch", "How training and serving end up seeing different information"]
+
+["14-production-ml-and-recs/README.md".en.lines]
+"route" = "Newcomers start with one request and the data chapter; model builders with time, releases and slices; design practice with the latency budget."
+"core" = "Ranking cannot recover what retrieval missed, higher offline AUC is not a better product, and a shared feature table can still leak late data into training."
+"deeper" = "This series connects the system; derivations and implementations stay in the existing notes. Bring one concrete question to each."
+"ownership" = "Knowing the whole path is not doing it all. It is knowing what happens when input is missing, who stops mismatched versions and how a fix is proven."
+
+["14-production-ml-and-recs/data-and-experiments.md".zh]
+answers = "离线变好、线上没收益时，怎样从样本定义、时间、采样和实验切片里找原因。"
+points = ["为什么事件时间和可用时间都要早于决策", "负采样后的分数怎样换回原来的概率", "总点击率涨了，怎样发现哪群人变差"]
+
+["14-production-ml-and-recs/data-and-experiments.md".zh.lines]
+"labels" = "没被选中不是负例，重复上报不是新正例，24 小时窗口没过完的曝光也不能标成 0。请求、曝光、点击要分开记。"
+"time" = "重建特征要求事件时间和可用时间都不晚于决策。例子里只看事件时间会取到 10:04 才到的 7，当时只能用 3。"
+"sampling" = "负例按固定概率 q 保留时，分数可以用公式换回原概率，例子里 0.5 只对应约 9%。热门偏采和位置偏差不能这样修。"
+"experiment" = "例子里总点击率从 5% 涨到 6%，新用户却从 5% 降到 3%。总体平均会掩盖人群差异；置信区间要按随机分组单位算。"
+"diagnosis" = "新用户变差先查特征缺失和召回覆盖，模型没变而点击下降先查超时和日志。一次只改一处，留下各自的版本。"
+"exercise" = "小程序不训练模型，只复算时间、采样和切片三个例子；再改一个条件，看结果是否按预期变化，或返回缺失。"
+
+["14-production-ml-and-recs/data-and-experiments.md".en]
+answers = "Why offline gains may not reach users: example definitions, timestamps, sampling and experiment slices."
+points = ["Why both event and availability time must precede the decision", "How to map a negative-sampled score back to a probability", "How a rising overall CTR can hide a group that got worse"]
+
+["14-production-ml-and-recs/data-and-experiments.md".en.lines]
+"labels" = "Unselected is not negative, a retried report is not a new positive, and an impression whose 24-hour window is still open is not a zero."
+"time" = "Both event time and availability time must precede the decision. In the example, event time alone picks 7, which only arrived at 10:04; serving had 3."
+"sampling" = "With negatives kept at a fixed rate q, a formula maps scores back: in the example 0.5 means about 9%. Popularity sampling and position bias need more."
+"experiment" = "In the example, overall CTR rises from 5% to 6% while new users drop from 5% to 3%. Averages hide groups; intervals use the randomization unit."
+"diagnosis" = "New-user drops suggest missing features or weak coverage; fewer clicks with unchanged outputs suggest timeouts or lost logs. Change one thing at a time."
+"exercise" = "A script recomputes the time, sampling and slice examples without a model. Change one condition and the result should shift, or become missing, as predicted."
+
+["14-production-ml-and-recs/ml-system/README.md".zh]
+answers = "一个资料搜索产品从数据到用户要经过哪些环节，每一段交出什么、由谁验收。"
+points = ["内容更新、在线请求、模型迭代为什么分开画", "向量维度改了，下游哪些东西要一起改", "交接一个模块要说清哪六件事"]
+
+["14-production-ml-and-recs/ml-system/README.md".zh.lines]
+"routes" = "按问题选入口：看全貌和交接读本页，数据怎样变成可发布版本读数据到模型，线上慢了或答错了读上线与反馈。"
+"three-loops" = "内容更新、在线请求、模型迭代是三条频率不同的线。文档入库不等于训练，线上日志也不会直接变成可信标签。"
+"components" = "十个环节各有输入、输出和要讲清的约定。第一版可以只用几个文件和一个进程，需要独立扩缩容或隔离故障时再拆。"
+"ownership" = "例子里向量从 768 维改成 1024 维：索引要重建，请求要区分版本，回滚要留旧索引。只交一份权重不算交接。"
+"handoff" = "交接要说清输入、输出、怎样算对、多久返回、失败怎么办、谁负责变更，还要能用 request ID 追到各版本。"
+"variants" = "四类产品变化最大的环节不同，表格预测可能用不到检索和 LLM。画全貌是为了找出和你有关的环节。"
+"exercise" = "用 20 篇资料、10 个问题：先做关键词搜索，再加向量检索看新增了哪些相关资料，最后处理一种失败。不训练也可以。"
+
+["14-production-ml-and-recs/ml-system/README.md".en]
+answers = "What a document search product passes through from data to users, what each stage delivers and who signs off."
+points = ["Why content, request and training timelines are drawn apart", "What else changes when embedding dimensions change", "The six things a module handoff must state"]
+
+["14-production-ml-and-recs/ml-system/README.md".en.lines]
+"routes" = "This page covers the map and handoffs; data to model covers releasable versions; serving and feedback covers slow or wrong live results."
+"three-loops" = "Content updates, live requests and model iteration run at different speeds. Indexing is not training, and logs are not reliable labels by default."
+"components" = "Ten components, each with an input, an output and a contract. A first version can be a few files and one process; split for scaling or isolation."
+"ownership" = "In the example, going from 768 to 1024 dimensions means rebuilding indexes, versioning requests and keeping the old index. Weights alone are not a handoff."
+"handoff" = "A handoff states input, output, how to check correctness, latency, failure behavior and owner. A request ID should trace every version involved."
+"variants" = "The four product types stress different parts; tabular prediction may need no retrieval or LLM. Use the map to find the parts your task touches."
+"exercise" = "With 20 documents and ten questions: keyword search, then vector retrieval to see which sources it adds, then one failure case. Training can wait."
+
+["14-production-ml-and-recs/ranking-system.md".zh]
+answers = "一次推荐请求怎样从一万条内容里选出 20 条，每一步可能丢掉什么、花多少时间。"
+points = ["召回漏掉的内容为什么排序救不回来", "并行和串行步骤怎样算进延迟预算", "发布时为什么要记录整组版本"]
+
+["14-production-ml-and-recs/ranking-system.md".zh.lines]
+"system" = "在线请求和内容更新、训练反馈分开跑，训练不在请求的等待链路上。每次请求要能追到所用的模型、特征和索引版本。"
+"funnel" = "例子里 10 条相关内容最后只剩 5 条。召回漏掉的，排序找不回；多加一路召回，要看它新增了多少独特的相关候选。"
+"latency" = "例子里两步并行时整条请求 85 ms，改成串行要 115 ms。预算沿依赖算；请求的 p99 看端到端追踪，不是各服务 p99 相加。"
+"release" = "维度相同不代表向量空间兼容。发布要记下整组版本，回滚时一起恢复；影子运行不改变用户所见，证明不了行为变好。"
+"handoffs" = "各环节交付明确的东西，并和下一环一起验收。每个边界都要有负责人，不是所有问题都推给模型。"
+"exercise" = "练习：新召回路加了 20 条新候选，但没有新增相关内容，覆盖仍是 80%。要不要保留，一个请求定不下来。"
+
+["14-production-ml-and-recs/ranking-system.md".en]
+answers = "How one feed request picks 20 items out of 10,000, and what each step can lose and how long it takes."
+points = ["Why ranking cannot recover what retrieval missed", "How parallel and serial steps add up in a latency budget", "Why a release records a whole set of versions"]
+
+["14-production-ml-and-recs/ranking-system.md".en.lines]
+"system" = "Requests run apart from content updates and training, which never block a request. Each request should trace its model, feature and index versions."
+"funnel" = "In the example, 10 relevant items shrink to 5. Ranking cannot recover retrieval misses; judge a new source by the unique relevant items it adds."
+"latency" = "In the example, the request takes 85 ms with two steps in parallel and 115 ms in series. Budget along dependencies; take p99 from end-to-end traces."
+"release" = "Equal dimensions do not make vector spaces compatible. Record the whole set of versions for rollback; shadow runs cannot show users behave better."
+"handoffs" = "Each stage hands over defined outputs and checks them with the next. Every boundary needs an owner; not every failure means a worse model."
+"exercise" = "Exercise: a new source adds 20 unique candidates but no relevant item, so coverage stays at 80%. One request cannot decide whether to keep it."
+
+["learn/system-design/README.md".zh]
+answers = "三道自拟系统设计题各练什么，以及怎样从一个简单版本开始练。"
+points = ["三道题各自最容易漏掉什么", "练一道设计题的三个步骤", "设计题和项目拆解有什么不同"]
+
+["learn/system-design/README.md".zh.lines]
+"_1" = "推荐 Feed 练召回和排序，知识库问答练权限和证据，长期记忆练写入、更正和删除；每题标出最容易漏的一处。"
+"_2" = "先写清目标、不做什么和限制，再画数据流，最后拿一个出错场景检验。去掉也能满足需求的组件，就不必留着。"
+"_3" = "设计题从需求出发，可以声明假设、比较方案；项目拆解从已有代码出发，查它实际做了什么、还有什么不知道。"
+
+["learn/system-design/README.md".en]
+answers = "What three original system-design exercises practice, and how to work through one from a simple version."
+points = ["What each exercise most often misses", "The three steps for practicing one design", "How a design exercise differs from an implementation study"]
+
+["learn/system-design/README.md".en.lines]
+"choose-an-exercise" = "A feed for retrieval and ranking, cited QA for permissions and evidence, memory for writes, corrections and deletion; each flags one easy miss."
+"how-to-practice" = "Write goals, non-goals and constraints, draw the data flow, then test it against one failure. Drop any component the requirements do not need."
+"design-exercises-versus-implementation-studies" = "Design exercises start from requirements and may state assumptions; implementation studies start from existing code and check what it actually does."
+
+["learn/system-design/feed.md".zh]
+answers = "怎样设计一个兴趣社区 Feed，给新内容和小众兴趣留入口，又守住延迟和资格检查。"
+points = ["延迟和新鲜度为什么要先定义清楚", "多路召回、多样性重排、超时回退各付出什么", "离线评估怎样不让大群体盖住小群体"]
+
+["learn/system-design/feed.md".zh.lines]
+"_1" = "例子里 100 万篇帖子、p95 200 ms。先定义延迟从哪量到哪，新鲜度是进了索引还是真被展示，两者不同。"
+"_2" = "先用简单候选源和可解释的打分跑通：离线或近线建索引，在线补上最新的权限和用户操作。"
+"_3" = "多路召回、多样性重排、超时回退都有代价，回退内容仍要过资格检查。预算看 trace 的 p95/p99，不是平均耗时相加。"
+"_4" = "固定候选预算、时间窗和用户切片再比，新用户和重度用户分开看。未展示不等于不喜欢；离线结果只决定是否值得受控上线。"
+"_5" = "两道追问：同作者上限不是通用规则，本身也要评估；超时退到缓存，权限、删除和屏蔽仍要重查。"
+
+["learn/system-design/feed.md".en]
+answers = "How to design a community feed that surfaces new and niche posts within latency and eligibility limits."
+points = ["Why latency and freshness need exact definitions first", "What multiple sources, diversity reranking and fallbacks cost", "How to keep a large user group from hiding a small one"]
+
+["learn/system-design/feed.md".en.lines]
+"define-the-task" = "In the example: one million posts and a 200 ms p95. First fix where latency is measured, and whether fresh means indexed or actually shown."
+"start-with-a-small-design" = "Start with simple sources and interpretable scoring. Build indexes offline or nearline; apply fresh permissions and user actions online."
+"important-trade-offs" = "Extra sources, diversity reranking and fallbacks all have costs; fallbacks still need eligibility checks. Budget with p95/p99 traces, not summed averages."
+"check-the-design-honestly" = "Fix the budget, time window and slices, and split new from heavy users. Not shown is not disliked; offline results only justify trying a controlled launch."
+"challenge-the-design" = "Two questions: an author cap is not a universal rule and needs its own evaluation; a cached fallback still rechecks permissions, deletion and blocking."
+
+["learn/system-design/memory.md".zh]
+answers = "个人助手的长期记忆怎样设计，才能用对最新信息，也能被更正和删除。"
+points = ["为什么写入要当成一个决策", "更新、遗忘、删除各要做到什么", "怎样用一条时间线测试记忆"]
+
+["learn/system-design/memory.md".zh.lines]
+"_1" = "目标不只是记住，还要能更正和删除，并分清事实、暂时偏好和模型推测。把全部聊天塞进向量库做不到这一点。"
+"_2" = "先判断值不值得存，再存成带来源、有效时间和版本的记录；冲突时生成新版本，读取时按权限和时间筛。"
+"_3" = "更新让旧版本失效，读取时仍要过滤；遗忘只是不再主动检索；删除要清掉源记录、索引和缓存。"
+"_4" = "用一条虚构时间线测：从写入、更正，到删除后再追问。看是否用最新版本、给出来源、删掉的不再冒出来。"
+"_5" = "两道追问：只删向量索引不算删除；新说法和旧记忆冲突时，先判断是否同一主体、同一事实和有效时间，不静默覆盖。"
+
+["learn/system-design/memory.md".en]
+answers = "How to design assistant memory that uses current information and can be corrected and deleted."
+points = ["Why saving a memory is a decision", "What update, forget and delete each must do", "How to test memory with a timeline"]
+
+["learn/system-design/memory.md".en.lines]
+"define-the-task" = "Memory must be correctable and deletable, and tell facts from temporary preferences and guesses. Dumping every chat into a vector store cannot do that."
+"treat-writing-as-a-decision" = "Decide whether to save, then keep a record with source, valid time and version. A conflict makes a new version; reads filter by permission and time."
+"three-different-operations" = "Update supersedes the old version, which reads must still filter out; forget only stops retrieval; delete clears source, index and caches."
+"evaluate-a-timeline" = "Run a fictional timeline from write and correct to delete and ask again. Check the latest version is used, sources show, and deleted data stays gone."
+"challenge-the-design" = "Two questions: removing the vector entry is not deletion; on a conflict, check person, fact and validity time instead of silently overwriting."
+
+["learn/system-design/rag.md".zh]
+answers = "怎样设计一个课程资料库问答，让回答只用有权限、版本对、能支撑结论的证据。"
+points = ["权限为什么要放进检索，不能只过滤回答", "混合检索、小块检索、版本引用各付出什么", "答错时怎样分清检索、选证据和生成"]
+
+["learn/system-design/rag.md".zh.lines]
+"_1" = "目标不是接一个向量库，而是让回答用到当前用户有权看、版本正确、能支撑结论的证据；找不到依据时允许说不知道。"
+"_2" = "入库和回答两条路径分开画。权限要参与检索，选证据时再查一次；先把无权看的文本发给模型再过滤回答，就晚了。"
+"_3" = "混合检索、小块检索、版本引用都有代价。证据不是越多越好：先定 context budget，再看关键事实是否都在。"
+"_4" = "用跨段落、过期、无答案、无权限四类问题，分开量检索、支持性、引用和拒答。同一个模型出题又打分，不算独立验证。"
+"_5" = "两道追问：找到对的文档仍可能答错，要按切片、版本、重排、生成逐段查；缓存命中也不能跳过权限检查。"
+
+["learn/system-design/rag.md".en]
+answers = "How to design QA over course material so answers use only authorized, current evidence that supports them."
+points = ["Why permissions belong in retrieval, not in a final filter", "What hybrid retrieval, small chunks and versioned citations cost", "How to tell retrieval, evidence and generation failures apart"]
+
+["learn/system-design/rag.md".en.lines]
+"define-the-task" = "The goal is not a vector database but evidence this user may see, in the right version, that supports the answer. With none, “I don't know” is allowed."
+"separate-ingestion-from-answering" = "Draw ingestion and answering apart. Check permissions in retrieval and again when picking evidence; filtering after the model saw the text is too late."
+"three-choices" = "Hybrid retrieval, small chunks and versioned citations all have costs. More evidence is not better: set a context budget and check it covers the key facts."
+"evaluate-the-stages" = "Include cross-passage, stale, unanswerable and unauthorized questions; score retrieval, support, citations and refusals apart. Self-grading is not independent."
+"challenge-the-design" = "Two questions: a wrong answer from the right document means checking chunking, version, reranking and generation; a cache hit must not skip access checks."

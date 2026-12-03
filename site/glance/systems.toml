@@ -1,0 +1,319 @@
+# Systems: distributed training, tensor parallel, training frameworks, RL systems, serving, GPUs and CUDA, performance. Format and limits: see post-training.toml.
+
+["06-systems/distributed-training.md".zh]
+answers = "多卡训练时，数据、模型状态和计算各怎样分到卡上，每种分法为什么要通信。"
+points = ["DDP、ZeRO、TP、PP 各切的是什么", "多卡损失为什么要除以全局有效 token 数", "分片省下哪些常驻状态，又多了哪些通信"]
+
+["06-systems/distributed-training.md".zh.lines]
+"_1" = "单卡放得下只是慢，就把数据分给更多卡；状态放不下，就要切分状态或计算，多复制几份模型解决不了 OOM。"
+"ddp" = "各卡用完整模型算不同样本，同步梯度后副本保持一致。DDP 是训练接口，Ring AllReduce 只是一种通信算法。"
+"_2" = "各卡先求均值再平均，权重相同的是卡不是 token，例子里得 1.5 而非 1.25。分母要用全局有效 token 数。"
+"ps-ring" = "环形全归约先归约分片、再收集拼齐，例子里 4 卡归约 120 MB，每卡只发 180 MB。异步用旧梯度会改变优化轨迹。"
+"fsdp-zero" = "ZeRO 依次分片优化器状态、梯度和参数，例子里每卡常驻状态从 16 GB 降到 4 GB，未计激活；Stage 3 通信更多。"
+"tp" = "局部结果拼接还是相加，看切的是哪一维：按列切拼接，沿输入维切相加，不是平均。TP 通信频繁，依赖高速互联。"
+"pp" = "用微批次让各段同时干活，例子里 2 段 4 个微批次理想利用率 80%。允许中途更新时，反向要用前向那版权重。"
+"spcpep" = "SP 配合 TP 切 LayerNorm 等处的激活；CP 沿序列切，query 仍要读远处的 K/V；EP 把专家分到各卡，要派发 token。"
+"eight-gpus" = "推理时要换个问法：八张卡合跑一份模型（TP8），还是八份副本各接请求（DP8）。这笔账放在推理引擎一篇算。"
+"offload" = "卸到 CPU 能省显存，但要付传输和 CPU 更新的时间：例子里来回各 2 GB、25 GB/s，仅传输就要 0.16 秒。"
+"_4" = "恢复还要管优化器、调度器、RNG、数据游标、梯度累积和分片映射。要比对保存后和重载后各走一步的结果。"
+"_5" = "先用小模型比对单卡和多卡的一次更新，再追吞吐。放得下先做 DDP，放不下再分片，单层太大用 TP，按层拆用 PP。"
+
+["06-systems/distributed-training.md".en]
+answers = "How data, model state and computation are split across GPUs, and why each split needs communication."
+points = ["What DDP, ZeRO, TP and PP each split", "Why a multi-GPU loss divides by global valid tokens", "Which state sharding saves, and what communication it adds"]
+
+["06-systems/distributed-training.md".en.lines]
+"separate-two-needs-first" = "Fits but slow: spread data over more GPUs. State does not fit: shard state or computation, since more replicas do not fix OOM."
+"ddp-computes-local-gradients-then-synchronizes" = "Each GPU runs the whole model on its own examples; synced gradients keep replicas identical. DDP is an interface, Ring AllReduce an algorithm."
+"the-global-denominator-is-easy-to-miss" = "Averaging per-rank means weights ranks, not tokens, equally: 1.5 instead of 1.25 in the example. Divide by the global count of valid tokens."
+"ps-and-ring-how-do-gradients-reach-the-update" = "In the example, ring AllReduce of 120 MB on 4 ranks sends 180 MB per rank, not 360 MB. Stale async gradients change the optimization path."
+"fsdp-and-zero-reduce-replicated-state" = "ZeRO shards optimizer state, then gradients, then parameters: 16 GB down to 4 GB per GPU in the example, before activations. Stage 3 sends more."
+"tp-splits-individual-matrix-operations" = "Whether partial results are concatenated or summed depends on the split dimension: column splits concatenate, input splits sum, never average."
+"pp-divides-layers-and-schedules-microbatches" = "Microbatches let stages overlap; in the example 2 stages and 4 microbatches give 80% ideal use. Mid-flight updates require keeping the forward's weights."
+"sp-cp-and-ep-partition-different-things" = "SP shards activations around LayerNorm and dropout; CP splits the sequence, yet queries need remote K/V; EP spreads experts and must route tokens."
+"eight-gpus" = "Serving asks: should eight GPUs run one model (TP8) or eight replicas take requests separately (DP8)? That is worked out with engine scheduling."
+"offload-moves-state-but-transfers-still-take-time" = "CPU offload saves GPU memory but costs transfer and CPU time: 0.16 s just to move 2 GB each way at 25 GB/s in the example."
+"recovery-needs-more-than-parameters" = "Also restore optimizer, scheduler, RNG, data cursor, accumulation state and shard map. Compare the next step after saving with the one after reloading."
+"check-correctness-before-chasing-throughput" = "Match one single-GPU and multi-GPU update on a tiny model first. Fits: DDP; state too big: shard; layer too big: TP; split by layer: PP."
+
+["06-systems/mlsys-llmsys-map.md".zh]
+answers = "模型之外，一个 ML / LLM 系统还要做好哪些工作，出问题时怎样定位到具体一层。"
+points = ["一次请求从检索到返回经过哪几步", "用户请求、模型发布、RL 采样三条流程的区别", "为什么训练快一倍，整轮未必快一倍"]
+
+["06-systems/mlsys-llmsys-map.md".zh.lines]
+"scope" = "模型之外要管的事因任务而异。这组笔记讲 LLM：长序列、生成状态、多卡切分，以及训练端和推理端怎样协同。"
+"layers" = "沿检索、排队、prefill、decode、返回逐段看，能分清错在检索还是模型、慢在排队还是计算。各框架只管其中一层。"
+"loops" = "改进模型是请求之外的另一条流程，旧模型照常服务。RL 训练内部还有一条采样环，要管样本队列、策略版本和权重同步。"
+"budgets" = "先找回配置，再拆显存和时间，最后比整次运行。例子里训练加速两倍，整轮 90 秒只降到 77.5 秒，约快 1.16 倍。"
+"learning-route" = "七个问题各配一个练习。从手头的问题开始，先用小实验确认正确再放大；作业卡在 Pending 时，先查资源和调度。"
+
+["06-systems/mlsys-llmsys-map.md".en]
+answers = "Besides the model, what work does an ML or LLM system need, and how do you find which layer a problem is in?"
+points = ["The steps one request takes from retrieval to answer", "How serving, model release and RL sampling loops differ", "Why 2× faster training may not make the cycle 2× faster"]
+
+["06-systems/mlsys-llmsys-map.md".en.lines]
+"scope" = "The work around a model depends on the task. These notes focus on LLMs: long sequences, generation state, multi-GPU splits and train–serve coordination."
+"layers" = "Follow one request stage by stage to tell wrong retrieval from model error and queueing from slow compute. Each framework owns one part."
+"loops" = "Improving the model is a separate process; the old model keeps serving. RL training adds an inner loop with sample queues, policy versions and weight sync."
+"budgets" = "Recover the configuration, split memory and time, compare whole runs. In the example, 2× faster training cuts a 90 s cycle to 77.5 s, only 1.16×."
+"learning-route" = "Seven questions, each with an exercise. Start from your own problem and verify on a small run before scaling; a job stuck Pending needs scheduling first."
+
+["06-systems/rl-systems.md".zh]
+answers = "在线 RL 里，生成、评分、训练和权重同步怎样接成一圈，每一环要交出什么、记住什么。"
+points = ["一条回答记录为什么要带版本、掩码和组编号", "训练端算出新权重，为什么还不算发布完成", "组内回答先后到达时，优势值该怎么算"]
+
+["06-systems/rl-systems.md".zh.lines]
+"one-cycle" = "例子里四个奖励减去组均值成为 ±0.5，正值提高已采样动作的概率。算出 v11 后还要同步到生成端，已采的回答仍属 v10。"
+"contracts" = "只存「答对，reward=1」不够：重启后找不回题目、权重版本和动作位置，也认不出重复投递的结果。"
+"frameworks" = "带着同一道题读三个框架：回答在哪分组、在哪算损失、新权重怎样回到生成端。三者不能按同步、异步一分为二。"
+"engines" = "生成端管不断变化的请求和 KV，训练端对已知序列一次算出各位置概率。两端分片可能不同，转换权重的时间也算进整轮。"
+"weight-publication" = "所有参与的 worker 确认新版本、旧 KV 失效或重算后，才算发布完成；还有一半停在 v10，就不能记「v11 已同步」。"
+"case-studies" = "三个公开 PR 对应三类问题：配置没进入目标计算、采样停后训练仍可能失败、类型转换顺序改变显存，各需不同的证据。"
+"exercise" = "用假设的完成时刻推演：要等整组时，早完成的 R1 也得等到第 60 秒；超时不能默认算答错。"
+
+["06-systems/rl-systems.md".en]
+answers = "In online RL, how do generation, scoring, training and weight sync form a loop, and what must each record?"
+points = ["Why a rollout record needs versions, masks and group IDs", "Why computing new weights is not publishing them", "How to handle a group whose answers arrive at different times"]
+
+["06-systems/rl-systems.md".en.lines]
+"one-cycle" = "In the example, rewards minus the group mean give ±0.5; positive values raise the sampled action's probability. A new v11 must still reach generation."
+"contracts" = "Storing only “correct, reward=1” is not enough: after a restart the prompt, weight version and action positions are gone, and redeliveries look new."
+"frameworks" = "Trace one question through each framework: where answers are grouped and enter the loss, and how new weights reach generation. All three have async paths."
+"engines" = "Generation manages changing requests and KV; training scores known sequences in one pass. Layouts can differ, so weight conversion counts in the cycle."
+"weight-publication" = "A version is published only when every required worker confirms it and old KV is invalidated or recomputed. A global pause is optional."
+"case-studies" = "Three public PRs, three kinds of problem: a setting that never reaches the objective, training failing after rollout stops, dtype order changing memory."
+"exercise" = "Work through hypothetical finish times: with full groups, early R1 still waits until second 60, and a timeout must not count as a wrong answer."
+
+["06-systems/runtime-reading/training-stability.md".zh]
+answers = "loss 抖动、出现 NaN 或奖励上涨效果变差时，怎样从样本、目标、数值一路查到恢复。"
+points = ["损失掩码为什么要和预测位置对齐", "按 token 平均和按微批次平均差在哪", "梯度裁剪和 PPO clipping 各限制什么"]
+
+["06-systems/runtime-reading/training-stability.md".zh.lines]
+"symptoms" = "NaN、波动、验证变差、奖励涨而效果差、训练停住，各有先要分清的问题。曲线不平不等于失败，没报错也不等于学对了。"
+"masks" = "例子里 D 的 logits 预测回答首个 token E，从 E 开始算 loss 就漏了这一项。注意力掩码管看见什么，损失掩码管算不算。"
+"normalization" = "按微批次平均会放大 token 少那批的每个 token，例子里是 10 倍。累积梯度时，分母用整个逻辑批次的有效 token 数。"
+"numerics" = "NaN 要先找第一次出现的位置，别直接换成 0。梯度裁剪按范数整体缩放、方向不变；PPO clipping 改的是概率比值项。"
+"rl" = "概率比值的分母用错版本，代码照跑，比较对象却变了。全同分的组没有相对优势信号，所以不能只看平均奖励。"
+"evaluation" = "滤掉难样本、缩短输出、评分器有漏洞，都能让 loss 或奖励更好看。用固定验证集和相同配置比较；没收益就保留原模型。"
+"recovery" = "只加载权重继续跑是新实验，不是接着训练。拿连续两步更新对比保存重启后再走一步，核对优化器状态、样本 ID 和步数。"
+"debug-route" = "先固定失败样本，核对偏移、掩码和分母；再小规模高精度比梯度；之后一次只加回一项：混合精度、打包、多卡或在线生成。"
+
+["06-systems/runtime-reading/training-stability.md".en]
+answers = "When loss jumps or turns NaN, or reward rises as answers worsen, where do you look first?"
+points = ["Why the loss mask must line up with prediction positions", "How per-token and per-microbatch averages differ", "What gradient clipping and PPO clipping each limit"]
+
+["06-systems/runtime-reading/training-stability.md".en.lines]
+"symptoms" = "Each symptom, from NaN to stalled training, has its own first check. A bumpy curve is not failure, and a run without errors is not proof of learning."
+"masks" = "In the example, D's logits predict E, the first answer token; starting the loss at E drops it. Attention masks decide visibility, loss masks what counts."
+"normalization" = "Averaging microbatch means gives each token in the smaller batch more weight, ten times in the example. Divide by the logical batch's valid tokens."
+"numerics" = "Find the first NaN instead of zeroing it. Gradient clipping scales the whole vector and keeps its direction; PPO clipping changes ratio terms instead."
+"rl" = "A ratio over the wrong policy's probability still runs but compares the wrong things. Equal-reward groups carry no relative signal; look past mean reward."
+"evaluation" = "Dropping hard examples, shorter outputs or a lax reward parser all flatter the numbers. Compare on fixed data and settings; with no gain, keep the original."
+"recovery" = "Loading only weights starts a new experiment. Compare two straight updates against save, restart, update: optimizer state, sample IDs and steps."
+"debug-route" = "Freeze the failing sample; check shifts, masks and denominators; compare gradients small and high-precision; then add back one thing at a time."
+
+["06-systems/tensor-parallel.md".zh]
+answers = "一层交给两张卡算时，每张卡手上是结果的一块还是部分和，什么时候必须通信。"
+points = ["为什么 FFN 要先列切再行切", "AllGather、AllReduce、ReduceScatter 的区别", "「一层 Decoder 四次通信」在什么条件下成立"]
+
+["06-systems/tensor-parallel.md".zh.lines]
+"two-ranks" = "例子里第一层按输出通道切、第二层按输入通道切，两卡各得 2 维部分和，相加才是 [9, 6]；拼接或平均都不对。"
+"column-row" = "列切后每卡的中间激活正好是下一层要的通道，FFN 前向只在末尾归约一次。先行切也行，但要在激活函数前先求和。"
+"collectives" = "先问值要不要相加、结果谁需要。AllGather 只拼不加，AllReduce 只加不拼，ReduceScatter 再 AllGather 等同 AllReduce。"
+"backward" = "权重梯度各卡自己算；输入梯度要把两条路径的贡献相加，就是反向那次 AllReduce。这是路径求和，不能套数据并行的平均。"
+"decoder-count" = "dense block、标准 MHA、无 SP/CP 和重算时，attention 与 FFN 前向、反向各归约一次：训练共 4 次，纯推理只有 2 次。"
+"sequence-parallel" = "SP 沿 token 切残差和归一化区域，入口 AllGather、出口 ReduceScatter。GQA、MoE、CP 和重算也会改变通信次数。"
+"before-scaling" = "先标清每步的 shape、切的维度、结果是分片还是部分和，对照单卡核对输出和梯度；再看性能，少一次通信不一定更快。"
+
+["06-systems/tensor-parallel.md".en]
+answers = "When two GPUs split one layer, does each hold a slice or a partial sum, and when must they communicate?"
+points = ["Why an FFN pairs a column split with a row split", "How AllGather, AllReduce and ReduceScatter differ", "When “four collectives per Decoder layer” holds"]
+
+["06-systems/tensor-parallel.md".en.lines]
+"two-ranks" = "In the example, splitting layer one by output and layer two by input channels leaves each GPU a 2-wide partial sum; only their sum gives [9, 6]."
+"column-row" = "A column split leaves each GPU the channels the next layer needs, so the FFN forward reduces once. Row-first splits must sum before the activation."
+"collectives" = "Ask whether values add and who needs the result. AllGather concatenates, AllReduce sums; ReduceScatter then AllGather equals AllReduce."
+"backward" = "Weight gradients stay local; the input gradient sums both paths, which is the FFN's backward AllReduce. It is a path sum, not a data-parallel average."
+"decoder-count" = "Dense block, standard MHA, no SP/CP, no recomputation: attention and FFN each reduce once per direction, four times in training, twice in inference."
+"sequence-parallel" = "SP shards residual and norm regions by token: AllGather in, ReduceScatter out, instead of AllReduce. GQA, MoE, CP and recomputation change the count."
+"before-scaling" = "Label shapes, split dimensions and whether each result is a shard or partial sum; match one GPU first. Fewer collectives need not be faster."
+
+["06-systems/training-frameworks.md".zh]
+answers = "DDP、FSDP2、ZeRO、Megatron 各接管训练的哪一部分，什么情况下值得换。"
+points = ["训练栈每一层负责什么、不负责什么", "FSDP2 怎样拼齐、释放和更新参数", "为什么峰值显存不是常驻状态除以卡数"]
+
+["06-systems/training-frameworks.md".zh.lines]
+"layers" = "模型、训练循环、分布式策略、启动、后训练编排、生成引擎分属不同层，换一层不等于换掉整套流程。"
+"ddp" = "模型、优化器状态和一个微批次在单卡放得下时，先用 DDP。FSDP 降低的是状态复制，不是 DDP 的无条件加速版。"
+"fsdp-lifecycle" = "每卡只存分片：算到某个 block 才拼齐它的参数，算完释放，反向再拼，梯度用 reduce-scatter 各留一份。"
+"memory" = "例子里 10 亿参数分到 4 卡，常驻状态各 4 GB，但反向某一刻加上激活和临时参数已达 7.9 GB。峰值看哪些占用同时存在。"
+"grouping" = "组太大，临时拼齐占显存；组太小，时间耗在等小消息。按 block 分组只是要实测的起点。"
+"choices" = "放得下先试 DDP；状态放不下又想保留 PyTorch 写法，试 FSDP2；已有 DeepSpeed 配置用 ZeRO；单层太大再上 TP/PP。"
+"verify" = "先在固定小样本上对齐一次更新，再测有效 tokens/s 和峰值显存；最后故意中断，确认优化器、RNG 和数据游标也恢复了。"
+
+["06-systems/training-frameworks.md".en]
+answers = "Which part of training do DDP, FSDP2, ZeRO and Megatron each take over, and when is switching worth it?"
+points = ["What each layer of a training stack does and does not decide", "How FSDP2 gathers, releases and updates parameters", "Why peak memory is not persistent state divided by GPUs"]
+
+["06-systems/training-frameworks.md".en.lines]
+"layers" = "Model, loop, distributed strategy, launcher, post-training orchestration and generation engine are separate layers; replacing one leaves the rest."
+"ddp" = "If the model, optimizer state and a useful microbatch fit on one GPU, start with DDP. FSDP cuts replicated state; it is not a guaranteed speedup."
+"fsdp-lifecycle" = "Each GPU keeps a shard: it gathers a block's parameters to run it, frees them, regathers for backward, and keeps a reduce-scattered gradient shard."
+"memory" = "In the example, 1B parameters shard to 4 GB per GPU, yet one moment in backward reaches 7.9 GB with activations and gathered weights. Count what coexists."
+"grouping" = "Big groups make big transient gathers; tiny groups wait on small messages. Per-block grouping is a starting point to measure, not a rule."
+"choices" = "Fits: DDP. State too big but PyTorch code kept: FSDP2. Existing DeepSpeed setup: ZeRO. Layer too big: TP/PP. They combine; it is not a speed ranking."
+"verify" = "Match one update on fixed inputs within stated tolerances, then measure speed and peak memory. Interrupt a run: weights alone are not a recovery."
+
+["15-ai-infrastructure-and-distributed-systems/serving-system.md".zh]
+answers = "一个模型服务从接收请求到 GPU 算完，要经过哪些层，各层决定什么、该测什么。"
+points = ["路由、引擎调度、部署控制各管哪种「调度」", "KV cache 预算怎样限制能接多少请求", "为什么更复杂的部署不一定更快"]
+
+["15-ai-infrastructure-and-distributed-systems/serving-system.md".zh.lines]
+"stack" = "请求依次经过入口、路由、引擎调度和计算进程，部署控制在旁边管加载、预热和排空。截止时间和取消信号要一路传到引擎。"
+"boundaries" = "选副本、选本轮请求、决定新副本何时接流量，是三种对象和时间尺度不同的调度；进程启动不等于已加载预热完。"
+"timeline" = "例子里首 token 的 156 ms 中排队占 80 ms，把计算从 60 ms 降到 40 ms 也只到 136 ms。各层 p99 相加不等于端到端 p99。"
+"memory" = "例子里同样并发 32 条，输入从约 2K 加到 8K，KV 预算就从 10 GiB 涨到 34 GiB。请求数上限不等于 token 预算。"
+"placement" = "副本、TP/PP、prefill/decode 分离各解决一类问题，各有代价。例子里 125 ms 的 KV 传输若全在关键路径上，就抵掉省下的 40 ms。"
+"training" = "模型更新不进请求的关键路径，评估和小流量验证后再放量。多卡训练没报错也可能改了目标：例子里应为 2.5，算成了 2。"
+"checks" = "上线前逐项实测：版本配套、未就绪不接流量、取消能传到引擎、排空不切断流式输出、失败重试有预算。负载要混合长短输入。"
+
+["15-ai-infrastructure-and-distributed-systems/serving-system.md".en]
+answers = "Which layers does a request pass through on its way to the GPU, and what does each decide and measure?"
+points = ["Which kind of scheduling routing, engine and deployment own", "How the KV cache budget limits admitted requests", "Why a more elaborate deployment need not be faster"]
+
+["15-ai-infrastructure-and-distributed-systems/serving-system.md".en.lines]
+"stack" = "A request passes entry, routing, engine scheduler and workers; deployment control loads, warms and drains replicas. Cancellation must reach the engine."
+"boundaries" = "Choosing a replica, choosing this step's requests and admitting a new replica are different schedules. A started process is not a warmed-up replica."
+"timeline" = "In the example, queueing is 80 of the 156 ms to first token; cutting compute by 20 ms gives 136 ms. Per-layer p99s do not sum to end-to-end p99."
+"memory" = "In the example, at 32 requests, 8K instead of 2K inputs raises the KV budget from 10 to 34 GiB. A request cap is not a token budget."
+"placement" = "Replicas, TP/PP and a prefill/decode split each solve one problem at a cost. In the example, 125 ms of KV transfer on the critical path outweighs 40 ms saved."
+"training" = "Keep updates off the request path and test on small traffic first. Error-free training can still change the objective: 2 instead of 2.5 in the example."
+"checks" = "Before release, test version matching, readiness, cancellation, draining without cutting streams, and bounded retries. Use mixed input and output lengths."
+
+["12-infra/README.md".zh]
+answers = "一次聊天请求的时间花在哪一层，以及这一组笔记按什么顺序读。"
+points = ["为什么单个请求的 decode 卡在显存带宽", "几个请求一起 decode，为何吞吐涨、单个用户变慢", "比较链路带宽前要先换算哪些口径"]
+
+["12-infra/README.md".zh.lines]
+"_1" = "从晶圆到产品分九层，每层给一个先看的数。它只是排查起点，不表示这一层只有这一个瓶颈。"
+"_2" = "链路要换成每个方向的字节再比。DGX H100 里从 HBM 到网卡差近两个数量级，所以通信最多的切分该放在最快的一层。"
+"_3" = "例子里一次请求约 2.5 s，94% 是受带宽限制的 decode。32 个请求一起 decode，吞吐约涨 20 倍，单个用户反而变慢。"
+"decode" = "H100 SXM5 上，例子里的 8B BF16 模型单个用户每秒最多约 210 个 token。想再快，就要少读字节、多卡分摊权重或换更快的 HBM。"
+"_4" = "从芯片制造往上读：CPU、GPU 和各代 GPU，再到 CUDA、性能、框架和集群调度，最后做复习题。"
+
+["12-infra/README.md".en]
+answers = "Where the time in one chat request goes, layer by layer, and in what order to read this series."
+points = ["Why single-request decode is limited by memory bandwidth", "Why batching raises throughput but slows each user", "What to convert before comparing link bandwidths"]
+
+["12-infra/README.md".en.lines]
+"nine-layers-from-wafer-to-product" = "Nine layers, from fabrication to product. Each names a number to check first: a starting point for diagnosis, not the layer's only bottleneck."
+"inside-one-server-each-link-has-less-bandwidth-than-the-last" = "Compare links in bytes per direction. In a DGX H100, HBM to the NIC spans nearly two orders of magnitude, so the chattiest splits go on the fastest link."
+"work-out-one-chat-request-by-hand" = "In the example one request takes about 2.5 s, 94% of it bandwidth-bound decode. Batching 32 requests gives about 20x throughput, but each user gets slower."
+"follow-one-decode-step-down-then-back-up" = "On an H100 SXM5, the example's 8B BF16 model caps one user near 210 tokens/s. To go faster, read fewer bytes, spread weights over GPUs or use faster HBM."
+"how-this-series-reads" = "Read upward from fabrication: CPUs and GPUs, GPU generations, CUDA, performance, frameworks and cluster scheduling, then the review."
+
+["12-infra/cuda.md".zh]
+answers = "`c = a + b` 在 GPU 上怎样分给成千上万个线程，数据怎样搬才不浪费。"
+points = ["每个线程怎样算出自己负责的下标", "stride 访问和重复读取各浪费在哪里", "occupancy 由哪项资源决定，为什么不是越高越好"]
+
+["12-infra/cuda.md".zh.lines]
+"host-device" = "CPU 分配显存、拷数据、launch kernel。launch 是异步的，不先同步就计时，量到的可能只是任务入队的时间。"
+"thread-hierarchy" = "每个线程用 block 编号、block 大小和线程编号算出自己的下标。block 大小取 32 的倍数，免得末尾留下半空的 warp。"
+"vector-add" = "launch 不返回错误码，执行期错误要等下次同步或 API 调用才报出。每个元素搬 12 字节只做 1 次加法，大数组通常受带宽限制。"
+"memory-spaces" = "register 和 shared 在 SM 里，local 和 global 在显存里。写 kernel 最常做的，是把要反复用的数据搬到片上复用。"
+"coalescing" = "global memory 按 32 字节段传输。float32 stride 32 时只用上 12.5% 的字节；段数说明浪费，不等于耗时。"
+"tiling" = "分块边长为 T，global 读取降到 1/T。但读取次数不预测耗时：BPG 的 V100 例子里读取降到 1/32，速度远没快 32 倍。"
+"occupancy" = "occupancy 由最先用完的资源决定，例子里每线程 64 个寄存器只剩 50%。它说明有没有 warp 可切换，不说明快不快。"
+"streams" = "拷贝要和 kernel 重叠，pinned 内存、`cudaMemcpyAsync` 和不同的非默认 stream 缺一不可。例子里 18 ms 降到约 12 ms。"
+"libraries" = "日常用 cuBLAS、cuDNN、CUTLASS 或 Triton，很少手写。三个问题仍在：字节用上没有，数据复用几次，warp 够不够切换。"
+"try" = "每个改动都有能看到的现象，却推不出耗时，例如 occupancy 更高不一定更快。这些预期本页没在 GPU 上验证。"
+
+["12-infra/cuda.md".en]
+answers = "How `c = a + b` is split across thousands of GPU threads, and how to move its data without waste."
+points = ["How each thread works out which element it owns", "Where strided access and repeated reads waste bytes", "What sets occupancy, and why higher is not always better"]
+
+["12-infra/cuda.md".en.lines]
+"host-device" = "The CPU allocates memory, copies data and launches kernels. Launches are asynchronous, so timing without a sync may measure only the queueing."
+"thread-hierarchy" = "Each thread computes its index from the block index, block size and thread index. Block sizes are multiples of 32 so no block ends with a half-empty warp."
+"vector-add" = "A launch returns no error code; execution errors surface at the next sync or API call. At 12 bytes moved per add, large arrays are usually bandwidth-bound."
+"memory-spaces" = "Registers and shared memory sit in the SM; local and global memory are in device memory. The usual move is to keep reused data on chip."
+"coalescing" = "Global memory moves in 32-byte segments. At float32 stride 32 only 12.5% of the bytes moved are used; segment counts show waste, not time."
+"tiling" = "Tiles of side T cut global reads to 1/T, but read counts don't predict time: in BPG's V100 example reads fall to 1/32, yet speed is nowhere near 32x."
+"occupancy" = "The first resource to run out sets occupancy; in the example, 64 registers per thread gives 50%. Higher occupancy does not mean a faster kernel."
+"streams" = "Copies overlap kernels only with pinned memory, `cudaMemcpyAsync` and separate non-default streams. In the example, 18 ms drops to about 12 ms."
+"libraries" = "Everyday work uses cuBLAS, cuDNN, CUTLASS or Triton. Three questions remain: are fetched bytes used, how often is data reused, are there warps to switch to."
+"try" = "Each change has a visible effect but doesn't settle timing; higher occupancy, for one, need not be faster. These expectations were not tested on a GPU."
+
+["12-infra/gpu-architecture.md".zh]
+answers = "峰值算力那么高的 GPU，逐个生成 token 时为什么大部分时间在等数据。"
+points = ["GPU 怎样靠切换 warp 藏住显存延迟", "Tensor Core 的峰值是怎样乘出来的", "FP4 为什么离不开块缩放"]
+
+["12-infra/gpu-architecture.md".zh.lines]
+"_1" = "CPU 把晶体管花在缓存和控制上，让一条线程少等；GPU 花在计算单元上，靠成千上万个线程换总吞吐。"
+"sm-gpu" = "H100 SXM5 有 132 个 SM。一个 block 的线程都在同一个 SM 上，所以能共用 shared memory、互相同步。"
+"warp-simt32" = "32 个线程组成 warp，共用一条指令。分支不贵，同一 warp 里分道扬镳才贵：例子里一半走 A、一半走 B，利用率只剩 50%。"
+"warp" = "warp 等显存时就换另一个就绪的 warp，切换没有开销；能挂几个常由寄存器决定。异步拷贝能藏延迟，突破不了带宽上限。"
+"_2" = "越靠近计算单元，带宽越高、容量越小。所以高性能 kernel 的基本做法是 tiling：从 HBM 读一块进片上存储，反复用完再写回。"
+"tensor-core" = "Tensor Core 个数 × 每周期 FMA × 2 × 频率，算出 H100 SXM 的 BF16 峰值 989.4 TFLOPS；sparse 数字翻倍，dense 模型拿不到。"
+"tensor-core_1" = "格式一代比一代窄，Blackwell 到了 FP4。越窄越靠块缩放：例子里一个离群值把同块小值舍成 0，块越小，受连累的越少。"
+"nvlink-nvswitch" = "同一代 Blackwell 上，NVLink 带宽约是机器外网络的 18 倍，所以通信最密的 tensor parallel 一般留在 NVLink 域里。"
+"_5" = "只留一个 roofline 数：H100 SXM 每从显存读 1 字节要做约 295 次运算，做不到就先被带宽卡住。"
+
+["12-infra/gpu-architecture.md".en]
+answers = "Why a GPU with so much peak compute spends most of token-by-token generation waiting for data."
+points = ["How switching warps hides memory latency", "How a Tensor Core peak figure is multiplied out", "Why FP4 depends on block scaling"]
+
+["12-infra/gpu-architecture.md".en.lines]
+"two-design-goals-wait-less-or-do-more-at-once" = "A CPU spends transistors on caches and control so one thread waits less; a GPU spends them on compute units to run thousands of threads at once."
+"the-sm-a-gpu-is-a-hundred-odd-processors" = "The H100 SXM5 has 132 SMs. A block's threads all run on one SM, so they can share memory and synchronize."
+"warps-and-simt-32-threads-share-one-instruction" = "A warp is 32 threads sharing one instruction. Splitting within a warp is what costs: in the example, a half-and-half split leaves 50% utilization."
+"latency-hiding-keep-many-warps-resident" = "A waiting warp is swapped for a ready one at no cost, and registers often cap how many fit. Async copies hide latency but can't beat the bandwidth limit."
+"the-memory-hierarchy-closer-is-smaller-and-faster" = "The closer to the compute units, the more bandwidth and the less capacity. So fast kernels tile: load a block from HBM on chip and reuse it many times."
+"tensor-cores-one-instruction-one-small-matrix-multiply-accumulate" = "Tensor Cores × FMAs per cycle × 2 × clock gives the H100 SXM's dense BF16 peak of 989.4 TFLOPS. Sparse figures double it; dense models don't get that."
+"data-types-what-each-tensor-core-generation-added" = "Formats narrowed to FP4 on Blackwell and need block scales: in the example one outlier zeroes a block's small values, so smaller blocks lose less."
+"nvlink-and-nvswitch-between-cards" = "On Blackwell, NVLink has about 18x the off-machine network's bandwidth, so tensor parallelism, the chattiest split, stays inside an NVLink domain."
+"what-this-note-leaves-out" = "One roofline number: an H100 SXM must do about 295 FLOPs per byte read from memory, or bandwidth limits it first."
+
+["12-infra/performance.md".zh]
+answers = "一个操作受带宽还是算力限制，怎样从每字节做几次运算来判断，MFU 又该怎么算。"
+points = ["GEMM、逐元素加法、decode 各落在屋脊点哪一侧", "batch 变大时，为什么 KV 比算力先到顶", "报告 MFU 时要写明哪些口径"]
+
+["12-infra/performance.md".zh.lines]
+"roofline" = "可达性能取峰值算力与「带宽 × 算术强度」中较小者。H100 SXM5 的屋脊点约 295 FLOP/字节，低于它，多给算力也没用。"
+"three-ops" = "例子里大 GEMM 每字节约做 2,731 次运算，受算力限制；逐元素加法和 batch 1 的 decode 只有约 1 次或更少，受带宽限制。"
+"decode-batching" = "batch 共用权重，例子里约 295 条以内吞吐上限随 batch 线性涨。KV 却每条一份、强度只有 4，先到顶的是 KV 的带宽和容量。"
+"mfu" = "MFU 不计重算，HFU 计。例子里同一次训练换口径能报出 19% 到 51%，要写明是否计 attention、峰值精度和 dense/sparse。"
+"communication" = "例子里 14 GB 梯度 all-reduce，单机 8 卡占一步 1.9%，两机 16 卡占 18%。DDP 能与反向重叠，tensor parallel 藏不了。"
+"profiling" = "PyTorch profiler 找贵的算子，Nsight Systems 找时间线空隙，Nsight Compute 只用来深挖离上限远的 kernel。"
+"bottlenecks" = "每种症状给出第一步查什么：kernel 间有空隙先查 CPU 和同步，小 kernel 太多试融合或 CUDA Graphs。原因要测量确认。"
+"limits" = "roofline 只给天花板，不预测耗时。它适合回答两件事：kernel 离上限多远，该减少字节还是增加复用。"
+
+["12-infra/performance.md".en]
+answers = "How operations per byte tell you whether bandwidth or compute limits an operation, and how to count MFU."
+points = ["Where GEMM, elementwise add and decode sit on the roofline", "Why KV runs out before compute as the batch grows", "Which conventions an MFU report must state"]
+
+["12-infra/performance.md".en.lines]
+"roofline" = "The roofline bound is the lower of peak compute and bandwidth × intensity. The H100 SXM5's ridge is about 295 FLOP/byte; below it, compute won't help."
+"three-ops" = "In the examples a big GEMM does about 2,731 FLOP per byte (compute-bound); an elementwise add and batch-1 decode do about 1 or less (bandwidth-bound)."
+"decode-batching" = "Shared weights let throughput grow up to a batch of about 295 in the example. KV is per request at 4 FLOP/byte, so KV bandwidth and memory give out first."
+"mfu" = "MFU leaves out recomputation; HFU counts it. In the example one run reads 19% to 51% by convention, so state attention, precision and dense or sparse."
+"communication" = "In the example, a 14 GB gradient all-reduce is 1.9% of a step on one 8-GPU node, 18% on two. DDP can overlap it with backward; tensor parallelism can't."
+"profiling" = "The PyTorch profiler finds costly operators and Nsight Systems finds timeline gaps; save Nsight Compute for kernels far from their bound."
+"bottlenecks" = "Each symptom gets a first check: gaps between kernels point to the CPU or syncs, thousands of tiny kernels to fusion or CUDA Graphs. Measure to confirm."
+"limits" = "The roofline is a ceiling, not a time prediction. Use it to ask how far a kernel is from its bound and whether to cut bytes or add reuse."
+
+["12-infra/review.md".zh]
+answers = "八道问答和五道自检：检查你能否先对齐比较口径，再找出瓶颈在哪一层并估算。"
+points = ["比较两代 GPU 前要先对齐哪些口径", "decode、分块和 all-reduce 怎样按字节估算", "occupancy、MFU 各衡量什么、不衡量什么"]
+
+["12-infra/review.md".zh.lines]
+"_1" = "八道题：检查你能否说清节点名为何不是尺寸、decode 为何受带宽限制、occupancy 和 MFU 量什么、融合省什么、为何要成组调度。"
+"_2" = "五道题：检查你能否手算 chiplet 的良率账、分块的收益、链路带宽换算、70B 模型每 token 的下限和 all-reduce 占一步的比例。"
+
+["12-infra/review.md".en]
+answers = "Eight questions and five self-checks: align the basis of comparison, then find and estimate the bottleneck."
+points = ["What to align before comparing two GPU generations", "How to estimate decode, tiling and all-reduce from bytes", "What occupancy and MFU measure, and what they don't"]
+
+["12-infra/review.md".en.lines]
+"common-questions" = "Eight questions: why node names aren't sizes, why decode is bandwidth-bound, what occupancy and MFU measure, what fusion saves, why gang scheduling."
+"self-check" = "Five items: work out chiplet yield, what tiling buys, link bandwidth conversions, a 70B model's per-token floor and the all-reduce share of a step."

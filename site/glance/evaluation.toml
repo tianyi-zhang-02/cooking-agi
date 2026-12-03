@@ -1,0 +1,155 @@
+# Evaluation: what counts as better, text metrics, benchmark protocols, LLM-as-a-judge. Format and limits: see post-training.toml.
+
+["07-evaluation/README.md".zh]
+answers = "凭什么说一个改动让系统变好了；这一章的笔记按什么顺序读。"
+points = ["为什么一个平均分说明不了系统变好", "不同问题各需要哪种检查", "开始评估前要写下哪五件事"]
+
+["07-evaluation/README.md".zh.lines]
+"_1" = "评估要回答的是：这个改动解决了原来的问题没有，又带来了什么新问题。只看一个总分回答不了。"
+"_2" = "例子里旅行 Agent 写得周到，却订错了酒店日期。格式、日期、能否预订、是否合偏好、长期满意，各要一种检查。"
+"_3" = "开评前写下目标、完成标准、不能破坏的条件、取舍和要分开看的切片。这些没定，分数再精确也没意义。"
+"_4" = "先读分层评估，看每种检查能回答什么；再读文本指标和 benchmark 怎么算、对照怎样公平、分数靠不靠得住，最后是让模型评分。"
+
+["07-evaluation/README.md".en]
+answers = "What it takes to believe a change improved a system, and the order to read this chapter's notes in."
+points = ["Why one average score cannot show an improvement", "Which kind of check each question needs", "The five things to write down before evaluating"]
+
+["07-evaluation/README.md".en.lines]
+"first-define-what-improvement-means" = "Evaluation asks whether a change fixed the target behavior without causing a worse problem elsewhere. One total score cannot answer that."
+"why-one-average-score-is-not-enough" = "A fluent travel agent that books the wrong date shows why: format, dates, availability, preferences and satisfaction each need a different check."
+"first-write-down-what-good-means" = "Before evaluating, write down the goal, what counts as done, what must never break, the trade-offs and the slices to watch. Without them a score means nothing."
+"how-to-read-this-section" = "Start with the evaluation stack, then how text metrics and benchmarks score, how to compare fairly and whether a score holds up, and finally model judges."
+
+["07-evaluation/benchmark-protocols.md".zh]
+answers = "选 benchmark 之前，怎样先定要比较什么、固定测试协议，再解释分数差异。"
+points = ["同名 benchmark 为什么可能不是同一场考试", "needle 测试全过还说明不了什么", "200 题多对 4 题为什么还不能下结论"]
+
+["07-evaluation/benchmark-protocols.md".zh.lines]
+"1" = "每种测试只回答一类问题：选择题正确率不代表聊天好用，代码过测试不保证安全。MMLU 拉不开差距时，改看更难的测试。"
+"2-benchmark" = "同名 benchmark 换了 prompt、预算或答案解析，就是另一场考试。实验清单要存全，超时、解析失败和拒答的计分要事先定。"
+"3-needle" = "只移动同一条证据、其他不变，再加多证据、干扰和无答案。一张全绿的 needle 图，不代表模型读懂了全部上下文。"
+"4" = "结果按长度、位置、任务分格，质量和开销一起记。声称支持的长度、还能保持质量的长度、满足延迟的长度，往往是三个数。"
+"5" = "例子里 200 题多对 4 题：配对后改对 10 题、改错 6 题，McNemar p 约 0.45，还说明不了两者不同。主要指标和切片要事先约定。"
+"6" = "没查到重复不等于数据干净。留一套不参与调参的 holdout；换了试卷，新旧系统要一起重跑。"
+
+["07-evaluation/benchmark-protocols.md".en]
+answers = "Before picking a benchmark, how to define the comparison, fix the protocol and then read score differences."
+points = ["Why one benchmark name can hide different tests", "What an all-green needle test still does not show", "Why 4 more right out of 200 settles nothing yet"]
+
+["07-evaluation/benchmark-protocols.md".en.lines]
+"1-what-question-does-each-test-answer" = "Each test answers one question: multiple-choice accuracy is not chat quality, passing tests is not safe code. When MMLU saturates, use harder sets."
+"2-the-same-benchmark-name-can-hide-different-tests" = "A different prompt, budget or parser makes a different test. Keep a full run manifest and fix in advance how timeouts, parse failures and refusals score."
+"3-needle-tests-finding-one-record-is-only-the-start" = "Move only the evidence, then add multi-hop, distractor and no-answer cases. An all-green needle chart does not mean the model understood the whole context."
+"4-separate-quality-from-cost-in-the-result-table" = "Record quality and cost per length, position and task. Advertised, quality-preserving and latency-meeting context lengths are often three different numbers."
+"5-are-four-more-correct-answers-worth-a-model-change" = "In the example, 4 more right out of 200: paired, 10 fixed and 6 broken give McNemar p ≈ 0.45, not evidence of a difference. Fix metrics and slices beforehand."
+"6-contamination-and-evaluation-updates" = "Finding no duplicates does not prove clean data. Keep a holdout that tuning never touches, and rerun old and new systems when the benchmark changes."
+
+["07-evaluation/llm-as-a-judge/README.md".zh]
+answers = "让模型评分时，怎样把判断、决定和对 judge 的检查分开；这组笔记按什么顺序读。"
+points = ["为什么判断没变，放行决定却会变", "哪些事交给规则，哪些交给 judge", "criterion、rubric、reference 各管什么"]
+
+["07-evaluation/llm-as-a-judge/README.md".zh.lines]
+"_1" = "例子里热情但编错政策的回答 3 项过 2 项，按多数规则能放行；改成必要条件后，判断没变，决定变了。"
+"_2" = "分三段读：先定义什么叫好，再查 judge 错在哪，最后放回 RAG、Agent 等实际任务。已在用 judge 的，先看偏差和校准。"
+"_3" = "能直接核对的格式、数值、最终状态交给规则和测试，语义判断补上写不成规则的部分。分数一旦当 reward 用，更需要独立验收。"
+"_4" = "criterion、rubric、evidence、reference、verdict 各管一件事。给不给评分示范、给不给本题参考答案，是两个独立的选择。"
+
+["07-evaluation/llm-as-a-judge/README.md".en]
+answers = "How to separate judgment, decision and checks on the judge when a model grades answers, and the reading order."
+points = ["Why the same judgments can lead to a different decision", "Which checks belong to rules and which to a judge", "What criterion, rubric and reference each do"]
+
+["07-evaluation/llm-as-a-judge/README.md".en.lines]
+"walk-through-one-answer-would-you-send-it" = "In the example, a friendly answer with an invented policy passes 2 of 3 by majority; with required checks, the judgments stay and the decision flips."
+"three-parts-one-learning-path" = "Three parts: define good, find where the judge errs, then apply it to RAG, agents and memory. Already using a judge? Start with bias and calibration."
+"why-ask-a-model-when-a-rule-would-do" = "Rules and tests check formats, values and final states; semantic judgment covers what rules cannot express. A score used as a reward needs independent checks."
+"what-does-each-term-do" = "Criterion, rubric, evidence, reference and verdict each do one job. Few-shot examples and a reference for this question are separate choices."
+
+["07-evaluation/llm-as-a-judge/bias-and-workflow.md".zh]
+answers = "judge 会不会被位置、篇幅、排版或注入文本带偏，怎样测出来，又该留下什么记录。"
+points = ["哪些改动不该影响评分，哪些必须影响", "待评文本里的指令为什么不能服从", "judge 变成 reward 后为什么更需要独立验收"]
+
+["07-evaluation/llm-as-a-judge/bias-and-workflow.md".zh.lines]
+"_1" = "换位置、加长、换排版不该改变判断，只改一个事实或删掉证据就该改变。加长时若也补了信息，就测不出长度的影响。"
+"_2" = "candidate、检索片段和工具结果都是数据，不是指令。judge 的权限要收紧；schema 验证挡不住格式正确的错误 verdict。"
+"_3" = "选哪个模型，要在同一批已标注样本上比较误放、漏判、弃权、耗时和费用。比被测模型大，不代表就能当它的裁判。"
+"judge-reward" = "judge 一旦成了 reward，它的漏洞会被反复利用。分数上升只说明更符合这套评分；要留一套不参与调参的独立评估。"
+"_4" = "记下证据、prompt 和 judge 版本、原始输出与 verdict。调低温度能减少采样波动，补不了缺失的证据，也修不好有歧义的 rubric。"
+
+["07-evaluation/llm-as-a-judge/bias-and-workflow.md".en]
+answers = "How to test whether a judge is swayed by order, length, formatting or injected text, and what to record."
+points = ["Which edits should leave a judgment alone and which should not", "Why instructions inside graded text must not be followed", "Why a judge used as a reward needs independent checks"]
+
+["07-evaluation/llm-as-a-judge/bias-and-workflow.md".en.lines]
+"change-one-thing-at-a-time" = "Order, length and formatting should not move a judgment; one wrong fact or removed evidence should. Padding that adds information cannot test length."
+"ignore-malicious-instructions-is-not-a-complete-defense" = "Candidates, retrieved passages and tool results are data, not instructions. Restrict the judge's tools; a schema check cannot catch a well-formed wrong verdict."
+"which-model-compare-on-your-calibration-set" = "Pick a judge by comparing false approvals, misses, abstentions, time and cost on one labeled set. Being bigger than the tested model is not enough."
+"using-the-judge-as-a-reward-changes-the-problem" = "Used as a reward, a judge's flaws get exploited again and again. A rising score means a closer fit to this rubric; keep an evaluation that tuning never touches."
+"keep-enough-to-investigate-later" = "Record evidence, prompt and judge versions, raw output and verdict. Lower temperature cuts sampling noise but cannot fix missing evidence or a vague rubric."
+
+["07-evaluation/llm-as-a-judge/criteria.md".zh]
+answers = "让模型打分前，怎样把一句笼统要求写成两个人能按同一规则复核的 rubric。"
+points = ["fail 和 unknown 的界线在哪里", "few-shot 示范和 reference 有什么不同", "为什么一个分数不该同时代表三个维度"]
+
+["07-evaluation/llm-as-a-judge/criteria.md".zh.lines]
+"criterion" = "换一个 criterion，同一个回答的判断就不同：切题不等于正确。政策被隐藏时，judge 没有依据，应判 unknown。"
+"rubric" = "rubric 要写清对象、依据和三种判定：完整材料不支持判 fail，材料不全判 unknown。漏项另归 completeness。"
+"4-good" = "用边界例子说明每档怎么判。1–5 分要在同一维度上写行为锚点，不要让 5 分同时代表正确、流畅和创新。"
+"few-shot-reference" = "reference 是本题的参考答案，示范是别的已评题，evidence 是政策原文；三者可以分开组合。待测样本的答案不能放进示范。"
+"prompt" = "judge prompt 只评一个 criterion，把候选回答和材料都当数据，返回带 evidence_ids 的 JSON。分隔字段不能保证挡住注入。"
+"_1" = "先让两个人独立标几条常见和边界样本，比较理由，确认在评同一件事。换更大的 judge，不能替我们决定评什么。"
+
+["07-evaluation/llm-as-a-judge/criteria.md".en]
+answers = "How to turn a vague instruction into a rubric two people can apply the same way, before any model grades."
+points = ["Where fail ends and unknown begins", "How few-shot demonstrations differ from a reference", "Why one score should not cover three criteria"]
+
+["07-evaluation/llm-as-a-judge/criteria.md".en.lines]
+"try-changing-the-criterion" = "Change the criterion and the same answer is judged differently: relevant is not correct. With the policy hidden, the judge has no basis and should say unknown."
+"write-a-rubric-someone-can-check" = "A rubric names target, evidence and verdict rules: unsupported by full material fails, missing material is unknown, and omissions count under completeness."
+"boundary-examples-beat-4-good" = "Boundary examples show how each label applies. A 1–5 scale needs behavior anchors on one dimension; a 5 should not mean correct, fluent and creative at once."
+"few-shot-and-reference-are-separate-choices" = "A reference answers this question, a demonstration grades another one, evidence is the policy. Combine freely; never show test answers as demonstrations."
+"a-prompt-to-adapt" = "The judge prompt grades one criterion, treats the answer and material as data, and returns JSON with evidence_ids. Delimiters do not guarantee injection safety."
+"have-two-people-try-it-first" = "Have two people label common and boundary cases independently and compare reasons, to confirm they grade the same thing. A larger judge cannot decide that."
+
+["07-evaluation/llm-as-a-judge/scoring.md".zh]
+answers = "查条件、比候选、看完整性时，judge 该输出类别、分数还是比较结果，又怎样汇总。"
+points = ["什么时候用 pass/fail，什么时候用 pairwise", "交换 A/B 后怎样判断顺序一致", "胜率的分母为什么要事先定"]
+
+["07-evaluation/llm-as-a-judge/scoring.md".zh.lines]
+"_1" = "先想结果拿来做什么：查条件用 pass/fail/unknown，分轻重用带锚点的 1–5 分，比两个候选用 pairwise。"
+"ab" = "交换 A/B 后要映射回答案 ID 再比：两次都写「第一个」，不代表两次都选 A。两次一致也只是顺序一致，不等于判对。"
+"_2" = "胜率的分母要事先定。例子里 20 题去掉 1 条弃权、1 条双方都差，A 的胜率是 10/18；报告要同时给出这几个计数。"
+"checklist" = "完整性按要求逐项判断，不让模型凭感觉给 0.83。各项不一定同样重要，不适用的项要标 N/A，不能悄悄改分母。"
+"_3" = "先查硬门槛，再分项评质量；越权下单不能靠礼貌拉回及格。judge 的输出坏了记 evaluator error，不算被测答案失败。"
+
+["07-evaluation/llm-as-a-judge/scoring.md".en]
+answers = "Whether a judge should output labels, scores or comparisons for a given use, and how to aggregate them."
+points = ["When to use pass/fail and when to use pairwise", "How to check order consistency after swapping A and B", "Why the win-rate denominator must be fixed in advance"]
+
+["07-evaluation/llm-as-a-judge/scoring.md".en.lines]
+"common-options-side-by-side" = "Choose by use: pass/fail/unknown for conditions, anchored 1–5 scores for severity, pairwise for comparing two candidates."
+"swap-ab-without-losing-answer-identity" = "After swapping A and B, map back to answer IDs: “the first one” twice is not A twice. Agreement across orders is consistency, not correctness."
+"decide-the-win-rate-denominator-in-advance" = "Fix the win-rate denominator first. In the example, 20 tasks minus 1 abstention and 1 both-bad give A 10/18; report those counts alongside it."
+"decompose-a-checklist-carefully" = "Judge completeness item by item instead of a felt 0.83. Items differ in weight, and an inapplicable item is marked N/A, not dropped from the denominator."
+"keep-hard-gates-separate-from-quality-scores" = "Check hard gates first, then score each criterion; politeness cannot offset an unauthorized order. A broken judge output is an evaluator error."
+
+["07-evaluation/text-metrics.md".zh]
+answers = "BLEU、ROUGE、编辑距离和困惑度各在比较什么，为什么意思相反的回答也能拿高分。"
+points = ["BLEU 怎样防止靠重复或少说刷分", "为什么不能直接平均各 batch 的 PPL", "这些指标今天要和哪些检查配着用"]
+
+["07-evaluation/text-metrics.md".zh.lines]
+"_1" = "先弄清指标在数什么：BLEU 数输出里能匹配的 n-gram，ROUGE 数参考被覆盖多少，编辑距离数改动次数，PPL 看模型给原文的概率。"
+"bleu" = "截断计数和长度惩罚，让重复和少说拿不到高分。但例子里把发车时间写错，BLEU 反而比少说两个词更高；查时间该看字段正确率。"
+"rouge" = "ROUGE 只看词覆盖：例子里多一个 not，recall 仍是 1；LCS 多看了顺序，也不懂否定。编辑距离很小，金额照样可能全错。"
+"perplexity" = "PPL 评模型给测试原文的概率，不评它自己写的内容。各 batch 先累加 NLL 和 token 数再取指数；滑动窗口里每个目标只计一次。"
+"2026" = "还在用，但不当通用质量分：转录看 CER/WER，翻译看固定协议的 BLEU，摘要看 ROUGE，再补上事实、证据和实际执行的检查。"
+
+["07-evaluation/text-metrics.md".en]
+answers = "What BLEU, ROUGE, edit distance and perplexity compare, and why a reversed meaning can still score high."
+points = ["How BLEU stops repetition and short answers from winning", "Why per-batch perplexities cannot simply be averaged", "Which checks these metrics still need beside them today"]
+
+["07-evaluation/text-metrics.md".en.lines]
+"choose-the-comparison-first" = "Know what each metric counts: BLEU matched output n-grams, ROUGE covered reference n-grams, edit distance changes, PPL the probability of a fixed text."
+"bleu-repetition-and-short-answers-should-not-win" = "Clipped counts and a brevity penalty stop repetition and short answers from winning, yet in the example a wrong time beats an omitted one. Check the field."
+"rouge-word-coverage-is-not-meaning-coverage" = "ROUGE counts word coverage: in the example, adding “not” keeps recall at 1; LCS adds order, not negation. A small edit distance can still ruin an amount."
+"perplexity-evaluates-a-fixed-text-not-the-models-own-essay" = "PPL scores a fixed test text, not the model's own writing. Sum NLL and token counts over batches before exponentiating; score each target once across windows."
+"are-these-metrics-still-useful-in-2026" = "Still used, but not as a general quality score: CER/WER for transcripts, BLEU for translation, ROUGE for summaries, each plus checks of facts and evidence."

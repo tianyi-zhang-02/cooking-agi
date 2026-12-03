@@ -1,0 +1,917 @@
+# What each note answers, the three things a reader can explain after it, and one line under each section.
+# Keys under `lines` are the section's heading id on the built page (zh and en ids differ).
+# A line says the section's conclusion in plain words; a reader should understand it without the section.
+# Lengths: answers ≤ 40 zh characters / 110 en; points ≤ 24 / 64; lines ≤ 60 / 160 (test_glance.py).
+
+["05-post-training/after-ppo.md".zh]
+answers = "有了 SFT 模型以后，怎样把「哪个回答更好」变成一次参数更新。"
+points = ["PPO、GRPO、DPO 各从哪里拿比较标准", "为什么 loss 是 0，模型也能学", "手里有什么数据时，先试哪一个"]
+
+["05-post-training/after-ppo.md".zh.lines]
+"_1" = "三种方法回答同一个问题。区别在反馈从哪里来、要采几份回答、梯度怎么算。"
+"ppo_1" = "四种角色，两个要训练：Policy 和 Critic。Reward 和 Reference 冻结不动。"
+"critic" = "用同题几份回答的统计量当基线：GRPO 减组均值，RLOO 用其余回答的均值。省了 Critic，多了采样。"
+"zero-loss-gradient" = "抵消的是 loss 的数值，不是梯度。分母要用旧概率的 detach 副本。"
+"critic_1" = "全对或全错的组没有梯度；除以标准差、按长度平均，都会悄悄改变权重。"
+"rl" = "相对 Reference，让 chosen 提升得比 rejected 多。离线训练，不要 Reward Model，也不要在线采样。"
+"_3" = "奖励来自程序检查。检查器漏写的要求，模型会钻空子，所以要留独立的评估。"
+"_4" = "PPO、GRPO、DPO 在数据、Reward、Critic、rollout 四处的区别，一张表看完。"
+"_5" = "先看手里有什么：现成偏好对先试 DPO，能稳定打分试 PPO 或 GRPO，能自动验证就接 verifier。"
+"_6" = "训练时要盯的三件事：reward 从哪来、全对全错组的比例、长度带来的偏置。"
+"_7" = "面试里两分钟能讲清的三个式子和三个追问。"
+
+["05-post-training/after-ppo.md".en]
+answers = "Once you have an SFT model, how does “this answer is better” become a parameter update?"
+points = ["Where PPO, GRPO and DPO each get their baseline", "Why a zero loss can still move the model", "Which method to try first, given the data you have"]
+
+["05-post-training/after-ppo.md".en.lines]
+"start-with-what-each-algorithm-removes" = "All three answer the same question. They differ in where feedback comes from, how many answers you sample and how the gradient is computed."
+"what-ppo-has-available-to-delete" = "Four roles, two of them trained: the Policy and the Critic. The Reward model and the Reference stay frozen."
+"the-main-line-delete-the-critic" = "Use statistics of several answers to the same prompt as the baseline: GRPO subtracts the group mean, RLOO the mean of the others. No Critic, more sampling."
+"zero-loss-gradient" = "What cancels is the loss value, not the gradient. The denominator must be a detached copy of the old probability."
+"what-surfaces-once-the-critic-is-gone" = "Groups that are all right or all wrong give no gradient; dividing by the std and averaging by length quietly change the weights."
+"another-line-delete-the-rl-loop-entirely" = "Relative to the Reference, raise the chosen answer more than the rejected one. Offline: no reward model and no online sampling."
+"and-one-more-replace-the-reward-model-with-a-program" = "The reward comes from a program. Whatever the checker leaves out, the model can exploit, so keep a separate evaluation."
+"the-table" = "How PPO, GRPO and DPO differ in data, reward, Critic and rollouts, in one table."
+"how-to-choose" = "Start from what you have: preference pairs → try DPO; a stable scorer → PPO or GRPO; an automatic check → plug in a verifier."
+"down-to-a-checklist" = "Three things to watch in training: where the reward comes from, how many groups are all right or all wrong, and length bias."
+"can-you-explain-it-in-two-minutes" = "The three formulas and three follow-up questions you should manage in two minutes."
+
+["05-post-training/README.md".zh]
+answers = "后训练比预训练多教了什么，这个系列按什么顺序读，手里有什么数据时先试哪种方法。"
+points = ["SFT、偏好学习、RL 各用什么信号教模型", "为什么不能把 LoRA 和 SFT 并列成训练阶段", "反馈稀疏或有偏时，为什么先修数据和评估"]
+
+["05-post-training/README.md".zh.lines]
+"_1" = "预训练学语言、知识和通用能力；后训练教模型遵循指令、给出合适的回答、按反馈调整。"
+"_7" = "先分清用什么信号教、允许改哪些参数。系列分地基、RL、工程、代价四段，可以按需跳读。"
+"_2" = "从预训练到 RL 的五个阶段各学不同的东西，不能互相替代；选哪种，看手上的数据和想让模型学会什么。"
+"_3" = "每个阶段的监督各不相同。LoRA 是更新参数的方式，不是训练阶段；继续预训练时间在后，目标仍是语言建模。"
+"sft" = "SFT 用示范教模型模仿，适合固定格式和遵循指令；示范没覆盖的长尾情况，要单独测试。"
+"preference-learning" = "答案难写、但人能比较两份回答时，学偏好。DPO 省掉单独的奖励模型，但仍要查标签是否稳定。"
+"rl" = "RL 适合多步、结果延迟、要探索的任务，但不会把弱反馈变强：拿点击当 reward，模型可能只学会吸引点击。"
+"_4" = "样本切断同一用户的前后行为，模型学不到长期意图；不记录样本由哪个策略产生，就分不清用户偏好和旧系统偏差。"
+"_5" = "有标准答案用 SFT，难写但好比较用偏好学习，可验证的多步任务用 RL；反馈本身有偏，先修数据和评估。"
+"_6" = "只看训练损失和总奖励不够。还要查数据泄漏、各分组是否都受益、有没有牺牲多样性或安全。"
+
+["05-post-training/README.md".en]
+answers = "What post-training adds to pretraining, the order to read this series in, and which method to try first."
+points = ["What signal SFT, preference learning and RL each teach with", "Why LoRA and SFT are not two training stages", "Why bad feedback means fixing data and evaluation first"]
+
+["05-post-training/README.md".en.lines]
+"post-training-changes-how-the-model-behaves" = "Pretraining learns language and knowledge; post-training teaches the model to follow instructions, answer suitably and adjust to feedback."
+"how-to-read-this-series" = "First separate the teaching signal from which parameters may change. Then four parts: foundations, the RL line, running it, and costs."
+"what-each-stage-does-intuitively" = "From pretraining to RL, the five stages each teach something different and do not replace each other; choose by your data and what the model must learn."
+"from-base-model-to-aligned-model-get-the-map-right-first" = "Each stage has its own supervision. LoRA is an update method, not a stage; continued pretraining comes later but still predicts text."
+"what-sft-does" = "SFT imitates demonstrations: good for formats and instruction following. Long-tail cases the demonstrations miss need their own tests."
+"what-preference-learning-does" = "When answers are hard to write but easy to compare, learn preferences. DPO skips the separate reward model but still needs stable labels."
+"what-rl-does" = "RL fits multi-step, delayed or exploratory tasks but cannot fix weak feedback: reward clicks and the model may learn only to attract clicks."
+"why-data-often-becomes-the-bottleneck-before-the-algorithm-does" = "Split a user's history and long-term intent is lost; omit which policy produced each sample and preference blurs with old-system bias."
+"how-to-choose-a-method" = "Gold answers: SFT. Easy to compare: preferences. Verifiable multi-step outcomes: RL. Biased feedback: fix data and evaluation first."
+"how-to-evaluate" = "Loss or one total reward is not enough: check for leakage, gains in every slice, and lost diversity or safety."
+
+["05-post-training/sft-and-its-ceiling.md".zh]
+answers = "一条对话怎样变成 SFT 的训练信号，以及这种信号能教会什么、教不会什么。"
+points = ["mask 和 shift 怎样决定哪些 token 算 loss", "平均 loss 降了，为什么回答未必更好", "什么时候值得从 SFT 转去试 RL"]
+
+["05-post-training/sft-and-its-ceiling.md".zh.lines]
+"sft_2" = "示范教的是行为：示范总是立即作答，模型也可能学会不追问。学会了多少，要用没训练过的任务检验。"
+"_1" = "SFT 提高示范回答在给定输入下的似然，更新时不重新采样，属于模仿学习；够不够用，看任务测试。"
+"sft_3" = "同样预测下一个 token，但用 mask 选位置，常只给 assistant 回答算 loss；结束标记也算，并和推理的停止配置一致。"
+"mask-example" = "标签错开一位：用前一位置的输出预测当前 token。用户消息不算 loss，但仍是上下文。解码 labels，才看得出哪些文本真在受监督。"
+"_2" = "示范没覆盖的情况，训练 loss 下降证明不了模型会处理。把未见过的表达、组合和例外单独留作测试。"
+"token" = "「可以退款」和「不可以退款」只差一个字。例子里这一位错了，平均 loss 只涨约 0.011，所以要单独查关键判断。"
+"_3" = "示范全在自信作答，模型就少学追问和拒答。SFT 能教，但要按可见信息决定答还是问；只加统一拒答模板，能答时也会回避。"
+"sft_4" = "SFT 能把事实学进参数，但不保证可靠记住、换种问法也答对。规则常变时，检索更方便更新。"
+"sft_5" = "格式和任务质量都达标，或主要问题只是调用已有能力时，SFT 可能就够了，不必默认上更重的算法。"
+"sft-rl" = "能写出好示范就先做 SFT；过程难写、但能评估结果时，RL 才可能更合适。两者也可以交替。"
+"rl-readiness" = "没有通用的 loss 门槛。上 RL 前先确认：奖励分得清好坏，同题回答得分有差别，比等预算的简单方案多解决了问题。"
+"sft_6" = "五个问题：覆盖了什么，关键 token 测没测，有没有追问和拒答示范，要教的知识基座里有没有，是否真需要 RL。"
+"sft_1" = "面试版：SFT 提高示范 token 的似然，常只给 assistant 算 loss；这个 loss 不等于任务成败，要看完整生成。"
+
+["05-post-training/sft-and-its-ceiling.md".en]
+answers = "How one conversation becomes an SFT training signal, and what that signal can and cannot teach."
+points = ["How the mask and the shift decide which tokens are scored", "Why a lower mean loss need not mean better answers", "When it is worth moving from SFT to RL"]
+
+["05-post-training/sft-and-its-ceiling.md".en.lines]
+"sft-learns-a-conditional-distribution" = "Demonstrations teach behavior: if every example answers at once, the model may learn never to ask. Unseen tasks show how far it generalizes."
+"what-it-does" = "SFT raises the likelihood of demonstrated answers without sampling new ones: imitation learning. Task tests decide whether it is enough."
+"how-one-conversation-sample-actually-enters-sft" = "Same next-token loss as pretraining, but a mask usually scores only the assistant answer. Score the end token too, matching the stop setting."
+"mask-example" = "Labels shift by one: the previous position predicts each token. Masked user text is still context; decode labels to see what is really supervised."
+"limit-one-only-whats-in-the-data" = "A falling training loss does not show the model can handle cases the demonstrations missed. Hold out new phrasings, combinations and exceptions."
+"limit-two-cross-entropy-barely-notices-individual-tokens" = "“Refund allowed” and “not allowed” differ by one word. In the example, getting it wrong moves the mean loss by about 0.011, so test the decision."
+"limit-three-it-forces-an-answer" = "If every example answers confidently, the model rarely learns to ask or abstain. SFT can teach both; generic refusals can make it dodge answerable questions."
+"a-corollary-when-the-knowledge-in-the-demonstrations-isnt-in-the-model-sft-teaches-tone" = "SFT can store facts, but not reliably from one occurrence or under new phrasings. When rules change often, retrieval is easier to update."
+"so-when-is-sft-enough" = "If format and task quality pass, or the issue is using a skill the model already has, SFT may be enough."
+"the-division-of-labor-between-sft-and-rl" = "Good demonstrations: start with SFT. A process hard to write but outcomes you can judge: RL may fit. The two can alternate."
+"rl-readiness" = "No loss threshold says “start RL”. Check that the reward tells good from bad, attempts on one task score differently, and RL beats a cheaper baseline."
+"what-to-check-when-designing-sft-data" = "Five questions: coverage, whether key tokens are tested, clarification and refusal examples, what the base knows, and whether RL is needed."
+"quick-learning-what-does-sft-teach" = "Interview answer: SFT raises demonstration-token likelihood, often on assistant tokens only; that loss does not measure task success."
+
+["05-post-training/model-adaptation.md".zh]
+answers = "选训练方法时，「用什么信号教」和「允许改哪些参数」为什么是两个可以组合的选择。"
+points = ["全参数、LoRA、Prompt、Prefix Tuning 各改哪些参数", "怎样保证分类输出只落在合法标签里", "回答蒸馏和分布蒸馏给学生的信息差在哪"]
+
+["05-post-training/model-adaptation.md".zh.lines]
+"_2" = "全参数改全部权重，LoRA 学所选层的低秩增量，Prompt Tuning 在输入前加向量，Prefix Tuning 给每层注意力加 K/V。"
+"_3" = "软提示保证不了输出格式。标签打分、约束解码或分类头能把输出限制在合法标签里，但不保证选对。"
+"distillation-teacher" = "蒸馏只说明监督来自教师：学它的回答、token 分布，或它在学生自己生成的前缀上给的分布。学生改哪些参数另选。"
+"_5" = "多任务共享大模型用 Prompt/Prefix，资源有限用 LoRA-SFT，固定分类用标签打分或分类头，易变事实用检索。"
+"_6" = "软提示是连续向量，推理时仍拼在输入前；改哪些参数和用什么监督可以组合；准确率和格式分开验证。"
+"_7" = "五道题：检查你能否分清软提示和 Prefix、两条轴为什么要分开、怎样约束分类输出、回答蒸馏少了什么。"
+"_1" = "先选训练信号，再选更新哪些参数，两者可以组合。看到「LoRA 比 SFT 好」，先问到底改变了哪一项。"
+
+["05-post-training/model-adaptation.md".en]
+answers = "Choosing a training method is two choices: what signal to learn from, and which parameters may change."
+points = ["Which parameters full, LoRA, prompt and prefix tuning change", "How to make a classifier return only legal labels", "What distilling answers loses versus distilling distributions"]
+
+["05-post-training/model-adaptation.md".en.lines]
+"four-parameter-adaptation-mechanisms" = "Full fine-tuning moves every weight, LoRA a low-rank update, prompt tuning input vectors, prefix tuning K/V prefixes at every layer."
+"guaranteeing-valid-classification-output" = "A soft prompt cannot guarantee the format. Label scoring, constrained decoding or a classification head keep outputs legal, not correct."
+"distillation-supervision-comes-from-a-teacher" = "The teacher supplies answers, token distributions, or distributions on the student's own prefixes; which student parameters change is a separate choice."
+"choosing-a-method" = "Many tasks on one model: prompt or prefix tuning. Limited resources: LoRA-SFT. Fixed classes: scoring or a head. Changing facts: retrieval."
+"three-interview-ready-sentences" = "Soft prompts stay in the input at inference; parameters and supervision are separate choices that combine; test accuracy and format apart."
+"self-check" = "Five questions on soft prompts versus prefixes, why the two axes are separate, constraining labels, and what answer-only distillation loses."
+"quick-learning-separate-the-two-axes" = "Pick the signal, then which parameters change; they combine. Before crediting “LoRA beats SFT”, ask which of the two actually changed."
+
+["05-post-training/lora-and-qlora.md".zh]
+answers = "LoRA 只训练少量参数，显存为什么还会满，QLoRA 又多省了哪一块。"
+points = ["低秩增量怎样算，为什么 B 初始化为零", "显存里哪些项 LoRA 省不掉", "怎样做对照实验，分清秩、层和量化的影响"]
+
+["05-post-training/lora-and-qlora.md".zh.lines]
+"sft-lora" = "SFT 说用什么数据教，LoRA 说哪些参数能变，该比的是全参数 SFT 和 LoRA-SFT。"
+"_1" = "LoRA 冻结原权重，只学低秩增量 BA。例子里 r=8 时参数只占原矩阵约 0.39%，这不是显存比例。"
+"_2" = "LoRA 分支给的修正量随输入变化，不是固定常数。秩越大约束越松，但不保证测试更好，数据少时更易拟合噪声。"
+"ab" = "A、B 都为零时梯度都是零，学不动。A 随机、B 为零：开始不改输出，B 先拿到梯度，A 随后也能学。"
+"_3" = "LoRA 省掉基础权重的梯度和优化器状态，激活值还在。激活值占大头时，减批量、缩序列或用梯度检查点，比再降秩有效。"
+"qlora" = "QLoRA 再把冻结的基础权重存成 4 位，计算时反量化。理想化估算里 7B 权重约 3.5 GB，这不是训练总显存。"
+"_4" = "普通 LoRA 可以合并进原权重，实数运算下结果等价。合并进量化权重可能引入新误差，部署前要在目标后端检查。"
+"_5" = "固定数据、模板和 token 预算，一次只改一项：秩、层、量化、长度或批量。别人的实验结论，换设置要重测。"
+
+["05-post-training/lora-and-qlora.md".en]
+answers = "LoRA trains few parameters, so why can memory still run out, and what does QLoRA save on top?"
+points = ["How the low-rank update works and why B starts at zero", "Which parts of memory LoRA does not shrink", "How to design controlled runs for rank, layers and quantization"]
+
+["05-post-training/lora-and-qlora.md".en.lines]
+"sft-and-lora-answer-different-questions" = "SFT says what you train on; LoRA says which parameters change. Compare full-parameter SFT with LoRA-SFT, not LoRA with SFT."
+"replace-one-large-update-with-two-small-matrices" = "LoRA freezes W₀ and learns a low-rank update BA. In the example, r=8 uses about 0.39% of the matrix's parameters, not 0.39% of memory."
+"follow-one-small-input" = "The LoRA branch's correction depends on the input; it is not a fixed offset. Higher rank loosens the limit but can fit noise when data is scarce."
+"why-not-initialize-both-a-and-b-to-zero" = "With A and B both zero, no gradient flows. Random A and zero B leave the output unchanged at first, while B still gets a gradient."
+"where-does-memory-go" = "LoRA drops base-weight gradients and optimizer states, not activations. When activations dominate, shrink microbatches or sequences, or checkpoint."
+"what-does-qlora-save-next" = "QLoRA also stores the frozen base weights in 4 bits. In an idealized estimate, 7B weights take about 3.5 GB, which is not total training memory."
+"can-the-adapter-be-merged-for-deployment" = "Plain LoRA merges into W₀ with the same result in exact arithmetic. Merging into quantized weights can add error, so check outputs on the target backend."
+"design-an-experiment-you-can-interpret" = "Fix data, template and token budget, then change one thing: rank, layers, quantization, length or batch. Others' results need re-measuring."
+
+["05-post-training/distillation.md".zh]
+answers = "老师能交给学生的是答案、分布，还是对学生前缀的评分，每一种该怎样算 loss。"
+points = ["软目标的 KL 和交叉熵为什么梯度相同", "分词器不同、只存 top-k 时丢了什么", "同策略蒸馏为什么要用得分函数估计梯度"]
+
+["05-post-training/distillation.md".zh.lines]
+"_1" = "老师可以给答案、概率分布，或对学生已写内容的后续分布。答案最简单但丢了其他选项；分布更细，也不代表更对。"
+"soft-target-loss" = "固定老师时，交叉熵 = 老师的熵 + 前向 KL，两者梯度相同。所以换了老师或温度，交叉熵下降不代表学得更像。"
+"_2" = "升温让分布变平，乘 T² 补偿梯度缩小，但纠正不了老师的错误。和真实标签混合时，中间权重不一定更好。"
+"_3" = "比较两份分布前，要对齐前缀、预测位置、词表和算 loss 的位置。只拿到文本时可以做回答蒸馏，但那不是完整分布的 KL。"
+"tokenizer" = "分词不同时，能比同一段文本的总对数概率，不能直接算逐 token KL。把片段分数拆给学生各步是训练设计，不是老师的分布。"
+"top-k" = "两边都只在 top-k 内重新归一化，就看不到学生放到 k 之外的概率。留一个「其他」项能补上一部分。"
+"r1" = "R1 用整理好的数据微调 Qwen、Llama 学生，属于「老师给答案」，不需要逐 token 对齐老师的输出分数。"
+"on-policy" = "同策略蒸馏改的是前缀来源：老师给学生自己写的前缀评分。按采样动作求梯度要用得分函数，例子里直接求导的期望梯度为零。"
+"_4" = "要和等预算的 SFT 对照，用独立于老师的标签或验证器评估。训练 KL 很小，不等于任务成功。"
+
+["05-post-training/distillation.md".en]
+answers = "What a teacher can actually give a student, and how the loss changes with each kind of supervision."
+points = ["Why KL and cross-entropy on soft targets share a gradient", "What is lost with different tokenizers or top-k only", "Why on-policy distillation needs a score-function gradient"]
+
+["05-post-training/distillation.md".en.lines]
+"one-question-three-forms-of-supervision" = "The teacher can give an answer, a distribution, or distributions on the student's own prefixes. An answer drops the alternatives."
+"calculate-a-soft-target-loss" = "For a fixed teacher, CE equals teacher entropy plus forward KL, so both give the same gradient. Lower CE under a new teacher is not a closer match."
+"temperature-changes-the-distribution-not-the-teachers-intelligence" = "Higher T flattens the targets and T² restores the gradient scale, but no temperature fixes a wrong teacher."
+"what-must-align-in-a-language-model" = "Align prefix, position, vocabulary and scored tokens before comparing distributions. Text alone gives response distillation, not full KL."
+"different-tokenizers-matching-text-is-not-matching-a-whole-distribution" = "Across tokenizers, compare a span's total log-probability, not tokenwise KL. A span score split over student steps is not the teacher's distribution."
+"what-is-lost-when-you-keep-only-top-k" = "Renormalizing both sides inside the teacher's top-k hides student probability outside it. An “other” bucket recovers part of that."
+"where-does-r1-data-distillation-fit" = "R1 fine-tuned Qwen and Llama students on curated data: the “teacher gives answers” kind, with no tokenwise alignment of teacher logits."
+"on-policy-changes-where-prefixes-come-from" = "On-policy, the teacher scores the student's own prefixes. Gradients from sampled actions need score-function weights; in the example, naive ones average zero."
+"did-the-student-improve-or-merely-resemble-the-teacher" = "Compare with budget-matched SFT and judge with labels or verifiers independent of the teacher. A small training KL is not task success."
+
+["05-post-training/where-preferences-come-from.md".zh]
+answers = "人对两份回答的比较，怎样变成奖励模型的分数；这个分数能信到哪一步。"
+points = ["Bradley–Terry 里分数为什么能平移、不能缩放", "margin 和加权在梯度上差在哪", "策略更新后，奖励模型为什么会失准"]
+
+["05-post-training/where-preferences-come-from.md".zh.lines]
+"_2" = "选 A 只说明这两份回答里更偏好 A，不是 A 的客观质量分。数据怎么收，决定了 RM 分数的含义。"
+"_3" = "让人比较两份回答，比各自打分更容易对齐尺度。但两份都差或各有长处时仍有分歧，可以记平局和原因，不必硬选赢家。"
+"bradley-terry" = "Bradley–Terry 把分差经 sigmoid 变成偏好概率，训练就是最小化已观测偏好的负对数似然。"
+"_4" = "同加一个常数，概率不变；同乘 2，概率就变。尺度不是任意的，进入 RL 后还可能改变奖励与 KL 惩罚的相对权重。"
+"preference-strength-margin" = "margin 平移 loss 曲线，权重缩放它，某一点梯度相同不代表目标相同。margin 也不是要把分差拟合到的目标值。"
+"_5" = "抽一小批查四件事：标注者是否一致、是否偏爱长回答、是否核对事实、是否受 A/B 顺序影响。"
+"_6" = "RM 只见过旧策略的回答，策略更新后可能给新写法打错分。KL 惩罚不能保证它还判得准，要抽查当前策略的输出。"
+"ai-feedback-and-rubrics" = "标签和分数都可以交给模型，但偏差不会自动消失。例子里评分细则有一条判错，两份回答就同分，GRPO 优势值归零。"
+"_7" = "先找三项：标注标准、RM 对当前策略输出是否可靠、训练奖励之外的证据。只报 RM 分数，说明不了用户更满意。"
+"preference-data-reward-model" = "复习题：成对比较只记录相对偏好，RM 分数不是通用效用单位；还要能说清 RM 为什么会过期。"
+
+["05-post-training/where-preferences-come-from.md".en]
+answers = "How pairwise comparisons become a reward-model score, and how far that score can be trusted."
+points = ["Why Bradley–Terry ignores a shift in scores but not a rescale", "How a margin and a weight differ in the gradient", "Why a reward model goes stale after the policy updates"]
+
+["05-post-training/where-preferences-come-from.md".en.lines]
+"preference-data-provides-relative-order" = "Choosing A says only that A was preferred to B for this prompt, not how good A is. How comparisons are collected shapes the RM score."
+"why-comparisons-instead-of-scores" = "Comparing two answers aligns judgments more easily than scoring each. Disagreement remains, so record ties and reasons instead of forcing a winner."
+"bradley-terry-turning-comparisons-into-a-score" = "Bradley–Terry passes the score gap through a sigmoid to get a preference probability; training fits the observed choices by maximum likelihood."
+"a-consequence-the-reward-model-learns-order-not-scale" = "Adding a constant to both scores changes nothing; doubling them changes the probability. In RL, scale can also shift the balance of reward and KL."
+"preference-strength-margin" = "A margin shifts the loss curve and a weight rescales it; one matching gradient does not make them equal. Nor is a margin a target gap to fit."
+"four-traps-in-preference-data" = "Check a small sample four ways: annotator agreement, length preference, fact checking and A/B order."
+"the-one-people-miss-reward-models-expire" = "An RM trained on old-policy answers can misjudge the updated policy's outputs. A KL penalty does not keep it reliable; inspect current samples."
+"ai-feedback-and-rubrics" = "Models can supply labels and scores, but bias remains. In the example, one misjudged rubric item ties two answers and zeroes their GRPO advantages."
+"down-to-a-checklist" = "Look for the annotation criteria, a check of the RM on current-policy outputs, and evidence beyond training reward. An RM score alone proves little."
+"quick-learning-the-boundary-between-preference-data-and-a-reward-model" = "Review question: a pair records only a relative preference, RM scores are not units of utility, and an RM goes stale as the policy changes."
+
+["05-post-training/verifiable-rewards.md".zh]
+answers = "用测试或规则代替奖励模型给分时，换掉了什么，又可能漏掉什么。"
+points = ["只查有序的排序检查，哪些错输出也能满分", "二元奖励的组为什么常常没有组内信号", "结果奖励和过程奖励各能说明什么"]
+
+["05-post-training/verifiable-rewards.md".zh.lines]
+"_3" = "RLVR 用测试这类可重复的检查当奖励。检查明确不等于没漏洞：只测 `[3, 1, 2]` 时，总返回 `[1, 2, 3]` 也能过。"
+"_4" = "能用规则检查的部分，验证器替换奖励模型；它不决定用 PPO 还是 GRPO，也不决定要不要价值模型。"
+"reward-hacking" = "测试直接查行为，能减少一类 RM 误判。但奖励不可微也挡不住钻空子：能过不完整测试的错实现，照样会被策略梯度强化。"
+"reward-hacking_1" = "手写规则也会给错激励，如硬编码测试答案、吞掉所有异常。训练后准确率上升，也不证明奖励带来了正确性信息。"
+"reward-entropy-example" = "只查有序时，`[1, 3]` 和 `[]` 也能过；排序还要保留每个元素及其次数。奖励有没有漏洞和熵有没有下降，要分开查。"
+"_5" = "同组全对或全错时，减去组均值后优势值全为 0，这一项没有信号。题太难或太容易都会这样，先统计这类组占多少。"
+"_6" = "结果奖励易接入，但定位不了错步；过程奖励更细，但中间步骤要能判准。过程评分更会挑答案，不等于用它训练的策略更强。"
+"_7" = "每种检查只证明一层：编译通过不等于完成任务，测试通过不等于所有输入都对，答案匹配不等于推理有效。"
+"_8" = "五个问题：哪些错答案仍得满分，全对或全错的组占多少，验结果还是过程，哪部分其实能验，模型评判的偏差谁来查。"
+"_2" = "复习题：用排序检查说清验证器查了什么、没查什么。高奖励、低熵和高质量是三个不同的量。"
+
+["05-post-training/verifiable-rewards.md".en]
+answers = "When tests or rules replace a reward model, what changes, and what can they still miss?"
+points = ["Which wrong outputs pass a sort check that tests only order", "Why binary-reward groups often carry no within-group signal", "What outcome rewards and process rewards each establish"]
+
+["05-post-training/verifiable-rewards.md".en.lines]
+"replace-a-learned-reward-with-a-checkable-rule" = "RLVR uses repeatable checks as rewards. Explicit is not loophole-free: if the only test is `[3, 1, 2]`, always returning `[1, 2, 3]` passes."
+"what-gets-swapped-out" = "A verifier replaces only the learned reward model, for the parts that can be checked. It decides neither the algorithm nor whether a critic is needed."
+"why-it-narrows-reward-hacking" = "Tests avoid some RM errors by checking behavior directly. A nondifferentiable reward can still be gamed: wrong code that passes weak tests is reinforced."
+"but-reward-hacking-only-moved" = "Rules can reward hardcoded answers or swallowed exceptions. Higher accuracy after training does not prove the reward carried correctness information."
+"reward-entropy-example" = "An order-only check accepts `[1, 3]` and `[]`; sorting must also keep every element and its count. Check loopholes and entropy separately."
+"a-new-problem-binary-rewards-are-sparse" = "An all-right or all-wrong group gets zero advantages once the mean is subtracted. Very hard and very easy tasks both do this, so count such groups."
+"outcome-rewards-or-process-rewards" = "Outcome rewards cannot locate the faulty step; process rewards need reliably judged steps. Picking better answers is not training a better policy."
+"verifiability-is-a-spectrum-not-a-binary" = "Each check proves one layer: compiling is not completing, passing tests is not correct on all inputs, a matching answer is not valid reasoning."
+"down-to-a-checklist" = "Five questions: which wrong outputs score full marks, how many groups tie, outcome or process, which parts are checkable, and who catches judge bias."
+"quick-learning-what-does-a-verifiable-reward-replace" = "Review question: use the sort check to say what a verifier does and does not establish. High reward, low entropy and high quality are different."
+
+["05-post-training/dapo.md".zh]
+answers = "同叫 GRPO 的两份脚本，采样、loss 平均、clipping 和长度处理怎样改了优化目标。"
+points = ["Clip-Higher 放宽的是比值上界，不是概率", "按回答平均和按 token 平均为什么结果不同", "动态采样为什么保留混合组，又多花了什么"]
+
+["05-post-training/dapo.md".zh.lines]
+"dapo-4" = "DAPO 有四个改动：拆开 clipping 上下界、补采有组内差异的 prompt、按有效 token 聚合 loss、处理超长回答。"
+"clip-clip" = "advantage 为正时，比值过了上界就不再有直接收益；Clip-Higher 放宽这个上界。放宽的是倍数，低概率 token 涨得仍很少。"
+"dynamic-sampling" = "全对、全错的组没有区分信号，要继续采样补足混合组，花掉的采样照样计成本。留下的题偏向时对时错，评估要用固定题集。"
+"_2" = "按回答平均，每条回答权重相同；按 token 平均，长回答权重更大，例子里分别得 2 和 2.5。多卡时分母要用全局 token 数。"
+"_4" = "没写完的正确解法不同于写完的错答案。soft overlong punishment 在上限前逐步扣分；正确率、长度惩罚和截断率分开记。"
+"ablation" = "一次只改一处，固定 rollout、token 值或总生成预算，多记裁剪率、丢弃组数和截断率。先过这些局部检查，再比训练结果。"
+
+["05-post-training/dapo.md".en]
+answers = "How sampling, loss averaging, clipping and length handling change what a GRPO run optimizes."
+points = ["Why Clip-Higher relaxes a ratio bound, not a probability", "Why per-response and per-token averages give different results", "Why dynamic sampling keeps mixed groups, and what it costs"]
+
+["05-post-training/dapo.md".en.lines]
+"dapos-4-changes" = "DAPO combines separate clipping bounds, resampling for prompts with reward variation, valid-token loss averaging and handling of overlong responses."
+"what-clipping-actually-clips" = "With positive advantage, a ratio past the upper bound stops gaining; Clip-Higher raises the bound. It is multiplicative, so rare tokens still move little."
+"dynamic-sampling" = "All-right and all-wrong groups give no signal, so sampling continues. Discards still cost, and the kept prompts are skewed; evaluate on a fixed set."
+"two-averages-two-different-answers" = "Per-response averaging weights responses equally; per-token averaging favors long ones (2 vs 2.5 in the example). Across GPUs, use the global count."
+"a-truncated-response-is-not-necessarily-incorrect-reasoning" = "An unfinished correct solution is not a finished wrong one. A soft penalty ramps up near the cap; log correctness, penalty and truncation separately."
+"an-ablation-that-can-be-interpreted" = "Change one thing at a time with rollouts, token values or budget fixed; log clip rates, discards and truncation. Check these before comparing runs."
+
+["05-post-training/alignment-tax.md".zh]
+answers = "对齐训练让某项能力变好后，还要回头查哪些退化，熵下降又该怎么读。"
+points = ["熵下降为什么不等于坍塌，也不等于 reward hacking", "平均 pass@1 升、pass@k 降能说明什么", "排查退化时固定什么、和谁比"]
+
+["05-post-training/alignment-tax.md".zh.lines]
+"_2" = "对齐可能有代价，也可能几乎没有，都得实测。对齐税指改善某些目标时出现的性能退化，多样性下降只是其中一种。"
+"_3" = "除了总分，还要单独查输出多样性、熵、回答套路化和过度拒绝。措辞变了不等于退化，无害问题被拒要单独测。"
+"entropy-measurement" = "熵只说分布多集中，不说集中到了什么上。词表熵、样本 surprisal 和两种平均方式算出的数各不相同，要先说清口径。"
+"entropy-versus-hacking" = "有漏洞的评分器给四种策略都打满分时，高熵策略也能换着法钻漏洞，低熵策略也能稳定答对。提高熵替代不了修奖励。"
+"_4" = "只最大化期望奖励，概率会集中到少数高奖励答案；加了 KL，最优分布取决于奖励差、Reference 和 β，未必是单点。"
+"entropy-research" = "Entropy Mechanism 论文的步数和拟合关系只适用于其实验设置。KL-Cov 的参照是 rollout 旧策略，不是 SFT Reference。"
+"entropy-diagnostics" = "先在同一组前缀上比词表熵，再让各 checkpoint 自己生成、比质量，两者别混成一条曲线。熵降而成功率升时，不必改算法。"
+"_5" = "多样性下降常和泛化改善一起出现，但不必然要拿一个换另一个。看退化是否稳定、影响谁、换数据配比或正则后还在不在。"
+"_6" = "同一道题上单次成功率升高，pass@k 也升高。平均 pass@1 升、pass@k 降，可能是收益集中在易题、难题覆盖变少。"
+"_7" = "训练前先在这一步的起点模型上把这些量测一遍，存成基线。等输出变得千篇一律再重建对照，要麻烦得多。"
+"_8" = "六个问题：pass@1 还是 pass@k，有无起点模型的多样性基线，熵怎么算，变长是否有用，有无无害对照集，KL 系数从哪来。"
+"alignment-tax" = "复习题：把“更确定”和“更正确”分开。熵下降只是线索，和实际损失一起出现才需要处理。"
+
+["05-post-training/alignment-tax.md".en]
+answers = "After alignment improves one thing, which regressions to check, and how to read falling entropy."
+points = ["Why falling entropy is neither collapse nor reward hacking", "What rising pass@1 with falling pass@k can mean", "What to hold fixed and compare when checking regressions"]
+
+["05-post-training/alignment-tax.md".en.lines]
+"alignment-changes-the-distribution-of-capability" = "Alignment may cost something or nothing; measure it. Alignment tax means regressions incurred while improving other goals; lost diversity is one kind."
+"what-the-tax-looks-like" = "Check diversity, entropy, formulaic answers and over-refusal separately. New wording alone is not a regression; test benign requests on their own."
+"entropy-measurement" = "Entropy measures how concentrated a distribution is, not what it favors. Vocabulary entropy, surprisal and averaged entropy are different numbers."
+"entropy-versus-hacking" = "A high-entropy policy can exploit many loopholes and a low-entropy one can be reliably right. Raising entropy is no substitute for fixing the reward."
+"why-this-is-close-to-inevitable" = "Pure reward maximization pushes probability toward a few high-reward answers. With KL, the optimum depends on reward gaps, the reference and β."
+"entropy-research" = "The Entropy Mechanism paper's step counts and fits hold for its setups only. KL-Cov is measured against the rollout old policy, not the SFT reference."
+"entropy-diagnostics" = "Compare entropy at fixed prefixes, then quality on each checkpoint's own samples; keep the two apart. Falling entropy with rising success needs no fix."
+"but-its-a-trade-not-a-pure-loss" = "Lower diversity can come with better generalization, but need not. Ask whether a regression repeats, whom it hits and whether other settings remove it."
+"how-to-measure-it-no-single-score-will-show-you" = "On one task, raising single-try success also raises pass@k. Average pass@1 up with pass@k down can mean easy-task gains and lost hard-task coverage."
+"one-practical-recommendation" = "Before training, measure all of this on the stage's starting model and save it as the baseline. Rebuilding a control afterward is much harder."
+"down-to-a-checklist" = "Six questions: pass@1 or pass@k, a diversity baseline, the entropy definition, added length, a benign refusal set, and the KL coefficient's source."
+"quick-learning-alignment-tax-is-not-one-score" = "Review question: separate more certain from more correct. Falling entropy is a clue; it becomes a problem when task results show something was lost."
+
+["05-post-training/post-training-infrastructure.md".zh]
+answers = "一条 rollout 要记下什么才能用于训练；采样、log-prob 和上下文会在哪里出错。"
+points = ["为什么例子里损失只除以 9 个有效动作", "任务终止和收集截断，TD 目标为什么不同", "同一份权重，log-prob 为什么也会对不上"]
+
+["05-post-training/post-training-infrastructure.md".zh.lines]
+"_2" = "运行记录还不是训练数据：要知道哪些 token 是模型选的、用哪版权重、为什么停下，否则连 loss 该算在哪都说不清。"
+"_3" = "只有模型生成的 token 算策略损失，例子里分母是 9 不是 20。只是收集时间到了、任务本可继续时，TD 目标要保留后续估值。"
+"rl" = "时间可能花在等工具、评分和同步上，GPU 利用率看不出。异步只让不同批次重叠，去不掉同一批内的依赖，并会带来版本滞后。"
+"_4" = "原始分布、温度或 top-p 后的采样分布、训练端重算的分布可能不同。例子里分母用错，比率从 0.75 变成 1.25，方向都反了。"
+"_5" = "为腾窗口删掉的约束，模型做决定时就看不到。换压缩方式等于换了策略的观察，要和模板、摘要器版本一起记录。"
+"_6" = "先固定一小批任务，核对动作数、停止原因、奖励和版本，再优化速度。改截断奖励、筛选或采样处理，也可能改了训练目标。"
+"_7" = "五个问题：记录能否重新对齐，未评分和失败是否混成零分，各策略分布是什么，异步是否报数据年龄，恢复时状态是否齐全。"
+"systems-problem" = "rollout 要留下足够信息，说明模型在什么条件下作了哪些选择。先让记录能正确接入评分和更新，再求快。"
+
+["05-post-training/post-training-infrastructure.md".en]
+answers = "What a rollout must record to be usable for training, and where sampling, log-probs and context go wrong."
+points = ["Why the example averages loss over 9 actions, not 20", "Why termination and truncation give different TD targets", "Why identical weights can still give different log-probs"]
+
+["05-post-training/post-training-infrastructure.md".en.lines]
+"infrastructure-decides-whether-the-algorithm-runs-as-intended" = "A trace is not yet training data: record which tokens the model chose, with which weights, and why it stopped, or the loss has no clear positions."
+"why-this-layer-gets-ignored" = "Only model-generated tokens take policy loss: 9 of 20 positions in the example. If collection stops mid-task, the TD target keeps the bootstrap."
+"one-sampling-throughput-rls-real-cost-center" = "Time may go to tool waits, scoring or sync, which GPU utilization hides. Async overlaps batches, not the steps within one, and adds policy lag."
+"two-numerical-agreement-a-silent-crack" = "Raw, sampling and trainer log-probs can differ. In the example, a wrong denominator turns 0.75 into 1.25, so a less likely action looks more likely."
+"three-context-management-so-long-tasks-can-finish" = "A constraint trimmed to fit the window is missing when the model decides. Compression changes what the policy observes, so version it with the templates."
+"what-the-three-have-in-common" = "Trace a small batch first: action counts, stop reasons, rewards, versions. Changing truncation rewards, filtering or sampling can alter the objective."
+"down-to-a-checklist" = "Five questions: can a record be realigned, are unscored and failed samples zeroed, which policy is which, is data age reported, what resume restores."
+"quick-learning-why-post-training-is-first-a-systems-problem" = "A rollout must record which choices the model made and under what conditions. Get that right for scoring and updates before making collection faster."
+
+["05-post-training/rlhf/README.md".zh]
+answers = "RLHF 怎样把人对回答的比较变成训练信号；这个文件夹按什么顺序读。"
+points = ["人的比较怎样一步步变成参数更新", "为什么训练后还要另查回答质量", "Actor、Critic、Reference 和奖励模型各做什么"]
+
+["05-post-training/rlhf/README.md".zh.lines]
+"_1" = "人的比较先训练出奖励模型，模型再按它的分数用 RL 更新。它若把长当成好，回答会越来越啰嗦，所以训练后要另查质量。"
+"_2" = "Actor 生成回答、是要改进的模型；Reward Model 打分；Critic 估计从当前前缀往下的回报；Reference 衡量模型改了多少。"
+
+["05-post-training/rlhf/README.md".en]
+answers = "How RLHF turns people's comparisons into a training signal, and in what order to read this folder."
+points = ["How comparisons become a parameter update, step by step", "Why answer quality needs a separate check after training", "What the Actor, Reward Model, Critic and Reference each do"]
+
+["05-post-training/rlhf/README.md".en.lines]
+"how-does-feedback-become-a-training-signal" = "Comparisons train a reward model; RL then optimizes its score. If the RM mistakes length for quality, answers get longer, so check quality separately."
+"which-names-will-come-up" = "The Actor writes answers and is the model we improve; the Reward Model scores; the Critic estimates return from a prefix; the Reference tracks drift."
+
+["05-post-training/rlhf/three-stages.md".zh]
+answers = "经典 RLHF 的三个阶段各学什么，RL 阶段的四个模型谁在更新。"
+points = ["SFT、奖励模型、RL 三步各用什么数据", "奖励模型怎样从“前者更好”学到分数", "四个模型里为什么只有 Actor 和 Critic 更新"]
+
+["05-post-training/rlhf/three-stages.md".zh.lines]
+"_1" = "先用示范做 SFT，再用两份回答的比较训练奖励模型，最后让模型自己写、按奖励更新。SFT 起点很少答好，RL 就缺信号。"
+"_2" = "RL 阶段只训练 Actor 和 Critic，Reward Model 和 Reference 通常冻结。Reference 是 SFT 的副本，留在原处当 KL 参照。"
+
+["05-post-training/rlhf/three-stages.md".en]
+answers = "What each of classic RLHF's three stages learns, and which of the four models train in the RL stage."
+points = ["What data SFT, reward modeling and RL each use", "How “the first is better” becomes a numerical score", "Why only the Actor and Critic update during RL"]
+
+["05-post-training/rlhf/three-stages.md".en.lines]
+"demonstrations-comparisons-then-new-attempts" = "SFT imitates demonstrations, a reward model learns from comparisons, then RL scores the model's own new answers. RL needs a start that sometimes succeeds."
+"who-does-what-during-the-rl-stage" = "Only the Actor and Critic train during RL. The Reward Model and Reference usually stay frozen; the Reference is the SFT copy used as the KL anchor."
+
+["05-post-training/rlhf/rl-for-language-models.md".zh]
+answers = "逐个预测 token 的语言模型，怎样对应到 RL 的状态、动作、策略和奖励。"
+points = ["为什么语言模型本身就是 policy", "整段回答的 log-prob 为什么是逐步相加", "逐 token 和整段一个动作，何时优化同一目标"]
+
+["05-post-training/rlhf/rl-for-language-models.md".zh.lines]
+"rl-vocabulary" = "状态、动作、策略、奖励连成轨迹。return、value、advantage 是为了学习而构造或估计的量，不是环境直接给的反馈。"
+"_2" = "状态是 prompt 加已生成的前缀，动作是下一个 token，策略就是模型的 next-token 分布。语言模型本身就是 policy。"
+"worked-episode" = "例子里整段概率是 0.8×0.9，取对数就是逐步相加。1 分只落在最后一步，该记到哪一步要模型自己学。"
+"where-mapping-strains" = "步数由 tokenizer 决定，奖励多在结尾。整段回答也可以当一次动作；约定对齐且 γ=1 时，两种写法优化同一个期望奖励。"
+
+["05-post-training/rlhf/rl-for-language-models.md".en]
+answers = "How a model that predicts one token at a time maps onto RL's states, actions, policy and reward."
+points = ["Why the language model itself is the policy", "Why a sequence log-prob is a sum of step log-probs", "When token-level and whole-answer views optimize the same goal"]
+
+["05-post-training/rlhf/rl-for-language-models.md".en.lines]
+"rl-vocabulary" = "States, actions, policy and rewards form a trajectory. Return, value and advantage are built or estimated for learning, not given by the environment."
+"mapping-the-pieces-onto-a-language-model" = "The state is the prompt plus the prefix, the action is the next token, and the policy is the next-token distribution: the model itself is the policy."
+"worked-episode" = "In the example the answer's probability is 0.8×0.9, so its log-prob adds up step by step. The 1 point comes only at the end, so credit must be learned."
+"where-mapping-strains" = "Steps depend on the tokenizer; rewards come mostly at the end. Treating the answer as one action gives the same objective if conventions match and γ=1."
+
+["05-post-training/rlhf/value-and-advantage.md".zh]
+answers = "奖励只在回答结尾给出时，怎样算出每个 token 比预期好多少，再用它更新策略。"
+points = ["reward、return、value、advantage 各是哪个数", "TD 和 Monte Carlo 的优势估计差在哪", "advantage 为正时，其他 token 的概率怎么变"]
+
+["05-post-training/rlhf/value-and-advantage.md".zh.lines]
+"rewardreturn" = "主要奖励常在回答结束才给，前面每个 token 都要分担：低分究竟错在哪一步，这就是奖励归因问题。"
+"valueq-advantage" = "Critic 估的是从当前前缀往后的预期回报。Advantage 是动作比这个预期好多少；减去预期不改期望梯度，估得准时能降方差。"
+"worked-returns" = "例子里三个位置的 return 都比 Critic 的预期高一点，所以 advantage 全为正。Critic 估偏，advantage 也跟着偏。"
+"bellman-equation-value-reward" = "Bellman 用观测到的 reward 更新估值，不改 reward。TD 有偏、方差小，Monte Carlo 反之，GAE 在两者之间调节。"
+
+["05-post-training/rlhf/value-and-advantage.md".en]
+answers = "When reward comes only at the end of an answer, how do you tell how much each token beat expectations?"
+points = ["Which number is the reward, return, value and advantage", "How TD and Monte Carlo advantage estimates differ", "What a positive advantage does to the other tokens"]
+
+["05-post-training/rlhf/value-and-advantage.md".en.lines]
+"reward-return-and-credit-assignment" = "The main reward often comes only at the end, so every token shares it; working out which step earned it is credit assignment."
+"value-q-and-advantage" = "Advantage is how much an action beat the Critic's predicted return. Subtracting that baseline keeps the expected gradient and can cut variance."
+"worked-returns" = "In the example every position beats the Critic's estimate a little, so all advantages are positive; a biased Critic biases them too."
+"bellman-equations-update-value-not-reward" = "Bellman uses observed rewards to update value estimates; rewards stay as given. TD is biased but low-variance, Monte Carlo the reverse; GAE sits between."
+
+["05-post-training/rlhf/reference-and-critic.md".zh]
+answers = "PPO-style RLHF 里，Reference、Critic 和旧策略各回答什么问题，为什么不能混用。"
+points = ["单条 log-ratio 为什么能为负，KL 却不能", "减去 Critic 基线，为什么不改期望梯度", "PPO 比值的分母为什么不是 Reference"]
+
+["05-post-training/rlhf/reference-and-critic.md".zh.lines]
+"1" = "Actor、旧策略、Reference、Reward Model、Critic 各答一个问题，典型设置里只训 Actor 和 Critic。"
+"2-reference-kl" = "KL 给偏离参照加代价，不判对错。单条 log-ratio 可为负，期望才非负；要按 token 求和，换成均值就改了目标。"
+"kl-example" = "例子里 Actor 给 B 的概率低于参照，B 的单条回报反而加分，但加权后的 KL 仍为正。β 取 0 只是去掉这项代价。"
+"4-critic-1" = "同样拿 1 分，容易题和难题意义不同，所以要减去 Critic 的基线。与动作无关的基线不改期望梯度，合适的才降方差。"
+"5-ppo-clipping" = "PPO 比值除以采这批数据的旧策略，不是 Reference。Clipping 只是不再奖励继续偏移，不会把比值拉回来。"
+"6" = "上规模前先查五处：旧 log-prob 是否固定、mask 是否混入 prompt 和 padding、KL 的单位、reward 尺度与 β、Critic 目标。"
+
+["05-post-training/rlhf/reference-and-critic.md".en]
+answers = "In PPO-style RLHF, what question do the Reference, the Critic and the old policy each answer?"
+points = ["Why a single log-ratio can be negative but KL cannot", "Why a Critic baseline keeps the expected gradient unchanged", "Why PPO's ratio uses the rollout policy, not the Reference"]
+
+["05-post-training/rlhf/reference-and-critic.md".en.lines]
+"1-five-roles-not-necessarily-five-model-copies" = "Actor, rollout policy, Reference, Reward Model and Critic each answer one question; typically only the Actor and Critic train."
+"2-reference-kl-charge-for-moving-away-from-an-anchor" = "KL charges for drifting from the anchor, not for being wrong. A single log-ratio can be negative, its expectation cannot; sum it over tokens."
+"kl-example" = "In the example B is less likely than under the Reference and gets a small bonus, yet weighted KL stays positive. Setting beta to 0 only drops this cost."
+"4-critic-the-same-reward-can-mean-different-things" = "A reward of 1 means more on a hard task than an easy one, so subtract a baseline. It keeps the expected gradient; a good one cuts variance."
+"5-ppo-clipping-addresses-a-different-change" = "PPO's ratio divides by the policy that sampled the batch, not the Reference. Clipping stops rewarding further moves; it does not pull the ratio back."
+"6-checks-worth-doing-before-a-larger-run" = "Before scaling, check: fixed old log-probs, masks without prompt or padding, KL units, reward scale against beta, and Critic targets."
+
+["05-post-training/rlhf/ppo-clipping.md".zh]
+answers = "PPO 反复用同一批回答训练时，clipping 怎样停止对已经改够的方向继续加激励。"
+points = ["比值超过 1+ε 后，这一项为什么不再增加", "advantage 为正和为负时，各裁哪一边", "被 clip 的 token 什么时候仍有梯度"]
+
+["05-post-training/rlhf/ppo-clipping.md".zh.lines]
+"worked-update" = "例子里概率从 40% 升到 60%，裁剪分支最多按比值 1.2 算，这一项停在 0.72。实际概率仍是 60%，只是不再追加激励。"
+"_1" = "长回答逐个生成位置算比值。分母是生成这批回答的旧策略，同一批更新中不变；Reference 不在这个分母里。"
+"_2" = "不是两端一律截平：沿 advantage 指的方向改太多，才停止鼓励；往反方向走，仍会被纠正。"
+"clipped-token-gradients" = "越界不等于没梯度：例子里四个越界 token 只有两个梯度为零。这一项平了，其他 loss 和共享参数仍可能改变它的概率。"
+"clipping" = "它不判断评分标准对不对：奖励偏爱啰嗦，模型也会变啰嗦。它也不给整次更新设严格的 KL 上限。"
+
+["05-post-training/rlhf/ppo-clipping.md".en]
+answers = "When PPO reuses one batch, how does clipping stop rewarding a direction that has already moved enough?"
+points = ["Why the term stops growing once the ratio passes 1+ε", "Which side is clipped for positive and negative advantage", "When a clipped token still has a gradient"]
+
+["05-post-training/rlhf/ppo-clipping.md".en.lines]
+"worked-update" = "In the example the probability rises from 40% to 60%, but the clipped term stops at ratio 1.2. The probability stays at 60%; it just earns no more."
+"back-to-language-models" = "The ratio is taken per generated token. Its denominator is the policy that generated the batch, fixed during reuse, and not the Reference."
+"compare-positive-and-negative-advantages" = "It does not flatten both ends: moving too far the way the advantage points stops earning credit; moving the other way is still corrected."
+"clipped-token-gradients" = "Out of range is not zero gradient: only two of the example's four such tokens lose it. Even then, other losses or shared parameters can still move it."
+"what-clipping-does-not-fix" = "It cannot tell whether the reward is sensible: if it favors verbosity, so will the model. Nor does it put a hard KL limit on the whole update."
+
+["05-post-training/rlhf/on-off-policy.md".zh]
+answers = "旧策略生成的回答还能不能拿来训练新策略，重要性加权能修正什么、修不回什么。"
+points = ["on/off-policy 和 online/offline 各问什么", "复用一批数据时，比值的分母为什么不能换", "逐 token 比值为什么漏掉前缀分布的变化"]
+
+["05-post-training/rlhf/on-off-policy.md".zh.lines]
+"_1" = "on/off-policy 问数据是谁采的，online/offline 问能否采新数据，分布内外问测试输入变没变；三者不能混用。"
+"ppo-on-policy-epoch" = "PPO 在一批数据上更新几轮，分母一直用生成时的概率。叫 on-policy 是因为频繁重采、限制复用，不是分布始终不变。"
+"grpo-data-lifecycle" = "要看的是这批回答离当前策略多远、用多久、何时换批。GRPO 采一组后做有限次更新，分母始终对应采样版本。"
+"reweighting" = "直接平均旧日志只得到旧策略的表现。按概率比加权才能估目标策略，前提是旧策略覆盖了目标会选的动作。"
+"_2" = "比值修不回三件事：从没采到的动作、长序列里比值连乘放大的方差、裁剪权重带来的偏差。"
+"prefix-distribution" = "例子里逐 token 比值全是 1，成功率却从 0.35 变成 0.65：变的不是下一步概率，而是走到各前缀的频率。"
+"llm" = "日志要能还原当时的行为概率：记下生成版本、实际采样设置、mask 和终止原因、reward 版本与轨迹年龄。"
+"reward-modelcritic" = "Reward Model 打分，Critic 估回报，日志只记发生过的事。旧回答能用，但要清楚它从哪来、覆盖什么、接受哪种偏差。"
+
+["05-post-training/rlhf/on-off-policy.md".en]
+answers = "Can answers from an older policy still train the current one, and what can importance weighting fix?"
+points = ["What on/off-policy and online/offline each ask", "Why the ratio denominator stays fixed while a batch is reused", "Why per-token ratios miss shifts in the prefix distribution"]
+
+["05-post-training/rlhf/on-off-policy.md".en.lines]
+"three-questions-that-often-get-mixed-together" = "On/off-policy asks who generated the data, online/offline whether new data can be collected, on/off distribution whether test inputs changed."
+"why-is-ppo-called-on-policy-if-it-uses-multiple-epochs" = "PPO reuses each batch a few times, keeping the generation-time denominator. It counts as on-policy for frequent resampling, not because nothing drifts."
+"grpo-data-lifecycle" = "What matters is how far a batch drifts and when it is replaced. GRPO samples once, updates a few times, and keeps that version in the denominator."
+"reweighting" = "Averaging old logs measures the old policy. Weighting by the probability ratio estimates the new one, if the old policy covers its actions."
+"three-problems-the-ratio-cannot-fix" = "The ratio cannot fix three things: actions never sampled, variance from multiplying ratios over long sequences, and bias from clipping weights."
+"prefix-distribution" = "In the example every next-token ratio is 1, yet success goes from 0.35 to 0.65: what changed is how often each prefix is reached, not the next step."
+"back-to-llms-what-should-the-logs-retain" = "Logs must recover the behavior probabilities: keep policy version, sampling settings, masks, stop reason, reward version and trajectory age."
+"what-do-the-reward-model-critic-and-logs-each-tell-us" = "The Reward Model scores, the Critic predicts return, logs show only what happened. Old answers work if you know their source, coverage and bias."
+
+["05-post-training/rlhf/evaluation-and-review.md".zh]
+answers = "训练 reward 涨了，怎样确认模型真变好；再用六道题复习 RLHF 的主要部件。"
+points = ["reward 上涨时先排除哪些解释", "线上失败该回到 SFT、偏好对还是 verifier", "DPO 和 PPO 的区别为什么在数据闭环"]
+
+["05-post-training/rlhf/evaluation-and-review.md".zh.lines]
+"independent-evaluation" = "reward 涨了可能只是回答更长、多试几次或迎合 judge。先固定题目、生成预算和验收标准，再分组看结果和波动。"
+"closing-the-loop" = "先冻结回归集，再影子评估、小流量 A/B。线上失败分类去重后，按类型变成示范、偏好对、verifier 用例或系统规则。"
+"_1" = "六道题，检查你能否讲清四个角色、KL、Critic 与 GRPO、DPO 与 PPO、reward 分数的尺度和 verifier 的局限。"
+"_2" = "五道题：检查你能否分清 Reference KL 和旧策略比值的参照，以及 clipping 在哪两种情况下梯度为零。"
+
+["05-post-training/rlhf/evaluation-and-review.md".en]
+answers = "How to tell whether a reward gain is real, plus six review questions on the main parts of RLHF."
+points = ["Which explanations to rule out when reward rises", "Where a production failure should go back into training", "Why the DPO–PPO difference is about the data loop"]
+
+["05-post-training/rlhf/evaluation-and-review.md".en.lines]
+"independent-evaluation" = "A higher reward may only mean longer answers, more attempts or a pleased judge. Fix problems, budget and grading, then check subgroups and variance."
+"closing-the-loop" = "Gate releases with a frozen suite, shadow runs and a small A/B test. Sort production failures into demonstrations, pairs, verifier cases or system rules."
+"common-questions" = "Six questions on the four roles, KL, the Critic and GRPO, DPO versus PPO, reward-score scale and the limits of verifiers."
+"self-check" = "Five items, including what the reference KL and old-policy ratio each compare against and when PPO clipping zeroes the gradient."
+
+["05-post-training/deep-rl/README.md".zh]
+answers = "强化学习这组笔记按什么顺序读，复习时用哪些计算题和反例检查自己。"
+points = ["按想解决的问题选一条阅读路线", "看任何算法时先找采样、估计、更新三步", "on/off-policy 与 online/offline 的区别"]
+
+["05-post-training/deep-rl/README.md".zh.lines]
+"_1" = "按想解决的问题选路线：基础是算对 return 和 target，之后分策略、价值、模型三条线，另有数据、探索、模仿和实验排错。"
+"reward-review" = "六道实现题，要说出数字和前提，例如留一优势为何排除自己、EOS 与 PAD 同 ID 时为何不能一起 mask。"
+"assumption-review" = "十个反例，各推翻一个看似显然的说法，例如平均回报不一定是方差最小的基线、256 次全失败不能证明模型不会。"
+"_2" = "先跟着例子建立直觉，再回到公式确认条件；动手实现时用小环境查错，不只盯训练曲线。"
+"3" = "看算法先拆成采样、估计 target、更新三步。边交互边用旧数据训练，可以同时是 online 和 off-policy。"
+"_3" = "会条件期望、链式法则和梯度就能开始。reward、return、value 是三个不同的数，记号全系列统一。"
+"_4" = "读完算例只改一个条件，例如把终止换成超时，看计算怎样变。网页里的实验只演示计算，不模拟真实训练。"
+"_5" = "五张可调参数的图，各回答一个问题，例如奖励怎样传回起点、一次策略更新改了多少。先猜结果，再看计算表。"
+
+["05-post-training/deep-rl/README.md".en]
+answers = "In what order to read the RL notes, and which calculations and counterexamples to review with."
+points = ["Which reading route fits the problem you have", "The sample, estimate and update steps in any algorithm", "How on/off-policy differs from online/offline"]
+
+["05-post-training/deep-rl/README.md".en.lines]
+"a-route-through-the-material" = "Pick a route by your problem: returns and targets first, then policy, value or model-based methods, plus data, exploration, imitation and debugging."
+"reward-review" = "Six implementation questions with numbers and conditions, such as why leave-one-out excludes itself and why a shared EOS/PAD ID can't be masked wholesale."
+"assumption-review" = "Ten counterexamples to plausible claims, such as that mean return is the lowest-variance baseline or that 256 failures prove a model cannot succeed."
+"different-reading-goals-not-separate-sets-of-notes" = "Build intuition from the examples, then check the conditions in the equations; when implementing, debug in a tiny environment, not by curves."
+"find-these-3-parts-in-any-algorithm" = "Break any algorithm into sampling, a target and an update. Training on old data while still interacting can be both online and off-policy."
+"prerequisites-and-notation" = "Conditional expectation, the chain rule and gradients are enough to start. Reward, return and value are three different numbers."
+"change-one-assumption-at-a-time" = "After an example, change one condition, like termination to timeout, and redo the calculation. The page experiments show the math, not real training."
+"start-with-an-experiment-if-you-prefer" = "Five adjustable figures, each for one question, such as how reward flows back or how much one update changes. Guess first, then check the table."
+
+["05-post-training/deep-rl/methods-map.md".zh]
+answers = "Q-learning、PPO、DPO 各拿什么数据、更新什么，三者为什么不是一代替换一代。"
+points = ["Q-learning 的 target 为什么让它能用旧数据", "DPO 的 loss 下降为什么不保证 chosen 概率上升", "target network、old policy、reference 的区别"]
+
+["05-post-training/deep-rl/methods-map.md".zh.lines]
+"three-routes" = "Q-learning 先估动作价值，PPO 直接改策略概率，DPO 从偏好对学相对概率。三者是学习机制不同，不是性能排名。"
+"q-update" = "target 用下一状态的最大估值补上未来，所以能用旧转移。例子里同样拿 1 分，未终止时估值升到 3.3，终止时只到 1.5。"
+"policy-update" = "PPO 用 value model 估 advantage，越过裁剪边界就不再获益；GRPO 改用同题回答的组内标准化奖励，每题要多采几次。"
+"dpo-pair" = "离线 DPO 直接在固定偏好对上训练策略，不在线生成，也不训 reward model。loss 降了，chosen 的绝对概率也可能降。"
+"model-roles" = "target network 稳定 bootstrap target，old policy 记录样本从哪来，reference 提供参照；都可能是模型副本，用途不同。"
+"choose" = "先看手里有什么：示范做 SFT，可靠偏好对试 DPO，能反复交互打分用 PPO / GRPO，离散转移学动作价值用 Q-learning。"
+
+["05-post-training/deep-rl/methods-map.md".en]
+answers = "What data Q-learning, PPO and DPO each use and what they update, and why none replaces the others."
+points = ["Why Q-learning's target lets it reuse old data", "Why a lower DPO loss need not raise the chosen probability", "How a target network, old policy and reference differ"]
+
+["05-post-training/deep-rl/methods-map.md".en.lines]
+"three-routes" = "Q-learning estimates action values, PPO adjusts policy probabilities, DPO learns from preference pairs. These are different mechanisms, not a ranking."
+"q-update" = "Old transitions work because the target uses the best next-state estimate. In the example one reward gives 3.3 if the task goes on, 1.5 if it ends."
+"policy-update" = "PPO estimates advantage with a value model; past the clip a sample gains nothing. GRPO compares answers within each prompt's group, which costs more samples."
+"dpo-pair" = "Offline DPO trains on fixed preference pairs, with no online generation or reward model. A lower loss can still come with a lower chosen probability."
+"model-roles" = "Target network: a steadier bootstrap target. Old policy: where the samples came from. Reference: the KL anchor. All may be model copies."
+"choose" = "Start from your data: demonstrations → SFT, reliable preference pairs → DPO, repeatable scored tasks → PPO / GRPO, discrete transitions → Q-learning."
+
+["05-post-training/deep-rl/why-rl-is-hard.md".zh]
+answers = "RL 已有成熟框架，为什么换个模型、任务或预算就难训，出问题时先查什么。"
+points = ["说 token 更省时，分母该是什么", "筛掉的 rollout 为什么仍要计入成本", "零次成功能说明什么、不能说明什么"]
+
+["05-post-training/deep-rl/why-rl-is-hard.md".zh.lines]
+"moving-data" = "在线 RL 每次更新都会改变下一批数据，SFT 通常不会。数据和 eval 做好，RL 也不会自动稳定。"
+"efficiency" = "「省 token」可能指交互次数、训练 token、使用时 token 或算力时间，分母不同不能混比。"
+"rollout-budget" = "例子里只保留四分之一的组，另外约 78.6 万个 token 已经生成却没进训练，这笔钱照样要算。"
+"system-cost" = "阶段重叠后，理想下界是最慢的那一段，不保证加速；异步少了等待，样本却会落后于当前策略。"
+"stability" = "每种异常曲线都有几种可能原因，要切片验证。只调小学习率可能推迟问题，修不了奖励错配、样本混用或分母错误。"
+"data-contract" = "prompt 来源、mask、verifier 设置、版本、终止规则或平均方式，任何一项变了就是另一个实验。"
+"limits" = "换框架解决不了三件事：长任务里终局奖励难以定位错误，初始策略从不成功就无从学起，奖励与真实需求之间有差距。"
+"diagnosis" = "先定怎样算变好，再手查固定轨迹上的 reward、mask 和分母，跑小规模同步训练，一次只改一类问题，最后才加并行。"
+
+["05-post-training/deep-rl/why-rl-is-hard.md".en]
+answers = "RL has a well-known framework, so why is it still hard to train, and what should you check first?"
+points = ["Which denominator a token-efficiency claim needs", "Why discarded rollouts still count in the budget", "What zero successes in N tries can and cannot show"]
+
+["05-post-training/deep-rl/why-rl-is-hard.md".en.lines]
+"moving-data" = "In online RL each update changes the next batch of data; SFT usually does not. Good data and evals alone do not make RL stable."
+"efficiency" = "Saving tokens can mean fewer interactions, training tokens, use-time tokens or GPU-hours. They do not compare directly; name the denominator."
+"rollout-budget" = "In the example, keeping a quarter of the groups leaves about 786k generated tokens out of training, but they were already paid for."
+"system-cost" = "Overlapping stages is bounded by the slowest one, with no guaranteed speedup. Async cuts waiting, but samples then lag the current policy."
+"stability" = "An odd curve has several possible causes; slice the data to test them. A lower learning rate may only delay a bug such as a wrong denominator."
+"data-contract" = "Change the prompt source, masks, verifier settings, versions, stop rules or averaging, and it is a different experiment, even with the same code."
+"limits" = "Frameworks don't fix: coarse credit from terminal rewards in long tasks, a policy that never succeeds, and the gap between reward and real needs."
+"diagnosis" = "Define improvement, hand-check a few fixed trajectories, run a small synchronous baseline, change one thing at a time, and only then scale up."
+
+["05-post-training/deep-rl/mdp-bellman.md".zh]
+answers = "一个状态以后能拿多少回报，怎样拆成这一步的奖励加下一状态的价值，再用它选动作。"
+points = ["V、Q 和 Bellman 方程怎样从回报推出来", "表格价值迭代为什么收敛，残差小能保证多少", "折扣访问分布为什么不能换成平稳分布"]
+
+["05-post-training/deep-rl/mdp-bellman.md".zh.lines]
+"_1" = "Markov 不是说过去没用，而是过去的作用已装进当前状态；观测不够时，要把历史帧或剩余步数放进状态。"
+"bellman" = "回报拆成这一步奖励加下一状态的折扣价值。评价策略时对动作求平均；找最优时取 max，且 max 要在期望外面。"
+"value-iteration" = "例子里 γ=0.9 时充电路线值 3.6，胜过立刻拿 2 分；γ=0.4 时只值 1.6。算法没变，变的是折扣定下的目标。"
+"_2" = "有限状态、γ<1 时，每轮更新把两张估值表的最大差距缩到 γ 倍，所以收敛。这不是神经网络 DQN 的收敛证明。"
+"policy-iteration" = "先算准当前策略的价值，再在每个状态选 Q 最大的动作。最大值不小于平均值，所以新策略不会更差。"
+"_3" = "有环路时不必无穷地展开，固定策略的价值是一组线性方程的解；直接解方程和反复做 Bellman 更新得到同一个答案。"
+"_4" = "Bellman 残差为 ε 时，离最优价值最多 ε/(1−γ)；γ 越接近 1，残差就要越小。batch 上 MSE 小不等于满足了这个条件。"
+"discounted-occupancy" = "折扣访问分布给早期的步更大权重，和平稳分布不同。例子里用前者算出 10/3，换成平稳分布会错算成 4。"
+"_5" = "充电后只有一半概率拿 4 分时，充电只值 1.8，应拿眼前的 2 分：比的是期望回报，不是最好的可能结果。"
+
+["05-post-training/deep-rl/mdp-bellman.md".en]
+answers = "How to split a state's long-run value into this step's reward plus the next state's value, and pick actions."
+points = ["How V, Q and the Bellman equation follow from the return", "Why tabular value iteration converges; what a residual bounds", "Why discounted visitation is not the stationary distribution"]
+
+["05-post-training/deep-rl/mdp-bellman.md".en.lines]
+"specify-what-the-environment-provides" = "The past still matters, but Markov means the current state already holds it. If an observation falls short, add frames or remaining time to the state."
+"bellman-decomposes-the-same-objective" = "The return is this reward plus the discounted next value. Evaluation averages over actions; optimality takes the max, outside the expectation."
+"two-value-iteration-steps-by-hand" = "In the example, charging is worth 3.6 at γ=0.9, beating 2 now; at γ=0.4 it is worth only 1.6. The algorithm is the same; the objective changed."
+"why-the-tabular-update-converges" = "With finite states and γ<1, each update cuts the largest gap between value tables by a factor γ, so it converges. Neural DQN gets no such proof."
+"policy-iteration-evaluate-then-improve" = "Evaluate the current policy exactly, then take the largest-Q action in each state. A max is never below the average, so the new policy is no worse."
+"what-happens-when-the-system-has-a-loop" = "With a loop there is no need to unroll forever: a fixed policy's values solve a linear system, and repeated Bellman updates reach the same solution."
+"what-does-a-small-residual-guarantee" = "A Bellman residual of ε keeps values within ε/(1−γ) of optimal, so γ near 1 needs a smaller residual. A small minibatch MSE does not establish this."
+"discounted-occupancy" = "Discounted visitation weights early steps more and is not the stationary distribution. In the example it gives 10/3; the stationary one wrongly gives 4."
+"change-one-assumption" = "If charging pays 4 only half the time, it is worth 1.8, so take the 2 now: compare expected returns, not the best possible outcome."
+
+["05-post-training/deep-rl/returns-and-td.md".zh]
+answers = "不知道转移概率、只有采样时，是等整局结束再算回报，还是用下一状态的估值先更新。"
+points = ["MC、TD 和 n-step 的 target 各用了多少真实奖励", "真实终止和外部截断为什么要分开处理", "SARSA 和 Q-learning 的 target 差在哪"]
+
+["05-post-training/deep-rl/returns-and-td.md".zh.lines]
+"monte-carlo" = "MC 用整局真实拿到的回报做 target，是策略价值的无偏样本，但波动大，也要等到结束。无偏不代表一个样本就准。"
+"td" = "TD 用一步奖励加下一状态的估值做 target，能马上更新，也会把估值误差带回来。n-step 介于两者之间，不是越长越好。"
+"_1" = "任务真的结束，target 只有 reward；外部时限截断仍要 bootstrap，用截断前的最后观测，不能用 reset 后的。"
+"sarsa-q-learning" = "SARSA 用实际采到的下一动作，Q-learning 用下一状态的最大 Q，边探索边学贪心策略；单步时不需要概率比。"
+"target" = "例子里两步 TD 反而比一步离 MC 更远，因为中间估值偏低。bias–variance 讲的是重复采样下的平均，不是每条轨迹。"
+"td_1" = "TD 把 target 当常数，只对当前估值求导，所以叫半梯度；对完整平方残差求导是另一种更新。"
+"_2" = "表格 TD(0) 要每个状态被无限次访问、步长逐渐变小才收敛。固定步长、神经网络或 off-policy 数据都要重新检查前提。"
+"_3" = "只改成 terminated 不够：Gymnasium 1.x 默认在结束后的下一次 step 才 reset，那一步不是真实 transition，要去掉。"
+
+["05-post-training/deep-rl/returns-and-td.md".en]
+answers = "With only samples, do you wait for the full return, or update now from the next state's estimate?"
+points = ["How many real rewards MC, TD and n-step targets use", "Why true termination and external truncation are handled apart", "How the SARSA and Q-learning targets differ"]
+
+["05-post-training/deep-rl/returns-and-td.md".en.lines]
+"monte-carlo-uses-the-observed-outcome" = "MC targets the return actually received: unbiased for the policy's value, but noisy and only ready at the end. One sample can still be far off."
+"td-combines-one-observation-with-an-imperfect-estimate" = "TD targets one reward plus the next estimate, so it updates at once but carries estimate error back. n-step sits between; longer is not always better."
+"an-episode-boundary-is-not-always-termination" = "At true termination the target is just the reward. An external time limit still bootstraps, from the last observation before the reset."
+"sarsa-versus-q-learning-whose-next-action" = "SARSA uses the next action actually taken; Q-learning uses the max next Q, so it learns the greedy policy while exploring. One step needs no ratio."
+"compare-three-targets-on-the-same-trajectory" = "In the example two steps land farther from MC than one, because a middle estimate is low. Bias–variance is about averages, not every trajectory."
+"why-is-td-a-semi-gradient-update" = "TD treats the target as a constant and differentiates only the current estimate. Differentiating the full squared residual is a different update."
+"even-tabular-convergence-has-assumptions" = "Tabular TD(0) converges if every state is visited infinitely often and step sizes shrink. Constant steps, networks or off-policy data need rechecking."
+"check-the-implementation-assumption" = "Renaming done to terminated is not enough: Gymnasium 1.x by default resets on the following step; that reset is not a real transition, so drop it."
+
+["05-post-training/deep-rl/dqn.md".zh]
+answers = "标签里含有网络自己的估计时，DQN 怎样让 Q 学习稳一些，又在哪里仍会出错。"
+points = ["目标网络和 replay 各缓解了什么", "max 为什么高估，Double DQN 怎样拆开选和估", "多步 return 用旧数据时为什么要校正"]
+
+["05-post-training/deep-rl/dqn.md".zh.lines]
+"transition-loss" = "标签由更新较慢的目标网络算出，只沿当前 Q 反传；replay 打散相关性、重用数据。两者只是缓解不稳，不保证收敛。"
+"dqn-double-dqn" = "max 容易挑中被噪声高估的动作。Double DQN 用 online 网络选、target 网络估；例子里 target 变小，但不能据此说更准。"
+"shape" = "终止转移的 target 直接取 reward，不让 NaN 混进来；奖励要是一维 [batch]，否则会和 Q 广播成 [batch, batch]。"
+"_1" = "Double DQN 拆开选择与估值，Dueling 改 Q 的组成方式，Prioritized replay 改采样分布、要用重要性权重校正。"
+"max" = "真实价值都为 0 的两个动作加上零均值噪声，最大值的期望却是 0.5：max 留下了偏高的噪声。"
+"replay-target" = "冻结目标网络不等于冻结所有标签：Double DQN 的 online 排序一变，标签就变。同步周期要写明按环境步还是梯度步计。"
+"multistep-off-policy" = "n 步 return 的中间动作来自旧行为策略，末尾取 max 改不了它们；例子里不校正，target 的期望从 6.4 掉到 2.35。"
+"4" = "loss 降了 return 不涨，先查终止 target、target 梯度、replay 里动作与状态的对齐、同步步数的单位，别先加大网络。"
+
+["05-post-training/deep-rl/dqn.md".en]
+answers = "Q labels contain the network's own estimates: how DQN steadies training, and where it still goes wrong."
+points = ["What the target network and replay each mitigate", "Why max overestimates and how Double DQN decouples it", "Why multistep returns from old data need correction"]
+
+["05-post-training/deep-rl/dqn.md".en.lines]
+"turn-a-transition-into-a-loss" = "Labels come from a slower target net and pass no gradient. Replay breaks up correlation and reuses data. Both help; neither guarantees convergence."
+"double-dqn-separates-selection-from-evaluation" = "A max favors actions whose noise is high. Double DQN picks with the online net and scores with the target net; a smaller target does not prove accuracy."
+"inspect-shapes-and-gradients-in-code" = "Terminal targets equal the reward, so NaN never enters. Rewards must be a flat [batch], or they broadcast against Q into a wrong [batch, batch] table."
+"similar-names-different-changes" = "Double DQN changes next-action selection, Dueling how Q is built, Prioritized replay the sampling, which then needs importance weights."
+"why-does-max-turn-zero-mean-noise-into-overestimation" = "Two actions worth 0 with zero-mean noise still give a max of 0.5 on average: the max keeps the noise that came out high."
+"replay-and-target-networks-are-slow-in-different-ways" = "A frozen target net does not freeze every label: in Double DQN a new online ranking changes it. State whether sync counts environment or gradient steps."
+"multistep-off-policy" = "An n-step return's middle actions come from the old policy; a final max cannot undo that. In the example, without correction the target averages 2.35, not 6.4."
+"check-these-before-tuning" = "If loss falls but return does not, check terminal targets, target gradients, replay action–state alignment and sync step units before a bigger network."
+
+["05-post-training/deep-rl/policy-gradients.md".zh]
+answers = "环境不可微时，怎样从采样到的奖励得到调整动作概率的梯度。"
+points = ["为什么梯度不必穿过环境", "减去只依赖状态的 baseline 为什么不改期望梯度", "一批 rollout 多次更新时，哪些前提变了"]
+
+["05-post-training/deep-rl/policy-gradients.md".zh.lines]
+"_1" = "对轨迹的对数概率求导时，环境转移项与参数无关，直接消失。梯度改的是这类轨迹以后出现的概率。"
+"baseline" = "动作改不了过去的奖励，只需用从当前步起的回报；再减只依赖状态、采样前固定的 baseline，期望梯度不变，方差可能变小。"
+"_2" = "两个动作奖励 1 和 3、概率各一半时，梯度会压低第一个动作：奖励 1 虽为正，却低于平均值 2。"
+"variance-optimal-baseline" = "方差最小的 baseline 按 score 平方长度加权回报，不等于平均回报。例子里取 1.4，方差降到 0，这只在单步设定里成立。"
+"pytorch" = "loss 取负号，把梯度上升交给优化器；advantage 要 detach，让 Actor 只改动作概率，不改评分。"
+"_3" = "旧数据可用概率比重新加权，但长轨迹的乘积方差极大，单步比值又修不了状态分布偏移；PPO 的短期重用只是折中。"
+"_4" = "动作之前的奖励乘 score 后期望为 0，删掉只少了噪声；减去 baseline 则保留相对好坏，去掉无用的尺度。"
+"rollout" = "第一次更新后，同一批数据就不再是当前策略的 on-policy 样本。采样时的 log-prob 要保存下来，不能更新后重算。"
+"_5" = "直接用采样回报给 log-prob 加权就是 REINFORCE：不用学环境，但方差大、费样本。下两篇加 Critic 和步长控制。"
+
+["05-post-training/deep-rl/policy-gradients.md".en]
+answers = "If the environment is not differentiable, how does sampled reward become a gradient on action probabilities?"
+points = ["Why the gradient need not pass through the environment", "Why a state-only baseline keeps the expected gradient", "What changes when one rollout feeds several updates"]
+
+["05-post-training/deep-rl/policy-gradients.md".en.lines]
+"differentiate-trajectory-probability-not-the-environment" = "Transition terms do not depend on the parameters, so they vanish from the log-probability gradient. The update changes how likely such trajectories are."
+"why-reward-to-go-and-a-baseline-are-allowed" = "Actions cannot change past rewards, so use reward-to-go. A state-only baseline fixed before sampling keeps the expected gradient and can cut variance."
+"a-two-action-calculation" = "With rewards 1 and 3 at equal odds, the gradient lowers the first action: reward 1 is positive but below the mean of 2."
+"variance-optimal-baseline" = "The variance-minimizing baseline weights returns by squared score size, not the mean. In the example it is 1.4 with zero variance, a one-step special case."
+"a-minimal-pytorch-update" = "The minus sign turns ascent into optimizer descent. Detach the advantage so the Actor changes action probabilities, not its own score."
+"why-old-trajectories-cannot-simply-be-replayed" = "Ratios can reweight old-policy data, but long products have huge variance and one-step ratios miss state shift. PPO's short reuse is a compromise."
+"why-can-past-rewards-be-removed" = "Past rewards have zero expected gradient, so dropping them removes only noise. Subtracting a baseline keeps relative quality and drops useless scale."
+"one-rollout-several-updates-when-does-the-assumption-change" = "After the first update the batch is no longer on-policy. Save the sampling-time log-probs rather than recomputing them after updates."
+"where-this-leads" = "Weighting log-probs by sampled returns is REINFORCE: no environment model, but high variance and sample cost. A Critic and step-size control come next."
+
+["05-post-training/deep-rl/actor-critic-gae.md".zh]
+answers = "一段轨迹得了高分时，怎样估计其中每个动作比按原策略选好多少，再交给 Actor 更新。"
+points = ["GAE 怎样混合不同步数的 advantage", "终止和截断为什么要两个 mask", "Critic 的误差怎样影响 Actor 的梯度"]
+
+["05-post-training/deep-rl/actor-critic-gae.md".zh.lines]
+"_1" = "Actor 用固定的 advantage、Critic 用固定的 return target 更新；共享编码器时两个 loss 会互相影响。"
+"td-residual-advantage" = "Critic 准确时，一步 TD 误差的期望就是 advantage。GAE 把后续误差按距离衰减相加，λ 在 Critic 误差与回报噪声之间取舍。"
+"gae" = "n 步 residual 相加，中间 value 抵消，剩下 n 步回报减起点估值；GAE 是各种步数的加权混合，权重和为 1。"
+"_2" = "手算一条三步轨迹的 GAE，再拖动 λ：λ 只改怎样组合这些 TD residual，不会重训 Critic，也不改 residual 本身。"
+"mask" = "一个 mask 管是否用下一状态的估值，另一个管递推能否继续。真实终止两个都关；外部截断仍 bootstrap，但递推停下。"
+"critic-actor" = "当前状态的估值误差像 baseline，在期望梯度里抵消；下一状态的误差随动作而变，通常抵消不掉。"
+"padding" = "按 token 平均和按轨迹平均，给轨迹的权重不同，例子里分别得 3 和 5。advantage 标准化也改了数值，不是恒等变换。"
+"actor-critic" = "Critic 的 target 用未标准化的 GAE 加旧 value，更新前固定；标准化副本只给 Actor 用，否则回报单位会被改掉。"
+
+["05-post-training/deep-rl/actor-critic-gae.md".en]
+answers = "How much better was each action than the policy's usual choice, and how does the Actor learn from it?"
+points = ["How GAE mixes advantages of different lengths", "Why termination and truncation need two masks", "How Critic error reaches the Actor's gradient"]
+
+["05-post-training/deep-rl/actor-critic-gae.md".en.lines]
+"what-each-network-receives" = "The Actor learns from a fixed advantage, the Critic from a fixed return target. A shared encoder couples the two losses."
+"from-a-td-residual-to-advantage" = "With an exact Critic the expected TD residual is the advantage. GAE adds later residuals with decaying weight, trading Critic error against return noise."
+"why-gae-has-these-weights" = "Summing n residuals cancels the middle values, leaving an n-step return minus the start value. GAE is a weighted mix of these, with weights summing to 1."
+"calculate-a-trace-then-move-the-slider" = "Work out GAE for a three-step trace, then move λ: it only changes how the TD residuals are combined. It does not retrain the Critic or change the residuals."
+"keep-the-two-masks-separate" = "One mask gates the next state's value, the other the recurrence. Termination closes both; truncation still bootstraps but stops the recurrence."
+"how-does-critic-error-reach-the-actor" = "Error in the current state's value acts as a baseline and cancels in the expected gradient; successor error varies by action and usually does not cancel."
+"padding-and-averaging-change-the-objective-too" = "Token and per-trajectory averaging weight trajectories differently: 3 versus 5 in the example. Normalizing advantages also changes the numbers."
+"separate-the-actor-and-critic-updates" = "The Critic target is unnormalized GAE plus the old value, fixed before updating. Only the Actor may use a normalized copy, or the return units change."
+
+["05-post-training/deep-rl/trust-region.md".zh]
+answers = "策略一步该改多大：为什么用 KL 而不是参数距离来量，TRPO 和 PPO 各怎样限制。"
+points = ["为什么旧数据只在旧策略附近可靠", "自然梯度的方向和步长怎样由 KL 预算定出", "PPO clipping 限制了什么，没限制什么"]
+
+["05-post-training/deep-rl/trust-region.md".zh.lines]
+"_1" = "旧数据加概率比构成的替代目标，在旧参数处与真实目标同方向；走远后新策略会去别的状态，概率比修不了这一点。"
+"_2" = "同样的参数步长对策略的影响可大可小，所以改用新旧策略的平均 KL 来量；局部看，它近似是 Fisher 矩阵的二次型。"
+"_3" = "在 KL 预算内最大化一阶改进，得到自然梯度方向，长度由预算定；实践中用共轭梯度求解，不显式求逆。"
+"_4" = "硬币例子里，按 0.01 的 KL 预算算出的步长，真实 KL 约 0.00997，几乎正好；但二次近似不保证每一步都不超预算。"
+"trpo-ppo" = "TRPO 解 KL 约束的更新再回溯检查；PPO 改用裁剪概率比的一阶目标，更便宜，但既不锁住比值，也不严格限制 KL。"
+"ppo" = "比值朝样本认为有利的方向走过头时，裁剪去掉继续走的激励；朝不利方向偏离时，未裁剪项仍有梯度把它拉回。"
+"kl" = "旧策略样本上 log 概率差的均值可估计 KL，可能为负；clip fraction 不是策略距离。epoch 越多，离采样时的策略越远。"
+"_5" = "old log-prob 在整批更新中固定，advantage 不反传，mask 对齐有效样本；平均 KL 小不代表每个状态都小。"
+
+["05-post-training/deep-rl/trust-region.md".en]
+answers = "How far should a policy step, measured by how much its behavior changes, and how do TRPO and PPO limit it?"
+points = ["Why old data is reliable only near the old policy", "How a KL budget sets the natural-gradient step", "What PPO clipping limits, and what it does not"]
+
+["05-post-training/deep-rl/trust-region.md".en.lines]
+"why-old-data-is-useful-locally" = "At the old parameters the ratio-weighted surrogate points along the true gradient. Farther away the new policy reaches other states, and ratios cannot fix that."
+"measure-policy-change-rather-than-parameter-distance" = "The same parameter step can barely move the policy or move it a lot, so measure steps by average KL, which is locally a Fisher quadratic."
+"solve-for-direction-and-scale-together" = "Maximizing first-order gain inside a KL budget gives the natural-gradient direction, scaled to the budget. Conjugate gradient avoids the inverse."
+"work-through-a-coin-policy" = "In the coin example, the step from a 0.01 KL budget lands at exact KL 0.00997, nearly on target; the quadratic does not promise that for every step."
+"trpo-and-ppo-offer-different-controls" = "TRPO solves a KL-constrained step and backtracks to check it. PPO's cheaper clipped objective neither locks ratios in place nor strictly bounds KL."
+"calculate-all-four-ppo-cases" = "Once a ratio passes the clip in the sample's favored direction, the push stops; if it moved the wrong way, the gradient still pulls it back."
+"why-track-kl-and-data-freshness" = "The mean log-prob gap on old samples estimates KL and can be negative; clip fraction is not a distance. More epochs drift further from the data's policy."
+"implementation-checks-before-tuning" = "Freeze old log-probs for the batch, detach advantages and match masks to valid samples; a small average KL does not bound every state."
+
+["05-post-training/deep-rl/exploration-uncertainty.md".zh]
+answers = "一个选择看着更好，另一个还没试清楚，下一次该试哪个？"
+points = ["UCB 为什么这一次选只试过两次的 B", "结果难预测，为什么不等于值得去学", "伪计数怎样从密度模型的一次更新反推"]
+
+["05-post-training/deep-rl/exploration-uncertainty.md".zh.lines]
+"bandit" = "贪心一直选经验均值高的 A；不再试 B，就没有新数据纠正对 B 的判断。"
+"ucb" = "UCB 给试得少的动作更大的余量，例子里因此选 B：不是 B 更好，而是它还没试清楚。"
+"thompson" = "从每个动作的后验里抽一个成功率，选抽到较大的那个。只比较后验均值，仍然是贪心。"
+"information-gain" = "值得探测的是能改变判断的观测：例子里 80% 准的探测带来约 0.28 bit，结果同样难猜的公平硬币是 0。"
+"pseudo-count" = "用密度模型学一次前后的概率反推等效计数，例子里局部计数是 3、总量是 15。它不是真实访问次数。"
+"deep-exploration" = "Bootstrapped DQN 每回合固定一个 Q 头走到底，探索方向才能持续；每步重抽会来回摇摆，取平均会抹掉分歧。"
+"review" = "各方法差在决策时多用了什么信息；每种都有常见误读，比如 UCB 指标不是成功率，新颖不等于有用。"
+
+["05-post-training/deep-rl/exploration-uncertainty.md".en]
+answers = "One option looks better, another has barely been tried: which should you try next?"
+points = ["Why UCB picks the barely tried B this time", "Why an unpredictable outcome need not be worth learning", "How a pseudo-count is read off one density-model update"]
+
+["05-post-training/deep-rl/exploration-uncertainty.md".en.lines]
+"bandit" = "Greedy keeps picking A by its mean; without trying B again, nothing can correct the estimate of B."
+"ucb" = "UCB gives rarely tried actions a bigger allowance, so in the example it picks B: not better, just less settled."
+"thompson" = "Draw a success rate from each action's posterior and take the larger draw. Comparing posterior means is still greedy."
+"information-gain" = "Probe what would change your belief: in the example an 80%-accurate probe yields about 0.28 bit, an equally unpredictable fair coin 0."
+"pseudo-count" = "Read an equivalent count off one density-model update; in the example the local count is 3, the total 15. It is not a real visit count."
+"deep-exploration" = "Bootstrapped DQN keeps one Q head per episode so exploration persists; resampling each step zigzags, and averaging erases the disagreement."
+"review" = "The methods differ in what extra information guides the choice; each has a usual misreading, such as taking the UCB index as a success rate."
+
+["05-post-training/deep-rl/model-based.md".zh]
+answers = "先学一个环境模型、在模型里规划时，预测误差怎样变成错误的决策。"
+points = ["MPC 为什么只执行第一步就重新规划", "为什么一步误差小，规划仍会出错", "怎样判断规划器是否在钻模型的漏洞"]
+
+["05-post-training/deep-rl/model-based.md".zh.lines]
+"3" = "模型预测结果，规划器搜动作序列，策略直接给动作；有模型加规划器就能控制，不必另训策略。"
+"mpc" = "从真实状态搜一串动作，只执行第一个，看到新状态再重新规划。CEM 只是搜索器，不保证全局最优。"
+"_1" = "例子里模型高估了动作效果，原计划以为到了，实际停在 1；每步观察再规划能到 0，但多花了计算。"
+"_2" = "偶然不确定性是给定信息后仍有的随机，认知不确定性来自数据不足；ensemble 成员间的分歧只是后者的近似。"
+"particle-model-identity" = "一步预测相同，多步也可能不同：例子里固定增益两步后方差是 4，每步重抽是 2，本该持续的偏差变成了会抵消的噪声。"
+"_3" = "一步误差 ε 会在 H 步里累积，L>1 时更快。平均 MSE 给不出这个一致上界，规划器还会走出数据覆盖的区域。"
+"_4" = "两条路等概率时，MSE 最优的点预测落在中间，可能正是一堵墙。要预测分布，单个高斯也可能不够。"
+"model-jacobian-check" = "预测值处处接近，对动作的导数仍可能反号。要反向传播的模型，需在真实环境里小幅改动作，检查变化方向。"
+"_5" = "选中被高估的路线，是规划器把错误预测优化得太好。固定模型、加大搜索，看预测回报和真实回报是否背离。"
+"_6" = "更长 horizon 误差累积更多，更多候选更慢，短 rollout 仍有偏差；ensemble 可能一起出错，不是安全保证。"
+"model-loss" = "从单步、多步预测查到规划器选的动作和闭环表现；按轨迹拆测试集，写清交互和计算预算。"
+
+["05-post-training/deep-rl/model-based.md".en]
+answers = "When you plan inside a learned environment model, how do prediction errors become bad decisions?"
+points = ["Why MPC executes one action and then replans", "Why low one-step error does not make planning safe", "How to tell whether the planner is exploiting model errors"]
+
+["05-post-training/deep-rl/model-based.md".en.lines]
+"separate-3-objects" = "A model predicts outcomes, a planner searches action sequences, a policy maps states to actions. Model plus planner needs no trained policy."
+"mpc-plans-a-sequence-and-executes-one-action" = "Plan from the real state, execute only the first action, observe, plan again. CEM is a search method, not a global-optimum guarantee."
+"watch-a-model-think-it-has-arrived" = "In the toy the model overrates each action, so its plan stops at 1; replanning every step reaches 0, at extra compute."
+"is-the-world-random-or-does-the-model-not-know" = "Aleatoric randomness remains given what you know; epistemic uncertainty comes from missing data. Ensemble disagreement only approximates the latter."
+"particle-model-identity" = "Matching one-step predictions can still spread differently: in the toy a fixed gain gives two-step variance 4, resampling 2, so lasting error cancels."
+"why-rollout-errors-compound" = "One-step error ε accumulates over H steps, faster when L>1. Average MSE gives no such uniform bound, and planners leave the data."
+"low-one-step-mse-can-average-two-paths-into-a-wall" = "With two equally likely paths, the MSE-optimal point lands between them, possibly on a wall. Predict a distribution instead."
+"model-jacobian-check" = "Predictions can be close everywhere while action derivatives flip sign. Check models used for backprop by nudging real actions."
+"why-can-harder-planning-exploit-more-model-errors" = "An overrated route wins because the planner optimized a wrong prediction well. Fix the model, add search, compare predicted and real return."
+"planning-budget-trade-offs" = "Longer horizons accumulate error, more candidates add latency, short rollouts still carry bias; ensembles can be wrong together."
+"report-more-than-model-loss" = "Check one-step and multistep error, the planner's chosen actions and closed-loop return; split by trajectory and state both budgets."
+
+["05-post-training/deep-rl/offline-and-ope.md".zh]
+answers = "只有固定日志、不能再采新数据时，还能评估和学到多少新策略。"
+points = ["为什么日志没覆盖的动作，Q 值不可信", "重要性权重和 ESS 怎样算、能说明什么", "CQL、IQL、FQE 各避开什么、依赖什么"]
+
+["05-post-training/deep-rl/offline-and-ope.md".zh.lines]
+"support" = "日志没试过的动作，Q 网络照样能打高分，再被 max 传回去。同样的行为再收一百万次，也补不出它的结果。"
+"ope" = "重要性采样按新旧概率比给日志回报加权；自归一化、剪裁拿偏差换方差。ESS 远小于样本数，说明少数轨迹在主导。"
+"bandit" = "例子里右动作权重是 5，IS 把原始均值 1.2 改成新策略的真实期望 2。旧策略从不选右时，分母加小数也补不出数据。"
+"stitching-and-trajectory-support" = "Bellman 更新能把两条日志接成更好的策略，前提是接点是同一个完整的 Markov 状态。轨迹 IS 不会拼接，例子里给 0。"
+"support-versus-policy-distance" = "只选好动作的策略仍在支持集内，离日志策略的 KL 却很大。支持集约束、小 KL、密度比控制是不同的要求。"
+"cql-iql" = "CQL 压低数据不支持的高 Q，IQL 只用数据里的动作学习再加权模仿。两者都补不出数据里没有的好行为。"
+"_1" = "CQL 正则压高 Q、扶住数据动作，不是整体减常数。例子里 IQL 的 expectile 是 3.2，不是均值 2，也不是分位数 4。"
+"q" = "FQE 对固定策略回归 Q，不需要行为概率，但多了外推误差，缺的覆盖仍然缺。时间截断不等于任务终止。"
+"offline-model-pessimism" = "模型生成的数据不是新证据。惩罚项真是误差上界才算保守；例子里误差报小了，下界 7.5 远高于真实回报 1。"
+"_2" = "按时间或主体拆数据，查覆盖和 ESS，比较几种估计的排序，再小范围真实验证。反复用同一批日志挑策略会过拟合估计器。"
+"_3" = "本篇只讲覆盖、加权、保守学习和数据内学习的直觉；逐步 IS、双重稳健和 LSTD 在下一篇，两篇都不给置信界或收敛证明。"
+
+["05-post-training/deep-rl/offline-and-ope.md".en]
+answers = "With only fixed logs and no new data, how much can you evaluate or learn about a new policy?"
+points = ["Why untried actions get untrustworthy Q values", "How to compute importance weights and ESS, and what they show", "What CQL, IQL and FQE each avoid and still depend on"]
+
+["05-post-training/deep-rl/offline-and-ope.md".en.lines]
+"check-support-before-choosing-an-algorithm" = "A Q-network can rate an untried action highly and the Bellman max spreads it back. More of the same logs never reveal that action's outcome."
+"ope-evaluates-without-deploying" = "IS reweights logged returns by the probability ratio; normalizing or clipping trades bias for variance. Low ESS warns a few trajectories dominate."
+"calculate-weights-in-a-two-action-bandit-first" = "In the example, weight 5 on the right action turns the raw mean 1.2 into the true target value 2; if the old policy never goes right, nothing helps."
+"stitching-and-trajectory-support" = "Bellman backups can join two logs into a better policy if they meet at the same full Markov state. Trajectory IS cannot; in the example it gives 0."
+"support-versus-policy-distance" = "Always picking the good action stays in support yet far from the logging policy in KL. Support, small KL and density ratios are different limits."
+"what-cql-and-iql-try-to-avoid" = "CQL pushes down unsupported high Q values; IQL learns only from logged actions, imitating them with weights. Neither adds behavior the data lack."
+"write-one-step-of-conservative-and-in-data-learning" = "CQL's penalty pushes high Q down and data actions up, not a constant shift. In the example IQL's expectile is 3.2, not the mean 2 or the quantile 4."
+"can-we-estimate-q-without-trustworthy-behavior-probabilities" = "FQE regresses Q under a fixed policy and needs no behavior probabilities, but adds extrapolation error. A time limit is not termination."
+"offline-model-pessimism" = "Model rollouts add no evidence. A penalty is conservative only if it truly bounds the error; in the example a too-small bound gives 7.5 for a true 1."
+"a-useful-evaluation-order" = "Split data by time or entity, check coverage and ESS, compare estimators, then run a small real test. Picking policies on the same logs overfits OPE."
+"scope-of-this-introduction" = "Builds intuition for support, weighting, conservative and in-data learning; per-decision IS, doubly robust and LSTD come next. No bounds or proofs."
+
+["05-post-training/deep-rl/imitation-and-rewards.md".zh]
+answers = "从示范学行为、从行为或偏好反推奖励时，数据能教会什么、教不会什么。"
+points = ["BC 的误差为什么会沿时间累积", "DAgger 补的是哪些状态的标注", "为什么同一种行为能被很多奖励解释"]
+
+["05-post-training/deep-rl/imitation-and-rewards.md".zh.lines]
+"behavior-cloning" = "BC 不要奖励、不用试错，但训练用的是 expert 到过的状态，部署时走的是自己的状态；偏出去后没有恢复的示范可学。"
+"_1" = "偏离后若无法恢复，每步出错率 ε 会让累计损失上界到 O(T²ε)，因为一次错误拖累后面很多步。这是坏情况上界。"
+"_2" = "多收同样的数据修不好三类问题：一帧看不全状态，两种合理动作被均方误差平均成直行，模型抓住与任务无关的线索。"
+"dagger" = "让 learner 自己跑，在它走到的状态请 expert 标动作，合并后重训。前提是 expert 能随时查询，采样过程也安全。"
+"irl" = "同一行为能被很多奖励解释，全零奖励也算。加上最大熵这类行为模型，频率能定出奖励差，但定不出绝对水平。"
+"reward" = "成对偏好只监督 reward 的差，分不开质量、长度和风格；策略会钻标注没覆盖的漏洞，所以要留独立的任务验证。"
+"reward-model" = "例子里两个分数的梯度一负一正，但共享参数下两者可以一起升。两边同加 100，loss 不变：监督只约束分差。"
+"_3" = "按失败补数据：不会恢复就在偏离状态问 expert，有多种合理动作就保留多峰，reward 高却做不好就收独立结果。"
+"_4" = "SFT 像学示范，RL 用结果反馈改行为，两者互补。先有能完成基本任务的策略，再看哪种反馈能补示范之外的信息。"
+
+["05-post-training/deep-rl/imitation-and-rewards.md".en]
+answers = "What do demonstrations and preferences teach a policy or reward model, and what do they leave out?"
+points = ["Why behavior-cloning errors accumulate over time", "Why DAgger queries the expert where the learner goes", "Why many rewards can explain the same behavior"]
+
+["05-post-training/deep-rl/imitation-and-rewards.md".en.lines]
+"behavior-cloning-has-a-direct-objective" = "BC needs no reward or trial and error, but it trains on expert states and runs on its own; after drifting, it has no recovery to copy."
+"why-errors-can-accumulate-over-time" = "If deviations cannot be undone, per-step error ε bounds cumulative loss by O(T²ε): one error spoils many later steps. It is a worst case."
+"more-data-can-still-teach-the-wrong-behavior" = "More of the same data won't fix a frame that hides the state, two valid moves averaged into straight ahead, or a shortcut cue."
+"dagger-labels-states-the-learner-visits" = "Run the learner, have the expert label the states it reaches, merge and retrain. It needs a queryable expert and safe data collection."
+"irl-infers-objectives-not-minds" = "Many rewards explain the same behavior, all zeros included. A model such as maximum entropy pins down reward differences, never the absolute level."
+"where-preference-based-rewards-can-go-wrong" = "Pairwise labels fix only reward differences, blurring quality with length and style. Policies exploit what labels miss; keep independent task checks."
+"how-does-one-preference-pair-update-a-reward-model" = "In the example the two score gradients are equal and opposite, yet shared weights can raise both. Adding 100 to both leaves the loss unchanged."
+"after-demonstrations-which-data-is-worth-adding" = "Match data to the failure: query the expert at deviated states, keep several valid actions, and collect independent outcomes when reward misleads."
+"connecting-back-to-language-models" = "SFT resembles imitation and RL learns from outcomes; neither replaces the other. Once basics work, ask what feedback adds beyond demonstrations."
+
+["05-post-training/deep-rl/llm-bridge.md".zh]
+answers = "RL 的动作、回合、奖励搬到 LLM 和长任务 agent 上，哪些直觉还成立？"
+points = ["奖励不能穿过采样求导，梯度从哪里来", "GRPO 的组内信号什么时候为零", "把片段边界误标成终止，信号会怎样变"]
+
+["05-post-training/deep-rl/llm-bridge.md".zh.lines]
+"_1" = "RL 的概念都能对上文本生成，但动作可以是 token 或一次工具调用；EOS、超时、工具失败是不同的结束。"
+"ppo-grpo" = "clipping 抑制这批数据上的过大更新，和参考 KL 不是一回事。GRPO 让同题几份回答互相比较，奖励全同就没有信号。"
+"token" = "逐 token 比值和整段比值不能混用。奖励不穿过采样求导，策略梯度改的是采到这个回答的概率。"
+"group-signal" = "组内奖励全同，减均值后没有任务梯度。例子里成功率 2% 或 98% 时，8 次一组只有约 15% 的组有差异。"
+"old-policyreference-modelreward-model" = "Old policy 采了这批数据，reference model 算 KL，reward model 打分，要分开记录。工具输出是观察，不是动作。"
+"memory" = "长上下文是一次读多少，长任务是要做多少次决策。摘要漏掉做决定要用的信息，多给奖励也补不回来。"
+"grpo-ppo" = "不一定：GRPO 不要求等长，难在完整尝试贵、只看成败太粗。Critic 的逐步估计不是因果证明，压缩上下文也不是终止。"
+"agent" = "别的 agent 也在学，你的转移和奖励就跟着变。集中训练、分散执行：Critic 训练时看联合信息，Actor 只用局部信息。"
+"reward" = "reward 涨了还要查独立的任务成功率、成本、新场景和 reward hacking；同一个 judge 既给奖励又评估，不算独立证据。"
+
+["05-post-training/deep-rl/llm-bridge.md".en]
+answers = "When RL moves to LLMs and long agent tasks, which ideas about actions, episodes and rewards still hold?"
+points = ["Where the gradient comes from when reward is just a number", "When GRPO's within-group signal is zero", "How marking a segment boundary as terminal flips the signal"]
+
+["05-post-training/deep-rl/llm-bridge.md".en.lines]
+"start-with-a-mapping" = "State, action, policy, reward and episode map onto text, but an action may be a token or a tool call, and EOS, timeout and tool failure differ."
+"what-ppo-and-grpo-estimate" = "PPO clipping curbs overlarge updates on the batch, unlike a reference KL. GRPO compares answers to the same prompt; equal rewards give no signal."
+"follow-three-tokens-through-an-update" = "Per-token and whole-sequence ratios are not interchangeable. The reward is not backpropagated; the gradient moves the sampled answer's probability."
+"group-signal" = "Equal rewards in a group leave no task gradient. In the example, at 2% or 98% success only about 15% of 8-sample groups vary at all."
+"old-policy-reference-model-and-reward-model-are-different-roles" = "The old policy sampled the batch, the reference anchors KL, the reward model scores; log them apart. Tool outputs are observations, not actions."
+"long-tasks-what-memory-changes" = "Long context is how much is read at once; long horizon is how many decisions follow. If a summary drops what decisions need, reward cannot fix it."
+"does-a-long-trajectory-require-replacing-grpo-with-ppo" = "Not necessarily: lengths may differ; the catch is costly repeats and a coarse final signal. Critic values are only estimates; compaction is not termination."
+"multiple-agents-make-the-environment-nonstationary" = "When other agents also learn, your transitions and rewards shift. Centralized training gives the Critic joint information; each Actor acts locally."
+"what-evidence-is-missing-when-reward-rises" = "Rising reward still needs checks on task success, cost, unseen cases and reward hacking. One judge for training and scoring is not independent evidence."
+
