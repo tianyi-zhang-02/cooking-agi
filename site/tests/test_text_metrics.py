@@ -1,4 +1,5 @@
 import math
+from fractions import Fraction
 from pathlib import Path
 import re
 import unittest
@@ -31,6 +32,26 @@ class TextMetricsTests(unittest.TestCase):
         self.assertEqual(score([], reference), 0)
         self.assertEqual(score(["unrelated"], reference), 0)
         self.assertEqual(score(["red"], ["red"], 2), 0)
+
+    def test_departure_table_matches_the_three_printed_answers(self):
+        reference = "the bus leaves at ten".split()
+        reference_counts = self.namespace["ngram_counts"](reference, 1)
+        for suffix in (".md", ".en.md"):
+            text = (ROOT / "07-evaluation" / ("text-metrics" + suffix)).read_text()
+            example = text.split('id="same-departure"', 1)[1].split("<details", 1)[0]
+            answers = re.findall(r"^- [ABC][:：]\s*`([^`]+)`", example, re.M)
+            rows = [line.strip("|").split("|")[1:] for line in example.splitlines()
+                    if line.startswith("| ") and any(metric in line for metric in ("BLEU-2", "ROUGE-1", "WER"))]
+            self.assertEqual((len(answers), len(rows)), (3, 3))
+            for index, answer in enumerate(answers):
+                with self.subTest(language=suffix, answer=answer):
+                    words = answer.split()
+                    counts = self.namespace["ngram_counts"](words, 1)
+                    matches = sum(min(counts.get(token, 0), count) for token, count in reference_counts.items())
+                    self.assertAlmostEqual(float(rows[0][index]), self.namespace["bleu_example"](words, reference), places=4)
+                    self.assertEqual(Fraction(rows[1][index].strip()), Fraction(matches, len(reference)))
+                    edits = self.namespace["edit_distance"](reference, words)
+                    self.assertEqual(Fraction(rows[2][index].strip()), Fraction(edits, len(reference)))
 
     def test_ngram_counts_clip_repetitions(self):
         counts = self.namespace["ngram_counts"]

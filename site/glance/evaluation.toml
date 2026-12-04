@@ -8,7 +8,7 @@ points = ["为什么一个平均分说明不了系统变好", "不同问题各�
 "_1" = "评估要回答的是：这个改动解决了原来的问题没有，又带来了什么新问题。只看一个总分回答不了。"
 "_2" = "例子里旅行 Agent 写得周到，却订错了酒店日期。格式、日期、能否预订、是否合偏好、长期满意，各要一种检查。"
 "_3" = "开评前写下目标、完成标准、不能破坏的条件、取舍和要分开看的切片。这些没定，分数再精确也没意义。"
-"_4" = "先读分层评估，看每种检查能回答什么；再读文本指标和 benchmark 怎么算、对照怎样公平、分数靠不靠得住，最后是让模型评分。"
+"_4" = "核心先读任务定义、文本指标和公平比较。分层检查、切片、模型裁判和线上评估按需深入。"
 
 ["07-evaluation/README.md".en]
 answers = "What it takes to believe a change improved a system, and the order to read this chapter's notes in."
@@ -18,7 +18,7 @@ points = ["Why one average score cannot show an improvement", "Which kind of che
 "first-define-what-improvement-means" = "Evaluation asks whether a change fixed the target behavior without causing a worse problem elsewhere. One total score cannot answer that."
 "why-one-average-score-is-not-enough" = "A fluent travel agent that books the wrong date shows why: format, dates, availability, preferences and satisfaction each need a different check."
 "first-write-down-what-good-means" = "Before evaluating, write down the goal, what counts as done, what must never break, the trade-offs and the slices to watch. Without them a score means nothing."
-"how-to-read-this-section" = "Start with the evaluation stack, then how text metrics and benchmarks score, how to compare fairly and whether a score holds up, and finally model judges."
+"how-to-read-this-section" = "Start with the task, text metrics and a fair comparison. Follow up on checks, slices, model judges or production monitoring when you need them."
 
 ["07-evaluation/benchmark-protocols.md".zh]
 answers = "选 benchmark 之前，怎样先定要比较什么、固定测试协议，再解释分数差异。"

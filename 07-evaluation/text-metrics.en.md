@@ -2,11 +2,39 @@
 
 [中文](text-metrics.md) · **English**
 
-> Last reviewed: 2026-10 · Prerequisite: [The evaluation stack](evaluation-stack.en.md)
+> Last reviewed: 2026-10 · Start here: [What counts as success?](README.en.md)
 
-The reference says “the valve is open”; the model says “the valve is not open.” Almost every word matches, but the meaning is reversed. Text metrics remain useful when we know what they count: overlapping words, order, edits, or the probability assigned to a fixed text.
+An answer can be a nearly perfect transcription and still send a passenger to the bus stop at the wrong time. Try scoring the same three replies before choosing a metric.
 
 ## Choose the comparison first
+
+<span id="same-departure"></span>
+
+The timetable says **10:00**. For this morning bus, the reference answer is `the bus leaves at ten`. Here are three possible replies, split on spaces exactly as printed:
+
+- A: `the bus leaves` — a sentence fragment with no time.
+- B: `the bus leaves at nine` — fluent, but an hour early.
+- C: `departure: 10:00` — the time a passenger needs, without a single word from the reference.
+
+Use unsmoothed, equally weighted BLEU-2. For ROUGE-1, count the share of reference words covered. Word error rate (WER) counts edits per reference word, so lower is better.
+
+<div class="compact-table" markdown="1">
+
+| Score | A | B | C |
+| --- | ---: | ---: | ---: |
+| BLEU-2 | 0.5134 | 0.7746 | 0 |
+| ROUGE-1 recall | 3/5 | 4/5 | 0/5 |
+| WER ↓ | 2/5 | 1/5 | 5/5 |
+| Correct time? | Missing | No | Yes |
+
+</div>
+
+All three text metrics favor B over C. For a **transcription** task, counting one substitution in B makes sense. For a **timetable question**, extract the time, allow equivalent forms such as “ten” and “10:00” in this morning context, and compare it with the timetable. The reference wording isn't the task.
+
+Why no perplexity (PPL) row? Keeping these three strings tells us nothing about the probabilities the model assigned to the reference tokens. The worked example later in the note starts with those probabilities instead.
+
+<details markdown="1">
+<summary>Which metric fits translation, summarization, or transcription?</summary>
 
 | Metric | What it compares | Useful for | Does not directly establish |
 | --- | --- | --- | --- |
@@ -16,7 +44,9 @@ The reference says “the valve is open”; the model says “the valve is not o
 | Edit distance / CER / WER | Substitutions, deletions, insertions | OCR and speech transcription | Whether a paraphrase is acceptable |
 | Perplexity | Probability of fixed evaluation text | Language-model fit | Usefulness of freely generated answers |
 
-The examples below use already-tokenized short sentences. `split()` is an English teaching convention, not a Chinese evaluation tokenizer.
+</details>
+
+The examples below use already-tokenized short sentences. `split()` is an English teaching convention, not a Chinese evaluation tokenizer. For checks beyond the wording of the reply, see [the evaluation stack](evaluation-stack.en.md).
 
 ## BLEU: repetition and short answers should not win
 

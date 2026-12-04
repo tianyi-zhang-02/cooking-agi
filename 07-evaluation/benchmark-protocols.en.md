@@ -8,6 +8,11 @@ This page is not a latest-model leaderboard. It gives a reusable process: choose
 
 ## 1. What question does each test answer?
 
+Say a report gives the morning bus time in a timetable and amends it in an appendix. Asking “What time does the timetable list?” tests lookup. Asking “Which time should a passenger use, and what changed?” requires both passages. Give both models the same report and the same question; pick a benchmark according to which of those tasks you care about.
+
+<details markdown="1">
+<summary>Choosing a test suite? Compare examples by task.</summary>
+
 | Question | Example reference | What remains to test |
 | --- | --- | --- |
 | Subject knowledge and multiple-choice reasoning | [MMLU](https://github.com/hendrycks/test); frontier models now exceed 90% (for example, Table 4 of the 2025-01 [DeepSeek-R1 report](https://arxiv.org/abs/2501.12948): OpenAI-o1-1217 at 91.8% and DeepSeek-R1 at 90.8%), so when it no longer separates models use [MMLU-Pro](https://arxiv.org/abs/2406.01574), [GPQA](https://arxiv.org/abs/2311.12022) or [HLE](https://arxiv.org/abs/2501.14249) | Open responses, citations, real tasks, contamination |
@@ -17,6 +22,8 @@ This page is not a latest-model leaderboard. It gives a reusable process: choose
 | Long-context lookup, tracing, aggregation | [RULER](https://arxiv.org/abs/2404.06654) | Ambiguous natural documents and actual workflows |
 | More complex realistic long-input tasks | [LongBench v2](https://arxiv.org/abs/2412.15204) | Your files, costs, and user requirements |
 | Helpful conversation | Human review or a calibrated judge | Separate stylistic preference, facts, and execution |
+
+</details>
 
 Multiple-choice accuracy is not conversational usefulness, and passing code tests does not establish security. HELM's useful framing is to evaluate [scenarios and multiple dimensions](https://arxiv.org/abs/2211.09110) together rather than rank all behavior with one number.
 
@@ -92,6 +99,19 @@ Maximum accepted context, context length retaining task quality, and context len
 ## 5. Are four more correct answers worth a model change?
 
 On 200 items, 160 versus 164 correct answers establishes a sample improvement of two percentage points. It does not yet identify which tasks improved, whether the change is stable, or its extra cost.
+
+Here is one set of paired results consistent with those totals. Each question appears in exactly one cell:
+
+<div class="compact-table" markdown="1">
+
+| Out of 200 questions | New model correct | New model wrong |
+| --- | ---: | ---: |
+| Old model correct | 154 | 6 |
+| Old model wrong | 10 | 30 |
+
+</div>
+
+The four extra correct answers are **ten fixes minus six new mistakes**. Read those sixteen questions first. If the six regressions all ask about corrections in an appendix, a higher overall score is little comfort to someone reading amended reports.
 
 Retain paired per-item results and use [paired comparisons](metric-robustness.en.md#paired-comparison) to estimate uncertainty. Questions derived from the same document should be grouped at a sensible unit rather than treated as independent. Repeated generation measures sampling variation; independent training runs measure training variation.
 
