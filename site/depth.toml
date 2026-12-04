@@ -25,7 +25,7 @@ deep = ["00-foundations/deep-dives/tokenizer-algorithms.md"]
 deep = ["00-foundations/core/README.md", "00-foundations/transformer-lab.md"]
 
 ["00-foundations/deep-dives/position-and-context.md"]
-deep = ["00-foundations/deep-dives/nope-and-order.md"]
+deep = ["00-foundations/deep-dives/nope-and-order.md", "00-foundations/deep-dives/latent-and-sparse-attention.md"]
 
 ["00-foundations/deep-dives/README.md"]
 deep = ["00-foundations/deep-dives/gated-attention.md", "00-foundations/deep-dives/gated-deltanet.md",

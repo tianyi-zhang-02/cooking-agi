@@ -4,11 +4,11 @@
 
 > 阅读时间：约 12 分钟 · 最近审阅：2026-10
 
-同样一句话，换一个 tokenizer，得到的 ID 序列可能就不一样长。比如把 `playing` 切成 `play` 和 `ing`，就需要两个编号，而不是给整个单词一个编号。这里的切分只是示意，但它说明了一个实际问题：分词方式会影响序列长度、计算量，也会影响没见过的词怎样表示。下面沿着文本输入的过程，看看分词、查表和对话模板各做了什么。
+一个英文单词占几个位置？要看分词器（tokenizer）。假设它把 `playing` 整个收进词表，就可能只占一个；切成 `play` 和 `ing`，就占两个。同样长的一段文字，送给模型的序列不一定一样长，计算量也会跟着变。
 
 ## 模型接收的是 Token ID {#token-id}
 
-文本不能直接送进神经网络。Tokenizer 先把字符串切成词表里的 token，再映射成整数 ID；模型通过 embedding table 查出对应向量，后续的神经网络计算就在向量上进行。ID 用来查表，并不是模型内部始终使用的表示。
+分词器交给模型的是一串整数。每个整数指向嵌入表（embedding table）的一行；模型取出那一行的向量来计算，并不拿编号本身做加减。
 
 ## 第一步：文本怎样被分成 Token {#token}
 
@@ -49,7 +49,7 @@ l o w e r </w>
 下一轮:      (lo, w) →  low
 ```
 
-这里假设两个词各出现一次；首轮 `(l, o)` 和 `(o, w)` 都出现两次，示例在并列时先选 `(l, o)`。训练阶段学到一份**有顺序的 merge rules**；编码阶段按同样顺序应用。它没有在查英语词根，只是在压缩当前语料里反复出现的字符串模式。[BPE 原论文 §3.2](https://aclanthology.org/P16-1162/)
+两个词各出现一次，所以首轮 `(l, o)` 和 `(o, w)` 都数到两次。这里并列时先选 `(l, o)`；合并后，`lo` 在两个词里都紧挨着 `w`，下一轮就能合出 `low`。训练留下的是这份**有先后顺序的合并规则**。给新词分词时沿用这个顺序，不再重数频率。[BPE 分词论文 §3.2](https://aclanthology.org/P16-1162/)
 
 想自己算两轮合并，或分清 BPE、WordPiece、Unigram 和 byte fallback，可以接着读[分词算法详解](../deep-dives/tokenizer-algorithms.md)。这页先把输入流程走完。
 
@@ -266,18 +266,14 @@ Tokenizer 结束于 `(B, T)`；神经网络从 `(B, T, d)` 开始。
 
 ## 继续阅读 {#_6}
 
-查表后，每个位置都有了向量，但还没有结合其他位置的信息。下一页看 [RNN 与 LSTM](recurrent-models.md)：从左往右处理序列时，怎样把前面读到的信息传下去？
+查表后，每个位置都有了向量，还没读到别的位置。想知道模型怎样记住前面读过的词，可以看 [RNN 与 LSTM](recurrent-models.md)；想沿 Transformer 主线读，跟着页底的「下一篇核心笔记」走就好。
 
 ## 快速学习：Tokenizer 在模型边界做什么 {#tokenizer}
 
 <details class="interview" markdown="1">
-<summary>从 text 到 IDs 的标准回答与一个关键误区</summary>
+<summary>对话模板、分词器、嵌入表，各管哪一步？</summary>
 
-**快速记忆**：Chat Template 先按约定格式排列不同角色的消息，Tokenizer 再把文本切成 token，转成整数 ID。Special tokens 也是词表中的 token，只是用来标记角色、消息边界等特殊位置。
-
-**参考回答**
-
-> 完整路径是 messages 经 chat template 变成带角色边界的文本，再由 tokenizer 变成 token IDs，最后通过 embedding lookup 得到连续向量。Transformer 从未直接看到字符串，也没有在架构中写死 system、user 或 assistant。
+**参考回答**：模板把“谁说了什么”排成模型见过的文本格式；分词器把文本变成 ID；嵌入表把 ID 变成向量。标明消息边界的特殊 token 也要走这条路。Transformer 看到的不是消息对象，架构本身也没有为 `system`、`user`、`assistant` 写死三套规则。
 
 <details markdown="1">
 <summary><b>深挖</b>：为什么 tokenizer 与 chat template 不能跨模型乱换？</summary>

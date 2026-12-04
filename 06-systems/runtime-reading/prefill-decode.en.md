@@ -8,7 +8,7 @@ Start with an ordinary causal Transformer: fixed weights, no speculative decodin
 
 ## Four inputs and three outputs: how many forwards? {#token-trace}
 
-Let the prompt contain four tokens, `A B C D`, and let the model generate `E F G`.
+The prompt is `A B C D`; the answer will be `E F G`. Start with an empty cache and process the prompt in one pass. Read across each row: which positions has the model processed, and which token has it just picked but not yet fed back in?
 
 | Phase | Input this step | Cached positions | New output |
 | --- | --- | --- | --- |
@@ -48,7 +48,9 @@ flowchart TD
 
 All four input tokens are already given. Each layer can compute their projections together while a causal mask restricts attention: A cannot attend to B, and B cannot attend to C. Parallel computation over known positions does not grant access to future positions.
 
-For one attention head, prefill has query length 4 and key/value length 4, with lower-triangular attention. At E, query length is 1 while key/value cover the four previous positions and E: five positions in total.
+Count the visible query–key pairs for one head. Prefill has four queries and four keys, but not all 16 pairs are allowed. A sees only A, B sees A and B, and so on: the lower triangle has $1+2+3+4=10$ pairs. Feed E back in and only E needs a new query. It sees A through E, or five pairs.
+
+Without the KV cache, running a full forward over A through E would give $1+2+3+4+5=15$ allowed pairs. **The last row is the same five pairs either way.** Caching saves recomputing the first four rows; it doesn't shorten E's context. These are logical pairs, not a GPU instruction count or a prediction of a threefold speedup. The last row computes:
 
 $$
 o_t=\operatorname{softmax}\!\left(\frac{q_tK_{\leq t}^{\mathsf T}}{\sqrt{d}}\right)V_{\leq t}.

@@ -31,19 +31,30 @@ async function check(page, base, path) {
   await toggle.click();
   const row = index.locator(`[data-deep-of="${await toggle.getAttribute('data-deep-toggle')}"]`).first();
   const link = row.locator('a');
-  await link.scrollIntoViewIfNeeded();
+  await link.evaluate(node => node.scrollIntoView({block:'center', behavior:'instant'}));
   const top = await row.evaluate(node => node.getBoundingClientRect().top);
-  for (const route of ['back', 'catalog']) {
-    await link.click();
+  for (const route of ['search/catalog', 'search/back', 'back', 'catalog']) {
+    if (route.startsWith('search/')) {
+      const search = page.locator('.topbar [data-search-open]');
+      const box = await search.boundingBox();
+      if (await page.evaluate(() => navigator.maxTouchPoints > 0))
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      const dialog = page.locator('.note-search[open]');
+      await dialog.locator('input').fill(await link.locator('strong').textContent());
+      await dialog.locator('a').filter({hasText: await link.locator('strong').textContent()}).first().click();
+    } else await link.click();
     await page.locator('.page-turn-context a').waitFor();
-    if (route === 'back') await page.goBack();
+    if (route.endsWith('back')) await page.goBack();
     else await page.locator('.page-turn-context a').click();
     await row.waitFor();
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
     await page.waitForFunction(({id, top}) => {
       const target = document.querySelector(`[data-topic-row][data-progress-id="${id}"]`);
       return target && Math.abs(target.getBoundingClientRect().top - top) < 55;
-    }, {id: await row.getAttribute('data-progress-id'), top});
+    }, {id: await row.getAttribute('data-progress-id'), top}, {timeout:4000}).catch(async error => {
+      throw new Error(`${path} ${route}: expected row at ${top}, got ${await row.evaluate(node => node.getBoundingClientRect().top)}`, {cause:error});
+    });
   }
   const bookmark = order[0];
   await page.evaluate(id => {

@@ -46,10 +46,13 @@ class ReleaseRoadmapTests(unittest.TestCase):
                              for category in nav['category']))
 
     def test_public_entry_points_link_to_the_version_and_plan(self):
+        origin = build.load_nav()['site']['origin'].rstrip('/')
         for filename, suffix in (('README.md', '.en'), ('README.zh.md', '')):
             source = (build.ROOT / filename).read_text()
+            body, _ = build.render_markdown(source)
+            links = {attrs.get('href') for tag, attrs in Markup(body).elements if tag == 'a'}
             for target in ('updates', 'roadmap'):
-                self.assertIn(f'(community/{target}{suffix}.md)', source)
+                self.assertIn(f'{origin}/community/{target}{suffix}.html', links, filename)
         contribution = (build.ROOT / 'CONTRIBUTING.md').read_text()
         self.assertIn('community/roadmap.md#contribute', contribution)
         self.assertIn('community/roadmap.en.md#contribute', contribution)
