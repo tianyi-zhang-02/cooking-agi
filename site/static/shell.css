@@ -358,6 +358,17 @@
   :root:root .prose .topic-row { grid-template-columns: 16px minmax(0, 1fr) auto 16px; }
   .topic-row-min { display: none; }
 }
+@media (max-width: 440px) {
+  :root:root .topbar { gap: 8px; padding-inline: 8px; }
+  :root:root .topbar-right { justify-content: flex-end; gap: 4px; }
+  :root:root .topbar .search-toggle:not([hidden]) {
+    flex: 0 0 44px; height: 44px; justify-content: center; margin: 0; padding: 0;
+  }
+}
+@media (max-width: 380px) {
+  :root:root .topbar-brand .brand-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root:root .topbar-brand .brand-short { display: inline; }
+}
 @media (prefers-reduced-motion: reduce) {
   :root:root .side, .lib-tree summary::before { transition: none; }
 }

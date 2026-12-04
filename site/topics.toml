@@ -205,12 +205,12 @@ notes = [
 [[topic.group]]
 zh = "预训练"
 en = "Pretraining"
-line_zh = "目标怎么算、数据怎么混、序列怎么拼，MTP 多学了什么，显存都花在哪"
-line_en = "The objective, the data mix, packing, what MTP adds, and where the memory goes"
+line_zh = "跟着两条天气记录，看下一个词怎么预测、文档边界怎么处理、不同长度的记录怎么一起算 loss。"
+line_en = "Follow two weather reports from next-token targets through document boundaries to the loss for one update."
 folders = ["learn/pretraining"]
 notes = [
-  "learn/pretraining/README.md", "00-foundations/deep-dives/language-model-objective.md",
-  "00-foundations/deep-dives/pretraining-pipeline.md", "00-foundations/deep-dives/multi-token-prediction.md",
+  "00-foundations/deep-dives/language-model-objective.md", "00-foundations/deep-dives/pretraining-pipeline.md",
+  "learn/pretraining/README.md", "00-foundations/deep-dives/multi-token-prediction.md",
   "00-foundations/deep-dives/precision-and-memory.md"
 ]
 

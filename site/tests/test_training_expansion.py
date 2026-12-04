@@ -55,6 +55,29 @@ def namespace_for(chapter, function_name=None):
 
 
 class TrainingExpansionTests(unittest.TestCase):
+    def test_packed_weather_reports_and_loss_means(self):
+        for suffix in (".md", ".en.md"):
+            with self.subTest(suffix=suffix):
+                packing = (ROOT / "00-foundations/deep-dives" / ("pretraining-pipeline" + suffix)).read_text()
+                example = packing.split('id="weather-pack"', 1)[1].split("</div>", 1)[0]
+                update = (ROOT / "learn/pretraining" / ("README" + suffix)).read_text()
+                self.assertIn('id="weather-update"', update)
+                reports = re.findall(r"`([a-z ]+ EOS)`", example)
+                self.assertEqual(len(reports), 2)
+                self.assertTrue(all(f"`{report}`" in update for report in reports))
+                lengths = [len(report.split()) for report in reports]
+                counts = [length - 1 for length in lengths]
+                self.assertEqual(counts, [2, 6])
+                separate = sum(counts)
+                packed = sum(lengths) - 1
+                cells = [row.strip("|").split("|")[-1].strip()
+                         for row in example.splitlines() if row.startswith("| ")][2:]
+                self.assertEqual(cells, [f"2 + 6 = {separate}", str(packed), f"2 + 6 = {separate}"])
+                sums = [4, 6]
+                self.assertIn(f"={sum(sums) / separate}$", update)
+                report_mean = sum(total / count for total, count in zip(sums, counts)) / len(counts)
+                self.assertIn(f"={report_mean}$", update)
+
     def test_scrollable_tables_contain_accessible_math_layer(self):
         stylesheet = (ROOT / "site/static/style.css").read_text()
         rules = re.findall(r"\.article-body \.table-wrap\s*\{([^}]+)\}", stylesheet)

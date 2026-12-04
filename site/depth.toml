@@ -48,6 +48,9 @@ deep = ["00-foundations/model-families/qwen-early.md"]
 deep = ["00-foundations/model-families/deepseek-v4.md"]
 
 # ---------------------------------------------------------------- pretraining
+["learn/pretraining/README.md"]
+deep = ["00-foundations/deep-dives/precision-and-memory.md"]
+
 ["00-foundations/deep-dives/pretraining-pipeline.md"]
 deep = ["00-foundations/deep-dives/multi-token-prediction.md"]
 

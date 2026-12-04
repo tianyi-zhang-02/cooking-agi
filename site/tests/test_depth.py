@@ -55,6 +55,20 @@ class DepthTests(unittest.TestCase):
                             between = keys[keys.index(parent) + 1:i]
                             self.assertTrue(all(topics.parent_of(other) == parent for other in between))
 
+    def test_pretraining_starts_with_the_three_notes_linked_in_each_intro(self):
+        topic = next(entry for entry in self.tree if entry["id"] == "pretraining")
+        first_group = topic["groups"][0]
+        expected = ["00-foundations/deep-dives/language-model-objective.md",
+                    "00-foundations/deep-dives/pretraining-pipeline.md", "learn/pretraining/README.md"]
+        core = [build.note_source(pair["zh"]) for pair in first_group["pairs"]
+                if not topics.parent_of(build.note_source(pair["zh"]))]
+        self.assertEqual(core, expected)
+        for suffix in (".md", ".en.md"):
+            with self.subTest(suffix=suffix):
+                intro = (Path(__file__).resolve().parents[2] / "topics" / ("pretraining" + suffix)).read_text()
+                links = re.findall(r"^\d+\. \[[^\]]+\]\(\.\./([^#)]+)(?:#[^)]*)?\)", intro, re.M)
+                self.assertEqual(links, [path.removesuffix(".md") + suffix for path in core])
+
     def test_topic_page_folds_deep_dives_under_their_core_note(self):
         for language in ("zh", "en"):
             with self.subTest(language=language):

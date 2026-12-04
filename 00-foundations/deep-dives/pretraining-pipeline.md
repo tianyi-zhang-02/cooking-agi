@@ -2,11 +2,25 @@
 
 **中文** · [English](pretraining-pipeline.en.md)
 
-> 最近审阅：2026-10 · 前置：[语言模型目标](language-model-objective.md) · 接着读：[一次训练](training-step.md)
+> 先读：[下一个词怎么预测](language-model-objective.md) · 接着看：[一次更新为什么有两个均值](../../learn/pretraining/README.md#weather-update)
 
-知道 next-token prediction 的公式以后，很容易把预训练理解成反复输入文本、计算 loss、更新参数。但两次训练即使用同一个模型、同一个目标，也可能学出很不一样的东西：文本选了什么、重复了多少遍、怎样拼成序列，都会改变模型实际看到的任务。
+<span id="weather-pack"></span>
 
-这篇跟着一份虚构的小语料走一次。数字只用于计算，不是推荐配方。
+现在有两条互不相关的天气记录：`rain stops EOS` 和 `wind from the west at noon EOS`。还是每个词算一个 token，EOS 也算，不加开头标记。两条记录总共十个位置；把它们放进同一行，会多学到什么？
+
+<div class="compact-table" markdown="1">
+
+| 记录怎么放 | `wind` 能看到 `rain` 吗？ | 计分目标数 |
+| --- | --- | ---: |
+| 分两行，各读各的 | 不能 | 2 + 6 = 8 |
+| 接成一段连续文本 | 能 | 9 |
+| 拼一行，但两条独立 | 不能 | 2 + 6 = 8 |
+
+</div>
+
+多出来的第九项是 **EOS → wind**。当作连续文本读，这项预测就该算；若要求两条记录独立，则要做两件事：不让注意力跨过边界，也不给这项预测计分。只做前一件，第一条记录的末位置仍然要猜第二条的开头。实现时不一定真的建一张大掩码；[NeMo 的 packing 文档](https://docs.nvidia.com/nemo-framework/user-guide/25.02/sft_peft/packed_sequence.html)演示了怎样把每段的边界直接交给注意力算子。
+
+想逐格看，可以跳到[拼接示意图](#packing-padding)，分别查「这个位置能看谁」和「它的预测算不算分」。也可以拿这八个目标直接算[一次更新的平均 loss](../../learn/pretraining/README.md#weather-update)。下面从语料的来源讲起：先清理和去重，再看每一类文本会读几遍。
 
 ## 先留下来源，再处理文本
 

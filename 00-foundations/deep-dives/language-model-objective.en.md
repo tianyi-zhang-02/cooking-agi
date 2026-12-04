@@ -4,7 +4,7 @@
 
 > Reading time: ~9 min · Last reviewed: 2026-10
 
-One answer has 20 valid tokens and another has 200. Averaging over all tokens gives the second answer ten times as many loss terms. Averaging within each answer and then across answers gives them equal weight. Even with the same model, the averaging method changes each sample's weight in training. [The numbers are worked out below](#dissection-one-cross-entropy-does-not-decide-what-matters-for-you).
+A weather report reads `rain stops`. Count each word as one token, append an end marker (EOS), and leave out the start marker. After `rain`, the target is `stops`; after `rain stops`, the target is EOS. Three positions give us only two predictions to score.
 
 ## Why do training and generation run at different rhythms? {#the-core-question-why-training-and-generation-run-at-different-rhythms}
 
@@ -12,14 +12,19 @@ Training and generation use the same parameterized distribution:
 
 $$p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t})$$
 
-First consider whether the target sequence is known. During training, the complete ground-truth sequence is available, so positions can be processed in parallel under a causal mask. During generation, the next token has not yet been chosen; the model must generate it before using it as context for subsequent predictions. The [roofline](../../12-infra/performance.en.md#roofline) explains the split in the table's “main bottleneck” row.
+Give the model the same prefix, `rain`. In training we have the rest of the report, so we can score both predictions in one pass. A causal mask keeps each position from seeing its answer. In generation there is no answer key: if the model picks `falls` second, the third word has to follow `rain falls`.
 
-| | training / prefill | autoregressive decode |
+<div class="compact-table" markdown="1">
+
+| Stage | What's known? | What happens? |
 | --- | --- | --- |
-| Input | a whole span of known tokens | the one or few most recently generated tokens |
-| attention | parallel under a causal mask | queries the historical KV cache |
-| Main bottleneck | compute, activation memory | memory bandwidth, cache, number of serial steps |
-| Sources of error | data and objective | additionally, sampling and error accumulation |
+| Training | The whole report | Predict in parallel. Each target is one place to the right of its input. |
+| Inference: prefill | The supplied prompt | Process the prompt in parallel and build the KV cache. The last position gives the next-token distribution. |
+| Inference: decode | The prefix and the token just chosen | Read the cached keys and values to predict and pick the next token. |
+
+</div>
+
+Training saves or recomputes activations for the backward pass. A long prefill is often compute-bound; small-batch decode often waits on memory reads, and each step depends on the last choice. A [roofline estimate](../../12-infra/performance.en.md#roofline) helps tell which limit matters for a particular device, length and batch.
 
 ## Cross-entropy does not decide “what matters” for you {#dissection-one-cross-entropy-does-not-decide-what-matters-for-you}
 
@@ -29,7 +34,7 @@ $$\ell_t=-\log p_\theta(y_t\mid x_{\le t})$$
 
 Here $y_t=x_{t+1}$ is the true token after position $t$. The gradient with respect to the logits is $p-e_{y_t}$, where $e_{y_t}$ is the one-hot vector for $y_t$. When losses are summed over all positions, frequent tokens and long samples contribute more terms. Data mixing, sample weighting, and loss masking therefore shape the training objective; they are not merely implementation details.
 
-Return to the two answers from the opening. Suppose the short answer (20 tokens) has a mean per-token loss of 1.0 and the long answer (200 tokens) has 2.0:
+How much more say does a long answer get than a short one? Suppose a 20-token answer has a mean loss of 1.0 and a 200-token answer has a mean loss of 2.0:
 
 | How you average | Calculation | Result |
 | --- | --- | ---: |
@@ -78,4 +83,4 @@ Incremental decoding must agree with a one-shot forward pass within numerical to
 
 SFT, preference learning, and RL do not switch to a different kind of model. On the same autoregressive distribution they change: where the training samples come from, which tokens count toward the loss, how different outputs are compared, and how the return is assigned across a whole trajectory.
 
-Continue with [Post-Training](../../05-post-training/README.en.md).
+Next, [pack this report next to a second one](pretraining-pipeline.en.md#weather-pack). For instruction and preference data instead, see [post-training](../../05-post-training/README.en.md).

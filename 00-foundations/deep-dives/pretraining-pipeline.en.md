@@ -2,11 +2,25 @@
 
 [中文](pretraining-pipeline.md) · **English**
 
-> Last reviewed: 2026-10 · Prerequisite: [LM objectives](language-model-objective.en.md) · Next: [one training step](training-step.en.md)
+> Prerequisite: [next-token prediction](language-model-objective.en.md) · Next: [one update, two means](../../learn/pretraining/README.en.md#weather-update)
 
-Once next-token prediction makes sense, pretraining can seem to be a loop of processing text, computing loss, and updating parameters. Yet identical models and objectives can learn different things because the documents, repetitions, and sequence boundaries differ.
+<span id="weather-pack"></span>
 
-We will follow a fictional small corpus. The numbers illustrate the accounting; they are not a recommended recipe.
+Suppose two independent weather reports arrive: `rain stops EOS` and `wind from the west at noon EOS`. As before, each word and each EOS counts as one token; there is no start marker. The reports occupy ten positions however we lay them out. What changes if we put them in the same row?
+
+<div class="compact-table" markdown="1">
+
+| Layout | Can `wind` attend to `rain`? | Scored targets |
+| --- | --- | ---: |
+| Separate rows | No | 2 + 6 = 8 |
+| One continuous stream | Yes | 9 |
+| Packed, independent reports | No | 2 + 6 = 8 |
+
+</div>
+
+The ninth prediction is **EOS → wind**. In a continuous stream that is a real training target. To keep the reports independent, block attention across the boundary **and** drop that target from the loss. Doing only the first still asks the last position of the first report to predict the opening word of the second. A kernel can take sequence lengths instead of a full attention mask; [NeMo's packing guide](https://docs.nvidia.com/nemo-framework/user-guide/25.02/sft_peft/packed_sequence.html) shows how.
+
+For the position-by-position [packing diagram](#packing-is-more-than-reducing-padding), keep these two checks in mind: what can the position see, and does its prediction count? Or take the eight independent targets straight to [one training update](../../learn/pretraining/README.en.md#weather-update). The rest of this note works backward to where a corpus comes from, then follows it through mixing, packing and training.
 
 ## Preserve provenance before transforming text
 

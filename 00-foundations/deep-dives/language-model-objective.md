@@ -4,7 +4,7 @@
 
 > 阅读时间：约 9 分钟 · 最近审阅：2026-10
 
-一条答案有 20 个有效 token，另一条有 200 个。如果 loss 按所有 token 平均，后者就贡献十倍的位置数；如果先分别求平均再按样本平均，两条答案权重一样。即使模型不变，平均方式也会改变不同样本在训练中的权重。[下面算一遍](#cross-entropy)。
+天气记录只写了 `rain stops`。假设每个词是一个 token，末尾加结束标记 EOS，不加开头标记。读到 `rain` 时，正确答案是 `stops`；读到 `rain stops` 时，正确答案是 EOS。记录有三个位置，却只给了两个可以打分的预测。
 
 <span id="_1"></span>
 
@@ -14,14 +14,19 @@
 
 $$p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t})$$
 
-这里先看目标序列是否已知。训练时，整条真实序列已经可用，各位置可以在 causal mask 的约束下并行计算；生成时，下一个 token 还没确定，模型需要先生成它，再把它作为后续预测的上下文。下表“主要瓶颈”一行为什么这样分，可以用 [roofline](../../12-infra/performance.md#roofline) 算出来。
+给模型同样的前缀 `rain`。训练时我们手里有原文，可以一次算出两个位置的预测，再跟原文核对；因果掩码（causal mask）不让预测位置偷看右边的答案。生成时没有标准答案：如果第二个词选了 `falls`，第三个词就得接着 `rain falls` 往下写。
 
-| | 训练 / prefill | autoregressive decode |
+<div class="compact-table" markdown="1">
+
+| 阶段 | 哪些词已经知道？ | 这一步做什么？ |
 | --- | --- | --- |
-| 输入 | 一整段已知 token | 最新生成的一个或少量 token |
-| attention | causal mask 下并行 | 查询历史 KV cache |
-| 主要瓶颈 | compute、activation memory | memory bandwidth、cache、串行步数 |
-| 误差来源 | 数据与目标 | 还多了 sampling 与错误累积 |
+| 训练 | 整条记录 | 并行算各位置的预测，和右边一格的目标算 loss。 |
+| 推理：prefill | 用户给的整段前缀 | 并行处理前缀，建好 KV cache；末位置给出下一个词的分布。 |
+| 推理：decode | 前缀和刚选出来的词 | 读取已有的 KV cache，算下一个词的分布，再选词。 |
+
+</div>
+
+训练要保存或重算反向传播用的激活。长前缀的 prefill 往往受计算量限制；小 batch 的 decode 则常常在等显存读数，而且一步要等上一步选完词。实际瓶颈取决于硬件、序列长度和 batch，可以用 [roofline](../../12-infra/performance.md#roofline) 核对。
 
 ## Cross-entropy 没有替你决定“什么重要” {#cross-entropy}
 
@@ -31,7 +36,7 @@ $$\ell_t=-\log p_\theta(y_t\mid x_{\le t})$$
 
 这里 $y_t=x_{t+1}$ 是位置 $t$ 之后的真实 token。对 logits 的梯度是 $p-e_{y_t}$，其中 $e_{y_t}$ 是 $y_t$ 的 one-hot 向量。把所有位置的 loss 相加时，频繁 token 和长样本会贡献更多项。因此，数据混合、样本加权（sample weighting）与 loss masking 都会影响训练目标，不能只把它们当作脚本里的实现细节。
 
-回到开头的两条答案。设短答案（20 个 token）每个 token 的平均 loss 是 1.0，长答案（200 个 token）是 2.0：
+一条长答案会不会压过一条短答案？设短答案有 20 个有效 token，平均 loss 是 1.0；长答案有 200 个，平均 loss 是 2.0：
 
 | 怎么平均 | 算式 | 结果 |
 | --- | --- | ---: |
@@ -82,4 +87,4 @@ $$\text{PPL}=\exp\!\left(\frac{1}{N}\sum_t \ell_t\right)$$
 
 SFT、preference learning 与 RL 并没有换一种模型。它们在同一个自回归分布上改变：训练样本来自哪里、哪些 token 计入 loss、不同输出如何被比较、回报如何分配给整条 trajectory。
 
-继续读 [Post-Training](../../05-post-training/)。
+下一步，把这条天气记录和另一条[拼进同一个序列](pretraining-pipeline.md#weather-pack)。如果想换到指令和偏好数据，再读[后训练](../../05-post-training/)。

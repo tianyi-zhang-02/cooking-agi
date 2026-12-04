@@ -5,7 +5,7 @@ answers = "训练和生成怎样用同一个 next-token 分布，loss 怎样平�
 points = ["按 token 平均和按样本平均，权重差在哪", "为什么不同 tokenizer 的 PPL 不能直接比", "想用 RL 改善生成之前，先排除哪几类原因"]
 
 ["00-foundations/deep-dives/language-model-objective.md".zh.lines]
-"_2" = "训练时整条序列已知，各位置可以并行算；生成要先采出下一个 token 才能往下走，瓶颈变成显存带宽和串行步数。"
+"_2" = "训练可以并行核对两个目标；生成时如果选了 falls，下一步就得接着 rain falls 往下写。"
 "cross-entropy" = "平均方式决定样本权重：按 token 平均，200 个 token 的答案权重是 20 个的十倍。跨 tokenizer 比较用 bpb，不用 PPL。"
 "_3" = "训练在真实前缀上预测，生成接着自己的输出写，一步错可能越走越偏。上 RL 前，先排除数据、mask、模板和采样的问题。"
 "cache" = "增量解码要和一次完整前向在容差内一致。位置、mask 或 K/V 顺序错了，文本可能照样通顺，所以要逐步比 logits。"
@@ -16,14 +16,14 @@ answers = "How training and generation use the same next-token model, and how av
 points = ["How token-mean and sample-mean averaging weight samples", "Why perplexity cannot be compared across tokenizers", "What to rule out before using RL to fix generation"]
 
 ["00-foundations/deep-dives/language-model-objective.md".en.lines]
-"the-core-question-why-training-and-generation-run-at-different-rhythms" = "Training knows every token and runs positions in parallel; generation picks one token at a time, limited by memory bandwidth and serial steps."
+"the-core-question-why-training-and-generation-run-at-different-rhythms" = "Training scores both targets in parallel. If generation picks falls instead of stops, the next prediction has to follow rain falls."
 "dissection-one-cross-entropy-does-not-decide-what-matters-for-you" = "Averaging decides sample weight: by token, a 200-token answer counts ten times a 20-token one. Across tokenizers, compare bits per byte, not perplexity."
 "dissection-two-training-uses-the-true-prefix-generation-depends-on-the-models-own-output" = "Training sees the true prefix; generation continues its own output and can drift. Before RL, rule out data, mask, template and sampling problems."
 "the-correctness-floor-a-cache-is-not-fine-as-long-as-it-runs-it-must-be-equivalent" = "Incremental decoding must match a full forward pass. A wrong position, mask or K/V order can still read fluently, so compare logits step by step."
 "what-post-training-actually-changes" = "SFT, preference learning and RL keep the same model; they change the data source, the scored tokens, how outputs compare and how return is assigned."
 
 ["00-foundations/deep-dives/pretraining-pipeline.md".zh]
-answers = "一堆文本怎样变成预训练更新，哪些看似实现细节的选择会改变模型学到的东西。"
+answers = "两条记录拼在一起，哪些词能互相看，哪几项预测该计分？"
 points = ["混合比例怎样决定每类数据被重复几遍", "attention mask 和 loss mask 各管什么", "续训要存哪些状态，才算接上同一次训练"]
 
 ["00-foundations/deep-dives/pretraining-pipeline.md".zh.lines]
@@ -35,7 +35,7 @@ points = ["混合比例怎样决定每类数据被重复几遍", "attention mask
 "_5" = "续训要一起存 optimizer、调度、随机状态和数据位置。扩规模前先查：小 batch 能拟合，续训一步与连续训练一致。"
 
 ["00-foundations/deep-dives/pretraining-pipeline.md".en]
-answers = "How text becomes pretraining updates, and which small-looking choices change what the model learns."
+answers = "When two reports share a row, which tokens can see each other and which predictions count?"
 points = ["How mixture weights set how often each source repeats", "What the attention mask and the loss mask each control", "What to save so a resumed run continues the same trajectory"]
 
 ["00-foundations/deep-dives/pretraining-pipeline.md".en.lines]
@@ -161,7 +161,7 @@ points = ["Why an option never shown cannot count as disliked", "The five most c
 "the-questions-i-now-ask-first" = "Before counting rows, ask which policy produced the data, who was never recorded, how far the signal is from the goal, and what a model would exploit."
 
 ["learn/pretraining/README.md".zh]
-answers = "从文本到一次可靠的更新，这一章按什么顺序读，出了 NaN 或 OOM 先查哪里。"
+answers = "两个 microbatch 长短不同，怎样累积梯度才等价于把八个目标一起算？"
 points = ["按 token 平均和按序列平均为什么是两个目标", "BF16、重算、FSDP、TP 各改的是哪一层", "loss 变 NaN、反向 OOM 时先查哪里"]
 
 ["learn/pretraining/README.md".zh.lines]
@@ -171,11 +171,11 @@ points = ["按 token 平均和按序列平均为什么是两个目标", "BF16、
 "_4" = "用固定的小 batch 跑通一次更新，每次只改一个条件，比较输出、梯度和更新是否在容差内一致，再扩大规模。"
 
 ["learn/pretraining/README.md".en]
-answers = "How to read this chapter, from text to a reliable update, and what to check first when training breaks."
+answers = "How do two backward passes give the same update as scoring all eight targets together?"
 points = ["Why token mean and sequence mean are different objectives", "What BF16, recomputation, FSDP and TP each change", "Where to look first for a NaN loss or a backward OOM"]
 
 ["learn/pretraining/README.md".en.lines]
 "first-understand-one-small-step-on-one-device" = "Get one update right on one device: two sequences give 1.25 by token mean and 1.5 by sequence mean. Fix target, mask and denominator before speed."
-"then-consider-precision-memory-and-multiple-devices" = "BF16 changes number format, recomputation what is stored, FSDP where state lives, TP how a matmul is split. All save memory; none replaces another."
+"then-consider-precision-memory-and-multiple-devices" = "BF16 changes number format, recomputation changes which activations are saved, and FSDP and TP split different parts of the workload."
 "chapter-contents" = "Three groups: objective, data pipeline, one training step and multi-token prediction; then precision, memory and many GPUs; then scaling laws."
 "put-it-to-use" = "Run one update on a fixed tiny batch, change one condition at a time, and check outputs, gradients and the update agree before scaling up."
