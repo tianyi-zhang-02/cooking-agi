@@ -69,6 +69,7 @@ answers = "attention 权重怎样由 Q、K 算出，哪些位置要遮住，多�
 points = ["为什么缩放用每个头的 d_k，而不是 d_model", "mask 为什么要在 softmax 之前加", "多头为什么不加参数，却多出几套注意力权重"]
 
 ["00-foundations/core/multi-head-attention.md".zh.lines]
+"compare-heads" = "同一层保留 8 个查询头，把 KV 头从 8 个减到 2 个，每个 token 新增的缓存就只要四分之一。"
 "_2" = "输出是 value 的加权平均，权重来自 query 和 key 的匹配；多个头各算一份再拼接，分工不是预先指定的。"
 "attention-matrix" = "五步：Q、K 两两打分，mask 删掉不许读的位置，逐行 softmax，再加权汇总 V。Q、K 只定权重，被取出的是 V。"
 "_3" = "没有 attention dropout 时，单个头在 W_O 之前输出的是 value 的凸组合；权重随输入变化，不是固定平均。"
@@ -86,6 +87,7 @@ answers = "Where attention weights come from, which positions get masked, and ho
 points = ["Why the scale uses each head's d_k, not d_model", "Why the mask goes in before the softmax", "How heads add attention patterns without adding parameters"]
 
 ["00-foundations/core/multi-head-attention.md".en.lines]
+"compare-heads" = "Keep all eight query heads but share two KV heads instead of keeping eight: each new token adds a quarter as much cache in this layer."
 "the-core-computation-match-and-aggregate-information" = "Each query averages the values, giving more weight to positions whose keys match it. Heads do this separately; their roles are not assigned."
 "what-the-attention-matrix-represents" = "Five steps: score every Q–K pair, mask forbidden positions, softmax each row, then weight and sum V. Q and K only set the weights; V is what is read."
 "what-a-single-head-computes" = "Without attention dropout, one head's output before W_O is a convex combination of values, with weights that change with the input."
@@ -112,7 +114,7 @@ points = ["为什么用 subword，而不按单词或字符切", "BPE 怎样从�
 "_3" = "Tokenizer 交出形状为 (B, T) 的 ID，embedding 查表后变成 (B, T, d)，神经网络从这里接手。"
 "_4" = "用纯 Python 训练迷你 BPE：换一份语料，同一句话就切成不同的 token；没见过的字符会变成 `<unk>`。"
 "_5" = "三道题：检查你能否说清新词怎样拆开、换 tokenizer 为什么改变推理成本、ID 在哪一步变成向量。"
-"tokenizer" = "面试版：消息经模板变成文本，再变成 ID 和向量。模板和词表属于具体 checkpoint，不能跨模型乱换。"
+"tokenizer" = "模板排好消息，分词器给出 ID，嵌入表把 ID 换成向量。换 checkpoint 时要核对模板和词表。"
 
 ["00-foundations/core/tokenization.md".en]
 answers = "How text or a conversation becomes token IDs, and then the vectors the model starts computing on."
@@ -128,7 +130,7 @@ points = ["Why subwords, rather than words or characters", "How BPE learns an or
 "connecting-the-output-shapes-to-the-neural-network" = "The tokenizer hands over IDs shaped (B, T); the embedding lookup makes them (B, T, d), where the network takes over."
 "experiment-compare-different-tokenizations" = "Train a tiny BPE in plain Python: change the corpus and the same sentence splits differently; unseen characters become `<unk>`."
 "self-check" = "Three questions: can you explain how a new word is split, why a new tokenizer changes inference cost, and where IDs become vectors?"
-"quick-learning-what-a-tokenizer-does-at-the-model-boundary" = "The interview version: a template turns messages into text, then IDs, then vectors. Templates and vocabularies belong to one checkpoint."
+"quick-learning-what-a-tokenizer-does-at-the-model-boundary" = "The template formats messages, the tokenizer assigns IDs, and the embedding table supplies vectors. A new checkpoint may need a different template."
 
 ["00-foundations/core/ffn-and-gates.md".zh]
 answers = "Attention 之后的 FFN 对每个位置做了什么，SwiGLU 的门又多了什么。"

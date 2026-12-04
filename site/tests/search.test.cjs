@@ -50,10 +50,10 @@ function mount(language = 'en') {
     };
   }
   const dialog = element('dialog'), input = element('input'), results = element('ol');
-  const empty = element(), status = element(), close = element('button'), body = element();
+  const empty = element(), status = element(), close = element('button'), body = element(), more = element('button');
   const opener = element('button');
   const scopes = ['current', 'all'].map(searchScope => element('button', {searchScope}));
-  dialog.querySelector = selector => ({input, ol: results, '.note-search-empty': empty,
+  dialog.querySelector = selector => ({input, ol: results, '.note-search-empty': empty, '.note-search-more': more,
     '[role=status]': status, '.note-search-close': close, '.note-search-body': body}[selector]);
   dialog.querySelectorAll = selector => selector === '[data-search-scope]' ? scopes :
     [close, input, ...scopes, ...results.querySelectorAll('a'), ...empty.querySelectorAll('button')];
@@ -81,7 +81,7 @@ function mount(language = 'en') {
     const targetLanguage = request.url.match(/search-index\.(zh|en)\.json/)[1];
     request.resolve({ok: true, json: async () => items.filter(item => item.l === targetLanguage)});
   }
-  return {dialog, input, results, empty, status, close, opener, scopes, requests, document, type, answer, flush};
+  return {dialog, input, results, empty, status, close, more, opener, scopes, requests, document, type, answer, flush};
 }
 
 function textOf(node) {
@@ -244,11 +244,21 @@ test('Escape closes the search field without first clearing the query', async ()
   assert.equal(page.document.activeElement, page.opener);
 });
 
-test('result counts reflect the full index rather than only the displayed twenty', async () => {
+test('broad searches start with six results and can reach the last match without duplicates', async () => {
   const many = Array.from({length: 25}, (_, position) => ({...notes[0], u: `core/lora-${position}.en.html`}));
   const page = await search('LoRA', 'en', many);
-  assert.equal(page.status.textContent, '25 notes · Showing the first 20');
-  assert.equal(page.results.querySelectorAll('a').length, 20);
+  assert.equal(page.status.textContent, '25 notes · Showing 6');
+  assert.equal(page.results.querySelectorAll('a').length, 6);
+  page.more.onclick();
+  assert.equal(page.input.getAttribute('aria-activedescendant'), 'note-search-option-6');
+  assert.equal(page.status.textContent, '25 notes · Showing 12');
+  for (let batch = 0; batch < 3; batch++) page.more.onclick();
+  assert.equal(page.more.hidden, true);
+  assert.equal(page.status.textContent, '25 notes');
+  assert.equal(new Set(page.results.querySelectorAll('a').map(result => result.href)).size, 25);
+  page.type('zzunknown');
+  await tick();
+  assert.equal(page.more.hidden, true);
 });
 
 // ranking: the title decides, spacing does not matter, a deep dive follows the core notes, ties keep reading order
@@ -266,6 +276,9 @@ test('a query written with a space finds the title written without one', () => {
 test('a Latin query does not match inside a longer word of a title', () => {
   const items = [note('x.en.html', 'Exploration and uncertainty', 'bandits'), note('l.en.html', 'LoRA and QLoRA', 'adapters')];
   assert.deepEqual(ranked(items, 'lora'), ['l.en.html']);
+  const infra = note('systems.en.html', 'ML and LLM systems', 'data collection');
+  const latent = note('latent.en.html', 'MLA and sparse attention', 'cache layout', {x: 1});
+  assert.deepEqual(ranked([infra, latent], 'MLA'), ['latent.en.html']);
 });
 
 test('a deep dive comes after core notes that match as well, but before notes that only mention it', () => {
@@ -281,4 +294,10 @@ test('notes that tie keep their reading order', () => {
   const items = [note('review.en.html', 'Quantization: review', 'quantization in review', {o: 9}),
                  note('overview.en.html', 'Quantization: what fewer bits buy', 'quantization', {o: 4})];
   assert.deepEqual(ranked(items, 'quantization'), ['overview.en.html', 'review.en.html']);
+});
+
+test('an exact title beats a broader core note with the same opening words', () => {
+  const items = [note('guide.en.html', 'Sparse attention in practice', 'sparse attention'),
+                 note('deep.en.html', 'Sparse attention', 'scores', {x: 1})];
+  assert.equal(ranked(items, 'Sparse attention')[0], 'deep.en.html');
 });

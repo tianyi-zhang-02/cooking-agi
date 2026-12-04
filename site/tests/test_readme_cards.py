@@ -1,7 +1,9 @@
 """README cards and hero: standalone SVGs GitHub can show as images."""
 from pathlib import Path
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import date
 import urllib.error
@@ -91,15 +93,37 @@ class ReadmeCardTests(unittest.TestCase):
 
 class ContributorIdentityTests(unittest.TestCase):
     def test_one_entry_per_person_through_mailmap(self):
-        # Michael Wang (Juggernaut0825) also committed as "Zijian Wang"; .mailmap makes it one person,
-        # for authors and for Co-authored-by credits alike
-        offline = mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline"))
-        with offline:
-            people = build.contributors("tianyi-zhang-02/cooking-agi")
-        names = [p["name"] for p in people]
-        self.assertNotIn("Zijian Wang", names)
-        self.assertEqual(names.count("Michael Wang"), 1)
-        self.assertEqual(next(p for p in people if p["name"] == "Michael Wang")["login"], "Juggernaut0825")
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "full"
+            shallow = Path(tmp) / "shallow"
+            subprocess.run(["git", "init", "-q", str(source)], check=True)
+            mailmap = (ROOT / ".mailmap").read_text()
+            record = re.search(r"^(Michael Wang <[^>]+>) (Zijian Wang <[^>]+>)$", mailmap, re.M)
+            self.assertIsNotNone(record)
+            canonical, alias = record.groups()
+            (source / ".mailmap").write_text(mailmap)
+            subprocess.run(["git", "add", ".mailmap"], cwd=source, check=True)
+            for author, message in [
+                ("Earlier Author <earlier@example.org>", "Older commit"),
+                ("Another Writer <writer@example.org>", f"Shared work\n\nCo-authored-by: {alias}"),
+                (alias, f"One person, two signatures\n\nCo-authored-by: {canonical}"),
+            ]:
+                subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.org",
+                                "-c", "commit.gpgSign=false", "-c", "core.hooksPath=/dev/null", "commit",
+                                "-q", "--allow-empty", "--author", author, "-m", message], cwd=source, check=True)
+            subprocess.run(["git", "clone", "-q", "--depth=2", source.as_uri(), str(shallow)], check=True)
+            for checkout in (source, shallow):
+                with self.subTest(checkout=checkout.name), mock.patch.object(build, "ROOT", checkout), \
+                        mock.patch.object(build, "crew_countries", return_value={}), \
+                        mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
+                    self.assertEqual(build.git("rev-parse", "--is-shallow-repository"), str(checkout == shallow).lower())
+                    people = build.contributors("example/notes")
+                    names = [person["name"] for person in people]
+                    self.assertEqual("Earlier Author" in names, checkout == source)
+                    self.assertNotIn("Zijian Wang", names)
+                    self.assertEqual(names.count("Michael Wang"), 1)
+                    person = next(person for person in people if person["name"] == "Michael Wang")
+                    self.assertEqual((person["login"], person["commits"]), ("Juggernaut0825", 2))
 
 
 class ReadmeHeroTests(unittest.TestCase):

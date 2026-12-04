@@ -42,6 +42,8 @@ python site/build.py --serve
 
 打开 <http://localhost:8000>。改动布局或交互时，同时看看手机宽度、键盘操作和另一种语言。只有 main 会部署，PR 检查不会发布站点。
 
+浅克隆可以预览。贡献者名单按本地可见的提交和共同作者记录归并；历史不全时，名单和参与日期也可能不全。需要核对完整名单时，在浅克隆里运行 `git fetch --unshallow` 再构建。发布流程已经取了完整历史。
+
 新增导航 group 或调整 reviewer 时，修改 `site/collaboration.toml`，然后运行 `python site/collaboration.py --write`，把生成的 `.github/CODEOWNERS` 一起提交。**配置文件不授予 GitHub 权限**；新 reviewer 须本人同意，并由仓库所有者确认相应权限后再加入。审核配置、构建和协作规则由维护者审核。
 
 ## 署名与参与
@@ -101,6 +103,8 @@ python site/build.py --serve
 ```
 
 Visit <http://localhost:8000>. For UI changes, check narrow screens, keyboard navigation, and both languages. Only main deploys; PR checks do not publish the site.
+
+A shallow clone is fine for a preview. The contributor list combines authors and co-authors from the available commits, so people or participation dates may be missing. To audit the full list, run `git fetch --unshallow` in a shallow checkout and rebuild. The publishing workflow already fetches the full history.
 
 For new navigation groups or reviewers, update `site/collaboration.toml`, run `python site/collaboration.py --write`, and include the generated `.github/CODEOWNERS` in the PR. **Configuration does not grant GitHub access.** Reviewers must consent and the owner must verify their permissions first. Maintainers review changes to collaboration rules, reviewer configuration, and builds.
 

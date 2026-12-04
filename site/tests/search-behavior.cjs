@@ -33,7 +33,8 @@ function mount(language = 'zh', prefix = '../') {
   const empty = element(), status = element(), close = element('button'), body = element();
   const opener = element('button');
   const scopes = ['current', 'all'].map(searchScope => element('button', {searchScope}));
-  dialog.querySelector = selector => ({input, ol: results, '.note-search-empty': empty,
+  const more = element('button');
+  dialog.querySelector = selector => ({input, ol: results, '.note-search-empty': empty, '.note-search-more': more,
     '[role=status]': status, '.note-search-close': close, '.note-search-body': body}[selector]);
   dialog.querySelectorAll = () => scopes;
   document = element('document');

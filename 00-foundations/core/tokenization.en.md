@@ -4,11 +4,11 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-Different tokenizers can turn the same sentence into sequences of different lengths. A tokenizer that splits `playing` into `play` and `ing` uses two IDs rather than one for the whole word. This is an illustrative split, but the consequences are practical: tokenization affects sequence length, computation, and how unfamiliar words are represented. We will follow a text input through tokenization, embedding lookup, and chat formatting.
+How many positions does `playing` take up? A tokenizer might keep the word whole or split it into `play` and `ing`. That's one position or two for exactly the same text. The split matters because the model does work for each position.
 
 ## The model receives token IDs {#the-model-receives-token-ids}
 
-The neural network cannot process a text string directly. A tokenizer splits the string into vocabulary tokens and maps them to integer IDs. The model then looks up vectors in an embedding table and performs subsequent computations on those vectors. IDs select the embeddings; they are not the representation used throughout the network.
+The tokenizer hands the model a list of integers. Each integer points to a row in the embedding table. The network works with the vector in that row, not the numerical value of the ID.
 
 ## Step 1: how text is split into tokens {#step-1-how-text-is-split-into-tokens}
 
@@ -49,7 +49,7 @@ most frequent pair: (l, o)  →  lo
 next round:         (lo, w) →  low
 ```
 
-Assume each word occurs once. In the first round, `(l, o)` and `(o, w)` both occur twice; this example breaks the tie in favor of `(l, o)`. Training learns an **ordered list of merge rules**; encoding applies them in the same order. BPE is not looking up English word roots; it is compressing recurring string patterns. [Original BPE paper, §3.2](https://aclanthology.org/P16-1162/)
+Each word occurs once, so both `(l, o)` and `(o, w)` have a count of two. Break the tie in favor of `(l, o)`. Now `lo` sits next to `w` in both words, so the next merge produces `low`. Training saves that **ordered list of merges**. When encoding a new word, the tokenizer follows the learned order rather than counting pairs again. [BPE for subword tokenization, §3.2](https://aclanthology.org/P16-1162/)
 
 For two worked merges and the differences between BPE, WordPiece, Unigram, and byte fallback, continue to [tokenizer algorithms](../deep-dives/tokenizer-algorithms.en.md). This page first completes the input pipeline.
 
@@ -173,18 +173,14 @@ This teaching implementation collapses whitespace, maps unseen characters to `<u
 
 ## Where to read next {#where-to-read-next}
 
-After the lookup, each position has a vector, but it has not yet incorporated information from other positions. Continue with [RNN and LSTM](recurrent-models.en.md) to see how a model can carry earlier information forward while reading a sequence from left to right.
+After the lookup, each position has a vector, but it knows nothing about its neighbors yet. For a model that carries information forward one word piece at a time, see [RNNs and LSTMs](recurrent-models.en.md). To stay on the Transformer route, follow “Next core note” below.
 
 ## Quick learning: what a tokenizer does at the model boundary {#quick-learning-what-a-tokenizer-does-at-the-model-boundary}
 
 <details class="interview" markdown="1">
-<summary>The standard text-to-IDs answer and one key misconception</summary>
+<summary>What does each step do: chat template, tokenizer, embedding lookup?</summary>
 
-**In brief**: a chat template arranges messages and roles in the expected format. The tokenizer then splits the text into vocabulary tokens and maps them to integer IDs. Special tokens mark roles, message boundaries, and other designated positions.
-
-**Reference answer**
-
-> The complete path is: messages pass through a chat template and become text with role boundaries, the tokenizer turns that text into token IDs, and embedding lookup finally turns the IDs into continuous vectors. The Transformer never sees strings directly, and system, user, and assistant are not hard-coded anywhere in the architecture.
+**Reference answer:** The template writes down who said what in the format the model saw in training. The tokenizer turns that text into IDs; the embedding lookup turns those IDs into vectors. Special tokens marking message boundaries go through the same lookup. The Transformer doesn't receive message objects or have separate rules built into its architecture for `system`, `user`, and `assistant`.
 
 <details markdown="1">
 <summary><b>Deep dive</b>: why can tokenizers and chat templates not be swapped freely across models?</summary>

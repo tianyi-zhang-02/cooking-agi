@@ -332,13 +332,14 @@
     index.querySelectorAll('[data-topic-row]').forEach(row => originalHome.set(row, row.parentElement));
     const filters = [...index.querySelectorAll('[data-topic-filter]')];
     const select = index.querySelector('[data-topic-sort]');
+    const notePaths = new Set([...index.querySelectorAll('.topic-link')].map(link => new URL(link.href).pathname));
     let saved = history.state?.topicView;
     if (!saved && doc.referrer) {
       try {
         const last = JSON.parse(sessionStorage.getItem(topicReturnKey));
         const from = new URL(doc.referrer);
-        if (last?.path === location.pathname && from.origin === location.origin &&
-            [...index.querySelectorAll('.topic-link')].some(link => new URL(link.href).pathname === from.pathname)) saved = last;
+        if (last?.path === location.pathname && from.origin === location.origin && notePaths.has(from.pathname) &&
+            (!last.to || last.to === from.pathname)) saved = last;
       } catch {}
     }
     if (saved) {
@@ -346,11 +347,15 @@
       if (select && [...select.options].some(option => option.value === saved.sort)) topicState.sort = saved.sort;
       if (Array.isArray(saved.open)) saved.open.forEach(id => openDeep.add(id));
     }
-    function remember(row) {
+    function remember(row, to) {
       const view = {...topicState, path: location.pathname, open: [...openDeep]};
       if (row) {
         view.id = row.dataset.progressId;
         view.top = row.getBoundingClientRect().top;
+      }
+      if (to) {
+        view.to = to;
+        view.scroll = scope.scrollY;
         try { sessionStorage.setItem(topicReturnKey, JSON.stringify(view)); } catch {}
       }
       try { history.replaceState({...history.state, topicView: view}, ''); } catch {}
@@ -383,15 +388,19 @@
       remember();
       render();
     });
-    index.addEventListener('click', event => {
-      const link = event.target.closest('.topic-link');
-      if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
-        remember(link.closest('[data-topic-row]'));
+    doc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('.topic-link, .note-search-result');
+      if (!link) return;
+      const destination = new URL(link.href);
+      if (destination.origin !== location.origin || !notePaths.has(destination.pathname)) return;
+      remember(link.closest('[data-topic-row]'), destination.pathname);
     });
-    if (saved?.id && !location.hash) scope.addEventListener('pageshow', () => {
+    if (saved && !location.hash) scope.addEventListener('pageshow', () => {
       const row = [...originalHome.keys()].find(item => item.dataset.progressId === saved.id);
       if (row?.offsetHeight && Number.isFinite(saved.top))
         scope.scrollBy({top: row.getBoundingClientRect().top - saved.top, behavior: 'instant'});
+      else if (Number.isFinite(saved.scroll)) scope.scrollTo({top: saved.scroll, behavior: 'instant'});
     }, {once: true});
     scope.addEventListener('pageshow', event => { if (event.persisted) render(); });
   }

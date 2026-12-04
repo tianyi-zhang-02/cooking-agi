@@ -20,6 +20,15 @@ class DepthTests(unittest.TestCase):
         cls.group_of = {build.note_source(pair["zh"]): (topic["id"], group["zh"])
                         for topic in cls.tree for group in topic["groups"] for pair in group["pairs"]}
 
+    def test_core_note_does_not_open_its_optional_sidebar_list_on_first_visit(self):
+        for language in ('zh', 'en'):
+            page = build.BY_SRC['00-foundations/deep-dives/position-and-context.md'][language]
+            side = build.sidebar_html(page, self.sections, build.NAV.get('group', []))
+            key = prep_progress.identifier('00-foundations/deep-dives/position-and-context.md')
+            self.assertIn(f'<details class="lib-deep" data-grp="deep-{key}">', side)
+            self.assertEqual(topics.parent_of('00-foundations/deep-dives/latent-and-sparse-attention.md'),
+                             '00-foundations/deep-dives/position-and-context.md')
+
     def test_each_deep_dive_sits_under_a_core_note_of_its_group(self):
         seen = set()
         for parent, entry in topics.DEPTH.items():

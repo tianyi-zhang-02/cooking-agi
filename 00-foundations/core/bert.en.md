@@ -2,11 +2,11 @@
 
 [中文](bert.md) · **English**
 
-The word “cold” means something different in “cold water” and “a cold welcome.” The surrounding words help us tell the difference. BERT uses context too: it computes a representation for each token in this particular input, rather than stopping at a fixed word lookup.
+Think of “cold water” and “a cold welcome.” Looking up `cold` in an embedding table gives you the same vector both times. Reading the phrase tells you whether it refers to temperature or someone's manner. BERT's encoder starts with that same lookup but computes a new vector in each context.
 
-More concretely, **BERT produces one vector for each input token**. Each vector belongs to a position, but the encoder lets it incorporate information from elsewhere in the input. These vectors are not answers yet. A task head, trained with the appropriate labels, turns them into review categories, token labels, or answer positions.
+**The encoder returns one vector per input token.** To extract an answer, a task head scores the positions in a passage. To classify a review, a different head reads the vector at the first position, `[CLS]`. What counts as a correct prediction depends on the labels for that task.
 
-How does it learn those representations? One pretraining task hides some tokens and asks the model to recover them from the remaining text. Start with `the tea is cold`: hide `tea`, keep it as the answer, and follow the input through the model.
+One way the original 2018 BERT learned those vectors was masked language modeling (MLM). Take `the tea is cold`, hide `tea`, and keep it as the answer. We'll follow that example first, then use the same encoder to tell a good review from a bad one.
 
 <div class="bert-story" data-bert-story data-lang="en" id="bert-walkthrough" markdown="1">
 
@@ -14,7 +14,7 @@ How does it learn those representations? One pretraining task hides some tokens 
 
 For MLM, `[CLS] the [MASK] is cold [SEP]` enters the encoder. Every position gets a contextual vector; the output at the selected position is trained to predict `tea`. Both `the` and `is cold` can provide context. For classification, supply the complete sentence and fine-tune with a classification head reading `[CLS]` instead. The encoder is reused, not the MLM vocabulary predictions.
 
-The static diagram includes both original pretraining tasks: MLM and NSP. Enable JavaScript for the step-by-step view; it illustrates the architecture without running a model.
+The diagram also shows the second pretraining task: next sentence prediction (NSP), or deciding whether two passages were adjacent. With JavaScript on, you can step through the diagram; it doesn't run a model.
 
 ![Original BERT pretraining: corrupted tokens enter a shared bidirectional encoder. MLM predicts original tokens at selected positions; NSP uses CLS to classify segment adjacency.](../assets/bert-flow.en.svg)
 
@@ -24,8 +24,6 @@ You do not need every implementation detail on the first read:
 
 - **To understand the model**, follow [inputs and vectors](#input), [context mixing](#context-calculation), and the [review classifier](#classify-example). The [answer-span example](#answer-span) shows how the same encoder can support a different task.
 - **To implement or debug training**, focus on [the three masks](#three-masks), [loss](#loss), and the [Python checks](#small-lab). Derivations and code are available to expand as needed.
-
-This page covers the original BERT introduced in 2018 and identifies later changes separately.
 
 ## 1. Why hide a word first? {#context}
 
@@ -45,7 +43,7 @@ A downstream task still needs its own labels. Recovering a missing word does not
 | Extract an answer | Both question and passage are available | Locate an answer span |
 | Continue writing | Future output does not exist yet | Generate from the available prefix |
 
-In the first two tasks, the full input is already available. In the third, the continuation has not been generated yet. That distinction is more useful than asking whether encoders or decoders are better. The original BERT paper mainly studies the first kind of text-understanding task.
+Try both models on the tea example. In `the [MASK] is cold`, BERT is allowed to use `is cold` as a clue. An autoregressive model given just `the` might also predict `tea`, but it must not see `is cold` when it makes that prediction, even during training. Both can score the vocabulary; the difference is what they got to read first. [See which cells the causal mask blocks.](multi-head-attention.en.md#2-a-decoder-only-model-first-blocks-future-positions)
 
 <details markdown="1">
 <summary>How does this differ from LSTM or decoder-only models?</summary>
@@ -481,6 +479,6 @@ Two short checks could be “The tea has gone bad” and “The tea has not gone
 
 Save the tokenizer, special tokens, label mapping, and truncation length with the checkpoint. Producing valid outputs does not prove those settings agree. Fix examples and random seeds when debugging masking; use independent validation data for model comparison, record the sampling recipe, and inspect examples across lengths, classes, and sources.
 
-The whole path is now connected: **build training targets from text → learn contextual representations → attach a task head → adapt and evaluate with task data.** Continue to [Decoder-only](decoder-only.en.md) to see what changes when the goal is to keep writing from a prefix.
+Back to the cup of tea: when BERT predicts `tea`, it can read `is cold` on the right. If you're writing a continuation after `the`, those words don't exist yet. That's the starting point for [decoder-only models](decoder-only.en.md).
 
 Checked 2026-10-10. Numerical examples are illustrative. Code checks cover a local attention calculation, data, loss, and answer-span selection; they do not reproduce BERT pretraining or published benchmark scores.

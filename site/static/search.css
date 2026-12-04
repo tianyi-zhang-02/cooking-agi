@@ -20,6 +20,7 @@
 }
 :root[data-theme="light"] .note-search::backdrop { background: rgba(37, 42, 45, .20); }
 .search-is-open { overflow: hidden; }
+.note-search-more { margin: .25rem 1rem 1rem; min-height: 44px; padding: .4rem .8rem; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: var(--r-4); font: inherit; cursor: pointer; }
 .note-search-shell { display: flex; flex-direction: column; max-height: inherit; }
 .note-search-close {
   display: grid; place-items: center; flex: 0 0 auto; width: 2.75rem; height: 2.75rem; margin-right: -.6rem;

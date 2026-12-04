@@ -192,6 +192,8 @@ def contributors(repo: str):
     ai_credits = crew_ai_collaborators()
     ai_names = {"Claude Code", "Codex"} | set(ai_credits)
     ai_models = {}
+    if git("rev-parse", "--is-shallow-repository") == "true":
+        print("  note: shallow clone; git credits and participation dates use only the available history")
     log = git(
         "log",
         "--format=%aN%x09%aE%x09%cI%x09%(trailers:key=Co-authored-by,valueonly,separator=%x1f)",
@@ -2445,7 +2447,7 @@ def sidebar_html(page, sections, groups):
                         for child in topics.deep_of(note) if child in targets]
                 inner = any(a for _, a in kids)
                 if kids:                                      # the fold is a small "深入 N" tag on the core note's row
-                    fold = (f'<details class="lib-deep" data-grp="deep-{prep_progress.identifier(note)}"{" open" if inner or on else ""}>'
+                    fold = (f'<details class="lib-deep" data-grp="deep-{prep_progress.identifier(note)}"{" open" if inner else ""}>'
                             f'<summary title="{"展开深入篇" if zh else "Show deep dives"}">{"深入" if zh else "Deep"} {len(kids)}</summary>'
                             f'<ul class="lib-notes">{"".join(h for h, _ in kids)}</ul></details>')
                     link = '<li class="lib-has-deep">' + link[len("<li>"):-len("</li>")] + fold + "</li>"

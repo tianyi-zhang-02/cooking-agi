@@ -2,9 +2,9 @@
 
 [中文](multi-head-attention.md) · **English**
 
-> Reading time: ~15 min · Last reviewed: 2026-10
+Take three quarters of `[2, 0]` and one quarter of `[0, 4]`. They add up to `[1.5, 1]`. An attention head mixes values this way, but it works out the proportions from the input. Multi-head attention (MHA) lets each head choose its own mix.
 
-Start with one weighted sum. Two positions supply values `[2, 0]` and `[0, 4]`. With attention weights `0.75` and `0.25`, the output is `[1.5, 1]`. The rest of attention explains where those weights come from, which positions are masked, and how several such computations are combined.
+On a first pass, follow [one row of scores](#1-compute-one-scalar-score-for-every-pair-of-tokens) through to [the output projection](#5-every-head-computes-its-own-set-then-they-merge). Then [compare head layouts on the same input](#compare-heads). If you're implementing attention, go straight to [the reference check](#experiment-verify-three-equivalent-implementations) or [the mask for cached decoding](#cached-causal-mask).
 
 ## The core computation: match and aggregate information {#the-core-computation-match-and-aggregate-information}
 
@@ -85,11 +85,13 @@ O=AV,\qquad
 \mathbf o_i=\sum_j A_{ij}\mathbf v_j
 $$
 
-So $QK^\top$ only decides “what the weights are”; what is actually fetched and mixed is $V$. One cell of the attention matrix is a scalar, while the output $\mathbf o_i$ is a $d_k$-dimensional vector.
+$QK^\top$ supplies scores, not weights. Masking and softmax turn a row of those scores into the weights used to mix $V$. Each weight is a scalar, but the mixture is a vector with $d_v$ components (here, $d_v=d_k$).
 
 ### 5. Every head computes its own set, then they merge {#5-every-head-computes-its-own-set-then-they-merge}
 
 Each head has its own projections, score matrix, and attention weights, so heads can learn different ways of matching. The outputs of all heads are concatenated first, then projected through $W_O$ back to the model dimension.
+
+Try one sequence of four tokens at model width eight. Split each projection into two heads and transpose: `[1, 4, 8]` becomes `[1, 2, 4, 4]` (batch, head, position, feature). Each head gets a 4 × 4 weight matrix because there are four *positions*, not because each head happens to have four features. Shorten the sequence to three tokens: the weight matrix becomes 3 × 3, but each head still returns four features per position. Joining the heads gives eight again.
 
 The whole data flow compresses into one line:
 
@@ -101,7 +103,7 @@ O=AV.
 \end{gathered}
 $$
 
-That is: **three projections produce Q/K/V; Q and K produce pairwise weights between tokens; the mask removes forbidden information paths; row-wise softmax normalizes; and those weights finally take a weighted sum of V.**
+In the opening example, `[0.75, 0.25]` is one row of $A$, and `[2, 0]` and `[0, 4]` are two rows of $V$. Mask out the second position and the weights become `[1, 0]`; now the output is just `[2, 0]`.
 
 > The softmax in MHA does provide nonlinearity, but it mainly decides “whom to communicate with” along the token dimension. The FFN activation instead performs a nonlinear transformation along each token's feature dimension; the two play different roles.
 
@@ -327,6 +329,20 @@ are neither assigned in advance nor necessarily interpretable. A claim that a he
 a particular function needs a causal test, such as patching specific heads on the IOI task;
 see [circuits](../../11-frontier/interpretability/circuits.en.md).
 
+## What changes when you switch attention variants? {#compare-heads}
+
+Keep the input fixed: one decoder layer has read four tokens and is about to read a fifth. It has eight query heads; each key and each value is 64 elements wide. Change only which heads share K/V. How much does one more token add to the cache?
+
+| Layout | Where do the eight query heads get their K/V? | New cache elements per token |
+| --- | --- | ---: |
+| MHA | Each head gets its own pair | 8 × 2 × 64 = 1,024 |
+| Grouped-query attention (GQA) | Four heads share a pair; two pairs in all | 2 × 2 × 64 = 256 |
+| Multi-query attention (MQA) | All eight share one pair | 1 × 2 × 64 = 128 |
+
+Those are **elements in one layer for one sequence**, not bytes or total GPU memory. Sharing keys and values doesn't force two queries to agree: one head can still put most of its weight on the first token and another on the fourth. [GQA paper](https://aclanthology.org/2023.emnlp-main.298/)
+
+Now change a different rule. With a three-token **sliding window** that includes the current token, position five can read positions three, four and five. That changes *which tokens are visible*. [FlashAttention](https://arxiv.org/abs/2205.14135) instead changes how the computation is tiled to reduce memory traffic; it doesn't impose a shorter window. These choices can be combined. Try changing the head counts in the [Transformer Lab](../transformer-lab.en.md#tx-kv-heads), or follow [one attention implementation from MHA to GQA and MLA](../../learn/ml-exercises/attention-ladder.en.md).
+
 ## The six places a from-scratch implementation goes wrong {#the-six-places-a-from-scratch-implementation-goes-wrong}
 
 Check these six details before trying to diagnose a mistake from the final loss:
@@ -451,7 +467,7 @@ def causal_mask(t, device=None):
 </details>
 
 <details class="code-drop" markdown="1">
-<summary><b>SDPA</b> · one fused call; the mask convention flips</summary>
+<summary><b>SDPA</b> · when you switch APIs, does True still mean “block”?</summary>
 
 When switching to SDPA, **carry the mask across too**. This example uses boolean `True` for blocked positions; PyTorch SDPA uses `True` for allowed positions (2.14 documentation, checked October 2026), the opposite convention. With a valid mask, and when only the output is needed, the core call is:
 
@@ -573,7 +589,7 @@ For batch size B and model width d, time including projections is $O(BTd^2+BT^2d
 
 They can be shared, but that restricts the matching function. In this self-attention example without extra positional transformations, Q=K makes the raw scores $QQ^\top$ symmetric. Row-wise softmax uses different denominators, so the final weights need not be symmetric. Separate projections let even the raw scores differ by direction; symmetric scores do not imply symmetric attention weights.
 
-$Q=K$ does not make attention fail either. Three cases: if all queries are identical, every row is uniform; if queries are mutually orthogonal with equal norm, the diagonal score is largest, but attention approaches the identity only when the norm is large relative to the softmax temperature; in general, positions more similar to a position itself get more weight, with no guarantee that it attends only to itself.
+Set $Q=K$ and leave out masks and position biases. If all vectors are identical, every score in a row is the same and the weights are uniform. If the vectors are mutually orthogonal with equal nonzero norm, the diagonal score is largest, but the weights approach the identity only when the scaled diagonal score dominates the others. In general it is the dot product that matters: a position need not attend only to itself.
 
 These internal coordinates are also not unique. For any invertible $R$, setting $Q'=QR$ and $K'=KR^{-\top}$ still gives $Q'K'^\top=QK^\top$: a different internal basis, the same function. Interpreting a single entry of $W_Q$ in isolation is therefore usually meaningless; what matters is the function the projection implements and its causal effect on the output.
 

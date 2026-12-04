@@ -6,15 +6,23 @@
 
 ## Start with how feedback enters training {#start-with-what-each-algorithm-removes}
 
-Some methods change advantage estimation; others change the data source or objective. They are not all PPO with a component removed. Ask where feedback comes from, how many responses are sampled, and how the gradient is calculated.
+PPO, GRPO and DPO all change how likely answers are, but they don't take the same training data. Keep the answers fixed and look at what each method can actually learn from them.
 
-PPO, GRPO, and DPO answer the same question: once an SFT model exists, how can response quality or human preference make good answers more likely and bad answers less likely? They differ in how feedback enters training:
+### Four answers to the same question {#build-intuition-with-one-problem}
 
-- **PPO** uses response rewards, a Critic's value baseline, and clipped policy updates;
-- **GRPO** samples a group of responses to one prompt and replaces the Critic with group-relative rewards;
-- **DPO** reads chosen/rejected pairs and updates the policy through a preference-classification loss.
+Ask for $17\times24$. Suppose we get four answers: A says “408,” B says “388,” C shows its work ($17\times(20+4)=340+68=408$), and D says “428.” A checker that reads only the final number gives them $[1,0,1,0]$. Treat a whole answer as one action and leave out KL for now, so we can follow the feedback.
 
-### Separate three decisions first {#three-decisions}
+| Method | What does it do with these answers? | What do we get this time? |
+| --- | --- | --- |
+| PPO | Treat all four as fresh samples. Before seeing an answer, the critic predicts a reward of 0.6 for this prompt. | Subtract that prediction from each score: $R-V=[0.4,-0.6,0.4,-0.6]$. B has a negative advantage not because “388” earned a penalty, but because zero was worse than expected. |
+| GRPO | Use the same fresh samples, but compare scores within the group rather than against a critic. | The mean and population standard deviation are both 0.5. Centering and scaling gives $[1,-1,1,-1]$, ignoring the tiny stabilizer. If all four tied, this reward term could not distinguish them. |
+| Offline DPO | Keep one labeled pair from the set: A is preferred to B for this prompt. The update reads that record; it needs neither fresh samples nor the four scores. | Compare the policy's A-to-B probability ratio with the reference model's ratio. When the models match, the loss for this pair is $-\log(1/2)=\log 2$. The objective favors A **relative to B**; A's own probability need not rise. |
+
+What about C? It shows the arithmetic; A just gives the number. The checker awards them the same score, and the A-vs-B label says nothing about C. If showing the steps matters, none of this feedback tells the model so.
+
+An advantage isn't the size of a probability change. Token-level PPO also estimates values for individual prefixes, computes returns and GAE, and [clips the policy update](rlhf/ppo-clipping.en.md#worked-update). For the DPO probability ratios, [work through the numerical example](#dpo-example).
+
+### What else changes besides the score? {#three-decisions}
 
 | Decision | Possible choices | Important distinction |
 |---|---|---|
@@ -39,18 +47,6 @@ PPO, GRPO, and DPO answer the same question: once an SFT model exists, how can r
 </section>
 
 For example, “GRPO with verifiable rewards” is a valid combination. RLVR can also use a Critic-based method; it does not inherently mean “only two models.” Weight sharing, caching, and offloading further change the actual memory footprint.
-
-### Build intuition with one problem {#build-intuition-with-one-problem}
-
-Use “calculate $17\times24$” in all three cases. For this first comparison, treat a whole response as one action with a terminal reward and omit KL. That makes the PPO advantage simply $R-V$; tokenwise PPO also needs returns, GAE, and values for individual prefixes.
-
-| Method | What it observes | Where the update direction comes from |
-| --- | --- | --- |
-| PPO | the Actor answers 388, reward $R=0$, and the Critic predicts $V=0.6$ | $A=R-V=-0.6$, so reduce the probability of this trajectory |
-| GRPO | answers `[408, 388, 408 with work, 428]` get rewards `[1,0,1,0]` | group normalization gives approximately $A=[1,-1,1,-1]$; raise relatively good responses and lower relatively bad ones |
-| DPO | a fixed record says `chosen=408, rejected=388` | make the current policy prefer chosen more than the Reference does |
-
-One sentence each: PPO asks “how much better was the result than the Critic expected?” GRPO asks “how much better was this result than the other answers to the same prompt?” DPO does not estimate an advantage; it directly asks whether chosen improved more than rejected relative to the Reference.
 
 ## In PPO, which models learn and which ones score? {#what-ppo-has-available-to-delete}
 

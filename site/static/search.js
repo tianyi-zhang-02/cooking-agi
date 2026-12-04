@@ -54,8 +54,7 @@
         // where the note sits in reading order, and whether it is a deep dive under a core note
         o: typeof item.o === "number" ? item.o : 10000, x: item.x === 1,
         // the other language's title too, so an English term finds the Chinese note
-        title: title, titleTight: tight(title),
-        name: fold(item.t), nameTight: tight(fold(item.t)), section: fold(item.s),
+        title: title, name: fold(item.t), section: fold(item.s),
         sections: item.h.filter(isSection).map(function (section) {
           return { anchor: section[0], heading: section[1], text: section[2],
             head: fold(section[1]), body: fold(section[2] + " " + section[3]) };
@@ -68,9 +67,10 @@
     if (!phrase) return [];
     var terms = [...new Set(phrase.split(" "))];
     var close = tight(phrase);
-    // the title without spaces holds the query: "flashattention" in "FlashAttention", but a Latin query only
-    // where a word starts there, so "lora" is not found inside "exploration"
-    var named = function (item) { return close.length > 2 && find(item.titleTight, close, 0) >= 0; };
+    var compact = /^[a-z0-9㐀-鿿]{3,64}$/.test(close) ? new RegExp(
+      (/^[a-z0-9]/.test(close) ? "(?:^|[^a-z0-9])" : "") + [...close].join(" *") +
+      (/[a-z0-9]$/.test(close) ? "(?![a-z0-9])" : "")) : null;
+    var named = function (item) { return compact && compact.test(item.title); };
     return items.filter(function (item) {
       return (allLanguages || item.l === language) && (named(item) || terms.every(function (term) {
         return has(item.title, term) || has(item.section, term) || item.sections.some(function (section) {
@@ -81,8 +81,9 @@
       var inTitle = has(item.title, phrase) || named(item);
       var aboutIt = inTitle || terms.every(function (term) { return has(item.title, term); });
       var score = inTitle ? 80 : 0;
+      if (item.name === phrase) score += 80;
       // a note named for the query ("KV cache：…", "LoRA 与 QLoRA") comes before one that mentions it
-      if (item.name.indexOf(phrase) === 0 || (close.length > 2 && item.nameTight.indexOf(close) === 0)) score += 16;
+      if (item.name.indexOf(phrase) === 0 || (compact && item.name.search(compact) === 0)) score += 16;
       // the title decides; how often the body repeats a word only separates notes that tie on it
       terms.forEach(function (term) {
         score += has(item.title, term) || inTitle ? 24 : has(item.section, term) ? 8 : 1;
@@ -109,7 +110,7 @@
       // a deep dive after the core notes that match as well: a title match (80+) still beats any body mention
       if (item.x) score -= 20;
       var preview = (best && best.text) || (item.sections.find(function (section) { return section.text; }) || { text: "" }).text;
-      return { score: score, order: item.o, hit: { u: item.u, t: item.t, s: item.s, l: item.l, d: item.d,
+      return { score: score, order: item.o, hit: { u: item.u, t: item.t, s: item.s, l: item.l, d: item.d, titleMatch: aboutIt,
         anchor: open ? open.anchor : "", heading: open ? open.heading : "", preview: preview } };
     }).sort(function (left, right) {
       return right.score - left.score || (right.hit.l === language) - (left.hit.l === language) ||
@@ -134,21 +135,22 @@
   var dialog = document.querySelector(".note-search");
   if (!dialog || typeof dialog.showModal !== "function") return;
   var language = window.SITE.lang === "en" ? "en" : "zh";
-  var LIMIT = 20;
+  var batchSize = 6;
   var copy = language === "zh" ? {
     start: "最近看过", hint: "中文概念、英文术语都能搜。试试：",
     loading: "正在查找…", empty: "还没找到这条笔记", emptyHint: "试试更短的关键词，或切换到「中英一起搜」。",
     failed: "搜索暂时没加载出来", failedHint: "笔记还在，可以重试一次，或先从侧栏浏览。",
-    retry: "重新加载", count: " 篇笔记", single: " 篇笔记", limited: " · 显示前 " + LIMIT + " 篇", notes: "笔记", sections: "小节"
+    retry: "重新加载", count: " 篇笔记", single: " 篇笔记", notes: "标题匹配", sections: "正文与小节"
   } : {
     start: "Recently read", hint: "Search a concept, a model or a term. Try:",
     loading: "Searching…", empty: "No matching notes yet", emptyHint: "Try a shorter term, or search both languages.",
     failed: "Search couldn't load", failedHint: "You can try again, or browse the notes from the sidebar.",
-    retry: "Try again", count: " notes", single: " note", limited: " · Showing the first " + LIMIT, notes: "Notes", sections: "Sections"
+    retry: "Try again", count: " notes", single: " note", notes: "Matching titles", sections: "In the text"
   };
   var SUGGEST = ["Attention", "KV cache", "RLHF", "LoRA"];
   var input = dialog.querySelector("input");
   var results = dialog.querySelector("ol");
+  var more = dialog.querySelector(".note-search-more");
   var empty = dialog.querySelector(".note-search-empty");
   var status = dialog.querySelector("[role=status]");
   var scopeButtons = Array.from(dialog.querySelectorAll("[data-search-scope]"));
@@ -292,6 +294,8 @@
     clearTimeout(timer);
     var current = ++request;
     var query = input.value.trim();
+    more.hidden = true;
+    more.onclick = null;
     status.textContent = "";
     results.replaceChildren();
     if (!query) { recent(); return; }
@@ -301,16 +305,17 @@
       var index = await loadIndexes();
       if (current !== request || !dialog.open) return;
       var hits = rankNotes(index, query, language, allLanguages);
-      status.textContent = hits.length + (hits.length === 1 ? copy.single : copy.count) + (hits.length > LIMIT ? copy.limited : "");
+      var total = hits.length + (hits.length === 1 ? copy.single : copy.count);
+      status.textContent = total;
       if (!hits.length) { emptyState(copy.empty, copy.emptyHint); return; }
       empty.hidden = true;
       results.hidden = false;
       // notes named for the query first, then the sections that mention it (round 10)
-      var shown = hits.slice(0, LIMIT);
-      var named = shown.filter(function (item) { return !item.heading; });
-      var inSections = shown.filter(function (item) { return item.heading; });
+      var named = hits.filter(function (item) { return item.titleMatch; });
+      var inSections = hits.filter(function (item) { return !item.titleMatch; });
       var ordered = named.concat(inSections);
-      ordered.forEach(function (item, position) {
+      var shown = 0;
+      function appendResult(item, position) {
         if (named.length && inSections.length && (position === 0 || position === named.length)) {
           label(position === 0 ? copy.notes : copy.sections);
         }
@@ -329,7 +334,20 @@
         // a note found as a whole shows its own one line (site/summaries.toml); a section shows its text
         link.append(highlighted("span", "note-search-excerpt", !item.heading && item.d ? item.d : excerpt(item.preview, query), query));
         option(link);
-      });
+      }
+      function showBatch() {
+        if (current !== request || !dialog.open) return;
+        var start = shown;
+        shown = Math.min(start + batchSize, ordered.length);
+        for (var position = start; position < shown; position++) appendResult(ordered[position], position);
+        var remaining = ordered.length - shown;
+        more.hidden = !remaining;
+        more.textContent = language === "zh" ? "再看 " + Math.min(batchSize, remaining) + " 篇" : "Show " + Math.min(batchSize, remaining) + " more";
+        status.textContent = total + (remaining ? (language === "zh" ? " · 已显示 " + shown + " 篇" : " · Showing " + shown) : "");
+        if (start) { input.focus({preventScroll: true}); setActive(start); }
+      }
+      more.onclick = showBatch;
+      showBatch();
       dialog.querySelector(".note-search-body").scrollTop = 0;
       setActive(0);
     } catch (error) {
@@ -394,6 +412,7 @@
   input.addEventListener("compositionend", function () { composing = false; render(); });
   input.addEventListener("input", function () {
     request++;
+    more.hidden = true;
     clearTimeout(timer);
     results.replaceChildren();
     status.textContent = "";

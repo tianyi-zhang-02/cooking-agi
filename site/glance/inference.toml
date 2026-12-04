@@ -8,7 +8,7 @@ points = ["prefill、decode、采样和缓存各管哪一步", "名字相近的�
 "_1" = "prefill 处理已有上下文，decode 借缓存逐步生成。采样管选哪个 token，缓存管存读哪些状态，是两个问题。"
 "_2" = "每种方法只改一处：选 token、存 KV、表示位置、搬数据或算哪些配对。显存省了，不等于端到端就快了。"
 "_3" = "先跟一次请求走完服务，再弄清 prefill 和 decode 各卡在哪，然后算单卡容量；DFlash 这类加速最后读。"
-"_4" = "首 token 前的 800 ms 含排队和 prefill，之后的 20 ms 间隔是 decode。两者要分开测，不能只报平均 tokens/s。"
+"_4" = "首 token 前等了 800 ms，之后每隔 20 ms 收到一个。分开计时，不能直接算出排队、计算和传输各用了多久。"
 
 ["learn/inference/README.md".en]
 answers = "How to tell which step of a request is slow, and in what order to read this chapter."
@@ -18,7 +18,7 @@ points = ["What prefill, decode, sampling and caching each handle", "What each s
 "follow-one-request" = "Prefill handles the given context; decode extends it from the cache. Sampling picks the token; caching decides which state is kept."
 "similar-names-different-interventions" = "Each method changes one thing, such as token choice, KV layout, positions or data movement. Saving memory does not mean end-to-end speedup."
 "chapter-contents" = "Follow one request through a service, learn where prefill and decode each get stuck, then size one GPU. Read DFlash-style speedups last."
-"a-small-performance-diagnosis" = "The 800 ms before the first token includes queueing and prefill; the 20 ms gaps after it are decode. Measure them apart, not as average tokens/s."
+"a-small-performance-diagnosis" = "The first token arrives after 800 ms; later tokens arrive 20 ms apart. These timings alone don't separate queueing, compute and delivery."
 
 ["00-foundations/core/decoding.md".zh]
 answers = "模型给出分布以后，temperature、top-k、top-p 怎样选下一个 token，各有什么坑。"

@@ -304,18 +304,28 @@ class LanguageEntryTests(unittest.TestCase):
 
     def test_readmes_offer_the_same_routes(self):
         routes = {}
+        site = 'https://tianyi-zhang-02.github.io/cooking-agi/'
         for language, filename in [('en', 'README.md'), ('zh', 'README.zh.md')]:
             text = (build.ROOT / filename).read_text()
             route_section = re.split(r'(?m)^## ', text)[1]
-            self.assertEqual(len(re.findall(r'(?m)^- \*\*\[', route_section)), 3)
+            suffix = '.en.html' if language == 'en' else '.html'
+            entry_links = re.findall(r'\]\(([^)]+)\)', route_section)
+            self.assertEqual(set(entry_links), {site + path + suffix + fragment for path, fragment in [
+                ('learn/start-small', ''), ('learn/self-check', ''), ('topics/transformer', ''),
+                ('learn/index', '#tracks'), ('learn/technology-timeline', '')]})
+            online = [target.removeprefix(site) for target in re.findall(r'\]\(([^)]+)\)', text)
+                      if target.startswith(site)]
+            for destination in online:
+                self.assertIn(destination.split('#')[0], self.known, destination)
             local = {target.split('#')[0] for target in re.findall(r'\]\(([^)]+)\)', text)
                      if not target.startswith(('https:', 'http:', '#'))}
             for target in local:
                 self.assertTrue((build.ROOT / target).is_file(), target)
-            routes[language] = {target.replace('.en.md', '.md') for target in local
-                                if target not in {'README.md', 'README.zh.md'}}
-            self.assertTrue({'learn/README.md', 'learn/self-check.md',
-                             'learn/coverage.md', 'learn/technology-timeline.md'} <= routes[language])
+            site_routes = {target.replace('.en.html', '.html') for target in online}
+            self.assertIn('learn/coverage.html', site_routes)
+            source_links = {target.replace('.en.md', '.md') for target in local
+                            if target not in {'README.md', 'README.zh.md'}}
+            routes[language] = site_routes, source_links
         self.assertEqual(routes['en'], routes['zh'])
 
     def test_readme_site_links_resolve_to_each_language(self):
