@@ -1555,7 +1555,9 @@ def topic_index_html(page) -> str:
                       + (f"基础 {core_count} 篇，{span}。另有 {deep_count} 篇深入，收在它接着讲的那篇下面。" if zh else
                          f"{core_count} core notes, {span}. {deep_count} deep dives fold under the notes they extend.")
                       + f'</span><button type="button" data-deep-all aria-pressed="false">{"全部展开" if zh else "Expand all"}</button></p>')
-    return (f'<div class="topic-index" data-topic-index>{depth_line}'
+    catalog_heading = ('<h2 id="all-topic-notes" tabindex="-1" data-language-landmark>' + ("完整目录" if zh else "All notes") + '</h2>'
+                       if topic_id == "agents" else "")
+    return (f'<div class="topic-index" data-topic-index>{catalog_heading}{depth_line}'
             f'<div class="topic-progress" data-topic-progress hidden><span class="topic-bar"><i></i></span><span data-topic-progress-text></span></div>'
             f'<div class="topic-tools"><div class="topic-filters" role="group" aria-label="{"筛选" if zh else "Filter"}">{chips}</div>'
             f'<label class="topic-sort"><span class="visually-hidden">{"排序" if zh else "Sort"}</span><select data-topic-sort>{options}</select></label></div>'
@@ -2799,6 +2801,10 @@ def is_reading_page(page):
     return page.kind != "home" and 'data-technology-tree' not in getattr(page, "body", "")
 
 
+def is_retrieval_note(page):
+    return note_source(page).startswith("04-search/")
+
+
 def note_place(page):
     """The track a page sits on (with the page's index if it is a stop), or the shelf zone and its
     group; (None, None, None) for the Start pages and the archive."""
@@ -2856,12 +2862,26 @@ def page_header_html(page):
                  '<a class="note-resume" data-note-resume hidden></a>'
                  f'<span class="note-tool-status" role="status" aria-live="polite"></span></div>')
     line = f'<div class="head-meta">{meta}{tools}</div>' if meta or tools else ""
+    intro = brief_html(page)
+    if is_retrieval_note(page):
+        toc = toc_html(page)
+        if intro or toc:
+            count = len(page.toc)
+            label = "本页提纲" if zh else "Outline"
+            if count:
+                label += f" · {count} 节" if zh else f" · {count} section{'s' if count != 1 else ''}"
+            links = f'<nav aria-label="{"小节" if zh else "Sections"}">{toc}</nav>' if toc else ""
+            intro = (f'<details class="mobile-toc retrieval-outline"><summary>{label}</summary>'
+                     f'{intro}{links}</details>')
+    elif note_source(page) == "topics/agents.md":
+        intro = (f'<div class="retrieval-route-bar"><strong>{"先读这三篇" if zh else "Start with these three"}</strong>'
+                 f'<a href="#all-topic-notes">{"完整目录" if zh else "All notes"} <span aria-hidden="true">↓</span></a></div>')
     return f"""
 <header class="article-head">
   {crumbs}
   <h1>{html.escape(page.title)}</h1>
   {line}
-  {brief_html(page)}
+  {intro}
 </header>"""
 
 
@@ -2889,6 +2909,8 @@ def reading_bar_html(page):
 
 
 def mobile_toc_html(page):
+    if is_retrieval_note(page):
+        return ""
     toc = toc_html(page)
     if not toc:
         return ""
@@ -3219,6 +3241,14 @@ def assemble(page, sections, nav, built, template):
         page_class += " page-technology-tree"
     elif is_reading_page(page):
         page_class += " page-reading"
+    rail_option = ""
+    if is_retrieval_note(page):
+        page_class += " page-retrieval-note"
+        if page.toc and glance_of(page).get("lines"):
+            rail_option = (f'<label class="rail-summary-option"><input type="checkbox" autocomplete="off"> '
+                           f'{"显示各节摘要" if zh else "Show section summaries"}</label>')
+    elif note_source(page) == "topics/agents.md":
+        page_class += " page-retrieval-topic"
     output = (template
             .replace("{{lang}}", html_lang)
             .replace("{{dir_class}}", "lang-zh" if zh else "lang-en")
@@ -3242,6 +3272,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{hero}}", hero_html(page))
             .replace("{{tabs}}", tabs_html(page))
             .replace("{{toc}}", toc_html(page))
+            .replace("{{rail_option}}", rail_option)
             .replace("{{mobile_toc}}", mobile_toc_html(page))
             .replace("{{toc_label}}", ("本页要点" if zh else "Key points") if glance_of(page).get("lines") else ("本页目录" if zh else "On this page"))
             .replace("{{skip_label}}", "跳到正文" if zh else "Skip to content")

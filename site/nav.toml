@@ -358,13 +358,13 @@ id = "search"
 area = "uses"
 zh = "检索与记忆"
 en = "Search & memory"
-summary_zh = "检索、向量索引和 RAG，再到模型怎样记住东西。"
-summary_en = "Search, vector indexes and RAG, then how a model keeps memories."
+summary_zh = "先按词找，再按意思找，看看两份结果怎么合。接下来可以读向量索引、RAG 和记忆。"
+summary_en = "Search by wording, search by meaning, then combine the results. Continue with vector indexes, RAG or memory."
 stops = [
   { note = "04-search/tfidf-and-bm25.md", zh = "BM25", en = "BM25" },
   { note = "04-search/dual-encoder.md", zh = "双塔检索", en = "Dual encoders" },
-  { note = "04-search/vector-indexes.md", zh = "向量索引", en = "Vector indexes" },
   { note = "04-search/hybrid-and-reranking.md", zh = "混合检索与重排", en = "Hybrid & reranking" },
+  { note = "04-search/vector-indexes.md", zh = "向量索引", en = "Vector indexes" },
   { note = "04-search/rag-evidence.md", zh = "RAG 证据", en = "RAG evidence" },
   { note = "02-memory/memory-lifecycle.md", zh = "记忆", en = "Memory" },
 ]
@@ -953,7 +953,7 @@ en = "More models"
 
 [[section]]
 dir = "04-search"
-order = ["README.md", "tfidf-and-bm25.md", "dual-encoder.md", "embedding-models.md", "vector-indexes.md", "hybrid-and-reranking.md", "rag-evidence.md"]
+order = ["README.md", "tfidf-and-bm25.md", "dual-encoder.md", "hybrid-and-reranking.md", "embedding-models.md", "vector-indexes.md", "rag-evidence.md"]
 group = "data-retrieval"
 zh = "检索"
 en = "Search"

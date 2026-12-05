@@ -4,9 +4,9 @@
 
 > Last reviewed: 2026-10
 
-Imagine searching a million passages of course notes. A query asks why gradients vanish. You want passages about repeated multiplication and RNNs, not just anything containing “gradient.”
+Search for `attention mask shape mismatch`. Note D explains how to align dimensions, but shares none of those words: [keyword search gave it zero](tfidf-and-bm25.en.md#mask-keywords). We'd still like to find it. The same thing happens with course notes: ask why gradients vanish, and the useful passage might talk about repeated multiplication in an RNN.
 
-You could send the query and every passage through a model together, but a million joint comparisons per request would be expensive. A dual encoder starts with a simpler question: **documents rarely change between requests, so can we compute them ahead of time and encode only the new query?**
+A model could read the query alongside every passage. In a library of a million passages, that means a million joint comparisons for one question. A dual encoder takes advantage of what *hasn't* changed: **encode the documents in advance, then encode just the new query** and search for nearby vectors.
 
 A vector dot product is enough background for this note. For a calculation, jump to [one training step](#training-step); if you already use a vector store, start with [model–index compatibility](#index-version). All numbers are teaching examples.
 
@@ -19,6 +19,17 @@ s(x,y)=\mathbf q^\top\mathbf d.
 $$
 
 Normalize both vectors to unit length and the dot product becomes cosine similarity. After normalization, direction determines the score; without it, magnitude matters too. This is a training–serving convention, not a harmless serving-side switch.
+
+<span id="mask-vectors"></span>
+
+Take the same four notes. Give the query the unit vector $(1,0)$ and assign each note a unit vector too. These are made-up coordinates, not measured embeddings. You can read off each dot product: it's just the document's first coordinate.
+
+- **B · current fix**: $(1,0)$ → 1.0
+- **C · model overview**: $(0.8,0.6)$ → 0.8
+- **D · another fix**: $(0.6,0.8)$ → 0.6
+- **A · old bug report**: $(0,1)$ → 0.0
+
+Keep three results: D now makes the cut and A drops out. But C, a general Transformer overview, still outranks D. Finding a related topic isn't quite the same as finding a fix. [Combine this list with the keyword results](hybrid-and-reranking.en.md#mask-shortlist), or read on to see how training shapes the vectors in the first place.
 
 ```text
 Document update: document → chunks → document encoder → vector index

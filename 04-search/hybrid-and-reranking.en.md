@@ -4,13 +4,15 @@
 
 > Last reviewed: 2026-10
 
-A user searches for “attention mask shape mismatch.” Dense retrieval finds a good introduction to attention. Keyword search finds a debugging note containing the exact error and tensor shapes. Both are reasonable matches, but being on topic is not the same as solving the error.
+Back to `attention mask shape mismatch`. [BM25](tfidf-and-bm25.en.md#mask-keywords) puts A first: an old bug report that quotes the error. [The dual encoder](dual-encoder.en.md#mask-vectors) prefers B, the fix for the current version. If the reranker can read only two notes, should it get the winner from each list, or the top two from a combined list?
 
-Following the [dual-encoder note](dual-encoder.en.md), we now combine sources and decide what deserves a closer read. Start with the document example for the design intuition, or jump to [rank fusion](#rank-fusion) for an implementation.
+These are two separate decisions. **Fusion** turns the lists into one shortlist. **Reranking** reads each shortlisted note alongside the query. A note that misses the shortlist never gets that closer read.
 
 ## 1. What does each source miss?
 
-Use this four-document teaching collection:
+<span id="mask-shortlist"></span>
+
+Each source returns three notes: **A → B → C** by keyword, **B → C → D** by vector. Both find B and C; only vector search finds D, which describes the bug in different words.
 
 | Document | Content | Keyword rank | Dense rank |
 | --- | --- | --- | --- |
@@ -21,15 +23,13 @@ Use this four-document teaching collection:
 
 Keyword methods such as BM25 score term matches; exact identifiers, error codes, and rare names can matter. Dense retrieval can connect different wording, but may prioritize the topic over detailed constraints. Neither source automatically captures the entire need.
 
-For the keyword score itself, [TF-IDF and BM25](tfidf-and-bm25.en.md) separates frequency, rarity, and length effects.
-
-Inspect unique relevant results before combining sources. If both always return the same content, fusion may add little. If the second source only adds noise, it can make downstream processing more expensive without helping.
+Taking each list's winner gives the reranker A and B. With [reciprocal rank fusion](#rank-fusion), B and C take the two slots because both lists rank them well. D explains the same bug in different words, but the reranker never sees it. To tell whether an extra source helps, **keep the number of slots fixed** and check both what it adds and what it displaces.
 
 ## 2. Why not just add the scores? {#rank-fusion}
 
 A BM25 score of 12.4 and a cosine similarity of 0.81 are not on the same scale. Raw addition can let the numerically larger source dominate. Normalization is an option, but its calibration still needs checking as queries change.
 
-Reciprocal Rank Fusion (RRF) is a simple starting point: use ranks instead of requiring comparable raw scores.
+[Reciprocal Rank Fusion (RRF)](https://doi.org/10.1145/1571941.1572114) is a simple starting point: use ranks instead of requiring comparable raw scores.
 
 $$
 \mathrm{RRF}(d)=\sum_{r:d\in L_r}\frac{1}{k+\mathrm{rank}_r(d)}.

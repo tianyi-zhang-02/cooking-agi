@@ -69,18 +69,25 @@ class DepthTests(unittest.TestCase):
                 links = re.findall(r"^\d+\. \[[^\]]+\]\(\.\./([^#)]+)(?:#[^)]*)?\)", intro, re.M)
                 self.assertEqual(links, [path.removesuffix(".md") + suffix for path in core])
 
-    def test_multimodal_first_group_matches_the_worked_route_in_both_languages(self):
-        group = next(entry for entry in self.tree if entry["id"] == "multimodal")["groups"][0]
-        cores = [build.note_source(pair["zh"]) for pair in group["pairs"]
-                 if not topics.parent_of(build.note_source(pair["zh"]))]
-        self.assertEqual(cores, [f"03-multimodal-learning/{name}.md" for name in ("vit", "clip", "vision-to-language")])
+    def test_worked_routes_match_the_first_core_group_in_both_languages(self):
         root = Path(__file__).resolve().parents[2]
-        for suffix in (".md", ".en.md"):
-            intro = (root / "topics" / ("multimodal" + suffix)).read_text()
-            links = re.findall(r"^\d+\. \[[^\]]+\]\(\.\./([^#)]+)#([^)]*)\)", intro, re.M)
-            self.assertEqual([path for path, _ in links], [path.removesuffix(".md") + suffix for path in cores])
-            for path, anchor in links:
-                self.assertIn(f'id="{anchor}"', (root / path).read_text())
+        for topic, track, folder, names in [
+            ("multimodal", "vision", "03-multimodal-learning", ("vit", "clip", "vision-to-language")),
+            ("agents", "search", "04-search", ("tfidf-and-bm25", "dual-encoder", "hybrid-and-reranking")),
+        ]:
+            group = next(entry for entry in self.tree if entry["id"] == topic)["groups"][0]
+            cores = [build.note_source(pair["zh"]) for pair in group["pairs"]
+                     if not topics.parent_of(build.note_source(pair["zh"]))]
+            stops = next(zone["stops"] for zone in build.NAV["zone"] if zone["id"] == track)
+            self.assertEqual(cores, [f"{folder}/{name}.md" for name in names])
+            self.assertEqual(cores, [stop["note"] for stop in stops[:len(cores)]])
+            for suffix in (".md", ".en.md"):
+                with self.subTest(topic=topic, edition=suffix):
+                    intro = (root / "topics" / (topic + suffix)).read_text()
+                    links = re.findall(r"^\d+\. \[[^\]]+\]\(\.\./([^#)]+)#([^)]*)\)", intro, re.M)
+                    self.assertEqual([path for path, _ in links], [path.removesuffix(".md") + suffix for path in cores])
+                    for path, anchor in links:
+                        self.assertIn(f'id="{anchor}"', (root / path).read_text())
 
     def test_topic_page_folds_deep_dives_under_their_core_note(self):
         for language in ("zh", "en"):

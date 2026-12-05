@@ -79,8 +79,8 @@ class LessonDepthTests(unittest.TestCase):
     def test_search_sequence_is_explicit(self):
         search = next(section for section in build.load_nav()["section"] if section["dir"] == "04-search")
         self.assertEqual(search["order"], [
-            "README.md", "tfidf-and-bm25.md", "dual-encoder.md", "embedding-models.md", "vector-indexes.md",
-            "hybrid-and-reranking.md", "rag-evidence.md",
+            "README.md", "tfidf-and-bm25.md", "dual-encoder.md", "hybrid-and-reranking.md",
+            "embedding-models.md", "vector-indexes.md", "rag-evidence.md",
         ])
 
     def test_bellman_cycle_and_residual_bound(self):

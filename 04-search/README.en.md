@@ -2,15 +2,15 @@
 
 [中文](README.md) · **English**
 
-This overview follows the complete path. The table lists the notes by question.
+New to retrieval? Follow one error message through [keyword search](tfidf-and-bm25.en.md#mask-keywords), [vector search](dual-encoder.en.md#mask-vectors) and [a reranking shortlist](hybrid-and-reranking.en.md#mask-shortlist). If you already know what you want to build or debug, start with the question closest to yours:
 
 | What do you want to understand? | Start here | What you should be able to explain |
 | --- | --- | --- |
 | Why can keyword matches rank poorly? | [TF-IDF and BM25](tfidf-and-bm25.en.md) | How repetition and document length affect scores |
 | How does text become a searchable vector? | [Dual encoders](dual-encoder.en.md) | What can be precomputed and how training uses positives and negatives |
+| How do retrieval paths work together? | [Hybrid retrieval and reranking](hybrid-and-reranking.en.md) | Fusion and comparisons under equal budgets |
 | Qwen3 Embedding or BGE-M3? | [Specific model comparison](embedding-models.en.md) | Why inputs, pooling, and indexes must remain compatible |
 | Too many vectors: how to search fast without missing too much? | [Vector indexes](vector-indexes.en.md) | What IVF, PQ and HNSW trade for speed and memory, and why ANN recall is not task recall |
-| How do retrieval paths work together? | [Hybrid retrieval and reranking](hybrid-and-reranking.en.md) | Fusion and comparisons under equal budgets |
 | The documents were found, so why is the answer still wrong? | [RAG evidence](rag-evidence.en.md) | Where chunking, retrieval metrics and generation each go wrong |
 
 The notes begin with intuition and small examples, then develop the arithmetic and implementation. Stop after the mechanism if that is what you need; return to the code and debugging when you are ready to build.

@@ -64,7 +64,8 @@ function simulate(options = {}) {
     setItem: (key, value) => { if (blocked) throw Error('blocked'); values.set(key, value); }
   });
   const window = {
-    location: {href: options.href || base, replace: value => { redirected = value; }},
+    location: {href: options.href || base, hash: new URL(options.href || base).hash, replace: value => { redirected = value; }},
+    innerHeight: 640,
     localStorage: storage(local, options.blockLocal),
     sessionStorage: storage(session, options.blockSession)
   };
@@ -82,7 +83,7 @@ const taps = {};
 const switcher = {href: base + 'note.en.html', dataset: {sharedAnchors: 'weather-pack'},
   closest: () => ({getBoundingClientRect: () => ({bottom: 60})}),
   addEventListener: (type, listener) => { taps[type] = listener; }};
-const section = {id: 'weather-pack', tagName: 'SPAN', getClientRects: () => [{}],
+const section = {id: 'weather-pack', tagName: 'SPAN', getClientRects: () => [{}], hasAttribute: () => false,
   getBoundingClientRect: () => ({top: 96})};
 const following = {...section, tagName: 'H2', id: 'translated-heading',
   getBoundingClientRect: () => ({top: 320})};
@@ -98,6 +99,16 @@ assert.equal(switcher.href, base + 'note.en.html#weather-pack');
 switcher.href = base + 'note.en.html?view=lab';
 taps.click();
 assert.equal(switcher.href, base + 'note.en.html?view=lab');
+
+const catalogSwitch = {...switcher, href: base + 'topics/agents.en.html', dataset: {sharedAnchors: 'all-topic-notes'}};
+const catalog = {...section, tagName: 'H2', id: 'all-topic-notes', hasAttribute: key => key === 'data-language-landmark',
+  getBoundingClientRect: () => ({top: 416})};
+simulate({href: base + 'topics/agents.html#all-topic-notes', switcher: catalogSwitch, markers: [catalog]});
+taps.focus();
+assert.equal(catalogSwitch.href, base + 'topics/agents.en.html#all-topic-notes');
+catalog.getBoundingClientRect = () => ({top: 800});
+taps.focus();
+assert.equal(catalogSwitch.href, base + 'topics/agents.en.html');
 
 const linked = simulate();
 const chineseLink = {
