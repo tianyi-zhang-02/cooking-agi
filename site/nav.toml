@@ -388,13 +388,13 @@ id = "vision"
 area = "uses"
 zh = "多模态"
 en = "Multimodal"
-summary_zh = "图像怎样进入模型：ViT、CLIP、SigLIP，再接到语言模型上。"
-summary_en = "How images get into a model: ViT, CLIP, SigLIP, then into a language model."
+summary_zh = "先用 ViT 把图切成小块，再看 CLIP 怎样匹配图文，最后把图像特征接入语言模型。想比较图文训练方法，可以接着读 SigLIP。"
+summary_en = "Start with image patches in ViT, see how CLIP matches pictures to text, then connect the image features to a language model. Read SigLIP for a different way to train on image–text pairs."
 stops = [
   { note = "03-multimodal-learning/vit.md", zh = "ViT", en = "ViT" },
   { note = "03-multimodal-learning/clip.md", zh = "CLIP", en = "CLIP" },
-  { note = "03-multimodal-learning/siglip.md", zh = "SigLIP", en = "SigLIP" },
   { note = "03-multimodal-learning/vision-to-language.md", zh = "视觉接入语言模型", en = "Vision into language" },
+  { note = "03-multimodal-learning/siglip.md", zh = "SigLIP", en = "SigLIP" },
   { note = "03-multimodal-learning/blip-and-q-former.md", zh = "BLIP 与 Q-Former", en = "BLIP & Q-Former" },
   { note = "03-multimodal-learning/vlm-designs.md", zh = "LLaVA 与 DeepSeek-VL", en = "LLaVA & DeepSeek-VL" },
 ]

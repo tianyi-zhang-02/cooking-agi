@@ -85,8 +85,15 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(self.catalog['06-systems/llm-serving.md']['zh'].previous.src.name, 'kv-cache-and-inference.md')
         self.assertEqual(self.catalog['06-systems/inference-frameworks.md']['zh'].previous.src.name, 'llm-serving.md')
         self.assertEqual(self.catalog['00-foundations/deep-dives/dflash.md']['zh'].previous.src.name, 'inference-frameworks.md')
-        self.assertEqual(self.catalog['03-multimodal-learning/siglip.md']['zh'].previous.src.name, 'clip.md')
-        self.assertEqual(self.catalog['03-multimodal-learning/vision-to-language.md']['zh'].previous.src.name, 'siglip.md')
+
+    def test_multimodal_track_and_chapter_start_with_core_before_siglip(self):
+        route = [f'03-multimodal-learning/{slug}.md' for slug in ('vit', 'clip', 'vision-to-language', 'siglip')]
+        track = next(zone for zone in self.navigation['zone'] if zone['id'] == 'vision')
+        self.assertEqual([stop['note'] for stop in track['stops'][:len(route)]], route)
+        for language in ('zh', 'en'):
+            for earlier, later in zip(route, route[1:]):
+                with self.subTest(language=language, note=later):
+                    self.assertIs(self.catalog[later][language].previous, self.catalog[earlier][language])
 
     def test_atlas_follows_the_tracks_then_go_deeper_and_still_moving(self):
         # round 7: the tracks in area order (how it works, runs, is used, is built), then the two shelves
