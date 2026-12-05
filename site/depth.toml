@@ -148,7 +148,10 @@ deep = ["07-evaluation/llm-as-a-judge/calibration.md"]
 
 # ---------------------------------------------------------------- agents
 ["04-search/dual-encoder.md"]
-deep = ["04-search/embedding-models.md"]
+deep = ["04-search/embedding-models.md", "04-search/vector-indexes.md"]
+
+["04-search/hybrid-and-reranking.md"]
+deep = ["04-search/rag-evidence.md", "04-search/README.md"]
 
 ["02-memory/README.md"]
 deep = ["02-memory/memory-lifecycle.md", "08-model-experience/README.md", "09-personal-agi/README.md"]

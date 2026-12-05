@@ -83,11 +83,12 @@
         for (var node of document.querySelectorAll(".article-body :is(h2,h3,h4,h5,h6,span)[id]")) {
           if (!node.getClientRects().length) continue;
           var top = node.getBoundingClientRect().top;
-          if (top > edge) continue;
-          if (node.id === linked && shared.has(linked) && top >= header.bottom - 24) {
+          var limit = node.hasAttribute("data-language-landmark") ? window.innerHeight : edge;
+          if (node.id === linked && shared.has(linked) && top >= header.bottom - 24 && top <= limit) {
             anchor = linked;
             break;
           }
+          if (top > edge) continue;
           if (shared.has(node.id)) anchor = node.id;
           else if (node.tagName !== "SPAN") anchor = "";
         }

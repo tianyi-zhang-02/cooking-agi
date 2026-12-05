@@ -4,11 +4,20 @@
 
 > Reading time: about 12 minutes · Prerequisites: counts, logarithms, weighted sums · Last reviewed: 2026-10
 
-When you search for an error message, an article on a similar topic may not be enough. An error code, function name, or version number can identify the exact problem. Keyword retrieval preserves these literal clues. But how should matching two different words compare with matching one word twice?
+<span id="mask-keywords"></span>
+
+Search for `attention mask shape mismatch`. An old bug report, A, quotes all four words. The current fix, B, explains how to broadcast a mask. Which one will BM25 put first? Strip each of four notes down to four space-separated terms:
+
+- **A · old bug report: 3.283** — `attention mask shape mismatch`
+- **B · current fix: 1.386** — `mask shape broadcast fix`
+- **C · model overview: 0.693** — `attention module model overview`
+- **D · another fix: 0** — `align dimensions before padding`
+
+With the [BM25 formula below](#bm25-score), every note has average length and every matched term occurs once, so each match contributes just its IDF. Two notes mention each of `attention`, `mask` and `shape`, worth 0.693 apiece. Only A mentions `mismatch`, worth 1.204 on its own. A wins on wording, not because the fix still applies. D shares no words at all. [Try the same search with vectors](dual-encoder.en.md#mask-vectors) and watch what happens to D.
 
 Before the formula, consider two changes. Repeating `cache` 20 times should not make a note 20 times more useful than an explanation of the error. And one mention of `error` in a one-line incident record may provide a different clue from one mention in an entire manual. BM25 accounts for diminishing returns from repetition and differences in document length. **It still does not understand which passage solves the problem.**
 
-For a quick understanding, start with that intuition and the [parameter comparison](#parameter-choice). For the arithmetic, follow the 4 short documents below; for integration, continue to [implementation and debugging](#implementation). This is background for [hybrid retrieval](hybrid-and-reranking.en.md), with no embedding prerequisite.
+The next four notes, about `cache error`, let us vary what we just held constant: how often a term occurs and how long each document is. To tune a search system of your own, skip to the [parameter comparison](#parameter-choice) or the [implementation](#implementation).
 
 ## 1. Occurrences in one document versus documents containing a term
 

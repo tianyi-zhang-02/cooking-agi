@@ -21,6 +21,30 @@ def contrastive_function(language):
 
 
 class RetrievalInterpretationTests(unittest.TestCase):
+    def test_mask_search_shortlist_from_both_editions_worked_examples(self):
+        for suffix in ("", ".en"):
+            with self.subTest(language=suffix):
+                def article(slug):
+                    return (ROOT / f"04-search/{slug}{suffix}.md").read_text()
+
+                rows = re.findall(r"^- \*\*([A-D]) · [^*]+?[：:]\s*([\d.]+)\*\* — `([^`]+)`$", article("tfidf-and-bm25"), re.M)
+                self.assertEqual([name for name, _, _ in rows], list("ABCD"))
+                scores = LEXICAL.LexicalIndex([terms.split() for _, _, terms in rows]).bm25("attention mask shape mismatch".split())
+                self.assertEqual([round(score, 3) for score in scores], [float(value) for _, value, _ in rows])
+                lexical = sorted(zip("ABCD", scores), key=lambda item: -item[1])
+                vectors = re.findall(r"^- \*\*([A-D]) · [^*]+\*\*[：:]\s*\$\(([\d.]+),([\d.]+)\)\$ → ([\d.]+)$", article("dual-encoder"), re.M)
+                self.assertEqual({name for name, *_ in vectors}, set("ABCD"))
+                for _, first, second, dot in vectors:
+                    self.assertAlmostEqual(math.hypot(float(first), float(second)), 1)
+                    self.assertEqual(float(first), float(dot))
+                dense = sorted(vectors, key=lambda row: -float(row[-1]))
+                rankings = [[row[0] for row in source[:3]] for source in (lexical, dense)]
+                self.assertEqual(rankings, [list("ABC"), list("BCD")])
+                namespace = {}
+                for code in re.findall(r"```python\n(.*?)\n```", article("hybrid-and-reranking"), re.S):
+                    exec(code, namespace)
+                self.assertEqual(namespace["reciprocal_rank_fusion"](rankings)[:2], list("BC"))
+
     def test_bm25_displayed_intermediate_rounding(self):
         frequency_factor = 484 / 361
         contribution = math.log(10 / 7) * frequency_factor

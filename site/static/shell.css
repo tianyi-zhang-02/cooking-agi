@@ -583,6 +583,34 @@
 :root:root :is(.rail .toc, .mobile-toc) li.has-line a.active b { color: var(--ember); }
 :root:root :is(.rail .toc, .mobile-toc) li.has-line a.active > span { color: var(--ink-soft); }
 
+:root:root .page-retrieval-note .prose .article-head { padding-bottom: 0; }
+:root:root .page-retrieval-note .prose .retrieval-outline {
+  display: block; margin: 12px 0 0; border: 0; border-top: 1px solid var(--rule);
+}
+:root:root .page-retrieval-note .retrieval-outline > summary {
+  min-height: 44px; align-content: center; padding-block: 8px;
+}
+:root:root .page-retrieval-note .retrieval-outline .note-brief { margin: 0 0 12px; }
+.rail-summary-option { display: flex; align-items: center; gap: 6px; min-height: 36px; margin-bottom: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.rail-summary-option input { margin: 0; accent-color: var(--ember); }
+:root:root .rail-inner:has(.rail-summary-option input:not(:checked)) .toc li.has-line a > span { display: none; }
+.retrieval-route-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.retrieval-route-bar a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; }
+:root:root .prose .retrieval-route-bar strong { background: none; font-size: 16px; }
+:root:root .page-retrieval-topic .article-body > ol:first-of-type { padding: 0; list-style: none; counter-reset: route-step; }
+:root:root .page-retrieval-topic .article-body > ol:first-of-type > li {
+  position: relative; counter-increment: route-step; margin: 0; padding: 10px 0 10px 34px; border-top: 1px solid var(--rule-soft);
+  color: var(--ink-soft); font-size: .95em; line-height: 1.6;
+}
+.page-retrieval-topic .article-body > ol:first-of-type > li::before {
+  content: counter(route-step, decimal-leading-zero); position: absolute; left: 0; top: 14px; color: var(--muted); font: 12px/1.5 var(--mono);
+}
+.page-retrieval-topic .article-body > ol:first-of-type > li > a:first-child { display: block; width: fit-content; font-weight: 600; }
+.page-retrieval-topic #all-topic-notes { scroll-margin-top: 0; }
+@media (max-width: 640px) {
+  :root:root .page-retrieval-note .prose .article-head h1 { font-size: clamp(1.6rem, 7vw, 1.88rem); }
+}
+
 :root:root .prose .note-end { margin: 48px 0 8px; padding: 22px 24px 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
 :root:root .prose .note-end h2.note-end-title { margin: 0 0 12px; padding: 0; border: 0; font-size: 18px; }
 :root:root .prose .note-end h2::before, :root:root .prose .note-end h2::after { content: none; display: none; }

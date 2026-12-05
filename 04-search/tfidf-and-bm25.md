@@ -4,11 +4,20 @@
 
 > 阅读时间：约 12 分钟 · 前置知识：频次、对数、加权求和 · 最近审阅：2026-10
 
-搜一段报错时，你大概不希望系统只返回一篇“主题很像”的文章。错误码、函数名、版本号，少一个字都可能是另一回事。关键词检索保留了这些字面线索；不过，命中两个词和重复命中同一个词，该怎么比较？
+<span id="mask-keywords"></span>
+
+搜 `attention mask shape mismatch`，旧版报错记录 A 原样抄了这四个词；修复笔记 B 却只写了怎么广播 mask。BM25 会选谁？先把四篇笔记各缩成四个词，只按空格分词：
+
+- **A · 旧报错：3.283** — `attention mask shape mismatch`
+- **B · 当前修复：1.386** — `mask shape broadcast fix`
+- **C · 模型总览：0.693** — `attention module model overview`
+- **D · 另一种解法：0** — `align dimensions before padding`
+
+为什么是这个顺序？用[下文的 BM25 公式](#bm25-score)，四篇一样长，命中的词又都只出现一次，所以每个词只贡献自己的 IDF。`attention`、`mask`、`shape` 都有两篇提到，各值 0.693 分；只有 A 提到 `mismatch`，这个词就值 1.204 分。A 赢在措辞最像，并不说明它的修复还适用。D 连一个词都没命中；[换成向量检索](dual-encoder.md#mask-vectors)再看它。
 
 先不看公式，想两个小变化。一篇笔记把 `cache` 连写 20 次，不该因此比真正解释报错的笔记有用 20 倍；两篇都只提了一次 `error`，一句话的报错记录和整本操作手册提供的线索强度也未必相同。BM25 把“重复的收益会递减”和“文档有长有短”都放进了打分，**但它并没有理解哪篇真的解决了问题**。
 
-只想先弄懂区别，可以读这段直觉和[参数对照](#parameter-choice)。想看分数怎么来，下面用 4 段短文本完整算一遍；要接到自己的系统，再看[实现与排错](#implementation)。这是[混合检索](hybrid-and-reranking.md)的前置解释，不要求先学 embedding。
+下面换一组长短不同的 `cache error` 笔记，把刚才没有区别的两个量也算进去：词重复了几次，文档有多长。想自己调参数，可以直接看[参数对照](#parameter-choice)和[实现与排错](#implementation)。
 
 ## 1. 先分清：一个词出现几次，还是几篇里出现过？
 

@@ -500,12 +500,12 @@ notes = ["06-systems/README.md", "06-systems/agent-observability.md", "06-system
 [[topic.group]]
 zh = "检索"
 en = "Search"
-line_zh = "怎样找到要的资料：关键词和向量检索，索引，融合与重排，以及 RAG 为什么找到了还答错"
-line_en = "Finding the right material: keyword and vector search, indexes, reranking, and RAG errors"
+line_zh = "同一条报错，先按原词找，再按意思找，最后决定哪篇修复笔记值得读。"
+line_en = "Search for one error by its wording, then by meaning. Which fix is worth reading?"
 folders = ["04-search"]
 notes = [
-  "04-search/README.md", "04-search/tfidf-and-bm25.md", "04-search/dual-encoder.md", "04-search/embedding-models.md",
-  "04-search/vector-indexes.md", "04-search/hybrid-and-reranking.md", "04-search/rag-evidence.md"
+  "04-search/tfidf-and-bm25.md", "04-search/dual-encoder.md", "04-search/hybrid-and-reranking.md",
+  "04-search/embedding-models.md", "04-search/vector-indexes.md", "04-search/rag-evidence.md", "04-search/README.md"
 ]
 
 [[topic.group]]
