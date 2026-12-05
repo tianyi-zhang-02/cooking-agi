@@ -3037,7 +3037,13 @@ def reading_controls_html(page):
     if sibling.url == "index.html":
         target += "?lang=en"
     href = html.escape(page.rel(target), quote=True)
-    return (f'<a class="lang-btn" href="{href}" lang="{language}" hreflang="{language}" data-language-switch="{"en" if chinese else "zh"}" '
+
+    def anchors(note):
+        return set(re.findall(r'<(?:h[2-6]|span)\b[^>]*?\sid="([a-zA-Z][\w-]*)"', getattr(note, "body", "")))
+
+    shared = sorted(anchors(page) & anchors(sibling))
+    fragments = f' data-shared-anchors="{" ".join(shared)}"' if shared else ""
+    return (f'<a class="lang-btn" href="{href}" lang="{language}" hreflang="{language}" data-language-switch="{"en" if chinese else "zh"}"{fragments} '
             f'aria-label="{description}" title="{description}">{label}</a>')
 
 

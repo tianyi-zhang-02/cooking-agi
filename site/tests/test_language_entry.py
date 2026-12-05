@@ -69,6 +69,18 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertIn('class="home-start"', output)
             self.assertNotIn('{{', output)
 
+    def test_language_switch_only_advertises_named_anchors_in_both_editions(self):
+        editions = build.BY_SRC['00-foundations/deep-dives/pretraining-pipeline.md']
+        for page in editions.values():
+            build.build_page(page, [], self.nav['site']['repo'], self.known)
+        for page in editions.values():
+            switch = dict(Elements(build.reading_controls_html(page)).elements[0][1])
+            shared = switch['data-shared-anchors'].split()
+            self.assertIn('weather-pack', shared)
+            self.assertNotIn('packing-padding', shared)
+            self.assertNotIn('packing-is-more-than-reducing-padding', shared)
+            self.assertFalse(any(anchor.startswith('_') for anchor in shared))
+
     def test_brand_matches_navigation_readmes_and_hero_assets(self):
         for language, name in [('en', 'Cooking AGI'), ('zh', 'AGI 大锅烩')]:
             self.assertEqual(self.nav['site']['title_' + language], name)

@@ -1,6 +1,13 @@
 const assert = require('node:assert/strict');
 const {chromium, devices} = require('playwright');
 
+async function pressInPlace(page, locator) {
+  const box = await locator.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+}
+
 async function check(page, base, path) {
   await page.goto(new URL(path, base).href);
   const index = page.locator('[data-topic-index]');
@@ -35,11 +42,7 @@ async function check(page, base, path) {
   const top = await row.evaluate(node => node.getBoundingClientRect().top);
   for (const route of ['search/catalog', 'search/back', 'back', 'catalog']) {
     if (route.startsWith('search/')) {
-      const search = page.locator('.topbar [data-search-open]');
-      const box = await search.boundingBox();
-      if (await page.evaluate(() => navigator.maxTouchPoints > 0))
-        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-      else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await pressInPlace(page, page.locator('.topbar [data-search-open]'));
       const dialog = page.locator('.note-search[open]');
       await dialog.locator('input').fill(await link.locator('strong').textContent());
       await dialog.locator('a').filter({hasText: await link.locator('strong').textContent()}).first().click();
@@ -74,6 +77,49 @@ async function check(page, base, path) {
   await select.selectOption('order');
   assert.deepEqual(await ids(), order);
   assert.deepEqual(await backup(), before);
+
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  const id = await row.getAttribute('data-progress-id');
+  await row.evaluate(node => node.scrollIntoView({block: 'center', behavior: 'instant'}));
+  const beforeSwitch = await row.evaluate(node => node.getBoundingClientRect().top);
+  const switcher = page.locator('.topbar [data-language-switch]');
+  const translatedTopic = await switcher.evaluate(node => node.href);
+  await link.click();
+  const translatedNote = await switcher.evaluate(node => new URL(node.href).pathname);
+  await pressInPlace(page, switcher);
+  await page.waitForURL(url => url.pathname === translatedNote);
+  await page.locator('.page-turn-context a').click();
+  await page.waitForURL(translatedTopic);
+  const translatedRow = page.locator(`[data-topic-row][data-progress-id="${id}"]`);
+  await translatedRow.waitFor();
+  assert.ok(Math.abs(await translatedRow.evaluate(node => node.getBoundingClientRect().top) - beforeSwitch) < 55);
+
+  const suffix = path.endsWith('.en.html') ? '.en' : '';
+  const article = '00-foundations/deep-dives/pretraining-pipeline';
+  await page.goto(new URL(article + suffix + '.html#weather-pack', base).href);
+  await pressInPlace(page, switcher);
+  await page.waitForURL(new URL(article + (suffix ? '' : '.en') + '.html#weather-pack', base).href);
+  const example = await page.locator('#weather-pack').boundingBox();
+  assert.ok(example.y >= 0 && example.y < 185);
+
+  if (await page.locator('button.menu').isVisible()) await page.locator('button.menu').click();
+  const sidebar = page.locator('.side');
+  await sidebar.locator('[data-lib-view="topics"]').click();
+  const layout = await sidebar.evaluate(panel => {
+    panel.querySelectorAll('.lib-tree details').forEach(section => { section.open = true; });
+    const labels = [...panel.querySelectorAll('.drawer-name, .lib-name')].filter(label => label.clientWidth);
+    const notes = labels.filter(label => label.matches('.drawer-name'));
+    const longest = notes.sort((left, right) => right.clientHeight - left.clientHeight)[0];
+    longest.scrollIntoView({block: 'center', behavior: 'instant'});
+    const range = document.createRange();
+    range.selectNodeContents(longest);
+    const end = [...range.getClientRects()].at(-1);
+    return {
+      clipped: labels.filter(label => label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1).length,
+      lastLineClickable: document.elementFromPoint(end.left + 2, end.top + end.height / 2)?.closest('a') === longest.closest('a')
+    };
+  });
+  assert.deepEqual(layout, {clipped: 0, lastLineClickable: true});
 }
 
 (async () => {

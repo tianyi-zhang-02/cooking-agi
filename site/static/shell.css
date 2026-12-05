@@ -97,7 +97,7 @@
 .lib-tree summary { list-style: none; cursor: pointer; }
 .lib-tree summary::-webkit-details-marker { display: none; }
 .lib-topic > details > summary {
-  display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px 0 24px; border-radius: 8px;
+  display: flex; align-items: center; gap: 9px; min-height: 32px; padding: 4px 10px 4px 24px; border-radius: 8px;
   position: relative; color: var(--ink-soft); font-size: 14px;
 }
 .lib-topic > details[open] > summary { color: var(--ink); font-weight: 500; }
@@ -108,14 +108,14 @@
 .lib-tree details[open] > summary::before { transform: rotate(45deg); margin-top: -5px; }
 .lib-tree summary:hover { background: var(--side-hover); }
 .lib-tree summary:focus-visible, .lib-tree a:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; }
-.lib-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.lib-topic-link { display: block; overflow: hidden; text-overflow: ellipsis; color: inherit; text-decoration: none; }
+.lib-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.lib-topic-link { display: block; color: inherit; text-decoration: none; }
 .lib-topic-link:hover { color: var(--ember); }
 .lib-topic-link[aria-current] { color: var(--ember); }
 .lib-count { flex: none; color: var(--faint); font: 12px var(--mono); }
 .lib-groups { margin: 2px 0 6px !important; }
 .lib-group > summary {
-  display: flex; align-items: center; gap: 8px; height: 30px; margin-left: 14px; padding: 0 10px 0 24px; border-radius: 8px;
+  display: flex; align-items: center; gap: 8px; min-height: 30px; margin-left: 14px; padding: 4px 10px 4px 24px; border-radius: 8px;
   position: relative; color: var(--muted); font-size: 13px;
 }
 .lib-group[open] > summary { color: var(--ink-soft); }
@@ -127,7 +127,7 @@
 }
 .lib-notes a:hover, .lib-item:hover { background: var(--side-hover); color: var(--ink); }
 .lib-notes a.active, .lib-item.is-here { background: var(--ember-bg); color: var(--ink); font-weight: 500; }
-.lib-notes .drawer-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lib-notes .drawer-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .lib-notes .stop-n { display: none; }
 .lib-notes a.is-done:not(.active) { color: var(--muted); }
 
@@ -148,6 +148,7 @@
 .lib-item .lib-mark { margin-top: 3px; }
 .lib-item-text { flex: 1; min-width: 0; }
 .lib-item-text strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: inherit; }
+.side .lib-item-text strong { white-space: normal; overflow-wrap: anywhere; }
 .lib-item-text small { display: flex; align-items: center; gap: 5px; margin-top: 1px; color: var(--faint); font-size: 11.5px; }
 .lib-item time { flex: none; color: var(--faint); font-size: 11.5px; margin-top: 2px; }
 .lib-empty { margin: 14px 10px; padding: 12px; border: 1px dashed var(--rule); border-radius: 10px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }

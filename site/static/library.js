@@ -57,7 +57,19 @@
   /* the mark a note gets: 'done' | 'half' | '' (never opened) */
   function markOf(p) { return p === null ? '' : p >= 1 ? 'done' : 'half'; }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = {readState, fraction, markOf}; return; }
+  function topicReturn(last, path, siblingPath, from, row, height) {
+    if (!row) return null;
+    if (last?.path === path && (!last.to || last.to === from)) return last;
+    if (!row.deepOf) return null;
+    const sameNote = siblingPath && last?.path === siblingPath && typeof last.to === 'string' &&
+      last.to.replace(/\.en\.html$/, '.html') === from.replace(/\.en\.html$/, '.html');
+    const view = sameNote ? last : {};
+    const open = Array.isArray(view.open) ? view.open : [];
+    return {...view, id: row.progressId, open: [...new Set([...open, row.deepOf])],
+      top: view.id === row.progressId && Number.isFinite(view.top) ? view.top : height * 0.4};
+  }
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = {readState, fraction, markOf, topicReturn}; return; }
 
   const doc = scope.document;
   const progress = scope.PreparationProgress;
@@ -332,14 +344,17 @@
     index.querySelectorAll('[data-topic-row]').forEach(row => originalHome.set(row, row.parentElement));
     const filters = [...index.querySelectorAll('[data-topic-filter]')];
     const select = index.querySelector('[data-topic-sort]');
-    const notePaths = new Set([...index.querySelectorAll('.topic-link')].map(link => new URL(link.href).pathname));
+    const notePaths = new Map([...index.querySelectorAll('.topic-link')].map(link =>
+      [new URL(link.href).pathname, link.closest('[data-topic-row]')]));
     let saved = history.state?.topicView;
     if (!saved && doc.referrer) {
       try {
         const last = JSON.parse(sessionStorage.getItem(topicReturnKey));
         const from = new URL(doc.referrer);
-        if (last?.path === location.pathname && from.origin === location.origin && notePaths.has(from.pathname) &&
-            (!last.to || last.to === from.pathname)) saved = last;
+        const row = from.origin === location.origin && notePaths.get(from.pathname);
+        const sibling = doc.querySelector('.topbar [data-language-switch]');
+        saved = topicReturn(last, location.pathname, sibling && new URL(sibling.href).pathname,
+          from.pathname, row?.dataset, scope.innerHeight);
       } catch {}
     }
     if (saved) {
@@ -394,7 +409,8 @@
       if (!link) return;
       const destination = new URL(link.href);
       if (destination.origin !== location.origin || !notePaths.has(destination.pathname)) return;
-      remember(link.closest('[data-topic-row]'), destination.pathname);
+      const row = notePaths.get(destination.pathname);
+      remember(row?.offsetHeight ? row : null, destination.pathname);
     });
     if (saved && !location.hash) scope.addEventListener('pageshow', () => {
       const row = [...originalHome.keys()].find(item => item.dataset.progressId === saved.id);

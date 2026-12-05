@@ -1,6 +1,6 @@
 // The reader's library (static/library.js): what each note's mark is, from this browser's records.
 const assert = require('node:assert/strict');
-const {readState, fraction, markOf} = require('../static/library.js');
+const {readState, fraction, markOf, topicReturn} = require('../static/library.js');
 
 const A = 'note-0123456789abcdef', B = 'note-fedcba9876543210', C = 'note-00000000000000aa';
 const records = {
@@ -31,4 +31,20 @@ assert.ok(fraction(state[B], headings) > 0 && fraction(state[B], headings) < 0.2
 // saved but never opened: no reading mark
 assert.equal(fraction(state[C], headings), null);
 assert.equal(markOf(null), '');
+for (const [first, second] of [['', '.en'], ['.en', '']]) {
+  const directory = '/topics/pretraining' + first + '.html';
+  const sibling = '/topics/pretraining' + second + '.html';
+  const from = '/notes/mtp' + second + '.html';
+  const last = {path: directory, to: '/notes/mtp' + first + '.html', id: B, top: 94,
+    filter: 'all', sort: 'route', open: [A, C]};
+  const row = {progressId: B, deepOf: A};
+  assert.deepEqual(topicReturn(last, sibling, directory, from, row, 800), last);
+  assert.equal(topicReturn(last, directory, sibling, last.to, row, 800), last);
+  assert.deepEqual(topicReturn(null, sibling, directory, from, row, 800),
+    {open: [A], id: B, top: 320});
+  assert.deepEqual(topicReturn({...last, path: '/other.html'}, sibling, directory, from, row, 800),
+    {open: [A], id: B, top: 320});
+  assert.equal(topicReturn(last, sibling, directory, from, null, 800), null);
+  assert.equal(topicReturn(last, sibling, directory, from, {progressId: C}, 800), null);
+}
 console.log('library ok');

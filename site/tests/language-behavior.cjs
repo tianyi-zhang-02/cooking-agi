@@ -55,7 +55,8 @@ function simulate(options = {}) {
     currentScript: {dataset: {siteRoot: options.prefix || ''}},
     readyState: 'complete',
     getElementById: () => null,
-    querySelector: () => null,
+    querySelector: () => options.switcher || null,
+    querySelectorAll: () => options.markers || [],
     addEventListener: (type, handler) => { handlers[type] = handler; }
   };
   const storage = (values, blocked) => ({
@@ -76,6 +77,27 @@ const first = simulate();
 assert.equal(first.local.size, 0);
 assert.equal(first.redirected, null);
 assert.equal(source.includes('language-guide'), false);
+
+const taps = {};
+const switcher = {href: base + 'note.en.html', dataset: {sharedAnchors: 'weather-pack'},
+  closest: () => ({getBoundingClientRect: () => ({bottom: 60})}),
+  addEventListener: (type, listener) => { taps[type] = listener; }};
+const section = {id: 'weather-pack', tagName: 'SPAN', getClientRects: () => [{}],
+  getBoundingClientRect: () => ({top: 96})};
+const following = {...section, tagName: 'H2', id: 'translated-heading',
+  getBoundingClientRect: () => ({top: 320})};
+simulate({switcher, markers: [section, following]});
+taps.pointerdown();
+assert.equal(switcher.href, base + 'note.en.html#weather-pack');
+following.getBoundingClientRect = () => ({top: 82});
+taps.focus();
+assert.equal(switcher.href, base + 'note.en.html');
+following.getClientRects = () => [];
+taps.click();
+assert.equal(switcher.href, base + 'note.en.html#weather-pack');
+switcher.href = base + 'note.en.html?view=lab';
+taps.click();
+assert.equal(switcher.href, base + 'note.en.html?view=lab');
 
 const linked = simulate();
 const chineseLink = {

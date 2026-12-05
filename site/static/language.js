@@ -69,6 +69,36 @@
   // A click on a link into the other language (the switch in the top bar, the line on the home
   // cover) remembers that language for the next visit to the home page.
   function ready() {
+    var switcher = document.querySelector(".topbar [data-shared-anchors]");
+    if (switcher) {
+      var shared = new Set(switcher.dataset.sharedAnchors.split(" "));
+      var original = switcher.href;
+      var assigned = original;
+      function alignSwitch() {
+        if (switcher.href !== assigned) return;
+        var header = switcher.closest(".topbar").getBoundingClientRect();
+        var edge = Math.max(0, header.bottom) + 72;
+        var anchor = "";
+        var linked = window.location.hash && window.location.hash.slice(1);
+        for (var node of document.querySelectorAll(".article-body :is(h2,h3,h4,h5,h6,span)[id]")) {
+          if (!node.getClientRects().length) continue;
+          var top = node.getBoundingClientRect().top;
+          if (top > edge) continue;
+          if (node.id === linked && shared.has(linked) && top >= header.bottom - 24) {
+            anchor = linked;
+            break;
+          }
+          if (shared.has(node.id)) anchor = node.id;
+          else if (node.tagName !== "SPAN") anchor = "";
+        }
+        var target = new URL(original);
+        target.hash = anchor;
+        assigned = switcher.href = target.href;
+      }
+      ["focus", "pointerdown", "contextmenu", "click"].forEach(function (type) {
+        switcher.addEventListener(type, alignSwitch);
+      });
+    }
     document.addEventListener("click", function (event) {
       var link = event.target.closest("a[href]");
       if (!link || event.defaultPrevented || event.button !== 0 ||
