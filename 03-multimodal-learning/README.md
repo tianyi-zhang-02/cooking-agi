@@ -22,15 +22,15 @@ CLIP 把匹配图文拉近，不是一个回答任意问题的聊天模型。视
 
 ## 从基础读起
 
-| 顺序 | 去读哪篇 | 这一篇要弄明白什么 |
-| --- | --- | --- |
-| 1 · 向量基础 | [向量与相似度](../00-foundations/core/embeddings-and-similarity.md) | 余弦为什么不是概率，温度改变了什么 |
-| 2 · 图片输入 | [ViT](vit.md) | Patch、投影、位置和 CLS 各做什么；分辨率怎样影响计算 |
-| 3 · 图文配对 | [CLIP](clip.md) | 两路向量怎样学会匹配；batch 里的其他配对为什么可能是假负例 |
-| 4 · 换一种配对目标 | [SigLIP 与 SigLIP 2](siglip.md) | Sigmoid 与 softmax 怎么不同；多语言、局部特征与 NaFlex |
-| 5 · 生成回答 | [图片怎样进入 LLM](vision-to-language.md) | 视觉特征怎样接入生成过程，输出为什么仍可能只靠文字猜 |
-| 6 · 连接模块 | [BLIP 与 Q-Former](blip-and-q-former.md) | 压缩视觉信息、训练目标和指令感知分别在做什么 |
-| 7 · 动手训练 | [VLM 微调](vlm-finetuning.md) | Processor、答案 mask、冻结范围与独立生成测试 |
+如果不熟悉余弦相似度，可以先看[向量与相似度](../00-foundations/core/embeddings-and-similarity.md)：余弦为什么不是概率，温度又改变了什么？
+
+| 先读这三篇 | 读的时候看什么 |
+| --- | --- |
+| 1 · [ViT](vit.md#timetable-patches) | 从一个像素找到它所属的图像块，再看分辨率和块大小怎么改变序列长度。 |
+| 2 · [CLIP](clip.md#timetable-match) | 把时刻表和线路图排个序。训练时，同一批里的另一对图文有没有可能也匹配？ |
+| 3 · [图片怎样进入 LLM](vision-to-language.md#timetable-answer) | 把图像块的特征交给解码器，检查模型回答的时间是不是真从图里读出来的。 |
+
+剩下的按问题选：[SigLIP 与 SigLIP 2](siglip.md) 对比 sigmoid 和 softmax，也讲多语言、局部特征和 NaFlex；[BLIP 与 Q-Former](blip-and-q-former.md) 讲怎么压缩视觉信息、让指令参与特征提取；[VLM 微调](vlm-finetuning.md) 则拆开 processor、答案 mask、参数冻结和独立生成测试。
 
 遇到训练代码不熟的地方，可以先看[一次参数更新](../00-foundations/deep-dives/training-step.md)；张量和梯度还不顺手，就配合 [PyTorch 小实验](../00-foundations/pytorch/README.md)。
 

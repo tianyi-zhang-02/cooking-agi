@@ -1,6 +1,12 @@
 # 目录怎么扩充
 
-导航仍然只改 `site/nav.toml`，不用给每个页面手写一份侧栏，也不用为了整理目录移动文章。
+整理目录不必搬动文章。章节及旧路径看 `site/nav.toml`；读者在侧栏看到的专题与组内顺序来自 `site/topics.toml`，可展开的深读关系来自 `site/depth.toml`。
+
+## 给专题加一条速读路线
+
+1. 在 `topics/<专题>.md` 和英文版各用三条链接引出同一个例子。给两种语言的算例留同名锚点，不替换原来的小节 ID。
+2. 在 `site/topics.toml` 的首组排好三篇核心，把选读篇放在同组；在 `site/depth.toml` 指明每篇选读接在哪一篇下面。目录、侧栏和文末的「下一篇」都从这套关系生成，不另写一份排序。
+3. 在手机上检查实际显示的顺序、切换语言后的锚点，以及深读展开和返回。桌面可在目录底部拖动「目录宽度」，也可用方向键调整或点「还原」。这个排版偏好只存本机，不进入学习备份；手机仍用抽屉。
 
 ## 四层就够了
 
@@ -68,4 +74,4 @@ python site/build.py
 
 ## Maintenance summary
 
-`nav.toml` remains the single navigation source: category → group → chapter → note. Keep URLs stable, use `include` for cross-folder placement, and map groups to reviewers in `collaboration.toml`. Top navigation switches categories; the sidebar provides folding, bookmarks, and recently opened notes. Chapter links work without JavaScript. Reading positions are local, language-specific, and restored only on request. Bookmark backups contain source IDs only and merge against the current catalog, never imported URLs. Test both languages, keyboard use, storage failures, and narrow screens.
+Keep existing note URLs. Use `nav.toml` for the chapter inventory, `topics.toml` for the visible reading order, and `depth.toml` for optional branches. Give both editions of a worked example the same fragment. Verify the route on narrow screens as well as with the keyboard. Sidebar width is a display preference, not a reading record.

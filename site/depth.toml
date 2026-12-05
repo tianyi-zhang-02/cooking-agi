@@ -167,11 +167,11 @@ deep = ["06-systems/human-in-the-loop.md", "06-systems/decision-support.md"]
 deep = ["03-multimodal-learning/siglip.md"]
 
 ["03-multimodal-learning/vision-to-language.md"]
-deep = ["03-multimodal-learning/blip-and-q-former.md", "03-multimodal-learning/omni-streaming.md",
-        "03-multimodal-learning/image-generation.md", "03-multimodal-learning/vlm-finetuning.md"]
+deep = ["03-multimodal-learning/blip-and-q-former.md", "03-multimodal-learning/vlm-finetuning.md"]
 
 ["03-multimodal-learning/vlm-designs.md"]
-deep = ["03-multimodal-learning/qwen-vl.md", "03-multimodal-learning/ocr-compression.md"]
+deep = ["03-multimodal-learning/qwen-vl.md", "03-multimodal-learning/ocr-compression.md",
+        "03-multimodal-learning/omni-streaming.md", "03-multimodal-learning/image-generation.md"]
 
 ["13-embodied/README.md"]
 deep = ["13-embodied/perception/README.md"]

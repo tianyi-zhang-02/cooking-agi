@@ -102,6 +102,11 @@
     <nav class="side-nav" aria-label="{{sidebar_label}}">
       {{sidebar}}
     </nav>
+    <div class="side-measure" data-side-measure hidden>
+      <label for="side-width">{{side_width_label}}</label>
+      <input type="range" id="side-width" min="224" max="384" step="4" value="268">
+      <button type="button" data-side-width-reset>{{side_width_reset}}</button>
+    </div>
   </aside>
 
   <div class="side-scrim" hidden></div>

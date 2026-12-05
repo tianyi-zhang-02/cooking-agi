@@ -129,6 +129,18 @@
 .lib-notes a.active, .lib-item.is-here { background: var(--ember-bg); color: var(--ink); font-weight: 500; }
 .lib-notes .drawer-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .lib-notes .stop-n { display: none; }
+.side-measure { display: none; }
+@media (min-width: 1081px) {
+  .side-measure:not([hidden]) {
+    display: grid; flex: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
+    margin: 6px 4px 0; padding: 8px 0 0; border-top: 1px solid var(--rule);
+    color: var(--muted); font-size: 12px;
+  }
+  .side-measure input { grid-column: 1 / -1; grid-row: 2; width: min(180px, 100%); height: 24px; margin: 0; accent-color: var(--ink-soft); }
+  .side-measure button { grid-column: 2; grid-row: 1; min-height: 24px; padding: 0 4px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  .side-measure :is(input, button):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  :root:root .shell > main { padding-inline: clamp(28px, 3.5vw, 64px) clamp(24px, 3vw, 56px); }
+}
 .lib-notes a.is-done:not(.active) { color: var(--muted); }
 
 /* ---------------------------------------------------------------- the four marks (library.js sets the classes) */
@@ -208,7 +220,7 @@
   height: 32px; padding: 0 30px 0 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper);
   color: var(--ink-soft); font: 400 13px/1 var(--body); cursor: pointer;
 }
-:root:root .page-reading .prose .topic-group h2 { display: flex; align-items: baseline; gap: 10px; margin: 30px 0 4px; font-size: 18px; }
+:root:root .page-reading .prose .topic-group h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 30px 0 4px; font-size: 18px; }
 .topic-group h2 span { color: var(--faint); font-size: 13px; font-weight: 400; }
 :root:root .prose .topic-group-line { margin: 0 0 12px; max-width: 46em; color: var(--muted); font-size: 14px; line-height: 1.6; }
 :root:root .prose .topic-rows { list-style: none; margin: 0; padding: 0; }
@@ -219,7 +231,7 @@
 :root:root .prose .topic-row::marker { content: none; }
 .topic-row > a { min-width: 0; text-decoration: none; }
 .topic-row > a strong { display: block; color: var(--ink); font-size: 15.5px; font-weight: 500; line-height: 1.45; }
-.topic-row > a span { display: block; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.topic-row > a span { display: block; margin-top: 2px; overflow-wrap: anywhere; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .topic-row > a:hover strong { color: var(--ember); }
 .topic-row.is-done > a strong { color: var(--muted); }
 .topic-row-min { color: var(--faint); font-size: 12.5px; white-space: nowrap; }

@@ -3237,6 +3237,8 @@ def assemble(page, sections, nav, built, template):
             .replace("{{prefix}}", prefix)
             .replace("{{sidebar}}", sidebar_html(page, sections, nav.get("group", [])))
             .replace("{{sidebar_label}}", "笔记导航" if zh else "Note navigation")
+            .replace("{{side_width_label}}", "目录宽度" if zh else "Sidebar width")
+            .replace("{{side_width_reset}}", "还原" if zh else "Reset")
             .replace("{{hero}}", hero_html(page))
             .replace("{{tabs}}", tabs_html(page))
             .replace("{{toc}}", toc_html(page))

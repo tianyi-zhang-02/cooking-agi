@@ -547,13 +547,13 @@ summary_en = "How images and text line up, and how models read the 3D world, dri
 folders = ["03-multimodal-learning", "13-embodied"]
 
 [[topic.group]]
-zh = "图文对齐"
-en = "Matching images and text"
-line_zh = "图片怎样变成 Transformer 的输入，图和文字怎样对上：ViT、CLIP、SigLIP"
-line_en = "Images as Transformer input, and lining them up with text: ViT, CLIP, SigLIP"
+zh = "先读三篇：从像素到答案"
+en = "Start here: from pixels to an answer"
+line_zh = "同一张时刻表，分别用来算图像块、做图文检索、回答末班车几点开。"
+line_en = "Trace one timetable through patch encoding, image retrieval and a question about the last train."
 notes = [
-  "03-multimodal-learning/README.md", "03-multimodal-learning/vit.md", "03-multimodal-learning/clip.md",
-  "03-multimodal-learning/siglip.md"
+  "03-multimodal-learning/vit.md", "03-multimodal-learning/clip.md", "03-multimodal-learning/vision-to-language.md",
+  "03-multimodal-learning/siglip.md", "03-multimodal-learning/blip-and-q-former.md", "03-multimodal-learning/vlm-finetuning.md"
 ]
 
 [[topic.group]]
@@ -562,10 +562,10 @@ en = "Vision-language models"
 line_zh = "把图片交给语言模型：怎样接上，细节留多少，再加上声音、生成图片，微调前先查什么"
 line_en = "Handing images to a language model: connectors, detail, audio, generation and fine-tuning"
 notes = [
-  "03-multimodal-learning/vision-to-language.md", "03-multimodal-learning/blip-and-q-former.md",
+  "03-multimodal-learning/README.md",
   "03-multimodal-learning/vlm-designs.md", "03-multimodal-learning/qwen-vl.md",
   "03-multimodal-learning/omni-streaming.md", "03-multimodal-learning/ocr-compression.md",
-  "03-multimodal-learning/image-generation.md", "03-multimodal-learning/vlm-finetuning.md"
+  "03-multimodal-learning/image-generation.md"
 ]
 
 [[topic.group]]

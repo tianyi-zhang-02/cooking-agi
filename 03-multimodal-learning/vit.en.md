@@ -4,7 +4,7 @@
 
 > Reading time: about 10 minutes · Last reviewed: 2026-10
 
-In a street photo, you notice cars, people, and traffic lights. A model initially receives only pixel values. **ViT does not begin by finding those objects. It divides the image into patches and turns each patch into a vector.** Attention then lets positions exchange information.
+Photograph a weekend timetable and your eye goes straight to the last-train row. ViT gets pixels, not rows or times, just as it gets pixels rather than cars or traffic lights in a street photo. **It cuts the image into patches and turns each patch into a vector.** Attention then lets the patches exchange information.
 
 Keep patching separate from understanding. After this note, [CLIP](clip.en.md) shows why an image encoder's architecture and its training objective are different choices.
 
@@ -17,6 +17,10 @@ Assume a $224\times224$ RGB image, $16\times16$ non-overlapping patches, and no 
 $$N=\frac{224}{16}\frac{224}{16}=196,\qquad P^2C=16^2\times3=768.$$
 
 196 counts patches; 768 counts raw values per patch. They are different dimensions. The table uses the channels-first layout common in PyTorch; other frameworks may put channels last.
+
+<span id="timetable-patches"></span>
+
+Suppose a stroke in **22:40** lands at row 112, column 160 in the resized photo. Starting at zero, divide both coordinates by 16 and round down: the stroke belongs to patch (7, 10). There are 14 patches across, so its patch index is **7 × 14 + 10 = 108**. That tells you *where* the pixel went, not what it says. A digit can straddle two patches; one patch can contain both a stroke and a grid line.
 
 | Step | Batched shape | What happens |
 | --- | --- | --- |

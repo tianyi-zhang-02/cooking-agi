@@ -946,7 +946,7 @@ en = "Memory"
 
 [[section]]
 dir = "03-multimodal-learning"
-order = ["README.md", "vit.md", "clip.md", "siglip.md", "vision-to-language.md", "blip-and-q-former.md", "vlm-designs.md", "qwen-vl.md", "omni-streaming.md", "ocr-compression.md", "image-generation.md", "vlm-finetuning.md"]
+order = ["README.md", "vit.md", "clip.md", "vision-to-language.md", "siglip.md", "blip-and-q-former.md", "vlm-designs.md", "qwen-vl.md", "omni-streaming.md", "ocr-compression.md", "image-generation.md", "vlm-finetuning.md"]
 group = "multimodal"
 zh = "更多模型"
 en = "More models"

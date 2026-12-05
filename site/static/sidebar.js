@@ -25,6 +25,40 @@
   var side = document.querySelector("#side");
   if (!side) return;
   var zh = document.documentElement.lang.startsWith("zh");
+  var measure = side.querySelector("[data-side-measure]");
+  if (measure) {
+    var slider = measure.querySelector("input");
+    var reset = measure.querySelector("button");
+    var shell = side.closest(".shell");
+    var widthKey = "cooking-agi:sidebar-width:v1";
+    function applyWidth(value) {
+      var custom = Number.isInteger(value) && value >= Number(slider.min) && value <= Number(slider.max)
+        && value !== Number(slider.defaultValue);
+      slider.value = custom ? String(value) : slider.defaultValue;
+      if (custom) shell.style.setProperty("--side-w", slider.value + "px");
+      else shell.style.removeProperty("--side-w");
+      slider.setAttribute("aria-valuetext", slider.value + (zh ? " 像素" : " pixels"));
+      return custom;
+    }
+    function saveWidth() {
+      var custom = applyWidth(Number(slider.value));
+      try {
+        if (custom) localStorage.setItem(widthKey, slider.value);
+        else localStorage.removeItem(widthKey);
+      } catch (error) {}
+    }
+    function loadWidth() {
+      var value = null;
+      try { value = localStorage.getItem(widthKey); } catch (error) {}
+      applyWidth(Number(value));
+    }
+    loadWidth();
+    measure.hidden = false;
+    slider.addEventListener("input", function () { applyWidth(Number(slider.value)); });
+    slider.addEventListener("change", saveWidth);
+    reset.addEventListener("click", function () { slider.value = slider.defaultValue; saveWidth(); });
+    window.addEventListener("pageshow", function (event) { if (event.persisted) loadWidth(); });
+  }
   var directory = side.querySelector("#side-directory");
   var scroll = side.querySelector(".side-scroll");
   if (!directory || !scroll) return;

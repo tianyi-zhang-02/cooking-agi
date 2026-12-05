@@ -4,13 +4,15 @@
 
 > Reading time: about 9 minutes · Last reviewed: 2026-10
 
-Take three images—a cat, a bicycle, and a cup of coffee—and their three captions. Start with a matching task: **which image belongs with which caption?** This is a useful starting point for CLIP.
+<span id="timetable-match"></span>
+
+Your photo library has a weekend timetable and a route map. Search for “weekend train timetable”: which photo should come first? [ViT](vit.en.md#timetable-patches) explains how to represent an image. CLIP learns an image representation you can compare with a sentence. Even if it ranks the right photo first, it hasn't told you when the last train leaves.
 
 First review [vectors, cosine, and softmax](../00-foundations/core/embeddings-and-similarity.en.md). This note covers the original 2021 CLIP objective, not a universal recipe for multimodal models.
 
 ## Encode separately, then compare
 
-We first establish the softmax matching objective. The next note, [SigLIP](siglip.en.md), uses a small score table to compare pairwise sigmoid loss and introduces SigLIP 2 extensions.
+We'll work through one training batch with a cat, a bicycle, a cup of coffee and their captions. For a different training objective, the [SigLIP deep dive](siglip.en.md) works through a pairwise sigmoid loss and covers the SigLIP 2 extensions.
 
 [CLIP](https://arxiv.org/abs/2103.00020) processes images and text with separate encoders, projects to a shared dimension, normalizes, and scores pairs. The paper studied both ResNet and ViT vision branches; CLIP is not synonymous with one vision architecture.
 
@@ -75,8 +77,10 @@ Original CLIP scores classes or pairs; **it does not generate an answer token by
 
 ## What does a score of 0.88 mean?
 
-Suppose a bicycle photo has logits `[2, 0]` for two candidates. Softmax assigns about 0.881 to the first. Add another candidate scoring 2, giving `[2, 0, 2]`, and the first probability falls to about 0.468. The image, original candidates, and original scores have not changed.
+Back in the photo library, suppose “weekend train timetable” scores the timetable and the route map at `[2, 0]` (logits). Softmax gives the timetable a share of 0.881. Add a weekday timetable that also scores 2: with `[2, 0, 2]`, the weekend photo's share falls to about 0.468. Neither of the original scores changed. The same thing happens in the other direction when you match a bicycle photo against a list of captions.
 
 This invented softmax example shows candidate-list dependence, not an “88% chance of identifying the real object correctly.” Rejection and confidence thresholds require calibration under a fixed protocol, especially when none of the candidates fits.
 
 CLIP's text branch produces text vectors, but cross-modal training does not establish suitability for every text–text task. For sentence retrieval, compare against a dedicated text-embedding baseline on the target data. Being able to compute cosine does not establish that cosine captures the semantics you need.
+
+Once you've found the right timetable, [give the photo to a visual language model](vision-to-language.en.md#timetable-answer) and ask for the last departure.

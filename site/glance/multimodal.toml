@@ -6,7 +6,7 @@ points = ["检索、看图回答、生成图片各交出什么", "怎样把输�
 
 ["03-multimodal-learning/README.md".zh.lines]
 "_1" = "输入都有图，输出却不同：检索给分数，看图回答给文本，生成给像素。CLIP 只会配对，不会答题。"
-"_2" = "先学配对：向量、ViT、CLIP、SigLIP；再学图片怎样进 LLM 和 Q-Former；最后动手微调。"
+"_2" = "先跟时刻表读 ViT、CLIP、视觉问答。想换训练目标、比较连接模块或自己微调，再选对应的深读。"
 "_3" = "先确认缩放后的字还清楚，再只改图里的时间，看答案变不变。检索、读字、回答要分开查，一个总分讲不清。"
 "_4" = "后续每篇对应一个具体问题，并写明比较时固定什么。多加训练任务，不等于表征更好。"
 "modality-checks" = "答对还不够。去图、只改数字、遮住字段、图文冲突、换版式，各查一种证据使用。"
@@ -17,7 +17,7 @@ points = ["What retrieval, visual QA and image generation each output", "How to 
 
 ["03-multimodal-learning/README.md".en.lines]
 "separate-three-tasks" = "Same image input, different outputs: scores for retrieval, text for visual QA, pixels for generation. CLIP only matches; it does not answer."
-"read-from-the-foundations" = "Learn matching first: vectors, ViT, CLIP, SigLIP. Then how images enter an LLM and Q-Former, then hands-on fine-tuning."
+"read-from-the-foundations" = "Follow the timetable through ViT, CLIP and visual QA. Then pick a deep dive on the training objective, the connector or fine-tuning."
 "one-image-three-different-checks" = "Check the resized text is still legible, then change only the pictured time: does the answer follow? Check retrieval, reading and answering apart."
 "continue-into-architectures-budgets-and-new-modalities" = "Each later note answers one concrete question and says what to hold fixed. More training tasks do not mean better representations."
 "modality-checks" = "A right answer is not enough. Removing the image, editing one value, hiding it, conflicting text or a new layout each test one use of evidence."

@@ -4,7 +4,9 @@
 
 > Reading time: about 8 minutes · Last reviewed: 2026-10
 
-CLIP can score an image against a caption, but it does not continue with a written answer. A visual language model needs usable visual inputs and a training objective that teaches it to answer.
+<span id="timetable-answer"></span>
+
+[CLIP found the weekend timetable](clip.en.md#timetable-match). The photo says “First train 06:10, last train 22:40”; the caption just says “Weekend service has changed.” When does the last train leave? To answer **22:40**, the model has to read the digits *and* associate them with the last train. A single score for the whole photo doesn't give you that answer.
 
 We follow **ViT + projector + decoder-only LLM**, not a universal VLM architecture. Read [CLIP](clip.en.md) and [Decoder-only](../00-foundations/core/decoder-only.en.md) first if needed.
 
@@ -68,7 +70,9 @@ $\mathcal A$ contains scored answer positions. This differs from the contrastive
 
 ## Test more than a plausible answer
 
-Make paired synthetic images with checkable answers. For “Is the red square left of the circle?”, swap only the shapes' positions; the answer should change. Hold the prompt and decoding settings fixed and compare.
+Make a second copy of the timetable and edit just the last departure, from **22:40** to **23:10**. Ask about the last train on both copies: the answer should change. Ask about the first train instead: both answers should still be **06:10**. A model that answers 23:10 to both questions on the new photo may have picked up the new digits without reading the row. This tells you more than a single correct answer, though not whether it can read other layouts.
+
+Try the same check with shapes. For “Is the red square left of the circle?”, swap only the shapes' positions; the answer should change. Hold the prompt and decoding settings fixed and compare.
 
 The [multimodal overview's comparison table](README.en.md#modality-checks) explains what four tests can and cannot show: removing the image, changing one piece of evidence, masking the key region, and introducing an image–text conflict. For spatial questions, add two more tests. Supply a mismatched image and check whether the model blindly follows the question's suggestion. Ask about an attribute that cannot be seen and check whether it acknowledges the missing information rather than giving a longer explanation.
 

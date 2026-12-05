@@ -26,15 +26,15 @@ CLIP aligns matching images and text; it is not a chat model that answers arbitr
 
 ## Read from the foundations
 
-| Order | Read | Question to resolve |
-| --- | --- | --- |
-| 1 · Vectors | [Vectors and similarity](../00-foundations/core/embeddings-and-similarity.en.md) | Why cosine is not a probability and what temperature changes |
-| 2 · Image inputs | [ViT](vit.en.md) | Patches, projections, positions, and CLS; how resolution affects computation |
-| 3 · Matching | [CLIP](clip.en.md) | How two sets of vectors learn to match and why other pairs in a batch may be false negatives |
-| 4 · Another matching objective | [SigLIP and SigLIP 2](siglip.en.md) | Sigmoid versus softmax; multilingual data, local features, and NaFlex |
-| 5 · Answers | [Images entering an LLM](vision-to-language.en.md) | How visual features enter generation and why answers may still rely on text alone |
-| 6 · Connectors | [BLIP and Q-Former](blip-and-q-former.en.md) | Separate visual compression, training objectives, and instruction-aware features |
-| 7 · Training | [VLM fine-tuning](vlm-finetuning.en.md) | Processors, answer masks, frozen parameters, and independent generation tests |
+If cosine similarity is unfamiliar, [the short vector refresher](../00-foundations/core/embeddings-and-similarity.en.md) explains why a cosine isn't a probability and what temperature changes.
+
+| Read first | What to look for |
+| --- | --- |
+| 1 · [ViT](vit.en.md#timetable-patches) | Follow a pixel into a patch; see what patch size and resolution do to the sequence. |
+| 2 · [CLIP](clip.en.md#timetable-match) | Rank the timetable against a map. When can another pair in a training batch be a false negative? |
+| 3 · [Images entering an LLM](vision-to-language.en.md#timetable-answer) | Pass the patch features to a decoder and check whether the time it gives actually comes from the photo. |
+
+Then pick the detail you need: [SigLIP and SigLIP 2](siglip.en.md) for sigmoid vs. softmax, multilingual data, local features and NaFlex; [BLIP and Q-Former](blip-and-q-former.en.md) for visual compression and instruction-aware features; [VLM fine-tuning](vlm-finetuning.en.md) for processors, answer masks, frozen weights and generation tests.
 
 For unfamiliar training mechanics, revisit [one parameter update](../00-foundations/deep-dives/training-step.en.md). For tensors and gradients, use the [small PyTorch experiments](../00-foundations/pytorch/README.en.md).
 
