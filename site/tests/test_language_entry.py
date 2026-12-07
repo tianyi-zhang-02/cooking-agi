@@ -185,13 +185,29 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertNotIn('repository-only', page.body)
             self.assertNotIn('.github/media/', page.body)
             self.assertNotIn('static/readme-', page.body)  # the cards are for GitHub; the site has the real pages
-            intro = page.body.split('<h2', 1)[0]
+            intro = page.body.split('</header>', 1)[0]
             self.assertNotIn('<a ', intro)
             self.assertIn('Bilingual' if language == 'en' else '中英双语', repository_block)
             # contributors, joining, running locally, why and the changelog stay on GitHub only
             for marker in ('Contributors and reviewers', '贡献者与审稿人', 'python3 site/build.py', 'Changelog', '更新记录</h2>'):
                 self.assertNotIn(marker, page.body)
             self.assertIn('## ' + ('Contributors and reviewers' if language == 'en' else '贡献者与审稿人'), source)
+
+    def test_home_update_shortcut_and_github_destinations(self):
+        for language in ['en', 'zh']:
+            page, output = self.home_output(language)
+            tools = re.search(r'<nav class="home-tools".*?</nav>', output, re.S).group()
+            links = [attrs['href'] for tag, attrs in Elements(tools).elements if tag == 'a']
+            repo = 'https://github.com/' + self.nav['site']['repo']
+            author = build.home_data()['updates']['author_profile']
+            self.assertEqual(links, ['#recently-updated', repo, author])
+            self.assertIn('id="recently-updated"', output)
+            self.assertIn(author, page.src.read_text())
+            self.assertIn('**Watch**', page.src.read_text())
+            rows = re.findall(r'<a class="home-update-link".*?</a>', output, re.S)
+            self.assertEqual(len(rows), min(4, len(build.home_data()['updates']['item'])))
+            for row in rows:
+                self.assertIn('<time datetime=', row)
 
     def test_home_blocks_come_from_home_toml_and_the_navigation(self):
         # round 11, one column in reading order: continue reading (this browser's records), a short route to

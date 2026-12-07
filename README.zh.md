@@ -13,6 +13,8 @@
 
 笔记一直免费，不用注册。收藏留在当前浏览器里；换设备前，可以到[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html)导出备份。
 
+**在 GitHub 上关注：** 想看作者的公开动态，可以[关注 @tianyi-zhang-02](https://github.com/tianyi-zhang-02)。只关心这套笔记的话，点仓库顶部的 **Watch**，选自己想收的通知就好。
+
 <!-- /repository-only -->
 
 <!-- widget:home -->

@@ -6,9 +6,11 @@
 
 ## 网站怎样更新 {#how}
 
-网站不打版本号，也不等攒够一批再发布：改动合并进主分支、部署成功后就上线。每次合并改了什么，按日期记在首页的[更新记录](../README.zh.md#changelog)里；某篇文章的具体修改，可以查看页尾的源文件和仓库历史。
+笔记不按版本攒着发。改动合并到主分支、部署成功，就能在站上读到。想知道最近哪几篇值得重看，可以翻首页的[最近更新](../README.zh.md#recently-updated)；想看每次具体改了什么，再查[主分支提交记录](https://github.com/tianyi-zhang-02/cooking-agi/commits/main/)。
 
-原先计划的「v1.0.0 · 面试准备」不再发布，已经做好的功能照常可用。
+想收到项目通知，在[仓库](https://github.com/tianyi-zhang-02/cooking-agi)点 **Watch**，选择感兴趣的活动。**Follow** 则是[关注作者](https://github.com/tianyi-zhang-02)的公开动态。如果只是想留一篇笔记下次读，点笔记标题下的「收藏本页」就行，不用 GitHub 账号。
+
+以前改过哪些功能，可以翻 [README 里的更新记录](../README.zh.md#changelog)。原先计划的「v1.0.0 · 面试准备」不再发布，已经做好的功能照常可用。
 
 ## 收藏和阅读记录 {#records}
 

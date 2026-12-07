@@ -99,6 +99,19 @@ aside_en = "One card per track: its stops, how long it takes, and how many you h
 [updates]
 zh = "最近更新"
 en = "Recently updated"
+author_profile = "https://github.com/tianyi-zhang-02"
+
+[[updates.item]]
+date = 2026-12-05
+href = "04-search/tfidf-and-bm25.md"
+note_zh = "用同一条报错搜四篇笔记：为什么旧报错排在真正的修复前面？"
+note_en = "Search four notes for the same error. Why does an old error log outrank the fix?"
+
+[[updates.item]]
+date = 2026-12-05
+href = "03-multimodal-learning/clip.md"
+note_zh = "用一句话从相册里找出时刻表，看看 CLIP 怎么给图文配对。"
+note_en = "Find a timetable in a photo album: how does CLIP match the words to the right image?"
 
 [[updates.item]]
 date = 2026-11-25

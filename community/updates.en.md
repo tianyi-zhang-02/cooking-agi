@@ -6,9 +6,11 @@ This page explains how the site is updated and where your saved notes and readin
 
 ## How the site is updated {#how}
 
-There are no version numbers, and changes don't wait to be bundled into a release: a change goes live once it is merged into main and deployed. The home page's [changelog](../README.md#changelog) lists every merge by date; for edits to a particular article, use its source link and repository history.
+Notes go live once a change lands on the main branch and is deployed. To find something worth revisiting, see the home page’s [recent updates](../README.md#recently-updated). For the full list of changes, see the [commit history](https://github.com/tianyi-zhang-02/cooking-agi/commits/main/).
 
-The planned "v1.0.0 · Interview prep" release won't be published. Everything already built keeps working.
+For project notifications, choose **Watch** on the [repository](https://github.com/tianyi-zhang-02/cooking-agi) and pick the activity you care about. To keep up with the author instead, choose **Follow** on [their profile](https://github.com/tianyi-zhang-02). Just want to come back to a note? Use “Save this page” under its title. No GitHub account needed.
+
+The [README changelog](../README.md#changelog) covers earlier changes to the site. The planned “v1.0.0 · Interview prep” release won’t be published; existing features still work.
 
 ## Saved notes and reading records {#records}
 

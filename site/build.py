@@ -1355,24 +1355,28 @@ def home_html(page) -> str:
         if not target:
             raise ValueError(f"site/home.toml: update {item['href']} is not a page in {page.lang}")
         note = item.get("note_" + lang)
-        updates.append(f'<li><a class="home-update-link" href="{esc(md_link(page, item["href"]))}">{esc(nav_label(target))}</a>'
+        updates.append(f'<li><a class="home-update-link" href="{esc(md_link(page, item["href"]))}"><strong>{esc(nav_label(target))}</strong>'
                        + (f'<span>{esc(note)}</span>' if note else "")
-                       + f'<time datetime="{item["date"].isoformat()}">{update_date(item["date"], lang)}</time></li>')
+                       + f'<time datetime="{item["date"].isoformat()}">{update_date(item["date"], lang)}</time></a></li>')
     # old links into the home page still land: #_1 #start-here (the start), #_2 #whats-inside (the contents), ...
-    legacy = "".join(f'<span id="{name}"></span>' for name in ("_1", "start-here", "_2", "whats-inside",
-                                                                "home-study-route", "how-the-notes-are-written") + HOME_LEGACY_IDS)
+    legacy = "".join(f'<span id="{name}"></span>' for name in ("home-study-route", "how-the-notes-are-written") + HOME_LEGACY_IDS)
     readme = "README.zh.md" if zh else "README.md"
     foot_links = "".join(f'<a href="{esc(readme + "#" + link["readme"] if "readme" in link else link["href"])}">{esc(link[lang])}</a>'
                          for link in data["foot"]["links"])
-    lead = (f"中英双语的 ML / LLM 笔记：{total} 篇，{len(tree)} 个主题。每篇围绕一个能算、能跑、能回看的例子。" if zh
-            else f"Bilingual ML / LLM notes: {total} notes in {len(tree)} topics, each built around an example you can work, run and revisit.")
+    lead = (f"{len(tree)} 个主题，{total} 篇中英双语笔记。刚开始学，可以从下面五篇读起；有具体问题，直接搜。" if zh
+            else f"{total} bilingual ML notes across {len(tree)} topics. Start with the five below, or look up what you need.")
+    repo_url = "https://github.com/" + NAV["site"]["repo"]
     return f"""
 <div class="home">{legacy}
 <header class="home-head"><h1 id="home-title" data-lib-greeting>{esc(NAV["site"]["title_" + lang])}</h1><p>{esc(lead)}</p></header>
+<nav class="home-tools" aria-label="{"更新与关注" if zh else "Updates and GitHub"}">
+<a href="#recently-updated">{"最近更新" if zh else "What’s new"} <span aria-hidden="true">↓</span></a>
+<span class="home-github"><span>GitHub</span><a href="{esc(repo_url)}" title="{"到仓库选择 Watch 通知" if zh else "Choose Watch on the repository"}">{"项目通知" if zh else "Watch project"}</a>
+<a href="{esc(data["updates"]["author_profile"])}" title="{"到作者主页选择 Follow" if zh else "Choose Follow on the author’s profile"}">{"关注作者" if zh else "Follow author"}</a></span></nav>
 <section class="home-continue" data-lib-continue hidden aria-labelledby="home-continue-title">
 <h2 id="home-continue-title">{"继续阅读" if zh else "Continue reading"}</h2><div class="home-continue-list" data-lib-list="continue"></div></section>
-<section class="home-start" aria-labelledby="home-start-title"><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
-<section class="home-topics" aria-labelledby="home-topics-title"><h2 id="home-topics-title">{"按主题浏览" if zh else "Browse by topic"}</h2>
+<section class="home-start" aria-labelledby="home-start-title"><span id="_1"></span><span id="start-here"></span><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
+<section class="home-topics" aria-labelledby="home-topics-title"><span id="_2"></span><span id="whats-inside"></span><h2 id="home-topics-title">{"按主题浏览" if zh else "Browse by topic"}</h2>
 <div class="home-topic-grid">{"".join(cards)}</div></section>
 {example_html(page)}
 <section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
