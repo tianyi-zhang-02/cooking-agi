@@ -13,6 +13,8 @@
 
 The notes are free to read and will stay that way. There's no sign-up. If you save a note, it stays in this browser; [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.en.html) lets you export a backup.
 
+**On GitHub:** [Follow @tianyi-zhang-02](https://github.com/tianyi-zhang-02) for the author’s public activity. For this project alone, choose **Watch** at the top of the repository and pick the notifications you want.
+
 <!-- /repository-only -->
 
 <!-- widget:home -->
