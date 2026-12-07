@@ -363,6 +363,8 @@
   :root:root .shell { grid-template-columns: var(--side-w) minmax(0, 1fr); }
   :root:root .shell > .rail { display: none; }
   :root:root .page-reading .mobile-toc { display: block; }
+  /* the head ends on its own rule; reading.css pulled this row 28px up, which ran that rule through the label */
+  :root:root .page-reading .prose .article-head + .mobile-toc { margin-top: 0; }
   :root:root .topbar .search-toggle:not([hidden]) { flex-basis: 320px; }
 }
 @media (max-width: 1080px) {
