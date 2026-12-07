@@ -58,6 +58,8 @@
   function markOf(p) { return p === null ? '' : p >= 1 ? 'done' : 'half'; }
 
   function topicReturn(last, path, siblingPath, from, row, height) {
+    if (last?.viaSearch && (last.path === path || last.path === siblingPath) &&
+        last.to?.replace(/\.en\.html$/, '.html') === from.replace(/\.en\.html$/, '.html')) return last;
     if (!row) return null;
     if (last?.path === path && (!last.to || last.to === from)) return last;
     if (!row.deepOf) return null;
@@ -353,7 +355,7 @@
         const from = new URL(doc.referrer);
         const row = from.origin === location.origin && notePaths.get(from.pathname);
         const sibling = doc.querySelector('.topbar [data-language-switch]');
-        saved = topicReturn(last, location.pathname, sibling && new URL(sibling.href).pathname,
+        if (from.origin === location.origin) saved = topicReturn(last, location.pathname, sibling && new URL(sibling.href).pathname,
           from.pathname, row?.dataset, scope.innerHeight);
       } catch {}
     }
@@ -362,15 +364,26 @@
       if (select && [...select.options].some(option => option.value === saved.sort)) topicState.sort = saved.sort;
       if (Array.isArray(saved.open)) saved.open.forEach(id => openDeep.add(id));
     }
-    function remember(row, to) {
+    let searchView;
+    doc.addEventListener('notes:search-opening', () => {
+      const bar = doc.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
+      const row = [...originalHome.keys()].find(item => {
+        const rect = item.getBoundingClientRect();
+        return rect.height && rect.top >= bar && rect.top < scope.innerHeight;
+      });
+      searchView = {scroll: scope.scrollY, hash: location.hash, viaSearch: true};
+      if (row) Object.assign(searchView, {id: row.dataset.progressId, top: row.getBoundingClientRect().top});
+    });
+    function remember(row, to, fromSearch) {
       const view = {...topicState, path: location.pathname, open: [...openDeep]};
-      if (row) {
+      if (row && !fromSearch) {
         view.id = row.dataset.progressId;
         view.top = row.getBoundingClientRect().top;
       }
       if (to) {
         view.to = to;
         view.scroll = scope.scrollY;
+        if (fromSearch && searchView) Object.assign(view, searchView);
         try { sessionStorage.setItem(topicReturnKey, JSON.stringify(view)); } catch {}
       }
       try { history.replaceState({...history.state, topicView: view}, ''); } catch {}
@@ -408,17 +421,41 @@
       const link = event.target.closest('.topic-link, .note-search-result');
       if (!link) return;
       const destination = new URL(link.href);
-      if (destination.origin !== location.origin || !notePaths.has(destination.pathname)) return;
+      const fromSearch = link.classList.contains('note-search-result');
+      if (destination.origin !== location.origin || (!fromSearch && !notePaths.has(destination.pathname))) return;
       const row = notePaths.get(destination.pathname);
-      remember(row?.offsetHeight ? row : null, destination.pathname);
+      remember(row?.offsetHeight ? row : null, destination.pathname, fromSearch);
     });
-    if (saved && !location.hash) scope.addEventListener('pageshow', () => {
-      const row = [...originalHome.keys()].find(item => item.dataset.progressId === saved.id);
-      if (row?.offsetHeight && Number.isFinite(saved.top))
-        scope.scrollBy({top: row.getBoundingClientRect().top - saved.top, behavior: 'instant'});
-      else if (Number.isFinite(saved.scroll)) scope.scrollTo({top: saved.scroll, behavior: 'instant'});
-    }, {once: true});
-    scope.addEventListener('pageshow', event => { if (event.persisted) render(); });
+    scope.addEventListener('pageshow', event => {
+      const view = event.persisted ? history.state?.topicView : saved;
+      if (event.persisted) {
+        doc.querySelector('dialog.note-search[open]')?.close();
+        render();
+      }
+      if (!view || (location.hash && (!history.state?.topicView || view.hash !== location.hash))) return;
+      requestAnimationFrame(() => {
+        const row = [...originalHome.keys()].find(item => item.dataset.progressId === view.id);
+        if (row?.offsetHeight && Number.isFinite(view.top))
+          scope.scrollBy({top: row.getBoundingClientRect().top - view.top, behavior: 'instant'});
+        else if (Number.isFinite(view.scroll)) scope.scrollTo({top: view.scroll, behavior: 'instant'});
+      });
+    });
+  }
+
+  function searchReturnLink() {
+    const head = doc.querySelector('.article-head .crumbs');
+    if (!head || !doc.referrer) return;
+    try {
+      const last = JSON.parse(sessionStorage.getItem(topicReturnKey));
+      const from = new URL(doc.referrer);
+      if (!last?.viaSearch || from.origin !== location.origin || last.to !== location.pathname || last.path !== from.pathname) return;
+      const localPath = path => path.replace(/\.en\.html$/, '.html');
+      const topic = [...doc.querySelectorAll('.lib-topic-link')].find(link => localPath(new URL(link.href).pathname) === localPath(last.path));
+      if (!topic) return;
+      const link = el('a', 'topic-return-link', say('← 回到刚才的目录：', '← Back to your place in ') + topic.textContent.trim());
+      link.href = from.origin + from.pathname;
+      head.before(link);
+    } catch {}
   }
 
   /* ---------------------------------------------------------------- the sidebar's views */
@@ -452,6 +489,7 @@
 
   setupViews();
   setupTopicPage();
+  searchReturnLink();
   render();
   loadHeadings().then(render);
   scope.addEventListener('notes:prep-storage', render);

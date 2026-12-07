@@ -110,7 +110,7 @@
       // a deep dive after the core notes that match as well: a title match (80+) still beats any body mention
       if (item.x) score -= 20;
       var preview = (best && best.text) || (item.sections.find(function (section) { return section.text; }) || { text: "" }).text;
-      return { score: score, order: item.o, hit: { u: item.u, t: item.t, s: item.s, l: item.l, d: item.d, titleMatch: aboutIt,
+      return { score: score, order: item.o, hit: { u: item.u, t: item.t, s: item.s, l: item.l, d: item.d, deep: item.x, titleMatch: aboutIt,
         anchor: open ? open.anchor : "", heading: open ? open.heading : "", preview: preview } };
     }).sort(function (left, right) {
       return right.score - left.score || (right.hit.l === language) - (left.hit.l === language) ||
@@ -327,7 +327,9 @@
         // with a language tag only on a note in the other language; under it, one line of the text
         link.append(highlighted("strong", "note-search-title", item.t, query));
         var context = element("span", "note-search-context");
-        context.append(highlighted("span", "note-search-category", item.s, query));
+        if (item.deep) context.append(element("span", "note-search-depth", language === "zh" ? "深读" : "Deep dive"));
+        var place = item.deep ? item.s.replace(/ · (?:深入|deep dive)$/i, "") : item.s;
+        context.append(highlighted("span", "note-search-category", place, query));
         if (item.l !== language) context.append(element("span", "note-search-language", item.l === "en" ? "EN" : "ZH"));
         link.append(context);
         if (item.heading) link.append(highlighted("span", "note-search-section", item.heading, query));
@@ -360,6 +362,7 @@
   function openSearch(trigger) {
     if (dialog.open) { input.focus(); return; }
     opener = trigger;
+    document.dispatchEvent(new Event("notes:search-opening"));
     var menu = document.querySelector(".icon-btn.menu");
     if (menu && menu.getAttribute("aria-expanded") === "true") { menu.click(); opener = menu; }
     place(trigger);

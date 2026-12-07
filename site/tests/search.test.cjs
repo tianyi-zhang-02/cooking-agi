@@ -58,6 +58,7 @@ function mount(language = 'en') {
   dialog.querySelectorAll = selector => selector === '[data-search-scope]' ? scopes :
     [close, input, ...scopes, ...results.querySelectorAll('a'), ...empty.querySelectorAll('button')];
   document = element('document');
+  document.dispatchEvent = event => document.listeners[event.type]?.(event);
   document.querySelector = selector => selector === '.note-search' ? dialog : null;
   document.querySelectorAll = selector => selector === '[data-search-open]' ? [opener] : [];
   document.createElement = element;
@@ -65,7 +66,7 @@ function mount(language = 'en') {
   document.documentElement = {classList: {add() {}, remove() {}}};
   const requests = [], timers = new Map();
   let timerId = 0;
-  vm.runInNewContext(source, {document, window: {SITE: {lang: language, prefix: '../', search: {zh: 'z1', en: 'e1'}}},
+  vm.runInNewContext(source, {document, Event, window: {SITE: {lang: language, prefix: '../', search: {zh: 'z1', en: 'e1'}}},
     fetch: url => new Promise((resolve, reject) => requests.push({url, resolve, reject})),
     setTimeout: callback => { timers.set(++timerId, callback); return timerId; },
     clearTimeout: identity => timers.delete(identity)});

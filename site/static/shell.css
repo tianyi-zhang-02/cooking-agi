@@ -130,6 +130,8 @@
 .lib-notes .drawer-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .lib-notes .stop-n { display: none; }
 .side-measure { display: none; }
+.side-repo { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 10px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 13px; text-decoration: none; }
+.side-repo:hover, .side-repo:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 1081px) {
   .side-measure:not([hidden]) {
     display: grid; flex: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
@@ -638,3 +640,30 @@
 :root:root .prose .note-end .page-turn .page-turn-next { background: var(--ember-bg); }
 :root:root .prose .note-end .page-turn strong { max-width: none; font-size: 15px; }
 :root:root .prose .note-end .page-turn-context a { display: inline; }
+
+.article-head .topic-return-link { display: inline-block; margin-bottom: 8px; padding: 6px 0; color: var(--ember); font-size: 14px; text-underline-offset: 3px; }
+.lib-topic-d[open] > summary { background: var(--side-hover); }
+.lib-topic-d[open] > .lib-groups { border-inline-start: 1px solid var(--rule); margin-inline-start: 10px !important; }
+.lib-topic-d[open] > .lib-groups .lib-group > summary { margin-inline-start: 3px; }
+.note-search-depth { flex: none; color: var(--ink-soft); font-weight: 600; }
+.note-search-close > span { display: none; }
+@media (max-width: 640px) {
+  .lib-topic > details > summary { min-height: 44px; padding-inline-start: 42px; }
+  .lib-topic > details > summary::before { left: 17px; }
+  .lib-topic-link { padding-block: 6px; }
+  .lib-group > summary { min-height: 40px; }
+  .lib-notes > li > a, :root:root .lib-deep .lib-notes a { min-height: 40px; }
+  :root:root .lib-notes li.lib-has-deep > .lib-deep > summary { top: 2px; min-height: 36px; }
+  .note-search-close kbd { display: none; }
+  .note-search-close > span { display: inline; }
+  :root:root .note-search-close { min-width: 44px; min-height: 44px; font-size: 14px; }
+  :root:root .note-search-result { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 10px 12px; }
+  :root:root .note-search-title { grid-area: auto; white-space: normal; overflow-wrap: anywhere; }
+  :root:root .note-search-context { grid-area: auto; max-width: 100%; color: var(--muted); }
+  :root:root .prose .topic-row { grid-template-columns: 12px minmax(0, 1fr) 14px; align-items: baseline; gap: 4px 10px; padding-inline: 2px; }
+  .topic-row > .lib-flags { grid-column: 3; grid-row: 1; }
+  .topic-row-deep { grid-column: 2; grid-row: 2; }
+  .topic-row-deep:has(button[hidden]) { display: none; }
+  .topic-deep-toggle { min-height: 40px; border: none; padding: 0 4px; background: transparent; color: var(--ember); }
+  :root:root .prose [data-topic-groups] .topic-row--deep { margin-inline-start: 14px; padding-inline-start: 8px; border-inline-start: 2px solid var(--rule); border-top: 0; }
+}

@@ -102,6 +102,7 @@
     <nav class="side-nav" aria-label="{{sidebar_label}}">
       {{sidebar}}
     </nav>
+    <a class="side-repo" href="https://github.com/{{repo}}">{{repo_link_label}} <span aria-hidden="true">↗</span></a>
     <div class="side-measure" data-side-measure hidden>
       <label for="side-width">{{side_width_label}}</label>
       <input type="range" id="side-width" min="224" max="384" step="4" value="268">
@@ -140,7 +141,7 @@
     <div class="note-search-field">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input id="note-search-query" type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="{{search_input_ph}}" aria-label="{{search_ph}}" aria-controls="note-search-results" aria-describedby="note-search-status" autocomplete="off" spellcheck="false">
-      <button type="button" class="note-search-close" aria-label="{{search_close}}"><kbd>Esc</kbd></button>
+      <button type="button" class="note-search-close" aria-label="{{search_close}}"><kbd>Esc</kbd><span>{{search_close_short}}</span></button>
     </div>
     <div class="note-search-tools"><p id="note-search-status" role="status" aria-live="polite"></p><div class="note-search-scopes" role="group" aria-label="{{search_ph}}">
       <button type="button" data-search-scope="current" aria-pressed="true">{{search_current}}</button>

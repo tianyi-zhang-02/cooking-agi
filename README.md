@@ -4,16 +4,16 @@
 
 **Bilingual notes on ML and language models.** Work through a training step on paper, follow a token through a Transformer, or see what a serving engine does between one output token and the next.
 
+<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">Read in Chinese →</a> &nbsp;·&nbsp; <a href="README.zh.md">中文 README</a></p>
+
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
 
 <p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></a></p>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html"><b>Read the notes →</b></a> &nbsp;·&nbsp; <a href="README.zh.md">中文</a> &nbsp;·&nbsp; <a href="#contributors">Contributors</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md#english">Contribute</a></p>
+The notes are free to read and will stay that way. No sign-up. [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.en.html) keeps your place in this browser and lets you export a backup.
 
-The notes are free to read and will stay that way. There's no sign-up. If you save a note, it stays in this browser; [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.en.html) lets you export a backup.
-
-**On GitHub:** [Follow @tianyi-zhang-02](https://github.com/tianyi-zhang-02) for the author’s public activity. For this project alone, choose **Watch** at the top of the repository and pick the notifications you want.
+**On GitHub:** choose **Watch** for project notifications, or [follow the author](https://github.com/tianyi-zhang-02) for public activity. <a href="#contributors">Contributors</a> · <a href="CONTRIBUTING.md#english">Contribute a note or correction</a>.
 
 <!-- /repository-only -->
 
@@ -33,6 +33,8 @@ The notes are free to read and will stay that way. There's no sign-up. If you sa
 | I'm curious how we got here | [Browse the tech timeline](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.en.html). Follow one branch, such as chips or networks, to see what made later work possible. |
 
 For another subject, [choose a reading route](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.en.html#tracks).
+
+If a search takes you away from a topic you’ve unfolded, use **Back to your place** on the note to pick up where you left off. This also works when the result is in Chinese.
 
 <span id="_2"></span>
 
