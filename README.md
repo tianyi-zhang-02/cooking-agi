@@ -4,7 +4,7 @@
 
 **Bilingual notes on ML and language models.** Work through a training step on paper, follow a token through a Transformer, or see what a serving engine does between one output token and the next.
 
-<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">中文阅读 →</a> &nbsp;·&nbsp; <a href="README.zh.md">中文 README</a></p>
+<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">Read in Chinese →</a> &nbsp;·&nbsp; <a href="README.zh.md">中文 README</a></p>
 
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
