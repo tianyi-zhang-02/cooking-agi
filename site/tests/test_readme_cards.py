@@ -23,7 +23,7 @@ class ReadmeCardTests(unittest.TestCase):
     def setUpClass(cls):
         nav = build.load_nav()
         build.discover(nav)
-        cls.topics = readme_cards.topic_rows(build.NAV, build.NAV["_sections"])
+        cls.topics = readme_cards.topic_rows(build.topic_tree(), build.NAV["_sections"])
         cls.milestones = readme_cards.load_milestones(ROOT / "site/milestones.toml")
         people = [{"name": "Codex", "login": None, "commits": 1, "kind": "ai", "first": "2026-10-13", "last": "2026-10-13"},
                   {"name": "Ada Lovelace", "login": "ada", "commits": 3, "kind": "human", "first": "2026-08-01", "last": "2026-09-01"}]
@@ -53,18 +53,27 @@ class ReadmeCardTests(unittest.TestCase):
             if lang == "en":
                 self.assertIsNone(CJK.search(svg), name)
 
-    def test_overview_covers_every_zone_and_marks_drafts(self):
-        zones = [zone for zone in build.NAV["zone"]]
-        self.assertEqual(len(self.topics["zones"]), len(zones))
-        lines = " ".join(re.findall(r">([^<]+)</text>", self.cards[("overview", "en", "dark")]))
-        for zone in zones:  # one bar per zone, named without its number
-            self.assertIn(readme_cards.esc(zone["en"].partition(" · ")[2]), lines)
+    def test_overview_lists_every_topic_and_marks_drafts(self):
+        tree = build.topic_tree()
+        self.assertEqual(len(self.topics["topics"]), len(tree))
+        for lang in ("en", "zh"):
+            lines = " ".join(re.findall(r">([^<]+)</text>", self.cards[("overview", lang, "dark")]))
+            for topic in tree:  # the same topics as the site's home page; a long name wraps onto two lines
+                for word in topic[lang].split():
+                    self.assertIn(readme_cards.esc(word), lines)
         # a draft count appears only while some notes are still drafts
-        drafts = sum(d for *_, groups in self.topics["zones"] for *_, d in groups)
         for lang, label in (("en", "in review)"), ("zh", "篇草稿待审核")):
-            self.assertEqual(label in self.cards[("overview", lang, "dark")], bool(drafts))
-        # the label wraps onto two lines of the stat column; read together they give the whole label
+            self.assertEqual(label in self.cards[("overview", lang, "dark")], bool(self.topics["drafts"]))
+        # the label wraps onto two lines of the stat tile; read together they give the whole label
+        lines = " ".join(re.findall(r">([^<]+)</text>", self.cards[("overview", "en", "dark")]))
         self.assertIn("notes re-read in both languages", lines)
+
+    def test_cards_follow_the_github_theme(self):
+        for name in ("overview", "people"):
+            light, dark = self.cards[(name, "en", "light")], self.cards[(name, "en", "dark")]
+            self.assertIn(readme_cards.LIGHT["tile"], light)
+            self.assertIn(readme_cards.DARK["tile"], dark)
+            self.assertNotEqual(light, dark)
 
     def test_overview_carries_now_and_next_and_people_carry_help_wanted(self):
         for lang in ("zh", "en"):
@@ -129,13 +138,15 @@ class ContributorIdentityTests(unittest.TestCase):
 class ReadmeHeroTests(unittest.TestCase):
     def test_hero_is_self_contained_and_small(self):
         for lang in ("en", "zh"):
-            path = ROOT / f".github/media/hero.{lang}.svg"
-            svg = path.read_text(encoding="utf-8")
-            ET.fromstring(svg)
-            self.assertLess(path.stat().st_size, 600_000)
-            self.assertNotRegex(svg, r'href="https?://')
-            self.assertIn("prefers-reduced-motion", svg)
-            self.assertIn(f".github/media/hero.{lang}.svg", (ROOT / ("README.md" if lang == "en" else "README.zh.md")).read_text(encoding="utf-8"))
+            readme = (ROOT / ("README.md" if lang == "en" else "README.zh.md")).read_text(encoding="utf-8")
+            for name in (f"hero.{lang}.svg", f"hero.{lang}.dark.svg"):  # the light one is the default image
+                path = ROOT / ".github/media" / name
+                svg = path.read_text(encoding="utf-8")
+                ET.fromstring(svg)
+                self.assertLess(path.stat().st_size, 600_000)
+                self.assertNotRegex(svg, r'href="https?://')
+                self.assertIn("prefers-reduced-motion", svg)
+                self.assertIn(f".github/media/{name}", readme)
 
     def test_tour_stills_exist_for_both_themes(self):
         for lang in ("en", "zh"):
