@@ -3377,7 +3377,7 @@ def main():
     # README cards: an overview of what's inside (with the roadmap's now and next), and the people (site/readme_cards.py).
     # Contributors are shown on GitHub, not on the site, so they are collected only for the cards.
     people = contributors(nav["site"]["repo"])
-    topics = readme_cards.topic_rows(NAV, NAV.get("_sections", []))
+    topics = readme_cards.topic_rows(topic_tree(), NAV.get("_sections", []))
     milestones = readme_cards.load_milestones(SITE / "milestones.toml")
     outcomes = json.loads((ROOT / "community/outcomes.json").read_text(encoding="utf-8"))
     team = readme_cards.people_data(people, collaboration.load_config(), nav["site"]["repo"], outcomes)

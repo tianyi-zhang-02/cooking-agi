@@ -9,7 +9,7 @@
 
 <p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">中文阅读 →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a> &nbsp;·&nbsp; <a href="README.md">English README</a></p>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.zh.dark.svg"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></picture></a></p>
 
 笔记一直免费，不用注册。收藏留在当前浏览器里；换设备前，可以到[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html)导出备份。
 

@@ -15,27 +15,27 @@
    accent. Night is the site's own look and Daylight the same page in daylight; a first visit
    gets whichever the reader's system asks for (template.html). Reading text is one colour,
    --ink-soft, in both: headings, bold and tables differ by weight and size, not brightness. */
-/* 靛 (round 8): the greys lean a little blue-violet, so the page and its one accent belong
-   together. Reading text 11.5:1, titles 14.6:1; the indigo marks "where you are" and the one
-   primary button, and a lighter lavender carries links and labels. */
+/* Round 13: one family with the author's home page. A white page, light grey surfaces, neutral greys
+   and one blue, which marks actions and "where you are" and nothing else. Dark is the same page on
+   neutral near-black. Reading text stays about 11.5:1 in both; every text colour passes 4.5:1. */
 :root {
   color-scheme: dark;
-  --paper: #111316; --panel: #181A1F;
-  --ink: #DADCE1; --ink-soft: #BEC2CA; --muted: #9196A1; --faint: #858A95;
-  --rule: #2A2D34; --rule-soft: #1F2126;
-  --link: #8FA9FF; --link-hover: #B5C6FF;
-  --ember: #7E9BFF; --ember-bg: rgba(126, 155, 255, .13); --on-ember: #111316;
-  --ember-soft: #A9BBFF;
-  --code-bg: #16181C; --mark: rgba(126, 155, 255, .22);
-  --band-paper: #181A1F; --band-paper-2: #1F2126; --band-ink: #DADCE1; --band-muted: #9196A1; --band-rule: #2A2D34;
-  --band-red: #1A1D24;
+  --paper: #0E0E10; --panel: #1A1A1C;
+  --ink: #F5F5F7; --ink-soft: #C7C7CC; --muted: #A1A1A6; --faint: #8E8E93;
+  --rule: #2C2C2E; --rule-soft: #1F1F21;
+  --link: #2997FF; --link-hover: #64B5FF;
+  --ember: #2997FF; --ember-bg: rgba(41, 151, 255, .14); --on-ember: #04101C;
+  --ember-soft: #6CB6FF;
+  --code-bg: #151517; --mark: rgba(41, 151, 255, .22);
+  --band-paper: #1A1A1C; --band-paper-2: #1F1F21; --band-ink: #F5F5F7; --band-muted: #A1A1A6; --band-rule: #2C2C2E;
+  --band-red: #16191E;
   --hue-works: #B7C0E8; --hue-runs: #9FC9C4; --hue-uses: #C6B7E2; --hue-builds: #D9C3A5;
   --bad: #E0566A; --warn: #e9a23b; --star: #F4C553;
   /* data in the labs' drawings, tied to the words in the text: query blue, key amber, value green */
   --c-q: #6E9BFF; --c-q-soft: rgba(110, 155, 255, .16);
   --c-k: #F0A64A; --c-k-soft: rgba(240, 166, 74, .16);
   --c-v: #3FCB91; --c-v-soft: rgba(63, 203, 145, .16);
-  --c-on: #111316;
+  --c-on: #0E0E10;
   --shadow: none;
   --elev-search: 0 12px 40px #0003;
   --elev-reader: 0 20px 60px -30px rgba(0, 0, 0, .45);
@@ -52,16 +52,15 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  /* round 12 · warm paper instead of white, so long reading does not glare (body text about 10.5 to 1) */
-  --paper: #F5F2EB; --panel: #FBFAF6;
-  --ink: #1F2126; --ink-soft: #35383F; --muted: #5E6068; --faint: #66686F;
-  --rule: #DFDACE; --rule-soft: #E9E5DA;
-  --link: #2E5BEA; --link-hover: #1F45C2;
-  --ember: #2E5BEA; --ember-bg: rgba(46, 91, 234, .08); --on-ember: #FFFFFF;
-  --ember-soft: #2E5BEA;
-  --code-bg: #EFEBE2; --mark: rgba(46, 91, 234, .12);
-  --band-paper: #FBFAF6; --band-paper-2: #F5F2EB; --band-ink: #1F2126; --band-muted: #5E6068; --band-rule: #DFDACE;
-  --band-red: #EEF2FE;
+  --paper: #FFFFFF; --panel: #F5F5F7;
+  --ink: #1D1D1F; --ink-soft: #38383B; --muted: #5E5E63; --faint: #6E6E73;
+  --rule: #E0E0E5; --rule-soft: #ECECF0;
+  --link: #0066CC; --link-hover: #004F9E;
+  --ember: #0066CC; --ember-bg: rgba(0, 102, 204, .08); --on-ember: #FFFFFF;
+  --ember-soft: #0066CC;
+  --code-bg: #F5F5F7; --mark: rgba(0, 102, 204, .12);
+  --band-paper: #F5F5F7; --band-paper-2: #FFFFFF; --band-ink: #1D1D1F; --band-muted: #5E5E63; --band-rule: #E0E0E5;
+  --band-red: #EEF4FB;
   --hue-works: #4F5A8C; --hue-runs: #3F6E69; --hue-uses: #6A5590; --hue-builds: #7D6440;
   --bad: #D23F55; --star: #E2A100;
   /* query blue, key amber, value green: the same three colours as the words they stand for in the text */

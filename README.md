@@ -9,7 +9,7 @@
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
 
 The notes are free to read and will stay that way. No sign-up. [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.en.html) keeps your place in this browser and lets you export a backup.
 

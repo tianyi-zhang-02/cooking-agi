@@ -6,8 +6,8 @@ both languages) into the deployed site and the README embeds them from there. Th
 every push to main and once a day, so the cards follow the notes, site/milestones.toml and GitHub
 without anyone editing the README.
 
-Both cards are kept plain on purpose: one column, sentence-case sans type, bars instead of nested
-tiles, and the site's night sky behind them.
+Both cards are drawn like the site's home page: light grey tiles on GitHub's own page colour, sentence-case
+sans type, grey labels, and one blue kept for links on the site (the cards have none, so they carry no blue).
 
 People data comes from the GitHub API when it is reachable (CI has a token); avatars are embedded
 as data URIs because an SVG shown as an image cannot load anything else. Offline, initials stand in.
@@ -16,7 +16,6 @@ import base64
 import html
 import json
 import os
-import random
 import re
 import tomllib
 import urllib.error
@@ -26,17 +25,12 @@ import urllib.request
 
 FONT = ("-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'PingFang SC', "
         "'Hiragino Sans GB', 'Microsoft YaHei', sans-serif")
-WIDTH, PAD, INSET = 640, 2, 22
+WIDTH, GAP, INSET, RADIUS = 640, 10, 24, 18
 DRAFT_MARK = "草稿，待审核"
-OTHER_CATEGORIES = (("interview", "面试准备", "Interview prep"),
-                    ("practice", "工程实践", "Engineering practice"),
-                    ("history", "技术编年史", "Tech history"))
-# GitHub's own page colours underneath, the site's amber on top
-# The README cards share the site's night sky in both GitHub themes: black, faint stars, amber accents.
-NIGHT = {"ink": "#f0f0f0", "muted": "#a4a4a4", "accent": "#e8a672", "rule": "#262626",
-         "top": "#000000", "bottom": "#000000", "tile": "#0b0b0b", "tile_top": "#151515", "tile_rule": "#262626",
-         "shadow": "#000000", "shadow_opacity": ".6", "glow": "#e8a672", "glow_opacity": ".10", "soft": "#e8a672"}
-PALETTES = {"light": NIGHT, "dark": NIGHT}
+# the site's tiles on GitHub's page: grey on white in the light theme, GitHub's own raised grey in the dark one
+LIGHT = {"ink": "#1d1d1f", "muted": "#6e6e73", "rule": "#dcdce1", "tile": "#f5f5f7", "chip": "#ffffff", "ring": "#d2d2d7"}
+DARK = {"ink": "#f5f5f7", "muted": "#a1a1a6", "rule": "#2d333b", "tile": "#161b22", "chip": "#0d1117", "ring": "#3a424d"}
+PALETTES = {"light": LIGHT, "dark": DARK}
 esc = lambda value: html.escape(str(value), quote=True)
 
 
@@ -78,157 +72,99 @@ def _text(out, x, y, value, fill, size=13, weight=400, anchor="start", spacing=N
                f'text-anchor="{anchor}"{extra}>{esc(value)}</text>')
 
 
-def _panel(width, height, colors, title, desc, body, glow=(0.12, 0.0)):
-    """The shared frame: a rounded panel with a soft amber glow in one corner."""
-    gx, gy = glow
-    defs = (f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{colors["top"]}"/>'
-            f'<stop offset="1" stop-color="{colors["bottom"]}"/></linearGradient>'
-            f'<radialGradient id="glow" cx="{gx}" cy="{gy}" r="0.75"><stop offset="0" stop-color="{colors["glow"]}" '
-            f'stop-opacity="{colors["glow_opacity"]}"/><stop offset="1" stop-color="{colors["glow"]}" stop-opacity="0"/></radialGradient>'
-            f'<linearGradient id="tileg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{colors["tile_top"]}"/>'
-            f'<stop offset="1" stop-color="{colors["tile"]}"/></linearGradient>'
-            f'<filter id="lift" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" '
-            f'flood-color="{colors["shadow"]}" flood-opacity="{colors["shadow_opacity"]}"/></filter>'
-            '<radialGradient id="dawnlight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/>'
-            '<stop offset=".6" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-            '<filter id="dawn" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
-            '<feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" result="g"/>'
-            '<feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="9" result="n"/>'
-            '<feColorMatrix in="n" type="matrix" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1" result="ng"/>'
-            '<feComposite in="g" in2="ng" operator="arithmetic" k2="1" k3="1.15" k4="-.575" result="d"/>'
-            '<feComponentTransfer in="d"><feFuncR type="discrete" tableValues="0 1"/><feFuncG type="discrete" tableValues="0 1"/>'
-            '<feFuncB type="discrete" tableValues="0 1"/><feFuncA type="identity"/></feComponentTransfer>'
-            '<feColorMatrix type="matrix" values="0 0 0 0 .91 0 0 0 0 .65 0 0 0 0 .45 1 0 0 0 0"/></filter></defs>'
-            '<style>.tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.08}}'
-            '@media (prefers-reduced-motion: reduce){.tw{animation:none}}</style>')
-    rng = random.Random(int(height))
-    stars = "".join(f'<rect x="{rng.uniform(8, width - 8):.1f}" y="{rng.uniform(8, height - 8):.1f}" width="{s}" height="{s}" fill="#fff" '
-                    f'opacity="{rng.uniform(.18, .6):.2f}"{" class=\"tw\"" if rng.random() < .1 else ""}/>'
-                    for s in (rng.choice((1, 1, 1, 1.5)) for _ in range(int(width * height / 2400))))
-    # a dithered band of dawn light along the bottom edge, as on the site's home page
-    dawn = (f'<g clip-path="url(#card)" filter="url(#dawn)"><ellipse cx="{width / 2}" cy="{height + 64:.0f}" rx="{width * .7:.0f}" ry="84" '
-            f'fill="url(#dawnlight)"/></g>')
-    frame = (f'<clipPath id="card"><rect x="{PAD}" y="{PAD}" width="{width - 2 * PAD}" height="{height - 2 * PAD:.0f}" rx="18"/></clipPath>'
-             f'<rect x="{PAD}" y="{PAD}" width="{width - 2 * PAD}" height="{height - 2 * PAD:.0f}" rx="18" fill="url(#bg)"/>'
-             f'{dawn}{stars}'
-             f'<rect x="{PAD}" y="{PAD}" width="{width - 2 * PAD}" height="{height - 2 * PAD:.0f}" rx="18" fill="url(#glow)"/>'
-             f'<rect x="{PAD + .5}" y="{PAD + .5}" width="{width - 2 * PAD - 1}" height="{height - 2 * PAD - 1:.0f}" rx="17.5" '
-             f'fill="none" stroke="{colors["rule"]}"/>')
+def _panel(width, height, title, desc, body):
+    """The shared frame: nothing but the tiles the body draws, on a transparent ground."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height:.0f}" width="{width}" '
             f'height="{height:.0f}" role="img" aria-labelledby="t d" font-family="{esc(FONT)}">'
-            f'<title id="t">{esc(title)}</title><desc id="d">{esc(desc)}</desc>{defs}{frame}' + "".join(body) + "</svg>\n")
+            f'<title id="t">{esc(title)}</title><desc id="d">{esc(desc)}</desc>' + "".join(body) + "</svg>\n")
 
 
-def _stats(out, x, y, stats, colors, width):
-    """Big numbers with small labels, in equal columns; labels wrap to two lines."""
-    col = width / len(stats)
-    for i, (value, label) in enumerate(stats):
-        cx = x + i * col
-        _text(out, cx, y, value, colors["ink"], 26, 700, spacing="-.02em")
-        for j, line in enumerate(wrap(label, col - 14, 12.5)[:2]):
-            _text(out, cx, y + 20 + j * 15, line, colors["muted"], 12.5)
-    return y + 20 + 15 * 2
+def _tile(out, x, y, width, height, colors):
+    out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}" rx="{RADIUS}" fill="{colors["tile"]}"/>')
 
 
-def _rule(out, y, colors):
-    out.append(f'<line x1="{INSET}" x2="{WIDTH - INSET}" y1="{y:.1f}" y2="{y:.1f}" stroke="{colors["rule"]}"/>')
+def _rule(out, x, y, width, colors):
+    out.append(f'<line x1="{x:.1f}" x2="{x + width:.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="{colors["rule"]}"/>')
 
 
 # ---------------------------------------------------------------- what's inside
 
-def _plain(zh, en):
-    """Labels without the sidebar's draft suffix: the card marks drafts itself."""
-    return zh.replace("（待审核）", "").replace("，待审核）", "）"), en.replace(" (draft)", "")
-
-
-def topic_rows(nav, sections):
-    """{"zones": [(zh, en, [(zh, en, notes, drafts)])], "others": [(zh, en, notes)]}.
-    A zone made of a single group (the frontier) lists that group's series instead."""
-    counts, by_section = {}, []
+def topic_rows(tree, sections):
+    """{"topics": [(zh, en, notes)], "drafts": n}: the site's topics in home-page order, and how many
+    notes still carry the draft mark."""
+    drafts = 0
     for section in sections:
-        tally = [0, 0]
         for pair in section["pages"]:
             page = pair.get("zh") or pair.get("en")
-            if page.kind in {"index", "home"}:
-                continue
-            tally[0] += 1
-            tally[1] += DRAFT_MARK in page.src.read_text(encoding="utf-8")[:600]
-        notes, drafts = counts.get(section["group"], (0, 0))
-        counts[section["group"]] = (notes + tally[0], drafts + tally[1])
-        if tally[0]:
-            by_section.append((section, *tally))
-    zones = []
-    for zone in nav.get("zone", []):
-        ids = [g["id"] for g in nav["group"] if g.get("zone") == zone["id"] and counts.get(g["id"], (0, 0))[0]]
-        if len(ids) == 1:
-            rows = [(*_plain(s["zh"], s["en"]), n, d) for s, n, d in by_section if s["group"] == ids[0]]
-        else:
-            rows = [(*_plain(g["zh"], g["en"]), *counts[g["id"]]) for g in nav["group"] if g["id"] in ids]
-        if rows:
-            zones.append((zone["zh"], zone["en"], rows))
-    others = []
-    for category, zh, en in OTHER_CATEGORIES:
-        ids = {g["id"] for g in nav["group"] if g.get("category") == category}
-        notes = sum(counts.get(i, (0, 0))[0] for i in ids)
-        if notes:
-            others.append((zh, en, notes))
-    return {"zones": zones, "others": others}
+            if page.kind not in {"index", "home"}:
+                drafts += DRAFT_MARK in page.src.read_text(encoding="utf-8")[:600]
+    return {"topics": [(topic["zh"], topic["en"], topic["count"]) for topic in tree], "drafts": drafts}
 
 
 def overview_svg(data, milestones, lang, palette, built, signals):
-    """One card for the README's "What's inside": what the notes are checked and illustrated with
-    (signals: {"reviewed", "figures", "paper"}; quality, not volume), one bar per area with its
-    topics underneath, and the roadmap's now and next. Drafts are counted only while there are some."""
+    """One card for the README's "What's inside": three tiles for what the notes are checked and
+    illustrated with (signals: {"reviewed", "figures", "paper"}; quality, not volume), one tile listing
+    the topics, and one for the roadmap's now and next. Drafts are counted only while there are some."""
     zh, colors = lang == "zh", PALETTES[palette]
-    out, inner = [], WIDTH - 2 * INSET
+    out = []
+    # what the notes are checked and illustrated with
     stats = [(str(signals["reviewed"]), _pick(zh, "篇中英文逐篇复核", "notes re-read in both languages")),
              (str(signals["figures"]), _pick(zh, "张交互与分步图解", "interactive figures")),
              (str(signals["paper"]), _pick(zh, "张论文原图", "figures from papers"))]
-    y = _stats(out, INSET, INSET + 30, stats, colors, inner) + 8
-    _rule(out, y, colors)
-    y += 34
-    # areas: a name, a bar, a count; the topics inside in a muted line below
-    rows = []
-    for zone_zh, zone_en, groups in data["zones"]:
-        label = _pick(zh, zone_zh, zone_en).partition(" · ")
-        rows.append((label[2] or label[0], sum(n for *_, n, _ in groups), sum(d for *_, d in groups),
-                     " · ".join(_pick(zh, g_zh, g_en) for g_zh, g_en, *_ in groups)))
-    rows += [(_pick(zh, name_zh, name_en), notes, 0, "") for name_zh, name_en, notes in data["others"]]
-    top = max([n for _, n, _, _ in rows] + [1])
-    bar_x, count_x = INSET + 196, WIDTH - INSET
-    bar_w = count_x - 44 - bar_x
-    for name, notes, drafts, topics in rows:
-        _text(out, INSET, y, name, colors["ink"], 14, 650)
-        out.append(f'<rect x="{bar_x}" y="{y - 8.5:.1f}" width="{bar_w}" height="5" rx="2.5" fill="{colors["rule"]}"/>'
-                   f'<rect x="{bar_x}" y="{y - 8.5:.1f}" width="{max(5, bar_w * notes / top):.1f}" height="5" rx="2.5" fill="{colors["accent"]}"/>')
-        _text(out, count_x, y, _pick(zh, f"{notes} 篇", str(notes)), colors["ink"], 14, 700, "end")
-        y += 19
-        detail = topics + (_pick(zh, f"（{drafts} 篇草稿待审核）", f" ({drafts} in review)") if drafts else "")
-        for line in wrap(detail, inner, 12):
-            _text(out, INSET, y, line, colors["muted"], 12)
-            y += 16
-        y += 14
-    # the roadmap's now and next
-    y += 2
-    _rule(out, y - 18, colors)
-    y += 10
+    stat_w = (WIDTH - GAP * (len(stats) - 1)) / len(stats)
+    for i, (value, label) in enumerate(stats):
+        x = i * (stat_w + GAP)
+        _tile(out, x, 0, stat_w, 104, colors)
+        _text(out, x + INSET, 50, value, colors["ink"], 32, 600, spacing="-.02em")
+        for j, line in enumerate(wrap(label, stat_w - 2 * INSET, 13)[:2]):
+            _text(out, x + INSET, 72 + j * 16, line, colors["muted"], 13)
+    # the topics, in two columns: a name and how many notes
+    top = 104 + GAP
+    topics = data["topics"]
+    half = (len(topics) + 1) // 2
+    col_w = (WIDTH - 2 * INSET - 32) / 2
+    rows, bottoms = [], []
+    for column, group in enumerate((topics[:half], topics[half:])):
+        x, y = INSET + column * (col_w + 32), top + 62
+        for k, (name_zh, name_en, notes) in enumerate(group):
+            if k:
+                _rule(rows, x, y - 19, col_w, colors)
+            lines = wrap(_pick(zh, name_zh, name_en), col_w - 44, 14)
+            for j, line in enumerate(lines):
+                _text(rows, x, y + j * 19, line, colors["ink"], 14, 600)
+            _text(rows, x + col_w, y, _pick(zh, f"{notes} 篇", str(notes)), colors["muted"], 13, anchor="end")
+            y += 19 * len(lines) + 19
+        bottoms.append(y - 19)
+    topics_h = max(bottoms) - top + INSET - 6
+    _tile(out, 0, top, WIDTH, topics_h, colors)
+    _text(out, INSET, top + 32, _pick(zh, "主题", "Topics"), colors["muted"], 13)
+    out.extend(rows)
+    # the roadmap's now and next, one item per line (labels in site/milestones.toml are kept short)
+    y0 = top + topics_h + GAP
+    road, y = [], y0 + 36
     for key, label_zh, label_en in (("now", "现在", "Now"), ("next", "接下来", "Next")):
         items = [_pick(zh, item["zh"], item["en"]) for item in milestones.get(key, [])]
         if not items:
             continue
-        _text(out, INSET, y, _pick(zh, label_zh, label_en), colors["accent"], 12.5, 700)
-        for item in items:  # one per line; labels in site/milestones.toml are kept short
-            for line in wrap(item, inner - 72, 13):
-                _text(out, INSET + 72, y, line, colors["ink"], 13)
-                y += 18
-        y += 8
-    y += 10
-    _text(out, INSET, y, _pick(zh, f"{built} 构建 · 随网站每次部署更新", f"Built {built} · updated on every deploy"), colors["muted"], 11.5)
-    notes_total = sum(n for _, n, _, _ in rows)
+        _text(road, INSET, y, _pick(zh, label_zh, label_en), colors["muted"], 13)
+        for item in items:
+            for line in wrap(item, WIDTH - 2 * INSET - 84, 14):
+                _text(road, INSET + 84, y, line, colors["ink"], 14, 600 if key == "now" else 400)
+                y += 22
+        y += 10
+    road_h = y - 10 - 22 - y0 + INSET + 4
+    _tile(out, 0, y0, WIDTH, road_h, colors)
+    out.extend(road)
+    y = y0 + road_h + 26
+    note = _pick(zh, f"{built} 构建 · 随网站每次部署更新", f"Built {built} · updated on every deploy")
+    if data["drafts"]:
+        note += _pick(zh, f"（{data['drafts']} 篇草稿待审核）", f" ({data['drafts']} in review)")
+    _text(out, 2, y, note, colors["muted"], 12)
+    notes_total = sum(n for *_, n in topics)
     title = _pick(zh, "内容一览", "What's inside")
-    desc = _pick(zh, f"按板块列出的主题和篇数，共 {notes_total} 篇；以及现在和接下来在做的事。",
-                 f"Topics by area with note counts, {notes_total} notes in all, and what is being worked on now and next.")
-    return _panel(WIDTH, y + INSET + 6, colors, title, desc, out, glow=(0.05, 0.0))
+    desc = _pick(zh, f"{len(topics)} 个主题和各自的篇数，共 {notes_total} 篇；以及现在和接下来在做的事。",
+                 f"{len(topics)} topics with note counts, {notes_total} notes in all, and what is being worked on now and next.")
+    return _panel(WIDTH, y + 8, title, desc, out)
 
 
 def load_milestones(path):
@@ -324,107 +260,103 @@ def people_data(people, collaboration, repo, outcomes=None, today=None):
 
 
 # ---------------------------------------------------------------- the people card
-# People are drawn as 1-bit discs (their avatar through a dither filter: grey + noise + threshold, so the
-# build needs no image library), on the same night sky as the overview.
+# People are drawn as plain round avatars in their own colours; AI collaborators as their mark on a disc.
 
-DITHER = ('<defs><filter id="dither" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
-          '<feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" result="g"/>'
-          '<feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="5" result="n"/>'
-          '<feColorMatrix in="n" type="matrix" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1" result="ng"/>'
-          '<feComposite in="g" in2="ng" operator="arithmetic" k2="1" k3="1.15" k4="-.575" result="d"/>'
-          '<feComponentTransfer in="d"><feFuncR type="discrete" tableValues="0 1"/><feFuncG type="discrete" tableValues="0 1"/>'
-          '<feFuncB type="discrete" tableValues="0 1"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="in"/></filter>'
-          '<radialGradient id="shade" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#cfcfcf"/>'
-          '<stop offset="1" stop-color="#7a7a7a"/></radialGradient></defs>')
-
-
-def _disc(out, cx, cy, r, member, key):
-    """A 1-bit disc: the avatar, or an AI mark on a shaded disc, through the dither filter."""
-    out.append(f'<clipPath id="{key}"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}"/></clipPath><g clip-path="url(#{key})" filter="url(#dither)">')
+def _disc(out, cx, cy, r, member, key, colors):
+    """A round avatar, or an AI mark (or an initial) on a disc."""
     if member.get("avatar"):
-        out.append(f'<image href="{member["avatar"]}" x="{cx - r:.1f}" y="{cy - r:.1f}" width="{2 * r}" height="{2 * r}" '
-                   f'preserveAspectRatio="xMidYMid slice"/></g>')
+        out.append(f'<clipPath id="{key}"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}"/></clipPath>'
+                   f'<image href="{member["avatar"]}" x="{cx - r:.1f}" y="{cy - r:.1f}" width="{2 * r}" height="{2 * r}" '
+                   f'preserveAspectRatio="xMidYMid slice" clip-path="url(#{key})"/>')
     else:
-        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="url(#shade)"/>')
+        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{colors["chip"]}"/>')
         if member.get("mark"):
-            mark = re.sub(r'\sfill="[^"]*"', "", member["mark"]).replace("<svg ", '<svg fill="#111" ', 1)
+            mark = re.sub(r'\sfill="[^"]*"', "", member["mark"]).replace("<svg ", f'<svg fill="{colors["ink"]}" ', 1)
             uri = "data:image/svg+xml;base64," + base64.b64encode(mark.encode("utf-8")).decode("ascii")
-            out.append(f'<image href="{uri}" x="{cx - r * .6:.1f}" y="{cy - r * .6:.1f}" width="{r * 1.2:.1f}" height="{r * 1.2:.1f}"/></g>')
+            out.append(f'<image href="{uri}" x="{cx - r * .56:.1f}" y="{cy - r * .56:.1f}" width="{r * 1.12:.1f}" height="{r * 1.12:.1f}"/>')
         else:
-            out.append("</g>")
-            _text(out, cx, cy + r * .35, (member.get("login") or member["name"])[:1].upper(), "#111", round(r * .9), 700, "middle")
-    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke="#000"/>')
+            _text(out, cx, cy + r * .35, (member.get("login") or member["name"])[:1].upper(), colors["ink"], round(r * .9), 600, "middle")
+    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r - .5}" fill="none" stroke="{colors["ring"]}"/>')
 
 
 def people_svg(data, milestones, lang, palette, built):
-    """Everyone with a commit or co-author credit in one row (wrapping), then the reviewers, where readers
-    went next (marks only, never counts), and what still needs people (site/milestones.toml "open")."""
+    """Everyone with a commit or co-author credit in one tile (wrapping), then a tile with the reviewers,
+    where readers went next (marks only, never counts), and what still needs people (site/milestones.toml "open")."""
     zh, colors = lang == "zh", PALETTES[palette]
-    out, inner = [DITHER], WIDTH - 2 * INSET
+    out, inner = [], WIDTH - 2 * INSET
     crew = data["crew"]
     per_row = min(max(1, len(crew)), 5)
     step = inner / per_row
-    y = INSET + 20
+    rows = -(-len(crew) // per_row)
+    crew_h = 30 + rows * 112 + 4
+    _tile(out, 0, 0, WIDTH, crew_h, colors)
+    y = 30
     for row in range(0, len(crew), per_row):
         for k, member in enumerate(crew[row:row + per_row]):
             cx = INSET + step * (k + .5)
             out.append(f'<g><title>{esc(member["handle"])}</title>')
-            _disc(out, cx, y + 24, 24, member, f"c{row + k}")
+            _disc(out, cx, y + 26, 26, member, f"c{row + k}", colors)
             out.append("</g>")
-            _text(out, cx, y + 70, member["handle"], colors["ink"], 13, 650, "middle")
+            _text(out, cx, y + 76, member["handle"], colors["ink"], 14, 600, "middle")
             commits = member["commits"]
             meta = (_pick(zh, f"{commits} 次提交", f"{commits} commit" + ("s" if commits != 1 else "")) if commits else "")
             if member["kind"] == "ai":
                 meta = _pick(zh, "AI 协作者", "AI collaborator") + (f" · {commits}" if commits else "")
-            _text(out, cx, y + 88, meta, colors["muted"], 11.5, anchor="middle")
+            _text(out, cx, y + 95, meta, colors["muted"], 12.5, anchor="middle")
         y += 112
-    _rule(out, y, colors)
-    y += 34
-    label_w = 132
+    top = crew_h + GAP
+    body, y = [], top + 38
+    label_w = 136
 
     def line_label(text):
-        _text(out, INSET, y, text, colors["muted"], 12.5)
+        _text(body, INSET, y, text, colors["muted"], 13)
 
     if data["reviewers"]:
         line_label(_pick(zh, "审稿人", "Reviewers"))
         x = INSET + label_w
         for i, member in enumerate(data["reviewers"]):
-            _disc(out, x + 10, y - 5, 10, member, f"r{i}")
+            _disc(body, x + 10, y - 5, 10, member, f"r{i}", colors)
             meta = _pick(zh, f' · {len(member["areas"])} 个领域', f' · {len(member["areas"])} areas')
             if member.get("reviews"):
                 meta += _pick(zh, f' · 审过 {member["reviews"]} 个 PR', f' · {member["reviews"]} PRs reviewed')
-            _text(out, x + 26, y, member["handle"], colors["ink"], 13, 650)
-            _text(out, x + 26 + _width(member["handle"], 13) + 2, y, meta, colors["muted"], 12.5)
-            x += 26 + _width(member["handle"] + meta, 13) + 22
-        y += 30
+            _text(body, x + 28, y, member["handle"], colors["ink"], 14, 600)
+            _text(body, x + 28 + _width(member["handle"], 14) + 2, y, meta, colors["muted"], 13)
+            x += 28 + _width(member["handle"] + meta, 14) + 22
+        y += 32
     if data.get("next"):
         line_label(_pick(zh, "读者的下一站", "Readers went on to"))
         x = INSET + label_w
         for company in data["next"]:
-            out.append(f'<g><title>{esc(company["name"])}</title>')
+            body.append(f'<g><title>{esc(company["name"])}</title>')
             if company["logo"]:
                 mark = re.sub(r'\sfill="[^"]*"', "", company["logo"]).replace("<svg ", f'<svg fill="{colors["ink"]}" ', 1)
                 uri = "data:image/svg+xml;base64," + base64.b64encode(mark.encode("utf-8")).decode("ascii")
-                out.append(f'<image href="{uri}" x="{x:.1f}" y="{y - 15}" width="19" height="19"/>')
+                body.append(f'<image href="{uri}" x="{x:.1f}" y="{y - 15}" width="19" height="19"/>')
                 x += 19 + 16
             else:
-                _text(out, x, y, company["name"], colors["ink"], 13, 650)
-                x += _width(company["name"], 13) + 16
-            out.append("</g>")
-        _text(out, x + 2, y, _pick(zh, "读者自愿分享", "self-reported"), colors["muted"], 11.5)
-        y += 30
+                _text(body, x, y, company["name"], colors["ink"], 14, 600)
+                x += _width(company["name"], 14) + 16
+            body.append("</g>")
+        _text(body, x + 2, y, _pick(zh, "读者自愿分享", "self-reported"), colors["muted"], 12.5)
+        y += 32
     wanted = [_pick(zh, item["zh"], item["en"]) for item in milestones.get("open", [])]
     if wanted:
         line_label(_pick(zh, "欢迎参与", "Help wanted"))
-        for line in wrap(" · ".join(wanted), inner - label_w, 13):
-            _text(out, INSET + label_w, y, line, colors["ink"], 13)
-            y += 18
+        for line in wrap(" · ".join(wanted), inner - label_w, 14):
+            _text(body, INSET + label_w, y, line, colors["ink"], 14)
+            y += 20
         y += 12
-    y += 8
-    _text(out, INSET, y, _pick(zh, f"{built} 更新 · 提交数不是质量排名，也不决定审核权限",
-                               f"Updated {built} · commit counts are not a ranking of quality or review rights"), colors["muted"], 11.5)
+    if body:
+        facts_h = y - 32 - top + INSET + 6 if not wanted else y - 32 - top + INSET
+        _tile(out, 0, top, WIDTH, facts_h, colors)
+        out.extend(body)
+        y = top + facts_h + 26
+    else:
+        y = crew_h + 26
+    _text(out, 2, y, _pick(zh, f"{built} 更新 · 提交数不是质量排名，也不决定审核权限",
+                           f"Updated {built} · commit counts are not a ranking of quality or review rights"), colors["muted"], 12)
     humans = sum(m["kind"] == "human" for m in crew)
     title = _pick(zh, "贡献者与审稿人", "Contributors and reviewers")
     desc = _pick(zh, f"{humans} 位贡献者、{len(crew) - humans} 个 AI 协作者、{len(data['reviewers'])} 位审稿人。",
                  f"{humans} contributors, {len(crew) - humans} AI collaborators and {len(data['reviewers'])} reviewers.")
-    return _panel(WIDTH, y + INSET + 6, colors, title, desc, out, glow=(0.95, 0.0))
+    return _panel(WIDTH, y + 8, title, desc, out)
