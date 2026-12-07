@@ -1530,7 +1530,7 @@ def topic_index_html(page) -> str:
                 core_count += 1
             toggle = ""
             if kids:
-                word = f"深入 {len(kids)} 篇" if zh else f"{len(kids)} deep dive{'s' if len(kids) > 1 else ''}"
+                word = f"深读 {len(kids)} 篇" if zh else f"{len(kids)} deep dive{'s' if len(kids) > 1 else ''}"
                 toggle = (f'<button type="button" class="topic-deep-toggle" data-deep-toggle="{prep_progress.identifier(note)}" '
                           f'aria-expanded="false">{word}</button>')
             rows.append(f'<li class="topic-row{" topic-row--deep" if parent else ""}" data-topic-row data-progress-id="{prep_progress.identifier(note)}" data-order="{order}" '
@@ -1544,7 +1544,7 @@ def topic_index_html(page) -> str:
             order += 1
         line = group.get("line_zh" if zh else "line_en", "")
         deep_here = sum(1 for row in rows if "topic-row--deep" in row)
-        count = (f"{len(rows) - deep_here} 篇" + (f" · 深入 {deep_here}" if deep_here else "")) if zh else \
+        count = (f"{len(rows) - deep_here} 篇主线 · {deep_here} 篇深读" if deep_here else f"{len(rows)} 篇") if zh else \
                 (f"{len(rows) - deep_here} core · {deep_here} deep" if deep_here else f"{len(rows)}")
         groups.append(f'<section class="topic-group"><h2>{html.escape(group["zh" if zh else "en"])}'
                       f'<span>{count}</span></h2>'
@@ -1556,8 +1556,8 @@ def topic_index_html(page) -> str:
     depth_line = ""
     if deep_count:
         depth_line = (f'<p class="topic-depth"><span>'
-                      + (f"基础 {core_count} 篇，{span}。另有 {deep_count} 篇深入，收在它接着讲的那篇下面。" if zh else
-                         f"{core_count} core notes, {span}. {deep_count} deep dives fold under the notes they extend.")
+                      + (f"主线共 {core_count} 篇，{span}。想多看一个例子或推导，可以展开各篇下面的深读（共 {deep_count} 篇）。" if zh else
+                         f"The main route has {core_count} notes ({span}). Open a note’s deep dives for more examples and derivations; there are {deep_count} in this topic.")
                       + f'</span><button type="button" data-deep-all aria-pressed="false">{"全部展开" if zh else "Expand all"}</button></p>')
     catalog_heading = ('<h2 id="all-topic-notes" tabindex="-1" data-language-landmark>' + ("完整目录" if zh else "All notes") + '</h2>'
                        if topic_id == "agents" else "")
@@ -2454,7 +2454,7 @@ def sidebar_html(page, sections, groups):
                 inner = any(a for _, a in kids)
                 if kids:                                      # the fold is a small "深入 N" tag on the core note's row
                     fold = (f'<details class="lib-deep" data-grp="deep-{prep_progress.identifier(note)}"{" open" if inner else ""}>'
-                            f'<summary title="{"展开深入篇" if zh else "Show deep dives"}">{"深入" if zh else "Deep"} {len(kids)}</summary>'
+                            f'<summary title="{"查看深读笔记" if zh else "Show deep dives"}">{"深读" if zh else "Deep"} {len(kids)}</summary>'
                             f'<ul class="lib-notes">{"".join(h for h, _ in kids)}</ul></details>')
                     link = '<li class="lib-has-deep">' + link[len("<li>"):-len("</li>")] + fold + "</li>"
                 items.append(link)
@@ -3272,6 +3272,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{sidebar}}", sidebar_html(page, sections, nav.get("group", [])))
             .replace("{{sidebar_label}}", "笔记导航" if zh else "Note navigation")
             .replace("{{side_width_label}}", "目录宽度" if zh else "Sidebar width")
+            .replace("{{repo_link_label}}", "GitHub 仓库" if zh else "GitHub repository")
             .replace("{{side_width_reset}}", "还原" if zh else "Reset")
             .replace("{{hero}}", hero_html(page))
             .replace("{{tabs}}", tabs_html(page))
@@ -3285,6 +3286,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{theme_label}}", "切换明暗主题" if zh else "Toggle color theme")
             .replace("{{search_ph}}", "搜索笔记、小节和术语" if zh else "Search notes, sections, terms")
             .replace("{{search_close}}", "关闭搜索" if zh else "Close search")
+            .replace("{{search_close_short}}", "关闭" if zh else "Close")
             .replace("{{search_input_ph}}", "想找什么？概念、模型或一道题…" if zh else "Find a concept, model, or exercise…")
             .replace("{{search_current}}", "中文笔记" if zh else "English notes")
             .replace("{{search_all}}", "中英一起搜" if zh else "Both languages")

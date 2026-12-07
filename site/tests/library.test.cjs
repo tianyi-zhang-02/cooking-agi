@@ -38,6 +38,9 @@ for (const [first, second] of [['', '.en'], ['.en', '']]) {
   const last = {path: directory, to: '/notes/mtp' + first + '.html', id: B, top: 94,
     filter: 'all', sort: 'route', open: [A, C]};
   const row = {progressId: B, deepOf: A};
+  const search = {...last, viaSearch: true, id: C};
+  assert.equal(topicReturn(search, sibling, directory, from, null, 800), search);
+  assert.equal(topicReturn(search, sibling, directory, '/unrelated.html', null, 800), null);
   assert.deepEqual(topicReturn(last, sibling, directory, from, row, 800), last);
   assert.equal(topicReturn(last, directory, sibling, last.to, row, 800), last);
   assert.deepEqual(topicReturn(null, sibling, directory, from, row, 800),

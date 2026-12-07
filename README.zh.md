@@ -7,13 +7,13 @@
 <span id="si-学习笔记"></span>
 <span id="agi-学习笔记"></span>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></a></p>
+<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">中文阅读 →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a> &nbsp;·&nbsp; <a href="README.md">English README</a></p>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><b>在线阅读 →</b></a> &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <a href="#contributors">贡献者</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">加入我们</a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></a></p>
 
 笔记一直免费，不用注册。收藏留在当前浏览器里；换设备前，可以到[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html)导出备份。
 
-**在 GitHub 上关注：** 想看作者的公开动态，可以[关注 @tianyi-zhang-02](https://github.com/tianyi-zhang-02)。只关心这套笔记的话，点仓库顶部的 **Watch**，选自己想收的通知就好。
+**在 GitHub 上：** 只想收项目通知，点仓库顶部的 **Watch**；想看作者的公开动态，可以[关注作者](https://github.com/tianyi-zhang-02)。也欢迎来<a href="#contributors">认识贡献者</a>，或<a href="CONTRIBUTING.md">一起写笔记、改错</a>。
 
 <!-- /repository-only -->
 
@@ -31,6 +31,8 @@
 | 好奇一项技术怎么走到今天 | 翻翻[技术编年史](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.html)，从芯片、网络这些分支里挑一个，看看后来的工作用到了哪些早期成果。 |
 
 想看别的方向？去[学习路线](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.html#tracks)挑一条就好。
+
+读到一半想搜个概念？从专题目录搜进另一篇笔记后，点「回到刚才的目录」，之前展开的那一组还在原处。从中文目录搜进英文深读也一样。
 
 ## 内容一览
 
