@@ -30,8 +30,7 @@
 :root:root .topbar {
   display: flex; align-items: center;          /* the search field takes the free middle (the older layers made this a grid) */
   height: var(--top-h); gap: 20px; padding: 0 20px 0 22px;
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
-  backdrop-filter: saturate(1.8) blur(20px);
+  background: var(--paper);
   border-bottom: 1px solid var(--rule-soft);
 }
 :root:root .topbar-brand { display: inline-flex; align-items: center; gap: 10px; min-width: calc(var(--side-w) - 42px); color: var(--ink); font-size: 15.5px; font-weight: 600; }
@@ -59,6 +58,36 @@
 :root:root .topbar .icon-btn.menu { display: none; }
 
 /* ---------------------------------------------------------------- the three columns */
+:root:root .topbar[data-material] {
+  --nav-surface:var(--paper,#fff);
+  --nav-rim:color-mix(in srgb, var(--ink,#1d201d) 16%, var(--nav-surface));
+  background:var(--nav-surface);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  border-bottom:1px solid var(--nav-rim);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root:root .topbar[data-material="glass"] {
+    background:color-mix(in srgb,var(--nav-surface) 81%,transparent);
+    -webkit-backdrop-filter:blur(14px) saturate(1.12);
+    backdrop-filter:blur(14px) saturate(1.12);
+    box-shadow:inset 0 -1px rgb(255 255 255 / .32),0 2px 8px rgb(25 32 28 / .055);
+  }
+  :root[data-theme="dark"]:root .topbar[data-material="glass"] { box-shadow:inset 0 -1px rgb(255 255 255 / .07),0 2px 8px rgb(0 0 0 / .14); }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active),print {
+  :root:root .topbar[data-material="glass"] {
+    background:var(--nav-surface); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none;
+  }
+}
+@media(forced-colors:active) { :root:root .topbar[data-material] { background:Canvas; color:CanvasText; border-color:CanvasText; } }
+@media (max-width: 640px) {
+  :root:root .topbar[data-material] :is(.icon-btn.menu, .reader-hub-toggle, .lang-btn) { min-height:44px; min-width:44px; }
+  :root:root .topbar[data-material] .topbar-right { min-width:0; }
+  :root:root .page-reading .prose .brief-points li { position:relative; display:block; padding-inline-start:30px; min-width:0; overflow-wrap:anywhere; }
+  :root:root .page-reading .prose .brief-points li::before { position:absolute; inset-inline-start:0; top:0; }
+  :root:root .prose .code-lines .code-wrap > pre { max-width:100%; overflow-x:auto; }
+}
 :root:root .shell {
   display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr) var(--rail-w);
   gap: 0; max-width: none; margin: 0; padding: 0; align-items: start;
@@ -422,8 +451,15 @@
   }
 }
 @media (max-width: 380px) {
+  :root:root .topbar[data-material] { gap:4px; padding-inline:6px; }
+  :root:root .topbar[data-material] .icon-btn.menu { gap:4px; padding-inline:6px; }
+  :root:root .topbar[data-material] .topbar-brand { gap:5px; }
   :root:root .topbar-brand .brand-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   :root:root .topbar-brand .brand-short { display: inline; }
+}
+@media (max-width: 359px) {
+  :root:root .topbar[data-material] .icon-btn.menu { width:44px; padding:0; justify-content:center; }
+  :root:root .topbar[data-material] .menu .menu-text { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root:root .side, .lib-tree summary::before { transition: none; }
@@ -702,3 +738,5 @@
   .topic-deep-toggle { min-height: 40px; border: none; padding: 0 4px; background: transparent; color: var(--ember); }
   :root:root .prose [data-topic-groups] .topic-row--deep { margin-inline-start: 14px; padding-inline-start: 8px; border-inline-start: 2px solid var(--rule); border-top: 0; }
 }
+.note-end .note-practice, .article-head .head-practice { display: inline-flex; align-items: center; gap:5px; min-height:44px; color:var(--ink); text-underline-offset:3px; }
+.article-head .head-practice { font:500 14px/1.4 var(--body); }

@@ -1170,3 +1170,11 @@ en = "Skipping KV recompute still means rereading it: what E2D2, FlashBlock and 
 ["11-frontier/diffusion-lm/review.md"]
 zh = "复习：1/t 起什么作用，KV cache 为何不能直接用，并行解码为何不会自动变快"
 en = "Review: the 1/t weight, KV caching, and why parallel decoding needn't be faster"
+
+["15-ai-infrastructure-and-distributed-systems/serving-bench.md"]
+zh = "同一批长短请求，比较串行和分块预填充时的首字等待时间"
+en = "Run the same queue twice: how does chunked prefill change time to first token?"
+
+["learn/ml-exercises/projects.md"]
+zh = "六个本地实验：换一份输入，看检索、训练和请求调度的结果怎样变"
+en = "Change one input and trace what happens in six small, runnable ML systems"

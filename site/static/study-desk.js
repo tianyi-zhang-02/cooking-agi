@@ -1,0 +1,131 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const english = document.documentElement.lang.startsWith("en");
+  const words = (zh, en) => english ? en : zh;
+  const directory = document.querySelector(".notes-directory");
+  if (directory) {
+    const entries = [...directory.querySelectorAll(".desk-entry")];
+    const lang = document.querySelector(".topbar .lang-btn");
+    const languagePath = new URL(lang.href);
+    const links = [...directory.querySelectorAll(".directory-jumps a")];
+    const headings = links.map(link => document.getElementById(link.hash.slice(1)));
+    const paint = () => {
+      const hash = location.hash;
+      const current = entries.find(entry => "#" + entry.id === hash);
+      for (const entry of entries) {
+        entry.querySelector(".desk-peek").hidden = entry !== current;
+        entry.querySelector("button").setAttribute("aria-expanded", String(entry === current));
+      }
+      if (current) lang.hash = hash;
+    };
+    function syncIndicator() {
+      const edge = document.querySelector(".topbar").getBoundingClientRect().bottom + 60;
+      const index = headings.reduce((last, heading, number) => heading.getBoundingClientRect().top <= edge ? number : last, 0);
+      links.forEach((link, number) => number === index ? link.setAttribute("aria-current","location") : link.removeAttribute("aria-current"));
+    }
+    for (const entry of entries) {
+      const button = entry.querySelector("button");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const opening = button.getAttribute("aria-expanded") !== "true";
+        const hash = opening ? entry.id : entry.closest(".directory-shelf").querySelector("h2").id;
+        history.replaceState(history.state, "", "#" + hash);
+        lang.href = languagePath.pathname + "#" + hash;
+        paint();
+      });
+    }
+    const preserveTopic = () => {
+      if (entries.some(entry => "#" + entry.id === location.hash)) lang.hash = location.hash;
+      else if (lang.hash.startsWith("#topic-")) lang.hash = links.some(link => link.hash === location.hash) ? location.hash : "";
+    };
+    ["focus","pointerenter","click"].forEach(event => lang.addEventListener(event, preserveTopic));
+    addEventListener("hashchange", () => { paint(); preserveTopic(); syncIndicator(); });
+    addEventListener("pageshow", paint);
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(syncIndicator, {rootMargin:"-12% 0px -65%"});
+      headings.forEach(heading => observer.observe(heading));
+    }
+    paint();
+    syncIndicator();
+    return;
+  }
+
+  const picker = document.querySelector(".practice-picker");
+  if (!picker || picker.hidden) return;
+  const select = picker.querySelector("select");
+  const title = document.querySelector(".edition-copy h1");
+  const kicker = document.querySelector(".edition-kicker");
+  const original = {title:title.textContent, kicker:kicker.textContent};
+  const change = document.createElement("button");
+  change.type = "button";
+  change.className = "desk-change";
+  change.setAttribute("aria-controls", select.id);
+  change.textContent = words("换一组题", "Change set");
+  picker.prepend(change);
+  const backlink = document.createElement("a");
+  backlink.className = "desk-back";
+  backlink.textContent = words("回专题目录", "Back to topics");
+  picker.querySelector(".practice-foot").append(backlink);
+  function sync() {
+    const key = select.value;
+    const current = key && select.selectedOptions[0];
+    const fromNote = key.startsWith("note-");
+    title.textContent = !current ? original.title : fromNote ? (current.title || current.textContent) : current.textContent.replace(/\s*\(\d+\)$/, "");
+    kicker.textContent = current ? original.title : original.kicker;
+    picker.classList.toggle("desk-scoped", !!current);
+    picker.classList.remove("desk-editing");
+    change.hidden = !current;
+    change.setAttribute("aria-expanded","false");
+    const hasTopic = current && !fromNote;
+    backlink.hidden = !hasTopic;
+    if (hasTopic) backlink.href = "../topics/index" + (english ? ".en.html" : ".html") + "#topic-" + key;
+    else backlink.removeAttribute("href");
+    document.body.classList.toggle("desk-scoped-page", !!current);
+  }
+  change.addEventListener("click", () => {
+    const open = picker.classList.toggle("desk-editing");
+    change.setAttribute("aria-expanded", String(open));
+    if (open) select.focus();
+  });
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape" && picker.classList.contains("desk-editing")) {
+      picker.classList.remove("desk-editing");
+      change.setAttribute("aria-expanded","false");
+      change.focus();
+    }
+  });
+  select.addEventListener("change", () => requestAnimationFrame(() => { if (!change.hidden) change.focus({preventScroll:true}); }));
+  addEventListener("hashchange", sync);
+  addEventListener("pageshow", sync);
+  sync();
+  const root = picker.parentElement;
+  const questions = [...root.querySelectorAll("[data-practice-note]")];
+  function nextFor(row) {
+    const visible = questions.filter(question => !question.hidden && question.getClientRects().length);
+    const index = visible.indexOf(row);
+    return {target:visible[(index + 1) % visible.length], wrap:index === visible.length - 1};
+  }
+  root.addEventListener("toggle", event => {
+    const row = event.target;
+    if (!row.matches("details.qa[open]")) return;
+    const answer = row.querySelector(".qa-answer");
+    if (!answer) return;
+    let next = answer.querySelector(".desk-next");
+    if (!next) {
+      next = document.createElement("button");
+      next.type = "button";
+      next.className = "desk-next";
+      next.addEventListener("click", () => {
+        const {target} = nextFor(row);
+        if (!target || target === row) return;
+        row.open = false;
+        const nextControl = target.querySelector("summary,a");
+        nextControl.focus({preventScroll:true});
+        nextControl.scrollIntoView({block:"center"});
+      });
+      answer.append(next);
+    }
+    const {target,wrap} = nextFor(row);
+    next.hidden = !target || target === row;
+    next.textContent = wrap ? words("回到第一题 ↑","First question ↑") : words("看下一题 →","Next question →");
+  }, true);
+});

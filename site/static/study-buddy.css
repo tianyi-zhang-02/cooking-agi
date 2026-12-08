@@ -9,9 +9,8 @@ body:has(> .study-buddy:not([hidden])) :is(.home-foot, .page-foot) { padding-bot
 .sb-card {   /* kept small so it does not cover the contents column */
   position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: .7rem;
   width: min(280px, calc(100vw - 32px)); padding: .65rem 2rem .65rem .65rem; border-radius: var(--r-16);
-  background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--rule);
+  background: var(--panel); border: 1px solid var(--rule);
   box-shadow: var(--elev-2);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   transform-origin: 100% 100%; transition: opacity .28s ease, transform .32s cubic-bezier(.2, .8, .2, 1);
 }
 .study-buddy:not(.is-open) .sb-card { opacity: 0; transform: translateY(8px) scale(.92); pointer-events: none; visibility: hidden; }

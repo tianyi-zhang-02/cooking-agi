@@ -221,6 +221,9 @@ svg text{font-family:var(--sans),var(--cjk)}
 .tx-lab svg a,.tx-lab svg a text{text-decoration:none}
 /* side panels are narrow in the prose column: label + value on one row, slider underneath */
 .tx-lab .split{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px 22px}
+@container (max-width:600px){
+  .tx-lab .split{grid-template-columns:minmax(0,1fr)}
+}
 .tx-lab .split-side{min-width:0}
 .tx-lab .split-side>*{min-width:0}
 .tx-lab .split-side .ctl{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}

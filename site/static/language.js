@@ -80,7 +80,14 @@
         var edge = Math.max(0, header.bottom) + 72;
         var anchor = "";
         var linked = window.location.hash && window.location.hash.slice(1);
+        if (linked && linked.startsWith("practice-") && shared.has(linked)) {
+          var practice = new URL(original);
+          practice.hash = linked;
+          assigned = switcher.href = practice.href;
+          return;
+        }
         for (var node of document.querySelectorAll(".article-body :is(h2,h3,h4,h5,h6,span)[id]")) {
+          if (node.id.startsWith("practice-")) continue;
           if (!node.getClientRects().length) continue;
           var top = node.getBoundingClientRect().top;
           var limit = node.hasAttribute("data-language-landmark") ? window.innerHeight : edge;

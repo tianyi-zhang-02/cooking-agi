@@ -419,14 +419,37 @@
     var cards = $$("details.qa", root);
     var asks = $$(".qa-ask li", root);
     var shows = $$("[data-qb-show]", bar);
+    var picker = $(".practice-picker", root);
+    var select = picker && $("select", picker);
+    var rows = cards.concat(asks);
+    var sets = $$(".practice-set", root);
     bar.hidden = false;                           // the controls need this script; without it every question is listed
     function show(which) {
       root.setAttribute("data-qb-showing", which);
       shows.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-qb-show") === which)); });
+      if (!select) return;
+      var key = select.value;
+      var total = 0;
+      rows.forEach(function (row) {
+        var matches = !key || row.dataset.practiceTopic === key || row.dataset.practiceNote === key;
+        row.hidden = !matches || (which === "ask" && row.tagName === "DETAILS") || (which === "answered" && row.tagName !== "DETAILS");
+        if (!row.hidden) total++;
+        if (row.hidden) row.classList.remove("is-picked");
+      });
+      sets.forEach(function (set) {
+        $$(".qa-list, .qa-ask", set).forEach(function (group) { group.hidden = !group.querySelector("[data-practice-note]:not([hidden])"); });
+        set.hidden = !set.querySelector("[data-practice-note]:not([hidden])");
+      });
+      root.classList.toggle("practice-focused", Boolean(key));
+      root.classList.toggle("practice-one-note", key.startsWith("note-"));
+      $(".practice-status", picker).textContent = total ? (LANG === "zh" ? total + " 道题" : total + (total === 1 ? " question" : " questions"))
+        : (LANG === "zh" ? "没有这一类题，试试「全部」。" : "No questions of this kind. Try All.");
+      $(".qb-random", bar).disabled = !total;
     }
     function draw() {
       var which = root.getAttribute("data-qb-showing") || "all";
       var pool = which === "ask" ? asks : which === "answered" ? cards : cards.concat(asks);
+      pool = pool.filter(function (row) { return !row.hidden; });
       if (!pool.length) return;
       cards.concat(asks).forEach(function (c) { c.classList.remove("is-picked"); });
       $$(".qb-picked-label", root).forEach(function (old) { old.parentNode.removeChild(old); });
@@ -452,9 +475,43 @@
       if (target.hasAttribute("data-qb-show")) return show(target.getAttribute("data-qb-show"));
       var action = target.getAttribute("data-qb");
       if (action === "random") return draw();
-      if (action === "open" || action === "close") cards.forEach(function (c) { c.open = action === "open"; });
+      if (action === "open" || action === "close") cards.forEach(function (c) { if (!c.hidden) c.open = action === "open"; });
     });
-    show("all");
+    if (select) {
+      var anchors = $("[data-practice-anchors]", picker);
+      $$(".practice-anchor", root).forEach(function (marker) { anchors.appendChild(marker); });
+      var head = document.querySelector(".article-head");
+      if (head) head.prepend(anchors);
+      picker.hidden = false;
+      function syncScope() {
+        var previous = root.classList.contains("practice-focused");
+        var key = location.hash.startsWith("#practice-") ? location.hash.slice(10) : "";
+        var current = rows.find(function (row) { return row.dataset.practiceNote === key; });
+        var source = $(".practice-source", picker);
+        source.hidden = !current;
+        if (current) source.href = (current.querySelector(".qa-open") || current.querySelector("a[href]")).href;
+        else source.removeAttribute("href");
+        var oldOption = select.querySelector("[data-current-note]");
+        if (oldOption) oldOption.remove();
+        if (current) {
+          var title = document.getElementById("practice-" + key).dataset.practiceName;
+          var shortTitle = title.split(/[:：]/, 1)[0].trim();
+          var option = new Option((LANG === "zh" ? "本篇：" : "This note: ") + (shortTitle.length >= 3 ? shortTitle : title), key);
+          option.title = title;
+          option.dataset.currentNote = "";
+          select.add(option, 0);
+        }
+        select.value = Array.from(select.options).some(function (option) { return option.value === key && !option.disabled; }) ? key : "";
+        show("all");
+        if (previous && location.hash.startsWith("#q-")) {
+          var track = document.getElementById(location.hash.slice(1));
+          if (track) requestAnimationFrame(function () { track.scrollIntoView({block: "start"}); });
+        }
+      }
+      select.addEventListener("change", function () { location.hash = select.value ? "practice-" + select.value : "practice-all"; });
+      window.addEventListener("hashchange", syncScope);
+      syncScope();
+    } else show("all");
     if (location.hash === "#random") draw();       // links to self-check.html#random land on a drawn question
   });
 

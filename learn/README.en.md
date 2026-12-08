@@ -47,8 +47,6 @@ Find the question closest to yours in the left column and read the route in the 
 <span id="area-coding"></span>
 <span id="subject-coding"></span>
 <span id="subject-algorithms"></span>
-<span id="subject-ml-exercises"></span>
-<span id="subject-system-design"></span>
 
 Practice sits next to the material: coding exercises are on the [From formulas to code](#track-code) track and system design on the [System design](#track-design) track; the questions at the end of each note are collected in [self-check questions](self-check.en.md).
 

@@ -14,6 +14,10 @@ origin      = "https://tianyi-zhang-02.github.io/cooking-agi"
 
 # Keep previously shared public URLs working after notes move into topic folders.
 [redirects]
+"practice/model-labs/index.html" = "learn/ml-exercises/projects.html"
+"practice/model-labs/index.en.html" = "learn/ml-exercises/projects.en.html"
+"practice/model-labs/serving-bench.html" = "15-ai-infrastructure-and-distributed-systems/serving-bench.html"
+"practice/model-labs/serving-bench.en.html" = "15-ai-infrastructure-and-distributed-systems/serving-bench.en.html"
 "index.en.html" = "index.html"
 # the AI Infra block (open-source/, NeMo RL) was removed on 2026-09-24
 "open-source/index.html" = "learn/index.html"
@@ -1191,7 +1195,7 @@ dir = "15-ai-infrastructure-and-distributed-systems"
 group = "ai-platforms"
 zh = "AI Infra 与分布式系统"
 en = "AI Infra & distributed systems"
-order = ["serving-system.md", "queues-and-failures.md"]
+order = ["serving-system.md", "queues-and-failures.md", "serving-bench.md"]
 
 # --- 强化学习：训练那一侧的语义，和 post-training 直接相连
 
@@ -1217,7 +1221,7 @@ group = "ml-exercises"
 sequence = 2
 zh = "从代码开始"
 en = "Start with code"
-order = ["README.md", "hand-write-kit.md", "attention-ladder.md"]
+order = ["README.md", "hand-write-kit.md", "attention-ladder.md", "projects.md"]
 include = ["00-foundations/hand-write-kit.md"]
 
 [[section]]

@@ -43,8 +43,6 @@
 <span id="area-coding"></span>
 <span id="subject-coding"></span>
 <span id="subject-algorithms"></span>
-<span id="subject-ml-exercises"></span>
-<span id="subject-system-design"></span>
 
 练习跟着内容走：写代码的练习在[从公式到代码](#track-code)这条线上，系统设计在[系统设计](#track-design)这条线上；各篇末尾的问题汇总在[自测题](self-check.md)。
 
