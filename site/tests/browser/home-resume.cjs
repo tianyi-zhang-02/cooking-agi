@@ -55,6 +55,7 @@ async function check(browser, backup, lang, mobile) {
     }
     async function follow(anchor) {
       await resume.locator('small:visible').waitFor();
+      assert.equal(decodeURIComponent(new URL(await resume.evaluate(link => link.href)).hash.slice(1)), anchor);
       await resume.click();
       await page.waitForURL(url => url.href.split('#')[0] === note && decodeURIComponent(url.hash.slice(1)) === anchor);
       await page.waitForFunction(anchor => {
@@ -63,6 +64,7 @@ async function check(browser, backup, lang, mobile) {
       }, anchor);
     }
     await follow(records[key].anchor);
+    await page.evaluate(() => document.fonts.ready);
     const next = await page.locator('.article-body h2[id]').nth(3).evaluate(heading => {
       window.scrollTo(0, scrollY + heading.getBoundingClientRect().top - 100);
       return heading.id;
