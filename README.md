@@ -73,7 +73,7 @@ These are working notes, not an official curriculum. We share public knowledge, 
 <details markdown="1">
 <summary>Contributing, review, and privacy</summary>
 
-See the [contributing guide](CONTRIBUTING.md#english), [editorial guide](EDITORIAL.en.md), and [area reviewers](community/README.en.md). Community PRs need a relevant non-author CODEOWNER review and passing checks. Use public sources and your own explanations; disclose and check AI-assisted work. Issues are public, so don't attach private progress backups, company material, or unredacted logs.
+See the [contributing guide](CONTRIBUTING.md#english), [editorial guide](EDITORIAL.en.md), and [area reviewers](community/README.en.md). Community PRs need passing checks and approval from the repository owner (CODEOWNER). Use public sources and your own explanations; disclose and check AI-assisted work. Issues are public, so don't attach private progress backups, company material, or unredacted logs.
 
 </details>
 

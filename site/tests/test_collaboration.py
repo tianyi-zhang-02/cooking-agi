@@ -42,12 +42,15 @@ class CollaborationTests(unittest.TestCase):
         area["reviewers"] = []
         self.assertEqual(collaboration.owners_for(self.config, area), self.config["maintainers"])
 
-    def test_named_reviewer_and_protected_paths(self):
+    def test_area_contacts_do_not_gain_merge_approval(self):
         area = collaboration.area_for(self.config, "eval")
         area["reviewers"] = ["example-reviewer"]
+        self.config["maintainers"].append("example-maintainer")
         output = collaboration.codeowners(self.config, self.nav)
-        fallback = " ".join(f"@{login}" for login in self.config["maintainers"])
-        self.assertIn("/07-evaluation/ @example-reviewer", output)
+        fallback = "@" + self.repo.split("/", 1)[0]
+        self.assertIn(f"* {fallback}\n", output)
+        self.assertTrue(all(line.split()[1:] == [fallback] for line in output.splitlines()))
+        self.assertEqual(collaboration.owners_for(self.config, area), ["example-reviewer"])
         self.assertIn(f"/.github/ {fallback}", output)
         self.assertIn(f"/site/ {fallback}", output)
         self.assertFalse(any(line.startswith("/ @") for line in output.splitlines()))

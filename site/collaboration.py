@@ -60,24 +60,20 @@ def owners_for(config, area):
 
 
 def codeowners(config, nav):
-    fallback = " ".join(f"@{login}" for login in config["maintainers"])
-    lines = [f"* {fallback}"]
+    owner = "@" + nav["site"]["repo"].split("/", 1)[0]
+    lines = [f"* {owner}"]
     sections = sorted(nav["section"], key=lambda section: len(section["dir"].split("/")))
     for section in sections:
         if section["dir"] == ".":
             continue
-        area = area_for(config, section.get("group", "reference"))
-        owners = " ".join(f"@{login}" for login in owners_for(config, area))
-        lines.append(f'/{section["dir"]}/ {owners}')
+        lines.append(f'/{section["dir"]}/ {owner}')
     for section in sections:
-        area = area_for(config, section.get("group", "reference"))
-        owners = " ".join(f"@{login}" for login in owners_for(config, area))
         for path in section.get("include", []):
-            lines.append(f"/{path} {owners}")
+            lines.append(f"/{path} {owner}")
             if path.endswith(".md"):
-                lines.append(f"/{path[:-3]}.en.md {owners}")
+                lines.append(f"/{path[:-3]}.en.md {owner}")
     for path in (".github/", "site/", "community/", "CONTRIBUTING.md", "crew.toml"):
-        lines.append(f"/{path} {fallback}")
+        lines.append(f"/{path} {owner}")
     return "\n".join(lines) + "\n"
 
 

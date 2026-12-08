@@ -38,11 +38,11 @@ Authors own their content; area reviewers check accuracy, explanations, and vali
 
 1. **Keep it focused.** Aim for one problem per PR. List affected areas and involve their reviewers when a change crosses boundaries.
 2. **Show the basis.** Cite public sources, give reproduction conditions, and separate observations, hypotheses, and validated claims. Passing checks does not establish correctness.
-3. **Get another human's review.** Routine changes need at least one relevant CODEOWNER approval from someone other than the author. Address or explicitly resolve review comments before merging; new commits invalidate earlier approvals.
+3. **Who approves?** Everyone other than the repository owner, including collaborators with write access, opens a PR for @tianyi-zhang-02 to approve. Changes to the diff invalidate that approval. Area reviews are welcome but do not replace it.
 4. **Pass automated checks.** Build, privacy scan, collaboration, tests, and bilingual structure checks must pass. Matching structure is not proof of good translation. Start a one-language change as a draft PR and complete the pair before merging.
 5. **Merge, then publish.** Preserve authors and co-authors. Only main deploys; a draft PR is not a publication.
 
-There is currently only one confirmed maintainer. Administrators temporarily retain an emergency bypass for small fixes without another available reviewer or release failures. Explain its use in the PR; self-checking is not independent review. Revisit this exception once a second reviewer confirms. Written rules and GitHub's active protections are separate; maintainers should verify repository settings.
+Only the repository owner can push directly to `main` or merge their own PR without a second reviewer. The owner still checks changes before publishing; this is not independent review.
 
 ## Where AI can help
 

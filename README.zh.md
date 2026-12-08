@@ -67,7 +67,7 @@
 <details markdown="1">
 <summary>修改、审核与隐私说明</summary>
 
-具体流程见[贡献指南](CONTRIBUTING.md)、[写作规范](EDITORIAL.md)和[板块审核人](community/README.md)。社区贡献的 PR 需要非作者的相关 CODEOWNER 审核，并通过自动检查。请使用公开资料，用自己的话解释；AI 辅助的部分需要说明并人工核对。Issue 是公开的，请不要附私人进度备份、公司资料或未脱敏的日志。
+具体流程见[贡献指南](CONTRIBUTING.md)、[写作规范](EDITORIAL.md)和[板块审核人](community/README.md)。社区贡献的 PR 需要仓库所有者（CODEOWNER）批准，并通过自动检查。请使用公开资料，用自己的话解释；AI 辅助的部分需要说明并人工核对。Issue 是公开的，请不要附私人进度备份、公司资料或未脱敏的日志。
 
 </details>
 
