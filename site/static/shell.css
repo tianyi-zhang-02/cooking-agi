@@ -82,6 +82,10 @@
 :root:root .side .side-nav { display: flex; flex-direction: column; min-height: 0; flex: 1; margin: 0; }
 :root:root .side .side-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0 12px; scrollbar-width: thin; }
 :root:root .side-scrim { display: none !important; }
+.check-nav strong { display: block; padding: 8px 12px; color: var(--ink); }
+.check-nav ul { margin: 0; padding: 0; list-style: none; }
+.check-nav a { display: block; padding: 12px; border-radius: 8px; color: var(--ink-soft); text-decoration: none; line-height: 1.5; }
+.check-nav a:is(:focus-visible, :hover) { background: var(--side-hover); color: var(--ink); }
 
 .lib-views { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--side-hover); flex: none; }
 .lib-views button {

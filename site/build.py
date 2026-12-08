@@ -38,6 +38,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import markdown
+import home_shelf
 import agent_api
 import collaboration
 import curriculum
@@ -1325,24 +1326,25 @@ def update_date(value, lang: str) -> str:
     return f"{value.month}月{value.day}日" if lang == "zh" else value.strftime("%b ") + str(value.day)
 
 
+def topic_catalog_html(page) -> str:
+    lang = page.lang
+    cards = []
+    for topic in topic_tree():
+        groups = " · ".join(group[lang] for group in topic["groups"][:3])
+        href = md_link(page, "topics/" + topic["id"] + ".md")
+        cards.append(f'<a class="home-topic" href="{html.escape(href, quote=True)}">'
+                     f'<strong>{html.escape(topic[lang])}</strong><span class="home-topic-n">{topic["count"]}{" 篇" if lang == "zh" else ""}</span>'
+                     f'<span class="home-topic-groups">{html.escape(groups)}</span></a>')
+    return '<div class="home-topic-grid">' + "".join(cards) + '</div>'
+
+
 def home_html(page) -> str:
-    """The home page (round 11), one column in reading order: where this browser left off (library.js
-    fills it from the reading records), five notes to start with as one path, every topic as a plain
-    list, 例 01, what this browser saved, and what changed lately. Old anchors (#start-here,
-    #whats-inside, #interview-coach, ...) still land."""
+    """Render the topic shelves and keep the existing examples, updates and bookmark targets."""
     lang = "zh" if page.lang == "zh" else "en"
     zh = lang == "zh"
     esc = lambda value: html.escape(value, quote=True)
     data = home_data()
     tree = topic_tree()
-    total = sum(topic["count"] for topic in tree)
-    cards = []
-    for topic in tree:
-        target = topic_page_of(page, topic["id"])
-        groups = " · ".join(group[lang] for group in topic["groups"][:3])
-        cards.append(f'<a class="home-topic" href="{esc(md_link(page, "topics/" + topic["id"] + ".md"))}">'
-                     f'<strong>{esc(topic[lang])}</strong><span class="home-topic-n">{topic["count"]}{" 篇" if zh else ""}</span>'
-                     f'<span class="home-topic-groups">{esc(groups)}</span></a>')
     start = []
     for number, note in enumerate(topics.DATA.get("start", []), 1):
         target = BY_SRC.get(note, {}).get(page.lang)
@@ -1363,24 +1365,19 @@ def home_html(page) -> str:
     readme = "README.zh.md" if zh else "README.md"
     foot_links = "".join(f'<a href="{esc(readme + "#" + link["readme"] if "readme" in link else link["href"])}">{esc(link[lang])}</a>'
                          for link in data["foot"]["links"])
-    lead = (f"{len(tree)} 个主题，{total} 篇中英双语笔记。刚开始学，可以从下面五篇读起；有具体问题，直接搜。" if zh
-            else f"{total} bilingual ML notes across {len(tree)} topics. Start with the five below, or look up what you need.")
+    opening = home_shelf.opening(lang, tree, data["shelf"], lambda note: esc(md_link(page, note)), NAV["site"]["title_" + lang])
     repo_url = "https://github.com/" + NAV["site"]["repo"]
     return f"""
-<div class="home">{legacy}
-<header class="home-head"><h1 id="home-title" data-lib-greeting>{esc(NAV["site"]["title_" + lang])}</h1><p>{esc(lead)}</p></header>
+<div class="home shelf-home">{legacy}
+{opening}
+<section class="home-start" aria-labelledby="home-start-title"><span id="_1"></span><span id="start-here"></span><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
+{example_html(page)}
+<section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
+<section class="home-updates" aria-labelledby="recently-updated"><h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol>{"".join(updates)}</ol></section>
 <nav class="home-tools" aria-label="{"更新与关注" if zh else "Updates and GitHub"}">
 <a href="#recently-updated">{"最近更新" if zh else "What’s new"} <span aria-hidden="true">↓</span></a>
 <span class="home-github"><span>GitHub</span><a href="{esc(repo_url)}" title="{"到仓库选择 Watch 通知" if zh else "Choose Watch on the repository"}">{"项目通知" if zh else "Watch project"}</a>
 <a href="{esc(data["updates"]["author_profile"])}" title="{"到作者主页选择 Follow" if zh else "Choose Follow on the author’s profile"}">{"关注作者" if zh else "Follow author"}</a></span></nav>
-<section class="home-continue" data-lib-continue hidden aria-labelledby="home-continue-title">
-<h2 id="home-continue-title">{"继续阅读" if zh else "Continue reading"}</h2><div class="home-continue-list" data-lib-list="continue"></div></section>
-<section class="home-start" aria-labelledby="home-start-title"><span id="_1"></span><span id="start-here"></span><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
-<section class="home-topics" aria-labelledby="home-topics-title"><span id="_2"></span><span id="whats-inside"></span><h2 id="home-topics-title">{"按主题浏览" if zh else "Browse by topic"}</h2>
-<div class="home-topic-grid">{"".join(cards)}</div></section>
-{example_html(page)}
-<section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
-<section class="home-updates" aria-labelledby="recently-updated"><h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol>{"".join(updates)}</ol></section>
 <footer class="home-foot"><nav aria-label="{"站点信息" if zh else "About the site"}">{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}{star_link(NAV["site"]["repo"], zh)}</p></footer>
 </div>
 """
@@ -1570,7 +1567,7 @@ def topic_index_html(page) -> str:
             f'<p class="topic-none" data-topic-none hidden>{"没有符合的笔记。" if zh else "No notes match."}</p></div>')
 
 
-DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index_html,
+DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index_html, "topic-catalog": topic_catalog_html,
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
                    "area-index": lambda page: f'<div class="area-band">{area_index_html(page, "area-index-title")}</div>',
@@ -1761,7 +1758,8 @@ def discover(nav):
                         item.position = position
                         item.section_count = count
             for language in ("zh", "en"):
-                ordered = [pair[language] for pair in entry["pages"] if pair[language]]
+                ordered = [pair[language] for pair in entry["pages"]
+                           if pair[language] and note_source(pair[language]) != "topics/README.md"]
                 for index, item in enumerate(ordered):
                     item.previous = ordered[index - 1] if index else None
                     item.next = ordered[index + 1] if index + 1 < len(ordered) else None
@@ -2434,8 +2432,14 @@ def sidebar_html(page, sections, groups):
     four marks show in every view; each says what it means when pointed at (library.js)."""
     zh = page.lang == "zh"
     lang = "zh" if zh else "en"
-    tree = topic_tree()
     here = note_source(page)
+    if here == QUESTION_BANK:
+        tracks = "".join(
+            f'<li><a href="#q-{html.escape(bucket["id"], quote=True)}">{html.escape(bucket[lang])}</a></li>'
+            for bucket in bank_buckets(lang) if bucket["rows"])
+        return (f'<div class="side-scroll check-nav"><strong>{"自测题" if zh else "Self-check"}</strong>'
+                f'<ul>{tracks}</ul></div>')
+    tree = topic_tree()
     rows = []
     for topic in tree:
         holds = any(note_source(pair["zh"]) == here for group in topic["groups"] for pair in group["pairs"])
@@ -2527,20 +2531,18 @@ def page_category(page):
 
 
 def tabs_html(page):
-    """The top bar's places: the notes (home, topics, every note), the self-check questions and My reading.
-    Search sits next to them. The track map (learn/README.md) is not a place of its own any more: the
-    topics, with their core notes first, are the reading order."""
+    """Notes opens the topic catalogue; the brand, not a section tab, opens home."""
     zh = page.lang == "zh"
     source = note_source(page)
-    places = (("notes", "README.md", "笔记", "Notes"), ("check", QUESTION_BANK, "自测题", "Self-check"),
+    places = (("notes", "topics/README.md", "笔记", "Notes"), ("check", QUESTION_BANK, "自测题", "Self-check"),
               ("reading", "my-reading.md", "我的阅读", "My reading"))
-    current = {QUESTION_BANK: "check", "my-reading.md": "reading"}.get(source, "notes")
+    current = {QUESTION_BANK: "check", "my-reading.md": "reading", "README.md": None}.get(source, "notes")
     links = []
     for key, note, label_zh, label_en in places:
         target = BY_SRC.get(note, {}).get(page.lang)
         if not target:
             continue
-        href = page.rel("index.zh.html" if zh else "index.html?lang=en") if note == "README.md" else page.rel(target.url)
+        href = page.rel(target.url)
         links.append(f'<a href="{html.escape(href, quote=True)}"{" class=active aria-current=page" if key == current else ""}>'
                      f'<span>{label_zh if zh else label_en}</span></a>')
     return f'<nav class="topbar-tabs" aria-label="{"站点" if zh else "Site"}">{"".join(links)}</nav>'
@@ -2926,7 +2928,7 @@ def mobile_toc_html(page):
 
 def page_nav_html(page):
     """The end of a note: the previous and next note of its topic, and the topic page."""
-    if page.kind == "home":
+    if page.kind == "home" or note_source(page) in {QUESTION_BANK, "topics/README.md"}:
         return ""
     zh = page.lang == "zh"
     label = "继续阅读" if zh else "Continue reading"
@@ -3270,7 +3272,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{home}}", page.rel("index.zh.html" if zh else "index.html?lang=en"))
             .replace("{{prefix}}", prefix)
             .replace("{{sidebar}}", sidebar_html(page, sections, nav.get("group", [])))
-            .replace("{{sidebar_label}}", "笔记导航" if zh else "Note navigation")
+            .replace("{{sidebar_label}}", ("自测题导航" if zh else "Self-check navigation") if note_source(page) == QUESTION_BANK else ("笔记导航" if zh else "Note navigation"))
             .replace("{{side_width_label}}", "目录宽度" if zh else "Sidebar width")
             .replace("{{repo_link_label}}", "GitHub 仓库" if zh else "GitHub repository")
             .replace("{{side_width_reset}}", "还原" if zh else "Reset")
@@ -3281,8 +3283,8 @@ def assemble(page, sections, nav, built, template):
             .replace("{{mobile_toc}}", mobile_toc_html(page))
             .replace("{{toc_label}}", ("本页要点" if zh else "Key points") if glance_of(page).get("lines") else ("本页目录" if zh else "On this page"))
             .replace("{{skip_label}}", "跳到正文" if zh else "Skip to content")
-            .replace("{{menu_label}}", "笔记" if zh else "Notes")
-            .replace("{{menu_text}}", "笔记" if zh else "Notes")
+            .replace("{{menu_label}}", "菜单" if zh else "Menu")
+            .replace("{{menu_text}}", "菜单" if zh else "Menu")
             .replace("{{theme_label}}", "切换明暗主题" if zh else "Toggle color theme")
             .replace("{{search_ph}}", "搜索笔记、小节和术语" if zh else "Search notes, sections, terms")
             .replace("{{search_close}}", "关闭搜索" if zh else "Close search")

@@ -111,7 +111,7 @@
     if (opener) opener.setAttribute("aria-expanded", String(open));
     if (menu) {
       menu.setAttribute("aria-expanded", String(open));
-      menu.setAttribute("aria-label", LANG === "en" ? (open ? "Close all notes" : "All notes") : (open ? "关闭全部笔记" : "全部笔记"));
+      menu.setAttribute("aria-label", LANG === "en" ? (open ? "Close menu" : "Open menu") : (open ? "关闭菜单" : "打开菜单"));
     }
   }
   function toggle(button) {

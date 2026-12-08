@@ -66,6 +66,7 @@
   function remember() {
     clearTimeout(timer);
     if (!moved) return;
+    moved = false;
     var passed = headings.filter(function (heading) {
       return heading.getClientRects().length && heading.getBoundingClientRect().top <= 160;
     });

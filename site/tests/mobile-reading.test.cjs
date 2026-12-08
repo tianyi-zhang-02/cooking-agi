@@ -214,7 +214,7 @@ test('mobile drawer locks the background and closes on section links', () => {
     assert.equal(side.inert, true);
     menu.events.click();
     assert.equal(root.classList.contains('drawer-is-open'), true);
-    assert.equal(menu.getAttribute('aria-label'), language === 'en' ? 'Close all notes' : '关闭全部笔记');
+    assert.equal(menu.getAttribute('aria-label'), language === 'en' ? 'Close menu' : '关闭菜单');
     side.events.click({target: {closest: () => true}});
     assert.equal(root.classList.contains('drawer-is-open'), false);
     assert.equal(side.inert, true);

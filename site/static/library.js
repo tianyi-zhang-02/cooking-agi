@@ -71,7 +71,20 @@
       top: view.id === row.progressId && Number.isFinite(view.top) ? view.top : height * 0.4};
   }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = {readState, fraction, markOf, topicReturn}; return; }
+  function resumeTarget(entries, states, notes) {
+    const positioned = [...notes.keys()].filter(id => states[id]?.anchorAt && /^[\p{L}\p{N}_:.-]{1,180}$/u.test(states[id].anchor))
+      .sort((left, right) => states[right].anchorAt - states[left].anchorAt)[0];
+    const day = Object.keys(entries).filter(key => DAY.test(key)).sort().pop();
+    if (positioned) {
+      const stamp = new Date(states[positioned].anchorAt);
+      const localDay = String(stamp.getFullYear()) + String(stamp.getMonth() + 1).padStart(2, '0') + String(stamp.getDate()).padStart(2, '0');
+      if (!day || day.slice(6) <= localDay) return {note: notes.get(positioned), anchor: states[positioned].anchor};
+    }
+    const opened = Object.entries(entries[day]?.notes || {}).filter(([id, count]) => notes.has(id) && Number.isInteger(count) && count > 0);
+    return opened.length === 1 ? {note: notes.get(opened[0][0]), anchor: ''} : null;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = {readState, fraction, markOf, topicReturn, resumeTarget}; return; }
 
   const doc = scope.document;
   const progress = scope.PreparationProgress;
@@ -165,7 +178,8 @@
 
   function render() {
     const notes = catalog();
-    const states = readState(records(), lang);
+    const entries = records();
+    const states = readState(entries, lang);
     const pOf = id => fraction(states[id], headings && headings[id]);
 
     // the marks on every note link in the sidebar, the home route and the topic page
@@ -212,27 +226,16 @@
       if (empty) empty.hidden = saved.length > 0;
     }
 
-    // home: continue reading (the last two notes not finished) and the saved list
-    const continueBox = doc.querySelector('[data-lib-list="continue"]');
-    if (continueBox) {
-      const unfinished = opened.filter(note => (pOf(note.id) ?? 0) < 1).slice(0, 2);
-      continueBox.replaceChildren(...unfinished.map(note => {
-        const p = pOf(note.id) ?? 0;
-        const card = el('a', 'home-continue-card');
-        card.href = note.href;
-        const place = el('small');
-        place.append(el('span', '', note.topic), el('time', '', when(states[note.id].when)));
-        const bar = el('span', 'home-bar');
-        const track = el('i');
-        track.style.setProperty('--p', p.toFixed(2));
-        bar.append(track, doc.createTextNode(`${Math.round(p * 100)}%`));
-        card.append(place, el('strong', '', note.title), bar);
-        return card;
-      }));
-      const section = doc.querySelector('[data-lib-continue]');
-      if (section) section.hidden = unfinished.length === 0;
-      const greeting = doc.querySelector('[data-lib-greeting]');
-      if (greeting && unfinished.length) greeting.textContent = say('欢迎回来', 'Welcome back');
+    const resume = doc.getElementById('shelf-resume');
+    if (resume) {
+      const next = resumeTarget(entries, states, notes);
+      const name = resume.querySelector('.resume-title');
+      if (!resume.dataset.libraryHref) resume.dataset.libraryHref = resume.getAttribute('href');
+      resume.href = next ? next.note.href + (next.anchor ? '#' + encodeURIComponent(next.anchor) : '') : resume.dataset.libraryHref;
+      resume.querySelector('span').textContent = next ? say('继续阅读', 'Resume') : say('我的阅读', 'My reading');
+      resume.classList.toggle('has-position', Boolean(next));
+      name.hidden = !next;
+      name.textContent = next?.note.title || '';
     }
     const homeSaved = doc.querySelector('[data-lib-list="home-saved"]');
     if (homeSaved) {
@@ -492,6 +495,7 @@
   searchReturnLink();
   render();
   loadHeadings().then(render);
+  scope.addEventListener('pageshow', event => { if (event.persisted && doc.getElementById('shelf-resume')) render(); });
   scope.addEventListener('notes:prep-storage', render);
   scope.addEventListener('notes:prep-restored', render);
   scope.addEventListener('notes:bookmark-action', () => setTimeout(render, 0));

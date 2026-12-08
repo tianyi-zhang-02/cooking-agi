@@ -65,7 +65,7 @@ class LanguageEntryTests(unittest.TestCase):
                                      'class': 'lang-' + language}), elements)
             switches = [attrs for tag, attrs in elements if tag == 'a' and attrs.get('class') == 'lang-btn']
             self.assertEqual([attrs['href'] for attrs in switches], [target])
-            self.assertEqual(output.count('class="home-topic"'), 11)      # every topic, in plain HTML
+            self.assertEqual(len(re.findall(r'<li><a href="topics/[^"]+\.html">', page.body)), len(build.topic_tree()))
             self.assertIn('class="home-start"', output)
             self.assertNotIn('{{', output)
 
@@ -161,7 +161,7 @@ class LanguageEntryTests(unittest.TestCase):
                 self.assertEqual(start.count('class="home-start-link"'), len(build.topics.DATA['start']))
                 self.assertIn(f'href="{topic}"', output)
                 self.assertRegex(output, rf'class="lang-btn" href="{re.escape(other)}"')
-                self.assertIn('data-lib-continue hidden', output)       # shown only when this browser has read something
+                self.assertIn('id="shelf-resume" href="my-reading' + ('.en' if language == 'en' else '') + '.html"', output)
 
     def test_home_navigation_stays_in_its_language(self):
         for language in ['en', 'zh']:
@@ -186,7 +186,8 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertNotIn('.github/media/', page.body)
             self.assertNotIn('static/readme-', page.body)  # the cards are for GitHub; the site has the real pages
             intro = page.body.split('</header>', 1)[0]
-            self.assertNotIn('<a ', intro)
+            self.assertEqual(intro.count('<a '), 3)
+            self.assertNotIn('href="https://', intro)
             self.assertIn('Bilingual' if language == 'en' else '中英双语', repository_block)
             # contributors, joining, running locally, why and the changelog stay on GitHub only
             for marker in ('Contributors and reviewers', '贡献者与审稿人', 'python3 site/build.py', 'Changelog', '更新记录</h2>'):
@@ -218,16 +219,15 @@ class LanguageEntryTests(unittest.TestCase):
                 page = self.home[language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = [html.unescape(h) for h in re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                expected = (['继续阅读', '从这里开始', '按主题浏览', '一步训练，手算一遍', '收藏', data['updates']['zh']] if language == 'zh'
-                            else ['Continue reading', 'Start here', 'Browse by topic', 'One training step, by hand', 'Saved',
+                expected = (['按专题读', '从这里开始', '一步训练，手算一遍', '收藏', data['updates']['zh']] if language == 'zh'
+                            else ['Browse by topic', 'Start here', 'One training step, by hand', 'Saved',
                                   data['updates']['en']])
                 self.assertEqual(heads, expected)
                 self.assertNotIn('interview-coach" aria', page.body)
-                # every topic is a card, with its count from the catalogue
-                cards = re.findall(r'<a class="home-topic" href="([^"]+)">', page.body)   # one colour: no hue per topic
-                self.assertEqual(len(cards), len(build.topic_tree()))
-                for topic in build.topic_tree():
-                    self.assertIn(f'<span class="home-topic-n">{topic["count"]}', page.body)
+                paths = re.findall(r'<li><a href="(topics/[^"]+\.html)">', page.body)
+                suffix = '.en.html' if language == 'en' else '.html'
+                self.assertEqual(paths, ['topics/' + topic + suffix for group in data['shelf'] for topic in group['topics']])
+                self.assertEqual(len(set(paths)), len(build.topic_tree()))
                 items = data['updates']['item']
                 self.assertEqual([item['date'] for item in items], sorted((item['date'] for item in items), reverse=True))
                 # GitHub keeps the routes table and the contribution details
