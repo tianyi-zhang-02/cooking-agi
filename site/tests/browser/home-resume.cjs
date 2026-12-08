@@ -70,7 +70,15 @@ async function check(browser, backup, lang, mobile) {
       return heading.id;
     });
     await page.waitForFunction(({key, next}) => window.PreparationProgress.getState().workspace.records[key]?.anchor === next, {key, next});
-    await page.locator('.topbar-brand').click();
+    const point = await page.locator('.topbar-brand').evaluate(link => {
+      const box = link.getBoundingClientRect();
+      const x = box.left + box.width / 2, y = box.top + box.height / 2;
+      return link.contains(document.elementFromPoint(x, y)) ? [x, y] : null;
+    });
+    assert.ok(point, 'the home link is reachable without moving the article');
+    if (mobile) await page.touchscreen.tap(...point);
+    else await page.mouse.click(...point);
+    await page.waitForURL(home);
     await follow(next);
     assert.deepEqual(errors, []);
     console.log(lang, mobile ? 'mobile' : 'desktop', 'old backup round-trip and actual section resume OK');
