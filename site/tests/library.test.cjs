@@ -1,6 +1,6 @@
 // The reader's library (static/library.js): what each note's mark is, from this browser's records.
 const assert = require('node:assert/strict');
-const {readState, fraction, markOf, topicReturn} = require('../static/library.js');
+const {readState, fraction, markOf, topicReturn, resumeTarget} = require('../static/library.js');
 
 const A = 'note-0123456789abcdef', B = 'note-fedcba9876543210', C = 'note-00000000000000aa';
 const records = {
@@ -12,6 +12,11 @@ const records = {
   'not-a-record': {anything: 1},
 };
 const state = readState(records, 'zh');
+const notes = new Map([[A, 'first note'], [B, 'second note']]);
+assert.deepEqual(resumeTarget(records, state, notes), {note: 'first note', anchor: 'two'});
+assert.deepEqual(resumeTarget(records, readState(records, 'en'), notes), {note: 'second note', anchor: ''});
+assert.equal(resumeTarget({}, {}, notes), null);
+assert.equal(resumeTarget({...records, 'reads-20261203': {notes: {[A]: 1, [B]: 1}}}, state, notes), null);
 
 // the page's own language decides the section; any language counts as opened
 assert.equal(state[A].anchor, 'two');

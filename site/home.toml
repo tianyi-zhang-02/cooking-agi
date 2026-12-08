@@ -134,3 +134,26 @@ links = [
 ]
 note_zh = "这些是一边学、一边改的笔记，不是官方课程。免费开放；笔记 CC BY 4.0，代码 MIT，见[许可条款](LICENSE.md)。"
 note_en = "Working notes, not an official curriculum. Free to read; notes are CC BY 4.0 and code is MIT, see the [licenses](LICENSE.md)."
+[[shelf]]
+id = "models"
+zh = "模型与训练"
+en = "Models & training"
+caption_zh = "从反向传播到偏好学习"
+caption_en = "From backprop to preference learning"
+topics = ["basics", "transformer", "pretraining", "post-training"]
+
+[[shelf]]
+id = "systems"
+zh = "推理与系统"
+en = "Serving & systems"
+caption_zh = "从一次请求到线上评测"
+caption_en = "From a single request to live evaluation"
+topics = ["inference", "systems", "evaluation", "practice"]
+
+[[shelf]]
+id = "applications"
+zh = "应用与前沿"
+en = "Applications & frontiers"
+caption_zh = "检索、图像、工具与新方法"
+caption_en = "Retrieval, images, tools and new ideas"
+topics = ["agents", "multimodal", "frontier"]

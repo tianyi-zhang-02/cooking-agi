@@ -6,6 +6,7 @@ import json
 import re
 import sys
 import unittest
+from urllib.parse import urljoin
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build
@@ -34,6 +35,23 @@ class NavAndSearchTests(unittest.TestCase):
         self.assertNotIn("learn/index.html", tabs)
         css = (STATIC / "shell.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.topbar \.topbar-tabs \{[^}]*align-self: center; align-items: center")
+
+    def test_notes_and_self_check_have_distinct_destinations_and_directories(self):
+        for lang in ("zh", "en"):
+            catalog = build.BY_SRC["topics/README.md"][lang]
+            bank = build.BY_SRC["learn/self-check.md"][lang]
+            home = build.BY_SRC["README.md"][lang]
+            with self.subTest(lang=lang):
+                self.assertIn(f'href="{bank.rel(catalog.url)}"', build.tabs_html(bank))
+                self.assertNotIn("aria-current", build.tabs_html(home))
+                self.assertIn('class=active aria-current=page><span>' + ("笔记" if lang == "zh" else "Notes"), build.tabs_html(catalog))
+                links = build.rewrite_links(build.topic_catalog_html(catalog), catalog, "owner/repo", {p.url for p in self.pages})
+                self.assertEqual([urljoin(catalog.url, href) for href in re.findall('href="([^"]+)"', links)],
+                                 [build.topic_page_of(catalog, topic["id"]).url for topic in build.topic_tree()])
+                sidebar = build.sidebar_html(bank, self.sections, [])
+                self.assertNotIn("data-lib-view", sidebar)
+                expected = ["q-" + bucket["id"] for bucket in build.bank_buckets(lang) if bucket["rows"]]
+                self.assertEqual(re.findall('href="#([^"]+)"', sidebar), expected)
 
     def test_pages_that_list_notes_are_found_by_name_and_headings_only(self):
         entries = {entry["u"]: entry for entry in self.index}
