@@ -82,6 +82,8 @@ python3 site/build.py --serve
 
 然后打开 <http://localhost:8000>。只运行 `python3 site/build.py` 会把网站生成到 `_site/`。
 
+也可以[在终端、Claude Code、Codex 或 Antigravity 里查笔记](services/notes/README.md)。检索在本地完成，不用配模型。想把几篇笔记串起来讲，可以接自己的模型，回答会附上出处。
+
 <details markdown="1">
 <summary>提交前的检查</summary>
 

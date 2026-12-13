@@ -90,6 +90,8 @@ python3 site/build.py --serve
 
 Then open <http://localhost:8000>. `python3 site/build.py` alone writes the site to `_site/`.
 
+[Search from a terminal or coding assistant](services/notes/README.en.md) with Claude Code, Codex or Antigravity. Local search needs no model. You can also connect your own model for answers with sources.
+
 <details markdown="1">
 <summary>Checks before submitting</summary>
 
