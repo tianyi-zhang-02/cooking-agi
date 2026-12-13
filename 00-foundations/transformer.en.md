@@ -159,7 +159,7 @@ $$\langle R_m\mathbf{q},\; R_n\mathbf{k}\rangle
 
 $m$ and $n$ appear only as a difference in this rotation identity. That is not a guarantee of long-context generalization: longer inputs introduce unfamiliar phases, distances, and attention distributions, requiring dedicated extension methods and evaluation.
 
-It is also why you cannot rotate only $\mathbf{q}$ and not $\mathbf{k}$: then $R_m^\top$ has no $R_n$ to pair with, and absolute position no longer cancels.
+RoPE encodes relative position by rotating both Q and K. The dot product reverses the rotation on Q, so the two angles subtract. Rotate only Q and there's no $R_n$ to pair with $R_m^\top$: the score still depends on the absolute position $m$.
 
 </details>
 
@@ -215,7 +215,9 @@ Neither of the two implementations in [`code/`](code/) calls `nn.MultiheadAttent
 
 ![what prefill and a single decode step each compute](assets/kv-cache.en.svg)
 
-With a cache, the mask is the easiest thing to get wrong: query positions are `cache.pos + i`, while keys start at zero and end at `cache.pos + T - 1`. An existing prefix therefore gives a non-square mask $(T,S)$; RoPE is sliced from `cache.pos` too. In this implementation `cache.pos` advances once per model forward, after the entire layer loop. Equivalence checks require unchanged parameters, prefix, positions, and visibility, with dropout disabled; changed weights or truncated caches are not directly comparable to full forward passes.
+To check that a KV cache works correctly, disable dropout and run the same tokens twice. Compare the logits at each position from a full causal forward pass and incremental decoding, allowing for rounding error. Two very different distributions can still pick the same next token.
+
+If the logits diverge, check the mask first: query positions are `cache.pos + i`, while keys start at zero and end at `cache.pos + T - 1`. An existing prefix therefore gives a non-square mask $(T,S)$; RoPE is sliced from `cache.pos` too. In this implementation `cache.pos` advances once per model forward, after the entire layer loop. Equivalence checks require unchanged parameters, prefix, positions, and visibility; changed weights or truncated caches are not directly comparable to full forward passes.
 
 Sources: [original Transformer](https://arxiv.org/abs/1706.03762), [RoFormer](https://arxiv.org/abs/2104.09864), [RMSNorm](https://arxiv.org/abs/1910.07467), [GLU variants](https://arxiv.org/abs/2002.05202).
 

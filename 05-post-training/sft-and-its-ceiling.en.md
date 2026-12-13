@@ -140,11 +140,15 @@ If the first sampled token is different, the next prediction sees a different pr
 
 ### If user targets are masked, how does the model learn to use the question?
 
-A loss mask selects predictions to score, not text to read. Predicting `5` still depends on the preceding `2 + 3`. Gradients can pass through attention and shared parameters into computations that process context. **Not scoring reconstruction of the question does not remove its influence on learning.**
+In assistant-only SFT, the goal is to answer a question, not reproduce the prompt. A loss mask excludes user tokens from scoring. The model can still see them.
+
+Predicting `5` still depends on the preceding `2 + 3`. Gradients can pass through attention and shared parameters into computations that process context. **Not scoring reconstruction of the question does not remove its influence on learning.**
 
 An attention mask has a different job: controlling visibility, such as hiding future tokens or padding. Hiding the user message there would remove information needed to answer.
 
 ### What about multiple turns and tool calls?
+
+In a multi-turn conversation, the user asks “What is 2 + 3?” and then “Now multiply that by 4.” If you score only the final reply and its end marker, keep the first answer, “5”, in the context. If you supervise both replies, check that the targets include both “5” and “20”.
 
 | Conversation content | Common assistant-only treatment | What to verify |
 | --- | --- | --- |
@@ -153,6 +157,8 @@ An attention mask has a different job: controlling visibility, such as hiding fu
 | Tool result | Usually context for the next answer | Do not mistake tool output for an assistant response |
 | Assistant answer | Supervise content and ending marker | Every assistant turn, or only the last? |
 | Padding | Exclude from loss | Distinguish by position if PAD and EOS share an ID |
+
+Suppose the end marker and two padding positions all use ID 2. Ignoring every 2 would remove the signal to stop. Use the valid length or a position mask to skip only the last two positions, keeping the actual end marker as a target.
 
 The [TRL v1.16.0 guide](https://huggingface.co/docs/trl/v1.16.0/en/sft_trainer#train-on-assistant-messages-only) (checked 2026-10) exposes assistant-only and completion-only options separately. Their names alone do not establish equivalent behavior.
 

@@ -161,7 +161,7 @@ $$\langle R_m\mathbf{q},\; R_n\mathbf{k}\rangle
 
 $m$ 和 $n$ 在这项旋转恒等式里只以差出现，但这不是长上下文泛化保证。更长输入会带来未训练过的相位、距离和注意力分布，还需要专门的长度扩展与评估。
 
-这也是为什么不能只旋转 $\mathbf{q}$ 不旋转 $\mathbf{k}$：那样 $R_m^\top$ 没有配对的 $R_n$，绝对位置就消不掉了。
+RoPE 的相对位置性质来自两次旋转：算点积时，Q 的旋转反过来，和 K 的旋转合在一起，只剩位置差 $n-m$。如果只旋转 Q，$R_m^\top$ 就没有配对的 $R_n$，绝对位置 $m$ 消不掉。
 
 </details>
 
@@ -217,7 +217,9 @@ $$2 \cdot n_{\text{layer}} \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot T \cd
 
 ![prefill 与单步解码分别算了什么](assets/kv-cache.svg)
 
-带 cache 时最容易出错的是 mask：query 的绝对位置是 `cache.pos + i`，key 从 0 数到 `cache.pos + T - 1`，已有前缀时 mask 是非方阵 $(T,S)$；RoPE 也要从 `cache.pos` 切片。本实现中 `cache.pos` 每次模型前向只推进一次，在整个层循环之后。等价性检查还要求同一参数、前缀、位置和可见范围，关闭 dropout；不能拿改过权重或被截断的 cache 与完整前向直接比较。
+检查 KV cache 的实现时，先关掉 dropout，给同一个模型喂同一段文字。一次算完整前缀，另一次用缓存逐步解码，逐位置对比 logits，允许浮点误差。只看生成的词不够：两个分布差得很远，排第一的也可能是同一个词。
+
+如果某一步开始对不上，先查 mask：query 的绝对位置是 `cache.pos + i`，key 从 0 数到 `cache.pos + T - 1`，已有前缀时 mask 是非方阵 $(T,S)$；RoPE 也要从 `cache.pos` 切片。本实现中 `cache.pos` 每次模型前向只推进一次，在整个层循环之后。等价性检查要求同一参数、前缀、位置和可见范围；不能拿改过权重或被截断的 cache 与完整前向直接比较。
 
 来源：[原版 Transformer](https://arxiv.org/abs/1706.03762)、[RoFormer](https://arxiv.org/abs/2104.09864)、[RMSNorm](https://arxiv.org/abs/1910.07467)、[GLU variants](https://arxiv.org/abs/2002.05202)。
 

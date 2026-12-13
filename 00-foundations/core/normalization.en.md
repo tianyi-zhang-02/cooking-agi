@@ -78,7 +78,9 @@ Default `momentum=0.1` would mix in previous statistics, changing these numbers.
 
 ### Gradient accumulation does not enlarge BN's batch {#batchnorm-accumulation}
 
-A forward over `[0,2,10,12]` has mean 6. Two forwards over `[0,2]` and `[10,12]` instead use means 1 and 11. You can accumulate gradients before updating weights, but **that does not combine two completed normalizations into one**. Running statistics also update on each forward, not at `optimizer.step()`.
+BatchNorm uses the mean and variance of the current microbatch during each training forward pass. Gradient accumulation delays the weight update, but it cannot make the second microbatch visible when the first one is normalized.
+
+For `[0,2,10,12]`, BatchNorm uses a mean of 6 in a single training pass. Split the batch into `[0,2]` and `[10,12]` and the means are 1 and 11. **Gradient accumulation cannot turn those two normalizations into one.** Running statistics also update on each forward, not at `optimizer.step()`.
 
 Starting with running mean 0 and variance 1, with `momentum=0.1`:
 

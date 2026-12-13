@@ -4,7 +4,7 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-How many positions does `playing` take up? A tokenizer might keep the word whole or split it into `play` and `ing`. That's one position or two for exactly the same text. The split matters because the model does work for each position.
+The same sentence can cost more at inference with a different tokenizer. One might keep `playing` whole while another splits it into `play` and `ing`. That's one extra position to process and, in a decoder with a KV cache, one more set of keys and values to store.
 
 ## The model receives token IDs {#the-model-receives-token-ids}
 

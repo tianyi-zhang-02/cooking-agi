@@ -10,15 +10,7 @@
 
   /* ---------------------------------------------------------- reading progress */
   var progress = $(".reading-progress span");
-  if (progress) {
-    var updateProgress = function () {
-      var max = document.documentElement.scrollHeight - innerHeight;
-      progress.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
-    };
-    addEventListener("scroll", updateProgress, { passive: true });
-    addEventListener("resize", updateProgress, { passive: true });
-    updateProgress();
-  }
+  if (progress && getComputedStyle(progress.parentElement).display === "none") progress = null;
 
   /* ---------------------------------------------------------- bilingual bits */
   $$("[data-zh]").forEach(function (el) {
@@ -175,27 +167,37 @@
   });
 
   /* ---------------------------------------------------------- the top bar leaves while reading onward */
-  if (document.body && document.body.classList.contains("page-reading")) {
+  var reading = document.body && document.body.classList.contains("page-reading");
+  var links = $$(".toc a");
+  if (reading || progress || links.length) {
     var barRoot = document.documentElement, lastScroll = window.scrollY;
-    addEventListener("scroll", function () {
+    var targets = links.map(function (link) { return document.getElementById(link.hash.slice(1)); });
+    var currentHeading = -1, framePending = false;
+    var updateReading = function () {
+      framePending = false;
       var y = window.scrollY;
-      if (Math.abs(y - lastScroll) < 6) return;
+      var max = progress ? barRoot.scrollHeight - innerHeight : 0;
+      var best = targets.length - 1;
+      while (best > 0 && (!targets[best] || targets[best].offsetTop > y + 90)) best--;
+      if (best !== currentHeading) {
+        if (currentHeading >= 0) links[currentHeading].classList.remove("active");
+        if (best >= 0) links[best].classList.add("active");
+        currentHeading = best;
+      }
+      if (progress) progress.style.transform = "scaleX(" + (max > 0 ? Math.max(0, Math.min(1, y / max)) : 0) + ")";
+      if (!reading || Math.abs(y - lastScroll) < 6) return;
       barRoot.toggleAttribute("data-bar-hidden", y > lastScroll && y > 120 && !barRoot.classList.contains("drawer-is-open"));
       lastScroll = y;
-    }, { passive: true });
-  }
-
-  /* ---------------------------------------------------------- toc scrollspy */
-  var links = $$(".toc a");
-  if (links.length) {
-    var targets = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
-    var spy = function () {
-      var best = 0, y = window.scrollY + 90;
-      targets.forEach(function (el, i) { if (el && el.offsetTop <= y) best = i; });
-      links.forEach(function (a, i) { a.classList.toggle("active", i === best); });
     };
-    addEventListener("scroll", spy, { passive: true });
-    spy();
+    var queueReading = function () {
+      if (framePending) return;
+      framePending = true;
+      requestAnimationFrame(updateReading);
+    };
+    addEventListener("scroll", queueReading, { passive: true });
+    addEventListener("resize", queueReading, { passive: true });
+    addEventListener("pageshow", queueReading);
+    updateReading();
   }
 
   /* ---------------------------------------------------------- katex + mermaid */

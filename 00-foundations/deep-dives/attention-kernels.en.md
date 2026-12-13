@@ -129,6 +129,8 @@ Change block size to 1 or 3, then add 1,000 to every score. Normalized results s
 
 ## FlashAttention does not remove every quadratic pairing
 
+When generating the next token, FlashAttention still reads past keys and values. A KV cache saves the work of recomputing them. FlashAttention saves the traffic of writing and reading a full attention matrix. You can use both in the same decoding step.
+
 [FlashAttention](https://arxiv.org/abs/2205.14135) combines tiled computation with these statistics, keeping blocks in faster on-chip memory where possible instead of repeatedly materializing the full intermediates in HBM. Backward can recompute selected quantities. For how on-chip memory and HBM differ in capacity and bandwidth, see [the memory hierarchy in GPU architecture](../../12-infra/gpu-architecture.en.md); for loading a tile into shared memory and reusing it, see [CUDA tiling](../../12-infra/cuda.en.md#tiling).
 
 Dense attention still computes the permitted query–key pairs; the pairing count generally remains quadratic. Mathematically exact attention also does not promise bitwise agreement across operation orders.

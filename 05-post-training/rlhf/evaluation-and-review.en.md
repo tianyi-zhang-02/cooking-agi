@@ -73,6 +73,8 @@ GRPO constructs relative signals from answers to the same prompt instead of trai
 <details class="interview" markdown="1">
 <summary>What is the key difference between DPO and PPO?</summary>
 
+Look at where the next batch comes from. Standard offline DPO reuses fixed pairs of preferred and rejected answers. PPO periodically samples fresh answers from the current policy, scores them and uses the resulting advantages to update the policy.
+
 DPO uses a derivation: a KL-regularized reward objective with fixed $\beta>0$ has a closed-form optimum under the policy-support and integrability conditions. This is not a per-update guarantee of a fixed KL radius. The reward can then be rewritten in terms of the policy and the preference loss differentiated directly. Standard offline DPO therefore trains no separate reward model and runs no online RL loop; the reward difference is implicit in the loss. See the [DPO derivation](../after-ppo.en.md#dpo-derivation) for the full objective and conditions.
 
 One limitation of standard offline DPO is its fixed preference dataset. The policy changes while the data does not, so training cannot actively explore the current policy's new failures. PPO and other online RL methods resample from the current policy and are more natural for exploration, environment interaction, or verifiable multi-step outcomes, but rollout is expensive and training less stable.

@@ -129,6 +129,8 @@ assert math.isclose(streaming_attention(scores, [10, 20, 0], 2), 25 / 3)
 
 ## FlashAttention 的收益，不等于少算所有配对
 
+生成下一个 token 时，FlashAttention 仍要读历史 K/V。KV cache 让模型不用重新算前文的键和值；FlashAttention 则让这一步不必把整张注意力矩阵写回显存。一个省重复计算，一个省中间结果的读写，两者可以一起用。
+
 [FlashAttention](https://arxiv.org/abs/2205.14135)将分块计算与这些统计量结合，尽量在较快的片上存储中处理块，避免把完整 attention 中间矩阵反复写入、读出 HBM。反向阶段也可以重算部分量。片上存储和 HBM 的容量、带宽差多少，见 [GPU 架构的内存层级](../../12-infra/gpu-architecture.md)；分块读进 shared memory 再反复使用的写法，见 [CUDA 的 tiling](../../12-infra/cuda.md#tiling)。
 
 对 dense attention，它仍计算允许的 query–key 配对，通常没有把二次方配对数变成线性。数学上的 exact attention 也不承诺不同运算顺序下逐 bit 相同。

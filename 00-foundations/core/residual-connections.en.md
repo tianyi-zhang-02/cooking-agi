@@ -18,7 +18,9 @@ If $f$ is zero, the layer is the identity. An added layer can learn what needs c
 
 $$\frac{\partial y}{\partial x} = I + \frac{\partial f}{\partial x}$$
 
-That $I$ is the point. Stack $L$ layers and backprop becomes
+One cause of vanishing gradients is repeated shrinkage along a direction during backpropagation. In a residual connection, the identity term $I$ passes the upstream gradient through unchanged. The branch adds its own contribution, which can still cancel it.
+
+Stack $L$ layers and backprop becomes
 
 $$\frac{\partial y_L}{\partial x_0} = \prod_{l=1}^{L}\left(I + \frac{\partial f_l}{\partial x_{l-1}}\right)$$
 

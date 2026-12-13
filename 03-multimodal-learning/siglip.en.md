@@ -19,7 +19,7 @@ Take a bicycle and a cup of coffee, with matching descriptions. Suppose the mode
 
 Sigmoid maps 2 to about 0.881 and −2 to 0.119. Each entry is a separate decision: high scores on the diagonal, low scores elsewhere.
 
-CLIP's first-row softmax is approximately `[0.982, 0.018]`. Add another suitable description with logit 2 and the first probability falls to about 0.495. SigLIP's original pair score remains 0.881, **holding the model and existing logits fixed**. This does not mean adding negatives during training leaves parameters unchanged.
+For the bicycle, logits `[2, −2]` give the first caption a CLIP probability of 0.982. Add another valid caption with logit 2 and that probability falls to 0.495. SigLIP still scores the original pair at 0.881. **The model and existing logits are fixed here.** Adding negatives during training can still change the parameters.
 
 Neither number is inherently more accurate. They answer different questions, and neither is automatically a calibrated real-world correctness probability.
 
@@ -72,7 +72,7 @@ scores = [[2.0, -2.0], [-2.0, 2.0]]
 assert math.isclose(siglip_loss(scores), 2 * math.log1p(math.exp(-2)))
 ```
 
-This checks the formula with diagonal positives; it is not a production trainer. Near-duplicate images, repeated captions, or several valid descriptions require explicit multi-positive or sampling rules. Sigmoid does not identify false negatives for you.
+The code treats only diagonal pairs as positives to check the formula. If two captions fit but one is labeled negative, SigLIP still pushes its score down. To avoid these false negatives, mark all known matches as positives or exclude duplicate captions when sampling.
 
 <details markdown="1">
 <summary>One step deeper: what do the gradient and bias do?</summary>

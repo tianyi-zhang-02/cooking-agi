@@ -132,7 +132,7 @@ A few easy traps:
 
 **Low temperature plus low top-p can leave just one candidate.** Inspect the actual support if you want diversity. This need not be a problem when deterministic output is the goal, but enabling sampling does not by itself ensure varied outputs.
 
-**Distinguish the target policy from the actual rollout distribution.** Temperature and truncation can change that distribution, so specify which probabilities are recorded and whether correction is applied. Truncation also removes support: adding an importance ratio cannot recover actions that were never sampleable.
+**Changing the sampling temperature or truncating the distribution can change the rollout policy.** Check which distribution the recorded log-probs describe and whether the training objective corrects for the difference. No importance ratio can recover actions that truncation made impossible to sample.
 
 **To reproduce a result, fix the random seed and record every decoding parameter.** Recording only the model version is not enough — the same weights with `T=0.7` and with `T=1.0` are two different behaviors.
 

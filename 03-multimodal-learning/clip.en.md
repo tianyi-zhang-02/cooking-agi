@@ -32,6 +32,8 @@ Image tokens do not cross-attend to every caption here. The two inputs can be en
 
 ## Start with a score table
 
+Where do CLIP's negatives come from? In a batch of one-to-one pairs, the cat's own caption is positive for the cat image. The bicycle and coffee captions in the same batch serve as negatives. A negative label describes a pairing, not the quality of the caption.
+
 These are **invented teaching scores, not model measurements**. Rows are images; columns are captions. Dataset pairs lie on the diagonal.
 
 | | Cat caption | Bicycle caption | Coffee caption |
@@ -70,6 +72,8 @@ First clarify “unlabeled”: CLIP does not require a human class ID for each i
 3. **“Lower temperature is always better.”** It makes the highest score more decisive, including when that score is wrong. Temperature cannot repair incorrect pair labels.
 
 ## Where zero-shot classification comes from
+
+CLIP learns to score images against paired captions. To classify an image, write each class as a caption. In the table, the cat image scores 0.8, 0.2 and 0.1 against the cat, bicycle and coffee captions. The first caption wins without training a three-way classifier.
 
 Encode candidate descriptions such as “a photo of a cat,” then compare them with the image. Zero-shot here means no weight update for the downstream classification task—not no pretraining or a guarantee that related concepts were unseen. See the [official CLIP example](https://github.com/openai/CLIP#zero-shot-prediction).
 

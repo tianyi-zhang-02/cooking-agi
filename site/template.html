@@ -147,11 +147,18 @@
       <input id="note-search-query" type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="{{search_input_ph}}" aria-label="{{search_ph}}" aria-controls="note-search-results" aria-describedby="note-search-status" autocomplete="off" spellcheck="false">
       <button type="button" class="note-search-close" aria-label="{{search_close}}"><kbd>Esc</kbd><span>{{search_close_short}}</span></button>
     </div>
-    <div class="note-search-tools"><p id="note-search-status" role="status" aria-live="polite"></p><div class="note-search-scopes" role="group" aria-label="{{search_ph}}">
+    <div class="note-search-tools"><p id="note-search-status" role="status" aria-live="polite"></p>
+    <button type="button" class="note-search-refine" hidden aria-controls="note-search-results"></button>
+    <div class="note-search-scopes" role="group" aria-label="{{search_ph}}">
       <button type="button" data-search-scope="current" aria-pressed="true">{{search_current}}</button>
       <button type="button" data-search-scope="all" aria-pressed="false">{{search_all}}</button>
     </div></div>
-    <div class="note-search-body"><div class="note-search-empty"></div><ol id="note-search-results" role="listbox" aria-label="{{search_ph}}" hidden></ol><button type="button" class="note-search-more" aria-controls="note-search-results" hidden></button></div>
+    <div class="note-search-body">
+      <div class="note-search-thread" hidden></div>
+      <div class="note-search-empty"></div>
+      <ol id="note-search-results" role="listbox" aria-label="{{search_ph}}" hidden></ol>
+      <button type="button" class="note-search-more" aria-controls="note-search-results" hidden></button>
+    </div>
     <footer class="note-search-footer"><span>{{search_hint}}</span></footer>
   </div>
 </dialog>
@@ -165,6 +172,7 @@
 <script defer src="{{prefix}}static/app.js?v={{built}}"></script>
 <!-- if:notes-directory|practice-picker --><script defer src="{{prefix}}static/study-desk.js?v={{built}}"></script><!-- /if -->
 <script defer src="{{prefix}}static/mobile-reading.js?v={{built}}"></script>
+<script defer src="{{prefix}}static/search-passages.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/search.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/sidebar.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/library.js?v={{built}}"></script>

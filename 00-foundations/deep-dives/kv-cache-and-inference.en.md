@@ -4,13 +4,13 @@
 
 > Last reviewed: 2026-10 · Prerequisites: [Multi-head attention](../core/multi-head-attention.en.md), [Decoder-only](../core/decoder-only.en.md)
 
-After generating one token, should a model recompute the whole conversation from scratch? It does not need to. Some earlier calculations can be kept: that is the starting point for a KV cache.
+The model has just generated a token. To predict the next one, it still needs the conversation so far. Does it have to run all those earlier tokens through the network again?
 
-“Caching makes it fast” is not enough, though. Long conversations consume more memory, and concurrent requests can move the bottleneck elsewhere. Follow a short generation to separate computation, storage, and the optimizations that address each.
+Each layer can keep the keys and values it already computed. That store is the **KV cache**. It saves computation, but longer conversations leave more data to store and read. A three-token prompt is enough to see what goes into the cache and, eventually, how many requests can fit on one GPU.
 
 ## Start with three input tokens
 
-Suppose a prompt is tokenized as `[A, B, C]`. These letters are placeholders, not actual tokenizer output. The model processes the three positions in parallel and uses the output at C to predict D.
+Let `[A, B, C]` stand for three input tokens. During prefill, the model processes all three positions in parallel and uses the output at C to predict D. Each decode step then takes the token sampled in the previous step. Watch D in the table: when do we know its identity, and when do its keys and values enter the cache?
 
 | Phase | Tokens supplied this time | Per-layer cache after processing | Prediction |
 | --- | --- | --- | --- |
@@ -51,7 +51,9 @@ $$
 \sum_{j=1}^{N}(P+j)=NP+\frac{N(N+1)}2.
 $$
 
-This excludes prefill, projections, FFNs, and hardware parallelism. It simply shows that history grows during generation: caching does not remove the cost of attending to that history.
+In the table, $P=3$ and we feed back just D and E, so $N=2$. D scores four positions and E scores five. That gives $4+5=9$ matches per head, exactly $2\times3+2\times3/2$. We sampled F but never fed it back, so we don't add another six.
+
+This counts matches, not milliseconds. It leaves out prefill, projections, FFNs, and hardware parallelism. Now consider the other side of the trade: how much GPU memory does it take to keep those keys and values at every layer?
 
 ## Calculate the memory yourself
 
@@ -71,7 +73,7 @@ $$
 | $d_h$ | Head dimension |
 | $b$ | Bytes per element |
 
-Take a hypothetical model with 32 layers, 32 query heads, 8 KV heads, head dimension 128, 8192 cached tokens, and BF16 at 2 bytes per element.
+How much memory does each token add to the KV cache at inference? Take 32 layers, 32 query heads, 8 KV heads, 128 dimensions per head and 2 bytes per BF16 element. Storing both keys and values takes 2 × 32 × 8 × 128 × 2 = 131072 bytes, or 128 KiB per token. At 8192 tokens that is 1 GiB.
 
 ```python
 def kv_bytes(batch, layers, tokens, kv_heads, head_dim, bytes_per_value=2):

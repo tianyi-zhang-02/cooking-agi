@@ -2,7 +2,9 @@
 
 [中文](README.md) · **English**
 
-New to retrieval? Follow one error message through [keyword search](tfidf-and-bm25.en.md#mask-keywords), [vector search](dual-encoder.en.md#mask-vectors) and [a reranking shortlist](hybrid-and-reranking.en.md#mask-shortlist). If you already know what you want to build or debug, start with the question closest to yours:
+Paste `attention mask shape mismatch` into a search box. The first result quotes the error perfectly, but it describes an old release. A working fix talks about aligning dimensions instead. How can we find it?
+
+Follow the same four documents through [keyword search](tfidf-and-bm25.en.md#mask-keywords), [vector search](dual-encoder.en.md#mask-vectors) and [a two-document shortlist](hybrid-and-reranking.en.md#mask-shortlist). Or jump to a question below.
 
 | What do you want to understand? | Start here | What you should be able to explain |
 | --- | --- | --- |
@@ -23,7 +25,7 @@ Search is not just finding the most similar content in a database. It helps the 
 
 The user says: “Find that paper about agent memory I mentioned last time.”
 
-The system may need to:
+Searching a paper database for “agent memory” might return hundreds of results. “Last time” is a better clue. With permission to search the relevant history, the system can:
 
 1. work out which part of the history “last time” refers to;
 2. judge whether the user remembers the title, the author, or the topic;
@@ -45,13 +47,13 @@ flowchart TB
     unclear -. "Narrow the date range" .-> history
 ```
 
-Each step can fail. Missing a relevant candidate leaves the downstream model without that evidence; poor ranking can introduce distracting material; and a crowded context can make important information harder to use.
+What if both messages contain links to papers? Asking “Was it the paper about testing memory or the one about storing it?” may help more than retrieving ten more papers.
 
 ## Why one vector is often not enough
 
 Dual-encoder retrieval usually encodes the query and item into one vector each, then computes a similarity. This supports efficient retrieval over a large collection. But with a fixed dimension and similarity function, the representation may miss distinctions the task needs. That is a hypothesis to test, not proof that single-vector retrieval cannot work.
 
-For example, “an Italy itinerary suitable for bringing my parents, with lots of natural scenery and not too tiring” contains several conditions at once. One vector may emphasize “Italy travel” while weakening “parents” and “not too tiring.”
+Suppose someone asks for a scenic trip through Italy with their parents, without too much walking. An itinerary with six hours of hiking a day matches “Italy” and “scenery” but misses the condition that decides whether they can go.
 
 Common improvements include:
 
@@ -65,7 +67,7 @@ Each extra retrieval path can add compute, storage, and deduplication costs. Hol
 
 ## Relevance is not the only objective
 
-If all ten results are highly similar, recall may look fine, but the user has gained no additional choice.
+Ten relevant travel blogs can all describe the same hike. Document recall may look fine; the reader still has only one option.
 
 Search also has to consider:
 

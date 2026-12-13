@@ -21,6 +21,10 @@
 
 ## GPT-1：先读文本，再适应具体任务
 
+GPT 训练时一次读入整句话，怎么防止它看见未来？靠因果掩码（causal mask）。比如输入 A B C，B 位置要预测 C，只能看 A、B。BERT 做掩码预测时则不同：遮住 B，左右两边的 A、C 都能用。
+
+两种 mask 改动的地方不同：GPT 限制注意力能读哪些位置；BERT 的 [MASK] 替换了输入里的词，周围的词仍然可见。前者防止偷看下一词，后者让模型不能直接照抄被替换的词。
+
 GPT-1 的主线是生成式预训练，再用带标签的任务数据微调。它保留 causal self-attention；没有的是原始 encoder–decoder Transformer 中读取 encoder 输出的 cross-attention，不是把 multi-head attention 全删掉。[原论文 §3](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)
 
 假设要把一条反馈分成“功能问题”和“使用建议”。模型先通过大量文本学习语言规律，再用这项任务的数据调整参数。原论文的微调还可以保留语言模型辅助目标。换成最小化损失的写法：

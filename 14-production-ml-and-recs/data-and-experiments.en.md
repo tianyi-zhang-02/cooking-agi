@@ -2,6 +2,8 @@
 
 [中文](data-and-experiments.md) · **English**
 
+Online metrics can improve while offline scores stay flat. Suppose the same candidates appear in the same order, but the first screen loads in half a second instead of two. Replay sees no difference. More people might actually stay to see the results. The reverse can happen too: a better ranking won't help someone who leaves before it loads.
+
 A recommender's inputs are more than numbers. Each value carries assumptions about time, provenance, and sampling. Had the event happened? Could the service know about it yet? Did the user dislike an item, or never see it? A model can learn artifacts of data processing remarkably well without learning the intended task.
 
 This chapter continues the [recommendation request](ranking-system.en.md) with three worked examples: time, probabilities, and experiment results. All numbers are teaching examples, not production measurements.
@@ -58,6 +60,8 @@ Shared transformation code removes one source of skew, not late data, missing va
 
 ## After negative sampling, what does the score mean? {#sampling}
 
+When the class balance changes, ask whether the sampler or the traffic changed. Keeping fewer negatives makes clicks look more common in the training set without changing the live click rate. The correction below accounts for a known sampling rule, not a shift in user behavior.
+
 Suppose all positives are retained and each negative is independently retained with probability \(q\). Conditional on the label, inclusion does not further depend on features. Let \(p\) be click probability among original impressions and \(p_s\) the probability in the sampled distribution. Conditional probability gives:
 
 \[
@@ -70,7 +74,7 @@ Multiply through and rearrange:
 p=\frac{q p_s}{1-p_s+q p_s}.
 \]
 
-If one tenth of negatives are retained, \(q=0.1\). A prediction calibrated to the sampled distribution of \(p_s=0.5\) corresponds to \(0.05/0.55\approx9.09\%\) in the original distribution, not 50%. Sampling made positives more common.
+Suppose we start with 10 positives and 100 negatives. With \(q=0.1\), we happen to keep 10 negatives, changing the class balance from 1:10 to 1:1. A prediction calibrated to the sampled distribution of \(p_s=0.5\) corresponds to \(0.05/0.55\approx9.09\%\) in the original distribution, not 50%.
 
 Alternatively, weight retained negatives by \(1/q\) and positives by 1 to estimate the original loss sum. Keep normalization and mini-batch construction consistent. **This does not guarantee a calibrated fitted model**: fitting error, regularization, and distribution shifts remain. Check calibration on an unsampled or appropriately weighted validation set.
 
@@ -107,6 +111,10 @@ These counts support descriptive arithmetic, not significance or long-term benef
 Specify the primary metric, important slices, guardrails, and stopping rule beforehand. Repeatedly checking and stopping as soon as the result looks positive requires an appropriate sequential-analysis procedure, not an unchanged fixed-horizon test. Continue with [controls and slices](../07-evaluation/ablation-and-slices.en.md); [Microsoft's large-scale experimentation paper](https://exp-platform.com/large-scale/) also discusses common interpretation problems.
 
 ## Separate possible causes before changing the model {#diagnosis}
+
+Offline AUC can improve without any lift in online CTR. Suppose a new ranker moves a clicked item from rank 20 to rank 8, passing 12 negatives in a labeled replay. It orders more positive–negative pairs correctly, yet users who see only the first five results see exactly the same list.
+
+To debug that gap, replay the same candidates through both rankers. Count how often the top five actually change. If the displayed order changes, check impressions, click attribution and latency by segment. Then see whether the experiment's confidence interval rules out the lift you care about.
 
 | Observation | A testable explanation | Evidence to inspect next |
 | --- | --- | --- |

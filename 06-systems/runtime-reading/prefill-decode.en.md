@@ -33,6 +33,12 @@ Now put the same request on a clock. Suppose queueing takes 40 ms, prefill takes
 
 Time to first token (TTFT) is 100 ms, both subsequent output intervals are 20 ms, and end-to-end latency is 140 ms. Shorter queueing can make E appear sooner without shortening the wait between F and G. These hypothetical timings distinguish metrics; they are not engine measurements.
 
+A bigger batch can raise throughput but increase time to first token. If waiting for the batch costs another 30 ms and batching saves just 10 ms of prefill, TTFT rises from 100 to 120 ms. Measure inter-token latency (ITL) separately.
+
+To measure throughput, decide what to count. If the server completes 20 requests and emits 600 tokens in the same 10 seconds, request throughput is 2 requests/s and output throughput is 60 tokens/s. The second number combines all streams. It cannot tell you how long one person waited.
+
+Suppose two requests share a prefix A B C and differ only in the last input token. If the [prefix cache](../inference-frameworks.en.md#prefix) has all three positions, the second request needs prefill for just the last token. TTFT may fall, but each decode step still reads the earlier keys and values, so the gaps between tokens may not shrink.
+
 ```mermaid
 flowchart TD
     P[Known input A B C D] --> F[Prefill: process four positions]

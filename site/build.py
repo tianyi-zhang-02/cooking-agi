@@ -116,6 +116,8 @@ def glossary_for_page(page, terms):
         "ml-systems": "glossary.systems.tsv",
         "runtime": "glossary.systems.tsv",
     }.get(page.section.get("group"))
+    if page.section.get("dir") == "04-search":
+        filename = "glossary.search.tsv"
     if filename is None:
         return terms
     scoped = load_glossary(filename)
@@ -2254,12 +2256,13 @@ def plain_tex(tex):
 
 SEARCH_MATH = re.compile(r"\$\$.+?\$\$|\\\[.+?\\\]|\\\((.+?)\\\)|(?<![\\$])\$(?!\$)(.+?)(?<!\\)\$", re.S)
 SEARCH_CODE = re.compile(r"(<code\b[^>]*>.*?</code>)", re.S)
+SEARCH_TERM = re.compile(r'<span class="term"[^>]*>([^<]+)<span class="term-en">([^<]+)</span></span>')
 
 
 def search_prose(chunk):
     """Rendered HTML as plain text for the index. Formulas follow the page's KaTeX delimiters:
     display math is left out of excerpts, inline math becomes readable text; code keeps its $."""
-    parts = SEARCH_CODE.split(chunk)
+    parts = SEARCH_CODE.split(SEARCH_TERM.sub(r"\1\2", chunk))
     for i in range(0, len(parts), 2):
         parts[i] = SEARCH_MATH.sub(lambda m: plain_tex(html.unescape(m[1] or m[2])) if (m[1] or m[2]) else " ", parts[i])
     return html.unescape(strip_tags("".join(parts)))
@@ -2276,7 +2279,10 @@ def search_sections(prose, title_only=False):
     sections = []
     for (anchor, heading, start), end in zip(starts, ends):
         chunk = prose[start:end]
-        text = "" if title_only else search_prose(SEARCH_SKIPPED.sub(" ", chunk))
+        text = ""
+        if not title_only:
+            blocks = re.split(r"</(?:p|li|tr|summary|figcaption)>", SEARCH_SKIPPED.sub(" ", chunk))
+            text = "\n".join(filter(None, map(search_prose, blocks)))
         code = "" if title_only else html.unescape(strip_tags(" ".join(
             re.findall(r"<pre\b[^>]*>(.*?)</pre>", chunk, flags=re.S))))
         heading = search_prose(heading)
@@ -2313,15 +2319,70 @@ def reading_order(page) -> int:
     return offset + position
 
 
+def search_connections(pages, language):
+    """Attach short, reviewed explanations to their source, not to a fixed query."""
+    notes = {note_source(page): page for page in pages if page.lang == language}
+    connections = tomllib.loads((SITE / "search-connections.toml").read_text(encoding="utf-8"))
+    by_source = {}
+    for key, entry in connections.items():
+        source, anchor = entry["source"].split("#")
+        if source not in BY_SRC or language not in BY_SRC[source]:
+            raise ValueError(f"{key}: missing search source {source} ({language})")
+        if source not in notes:
+            continue
+        if language == "en":
+            anchor = entry.get("en_anchor", anchor)
+        if not anchor or f'id="{anchor}"' not in notes[source].body:
+            raise ValueError(f"{key}: missing search anchor {source}#{anchor} ({language})")
+        label, statement, prompt = entry[language]
+        if not all((label, statement, prompt)) or any(target not in connections for target in entry["next"]):
+            raise ValueError(f"{key}: invalid search connection")
+        connection = {
+            "id": key, "anchor": anchor, "label": label, "text": statement, "prompt": prompt,
+            "terms": entry.get("terms", []), "context": entry.get("context", []), "next": entry["next"],
+        }
+        if not any(section[0] == anchor for section in notes[source].search_sections):
+            fragment = notes[source].body.partition(f'id="{anchor}"')[2].partition(">")[2]
+            section_end = SEARCH_HEADING.search(fragment)
+            excerpt = search_sections(fragment[:section_end.start()] if section_end else fragment)
+            if excerpt:
+                connection["anchorText"] = "\n".join(excerpt[0][2].splitlines()[:7])
+        by_source.setdefault(source, []).append(connection)
+    return by_source
+
+
+def linked_notes(page, published):
+    """Follow the author's in-text references, never the navigation or external links."""
+    targets = []
+    for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"', page.body):
+        link = urllib.parse.urlsplit(urllib.parse.urljoin(page.url, html.unescape(href)))
+        if not link.scheme and not link.netloc and link.path in published and link.path != page.url:
+            targets.append(link.path)
+    return list(dict.fromkeys(targets))
+
+
 def search_index(pages, language):
     """One language's index, and a version that changes only when the index does."""
+    connections = search_connections(pages, language)
+    published = {page.url for page in pages if page.lang == language and reading_order(page) < 10000}
     entries = [{"u": page.url, "t": page.title, "l": page.lang,
                 "s": search_place(page),
                 "a": getattr(getattr(page, "sibling", None), "title", ""),
                 "d": written_summaries().get(note_source(page), {}).get(language, ""),
+                "p": practice_scope(page) or "",
+                "links": linked_notes(page, published) if page.url in published else [],
+                "connections": connections.get(note_source(page), []),
                 "o": reading_order(page), "x": 1 if topics.parent_of(note_source(page)) else 0,
                 "h": page.search_sections}
                for page in pages if page.lang == language]
+    seen_terms = set()
+    for entry, page in zip(entries, (p for p in pages if p.lang == language)):
+        vocabulary = page if language == "zh" else getattr(page, "sibling", None)
+        for term in getattr(vocabulary, "glossary", []):
+            pair = term["zh"], term["en"]
+            if pair not in seen_terms:
+                entry.setdefault("glossary", []).append(pair)
+                seen_terms.add(pair)
     text = json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
     return text, hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
@@ -3410,9 +3471,9 @@ def assemble(page, sections, nav, built, template):
             .replace("{{search_ph}}", "搜索笔记、小节和术语" if zh else "Search notes, sections, terms")
             .replace("{{search_close}}", "关闭搜索" if zh else "Close search")
             .replace("{{search_close_short}}", "关闭" if zh else "Close")
-            .replace("{{search_input_ph}}", "想找什么？概念、模型或一道题…" if zh else "Find a concept, model, or exercise…")
-            .replace("{{search_current}}", "中文笔记" if zh else "English notes")
-            .replace("{{search_all}}", "中英一起搜" if zh else "Both languages")
+            .replace("{{search_input_ph}}", "搜关键词，或直接提问…" if zh else "Search notes or ask a question…")
+            .replace("{{search_current}}", "中文笔记" if zh else "English")
+            .replace("{{search_all}}", "中英一起搜" if zh else "EN + ZH")
             .replace("{{search_hint}}", "↑ ↓ 选择 · Enter 打开 · Esc 关闭" if zh else "↑ ↓ navigate · Enter open · Esc close")
             .replace("{{lang_href}}", lang_href)
             .replace("{{lang_cls}}", lang_cls)

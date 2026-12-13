@@ -1,0 +1,28 @@
+检索增强生成	retrieval-augmented generation, RAG	把查到的外部材料作为生成答案的依据
+检索器	retriever	从文档库中选出可能与当前问题相关的内容
+关键词检索	keyword search	按查询和文档中匹配的词项打分
+向量检索	vector search	按向量之间的距离或相似度寻找结果
+双塔检索	dual-encoder retrieval	分别编码查询和文档，再比较向量
+双塔	dual encoder	查询和文档分开编码，两个编码器可以共享参数
+交叉编码器	cross-encoder	把查询和文档放在一起编码，为这对输入打分
+近似最近邻检索	approximate nearest neighbor search, ANN	允许漏掉少量精确近邻，换取更低的查找或存储成本
+精确检索	exact search	在给定距离、过滤条件和文档集合下找出真正的前 K 个结果
+余弦相似度	cosine similarity	非零向量归一化后的点积，衡量方向是否接近
+平均池化	mean pooling	把选定位置的表示取平均，得到一个向量
+池化	pooling	把一串位置的表示合成一个向量
+词频	term frequency, TF	某个词项在一篇文档里出现的次数，或由它算出的权重
+文档频率	document frequency, DF	有多少篇文档至少出现过一次这个词项
+逆文档频率	inverse document frequency, IDF	根据文档频率，给在语料中较少见的词项更高的权重
+倒排索引	inverted index	从一个词项查到包含它的文档和统计信息
+候选集	candidate set	这一次进入后续排序的文档集合
+重排模型	reranker	比较已经入选的候选，重新给它们打分
+重排	reranking	在已有的候选中重新决定顺序
+倒数排名融合	reciprocal rank fusion, RRF	把各路排名加上平滑常数，取倒数再求和
+困难负例	hard negative	与查询很像、但按任务标准不符合要求的对照样本
+假负例	false negative	实际相关却被当作负例的文档
+批内负例	in-batch negatives	把同一批次里其他查询的正例当作当前查询的对照
+查准率	precision	返回的文档中有多少比例相关
+召回率	recall	已知相关文档中有多少比例被找回
+文档分块	chunking	把长文档切成便于单独查找和引用的片段
+乘积量化	product quantization, PQ	分段近似表示向量，用每段的码字编号节省存储
+因果注意力	causal attention	当前位置只能看到自身和之前的位置

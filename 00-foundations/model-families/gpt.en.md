@@ -21,6 +21,10 @@ A useful check: **does this step include a backward pass and an optimizer step?*
 
 ## GPT-1: read text first, then adapt to a task
 
+GPT uses a causal mask to avoid peeking at future tokens during training. In a sequence A B C, the position at B predicts C using only A and B. In BERT, a masked B can use both A and C as clues.
+
+The two masks act in different places. GPT restricts which positions attention can read. BERT's [MASK] replaces an input token but leaves the surrounding words visible. One blocks a look ahead; the other stops the model from copying the token it has to reconstruct.
+
 GPT-1's main approach was generative pretraining followed by supervised task fine-tuning. It retains causal self-attention. What is absent is the original encoder–decoder Transformer's cross-attention to encoder outputs—not multi-head attention altogether. [Original paper, §3](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)
 
 Suppose feedback must be classified as a bug report or a feature suggestion. General text provides the initial language-learning signal; task-specific examples then update the parameters. The paper also allows an auxiliary language-model objective during fine-tuning. Written as a loss to minimize:

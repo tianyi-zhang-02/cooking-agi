@@ -4,12 +4,12 @@
 # Lengths: answers ≤ 40 zh characters / 110 en; points ≤ 24 / 64; lines ≤ 60 / 160 (test_glance.py).
 
 ["05-post-training/after-ppo.md".zh]
-answers = "有了 SFT 模型以后，怎样把「哪个回答更好」变成一次参数更新。"
-points = ["PPO、GRPO、DPO 各从哪里拿比较标准", "为什么 loss 是 0，模型也能学", "手里有什么数据时，先试哪一个"]
+answers = "同一道题有四份回答。PPO、GRPO 和 DPO 分别怎么用它们来训练模型？"
+points = ["每种方法拿什么作比较", "为什么损失为零时，梯度不一定为零", "只有偏好对、没有分数时，能用哪种方法"]
 
 ["05-post-training/after-ppo.md".zh.lines]
-"_1" = "三种方法回答同一个问题。区别在反馈从哪里来、要采几份回答、梯度怎么算。"
-"ppo_1" = "四种角色，两个要训练：Policy 和 Critic。Reward 和 Reference 冻结不动。"
+"_1" = "同样是答对，PPO 看得分比预期高多少，GRPO 看比同组其他回答好多少。DPO 可以直接用一对有偏好标注的回答。"
+"ppo_1" = "奖励模型看完回答再打分，critic 预测能得多少分。通常只更新策略和 critic，奖励模型和参考模型保持不变。"
 "critic" = "用同题几份回答的统计量当基线：GRPO 减组均值，RLOO 用其余回答的均值。省了 Critic，多了采样。"
 "zero-loss-gradient" = "抵消的是 loss 的数值，不是梯度。分母要用旧概率的 detach 副本。"
 "critic_1" = "同组得分一样，组内奖励就分不出高低，KL 等项仍可能有梯度。标准差和长度归一化会改变样本权重。"
@@ -21,8 +21,8 @@ points = ["PPO、GRPO、DPO 各从哪里拿比较标准", "为什么 loss 是 0�
 "_7" = "面试里两分钟能讲清的三个式子和三个追问。"
 
 ["05-post-training/after-ppo.md".en]
-answers = "Once you have an SFT model, how does “this answer is better” become a parameter update?"
-points = ["Where PPO, GRPO and DPO each get their baseline", "Why a zero loss can still move the model", "Which method to try first, given the data you have"]
+answers = "Four answers to one question. How would PPO, GRPO and DPO use them to train a model?"
+points = ["What each method compares", "How a zero loss can have a nonzero gradient", "Which method can use a preference pair without scores"]
 
 ["05-post-training/after-ppo.md".en.lines]
 "start-with-what-each-algorithm-removes" = "All three answer the same question. They differ in where feedback comes from, how many answers you sample and how the gradient is computed."
@@ -440,8 +440,8 @@ points = ["Why a single log-ratio can be negative but KL cannot", "Why a Critic 
 "6-checks-worth-doing-before-a-larger-run" = "Before scaling, check: fixed old log-probs, masks without prompt or padding, KL units, reward scale against beta, and Critic targets."
 
 ["05-post-training/rlhf/ppo-clipping.md".zh]
-answers = "PPO 反复用同一批回答训练时，clipping 怎样停止对已经改够的方向继续加激励。"
-points = ["比值超过 1+ε 后，这一项为什么不再增加", "advantage 为正和为负时，各裁哪一边", "被 clip 的 token 什么时候仍有梯度"]
+answers = "答对的概率从 40% 涨到 60%。PPO 说的裁剪，到底裁了什么？"
+points = ["为什么 48% 和 60% 在这个例子里得分相同", "优势值的正负怎样决定裁剪方向", "什么时候经过裁剪的 token 仍有梯度"]
 
 ["05-post-training/rlhf/ppo-clipping.md".zh.lines]
 "worked-update" = "例子里概率从 40% 升到 60%，裁剪分支最多按比值 1.2 算，这一项停在 0.72。实际概率仍是 60%，只是不再追加激励。"
@@ -451,7 +451,7 @@ points = ["比值超过 1+ε 后，这一项为什么不再增加", "advantage �
 "clipping" = "它不判断评分标准对不对：奖励偏爱啰嗦，模型也会变啰嗦。它也不给整次更新设严格的 KL 上限。"
 
 ["05-post-training/rlhf/ppo-clipping.md".en]
-answers = "When PPO reuses one batch, how does clipping stop rewarding a direction that has already moved enough?"
+answers = "A correct answer goes from 40% to 60% probability. What exactly does PPO clip?"
 points = ["Why the term stops growing once the ratio passes 1+ε", "Which side is clipped for positive and negative advantage", "When a clipped token still has a gradient"]
 
 ["05-post-training/rlhf/ppo-clipping.md".en.lines]

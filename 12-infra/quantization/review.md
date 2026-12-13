@@ -46,6 +46,8 @@ GPTQ 逐层最小化 $\|WX-\hat WX\|^2$，Hessian 是 $H=2XX^\top$；量化一�
 <details class="interview" markdown="1">
 <summary>SmoothQuant 怎样让 W8A8 可行？$\alpha$ 起什么作用？</summary>
 
+SmoothQuant 把某个输入通道的激活除以一个数，同时把对应的权重乘回去。量化前，乘积不变。这样做是为了让激活更容易用 8 位表示，代价是权重更难量化。$\alpha$ 越大，转给权重的负担就越多。
+
 激活的离群通道让 per-tensor 或 per-token 量化下的普通通道只剩两三个格子，而按输入通道给激活设 scale 又进不了 INT8 GEMM。SmoothQuant 做等价变换 $Y=(X\operatorname{diag}(s)^{-1})(\operatorname{diag}(s)W)$，$s_j=\max|X_j|^{\alpha}/\max|W_j|^{1-\alpha}$，把难度从激活挪给权重，$\operatorname{diag}(s)^{-1}$ 离线融进前一层。$\alpha=0.5$ 时两边每个通道的最大值都变成 $\sqrt{\max|X_j|\max|W_j|}$；教学例子里第 1 个通道的可用格子从约 3 个变成约 40 个，输出相对误差从 1.95% 降到 0.15%。$\alpha$ 太小激活难量化，太大权重难量化，OPT-175B 上 0.4–0.6 最好。
 
 </details>

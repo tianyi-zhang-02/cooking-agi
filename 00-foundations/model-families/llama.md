@@ -58,7 +58,7 @@ $$
 
 ## GQA 省了哪里？算一次缓存就明白了 {#gqa-cache}
 
-GQA 让多个 Query heads 共用一组 K/V。Query 没有因此少到一个；原始 KV cache 则不必为每个 Query head 各存一份。[GQA 论文](https://arxiv.org/abs/2305.13245)
+MHA 给每个查询头单独配一组 K/V，GQA 让几个查询头共用一组 K/V。比如把 32 个查询头分成 8 组，每组 4 个头。查询还是 32 个，但每个 token 只需存 8 组 K/V。[GQA 论文](https://arxiv.org/abs/2305.13245)
 
 做一个自拟配置：32 层、32 个 Q heads、8 个 KV heads、head dimension 为 128，缓存用 BF16，每个元素 2 bytes。单请求、8192 个 token，忽略分块和运行时额外开销：
 
@@ -77,6 +77,8 @@ $$
 | 8 个 KV heads（GQA） | 1 GiB |
 | GQA，长度扩大到 131072 | 16 GiB |
 | GQA，4 个独立的 8192-token 请求 | 4 GiB |
+
+比如同一条 8192 token 的请求，把 32 个 KV 头的 MHA 换成 8 个 KV 头的 GQA，KV cache 从 4 GiB 降到 1 GiB。可一旦同时处理四条这样的独立请求，省下的 3 GiB 就又用上了。
 
 所以“能放下权重”和“能同时接多少条长对话”是两个问题。GQA 减少缓存，不代表整机显存或端到端延迟都下降 4 倍；权重、激活、kernel workspace、缓存分配和并行布局都还在。
 

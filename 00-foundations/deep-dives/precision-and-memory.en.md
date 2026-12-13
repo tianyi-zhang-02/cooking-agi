@@ -253,9 +253,11 @@ Record allocated, reserved, and peak memory separately. After any needed warmup,
 
 ## Accumulation reduces concurrent microbatch activations
 
-Four microbatches of two sequences can contribute to one optimizer update over eight sequences. Releasing each microbatch's graph after backward avoids holding activations for all eight together.
+Gradient accumulation saves memory by keeping activations for just one microbatch at a time. For eight sequences, process two at a time, release each graph after backward, and keep the gradients. Update the weights once after all four microbatches.
 
-Weights and Adam states do not shrink. Reducing batch size may also be insufficient when sequence length rises from 2K to 32K. BatchNorm, randomness, sequence lengths, and the loss denominator affect equivalence to a larger batch.
+Weights and Adam states do not shrink. At 32K tokens instead of 2K, even a single sequence might not fit.
+
+Gradient accumulation matches large-batch training only if the computation and weighting for each example stay the same. [BatchNorm](../core/normalization.en.md#batchnorm-accumulation) sees each microbatch separately. Adding gradients later cannot recover the full batch statistics. Check randomness, sequence lengths and the loss denominator too.
 
 Unequal valid-token counts require token-weighted normalization, not blindly dividing every loss by the accumulation count. Distributed gradient averaging adds another factor; see [distributed training](../../06-systems/distributed-training.en.md).
 

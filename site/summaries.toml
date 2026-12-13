@@ -374,8 +374,8 @@ zh = "一题四个回答排序能拆出六对，却不是六次独立判断；�
 en = "Four ranked answers give six pairs, not six judgments; scores compare within a prompt"
 
 ["05-post-training/after-ppo.md"]
-zh = "同一道 17×24：PPO 算 R−V，GRPO 比组内四个回答，DPO 直接读 408 胜 388"
-en = "One sum, 17×24: PPO uses R−V, GRPO compares four answers, DPO reads 408 over 388"
+zh = "同一道 17×24：PPO 跟预期比，GRPO 跟同组比，DPO 看哪份回答更好"
+en = "17×24: PPO uses a prediction, GRPO uses the group, DPO uses a preference pair"
 
 ["05-post-training/verifiable-rewards.md"]
 zh = "测试只有 [3, 1, 2] 时，总返回 [1, 2, 3] 也能过：可复现不等于没漏洞"
@@ -430,8 +430,8 @@ zh = "单条 k1 可为负，均值仍是 0.19；k3 无偏，直接反传梯度�
 en = "One k1 sample is −0.92, the mean 0.19; backprop through k3 gives 0.30, not 0.22"
 
 ["05-post-training/rlhf/ppo-clipping.md"]
-zh = "“5”的概率从 40% 涨到 60%，比值 1.5 截到 1.2：不再追加激励，也不拉回"
-en = "“5” goes from 40% to 60%; ratio 1.5 is capped at 1.2: no extra push, no rollback"
+zh = "答对的概率从 40% 升到 60%，为什么裁剪不会把它拉回 48%？"
+en = "If a correct answer goes from 40% to 60%, why doesn’t clipping push it back to 48%?"
 
 ["05-post-training/rlhf/evaluation-and-review.md"]
 zh = "单次 0.5，试四次至少对一次是 0.9375：奖励涨了，先排除预算、长度和 judge"
@@ -568,8 +568,8 @@ zh = "模型只给分布：top-k 固定留几个，top-p 固定留多少概率�
 en = "The model gives a distribution; top-k fixes the count, top-p the probability mass"
 
 ["00-foundations/deep-dives/kv-cache-and-inference.md"]
-zh = "省重算、多存 K/V：24 GiB 卡放下 7B 权重后，8K 长的缓存最多装 6 条"
-en = "Keep old K/V instead of recomputing: with 7B weights, 24 GiB fits six 8K caches"
+zh = "用三个输入 token 看哪些 K/V 可以复用，再算一条 8K 序列要占多少显存"
+en = "Trace three tokens to see which keys and values we reuse, then size an 8K cache"
 
 ["06-systems/llm-serving.md"]
 zh = "拆开排队、调度和输出：凑齐 4 个再算，全部更早做完，第一个却从 4 等到 9"
@@ -798,7 +798,7 @@ zh = "“晚上别开会”遇上本周例外：得知和适用分开记，过�
 en = "A week's exception to a standing preference: two clocks, expiry, and real deletion"
 
 ["04-search/README.md"]
-zh = "从关键词打分、双塔向量、索引、融合重排，到 RAG 为什么找到了仍答错"
+zh = "同一条报错，关键词找到了旧帖子，向量找到了修复方法。最后该信哪篇？"
 en = "From keyword scores to dense vectors, indexes, fusion and reranking, then RAG errors"
 
 ["04-search/tfidf-and-bm25.md"]
@@ -818,11 +818,11 @@ zh = "1000 万条 768 维向量约 28.61 GiB：IVF、PQ、HNSW 各拿什么换�
 en = "10M 768-d vectors take 28.61 GiB: what IVF, PQ and HNSW each trade away"
 
 ["04-search/hybrid-and-reranking.md"]
-zh = "BM25 的 12.4 和余弦 0.81 不能相加：RRF 只看名次，重排只能排已召回的"
+zh = "只留两个名额：各取第一和按 RRF 合并，交给重排的会是哪两篇？"
 en = "BM25's 12.4 and a cosine of 0.81 don't add up: fuse ranks with RRF, then rerank"
 
 ["04-search/rag-evidence.md"]
-zh = "标题相同的旧通知被检索到还附了引用：证据是没找到、没保住，还是没用对"
+zh = "离预约只剩 18 小时，助手引用的通知是真的，为什么结论却错了？"
 en = "A cited but outdated notice: was the evidence not found, not kept, or not used?"
 
 ["10-agents/README.md"]

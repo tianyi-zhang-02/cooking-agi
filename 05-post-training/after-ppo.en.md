@@ -6,7 +6,9 @@
 
 ## Start with how feedback enters training {#start-with-what-each-algorithm-removes}
 
-PPO, GRPO and DPO all change how likely answers are, but they don't take the same training data. Keep the answers fixed and look at what each method can actually learn from them.
+The model solves a problem and earns one point. Is that good? If you expected 0.6 points, it beat your prediction. But if all four attempts earned a point, the score gives you no reason to prefer one over another.
+
+That's one way to tell PPO and GRPO apart: **what do you compare the score with?** Now suppose you have no scores at all, just a record that someone preferred A to B. DPO can train on that pair directly.
 
 ### Four answers to the same question {#build-intuition-with-one-problem}
 
@@ -50,11 +52,11 @@ For example, “GRPO with verifiable rewards” is a valid combination. RLVR can
 
 ## In PPO, which models learn and which ones score? {#what-ppo-has-available-to-delete}
 
-A classic PPO-RLHF diagram has four conceptual roles, two of which are trained:
+Suppose you care about which explanation is easier to follow. Checking for 408 won't tell you that. Classic PPO-RLHF uses a reward model trained on human preferences to score the finished answer. The critic has a different job: it predicts the return while the model is still writing.
 
 | Model | Training? | Job |
 | --- | --- | --- |
-| Policy | yes | the model you're trying to produce |
+| Policy | yes | predicts the next token given the prompt and the answer so far |
 | Critic | **yes** | estimates state value, the baseline for the advantage |
 | Reward | frozen | scores responses |
 | Reference | frozen | KL anchor, keeps the policy from drifting |
@@ -63,7 +65,9 @@ The Critic needs training too: forward and backward passes, plus optimizer state
 
 ## Where does the baseline come from without a Critic? {#the-main-line-delete-the-critic}
 
-The Critic estimates state value, providing a variance-reducing baseline and participating in TD / GAE bootstrapping. For suitable whole-response outcome tasks, sampling statistics can construct a relative signal instead. Multi-step, delayed-reward tasks require another look at credit assignment.
+Without the critic's prediction of 0.6, we still have four scores. For answer A, we could compare its score with the average of all four, $1/2$, or leave A out and use the other three, $(0+1+0)/3=1/3$.
+
+The critic does more than provide a baseline to reduce variance. In TD and GAE, its estimate at the next step also helps form the current target (bootstrapping). Comparing samples can work well when all we care about is the final answer. If the model called several tools before it failed, we still have a credit assignment problem: which call went wrong?
 
 | Algorithm | How it constructs the comparison | Cost and checks |
 | --- | --- | --- |
@@ -87,7 +91,17 @@ For a worked baseline calculation, continue with [RLOO: use the other answers as
 
 ### GRPO's group-relative advantage {#grpos-group-relative-advantage}
 
-Sample $G$ responses for one prompt and score them $R_1,\ldots,R_G$. A common response-level advantage is $\hat A_i=(R_i-\mu_R)/(\sigma_R+\varepsilon)$, where $\mu_R$ is the group mean, $\sigma_R$ the group's population standard deviation (divide by $G$), and $\varepsilon$ prevents division by zero. The formula written out term by term, with a full worked example for `[0, 1, 0, 0]`, follows in [four answers, one correct](#group-example). For the opening rewards $[1,0,1,0]$, $\mu_R$ and $\sigma_R$ are both 0.5, giving advantages approximately $[1,-1,1,-1]$ when the small $\varepsilon$ is ignored. A sample-standard-deviation convention changes the scale. Rewards may come from a Reward Model, humans, a math verifier, unit tests, code execution, or a format checker.
+Standard GRPO does not need a separately trained critic. It uses the mean reward of several responses to the same prompt as its baseline. That saves the cost of fitting a value model, but you still have to generate and score the group.
+
+Answer A earned 1 point, half a point above the group mean. The standard deviation was also half a point. A was one standard deviation above the mean and B was one below it. That's how the scores $[1,0,1,0]$ became $[1,-1,1,-1]$.
+
+For $G$ responses to one prompt with scores $R_1,\ldots,R_G$, a common way to assign an advantage to each response is:
+
+$$\hat A_i=\frac{R_i-\mu_R}{\sigma_R+\varepsilon}.$$
+
+Here $\mu_R$ is the group mean and $\sigma_R$ is the population standard deviation (divide by $G$). We ignored the tiny $\varepsilon$ that prevents division by zero. Some implementations use the sample standard deviation, which changes the scale. Scores can come from humans, a reward model, a math verifier, unit tests, code execution, or a format checker.
+
+What if only one answer is right? Both the mean and the standard deviation change. The [next example](#group-example) works through `[0, 1, 0, 0]` one step at a time.
 
 The group contains **several responses sampled from one policy for one prompt**, not a team of different models. The comparison updates that same policy; it does not aim to make every response in the group more likely.
 
@@ -147,7 +161,7 @@ assert math.isclose(sum(advantages), 0, abs_tol=1e-12)
 print([round(advantage, 3) for advantage in advantages])
 ```
 
-If all four rewards are zero, or all four are one, centering produces zeros. That group provides no distinguishing policy-gradient signal. The total gradient need not vanish if other terms, such as KL, remain active. For how common such groups are in a batch, and how to resample them, see [DAPO's dynamic sampling](dapo.en.md#dynamic-sampling).
+If all four rewards are the same, whether all zero or all one, GRPO subtracts the group mean and every advantage is zero. The reward gives the policy no reason to favor one answer over another. Other terms, such as KL, can still contribute to the gradient. For how common such groups are in a batch and how to resample them, see [DAPO's dynamic sampling](dapo.en.md#dynamic-sampling).
 
 ### Reward, advantage, and loss are different numbers {#reward-to-update}
 

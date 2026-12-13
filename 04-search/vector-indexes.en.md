@@ -118,7 +118,9 @@ These are starting points for experiments, not mandatory transitions at a partic
 
 ## 6. ANN recall is not task relevance recall {#ann-vs-task-recall}
 
-Let A be the exact top ten and B the approximate top ten. `|A ∩ B| / 10` measures retained exact neighbors. Relevance Recall@10 instead uses labeled relevant documents. A high value for the former shows that the approximation works, not that the representation does.
+Let A be the exact top ten and B the approximate top ten. `|A ∩ B| / 10` measures how many exact neighbors survived. Relevance Recall@10 uses the labeled relevant documents instead.
+
+Suppose just one page explains how to reset a password, and it is missing from the exact top ten. Reproduce those ten neighbors perfectly and ANN recall is **100%**, yet relevance Recall@10 is **zero**. Check ingestion and the representation before spending time tuning the index.
 
 Fix a query set and collection snapshot, sweep index parameters, and record:
 

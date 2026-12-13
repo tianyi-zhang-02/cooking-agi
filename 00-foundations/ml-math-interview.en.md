@@ -54,7 +54,9 @@ $$\nabla_z\operatorname{LSE}(z)=\operatorname{softmax}(z),$$
 
 $$\frac{\partial\mathcal L}{\partial z_i}=p_i-y_i.$$
 
-Computing $e^{z_i}$ directly can overflow. First set $m=\max_i z_i$:
+The CE gradient with respect to the logits has two parts. LogSumExp contributes $p$ and subtracting the correct class score contributes $-y$, giving $p-y$. For a stable implementation, subtract the largest logit before exponentiating to avoid overflow, then add it back after taking the log.
+
+Set $m=\max_i z_i$:
 
 $$\operatorname{LSE}(z)=m+\log\sum_i e^{z_i-m}.$$
 

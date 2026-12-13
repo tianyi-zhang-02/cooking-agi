@@ -4,11 +4,9 @@
 
 > Reading time: ~9 min · Last reviewed: 2026-10
 
-The model generates an answer, receives good feedback, and becomes more likely to produce that answer. So far, so reasonable.
+The chance of a correct answer rises from 40% to 60%. If PPO uses a clip parameter of 0.2, why didn't the probability stop at $40\%\times1.2=48\%$?
 
-But PPO trains on the same batch for several rounds. If one good result keeps driving large changes, those old samples can soon become poor guides to the current model. Clipping stops adding encouragement once a particular direction has already changed enough.
-
-Start with what it does to one update.
+PPO can train on the same batch several times. The policy changes, but the answers in that batch still come from the old policy. How much should we keep rewarding the model for getting one question right? Clipping limits **the incentive from that sample**, as a single addition problem illustrates.
 
 ## After a correct answer, how does the probability change? {#worked-update}
 
@@ -24,7 +22,7 @@ $$
 \min(1.5\times0.6,\;1.2\times0.6)=0.72.
 $$
 
-Increasing the probability further no longer increases this term. Yet **the actual probability can still be 60%**. Clipping does not force it back to 48%; it stops adding this particular incentive.
+Now try 48%: $0.48/0.4=1.2$, giving the same $1.2\times0.6=0.72$. Moving from 48% to 60% makes a correct answer more likely but adds nothing to this sample's contribution. Other samples can still move the shared parameters, so **the actual probability can still be 60%**.
 
 If the sample had answered “6,” it would fall below expectation, with advantage $0-0.4=-0.4$. Training would favor lowering its probability instead. The clipping direction reverses too, as we will see below.
 
@@ -82,7 +80,9 @@ Positive advantage clips only the upper side; negative advantage clips only the 
 
 ## Does a clipped token still have a gradient? {#clipped-token-gradients}
 
-Not every ratio outside the clipping interval loses its gradient. Computing `clamp` is only part of the objective: `min` must select that flat branch, and the advantage sign determines when it does.
+Take a negative advantage of −1 and a clipping margin of 0.2. At a ratio of 0.6, PPO takes min(−0.6, −0.8) = −0.8, so pushing the ratio lower buys nothing. At 1.4 it takes min(−1.4, −1.2) = −1.4: making this action more likely still hurts. These are values of the objective we maximize. The loss in the table below has the opposite sign.
+
+For PPO clipping with a margin of 0.2 and a nonzero advantage, the local gradient with respect to the ratio is zero in two cases: positive advantage with a ratio above 1.2, or negative advantage with a ratio below 0.8. Computing `clamp` isn't enough. The `min` must actually select that flat branch.
 
 Fix the old probability at 0.5 and $\epsilon=0.2$. These are 4 separate sampled positions. Use the loss that code minimizes, $L_t=-\ell_t$:
 
@@ -149,6 +149,10 @@ The [CPU teaching script](../code/policy_gradient_checks.py) tests both mechanis
 The precise claim is that **this term contributes no local gradient through this policy-loss branch once it is on the plateau**. It does not mean the token is frozen. If an implementation changes the objective or clipping rule, follow its computation graph rather than drawing conclusions from the presence of `clamp` alone.
 
 ## What clipping does not fix
+
+PPO clipping compares an action's probability with its probability under the old policy that sampled the batch. The KL penalty often used in RLHF measures drift from a reference model. The old policy changes with each fresh batch; the reference can stay fixed.
+
+Policy loss alone can hide a large change. For positive advantage and a clip margin of 0.2, ratios of 1.3 and 1.6 give the same clipped objective even though the output distribution changed. Check KL, the fraction clipped and actual responses too.
 
 It cannot tell whether the scoring standard is sensible. If a reward model favors verbose answers, the resulting advantages may encourage verbosity. The “good direction” is relative to the current estimate, not a guarantee of better outcomes for users.
 

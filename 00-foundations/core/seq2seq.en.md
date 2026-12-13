@@ -10,7 +10,7 @@ When generating `tomorrow`, how does the decoder find the source's time informat
 
 ## Start with the overall structure {#start-with-the-overall-structure}
 
-Translation, summarization, and question answering can all be formulated as generating an output sequence from an input sequence, without requiring their lengths to match. The encoder builds representations of the input. The decoder uses those representations and the output generated so far to predict the next token.
+The source and target need not have the same length. The encoder reads the source. Given that representation and the output so far, the decoder predicts one token at a time until it emits an end token or reaches a length limit. Translation, summarization and question answering can all work this way.
 
 ## A fixed-length vector creates an information bottleneck {#a-fixed-length-vector-creates-an-information-bottleneck}
 

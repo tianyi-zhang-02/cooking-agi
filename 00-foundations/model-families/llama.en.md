@@ -63,7 +63,7 @@ Separate the components:
 
 ## What does GQA save? Calculate the cache {#gqa-cache}
 
-GQA shares K/V across groups of Query heads. It does not reduce all queries to a single head, but compact KV storage no longer needs a separate pair for every Query head. [GQA paper](https://arxiv.org/abs/2305.13245)
+In MHA each query head has its own K/V pair. In GQA several query heads share one pair. For instance, divide 32 query heads into eight groups of four. You still have 32 queries, but only eight K/V pairs to store per token. [GQA paper](https://arxiv.org/abs/2305.13245)
 
 Use an illustrative configuration: 32 layers, 32 Q heads, 8 KV heads, head dimension 128, BF16 cache at 2 bytes per element. For one request with 8192 cached tokens, excluding allocation and runtime overhead:
 
@@ -82,6 +82,8 @@ The leading 2 counts K and V. $B$ is request count, $L$ layer count, $T$ cached 
 | 8 KV heads (GQA) | 1 GiB |
 | GQA at 131072 tokens | 16 GiB |
 | GQA for four independent 8192-token requests | 4 GiB |
+
+For example, on the same 8192-token request, switching from MHA with 32 KV heads to GQA with 8 cuts the KV cache from 4 GiB to 1 GiB. Four independent requests of that length use the full 4 GiB again.
 
 Fitting the weights and serving several long conversations are different constraints. A 4× cache reduction is not a 4× reduction in total memory or latency: weights, activations, kernel workspace, cache allocation, and parallel layout remain.
 

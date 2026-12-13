@@ -6,7 +6,7 @@
 
 Changing a context-length setting from 8K to 128K without crashing establishes that the program can accommodate those positions. **Whether the model learned such distances or retrieves evidence from the middle requires separate tests.**
 
-RoPE does more than attach a position number. It introduces position relationships into attention dot products.
+Absolute position embeddings typically add a position vector to each input. RoPE rotates queries and keys before the attention dot product. Hold the content vectors fixed and move the pair from positions 3 and 5 to positions 8 and 10. The gap stays at two, so the positional contribution to the dot product stays the same.
 
 ## Start with a two-dimensional rotation
 
@@ -27,7 +27,7 @@ $$
 =q^\top R((r-p)\theta)k.
 $$
 
-Relative distance enters the dot product through this identity. For fixed unrotated $q,k$, shifting both positions equally preserves the dot product. In a full model, hidden states depend on context, so this is not a universal translation-invariance guarantee.
+RoPE encodes relative position through the difference between two rotation angles. Shift both positions by ten and both angles increase by the same amount, so the dot product stays the same for fixed $q,k$. The model's hidden states still depend on context, so this doesn't make the whole model translation invariant.
 
 For illustration, take $\theta=\pi/2$ and $q=k=[1,0]$. Positions 0 and 1 have dot product zero; positions 3 and 4 also give zero. A separation of two gives -1. Rotation preserves individual norms while changing their relative orientation. This is not a real model's frequency configuration.
 

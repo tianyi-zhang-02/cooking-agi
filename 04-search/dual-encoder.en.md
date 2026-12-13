@@ -161,7 +161,7 @@ Positive-pair distances and representation concentration can help with diagnosis
 
 ## 4. Multiple positives and hard negatives
 
-In-batch negatives are cheap: reuse other queries’ positives as comparisons. But several documents may answer the same query. Check duplicate documents and known multiple positives; larger batches can also increase opportunities for false negatives.
+Suppose only B is labeled as a fix for our error. D happens to be the positive passage for another query in the batch. Reusing it as an in-batch negative costs almost nothing, but D fixes our problem too. Pushing it away teaches the wrong lesson. Check for duplicates and multiple positives, especially in larger batches where false negatives may be more common.
 
 A random document, another user's positive interaction, or an unexposed item is not automatically confirmed irrelevant to this query. Such items can be training comparisons, but state that assumption. An absent positive label is not evidence that the user rejected the item.
 
@@ -181,7 +181,7 @@ Evaluation also needs a fixed candidate pool and labeling protocol. Adding negat
 
 Suppose training updates both encoders, but deployment updates only the query encoder while retaining old document vectors. Dimensions and APIs still match, but the two spaces may no longer align. Unless compatibility with the old space was explicitly enforced, “both are 768-dimensional” is not enough. A two-dimensional rotation example, and the version information to store beside an index, are in [why a model swap needs a new index](embedding-models.en.md#index-swap).
 
-Separate two diagnoses before tuning ANN:
+Replay known queries and check the model versions, templates and normalization on both sides. If documents need re-encoding, deploy the new query model and its rebuilt index together and keep the previous pair for rollback. Then run exact and approximate search over the same documents:
 
 1. **Exact search also misses the document:** inspect representation, training data, chunking, and ingestion.
 2. **Exact search finds it but ANN does not:** inspect indexing parameters, quantization, filters, and search budget.

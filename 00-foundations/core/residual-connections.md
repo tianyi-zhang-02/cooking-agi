@@ -22,7 +22,9 @@ $$y = x + f(x)$$
 
 $$\frac{\partial y}{\partial x} = I + \frac{\partial f}{\partial x}$$
 
-那个 $I$ 是关键。堆 $L$ 层之后，反向传播的连乘变成
+梯度消失的一种原因是，反向传播每过一层，梯度就在某些方向上缩小一点。残差连接多给了一条路：上游梯度经过恒等项 $I$ 时原样传回，再加上经过分支的那一份。两份仍有可能抵消。
+
+堆 $L$ 层之后，反向传播的连乘变成
 
 $$\frac{\partial y_L}{\partial x_0} = \prod_{l=1}^{L}\left(I + \frac{\partial f_l}{\partial x_{l-1}}\right)$$
 

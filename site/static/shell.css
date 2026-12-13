@@ -25,6 +25,9 @@
 }
 :root:root body { background: var(--paper); }
 :root:root .reading-progress { display: none; }
+:root:has(.page-reading :is(h2, h3):target) { scroll-behavior: auto; }
+:root:not([data-palette]) { --reading-accent: #345d48; }
+:root:not([data-palette])[data-theme="dark"] { --reading-accent: #afceb5; }
 
 /* ---------------------------------------------------------------- top bar */
 :root:root .topbar {
@@ -34,7 +37,7 @@
   border-bottom: 1px solid var(--rule-soft);
 }
 :root:root .topbar-brand { display: inline-flex; align-items: center; gap: 10px; min-width: calc(var(--side-w) - 42px); color: var(--ink); font-size: 15.5px; font-weight: 600; }
-:root:root .topbar-brand svg { width: 26px; height: 26px; padding: 4px; border-radius: 8px; background: #0071E3; color: #fff; }
+:root:root .topbar-brand svg { width: 26px; height: 26px; padding: 4px; border-radius: 8px; background: var(--reading-accent, var(--ember)); color: var(--paper); }
 :root:root .topbar-brand .brand-short { display: none; }
 :root:root .topbar .topbar-tabs { display: flex; flex: none; align-self: center; align-items: center; height: auto; gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
 :root:root .topbar .topbar-tabs a {
@@ -238,7 +241,7 @@
 :root:root .rail .toc ul { border-left: 1px solid var(--rule); margin: 0; padding: 0; }
 :root:root .rail .toc li a { display: block; margin-left: -1px; padding: 5px 0 5px 12px; border-left: 2px solid transparent; color: var(--muted); font-size: 13px; line-height: 1.5; font-weight: 400; text-decoration: none; }
 :root:root .rail .toc li a:hover { color: var(--ink); }
-:root:root .rail .toc li a.active { color: var(--ink); border-left-color: var(--ember); font-weight: 500; }
+:root:root .rail .toc li a.active { color: var(--ink); border-left-color: var(--reading-accent, var(--ember)); font-weight: 500; }
 
 /* ---------------------------------------------------------------- topic pages */
 .topic-index { margin-top: 18px; }
@@ -351,7 +354,9 @@
    The dialog opens where the top bar's field is (search.js places it): one field, a count with the
    language switch, then one-line results. The arrows move the highlighted row; the cursor stays in the field. */
 :root:root .note-search {
-  width: min(680px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 24px)); margin: 10px auto auto; padding: 0;
+  --search-accent: var(--reading-accent, var(--ember));
+  --search-tint: color-mix(in srgb, var(--search-accent) 10%, var(--paper));
+  width: min(680px, calc(100vw - 32px)); max-height: min(640px, calc(var(--search-height, 100dvh) - 24px)); margin: 10px auto auto; padding: 0;
   border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 24px 64px rgba(16, 24, 40, .22), 0 0 0 1px var(--rule);
 }
 :root:root .note-search::backdrop { background: rgba(16, 20, 30, .22); }
@@ -359,29 +364,178 @@
 :root:root .note-search-field:focus-within { border-bottom-color: var(--rule); }
 :root:root .note-search-field svg { color: var(--faint); }
 :root:root .note-search-field input { height: 100%; font-size: 17px; }
-:root:root .note-search-close { flex: none; width: auto; height: auto; padding: 0; border: 0; background: none; cursor: pointer; }
+:root:root .note-search-close { flex: none; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 :root:root .note-search-close kbd { display: block; padding: 3px 7px; border: 1px solid var(--rule); border-radius: 6px; color: var(--faint); font: 11.5px var(--mono); }
 :root:root .note-search-close:hover kbd { color: var(--ink); border-color: var(--muted); }
 :root:root .note-search-tools { display: flex; align-items: center; gap: 8px 16px; padding: 8px 18px 6px; }
 :root:root #note-search-status { color: var(--faint); font-size: 12px; }
+:root:root .note-search-refine {
+  background: none; border: none; color: var(--search-accent); font: 500 13px/1.4 var(--body); cursor: pointer;
+  padding: 4px; min-height: 32px; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px;
+}
+:root:root .note-search-refine:hover { text-decoration-color: currentColor; }
 :root:root .note-search-scopes { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border-radius: 8px; background: var(--side-hover); }
 :root:root .note-search-scopes button { height: 24px; min-height: 0; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: 12px/1 var(--body); }
 :root:root .note-search-scopes button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--rule); }
 :root:root .note-search-body { padding: 0 8px 8px; }
+.note-search-thread { margin: 0 10px 6px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.search-thread-head { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 13px/1.5 var(--body); }
+.search-thread-head strong { font-weight: 500; }
+.search-thread-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-thread-text p, .search-thread-model p { margin: 8px 0; font: 15px/1.65 var(--body); color: var(--ink); overflow-wrap: anywhere; }
+.search-thread-model { color: var(--muted); font: 13px/1.5 var(--body); }
+.search-thread-model details { margin-block: 8px; }
+.search-thread-model summary { cursor: pointer; color: var(--ink); }
+.search-thread-model pre { max-height: 14em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.search-thread-model :is(button, span) + button { margin-inline-start: 16px; }
+.search-thread-text strong { font-weight: 600; }
+.search-thread-source { color: var(--search-accent); font-size: 13px; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+.search-thread-source:hover { text-decoration-color: currentColor; }
+.search-thread-actions { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.search-thread-actions .search-thread-source { min-width: 0; line-height: 1.45; margin-inline-end: auto; }
+.search-thread-short { display: none; }
+.search-thread-actions:has([aria-expanded="true"]) .search-thread-source { text-decoration-color: currentColor; }
+.search-thread-text p:has(.search-thread-preview[aria-expanded="true"]) {
+  border-inline-start: 2px solid var(--search-accent); margin-inline-start: -10px; padding-inline-start: 8px;
+}
+.note-search-thread .search-thread-preview { color: var(--ink-soft); }
+.note-search-thread .search-thread-preview[aria-expanded="true"] { color: var(--search-accent); font-weight: 650; }
+.search-thread-text .search-thread-gap { color: var(--muted); font-size: 14px; }
+.note-search-thread button {
+  flex: none; font: 500 13px/1.45 var(--body); background: none; color: var(--search-accent);
+  padding: 5px 0; min-height: 34px; border: none; cursor: pointer; text-align: left;
+}
+.note-search-thread button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.note-search-thread .search-thread-pin[aria-pressed="true"] { font-weight: 650; text-decoration: underline; }
+.note-search-thread .search-thread-selection { max-width: 100%; overflow-wrap: anywhere; }
+.search-thread-selection:not([hidden]) + .search-thread-form { margin-top: 0; }
+.search-thread-form {
+  display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 0 0 0 12px;
+  border: 1px solid var(--rule); border-radius: 10px; background: var(--paper);
+}
+.search-thread-form:focus-within { border-color: var(--search-accent); }
+.search-thread-form textarea {
+  flex: 1; resize: none; min-width: 0; padding: 9px 0; border: none; font: 16px/1.5 var(--body);
+  background: none; color: var(--ink); outline: none; field-sizing: content; max-height: 6em;
+}
+.search-thread-form textarea::placeholder { color: var(--muted); }
+.search-thread-form button { padding: 0 12px; min-height: 42px; }
+:root:root .note-search[open].has-source {
+  width: min(1100px, calc(100vw - 32px)); display: grid; grid-template-columns: 1fr 1fr;
+  height: min(660px, calc(var(--search-height, 100dvh) - 24px)); max-height: none;
+  grid-template-rows: minmax(0, 1fr);
+}
+.has-source .note-search-shell { min-width: 0; min-height: 0; }
+.has-source .note-search-body { flex: 1; }
+:root:root .has-source .note-search-context { max-width: 150px; }
+.note-search :is(.search-reader, .search-thread-actions) :is(button, a) {
+  -webkit-tap-highlight-color: var(--search-tint);
+}
+.note-search :is(.search-reader, .search-thread-actions) :focus-visible {
+  outline: 2px solid var(--search-accent); outline-offset: 1px; border-radius: 4px;
+}
+.note-search .search-reader-body:focus-visible { outline-offset: -2px; }
+.search-reader {
+  --gutter: 22px;
+  display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--side-hover) 35%, var(--paper)); border-inline-start: 1px solid var(--rule);
+}
+.search-reader button {
+  border: none; background: none; color: var(--muted); font: 500 14px/1.45 var(--body);
+  min-height: 42px; min-width: 42px; padding: 0; cursor: pointer;
+}
+.search-reader button:hover { color: var(--ink); }
+.search-reader button:active { background: var(--search-tint); }
+.search-reader-bar, .search-reader-modes, .search-reader-footer {
+  display: flex; align-items: center; flex: none; padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--rule); min-height: 56px; box-sizing: border-box;
+}
+.search-reader-back { margin-inline-end: auto; }
+.search-reader-count { padding-inline: 4px; font: 13px/1.4 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.search-reader-bar :is(.search-reader-prev, .search-reader-next) { font-size: 22px; line-height: 1; }
+.search-reader-next { margin-inline-end: -12px; }
+.search-reader-title { margin: 20px var(--gutter) 8px; color: var(--ink); font: 600 20px/1.42 var(--body); }
+.search-reader-modes { gap: 22px; min-height: 0; }
+.search-reader-modes button[aria-pressed="true"] { color: var(--search-accent); box-shadow: inset 0 -2px; }
+.search-reader-modes button:disabled { color: var(--muted); cursor: default; background: none; box-shadow: none; }
+.search-reader-body {
+  overflow-y: auto; overscroll-behavior: contain; padding: 18px var(--gutter); flex: 1;
+  font: 15px/1.8 var(--body); color: var(--ink-soft);
+}
+.search-reader-body h4 { margin: 0 0 14px; font: 600 16px/1.5 var(--body); color: var(--ink); }
+.search-reader-body p { margin: 0 0 14px; }
+.search-reader-match {
+  background: var(--search-tint); color: var(--ink); padding: 8px 12px; border-inline-start: 2px solid var(--search-accent);
+}
+.search-reader-footer { justify-content: space-between; border: 0; border-top: 1px solid var(--rule); }
+.search-reader-footer :is(a, button) { font-size: 14px; color: var(--search-accent); }
+.search-reader-footer a { display: flex; align-items: center; min-height: 42px; }
+.search-reader-footer button:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 900px) {
+  :root:root .note-search[open].has-source { width: min(680px, calc(100vw - 24px)); grid-template-columns: minmax(0, 1fr); }
+  :root:root .has-source .note-search-shell { display: none; }
+  .search-reader { --gutter: 16px; border: 0; background: var(--paper); }
+  .search-reader-title { font-size: 18px; margin-block-start: 14px; }
+  .search-reader-count { font-size: 12px; }
+  .search-reader-modes { gap: 16px; }
+}
+@media (max-height: 480px) {
+  .search-reader-title {
+    display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    font-size: 16px; margin-block: 4px;
+  }
+  .search-reader-bar, .search-reader-footer { min-height: 42px; }
+}
+@media (max-width: 640px) {
+  .note-search-thread button { min-height: 42px; }
+  .search-thread-actions { gap: 8px; }
+  .search-thread-actions button { min-width: 40px; text-align: center; }
+  .search-thread-actions .search-thread-source { display: flex; gap: 3px; align-items: center; min-height: 42px; }
+  .search-thread-label, .search-thread-short {
+    display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .search-thread-label:has(+ .search-thread-short) { display: none; }
+  .search-thread-text p, .search-thread-model p { font-size: 14px; }
+  .search-thread-source { display: inline-block; line-height: 1.85; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .search-thread-text, .search-reader { animation: open-search 145ms ease-out both; }
+}
 .note-search-group { list-style: none; margin: 8px 10px 4px; padding: 0; color: var(--faint); font-size: 12px; }
 :root:root #note-search-results li + li { border-top: 0; }
 :root:root .note-search-result {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1px 16px;
   padding: 9px 12px; border-radius: 9px; color: var(--ink); text-decoration: none;
 }
-:root:root [role="option"].is-active > .note-search-result { background: var(--ember-bg); }
+:root:root [role="option"].is-active > .note-search-result { background: var(--search-tint, var(--ember-bg)); }
+:root:root .has-source:has(.search-reader:focus-within) [role="option"].is-active > .note-search-result { background: transparent; }
 :root:root .note-search-result:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; }
 :root:root .note-search-title { grid-column: 1; grid-row: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 500; line-height: 1.5; }
 :root:root .note-search-context { grid-column: 2; grid-row: 1; display: flex; gap: 8px; max-width: 240px; overflow: hidden; white-space: nowrap; color: var(--faint); font-size: 12px; }
 :root:root .note-search-category { overflow: hidden; text-overflow: ellipsis; }
 :root:root .note-search-section { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 :root:root .note-search-excerpt { grid-column: 1 / -1; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: 13px; line-height: 1.55; }
-:root:root .note-search mark { color: var(--ember); background: none; font-weight: 500; }
+:root:root .note-search mark { color: var(--search-accent); background: none; font-weight: 500; }
+:root:root .note-search-lead { padding: 12px; gap: 5px 10px; }
+:root:root .note-search-lead .note-search-title { font-size: 16px; font-weight: 600; white-space: normal; text-wrap: balance; }
+:root:root .note-search-lead .note-search-title mark { font-weight: inherit; }
+:root:root .note-search-lead .note-search-excerpt {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  color: var(--ink-soft); font-size: 14px; line-height: 1.6;
+}
+:root:root .note-search-result.note-search-step {
+  display: flex; align-items: baseline; gap: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-soft);
+}
+.note-search-step::before { content: "↳"; color: var(--search-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:root .note-search[open] .note-search-shell { animation: open-search 145ms ease-out both; }
+  :root:root .note-search-result { transition: background-color 100ms; }
+  @keyframes open-search { from { opacity: .6; transform: translateY(-3px); } }
+}
+:root:root #note-search-results li:has(.note-search-step) + .note-search-group,
+:root:root #note-search-results li:has(.note-search-lead) + .note-search-group {
+  border-top: 1px solid var(--rule); padding-top: 12px;
+}
 .note-search-tail { list-style: none; padding: 12px 12px 4px; }
 :root:root .note-search-tail p, :root:root .note-search-empty p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
 :root:root .note-search-topics { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 6px; vertical-align: middle; }
@@ -725,9 +879,20 @@
   .lib-group > summary { min-height: 40px; }
   .lib-notes > li > a, :root:root .lib-deep .lib-notes a { min-height: 40px; }
   :root:root .lib-notes li.lib-has-deep > .lib-deep > summary { top: 2px; min-height: 36px; }
-  .note-search-close kbd { display: none; }
+  :root:root .note-search-close kbd, :root:root .note-search-footer { display: none; }
   .note-search-close > span { display: inline; }
   :root:root .note-search-close { min-width: 44px; min-height: 44px; font-size: 14px; }
+  :root:root .note-search-field { padding-inline: 14px 8px; gap: 8px; }
+  :root:root .note-search-field input { font-size: 16px; }
+  :root:root .note-search-tools { padding: 6px 12px; gap: 4px; }
+  :root:root #note-search-status { flex: 1 1 0; min-width: 0; line-height: 1.4; }
+  :root:root .note-search-refine, :root:root .note-search-scopes button, :root:root .note-search-topics button { min-height: 36px; }
+  :root:root .note-search-scopes button { padding-inline: 7px; }
+  :root:root .note-search-tools { flex-wrap: nowrap; }
+  :root:root .note-search-scopes, :root:root .note-search-refine { flex: none; }
+  :root:root .note-search-topics { display: flex; margin: 8px 0 0; }
+  :root:root .note-search-topics button { height: auto; padding-block: 6px; line-height: 1.4; }
+  :root:root .note-search-result.note-search-step { min-height: 44px; padding-block: 11px; }
   :root:root .note-search-result { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 10px 12px; }
   :root:root .note-search-title { grid-area: auto; white-space: normal; overflow-wrap: anywhere; }
   :root:root .note-search-context { grid-area: auto; max-width: 100%; color: var(--muted); }

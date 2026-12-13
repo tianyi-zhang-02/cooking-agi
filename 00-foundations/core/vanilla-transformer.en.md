@@ -138,7 +138,9 @@ match.” Hence
 
 $$QK^\top=\text{addressing / routing},\qquad V=\text{retrieved content}.$$
 
-Separate $W_Q,W_K$ let “$i$ queries $j$” and “$j$ queries $i$” score differently, and a separate $W_V$ decouples “how the information is found” from “what is read once it is found”; what forcing $Q=K$ does is covered in the [multi-head attention common questions](multi-head-attention.en.md#common-interview-questions).
+Forcing $Q=K$ makes the raw score matrix $QQ^\top$ symmetric: swapping $i$ and $j$ leaves the dot product unchanged. Separate $W_Q,W_K$ let the two directions score differently. Even with symmetric scores, the weights after row-wise softmax need not be symmetric. See the [multi-head attention example](multi-head-attention.en.md#common-interview-questions).
+
+A separate $W_V$ lets the model decide what to read independently of how it found the match.
 
 ### 2. What one encoder layer computes {#2-what-one-encoder-layer-computes}
 

@@ -37,7 +37,9 @@ $$
 
 Ranks start at 1. $L_r$ is the list actually returned by source $r$; a missing document contributes zero for that source. The constant $k$ smooths rank differences and is distinct from the final top-$K$ output size. See the formula and implementation conventions in [Elasticsearch’s RRF documentation](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion).
 
-With a teaching constant $k=10$, B scores $1/12+1/11\approx0.1742$, C scores $1/13+1/12\approx0.1603$, A scores $1/11\approx0.0909$, and D scores $1/13\approx0.0769$. B and C receive support from both lists. Being first in keyword search does not guarantee that A wins fusion. The $k=10$ here only makes the differences easy to see; a common default is 60, for example Elasticsearch's `rank_constant`. With 60 the order in this example is unchanged, and the scores just sit closer together.
+Work out the RRF score for B. It ranks second in keyword search and first in dense retrieval. With $k=10$ that gives 1/12 + 1/11 ≈ 0.1742. A leads the keyword list but misses the dense list entirely, so it gets just 1/11 ≈ 0.0909.
+
+C scores $1/13+1/12\approx0.1603$ and D scores $1/13\approx0.0769$, giving the order B, C, A, D. The $k=10$ here only makes the differences easy to see; a common default is 60, for example Elasticsearch's `rank_constant`. With 60 the order in this example is unchanged, and the scores just sit closer together.
 
 <!-- widget:step-rrf -->
 
@@ -60,6 +62,8 @@ The code breaks ties by document ID for reproducibility. A real system should sp
 
 ## 3. What changes when a source returns fewer results?
 
+Increasing retrieval top-k on a fixed ranked list can only increase candidate recall or leave it unchanged. Reranking every extra candidate adds work. The effect on latency depends on how much of that work runs in parallel. This k counts results per source; it is not the RRF smoothing constant.
+
 Keep the same four documents and change only the returned lists. The constant stays at 10; no hidden full-collection ranking is used:
 
 | Inputs | Fused result | What changed? |
@@ -74,7 +78,9 @@ RRF discards raw score gaps, so it cannot distinguish a narrow first-place win f
 
 ## 4. What does reranking add?
 
-After fusion, we still need to determine whether A is outdated and B applies to the current environment. A cross-encoder jointly reads the query and candidate for finer comparisons. An LLM judge with clear criteria is another option, but cost, consistency, and resistance to instructions inside retrieved content need testing.
+Why rerank documents you can already retrieve? The right document might rank eighth when the reader sees only the top three. Reranking can move it into view. If it never makes the candidate list, revisit retrieval first.
+
+If A and B survive, the next question is whether either fix works in the current version. A cross-encoder can read the question alongside each passage and score the pair. An LLM judge with explicit criteria is another option, but check cost, consistency and whether instructions inside a document can sway it.
 
 For a concrete scoring rule, consider [Qwen3-Reranker](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B). It puts the query and candidate into one prompt asking whether the candidate meets the requirement. At the last position, it takes the logits for “yes” and “no,” applies a softmax over those two tokens, and uses the probability of “yes” as the score. With logits 2 and 0, the score is $e^2/(e^2+1)\approx0.881$. This is hand arithmetic, not model output. It shows that the score comes from jointly reading the query and candidate, rather than from the dot product of two independent vectors.
 

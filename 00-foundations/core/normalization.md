@@ -78,7 +78,9 @@ print(evaluation.flatten().tolist(), stored_variance.item())
 
 ### 梯度累积，并没有把 BN 的 batch 变大 {#batchnorm-accumulation}
 
-一次喂 `[0,2,10,12]`，均值是 6；拆成 `[0,2]` 和 `[10,12]` 两次前向，每次均值分别是 1 和 11。梯度可以攒到一起再更新，**已经发生的两次归一化却不会合成一次**。BN 的 running statistics 也是每次前向更新，不是等到 `optimizer.step()` 才更新。
+BatchNorm 在每次前向传播时就用当前这批样本算好了均值和方差。梯度累积推迟的是参数更新，不能让第一批样本在归一化时看到第二批。
+
+训练时，把 `[0,2,10,12]` 一次送进 BatchNorm，均值是 6；拆成 `[0,2]` 和 `[10,12]` 两批，均值分别是 1 和 11。**梯度累积不能把这两次归一化合成一次。** BN 的 running statistics 也是每次前向更新，不是等到 `optimizer.step()` 才更新。
 
 从 running mean 为 0、running variance 为 1 开始，用 `momentum=0.1`：
 

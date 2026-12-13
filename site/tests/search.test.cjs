@@ -51,10 +51,12 @@ function mount(language = 'en') {
   }
   const dialog = element('dialog'), input = element('input'), results = element('ol');
   const empty = element(), status = element(), close = element('button'), body = element(), more = element('button');
+  const refine = element('button'), languages = element();
   const opener = element('button');
   const scopes = ['current', 'all'].map(searchScope => element('button', {searchScope}));
   dialog.querySelector = selector => ({input, ol: results, '.note-search-empty': empty, '.note-search-more': more,
-    '[role=status]': status, '.note-search-close': close, '.note-search-body': body}[selector]);
+    '[role=status]': status, '.note-search-close': close, '.note-search-body': body,
+    '.note-search-refine': refine, '.note-search-scopes': languages}[selector]);
   dialog.querySelectorAll = selector => selector === '[data-search-scope]' ? scopes :
     [close, input, ...scopes, ...results.querySelectorAll('a'), ...empty.querySelectorAll('button')];
   document = element('document');
@@ -82,7 +84,7 @@ function mount(language = 'en') {
     const targetLanguage = request.url.match(/search-index\.(zh|en)\.json/)[1];
     request.resolve({ok: true, json: async () => items.filter(item => item.l === targetLanguage)});
   }
-  return {dialog, input, results, empty, status, close, more, opener, scopes, requests, document, type, answer, flush};
+  return {dialog, input, results, empty, status, close, more, opener, scopes, requests, document, type, answer, flush, refine, languages};
 }
 
 function textOf(node) {
@@ -263,9 +265,84 @@ test('broad searches start with six results and can reach the last match without
 });
 
 // ranking: the title decides, spacing does not matter, a deep dive follows the core notes, ties keep reading order
-const {prepareIndex, rankNotes} = require('../static/search.js');
+const {prepareIndex, rankNotes, searchNotes, explain, sourceExcerpt, exampleExcerpt, modelRequest, checkedParagraphs} = require('../static/search.js');
 const ranked = (items, query) => rankNotes(prepareIndex(items), query, 'en', false).map(hit => hit.u);
 const note = (u, t, body, extra = {}) => ({u, t, s: 'Topic', l: 'en', h: [['', '', body, '']], ...extra});
+
+const feedback = {
+  u: 'core/feedback.html', t: 'PPO、GRPO 与 DPO', s: '后训练', l: 'zh', p: 'note-abc123',
+  d: '同一道题，四份回答。',
+  h: [['intro', '引言', 'PPO 和 GRPO 都能用这组分数。', ''],
+      ['ppo', 'PPO 跟谁比？', '先估计回报。', ''],
+      ['grpo', 'GRPO 怎样比较？', '同题采样，算出组内均值。', '']]
+};
+
+test('a comparison links to the two real sections and the exact self-check scope', async () => {
+  const page = await search('PPO 和 GRPO 有什么区别？', 'zh', [feedback]);
+  assert.deepEqual(page.results.querySelectorAll('a').map(link => link.href), [
+    '../core/feedback.html', '../core/feedback.html#ppo', '../core/feedback.html#grpo',
+    '../learn/self-check.html#practice-note-abc123'
+  ]);
+  assert.match(textOf(page.results), /同一道题，四份回答/);
+  assert.equal(page.requests.length, 1);
+  assert.equal(page.requests[0].url, '../search-index.zh.json?v=z1');
+});
+
+test('narrowing a question to one note keeps the original query only in the dialog', async () => {
+  const query = 'PPO vs. GRPO';
+  const page = await search(query, 'zh', [feedback]);
+  page.refine.onclick();
+  await tick();
+  assert.equal(page.languages.hidden, true);
+  assert.equal(page.input.value, '');
+  assert.equal(page.results.querySelectorAll('a').length, 3);
+  page.type('均值怎么算？');
+  await tick();
+  assert.deepEqual(page.results.querySelectorAll('a').map(link => link.href), ['../core/feedback.html#grpo']);
+  page.type('missing');
+  await tick();
+  assert.match(textOf(page.empty), /这篇里没找到/);
+  page.refine.onclick();
+  await tick();
+  assert.equal(page.input.value, query);
+  assert.equal(page.languages.hidden, false);
+  assert.equal(page.requests.length, 1);
+  assert.equal(page.results.querySelectorAll('a').length, 4);
+});
+
+test('questions target the subject, a requested calculation, or a worked example', () => {
+  const index = prepareIndex([
+    note('ocr.en.html', 'OCR', 'How does this work? KV cache is one example.'),
+    note('cache.en.html', 'KV cache', '', {p: 'inference', h: [
+      ['trace', 'Start with three input tokens', 'A, B and C', ''],
+      ['sizes', 'Calculate the memory yourself', 'The cache grows with length.', '']
+    ]})
+  ]);
+  const result = searchNotes(index, 'How does KV cache work?', 'en', false);
+  assert.equal(result.hits[0].u, 'cache.en.html');
+  assert.equal(result.hits[0].anchor, '');
+  assert.equal(result.steps[0].anchor, 'trace');
+  assert.equal(result.steps[1].anchor, 'practice-inference');
+  assert.equal(searchNotes(index, 'How much memory does KV cache use?', 'en', false).hits[0].anchor, 'sizes');
+  assert.equal(searchNotes(index, 'KV cache example', 'en', false).hits[0].anchor, 'trace');
+  assert.equal(searchNotes(index, 'kv cache', 'en', false).guide, '');
+});
+
+test('an explicit practice request selects the real quiz, not the article', async () => {
+  const page = await search('考考我 PPO', 'zh', [feedback]);
+  assert.equal(page.input.getAttribute('aria-activedescendant'), 'note-search-option-1');
+  assert.equal(page.results.querySelectorAll('a')[1].href, '../learn/self-check.html#practice-note-abc123');
+});
+
+test('missing evidence never produces a comparison or a fabricated quiz link', () => {
+  const index = prepareIndex([note('a.en.html', 'Attention', 'One', {p: '../../x'}), note('b.en.html', 'PPO', 'Two')]);
+  const separate = searchNotes(index, 'Compare PPO and Attention', 'en', false);
+  assert.equal(separate.guide, 'separate');
+  assert.equal(separate.hits.length, 2);
+  assert.equal(searchNotes(index, 'PPO vs missing', 'en', false).partial, true);
+  assert.equal(searchNotes(index, 'Quiz me on attention', 'en', false).steps.length, 0);
+  assert.equal(searchNotes(index, 'What is zzzzz?', 'en', false).hits.length, 0);
+});
 
 test('a query written with a space finds the title written without one', () => {
   const items = [note('a.en.html', 'DeepSeek-V4: compressed history', 'flash attention and paged attention compared, attention again'),
@@ -295,6 +372,199 @@ test('notes that tie keep their reading order', () => {
   const items = [note('review.en.html', 'Quantization: review', 'quantization in review', {o: 9}),
                  note('overview.en.html', 'Quantization: what fewer bits buy', 'quantization', {o: 4})];
   assert.deepEqual(ranked(items, 'quantization'), ['overview.en.html', 'review.en.html']);
+});
+
+test('a follow-up uses the previous sources, not the first global keyword hit', () => {
+  const fact = (id, terms, context, next) => ({id, terms, context, next, anchor: id, text: id, label: id, prompt: id});
+  const items = prepareIndex([
+    note('other.en.html', 'Memory', 'Generic memory'),
+    note('cache.en.html', 'KV cache', 'Cached values', {connections: [
+      fact('cache_keys', ['kv cache'], [], ['cache_steps', 'cache_size']),
+      fact('cache_size', [], ['memory'], ['cache_steps'])
+    ]}),
+    note('decode.en.html', 'Decode', 'One step', {connections: [
+      fact('cache_steps', ['decode'], [], ['cache_keys', 'cache_size'])
+    ]})
+  ]);
+  const ask = (query, previous) => explain(items, query, 'en', searchNotes(items, query, 'en', false), previous);
+  const initial = ask('How does KV cache work?');
+  assert.deepEqual(initial.parts.map(part => part.note.u), ['cache.en.html', 'decode.en.html']);
+  assert.equal(initial.suggestion.id, 'cache_size');
+  assert.equal(ask('How much memory?', initial).parts[0].anchor, 'cache_size');
+  assert.equal(ask('unmatched-12345?', initial), null);
+  assert.equal(ask('KV cache'), null);
+  assert.equal(ask('KV cache vs unknown?'), null);
+  assert.equal(ask('Quiz on KV cache'), null);
+});
+
+test('ordinary notes contribute original sentences via links in either direction', () => {
+  const items = prepareIndex([
+    note('trees.en.html', 'Trees', '', {h: [['depth', 'Depth', 'Trees can have different depths.', '']]}),
+    note('forests.en.html', 'Ensembles', '', {links: ['trees.en.html', '../other.html'],
+      h: [['forest', 'Forests', 'Forests combine multiple trees.', ''], ['sampling', 'Sampling', 'Sampling changes the training set.', '']]}),
+    note('random.en.html', 'Other', '', {h: [['misc', 'Trees', 'Trees are unrelated to this example.', '']]})
+  ]);
+  const ask = (query, previous) => explain(items, query, 'en', searchNotes(items, query, 'en', false), previous);
+  const response = ask('What are trees?');
+  assert.ok(response.excerpts);
+  assert.deepEqual(response.parts.map(part => part.anchor), ['depth', 'forest']);
+  assert.equal(response.parts[1].text, 'Forests combine multiple trees.');
+  assert.deepEqual(items[1].links, ['trees.en.html']);
+  assert.equal(ask('What about sampling?', response).parts[0].anchor, 'sampling');
+});
+
+test('new chapters without aliases, links or a curated answer can be compared and revisited', () => {
+  const items = prepareIndex([
+    note('a.en.html', 'Mica', '', {h: [
+      ['one', 'Mica', 'Mica keeps all readings in one queue.', ''],
+      ['size', 'Capacity', 'Capacity limits the number of readings Mica can retain.', '']]}),
+    note('b.en.html', 'Amber', '', {h: [['two', 'Amber', 'Amber splits readings across several queues.', '']]}),
+    note('c.en.html', 'Capacity', '', {h: [['other', 'Capacity', 'Capacity can refer to completely unrelated concepts.', '']]}),
+    note('d.en.html', 'Review', '', {h: [['none', 'Mica and Amber', '', 'Mica and Amber are not prose.']]})
+  ]);
+  const ask = (query, previous) => explain(items, query, 'en', searchNotes(items, query, 'en', false), previous);
+  const first = ask('How do Mica and Amber differ?');
+  assert.ok(first.excerpts && first.separate);
+  assert.deepEqual(first.parts.map(part => part.anchor), ['one', 'two']);
+  assert.equal(ask('What about capacity?', first).parts[0].anchor, 'size');
+  assert.equal(ask('What about xyzzy-unmatched-938411?', first), null);
+  assert.equal(ask('Mica vs missingterm?'), null);
+  assert.equal(ask('Mica'), null);
+});
+
+test('compound questions retain source order, distinguish gaps from deferred clauses, and respect a selected note', () => {
+  const items = prepareIndex([
+    note('a.en.html', 'Mica', '', {h: [
+      ['one', 'Mica', 'Mica keeps readings in one queue.', ''],
+      ['limit', 'Capacity', 'Capacity limits the number of readings Mica can retain.', '']]}),
+    note('b.en.html', 'Amber', '', {h: [['two', 'Amber', 'Amber splits readings across queues.', '']]})
+  ]);
+  const ask = (query, previous) => explain(items, query, 'en', searchNotes(items, query, 'en', false), previous);
+  const first = ask('How does Mica work? What about Amber? Is Axiom9000 available?');
+  assert.deepEqual(first.parts.map(part => part.anchor), ['one', 'two']);
+  assert.deepEqual(first.missing, ['Is Axiom9000 available']);
+  assert.deepEqual(ask('What is Mica? What is Amber? What is Z99? What is Y99? What is X99?').remaining, ['What is X99']);
+  const selected = {...first, pinned:true, subject:['mica'], parts:[first.parts[0]]};
+  assert.equal(ask('What about capacity?', selected).parts[0].anchor, 'limit');
+  assert.equal(ask('How does Amber work?', selected), null);
+  assert.equal(ask('Does X9000 work? How do I debug that?'), null);
+});
+
+test('a term discovered in the first passage leads to an explanation in another chapter', () => {
+  const items = prepareIndex([
+    note('a.en.html', 'Mica', '', {links: ['b.en.html'], h: [['one', 'Mica', 'Mica uses Amber for its second pass.', '']]}),
+    note('b.en.html', 'Amber', '', {h: [['two', 'Amber', 'Amber splits readings across multiple queues.', '']]})
+  ]);
+  const query = 'What is Mica?';
+  const answer = explain(items, query, 'en', searchNotes(items, query, 'en', false));
+  assert.deepEqual(answer.parts.map(part => part.anchor), ['one', 'two']);
+  assert.equal(answer.parts[1].bridge, 'Amber');
+});
+
+test('a question in a review points back to prose, never to the question itself', () => {
+  const query = 'Why does changing the queue order affect latency?';
+  const items = prepareIndex([
+    note('a.en.html', 'Queue order', '', {h: [['start', 'Queue order', 'Queue order can be recorded in a log.', '']]}),
+    note('b.en.html', 'Scheduling', '', {h: [
+      ['delay', 'Latency', 'Changing the queue order changes how long short jobs wait behind long jobs.', ''],
+      ['test', 'Self-check', query, '']]})
+  ]);
+  const answer = explain(items, query, 'en', searchNotes(items, query, 'en', false));
+  assert.equal(answer.parts[0].anchor, 'delay');
+  assert.ok(answer.parts.every(part => !part.text.includes(query)));
+});
+
+test('unsegmented Chinese, aliases and a new topic override a weak preset', () => {
+  const items = prepareIndex([
+    {u: 'memory.html', l: 'zh', s: '基础', t: '缓存', connections: [
+      {id:'cache_intro', anchor:'intro', terms:['缓存'], label:'缓存', text:'预写的缓存简介。', prompt:'下一问', context:[], next:[]}],
+      h: [['intro', '缓存', '通常可以把之前算过的结果存进缓存。', '']]},
+    {u: 'indexing.html', l: 'zh', s: '系统', t: '倒排索引', glossary: [['倒排索引', 'inverted index']],
+      h: [['indexing', '倒排索引', '倒排索引按词项记录文档，缓存能减少重复读取。', '']]},
+  ]);
+  const ask = query => explain(items, query, 'zh', searchNotes(items, query, 'zh', false));
+  for (const query of ['倒排索引为什么需要缓存？', '什么是 inverted index？']) {
+    const answer = ask(query);
+    assert.ok(answer.excerpts);
+    assert.ok(answer.parts.some(part => part.anchor === 'indexing' && part.text.includes('按词项')));
+  }
+  assert.equal(ask('为什么天空是蓝色的？'), null);
+});
+
+test('decimal points and a second question stay with the right answer, not the next FAQ', () => {
+  const question = 'Can the hit rate be 0.75? What is the denominator?';
+  const items = prepareIndex([note('queue.en.html', 'Queue', '', {h: [
+    ['faq', 'Common questions', [question, 'Three hits in four attempts give a rate of 0.75.',
+      'Can the cache speed up the queue?', 'A cache changes queue capacity, not the denominator.'].join('\n'), '']
+  ]})]);
+  const answer = explain(items, question, 'en', searchNotes(items, question, 'en', false));
+  assert.equal(answer.parts[0].text, 'Three hits in four attempts give a rate of 0.75.');
+  assert.equal(answer.parts[0].anchor, 'faq');
+});
+
+test('a rendered question and its explanation keep separate links, even with TeX in the query', () => {
+  const query = '为什么按 $\\sqrt{d_k}$ 缩放？不缩放会怎样？';
+  const items = prepareIndex([
+    {u:'review.html', t:'复习', s:'基础', l:'zh', links:['scores.html'],
+      h:[['check', '自检', '试着回答： 为什么按 √d_k 缩放？不缩放会怎样？', '']]},
+    {u:'scores.html', t:'缩放', s:'基础', l:'zh',
+      h:[['variance', '缩放', '缩放可以防止分数仅仅因为维度变大就过于分散。', '']]}
+  ]);
+  const answer = explain(items, query, 'zh', searchNotes(items, query, 'zh', false));
+  assert.equal(answer.origin.note.u, 'review.html');
+  assert.equal(answer.origin.anchor, 'check');
+  assert.deepEqual(answer.parts.map(part => part.anchor), ['variance']);
+  assert.equal(modelRequest(query, 'zh', [], answer.parts).sources.length, 1);
+});
+
+test('a review prompt alone is not an answer and cannot be offered as evidence', () => {
+  const query = 'How does Zircon scheduling allocate tokens?';
+  const items = prepareIndex([note('quiz.en.html', 'Review', '', {h: [['test', 'Self-check', query, '']]})]);
+  const answer = explain(items, query, 'en', searchNotes(items, query, 'en', false));
+  assert.equal(answer.origin.anchor, 'test');
+  assert.deepEqual(answer.parts, []);
+  assert.equal(explain(items, 'Any examples?', 'en', {}, answer), null);
+});
+
+test('a fresh question with one shared word does not inherit the last comparison', () => {
+  const items = prepareIndex([
+    note('red.en.html', 'Redwood', '', {h: [['one', 'Redwood', 'Redwood chooses position by timestamp.', '']]}),
+    note('ash.en.html', 'Ash', '', {h: [['two', 'Ash', 'Ash chooses position by name.', '']]}),
+    note('birch.en.html', 'Birch', '', {h: [['three', 'Birch', 'Birch stores position in a sorted tree.', '']]})
+  ]);
+  const ask = (query, prev) => explain(items, query, 'en', searchNotes(items, query, 'en', false), prev);
+  const start = ask('Compare Redwood and Ash');
+  const change = ask('How does Birch store position?', start);
+  assert.deepEqual(change.parts.map(part => part.anchor), ['three']);
+  assert.ok(!change.subject.includes('redwood'));
+});
+
+test('source context stays within the linked section and never highlights paraphrases', () => {
+  const [entry] = prepareIndex([note('read.en.html', 'Reading a trace', '', {h: [
+    ['', '', 'This is the introduction.', ''],
+    ['trace', 'Trace', 'Checked 2026-12-01.\nSet the clock.\nCount the ticks.\nStop here.\nUnrelated detail.', '']
+  ]})]);
+  const part = {note: entry, anchor: 'trace', text: 'Count the ticks.'};
+  const excerpt = sourceExcerpt(part);
+  assert.deepEqual(excerpt.context.map(block => block.text), ['Set the clock.', 'Count the ticks.', 'Stop here.']);
+  assert.deepEqual(excerpt.context.map(block => block.cited), [false, true, false]);
+  assert.equal(sourceExcerpt({...part, text: 'A summary of the trace.'}).matched, false);
+  assert.equal(sourceExcerpt({...part, anchor: 'unknown'}), null);
+  assert.equal(sourceExcerpt({...part, anchor: 'inline', anchorText: 'This is the bookmark.'}).context[0].text, 'This is the bookmark.');
+  assert.equal(sourceExcerpt({...part, anchor: 'content'}).context[0].text, 'This is the introduction.');
+  assert.equal(exampleExcerpt({parts: [part]}, part), null);
+});
+
+test('model input excludes URLs, full notes and long history; only cited local sources can be linked', () => {
+  const parts = [{note: {u:'safe.html', t:'Title', sections:['other content']}, text:'Excerpt.', label:'Heading'}];
+  const turns = ['old','one','two','three'].map(query => ({query, answer: 'unused'}));
+  assert.deepEqual(modelRequest('How?', 'en', turns, parts), {language:'en', question:'How?',
+    history:['one','two','three'], sources:[{id:1, title:'Title', section:'Heading', text:'Excerpt.'}]});
+  for (const citations of [[], [0], [-1], [2], ['1'], ['https://example.com'], null]) {
+    assert.equal(checkedParagraphs({paragraphs:[{text:'No citation', citations}]}, parts), null);
+  }
+  const answer = checkedParagraphs({paragraphs:[{text:'Summary.', citations:[1], url:'https://example.com'}]}, parts);
+  assert.deepEqual(answer, [{text:'Summary.', sources:parts}]);
 });
 
 test('an exact title beats a broader core note with the same opening words', () => {

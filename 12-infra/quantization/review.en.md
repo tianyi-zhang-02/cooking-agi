@@ -48,6 +48,8 @@ GPTQ minimizes $\|WX-\hat WX\|^2$ layer by layer, with Hessian $H=2XX^\top$; aft
 <details class="interview" markdown="1">
 <summary>How does SmoothQuant make W8A8 work? What does $\alpha$ do?</summary>
 
+SmoothQuant divides an activation channel by a scale and multiplies the corresponding weights by the same scale. The product stays the same before quantization. Increasing $\alpha$ shifts more of the difficulty of fitting values into 8 bits from activations to weights.
+
 Activation outlier channels leave ordinary channels with only two or three grid points under per-tensor or per-token quantization, and per-input-channel activation scales cannot enter an INT8 GEMM. SmoothQuant applies the equivalent transformation $Y=(X\operatorname{diag}(s)^{-1})(\operatorname{diag}(s)W)$ with $s_j=\max|X_j|^{\alpha}/\max|W_j|^{1-\alpha}$, moving difficulty from activations to weights, and folds $\operatorname{diag}(s)^{-1}$ offline into the previous layer. At $\alpha=0.5$, every channel on both sides ends up with maximum $\sqrt{\max|X_j|\max|W_j|}$; in the teaching example channel 1 goes from about 3 usable grid points to about 40, and the relative output error drops from 1.95% to 0.15%. Too small an $\alpha$ leaves activations hard to quantize, too large makes weights hard; on OPT-175B, 0.4–0.6 works best.
 
 </details>

@@ -142,6 +142,24 @@ class ChineseCopyTests(unittest.TestCase):
         self.assertIn("&quot;quote&quot; &amp; b", output)
         self.assertEqual(build.annotate(output, [("词语", "<term>", "解释")])[0], output)
 
+    def test_rl_compounds_keep_their_english_after_the_whole_term(self):
+        source = "<p>奖励模型和奖励函数。参考模型（reference model）。优势值。</p>"
+        output, used = build.annotate(source, build.load_glossary())
+        self.assertEqual([entry["zh"] for entry in used], ["奖励模型", "奖励函数", "参考模型", "优势值"])
+        self.assertIn('奖励模型<span class="term-en">（reward model）', output)
+        self.assertEqual(output.count("reference model"), 1)
+        self.assertIn("奖励模型（reward model）和奖励函数（reward function）。", build.search_prose(output))
+
+    def test_retrieval_glosses_belong_to_the_complete_term(self):
+        page = type("Note", (), {"section": {"dir": "04-search", "group": "data-retrieval"}})()
+        terms = build.glossary_for_page(page, build.load_glossary())
+        markup = "<p>检索增强生成和向量检索。双塔检索、重排模型。召回率（recall）。</p>"
+        output, used = build.annotate(markup, terms)
+        self.assertEqual([entry["zh"] for entry in used], ["检索增强生成", "向量检索", "双塔检索", "重排模型", "召回率"])
+        self.assertEqual(output.count('class="term-en"'), 4)
+        self.assertIn("检索增强生成（retrieval-augmented generation, RAG）", build.search_prose(output))
+        self.assertEqual(output.count("（recall）"), 1)
+
     def test_glossary_and_mobile_copy(self):
         terms = build.load_glossary()
         names = [term[0] for term in terms]

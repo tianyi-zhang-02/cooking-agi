@@ -68,6 +68,8 @@ Duplicate `cache error` to get `cache error cache error`, holding IDF fixed. Raw
 
 ## 3. BM25: repetition helps, but not proportionally forever {#bm25-score}
 
+BM25 accounts for document length because a long document has more chances to mention a word in passing. If a one-line log entry and an entire manual each mention `error` once, the log entry is often the better place to start.
+
 Use this BM25 variant with positive IDF:
 
 $$
@@ -103,6 +105,9 @@ Isolate frequency by fixing $L_d/\overline L=1$:
 | 2 | 2 | 1.3750 |
 | 4 | 4 | 1.6923 |
 | 8 | 8 | 1.9130 |
+| 10 | 10 | 1.9643 |
+
+For a one-word query and two documents of average length, repeating the term ten times instead of once raises the BM25 term frequency factor from 1 to 22 / 11.2 ≈ 1.96. The IDF is the same, so the score less than doubles. Appending nine copies would change the document length as well, invalidating that shortcut.
 
 With length fixed, this factor approaches $k_1+1=2.2$. Since 8.0, Lucene drops the $(k_1+1)$ factor from the numerator (LUCENE-8563): it is the same constant for every document and does not change the ranking. If term frequencies, IDFs, length normalization and all other scoring terms match, removing this factor scales the scores by $1/2.2$ without changing their order ([BM25Similarity source in 10.3.1](https://github.com/apache/lucene/blob/releases/lucene/10.3.1/lucene/core/src/java/org/apache/lucene/search/similarities/BM25Similarity.java)). Comparing actual Lucene output also requires checking the analyzer, statistics and length encoding; the constant alone does not guarantee a match. This is a controlled comparison, not a claim that appending words leaves length unchanged. Actually adding repetitions changes both frequency and length.
 

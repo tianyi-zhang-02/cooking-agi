@@ -10,6 +10,8 @@ We will use a fictional assistant with retrieval and memory. Start with [locatin
 
 ## 1. Trace the request backward {#failure-location}
 
+To debug a wrong answer, find the passage that should have supported it. Did retrieval return it? Did it survive reranking? Was it still in the final context? If retrieval missed it, even a better reranker would have nothing to promote.
+
 ```text
 Task → Available data and memory → Candidates → Selected context → Answer → Actual outcome
                    ↑                  ↑                ↑              ↑            ↑

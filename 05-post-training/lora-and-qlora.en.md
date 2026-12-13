@@ -6,7 +6,7 @@
 
 You want a model to organize support records into a fixed format. The data and loss for supervised fine-tuning (SFT) are ready, but full fine-tuning exceeds your GPU memory budget. You switch to low-rank adaptation (LoRA), training only a small set of added parameters. Memory use drops, but longer sequences still trigger out-of-memory (OOM) errors.
 
-LoRA mainly reduces the number of trainable parameters and the gradients and optimizer states associated with them. It does not eliminate all the intermediate results needed for the forward and backward passes. A single linear layer is enough to see what it saves—and what it does not.
+LoRA saves training memory by freezing the original weights. Only the small set of trainable parameters needs gradients and optimizer states, but intermediate results for the forward and backward passes still take up space. A single linear layer is enough to see where the savings come from.
 
 ## SFT and LoRA answer different questions
 
@@ -119,9 +119,13 @@ See [QLoRA Section 3](https://arxiv.org/html/2305.14314v1#S3). Whether training 
 
 ## Can the adapter be merged for deployment?
 
+Lower training memory with QLoRA does not guarantee faster inference. Reading fewer weight bytes can help when bandwidth is the bottleneck, but dequantization and a separate adapter branch take time too. Compare time to first token and inter-token latency on the same requests and target hardware.
+
 For ordinary linear LoRA at inference time, with training dropout disabled, form $W_{merged}=W_0+sBA$ and run a conventional linear layer. In real arithmetic, this is equivalent to computing the two branches separately and adding their outputs; floating-point rounding can introduce numerical differences. Keeping LoRA parameters separate may be more convenient when switching tasks.
 
 Quantization adds another source of error: dequantizing, adding the update, and requantizing can change the weight values again. Tools and backends may also support different merging procedures. Successful QLoRA training does not imply lossless loading into any 4-bit inference engine. Check outputs and memory on the deployment backend, and consult the [documentation for Hugging Face's parameter-efficient fine-tuning library, PEFT](https://huggingface.co/docs/peft/developer_guides/lora), for support in the version you use.
+
+To check the result after merging, disable dropout and feed both models identical tokens. Compare the logits at each position, check task quality on held-out examples, then measure peak memory and latency on the serving backend. Matching generated text alone does not establish that the distributions match.
 
 ## Design an experiment you can interpret
 

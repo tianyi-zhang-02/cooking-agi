@@ -1,0 +1,315 @@
+[search_keyword]
+source = "04-search/tfidf-and-bm25.md#mask-keywords"
+terms = ["bm25", "关键词检索", "keyword search", "lexical retrieval", "关键词搜索"]
+next = ["search_dense", "search_fusion"]
+zh = ["BM25", "BM25 看哪些词对得上。搜 attention mask shape mismatch，旧记录 A 四个词全中，得 3.283 分。讲维度对齐的 D 一个也没用，得了 0 分。", "关键词为什么漏掉了 D？"]
+en = ["BM25", "Search for attention mask shape mismatch. Old report A repeats all four words and scores 3.283. Fix D talks about aligning dimensions, shares no words and scores zero.", "Why did keyword search miss D?"]
+
+[search_dense]
+source = "04-search/dual-encoder.md#mask-vectors"
+terms = ["双塔", "向量检索", "向量搜索", "稠密检索", "向量召回", "dense retrieval", "vector search", "vector retrieval", "dual encoder"]
+next = ["search_keyword", "search_fusion", "search_index"]
+zh = ["双塔", "向量检索把问题和文档分别编码，再比向量有多接近。在同一组算例里，当前修复 B 排第一，换了说法的 D 也进了前三。不过，泛讲模型的 C 仍排在 D 前面。", "换成向量检索呢？"]
+en = ["Dual encoder", "With the example vectors, dot products put current fix B first and the paraphrase D third. Even C, a general overview, ranks above D.", "What does vector search find?"]
+
+[search_fusion]
+source = "04-search/hybrid-and-reranking.md#rank-fusion"
+terms = ["rrf", "混合检索", "融合排名", "倒数排名融合", "hybrid search", "hybrid retrieval", "rank fusion"]
+context = ["合并", "融合", "怎么合", "一起用", "怎么算", "combine", "merge", "calculate"]
+next = ["search_rerank", "search_dense", "search_keyword"]
+zh = ["RRF", "把两路名次合起来看。取 k = 10，B 排第二和第一，得 1/12 + 1/11 ≈ 0.174；C 两边都上榜，也超过了只在关键词榜排第一的 A。", "两份名单怎么合并？"]
+en = ["RRF", "Combine ranks rather than raw scores. With k = 10, B ranks second and first, scoring 1/12 + 1/11 ≈ 0.174. C also appears twice and beats keyword-only winner A.", "How do we merge the lists?"]
+
+[search_rerank]
+source = "04-search/hybrid-and-reranking.md#4"
+en_anchor = "4-what-does-reranking-add"
+terms = ["重排", "重排序", "rerank", "reranker", "reranking", "cross encoder"]
+context = ["找回", "救回来", "补回来", "漏掉", "recover", "bring it back"]
+next = ["search_shortlist", "search_eval", "search_fusion"]
+zh = ["重排", "重排模型可以把问题和入选文档放在一起读，判断修复是否适用于当前版本。没送到它面前的文档，它就选不到。", "重排能把漏掉的文档找回来吗？"]
+en = ["Reranking", "A reranker can read each candidate alongside the query to check whether a fix still applies. It cannot promote a document it never receives.", "Can reranking recover a missing fix?"]
+
+[search_shortlist]
+source = "04-search/hybrid-and-reranking.md#mask-shortlist"
+context = ["名额", "预算", "候选", "例子", "举例", "budget", "slots", "example", "shortlist"]
+next = ["search_dense", "search_fusion", "search_eval"]
+zh = ["两个名额", "只给重排留两篇，两路各取第一会留下 A、B；按这个例子的 RRF 分数取前二则留下 B、C。两种选法都漏了 D。", "只留两个名额会怎样？"]
+en = ["Two slots", "Taking each list’s winner leaves A and B. Taking the top two after rank fusion leaves B and C. Neither shortlist includes D.", "What fits in two slots?"]
+
+[search_index]
+source = "04-search/vector-indexes.md#ann-vs-task-recall"
+terms = ["ann recall", "ann 召回率", "ann 召回", "近邻召回率", "近似最近邻"]
+context = ["ann", "索引", "近邻", "向量库", "index", "nearest neighbors"]
+next = ["search_metrics", "search_swap", "search_eval"]
+zh = ["近邻召回", "先固定同一批向量、距离和过滤条件。ANN recall 看近似搜索保住了多少精确近邻；即使全保住，这些近邻也未必能回答问题。", "ANN recall 高就够了吗？"]
+en = ["ANN recall", "Hold vectors, distance and filters fixed. ANN recall measures how many exact neighbors survive approximate search. Even a perfect match can return irrelevant neighbors.", "Is high ANN recall enough?"]
+
+[search_swap]
+source = "04-search/embedding-models.md#index-swap"
+terms = ["换 embedding", "更换 embedding", "换了 embedding", "换向量模型", "switch embeddings", "change embedding models"]
+context = ["维度", "换模型", "换成新模型", "换了模型", "重建", "dimension", "dimensions", "rebuild", "swap"]
+next = ["search_version", "search_index"]
+zh = ["同为 1024 维", "新旧模型都输出 1024 个数，只说明点积算得出来。若两个模型学到的坐标系不同，新查询和旧文档的点积就不再代表原来的相关性。", "维度相同，能直接换模型吗？"]
+en = ["Same dimensions", "Two 1,024-dimensional encoders give you a valid dot product. If their coordinate systems differ, a new query and an old document may no longer have a meaningful score.", "Can I swap encoders at the same dimension?"]
+
+[search_version]
+source = "04-search/dual-encoder.md#index-version"
+context = ["升级", "上线", "排查版本", "部署", "deploy", "upgrade"]
+next = ["search_index", "search_swap"]
+zh = ["索引版本", "先拿几条已知能搜对的问题，核对查询端和文档端使用的模型、预处理和归一化。需要重算文档时，让新查询模型和新索引配套切换。", "新索引怎么上线？"]
+en = ["Index versions", "Check the query and document models, preprocessing and normalization on known queries. If documents need re-encoding, switch the query model and its rebuilt index together.", "How do I roll out the new index?"]
+
+[search_rag]
+source = "04-search/rag-evidence.md#4"
+en_anchor = "4-correct-retrieval-does-not-guarantee-correct-generation"
+terms = ["rag", "检索增强生成", "retrieval augmented generation", "找到文档", "找到了文档"]
+context = ["答错", "引用", "证据", "幻觉", "wrong", "citation", "hallucination", "evidence"]
+next = ["search_eval", "search_chunk", "search_funnel"]
+zh = ["RAG", "预约规则改成了「提前 24 小时」。如果助手引用的是允许当天取消的旧通知，它可以忠实复述原文，却给出错误建议。", "有引用为什么还会答错？"]
+en = ["RAG", "The cancellation deadline changed to 24 hours in advance. An assistant can faithfully quote the old same-day policy and still give the wrong advice.", "Why can a cited answer still be wrong?"]
+
+[search_chunk]
+source = "04-search/rag-evidence.md#2"
+en_anchor = "2-chunking-is-more-than-cutting-equal-length-strings"
+terms = ["文档分块", "文本分块", "document chunking", "chunking"]
+context = ["切块", "分块", "切分", "例外", "chunk", "split", "exception"]
+next = ["search_eval", "search_rag"]
+zh = ["分块", "即使找对了新版，切段时也可能丢掉下一句「场地关闭时例外」。可以先匹配短段，再把同一版本的相邻条款一起取回。", "切段会漏掉什么？"]
+en = ["Chunking", "Even the current rule can lose its next sentence: closures are exempt. Match a short passage, then fetch neighboring clauses from the same version.", "What can chunking lose?"]
+
+[search_eval]
+source = "07-evaluation/evaluation-stack.md#failure-location"
+context = ["排查", "检查", "验证", "评估", "评测", "怎么测", "怎么办", "怎么改", "怎么查", "debug", "check", "evaluate", "test", "diagnose"]
+next = ["search_funnel", "search_rag", "search_metrics"]
+zh = ["定位错误", "顺着同一条请求查：正确材料在候选里吗？进了最终上下文吗？回答用对了吗？第一次缺失的位置，决定先查检索、筛选还是生成。", "怎么查是哪一步出了错？"]
+en = ["Trace the error", "For one request, check the candidates, the final context and the answer. The first place the evidence disappears tells you whether to inspect retrieval, selection or generation.", "How do I locate the failure?"]
+
+[search_funnel]
+source = "07-evaluation/evaluation-stack.md#3-80-55"
+en_anchor = "3-how-do-100-questions-turn-80-into-55"
+context = ["举例", "例子", "漏斗", "端到端", "example", "funnel", "end to end"]
+next = ["search_rag", "search_metrics"]
+zh = ["100 道题", "假设 100 道题里有 80 道找到了证据，70 道保住了它，60 道的结论有依据，最后完整答对 55 道。端到端成功率是 55%，不是 55/60。", "能用 100 道题算一遍吗？"]
+en = ["100 questions", "Of 100 questions, 80 retrieve the evidence, 70 keep it, 60 give supported claims and 55 answer fully. End-to-end success is 55%, not 55/60.", "Can we trace 100 questions?"]
+
+[search_metrics]
+source = "04-search/rag-evidence.md#3-5"
+en_anchor = "3-calculate-retrieval-metrics-with-five-documents"
+terms = ["precision", "recall", "召回率", "查准率", "精确率", "查全率"]
+context = ["怎么算", "指标", "怎么量", "calculate", "metrics", "measure"]
+next = ["search_index", "search_funnel"]
+zh = ["检索指标", "前三篇是 B、C、D。若只有 C 相关，查准率是 1/3，召回率是 1；若 A、E 也相关，召回率就降到了 1/3。", "怎么手算 Precision 和 Recall？"]
+en = ["Retrieval metrics", "The top three are B, C and D. If only C is relevant, precision@3 is 1/3 and recall@3 is 1. If A and E are relevant too, recall@3 falls to 1/3.", "How do precision and recall differ?"]
+
+[policy_ppo]
+source = "05-post-training/after-ppo.md#_2"
+en_anchor = "build-intuition-with-one-problem"
+terms = ["ppo"]
+context = ["critic", "价值模型", "预期", "预测"]
+next = ["policy_clip", "policy_group", "policy_dpo"]
+zh = ["PPO", "算 17 × 24，答对得 1 分。把整份回答看成一步，假设 critic 预计能得 0.6 分，这次的优势值（advantage）就是 1 − 0.6 = 0.4。", "PPO 拿什么作比较？"]
+en = ["PPO", "A correct answer to 17 × 24 earns 1. Treat the whole answer as one action. If the critic predicted 0.6, its advantage is 1 − 0.6 = 0.4.", "What does PPO compare against?"]
+
+[policy_group]
+source = "05-post-training/after-ppo.md#grpo-advantage"
+en_anchor = "grpos-group-relative-advantage"
+terms = ["grpo", "组内优势"]
+context = ["组内", "标准差", "组平均", "group mean"]
+next = ["policy_tie", "policy_example", "policy_ppo", "policy_dpo"]
+zh = ["GRPO", "GRPO 拿同一道题的几份回答互相比。得分是 1、0、1、0 时，均值和总体标准差都是 0.5。忽略稳定项，答对那份的优势值是 (1 − 0.5) / 0.5 = 1。", "GRPO 的优势值怎么算？"]
+en = ["GRPO", "GRPO compares answers to the same question. Scores of 1, 0, 1, 0 have mean and population standard deviation 0.5. Ignoring epsilon, a correct answer has advantage (1 − 0.5) / 0.5 = 1.", "How does GRPO get its advantage?"]
+
+[policy_example]
+source = "05-post-training/after-ppo.md#group-example"
+context = ["一个对", "一个答对", "一份答对", "一道对", "一个过", "举例", "例子", "example", "one passes", "one correct"]
+next = ["policy_tie", "policy_group"]
+zh = ["只有一份通过", "如果四份代码只有一份通过测试，得分是 0、1、0、0。均值 0.25，总体标准差约 0.433。忽略稳定项，通过的那份优势约为 1.732，其他三份各约 −0.577。", "只有一份答对时呢？"]
+en = ["One passes", "Suppose just one solution passes: 0, 1, 0, 0. The mean is 0.25 and the population standard deviation about 0.433. Ignoring epsilon, the passing solution gets an advantage of 1.732 and each other solution about −0.577.", "What if only one passes?"]
+
+[policy_tie]
+source = "05-post-training/deep-rl/llm-bridge.md#group-signal"
+context = ["全对", "全错", "都对", "都答对", "都错", "都答错", "都一样", "同分", "没差", "没信号", "ties", "tie", "all correct", "all four are correct", "all wrong", "same score", "identical", "all pass"]
+next = ["policy_sample", "policy_group"]
+zh = ["全组同分", "四份回答如果全对或全错，减去组均值后就全是 0。分母加 ε 能避免除零，却给不出谁更好的信息。KL 等其他项仍可能有梯度。", "四份回答都对呢？"]
+en = ["Tied scores", "If all four answers pass or all fail, subtracting the mean gives four zeros. Epsilon prevents division by zero but adds no ranking signal. Other terms such as KL can still contribute gradients.", "What if all four are correct?"]
+
+[policy_sample]
+source = "05-post-training/deep-rl/llm-bridge.md#sparse-groups"
+context = ["采样", "几次", "多少次", "多采", "8 次", "samples", "sampling", "sample", "eight"]
+next = ["policy_group", "policy_tie"]
+zh = ["采样次数", "假设每次独立、成功率都是 p，采 G 次能看到两种分数的概率是 1 − pᴳ − (1 − p)ᴳ。题目太容易或太难，多采几次也可能仍然同分。", "多采几次有用吗？"]
+en = ["Sampling", "For G independent attempts with success rate p, the chance of both outcomes is 1 − pᴳ − (1 − p)ᴳ. Very easy or difficult questions can still give a tied group.", "Would more samples help?"]
+
+[policy_dpo]
+source = "05-post-training/after-ppo.md#rl"
+en_anchor = "another-line-delete-the-rl-loop-entirely"
+terms = ["dpo", "偏好对", "preference pair"]
+next = ["policy_loss", "policy_ppo", "policy_group"]
+zh = ["DPO", "离线 DPO 只需要知道同一道题的两份回答里，哪份更好。训练时比较当前策略和参考模型对这两份回答的相对偏好，不必每轮重新采样。", "那 DPO 呢？"]
+en = ["DPO", "Offline DPO uses a preferred and a rejected answer to the same prompt. It compares the policy’s relative preference with the reference model’s, without sampling fresh answers each round.", "What about DPO?"]
+
+[policy_loss]
+source = "05-post-training/after-ppo.md#dpo-example"
+context = ["loss", "损失", "手算", "举例", "例子", "怎么算", "example", "calculate", "numbers"]
+next = ["policy_dpo"]
+zh = ["DPO 算例", "假设两份回答的对数概率相对参考模型分别变化了 +1、−1，相差 2。取 β = 0.2，损失是 −log σ(0.4) ≈ 0.513。", "能算一遍 DPO 的损失吗？"]
+en = ["DPO example", "Suppose the two log probabilities move by +1 and −1 relative to the reference. The gap is 2. With β = 0.2, the loss is −log σ(0.4) ≈ 0.513.", "Can we calculate the DPO loss?"]
+
+[policy_clip]
+source = "05-post-training/rlhf/ppo-clipping.md#worked-update"
+terms = ["ppo clipping", "ppo 裁剪", "ppo clip"]
+context = ["clip", "clipping", "裁剪", "截断", "概率", "更新", "probability", "update"]
+next = ["policy_ppo", "policy_group"]
+zh = ["PPO 裁剪", "优势值也不是概率要涨的幅度。换一道题，旧概率是 40%，优势为正，裁剪参数取 0.2。概率到了 48% 和 60%，这条样本对裁剪目标的贡献相同。", "那概率最多能涨多少？"]
+en = ["PPO clipping", "Advantage does not set the probability increase. In a separate example with positive advantage, old probability 40% and clip parameter 0.2, both 48% and 60% give the same clipped objective contribution.", "How far can the probability rise?"]
+
+[cache_reuse]
+source = "00-foundations/deep-dives/kv-cache-and-inference.md#_1"
+en_anchor = "why-can-earlier-positions-stay-unchanged"
+terms = ["kv cache", "kvcache", "kv 缓存", "键值缓存", "key value cache"]
+next = ["cache_trace", "cache_size", "cache_length"]
+zh = ["KV cache", "因果注意力不让旧位置看到后来生成的词。模型、前缀和位置都没变，旧位置的键和值就可以留着用，不必每步重算。", "为什么旧的 K、V 可以复用？"]
+en = ["KV cache", "Causal attention hides later tokens from earlier positions. With the same model, prefix and positions, earlier keys and values can be reused instead of recomputed.", "Why can we reuse earlier keys and values?"]
+
+[cache_trace]
+source = "06-systems/runtime-reading/prefill-decode.md#token-trace"
+terms = ["prefill", "decode", "预填充", "解码阶段"]
+context = ["什么时候", "几次", "例子", "举例", "example", "walkthrough", "steps"]
+next = ["cache_reuse", "cache_length", "cache_size"]
+zh = ["一次生成", "输入 A B C D，prefill 算完这四个位置就能选出 E。下一步 decode 只送回 E，算出 E 自己的 K、V，再利用五个位置预测 F。", "能走一遍 prefill 和 decode 吗？"]
+en = ["One request", "Given A B C D, prefill processes those four positions and picks E. The next decode step feeds back only E, computes its keys and values, then attends to five positions to predict F.", "Can we trace prefill and decode?"]
+
+[cache_length]
+source = "00-foundations/deep-dives/kv-cache-and-inference.md#_2"
+en_anchor = "cheaper-steps-do-not-make-long-context-free"
+context = ["还慢", "还会慢", "很慢", "变慢", "越来越慢", "长上下文", "长度", "复杂度", "slow", "slower", "long context", "complexity", "length"]
+next = ["cache_cost", "cache_size", "cache_reuse"]
+zh = ["长上下文", "全注意力下，虽然只算新位置的查询，它仍要和每个可见位置的键算分。历史越长，这一步要比较的键就越多。", "有了缓存，长上下文为什么还会慢？"]
+en = ["Long contexts", "With full attention we only compute the new query, but it still scores every visible key. The longer the history, the more keys it has to compare.", "Why can long contexts still slow down?"]
+
+[cache_cost]
+source = "06-systems/runtime-reading/prefill-decode.md#cost"
+context = ["带宽", "性能", "瓶颈", "bandwidth", "performance", "bottleneck"]
+next = ["cache_length", "cache_size"]
+zh = ["瓶颈", "小批量解码时，GPU 还要读权重和历史 K、V。算得少了，等待数据的时间仍可能很长。是否受带宽限制，要看具体批量和硬件。", "瓶颈在算力还是带宽？"]
+en = ["Bottlenecks", "Small-batch decoding still reads weights and cached keys and values. Less arithmetic can still mean plenty of time waiting for data. Check the batch and hardware before attributing the limit to bandwidth.", "Is it a bandwidth bottleneck?"]
+
+[cache_size]
+source = "00-foundations/deep-dives/kv-cache-and-inference.md#_3"
+en_anchor = "calculate-the-memory-yourself"
+context = ["显存", "内存", "大小", "多大", "占多少", "怎么算", "memory", "size", "bytes", "calculate", "vram"]
+next = ["cache_gqa", "cache_length", "cache_trace"]
+zh = ["算显存", "单条序列缓存 8192 个位置，32 层、8 个 KV 头、每头 128 维、BF16。K 和 V 各一份，合计 2 × 32 × 8192 × 8 × 128 × 2 字节，正好 1 GiB。", "显存怎么算？"]
+en = ["Memory", "For one sequence of 8,192 tokens, 32 layers, 8 KV heads, head size 128 and BF16, the keys and values take 2 × 32 × 8192 × 8 × 128 × 2 bytes, exactly 1 GiB.", "How much memory does it take?"]
+
+[cache_gqa]
+source = "00-foundations/model-families/llama.md#gqa-cache"
+terms = ["gqa", "分组查询注意力", "grouped query attention"]
+context = ["共享", "kv 头", "kv heads", "share"]
+next = ["cache_size", "cache_heads"]
+zh = ["GQA", "32 个查询头可以分组共用 8 个 KV 头。其他条件不变，KV 本体只占原来 32 个 KV 头的四分之一；模型权重可不会跟着缩到四分之一。", "换成 GQA 能省多少？"]
+en = ["GQA", "32 query heads can share 8 KV heads. With everything else fixed, the cache takes a quarter of the space of 32 KV heads. That ratio does not apply to total model memory.", "How much does GQA save?"]
+
+[cache_heads]
+source = "00-foundations/core/multi-head-attention.md#compare-heads"
+terms = ["mha", "mqa", "多头注意力", "multi head attention", "multi query attention"]
+context = ["共享", "几个头", "heads", "sharing"]
+next = ["cache_gqa", "cache_attention", "cache_size"]
+zh = ["不同的头", "假设有 8 个查询头。MHA 给它们各配一套 K、V；GQA 可以每 4 个头共用一套；MQA 则只用一套。共用的是 K、V，每个头依然各算各的注意力权重。", "MHA、GQA 和 MQA 差在哪？"]
+en = ["Head layouts", "With eight query heads, MHA uses eight sets of keys and values. GQA might share one set per four heads. MQA shares a single set. Each query still computes its own attention weights.", "How do MHA, GQA and MQA differ?"]
+
+[cache_attention]
+source = "00-foundations/core/multi-head-attention.md#_2"
+en_anchor = "the-core-computation-match-and-aggregate-information"
+terms = ["attention", "注意力", "自注意力", "qkv"]
+next = ["cache_causal", "cache_scale", "cache_heads", "cache_reuse"]
+zh = ["注意力", "当前位置拿查询向量（query）和各个可见位置的键（key）算匹配分数。分数经过 softmax 变成权重，再按权重把值（value）加起来。", "Q、K、V 各做什么？"]
+en = ["Attention", "The current position scores its query against the keys at visible positions. Softmax turns those scores into weights for a weighted sum of the values.", "What do Q, K and V do?"]
+
+[cache_causal]
+source = "06-systems/runtime-reading/prefill-decode.md#causality"
+terms = ["因果掩码", "causal mask", "因果注意力", "causal attention"]
+context = ["并行", "遮住", "看见", "parallel", "mask", "visible"]
+next = ["cache_trace", "cache_reuse", "cache_bert"]
+zh = ["因果掩码", "输入 A B C D 时，四个位置可以一起算，但 A 只看自己，B 看 A 和 B，依此类推。一个头能用到 1 + 2 + 3 + 4 = 10 对位置，而不是 16 对。", "并行计算时怎么挡住未来？"]
+en = ["Causal mask", "For A B C D the four positions can run in parallel. A sees only itself, B sees A and B, and so on. Each head gets 1 + 2 + 3 + 4 = 10 visible pairs, not 16.", "How can parallel attention hide the future?"]
+
+[cache_bert]
+source = "00-foundations/core/bert.md#context"
+terms = ["bert", "mlm", "掩码语言建模", "masked language modeling"]
+next = ["cache_decoder", "cache_attention"]
+zh = ["BERT", "在 the [MASK] is cold 里猜被遮住的 tea，BERT 能同时用到左边的 the 和右边的 is cold。训练目标来自原文，哪怕填 coffee 也读得通。", "BERT 的 mask 又是什么？"]
+en = ["BERT", "To recover tea in “the [MASK] is cold”, BERT can use both “the” and “is cold”. The original text supplies the target even though “coffee” would also make sense.", "What does BERT hide?"]
+
+[cache_decoder]
+source = "00-foundations/core/decoder-only.md#_1"
+en_anchor = "everything-goes-into-one-sequence"
+terms = ["decoder only", "自回归生成", "gpt"]
+next = ["cache_causal", "cache_trace", "cache_bert"]
+zh = ["自回归生成", "换成预测下一个词，右边的词恰好是要预测的答案。GPT 这类因果解码器让每个位置只看自己和左边的内容。", "换成 GPT，能看哪些词？"]
+en = ["Next-token prediction", "For next-token prediction the word on the right is the target itself. A causal decoder such as GPT lets each position attend only to itself and its left context.", "What can GPT see?"]
+
+[adapt_sft]
+source = "05-post-training/lora-and-qlora.md#sft-lora"
+en_anchor = "sft-and-lora-answer-different-questions"
+terms = ["sft", "监督微调", "supervised fine tuning"]
+next = ["adapt_lora", "adapt_quant"]
+zh = ["SFT", "监督微调（SFT）告诉模型哪些回答值得模仿。拿同一批示范来训练，可以更新整个模型，也可以只训练一小部分参数。", "SFT 和 LoRA 能一起用吗？"]
+en = ["SFT", "Supervised fine-tuning specifies which examples to imitate. You can use those same examples to train all the weights or just a small subset.", "Can I combine SFT with LoRA?"]
+
+[adapt_lora]
+source = "05-post-training/model-adaptation.md#lora"
+en_anchor = "lora-learn-a-weight-update-rather-than-retraining-the-full-matrix"
+terms = ["lora", "低秩适配"]
+next = ["adapt_quant", "adapt_sft"]
+zh = ["LoRA", "LoRA 决定哪些参数能变。原来的权重保持不动，在旁边训练两个小矩阵，用它们的乘积表示权重更新。", "LoRA 到底在训练什么？"]
+en = ["LoRA", "LoRA specifies which weights can move. It freezes the original matrix and learns an update represented by the product of two smaller matrices.", "What does LoRA train?"]
+
+[adapt_quant]
+source = "05-post-training/lora-and-qlora.md#qlora"
+en_anchor = "what-does-qlora-save-next"
+terms = ["qlora"]
+context = ["量化", "显存", "内存", "memory", "quantization"]
+next = ["adapt_lora", "adapt_sft"]
+zh = ["QLoRA", "冻结的权重也要占显存。QLoRA 把这部分权重压到 4 位存储，再训练 LoRA 分支。并不是所有计算、梯度和激活都变成了 4 位。", "QLoRA 还省了哪部分显存？"]
+en = ["QLoRA", "Frozen weights still take up memory. QLoRA stores those base weights in 4 bits and trains the LoRA adapters. Computation, gradients and activations do not all become 4-bit.", "What else does QLoRA save?"]
+
+[policy_rlhf]
+source = "05-post-training/rlhf/README.md#_1"
+en_anchor = "how-does-feedback-become-a-training-signal"
+terms = ["rlhf", "人类反馈强化学习"]
+next = ["policy_ppo", "policy_dpo"]
+zh = ["RLHF", "经典 RLHF 先让人比较回答，再训练奖励模型（reward model）去预测人的偏好。后续训练直接用的是模型给的分数。如果它偏爱长回答，得分提高可能只代表回答变长了。", "人的反馈怎么变成分数？"]
+en = ["RLHF", "In classic RLHF, people compare answers and a reward model learns those preferences. The policy then optimizes the model’s scores. If the scorer prefers length, rising rewards may just mean wordier answers.", "How do human preferences become scores?"]
+
+[cache_scale]
+source = "00-foundations/core/multi-head-attention.md#sqrtd_k"
+en_anchor = "why-divide-by-sqrtd_k"
+terms = ["scaled dot product", "注意力缩放"]
+context = ["除以", "根号", "缩放", "scale", "scaling", "divide", "square root"]
+next = ["cache_stable", "cache_attention", "cache_temperature"]
+zh = ["缩放", "头维度为 64 时，把注意力分数 [8, −8] 除以 √64，得到 [1, −1]。softmax 权重从几乎全给第一项变成约 [0.881, 0.119]，避免仅仅因为维度高就过早集中。", "为什么要除以根号 d？"]
+en = ["Scaling", "With head dimension 64, divide attention scores [8, −8] by √64 to get [1, −1]. Softmax weights go from nearly all on the first position to about [0.881, 0.119]. This counters saturation as dimension grows.", "Why divide by the square root of d?"]
+
+[cache_softmax]
+source = "00-foundations/pytorch/cross-entropy.md#one-prediction"
+terms = ["softmax", "交叉熵", "cross entropy"]
+next = ["cache_temperature", "cache_stable", "cache_scale"]
+zh = ["Softmax 与交叉熵", "给三个类别的分数是 log 2、log 3、log 5。softmax 先取指数，再除以总和 10，得到 0.2、0.3、0.5。若正确的是第三类，交叉熵就是 −log 0.5 ≈ 0.693。", "从分数到损失怎么算？"]
+en = ["Softmax and loss", "For scores log 2, log 3 and log 5, softmax exponentiates and divides by the sum, 10, giving 0.2, 0.3 and 0.5. If class three is correct, cross-entropy is −log 0.5 ≈ 0.693.", "How do the scores turn into a loss?"]
+
+[cache_stable]
+source = "00-foundations/pytorch/cross-entropy.md#stable-ce"
+context = ["减最大值", "减去最大", "稳定", "溢出", "overflow", "stable", "subtract", "stability"]
+next = ["cache_scale", "cache_softmax"]
+zh = ["数值稳定", "所有分数减去同一个最大值，分数之间的差不变，softmax 的结果也不变。这样做是为了避免直接对大数取指数时溢出，和除以一个数的作用不同。", "减去最大值也会改变概率吗？"]
+en = ["Stability", "Subtracting the maximum shifts every score equally. The differences and softmax probabilities stay the same. This avoids exponential overflow, unlike scaling the gaps by division.", "Does subtracting the maximum change probabilities?"]
+
+[cache_temperature]
+source = "00-foundations/core/decoding.md#temperature"
+en_anchor = "temperature-adjusting-how-steep-the-distribution-is"
+terms = ["temperature", "温度采样", "采样温度"]
+context = ["温度", "变平", "变尖", "flatter", "sharper"]
+next = ["cache_softmax", "cache_scale"]
+zh = ["采样温度", "选下一个 token 时，可以先把分数除以正温度 T，再做 softmax。T 大于 1，分数差距缩小，概率更平均；T 小于 1，概率更集中。两种情况下，排名都没变。", "调高温度会改变排名吗？"]
+en = ["Temperature", "Before sampling a token, divide scores by a positive temperature T. Above 1 the gaps shrink and softmax probabilities flatten. Below 1 the distribution sharpens. Neither changes the ranking.", "Does temperature change the order?"]

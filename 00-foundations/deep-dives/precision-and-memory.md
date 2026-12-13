@@ -253,9 +253,11 @@ assert sum(adapter_state.values()) == 2_160_000_000
 
 ## 梯度累积省的是 microbatch 激活
 
-4 次 microbatch、每次 2 条序列，可以在一次 optimizer step 前累积出 8 条序列的梯度。每次反向完成后释放该 microbatch 的计算图，就不用同时保存 8 条的激活。
+用梯度累积（gradient accumulation）处理 8 条序列，每次只算 2 条。每个微批次（microbatch）反向传播后就释放计算图，保留梯度，攒够 4 次才更新一次参数。这样显存里只需同时放 2 条序列的激活。
 
-但权重和 Adam states 不会因此变小；把序列从 2K 拉到 32K，也不一定能靠减小 batch 救回来。BatchNorm、随机性、序列长度和 loss 分母都会影响它是否等价于一个大 batch。
+权重和 Adam 的优化器状态占用不变。把序列从 2K 拉到 32K，即使一次只放一条也可能装不下。
+
+梯度累积能否复现大 batch 的训练结果，取决于每条样本的计算和权重有没有变。例如 [BatchNorm](../core/normalization.md#batchnorm-accumulation) 每次只看当前微批次，事后相加的梯度补不回整批的统计量。还要核对随机性、序列长度和 loss 的分母。
 
 有效 token 数不等时，要按总有效 token 数加权，不要机械地每个 loss 除以累积次数。多卡时还要算上梯度同步的平均，见[分布式训练](../../06-systems/distributed-training.md)。
 

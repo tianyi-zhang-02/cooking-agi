@@ -262,7 +262,9 @@ $W_Q,W_K,W_V$ 的单个坐标没有固定的人类语义，但三套投影承担
 
 $$QK^\top=\text{addressing / routing},\qquad V=\text{retrieved content}.$$
 
-分开的 $W_Q,W_K$ 让“$i$ 查询 $j$”和“$j$ 查询 $i$”可以有不同分数，分开的 $W_V$ 把“怎样找到信息”和“找到后读取什么”解耦；强制 $Q=K$ 会怎样，见[多头注意力的常见问题](multi-head-attention.md#_7)。
+如果强制 $Q=K$，原始分数矩阵 $QQ^\top$ 就是对称的：交换 $i$ 和 $j$，点积不变。分开学 $W_Q,W_K$，才允许这两个方向的原始分数不同。注意，对称的是原始分数，逐行做完 softmax 后权重未必对称，原因见[多头注意力的常见问题](multi-head-attention.md#_7)。
+
+单独的 $W_V$ 又把两件事分开了：Q、K 决定去哪里找，V 决定找到后读出什么。
 
 </div>
 <div class="concept-face concept-en" data-concept-en markdown="1">

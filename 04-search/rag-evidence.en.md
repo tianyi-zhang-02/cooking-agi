@@ -4,9 +4,9 @@
 
 > Reading time: ~9 min · Last reviewed: 2026-10
 
-Suppose a campus booking policy changes. The old notice allows same-day cancellation; the new one requires 24 hours' notice. A user asks, “Can I still cancel my booking for tomorrow morning?”
+A campus used to allow same-day cancellations. The new rule requires 24 hours’ notice. At 3 p.m. on Monday someone asks, “Can I still cancel my booking for 9 tomorrow morning?”
 
-The retriever finds the old notice with an identical title. The model even cites it. The answer looks polished but is wrong. What is missing is not fluent generation: it is **the currently applicable rule, including its exceptions and timing conditions**.
+Only 18 hours remain. An ordinary booking is past the new deadline, but a search for the policy may return an older notice with exactly the same title. The assistant can say “yes” and give a working link. **The citation is real. The rule is out of date.**
 
 RAG brings retrieved external material into generation. The original [RAG paper](https://arxiv.org/abs/2005.11401) studied dense retrieval combined with generation. Applications can also retrieve using keywords, structured queries, or a hybrid. This note follows the evidence into the answer rather than choosing a framework.
 
@@ -40,7 +40,7 @@ Access checks must precede disclosure to a model or user not authorized to recei
 
 ## 2. Chunking is more than cutting equal-length strings
 
-Consider this invented rule: “Ordinary bookings require 24 hours' cancellation notice; cancellations caused by venue closure are exempt.” Cut off the second clause and the first remains grammatical and easy to retrieve, but loses an answer-changing exception.
+Now suppose we find the current notice: “Ordinary bookings require 24 hours’ notice. Cancellations due to venue closure are exempt.” The first sentence reads perfectly well on its own. But when the user adds “The campus just announced the building will be closed,” losing the second sentence changes the answer.
 
 | Approach | Benefit | Cost to watch |
 | --- | --- | --- |
@@ -98,13 +98,17 @@ Real judgments are often incomplete: unjudged documents may be relevant. Scores 
 
 ## 4. Correct retrieval does not guarantee correct generation
 
+A RAG system can have high recall and still give a wrong answer. Suppose the booking rule ranks eighth among ten retrieved passages. If the model sees only the first three, check the list after reranking and the exact context sent to the model.
+
+To separate a reranking failure from a generation failure, put the right rule directly in the context and hold everything else fixed. If the answer improves, inspect reranking and truncation. If it stays wrong, check how the model used the rule before changing retrieval.
+
 “Supported by the supplied material” and “correct” are different questions. A faithful account of an obsolete notice can be outdated. A lucky correct answer with an unrelated citation does not establish that retrieval helped. [Ragas](https://arxiv.org/abs/2309.15217) separates retrieval and generation evaluation dimensions. That distinction can guide an evaluation, but human checks are still needed.
 
 Try three small experiments on the booking question:
 
 1. **Fix the generator and change retrieval.** Does the current rule enter the context? Does the old version consistently outrank it?
 2. **Supply manually selected evidence.** Does the answer still miss the 24-hour condition? If so, tuning embeddings alone is unlikely to fix it.
-3. **Remove the necessary evidence.** Does the model acknowledge uncertainty, ask for the booking time, or invent a confident answer?
+3. **Remove the necessary evidence.** Hide the exact times and leave only “tomorrow morning.” Does the model ask for the current time and the appointment time or invent a confident answer?
 
 Also place valid evidence at different positions in a longer context. Include distracting passages, conflicting versions, and unanswerable questions. Be able to identify which stage improved when a metric rises.
 
@@ -124,7 +128,7 @@ Save queries, evidence snapshots, labeling rules, and model configuration. Tune 
 
 Start with a simple retrieval baseline, then change chunking, hybrid retrieval, and reranking separately. Fix the generation budget and record evidence tokens, latency, and cost. Changing retrieval and the model together makes attribution difficult even if the score improves.
 
-The most useful diagnostic question is: **was the evidence not found, not preserved, or not used correctly?** Locate the failure before making the entire system more complicated.
+Suppose 80 of 100 questions retrieve the right evidence, but only 55 get complete, supported answers. [Trace the missing 25](../07-evaluation/evaluation-stack.en.md#3-how-do-100-questions-turn-80-into-55): was the evidence missing, dropped from context, or misused? Fix the first failing stage before adding another component.
 
 - [Hybrid retrieval and reranking](hybrid-and-reranking.en.md): whether sources add complementary results.
 - [Vector indexes](vector-indexes.en.md): approximation error versus relevance error.

@@ -57,8 +57,8 @@ points = ["Why temperature divides logits, not probabilities", "Why the top-p ca
 "quick-learning-model-probabilities-and-the-decoding-policy-are-two-layers" = "The model gives logits; decoding only chooses. Write the order down: penalties, temperature, truncation, renormalization, sampling."
 
 ["00-foundations/deep-dives/kv-cache-and-inference.md".zh]
-answers = "KV cache 在生成时省掉了哪部分计算，又多占多少显存，一张卡能装下几条请求。"
-points = ["为什么采样出 token 时，还没有它的 KV", "怎样手算 KV 显存，看一张卡装得下几条", "开缓存后结果不一致，先查哪几项"]
+answers = "生成下一个 token 时，哪些计算可以省下来？要为此多留多少显存？"
+points = ["为什么刚生成的 token 还不在缓存里", "怎样估算一张卡能同时处理多少条请求", "打开缓存后结果变了，先查什么"]
 
 ["00-foundations/deep-dives/kv-cache-and-inference.md".zh.lines]
 "3-token" = "prefill 一次算出 prompt 的 KV；刚采样的 token 要等下一步送回模型，才有自己的 KV。"
@@ -72,7 +72,7 @@ points = ["为什么采样出 token 时，还没有它的 KV", "怎样手算 KV 
 "_5" = "首 token 延迟、token 间隔、吞吐和峰值显存要分开报，固定负载再比。先查清在等什么，再换 kernel。"
 
 ["00-foundations/deep-dives/kv-cache-and-inference.md".en]
-answers = "What a KV cache saves during generation, what memory it costs, and how many requests fit."
+answers = "Which computations can we skip when generating the next token, and how much memory does that cost?"
 points = ["Why sampling a token and computing its KV are separate steps", "How to work out KV memory and how many requests a GPU holds", "What to check first when caching changes the results"]
 
 ["00-foundations/deep-dives/kv-cache-and-inference.md".en.lines]
@@ -237,7 +237,7 @@ answers = "压权重、激活或 KV cache 各换来什么，这一组量化笔�
 points = ["70B 模型用哪种权重格式能放进一张 80 GB 卡", "W4A16、W8A8 和 KV 量化各对什么瓶颈有用", "哪些结论已经比较确定，哪些还在变"]
 
 ["12-infra/quantization/README.md".zh.lines]
-"70b-80-gb" = "BF16 权重 140 GB，单卡放不下；FP8 只剩 6 GB 给 KV，INT4 g128 剩约 40 GB。容量能先算，质量要另测。"
+"70b-80-gb" = "本例 BF16 需 140 GB。FP8 给 KV 留 6 GB，INT4 g128 留 39.9 GB。单条请求读权重的耗时下限分别为 20.9 和 10.8 ms/token。"
 "_1" = "只压权重省读取字节，batch 大到算力受限就没优势；W8A8 还能用 8 位 Tensor Core；KV 量化省长上下文的显存。"
 "_2" = "后面几篇都用同一个 8B dense 教学模型，GPU 按 H100 SXM5 的公开规格手算。"
 "_3" = "从整数推理的 scale 映射起步；2022 年起处理大模型的离群值和 4 位权重，之后扩展到 KV、块缩放格式和低精度训练。"
@@ -249,7 +249,7 @@ answers = "What compressing weights, activations or the KV cache each buys, and 
 points = ["Which weight format lets a 70B model fit on one 80 GB GPU", "Which bottleneck W4A16, W8A8 and KV quantization each address", "Which findings are fairly settled and which are still moving"]
 
 ["12-infra/quantization/README.md".en.lines]
-"first-the-ledger-a-70b-model-and-one-80-gb-gpu" = "BF16 weights (140 GB) don't fit; FP8 leaves 6 GB for KV, INT4 g128 about 40 GB. Capacity can be computed; quality must be tested."
+"first-the-ledger-a-70b-model-and-one-80-gb-gpu" = "BF16 needs 140 GB. FP8 and INT4 g128 leave 6 and 39.9 GB for KV. At batch 1, reading the weights alone takes at least 20.9 and 10.8 ms per token, respectively."
 "three-things-can-be-compressed-and-each-buys-something-different" = "Weight-only cuts bytes read and fades once compute-bound; W8A8 adds 8-bit Tensor Cores; KV quantization saves memory at long context."
 "the-teaching-example-used-in-this-series" = "The later notes share one 8B dense teaching model, worked out by hand from the public H100 SXM5 specs."
 "timeline" = "From integer-inference scales (2017) to LLM outliers and 4-bit weights (2022 on), then KV caches, block-scaled formats and low-precision training."

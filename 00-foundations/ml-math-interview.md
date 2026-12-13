@@ -62,7 +62,9 @@ $$\nabla_z\operatorname{LSE}(z)=\operatorname{softmax}(z),$$
 
 $$\frac{\partial\mathcal L}{\partial z_i}=p_i-y_i.$$
 
-直接算 $e^{z_i}$ 可能 overflow，先令 $m=\max_i z_i$：
+把交叉熵（CE）拆成两项，对 logits 求导就很直观了。LogSumExp 这一项给出概率向量 $p$，减去正确类别的分数贡献 $-y$，合起来就是 $p-y$。但直接算指数可能溢出，所以先减去最大的 logit，算完对数再把它加回来。
+
+令 $m=\max_i z_i$：
 
 $$\operatorname{LSE}(z)=m+\log\sum_i e^{z_i-m}.$$
 

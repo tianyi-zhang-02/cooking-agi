@@ -73,9 +73,9 @@ An area 8x larger gives 20x fewer good dies: fewer dies per wafer is one factor,
 
 ## Cut it in two and join the halves: the chiplet arithmetic
 
-Split the 800 mm² die into two 400 mm² dies: the same wafer gives about 96 good dies, or 48 pairs, against about 29 for the monolithic die. This assumes you can tell which dies are good before packaging (known good die), so bad ones never get packaged.
+Split an 800 mm² die into two 400 mm² dies and the same wafer yields about 96 good dies, or 48 pairs instead of 29 monolithic dies. This assumes you can screen out bad dies before packaging (known good die). It leaves out the area of the die-to-die interfaces and the extra packaging costs.
 
-This result also depends on defect density and leaves out die-to-die interfaces and packaging costs. Changing those conditions shows how the advantage of splitting varies:
+Does splitting still pay off if defect density drops or the interfaces take up more area? Change one assumption at a time:
 
 | Try | Observe | What it does not establish |
 | --- | --- | --- |

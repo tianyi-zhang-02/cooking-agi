@@ -78,6 +78,12 @@ class NavAndSearchTests(unittest.TestCase):
                 self.assertTrue(all(text == "" and code == "" for _, _, text, code in entry["h"]))
         note = entries[self.by_note["05-post-training/after-ppo.md"].url]
         self.assertTrue(any(text for _, _, text, _ in note["h"]))       # a note keeps its prose
+        self.assertEqual(note["p"], build.practice_scope(self.by_note["05-post-training/after-ppo.md"]))
+        self.assertTrue(note["p"].startswith("note-"))
+
+    def test_search_keeps_paragraph_boundaries_and_code_out_of_citations(self):
+        markup = '<h2 id="one">Heading</h2><p>First <b>paragraph</b>.</p><pre>code()</pre><p>Next.</p>'
+        self.assertEqual(build.search_sections(markup), [["one", "Heading", "First paragraph .\nNext.", "code()"]])
 
     def test_a_deep_dive_says_so_in_search_and_carries_its_reading_order(self):
         entries = {entry["u"]: entry for entry in self.index}

@@ -21,19 +21,32 @@
 位置编码	positional encoding	把「第几个 token」的信息注入表示
 旋转位置编码	RoPE	在 q/k 上按位置做旋转，天然编码相对距离
 分组查询注意力	GQA	多个查询头共享一组键值头，缩小 KV cache
-前馈网络	feed-forward network	注意力之间那个逐位置的 MLP
+前馈网络	feed-forward network, FFN	在 Transformer 里，同一层的各个位置分别经过一套共享参数的网络
 层归一化	layer normalization	沿特征维做归一化，稳定训练
 预归一化	pre-norm	norm 放在残差分支内部，现代实现的默认
 后归一化	post-norm	norm 放在残差相加之后，原论文的做法
 学习率预热	learning-rate warmup	训练开头让学习率从小逐渐升上去
-标签平滑	label smoothing	把 one-hot 目标softened，换 BLEU 不换困惑度
+标签平滑	label smoothing	把目标类别的一小部分概率分给其他类别，避免训练目标总是要求百分之百确定
 词表	vocabulary	模型能输出的所有 token 的集合
+词表大小	vocabulary size	词表里一共有多少种 token，也决定了每个位置要为多少个候选打分
 困惑度	perplexity	exp(交叉熵)，语言模型的常用指标
 监督微调	supervised fine-tuning, SFT	用输入和期望输出的示范，训练模型完成指定任务
 偏好学习	preference learning	从「A 比 B 好」这类比较里学习
 强化学习	reinforcement learning, RL	根据行动带来的回报调整策略，学习怎样作出更好的选择
-奖励	reward	RL 里指导策略更新的标量信号
+奖励	reward	环境或评分程序给出的分数，可能每步都有，也可能只在最后给一次
+奖励信号	reward signal	传给学习算法的反馈，算法据此判断哪些动作值得更常尝试
+奖励模型	reward model	从数据中学习怎样打分，例如根据人对两份回答的偏好来学习评分
+奖励函数	reward function	规定在什么情况下给多少分，可以是规则，也可以是学出来的模型
+参考模型	reference model	提供一组固定的比较基准，例如 DPO 用它来衡量策略对两份回答的相对偏好变了多少
+价值模型	value model	根据当前状态估计接下来能拿到多少回报
+价值函数	value function	给定策略，描述从某个状态出发的期望回报
+优势值	advantage	与当前状态下的平均表现相比，这个动作好多少或差多少
+广义优势估计	generalized advantage estimation, GAE	把不同步数的时序差分误差加权累加，估计一个动作比预期好多少
+概率比值	probability ratio	同一个动作在两种分布下的概率之比，计算前先明确分母是哪一种
+信用分配	credit assignment	一次结果由许多决策共同造成，怎样判断每一步起了多大作用
+留一法	leave-one-out	评估某个样本时先把它拿出来，只用其他样本算参照值
 检索	retrieval	从外部语料里找出相关内容
+检索结果	retrieval results	按查询找回的文档、片段或其他候选项
 稠密检索	dense retrieval	用向量相似度而非关键词匹配来检索
 可观测性	observability	能从外部信号推断系统内部状态的程度
 关键路径	critical path	在给定依赖与耗时下决定整体完成时间的路径；并行步骤的耗时不能直接相加
@@ -61,6 +74,7 @@
 双重稳健	doubly robust	结合倾向性加权和结果模型，降低 IPS 的方差
 冷启动	cold start	用户或内容缺少历史证据，模型只能靠先验
 校准	calibration	模型给出的置信度是否等于真实正确率
+校准数据	calibration data	用于调整模型或估计参数的数据，例如量化时用它观察激活值的范围
 候选生成	candidate generation	先从大量内容中快速找出一批可能相关的结果，再交给后续排序
 互补性	complementarity	新模块贡献了多少别的通道拿不到的相关候选
 训练服务一致性	train/serve parity	离线算的相似度必须等于线上索引用的相似度
@@ -159,6 +173,8 @@
 前缀复用	prefix reuse	复用相同输入前缀已经算好的中间结果，避免重复计算
 前缀缓存	prefix caching	保留可复用前缀的 KV，让后续匹配的请求少做一部分 prefill
 键值缓存	key–value cache, KV cache	保存已处理位置的 key 和 value，供后续注意力计算使用
+因果解码器	causal decoder	每个位置只能看到当前位置及其之前的内容，不能读取后面的 token
+解码阶段	decode	在自回归生成中，把已生成的 token 送回模型，继续预测后面的 token
 连续批处理	continuous batching	每轮重新安排活跃请求，已完成请求退出后让其他请求加入
 分块预填充	chunked prefill	将长输入的 prefill 拆成多个较小的计算块，便于调度
 推测解码	speculative decoding	先提出候选 token，再由目标模型验证，以减少串行生成的等待
@@ -189,6 +205,7 @@
 反向传播穿越时间	backpropagation through time, BPTT	把递归计算沿时间展开后执行反向传播
 预填充	prefill	处理尚未缓存的输入位置并建立 KV cache 的阶段；可分块完成，不一定一次处理完整 prompt
 自回归解码	autoregressive decoding	把刚生成的 token 作为下一步输入并逐步继续生成
+自回归生成	autoregressive generation	根据已有内容预测下一个 token，把它接到末尾再继续预测
 自回归	Autoregressive, AR	按一个顺序分解联合概率，每次生成都以之前已确定的内容为条件
 扩散语言模型	Diffusion Language Model, dLLM	通过学习逆转加噪过程生成文本；具体噪声、生成顺序与采样器随方法而异
 掩码扩散	masked diffusion	以遮盖 token 作为加噪方式，生成时逐步恢复文本
@@ -203,6 +220,7 @@
 机器学习	machine learning, ML	从数据中学习规律，用于预测、生成或决策
 语言模型	language model, LM	对文本序列建模，用上下文预测或生成后续内容
 预训练	pre-training	先用大量数据学习通用表示和能力，再适配具体任务
+预训练模型	pretrained model	已经完成预训练的模型，可以直接使用，也可以继续适配具体任务
 继续预训练	continued pre-training	在已有模型上继续训练，适应新的领域或数据分布
 指令微调	instruction tuning	用指令和回答示范，训练模型按要求完成任务
 多任务学习	multi-task learning	让多个相关任务共享一部分模型，并一起训练
@@ -227,7 +245,7 @@
 提示词	prompt	提供给模型的任务说明、上下文和示例
 评分标准	criterion	这次评估究竟要判断哪一项质量
 评分细则	rubric	不同分数对应什么可观察的表现
-基线	baseline	用来比较新方法的参考方法或配置
+基线	baseline	用来做比较的参照。在实验中可以是旧方法，在策略梯度中可以是当前状态的预期回报
 会话级评估	session-level evaluation	把完整的一段交互作为评估对象，而不只检查单次回答
 纵向评估	longitudinal evaluation	沿时间观察多次交互，检查长期效果和变化
 模型体验	model experience	这里指用户持续使用模型时，对效果、连贯性和可控性的整体感受
