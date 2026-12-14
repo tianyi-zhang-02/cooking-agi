@@ -90,7 +90,7 @@ python3 site/build.py --serve
 
 Then open <http://localhost:8000>. `python3 site/build.py` alone writes the site to `_site/`.
 
-[Search from a terminal or coding assistant](services/notes/README.en.md) with Claude Code, Codex or Antigravity. Local search needs no model. You can also connect your own model for answers with sources.
+To look things up while you code, clone this repo and run `node services/notes/setup.mjs claude` or `node services/notes/setup.mjs codex` from its root (Node.js 22.13+). Start a new chat to ask for sources and follow up on an example. Search runs locally; your assistant handles the conversation. [CLI, MCP, Antigravity and self-hosted models](services/notes/README.en.md)
 
 <details markdown="1">
 <summary>Checks before submitting</summary>

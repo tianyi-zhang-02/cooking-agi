@@ -36,6 +36,7 @@ async function check(browser, lang, mobile) {
     assert.ok(href.includes('learn/self-check' + suffix + '#practice-note-'));
     assert.equal(await page.locator('.note-practice').evaluate(link => link.href), href);
     await entry.click();
+    await page.waitForURL(href, {waitUntil: 'domcontentloaded'});
     const select = page.locator('#practice-scope');
     const note = new URL(href).hash.slice(10);
     assert.equal(await select.inputValue(), note);

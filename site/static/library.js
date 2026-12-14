@@ -421,10 +421,10 @@
     });
     doc.addEventListener('click', event => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const link = event.target.closest('.topic-link, .note-search-result');
+      const link = event.target.closest('.topic-link, .note-search-result, .study a.hit');
       if (!link) return;
       const destination = new URL(link.href);
-      const fromSearch = link.classList.contains('note-search-result');
+      const fromSearch = link.matches('.note-search-result, .study a.hit');
       if (destination.origin !== location.origin || (!fromSearch && !notePaths.has(destination.pathname))) return;
       const row = notePaths.get(destination.pathname);
       remember(row?.offsetHeight ? row : null, destination.pathname, fromSearch);
@@ -432,7 +432,7 @@
     scope.addEventListener('pageshow', event => {
       const view = event.persisted ? history.state?.topicView : saved;
       if (event.persisted) {
-        doc.querySelector('dialog.note-search[open]')?.close();
+        doc.querySelector('dialog#note-search[open]')?.close();
         render();
       }
       if (!view || (location.hash && (!history.state?.topicView || view.hash !== location.hash))) return;

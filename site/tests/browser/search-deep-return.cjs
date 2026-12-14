@@ -19,7 +19,7 @@ async function check(browser, base, language, mobile) {
       const bounds = await trigger.boundingBox();
       const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
       if (mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
-      const dialog = page.locator('.note-search[open]');
+      const dialog = page.locator('#note-search[open]');
       await dialog.locator('input').fill('NoPE');
       const crossLanguage = back.startsWith('other-language');
       const targetLanguage = crossLanguage ? (language === 'en' ? 'zh' : 'en') : language;
@@ -34,10 +34,10 @@ async function check(browser, base, language, mobile) {
       assert.equal(await button.getAttribute('aria-expanded'), 'true');
       await page.waitForFunction(({parent, top}) => {
         const row = document.querySelector('[data-deep-of="' + parent + '"]');
-        return !document.querySelector('.note-search[open]') && Math.abs(row.getBoundingClientRect().top - top) < 40;
+        return !document.querySelector('#note-search[open]') && Math.abs(row.getBoundingClientRect().top - top) < 40;
       }, {parent, top}, {timeout:4000}).catch(async error => {
         const info = await row.evaluate(el => ({top: el.getBoundingClientRect().top, saved: history.state?.topicView,
-          scroll: scrollY, hash: location.hash, modal: !!document.querySelector('.note-search[open]')}));
+          scroll: scrollY, hash: location.hash, modal: !!document.querySelector('#note-search[open]')}));
         throw new Error(language + ' ' + back + ' expected ' + top + ', got ' + JSON.stringify(info), {cause:error});
       });
     }

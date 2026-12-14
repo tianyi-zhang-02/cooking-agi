@@ -53,6 +53,8 @@
       return { u: item.u, t: item.t, s: item.s, l: item.l, d: typeof item.d === "string" ? item.d : "",
         practice: typeof item.p === "string" && /^[a-z0-9-]+$/.test(item.p) ? item.p : "",
         links: Array.isArray(item.links) ? item.links.filter(safePath) : [],
+        labs: Array.isArray(item.labs) ? item.labs.filter(pair => Array.isArray(pair) &&
+          /^step-[a-z0-9-]+$/.test(pair[0]) && typeof pair[1] === "string") : [],
         glossary: Array.isArray(item.glossary) ? item.glossary.filter(function (pair) {
           return Array.isArray(pair) && pair.length === 2 && pair.every(function (word) { return typeof word === "string"; });
         }) : [],
@@ -445,7 +447,8 @@
 
   function modelRequest(query, language, turns, parts) {
     return {language, question: query, history: turns.slice(-3).map(turn => turn.query),
-      sources: parts.map((part, index) => ({id: index + 1, title: part.note.t, section: part.label, text: part.text}))};
+      sources: parts.map((part, index) => ({id: index + 1, title: part.note.t, section: part.label,
+        text: part.passages?.length ? part.passages.join("\n") : part.text}))};
   }
 
   function checkedParagraphs(response, parts) {
@@ -1181,13 +1184,18 @@
     place(opener);
     if (window.visualViewport) dialog.style.setProperty("--search-height", window.visualViewport.height + "px");
   }
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitSearch);
-  if (window.addEventListener) window.addEventListener("resize", fitSearch);
 
   // start fetching the moment a reader reaches for search, not when the dialog opens
   function warm() { loadIndex(language).catch(function () {}); }
   var platform = typeof navigator === "undefined" ? "" : navigator.platform || navigator.userAgent || "";
   var apple = /Mac|iPhone|iPad/.test(platform);
+  if (window.StudyDesk && window.StudyWeave && window.StudyArt && window.StudyResearch && window.StudyTools) {
+    window.StudyDesk({dialog, openers, language, copy, apple, loadIndex, searchNotes, searchSections,
+      explain, pinnedContext, sourceExcerpt, exampleExcerpt, passageText, noteLink, excerpt, highlighted, modelRequest, checkedParagraphs});
+    return;
+  }
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitSearch);
+  if (window.addEventListener) window.addEventListener("resize", fitSearch);
   openers.forEach(function (button) {
     button.hidden = false;
     var key = button.querySelector && button.querySelector("kbd");   // the cover's box names the shortcut

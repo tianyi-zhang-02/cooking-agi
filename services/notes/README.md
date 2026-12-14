@@ -10,7 +10,33 @@
 | 边写代码边查笔记 | `mcp` | 工具在本地检索，助手按自己的设置处理对话和工具结果 |
 | 让自己的模型归纳 | `ask`、`serve --model` 或 `mcp --model` | 只在调用整理功能时发往你指定的模型服务 |
 
-## 准备索引
+## 在 Claude Code 或 Codex 里用
+
+装好 Node.js 22.13+、npm 和你要用的客户端。在存放项目的目录里运行：
+
+```sh
+git clone --depth 1 https://github.com/tianyi-zhang-02/cooking-agi.git
+cd cooking-agi
+node services/notes/setup.mjs claude
+```
+
+用 **Codex** 的话，最后一行换成 `node services/notes/setup.mjs codex`。两边都用就分别跑一次。脚本会安装锁定的依赖、检查中英文检索，再用客户端自己的命令把 `cooking-agi` 注册到**当前用户**。已有同名配置不会被替换。只想在一个项目里用 Claude Code，见下方手动配置。
+
+新开一次对话，试着分三次问：
+
+> 1. 用 Cooking AGI 查一下 GQA 和 MHA 差在哪，给我小节链接。
+> 2. 沿用这个例子，每个 token 能少存多少个数？
+> 3. 换个话题，RoPE 为什么能表示相对位置？
+
+要是没找到工具，先跑 `claude mcp get cooking-agi` 或 `codex mcp get cooking-agi`，检查路径和连接状态。别在接好后移动或删除仓库。卸载用 `claude mcp remove cooking-agi --scope user` 或 `codex mcp remove cooking-agi`。
+
+### 不想配置助手，或者想更新笔记？
+
+- `node services/notes/setup.mjs prepare` 只准备命令行检索，不注册助手。没有完整的本地构建时，首次安装从公开站下载中英文索引到 `services/notes/.indexes/`，之后检索不联网。工具本身不需要 API key；**云端助手仍会处理你发给它的对话和检索结果**。
+- 更新时运行 `git pull --ff-only`，再跑 `node services/notes/setup.mjs prepare --refresh`，重启助手。如果有本地构建的中英文索引，始终优先读 `_site/`，请按下方步骤重新构建。
+- 想搜未发布的改动，或在本机用 `serve` 打开完整网页，就需要自己构建。只用 MCP 或命令行检索，不用装 Python。
+
+## 手动构建索引
 
 在仓库根目录运行。建议 Python 3.12，工具需要 Node.js 22 或更新版本。
 
@@ -30,7 +56,7 @@ node services/notes/cli.mjs search "那显存能省多少？" --previous "GQA �
 
 默认按当前问题选择中英文。只输入英文缩写时，可以用 `--lang zh` 查中文。追问可按时间顺序传最多三个 `--previous`，换话题就不传。工具不保存对话。默认链接指向公开站；如果你自己部署了笔记，把 `COOKING_NOTES_BASE_URL` 设成你的站点根地址（含子目录）。更新笔记后重新构建，再重启 MCP 服务。
 
-## 接到编程助手
+## 手动接入：项目级配置或其他客户端
 
 先在仓库根目录记下绝对路径，再去你想用助手的项目目录执行对应的注册命令。**选一种就行**。下面是 macOS / Linux 的写法。
 
@@ -60,7 +86,7 @@ node services/notes/cli.mjs ask "GQA 和 MHA 有什么区别？"
 node services/notes/cli.mjs serve --model
 ```
 
-- **网页**：打开 <http://127.0.0.1:8780/index.zh.html>。搜到有出处的回答后，点「用模型整理」，核对接收地址，展开「查看本次发送的内容」，再点「仅发送这一次」。每次都要确认。只运行 `serve` 不会出现模型按钮；用 `--port` 换端口。只监听本机，不是面向公网的 API。
+- **网页**：打开 <http://127.0.0.1:8780/index.zh.html>。搜到有出处的回答后，点「用模型整理这次回答」，核对接收地址，展开「查看将发送的内容」，再点「仅发送这一次」。每次都要确认。只运行 `serve` 不会出现模型按钮；用 `--port` 换端口。只监听本机，不是面向公网的 API。
 - **终端**：`ask` 本身就是一次明确的模型请求，参数和 `search` 一样。找不到摘录就不发请求。
 - **助手**：只有把 MCP 启动参数改成 `mcp --model`，并给该进程提供上述环境变量，才会多出 `ask_notes`。这个工具可由助手发起，不经过网页确认，建议在客户端设为每次询问。只想用助手自带的模型就保留默认配置。
 

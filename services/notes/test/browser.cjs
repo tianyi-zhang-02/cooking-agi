@@ -43,7 +43,8 @@ async function main() {
         else await page.keyboard.press('Control+k');
         const question = chinese ? 'CLIP 和 SigLIP 的损失函数有什么区别？' : 'What is the difference between CLIP and SigLIP loss?';
         await page.locator('#note-search-query').fill(question);
-        const panel = page.locator('.search-thread-model');
+        await page.locator('#note-search-query').press('Enter');
+        const panel = page.locator('.model-request');
         const start = panel.getByRole('button', {name: chinese ? '用模型整理' : 'Synthesize with a model'});
         await start.click();
         assert.ok((await panel.innerText()).includes(model));
@@ -53,7 +54,7 @@ async function main() {
         await start.click();
         await panel.locator('summary').click();
         const shown = JSON.parse(await panel.locator('pre').innerText());
-        assert.ok(await page.locator('dialog.note-search').evaluate(node => node.scrollWidth <= node.clientWidth));
+        assert.ok(await page.locator('#note-search').evaluate(node => node.scrollWidth <= node.clientWidth));
         await panel.getByRole('button', {name: chinese ? '仅发送这一次' : 'Send once'}).click();
         await panel.getByText('Test response', {exact: false}).waitFor();
         assert.deepEqual(posts, [origin + '/_notes/answer']);
@@ -61,9 +62,15 @@ async function main() {
         assert.deepEqual(calls[before], shown);
         assert.equal(calls[before].language, language);
         assert.equal(calls[before].question, question);
-        const links = await panel.locator('a').evaluateAll(nodes => nodes.map(link => link.pathname + link.hash));
+        const links = [];
+        for (const citation of await panel.locator('.model-text .cite').all()) {
+          await citation.click();
+          const original = page.locator('.paper-bottom a');
+          links.push(await original.evaluate(node => node.pathname + node.hash));
+          await page.keyboard.press('Escape');
+        }
         assert.ok(links.some(url => url.includes('/clip.')) && links.some(url => url.includes('/siglip.')));
-        assert.ok(await page.locator('dialog.note-search').evaluate(node => node.scrollWidth <= node.clientWidth));
+        assert.ok(await page.locator('#note-search').evaluate(node => node.scrollWidth <= node.clientWidth));
         assert.deepEqual(errors, []);
         console.log(language, mobile ? 'mobile' : 'desktop', 'cancel: 0, opt-in: 1, citations:', links);
         await page.close();

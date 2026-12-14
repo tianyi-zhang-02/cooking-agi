@@ -2361,6 +2361,10 @@ def linked_notes(page, published):
     return list(dict.fromkeys(targets))
 
 
+SEARCH_LAB = re.compile(r'<figure\b[^>]*\bid="(step-[a-z0-9-]+)"[^>]*data-widget="\1"[^>]*>\s*'
+                        r'<figcaption[^>]*>\s*<span class="widget-title"[^>]*>([^<]+)</span>')
+
+
 def search_index(pages, language):
     """One language's index, and a version that changes only when the index does."""
     connections = search_connections(pages, language)
@@ -2377,6 +2381,9 @@ def search_index(pages, language):
                for page in pages if page.lang == language]
     seen_terms = set()
     for entry, page in zip(entries, (p for p in pages if p.lang == language)):
+        labs = SEARCH_LAB.findall(getattr(page, "body", ""))
+        if labs:
+            entry["labs"] = [(anchor, html.unescape(title)) for anchor, title in labs]
         vocabulary = page if language == "zh" else getattr(page, "sibling", None)
         for term in getattr(vocabulary, "glossary", []):
             pair = term["zh"], term["en"]

@@ -82,7 +82,7 @@ python3 site/build.py --serve
 
 然后打开 <http://localhost:8000>。只运行 `python3 site/build.py` 会把网站生成到 `_site/`。
 
-也可以[在终端、Claude Code、Codex 或 Antigravity 里查笔记](services/notes/README.md)。检索在本地完成，不用配模型。想把几篇笔记串起来讲，可以接自己的模型，回答会附上出处。
+想边写代码边查笔记？克隆仓库后，在根目录运行 `node services/notes/setup.mjs claude` 或 `node services/notes/setup.mjs codex`（Node.js 22.13+）。新开对话就能查原文、追问算例。检索在本地完成，助手按自己的设置处理对话。[接入指南：命令行、MCP、Antigravity 和自托管模型](services/notes/README.md)
 
 <details markdown="1">
 <summary>提交前的检查</summary>

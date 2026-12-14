@@ -1,9 +1,9 @@
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
+import {readIndex} from './index-source.mjs';
 import {z} from 'zod';
 import engine from '../../site/static/search.js';
+import guide from '../../site/static/search-weave.js';
 
-export const site = fileURLToPath(new URL('../../_site/', import.meta.url));
+export {site} from './index-source.mjs';
 const published = URL.parse(process.env.COOKING_NOTES_BASE_URL || 'https://tianyi-zhang-02.github.io/cooking-agi/');
 if (!published || !['http:', 'https:'].includes(published.protocol) || published.username || published.password ||
     published.search || published.hash) {
@@ -28,12 +28,7 @@ function reference(note, anchor = '') {
 }
 
 function loadIndex(language) {
-  let rows;
-  try {
-    rows = JSON.parse(readFileSync(site + 'search-index.' + language + '.json', 'utf8'));
-  } catch {
-    throw new Error('Missing or unreadable index. Run python3 site/build.py from the Cooking AGI root.');
-  }
+  const rows = readIndex(language);
   const notes = engine.prepareIndex(rows).filter(note => note.l === language);
   const byPath = new Map(notes.map(note => [note.u, note]));
   const sections = new Map();
@@ -96,8 +91,15 @@ export function searchNotes(input) {
   let answer;
   let found;
   for (const turn of [...history, query]) {
-    found = engine.searchNotes(notes, turn, lang, false);
-    answer = engine.explain(notes, turn, lang, found, answer, null);
+    const focus = guide.focusQuestion(turn, {answer});
+    if (focus.invalid) {
+      found = {hits: []};
+      answer = null;
+      continue;
+    }
+    found = engine.searchNotes(notes, focus.query, lang, false);
+    answer = guide.resolve(engine, {items: notes, query: focus.query, language: lang,
+      both: false, found, context: focus.step?.context || answer});
   }
   const matches = new Map();
   function include(note, anchor, excerpt) {
@@ -111,7 +113,9 @@ export function searchNotes(input) {
       matches.set(id, {...entry.ref, excerpt: excerpt.slice(0, 1100)});
     }
   }
-  for (const part of answer?.parts || []) include(part.note, part.anchor, part.text);
+  for (const part of answer?.parts || []) {
+    for (const excerpt of part.passages || [part.text]) include(part.note, part.anchor, excerpt);
+  }
   if (history.length && matches.size) return {language: lang, results: [...matches.values()]};
   const hits = lang === 'zh' && !matches.size && !found.hits.length ? segmentedHits(notes, query) : found.hits;
   for (const hit of hits) {

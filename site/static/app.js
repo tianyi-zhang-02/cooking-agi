@@ -128,7 +128,7 @@
     if (event.target.closest("a[href]")) drawer(false);
   });
   document.addEventListener("keydown", function (e) {
-    if ($(".note-search[open]")) return;
+    if ($("#note-search[open]")) return;
     if (!side || !side.classList.contains("open")) return;
     if (e.key === "Escape") drawer(false);
     if (e.key === "Tab") {

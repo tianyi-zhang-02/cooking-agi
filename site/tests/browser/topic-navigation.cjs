@@ -43,7 +43,7 @@ async function check(page, base, path) {
   for (const route of ['search/catalog', 'search/back', 'back', 'catalog']) {
     if (route.startsWith('search/')) {
       await pressInPlace(page, page.locator('.topbar [data-search-open]'));
-      const dialog = page.locator('.note-search[open]');
+      const dialog = page.locator('#note-search[open]');
       await dialog.locator('input').fill(await link.locator('strong').textContent());
       await dialog.locator('a').filter({hasText: await link.locator('strong').textContent()}).first().click();
     } else await link.click();

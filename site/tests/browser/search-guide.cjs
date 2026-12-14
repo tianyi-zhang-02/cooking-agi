@@ -55,6 +55,7 @@ async function check(browser, lang, width) {
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/*', route => {
       const target = new URL(route.request().url());
+      if (target.pathname.endsWith('/static/search-desk.js')) return route.abort();
       if (process.env.SCREENSHOT_DIR && target.href.startsWith('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/')) return route.continue();
       if (target.origin !== new URL(base).origin) return route.abort();
       if (target.pathname.includes('search-index')) requests.push(target);
