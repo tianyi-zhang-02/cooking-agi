@@ -70,6 +70,9 @@ class DecodingNumericsTests(unittest.TestCase):
             self.assertEqual(nucleus([1000, -1000], .9), {0: 1.0})
             self.assertEqual(nucleus([3], .1), {0: 1.0})
             self.assertEqual(nucleus([3, 3], 1, .01), {0: .5, 1: .5})
+            self.assertEqual(nucleus([0] * 20, .5), dict.fromkeys(range(10), .1))
+            self.assertEqual(len(nucleus([0] * 20, math.nextafter(.5, 1))), 11)
+            self.assertEqual(len(nucleus([0, -1000], 1)), 2)
             for threshold in (0, -1, 1.1, float('nan')):
                 with self.assertRaises(ValueError):
                     nucleus([0, 1], threshold)

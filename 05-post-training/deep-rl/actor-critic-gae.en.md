@@ -101,13 +101,15 @@ def gae(rewards, values, next_values, terminated, truncated,
     result = [0.0] * len(rewards)
     carry = 0.0
     for step in reversed(range(len(rewards))):
-        bootstrap = 0.0 if terminated[step] else next_values[step]
+        bootstrap = 0.0 if terminated[step] or gamma == 0 else next_values[step]
         residual = rewards[step] + gamma * bootstrap - values[step]
-        same_episode = not (terminated[step] or truncated[step])
-        carry = residual + gamma * trace_decay * same_episode * carry
+        continue_trace = not (terminated[step] or truncated[step]) and gamma * trace_decay != 0
+        carry = residual + gamma * trace_decay * carry if continue_trace else residual
         result[step] = carry
     return result
 ```
+
+Try setting the next episode’s reward to `NaN`. Even at a terminal step, `0 * carry` would still be `NaN`. Restart the trace from the current residual instead. A time limit cuts the trace too, but with nonzero discount we still bootstrap from the final observation. Branching skips unused values; it cannot fix invalid values that the calculation needs.
 
 Each next_values entry must use that transition's final observation, not a reset observation. Under Gymnasium 1.x's default next-step autoreset, the reset observation arrives on the step after the episode ends; mask that step out rather than continuing GAE through it. See [MC, TD, and boundaries](returns-and-td.en.md) and [Farama's explanation](https://farama.org/Vector-Autoreset-Mode). A rollout buffer that ends before the task does can also bootstrap its final value while stopping recurrence at the buffer boundary.
 

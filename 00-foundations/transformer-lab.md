@@ -29,7 +29,13 @@
 
 ## Self-attention：一步一步算
 
-每个 token 产生三个向量：**query**（我在找什么）、**key**（我能提供什么）和 **value**（我要传递什么）。分数是点积 $q\cdot k$，除以 $\sqrt{d_k}$，加上 mask 保证看不到未来，再过 softmax；输出是 value 的加权平均，也就是 $\operatorname{softmax}(QK^\top/\sqrt{d_k})\,V$。
+每个 token 产生三个向量：**query**（我在找什么）、**key**（我能提供什么）和 **value**（我要传递什么）。先算 query 和各个 key 的点积，除以 $\sqrt{d_k}$，再加上掩码（mask）$M$。逐行做 softmax，就得到了各个 value 的权重：
+
+$$
+\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.
+$$
+
+打开因果掩码（causal mask）后，第 $i$ 行只能看到前 $i$ 个位置：$j\le i$ 时 $M_{ij}=0$，$j>i$ 时 $M_{ij}=-\infty$。假设两个位置的分数都为 0，值分别是 0 和 2。第一行遮住第二个位置，输出就是 0；关掉掩码，两边各占一半，输出变成 1。
 
 <!-- widget:tx-attention -->
 

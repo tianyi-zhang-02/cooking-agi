@@ -1,3 +1,5 @@
+import contextlib
+import io
 import math
 from pathlib import Path
 import re
@@ -101,6 +103,11 @@ class PolicyGradientNumericalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.functions = runpy.run_path(str(ROOT / "05-post-training/code/policy_gradient_checks.py"))
+
+    def test_entry_point_runs_the_masked_reductions(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.functions["main"]()
+        self.assertIn("masked losses: {'sequence': 0.0, 'token': 0.5}", output.getvalue())
 
     def test_zero_loss_has_nonzero_gradient_and_improves_chosen_probability(self):
         loss, gradient, probability = self.functions["zero_loss_example"]()

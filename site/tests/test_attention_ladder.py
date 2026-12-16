@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("attention_ladder", ROOT / "00-foundations/code/attention_ladder.py")
 ladder = importlib.util.module_from_spec(SPEC)
@@ -36,6 +38,17 @@ class AttentionLadderTests(unittest.TestCase):
             note = (ROOT / "learn/ml-exercises" / name).read_text(encoding="utf-8")
             for value in ("| 64 |", "| 32 |", "| 16 |"):
                 self.assertIn(value, note)
+
+    def test_latent_projection_requires_the_same_causal_mask(self):
+        tokens = np.array([[0.], [2.]])
+        zero, identity = np.zeros((1, 1)), np.eye(1)
+        latent = ladder.causal_mla(tokens, zero, identity, identity, identity, identity, 1)
+        np.testing.assert_array_equal(latent[:, 0], [0, 1])
+        np.testing.assert_array_equal(latent, ladder.causal_mha(tokens, zero, identity, identity, identity, 1))
+        np.testing.assert_array_equal(ladder.mha(tokens, zero, identity, identity, identity, 1)[:, 0], [1, 1])
+        for heads, groups in ((3, 2), (2, 0), (0, 1)):
+            with self.assertRaisesRegex(ValueError, "KV head"):
+                ladder.causal_gqa(tokens, zero, identity, identity, identity, heads, groups)
 
     def test_the_notes_show_the_script_line_for_line(self):
         for name in ("attention-ladder.md", "attention-ladder.en.md"):

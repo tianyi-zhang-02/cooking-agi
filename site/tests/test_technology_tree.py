@@ -48,6 +48,24 @@ class TreeMarkup(HTMLParser):
 
 
 class TechnologyTreeTests(unittest.TestCase):
+    def test_information_and_retrieval_examples(self):
+        data = json.loads(technology_chronicle.DATA.read_text())
+        nodes = {node["id"]: node for node in data["nodes"]}
+        entropy = -sum(prob * math.log2(prob) for prob in (0.01, 0.99))
+        branch, = [branch for era in data["eras"] for branch in era["branches"]
+                   if branch["id"] == "neural-language"]
+        for language in ("zh", "en"):
+            channel = nodes["shannon-information-theory-1948"]
+            self.assertIn(f"{entropy:.3f}", channel["limit"][language])
+            self.assertIn(str(round(1000 * (1 - entropy))), channel["detail"][language])
+            bm25 = nodes["okapi-bm25-1994"]["detail"][language]
+            self.assertIn("IDF", bm25)
+            for count, length_ratio in ((1, 1), (10, 1), (10, 2)):
+                factor = 3 * count / (count + 2 * (0.25 + 0.75 * length_ratio))
+                self.assertIn(f"{round(factor, 2):g}", bm25)
+            for text in (nodes["neural-language-model-2003"]["body"][language], branch["summary"][language]):
+                self.assertRegex(text.lower(), r"平滑|smooth|back(?:ing )?off")
+
     def test_bilingual_content_math_and_primary_sources(self):
         for chapter in CHAPTERS:
             with self.subTest(chapter=chapter):

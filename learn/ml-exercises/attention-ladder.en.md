@@ -73,6 +73,8 @@ Check: row 0 sees only token 0, so it matches attention over token 0 alone; cutt
 
 ```python
 def causal_gqa(x, Wq, Wk, Wv, Wo, h, g):
+    if h <= 0 or g <= 0 or h % g:
+        raise ValueError("Each KV head needs the same positive number of query heads")
     q, k, v = split(x @ Wq, h), split(x @ Wk, g), split(x @ Wv, g)
     k, v = k.repeat(h // g, axis=0), v.repeat(h // g, axis=0)   # K/V head j serves query heads j*h/g ... (j+1)*h/g - 1
     s = q @ k.transpose(0, 2, 1) / np.sqrt(q.shape[-1])
@@ -80,7 +82,7 @@ def causal_gqa(x, Wq, Wk, Wv, Wo, h, g):
     return merge(softmax(s) @ v) @ Wo
 ```
 
-`Wk` and `Wv` now output only g·d values. Check: with g = h it is exactly causal MHA; with g < h it equals MHA whose K and V weights are copied from each group to the h/g heads it serves. Both differences are 0.
+Each group gets the same number of query heads, so `g` must be a positive divisor of `h`. `Wk` and `Wv` now output only g·d values. Check: with g = h it is exactly causal MHA; with g < h it equals causal MHA whose K and V weights are copied from each group to the h/g heads it serves. Both differences are 0.
 
 </details>
 
@@ -96,7 +98,9 @@ def causal_mla(x, Wq, Wdkv, Wuk, Wuv, Wo, h):
     return merge(softmax(s) @ v) @ Wo
 ```
 
-Check: it equals MHA with `Wk` replaced by `Wdkv @ Wuk` and `Wv` by `Wdkv @ Wuv`; the largest difference is below 1e-15 (floating-point rounding). So this step changes how the K and V projections are parameterized: their rank is at most d_c. What it saves is cache; the attention computation is the same.
+Check: it matches `causal_mha` from step two with `Wk` replaced by `Wdkv @ Wuk` and `Wv` by `Wdkv @ Wuv`; the largest difference is below 1e-15 (floating-point rounding). So this step changes how the K and V projections are parameterized: their rank is at most d_c. What it saves is cache; the attention computation is the same.
+
+The masks must match. With zero queries and values 0 and 2, causal attention returns `[0, 1]`. Use the unmasked `mha` from step one and the first row sees the second position too, giving `[1, 1]`.
 
 </details>
 

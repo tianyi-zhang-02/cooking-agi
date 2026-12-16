@@ -63,7 +63,20 @@ Frozen cases / evidence
 
 Keep the API adapter at the call step, separate from request construction and result aggregation. The rubric belongs in the scoring request; retries and statistics belong in code, not in the prompt. Use bounded retries for timeouts or rate limits and retain attempt counts and final failures. Begin with a small redacted batch and a budget limit.
 
-Join parallel results by case_id, not completion order. Cache keys need candidate, evidence, rubric, model, and sampling configuration, or a changed rubric can silently reuse old scores.
+Join parallel results by `case_id`, not by completion order. For caching, compare the entire grading request. Suppose a sign says “Open 10:00–18:00.” The answer “10:00” is right for “When do you open?” and wrong for “When do you close?” Only the question changed.
+
+Hash a consistent serialization of the actual grading request. Include the task, candidate, evidence text, rubric, optional reference, template, output schema, model version and sampling settings.
+
+```python
+import hashlib
+import json
+
+def judge_cache_key(request):
+    payload = json.dumps(request, sort_keys=True, ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+```
+
+For independent repeats, give each draw its own key or bypass the cache. Five reads of a cached verdict are still one judgement.
 
 ## A pre-release checklist
 

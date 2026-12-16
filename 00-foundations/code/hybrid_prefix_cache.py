@@ -23,7 +23,13 @@ def concurrent_misses(prompt_len, samples, batch_tokens, lag=1):
     been written to the cache. With overlap scheduling, the next `lag` batches
     are formed before that, so they miss too.
     """
-    per_batch = max(1, batch_tokens // prompt_len)
+    if type(prompt_len) is not int or prompt_len <= 0:
+        raise ValueError("prompt_len must be a positive integer")
+    if type(batch_tokens) is not int or batch_tokens < prompt_len:
+        raise ValueError("batch_tokens must be an integer large enough for one whole prompt")
+    if any(type(count) is not int or count < 0 for count in (samples, lag)):
+        raise ValueError("samples and lag must be nonnegative integers")
+    per_batch = batch_tokens // prompt_len
     return min(samples, per_batch * (1 + lag))
 
 
@@ -36,6 +42,18 @@ def queued_misses(prompts, free_slots, policy, samples=2, cap=None):
     soft, so a pool full of protected states still evicts the oldest one.
     "hold_cap" is "hold" with at most `cap` prompts prefilled and waiting.
     """
+    if policy not in ("warm", "hold", "hold_cap"):
+        raise ValueError("policy must be warm, hold, or hold_cap")
+    if type(free_slots) is not int or free_slots <= 0:
+        raise ValueError("free_slots must be a positive integer")
+    if type(samples) is not int or samples < 0:
+        raise ValueError("samples must be a nonnegative integer")
+    if policy == "hold_cap":
+        if type(cap) is not int or cap <= 0:
+            raise ValueError("hold_cap requires a positive integer cap")
+    elif cap is not None:
+        raise ValueError("cap applies only to hold_cap")
+
     pool, held, misses = [], set(), 0      # pool: least recently used first
 
     def put(prompt):

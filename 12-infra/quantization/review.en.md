@@ -77,7 +77,7 @@ Also record whether calibration data overlaps the evaluation, the format and sca
   <ol>
     <li>Given a 70B model and one 80 GB GPU, how much do BF16, FP8 and INT4 g128 weights take, how much is left for KV, and what is the batch-1 floor per token?</li>
     <li>Why can a weight's output-channel scale be applied after the GEMM, while scales grouped along the input dimension need dequantization inside the kernel or Blackwell's block-scaled MMA?</li>
-    <li>The MX specification sets the block scale to the power of two not exceeding the maximum; what happens to FP4 elements when the block maximum is 3.5? Why does the MXFP8 training recipe round up instead?</li>
+    <li>For MXFP4 with E2M1 elements, the conversion in MX §6.3 takes the largest power of two at or below the block’s maximum magnitude and divides it by 4, the largest power of two E2M1 can represent. If the maximum magnitude is 3.5, why is the scale 0.5 and the largest reconstructed value only 3? Why does the MXFP8 training recipe round up instead?</li>
     <li>At 128K context and batch 3, by how much do the bytes read per step fall when only the weights are compressed, and when only the KV is? Why does the conclusion flip at short context?</li>
     <li>After a quantization, which fields would you record and which metrics and slices would you report, so others can reproduce it and believe that "not much was lost"?</li>
   </ol>

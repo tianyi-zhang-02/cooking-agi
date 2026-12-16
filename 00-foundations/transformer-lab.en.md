@@ -29,7 +29,13 @@ Three steps are worth comparing: `Transformer ’17 → GPT-2 / 3` (drop the enc
 
 ## Self-attention, step by step
 
-Each token emits three vectors: a **query** (what am I looking for?), a **key** (what do I offer?) and a **value** (what do I pass on?). Scores are dot products $q\cdot k$, scaled by $\sqrt{d_k}$, masked so that no token sees the future, and normalized with a softmax. The output is a weighted average of values: $\operatorname{softmax}(QK^\top/\sqrt{d_k})\,V$.
+Each token produces a **query** (what am I looking for?), a **key** (what do I offer?) and a **value** (what do I pass on?). Take the dot product of each query with each key, divide by $\sqrt{d_k}$, then add the mask $M$. A row-wise softmax gives the weights for averaging the values:
+
+$$
+\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.
+$$
+
+With the causal mask on, row $i$ can see positions through $i$: $M_{ij}=0$ for $j\le i$ and $M_{ij}=-\infty$ for $j>i$. Try two positions with equal scores of 0 and values of 0 and 2. The first row sees only the first value, so it returns 0. Turn the mask off and the row gives both values equal weight, returning 1.
 
 <!-- widget:tx-attention -->
 

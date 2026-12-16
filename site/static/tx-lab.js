@@ -2155,26 +2155,44 @@
   'use strict';
   var TX = window.TX;
   if (!TX) return;
-  var fig = TX.figure('tx-agent-cost', { title: ['Frontier API or self-hosted · a rough monthly cost model', '用 API 还是自己 serve · 粗略的月成本模型'] });
+  var fig = TX.figure('tx-agent-cost', { title: ['Frontier API or self-hosted · a rough monthly cost model', '调用 API 还是自己部署？估算每月成本'] });
   if (!fig) return;
   var s = TX.s, h = TX.h, t = TX.t;
   var P = { tasks: 3, ktok: 60, pin: 3, pout: 15, gpuHr: 2.5, gpus: 8, tps: 6000, util: 0.5, ops: 12000 };
-  function fmt$(v) { return '$' + (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : v >= 1000 ? (v / 1e3).toFixed(1) + 'k' : Math.round(v).toString()); }
+  function fmt$(v) { return '$' + (v < 1 ? v.toFixed(2) : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : v >= 1000 ? (v / 1e3).toFixed(1) + 'k' : Math.round(v).toString()); }
   function tasksOf(x) { return Math.pow(10, x); }
-  function monthTok(tasks) { return tasks * 30 * P.ktok * 1000; }
-  function api(tasks) { return monthTok(tasks) * (0.8 * P.pin + 0.2 * P.pout) / 1e6; }
-  function replicas(tasks) { return Math.max(1, Math.ceil(monthTok(tasks) / (P.tps * 3600 * 24 * 30 * P.util))); }
-  function self(tasks) { return replicas(tasks) * P.gpus * P.gpuHr * 24 * 30 + P.ops; }
+  function servingCosts(params) {
+    const tokens = params.ktok * 1000;
+    const capacity = Math.round(params.tps * 86400 * params.util);
+    const replicaCost = Math.round(params.gpus * params.gpuHr * 24 * 30);
+    const blendedPrice = 0.8 * params.pin + 0.2 * params.pout;
+    const unitsPerDollar = 10000;
+    const rate = Math.round(tokens * 30 * blendedPrice / 1e6 * unitsPerDollar);
+    const api = tasks => tasks * rate / unitsPerDollar;
+    const replicas = tasks => Math.ceil(tasks * tokens / capacity);
+    const lastTask = count => Math.floor(count * capacity / tokens);
+    const self = tasks => replicas(tasks) * replicaCost + params.ops;
+    function firstCompetitive(limit) {
+      for (let count = 1; count <= replicas(limit); count++) {
+        const cost = count * replicaCost + params.ops;
+        const required = Math.ceil(cost * unitsPerDollar / rate);
+        const first = Math.max(lastTask(count - 1) + 1, required);
+        if (first <= Math.min(limit, lastTask(count))) return first;
+      }
+      return null;
+    }
+    return {api, self, replicas, lastTask, firstCompetitive};
+  }
   function sl(key, en, zh, min, max, step, f) {
     return TX.slider({ en: en, zh: zh, min: min, max: max, step: step, value: P[key], format: f, onInput: function (v) { P[key] = v; render(); } }).el;
   }
   var usage = h('div', { class: 'calc' }, [h('div', { class: 'calc-title', bi: ['Workload', '负载'] }), h('div', { class: 'calc-controls' }, [
-    sl('tasks', 'tasks per day', '每天任务数', 1, 6, 0.1, function (v) { return Math.round(tasksOf(v)).toLocaleString('en-US'); }),
+    sl('tasks', 'tasks per day', '每天任务数', 0, 6, 0.1, function (v) { return Math.round(tasksOf(v)).toLocaleString('en-US'); }),
     sl('ktok', 'tokens per task (all steps)', '每个任务的 token（所有步骤）', 5, 400, 5, function (v) { return v + 'k'; })])]);
   var apiBox = h('div', { class: 'calc' }, [h('div', { class: 'calc-title', bi: ['API (example prices)', 'API（示例价格）'] }), h('div', { class: 'calc-controls' }, [
     sl('pin', '$ per 1M input tokens', '每 1M 输入 token 的价格', 0.1, 20, 0.1, function (v) { return '$' + v.toFixed(1); }),
     sl('pout', '$ per 1M output tokens', '每 1M 输出 token 的价格', 0.5, 80, 0.5, function (v) { return '$' + v.toFixed(1); })])]);
-  var selfBox = h('div', { class: 'calc' }, [h('div', { class: 'calc-title', bi: ['Self-hosted (example numbers)', '自己 serve（示例数字）'] }), h('div', { class: 'calc-controls' }, [
+  var selfBox = h('div', { class: 'calc' }, [h('div', { class: 'calc-title', bi: ['Self-hosted (example numbers)', '自建服务（示例）'] }), h('div', { class: 'calc-controls' }, [
     sl('gpuHr', '$ per GPU-hour', '每 GPU 小时', 0.5, 10, 0.1, function (v) { return '$' + v.toFixed(1); }),
     sl('gpus', 'GPUs per replica', '每组副本的 GPU 数', 1, 16, 1, function (v) { return String(v); }),
     sl('tps', 'tokens/s per replica', '每组副本每秒 token', 500, 30000, 500, function (v) { return v.toLocaleString('en-US'); }),
@@ -2183,25 +2201,27 @@
   fig.stage.appendChild(h('div', { class: 'ctl-row ac-panels' }, [usage, apiBox, selfBox]));
   var svg = s('svg', { viewBox: '0 0 640 260', role: 'img' });
   fig.stage.appendChild(h('div', { class: 'fig-scroll' }, [svg]));
-  var roApi = TX.readout('API per month', 'API 每月'), roSelf = TX.readout('Self-hosted per month', '自己 serve 每月'), roRep = TX.readout('Replicas needed', '需要几组副本'), roBE = TX.readout('Break-even volume', '两者持平的任务量');
+  var roApi = TX.readout('API per month', 'API 月费'), roSelf = TX.readout('Self-hosted per month', '自建月费'), roRep = TX.readout('Replicas needed', '副本数'), roBE = TX.readout('First volume: self ≤ API', '自建首次持平或更省');
   var caption = h('p', { class: 'fig-caption' });
   var note = h('p', { class: 'fig-note', bi: ['A rough model: input is taken as 80% of tokens; throughput lumps prefill and decode together; replicas run around the clock. Replace every default with your own quotes and measurements before using it for a decision.', '这是粗略模型：假设输入占 80% 的 token；吞吐把 prefill 和 decode 合在一起算；副本全天运行。用它做决定之前，把每个默认值换成你自己的报价和实测。'] });
   fig.foot.appendChild(h('div', { class: 'readouts' }, [roApi.el, roSelf.el, roRep.el, roBE.el]));
   fig.foot.appendChild(caption);
   fig.foot.appendChild(note);
 
-  var X0 = 70, X1 = 620, Y0 = 20, Y1 = 214, XMIN = 1, XMAX = 6;
+  var X0 = 70, X1 = 620, Y0 = 20, Y1 = 214, XMIN = 0, XMAX = 6;
   function sx(x) { return X0 + (x - XMIN) / (XMAX - XMIN) * (X1 - X0); }
   function render() {
-    var ys = [], i, x;
-    for (x = XMIN; x <= XMAX + 1e-9; x += 0.05) ys.push(api(tasksOf(x)), self(tasksOf(x)));
-    var lo = Math.log10(Math.max(1, Math.min.apply(null, ys))), hi = Math.log10(Math.max.apply(null, ys));
-    lo = Math.floor(lo); hi = Math.ceil(hi); if (hi - lo < 2) hi = lo + 2;
-    function sy(v) { return Y1 - (Math.log10(Math.max(1, v)) - lo) / (hi - lo) * (Y1 - Y0); }
+    const {api, self, replicas, lastTask, firstCompetitive} = servingCosts(P);
+    const limit = tasksOf(XMAX);
+    const first = firstCompetitive(limit);
+    const now = Math.round(tasksOf(P.tasks));
+    const lo = Math.floor(Math.log10(Math.max(0.01, Math.min(api(1), self(1)))));
+    const hi = Math.max(lo + 2, Math.ceil(Math.log10(Math.max(api(limit), self(limit)))));
+    function sy(v) { return Y1 - (Math.log10(Math.max(0.01, v)) - lo) / (hi - lo) * (Y1 - Y0); }
     TX.clear(svg);
     svg.appendChild(s('line', { class: 'pc-axis', x1: X0, y1: Y1, x2: X1, y2: Y1 }));
     svg.appendChild(s('line', { class: 'pc-axis', x1: X0, y1: Y0, x2: X0, y2: Y1 }));
-    for (x = XMIN; x <= XMAX; x++) {
+    for (var x = XMIN; x <= XMAX; x++) {
       svg.appendChild(s('text', { class: 'pc-tick', x: sx(x), y: Y1 + 16, 'text-anchor': x === XMAX ? 'end' : 'middle', text: Math.round(tasksOf(x)).toLocaleString('en-US') }));
     }
     svg.appendChild(s('text', { class: 'pc-tick', x: X1, y: Y1 + 32, 'text-anchor': 'end', bi: ['tasks per day (log scale)', '每天任务数（对数刻度）'] }));
@@ -2211,27 +2231,39 @@
     }
     function path(fn) { var d = ''; for (var xx = XMIN; xx <= XMAX + 1e-9; xx += 0.01) d += (d ? ' L' : 'M') + sx(xx).toFixed(1) + ',' + sy(fn(tasksOf(xx))).toFixed(1); return d; }
     svg.appendChild(s('path', { class: 'ac-api', d: path(api) }));
-    svg.appendChild(s('path', { class: 'ac-self', d: path(self) }));
-    svg.appendChild(s('text', { class: 'ac-lapi', x: X1 - 4, y: sy(api(tasksOf(XMAX))) - 6, 'text-anchor': 'end', bi: ['API', 'API'] }));
-    svg.appendChild(s('text', { class: 'ac-lself', x: sx(XMIN) + 6, y: sy(self(tasksOf(XMIN))) - 6, bi: ['self-hosted', '自己 serve'] }));
-    // break-even: the first volume where self-hosting gets cheaper
-    var be = null;
-    for (x = XMIN; x <= XMAX + 1e-9; x += 0.01) if (self(tasksOf(x)) <= api(tasksOf(x))) { be = x; break; }
-    if (be != null) {
-      svg.appendChild(s('line', { class: 'pc-drop', x1: sx(be), y1: Y0, x2: sx(be), y2: Y1 }));
-      svg.appendChild(s('text', { class: 'pc-note', x: sx(be) + 4, y: Y0 + 12, bi: ['break-even', '持平点'] }));
+    let stairs = 'M' + X0 + ',' + sy(self(1));
+    const pixelRatio = tasksOf((XMAX - XMIN) / (X1 - X0));
+    let boundary = lastTask(1) + 1;
+    while (boundary <= limit) {
+      const at = sx(Math.log10(boundary));
+      stairs += ' H' + at.toFixed(2) + ' V' + sy(self(boundary)).toFixed(2);
+      const nextPixel = Math.ceil(boundary * pixelRatio);
+      boundary = lastTask(replicas(nextPixel - 1)) + 1;
     }
-    var now = tasksOf(P.tasks);
-    svg.appendChild(s('circle', { class: 'ac-dot-api', cx: sx(P.tasks), cy: sy(api(now)), r: 5 }));
-    svg.appendChild(s('circle', { class: 'ac-dot', cx: sx(P.tasks), cy: sy(self(now)), r: 5 }));
+    svg.appendChild(s('path', { class: 'ac-self', d: stairs + ' H' + X1 }));
+    svg.appendChild(s('text', { class: 'ac-lapi', x: X1 - 4, y: sy(api(tasksOf(XMAX))) - 6, 'text-anchor': 'end', bi: ['API', 'API'] }));
+    svg.appendChild(s('text', { class: 'ac-lself', x: sx(XMIN) + 6, y: sy(self(tasksOf(XMIN))) - 6, bi: ['self-hosted', '自建'] }));
+    if (first !== null) {
+      const at = sx(Math.log10(first));
+      const nearRight = at > X1 - 98;
+      svg.appendChild(s('line', { class: 'pc-drop', x1: at, y1: Y0, x2: at, y2: Y1 }));
+      svg.appendChild(s('text', { class: 'pc-note', x: at + (nearRight ? -4 : 4), y: Y0 + 12,
+        'text-anchor': nearRight ? 'end' : 'start', bi: ['self ≤ API', '自建 ≤ API'] }));
+    }
+    const marker = sx(Math.log10(now));
+    svg.appendChild(s('circle', { class: 'ac-dot-api', cx: marker, cy: sy(api(now)), r: 5 }));
+    svg.appendChild(s('circle', { class: 'ac-dot', cx: marker, cy: sy(self(now)), r: 5 }));
     var a = api(now), b = self(now);
-    roApi.set(fmt$(a));
-    roSelf.set(fmt$(b));
+    const monthlyCost = amount => '$' + amount.toLocaleString('en-US', {maximumFractionDigits: 4});
+    roApi.set(monthlyCost(a));
+    roSelf.set(monthlyCost(b));
     roRep.set(String(replicas(now)));
-    roBE.set(be == null ? t('none in range', '范围内没有') : Math.round(tasksOf(be)).toLocaleString('en-US') + t(' / day', ' / 天'));
+    roBE.set(first === null ? t('none in range', '范围内没有') : first.toLocaleString('en-US') + t(' / day', ' / 天'));
     TX.bi(caption,
-      (a < b ? 'At this volume the API is cheaper: self-hosting pays a fixed floor of GPUs that run all day plus the people who run them, whether or not traffic arrives. ' : 'At this volume self-hosting is cheaper: the fixed floor is spread over enough tokens. ') + 'Cost is only one axis: the capability gap, latency, data rules, and whether you need to fine-tune usually decide first.',
-      (a < b ? '在这个量级上 API 更便宜：自己 serve 有一块固定的底，全天运行的 GPU 加上维护它的人，不管有没有流量都要付。' : '在这个量级上自己 serve 更便宜：固定成本被足够多的 token 摊薄了。') + '成本只是一个维度：能力差距、延迟、数据合规、要不要微调，往往先一步决定了答案。');
+      (a === b ? 'Both options cost the same here. ' : a < b ? 'The API costs less here. ' : 'Self-hosting costs less here. ') +
+      'Adding a replica can put the API back in the lead. The marker shows the first daily task count where self-hosting costs no more. Compare quality, latency, data constraints and fine-tuning needs too.',
+      (a === b ? '当前用量下，两者成本相同。' : a < b ? '当前用量下，API 更便宜。' : '当前用量下，自建更便宜。') +
+      '每加一组副本，API 都可能重新占优。虚线标的是自建成本第一次不高于 API 时的日任务量。选型还要看质量、延迟、数据要求和微调需求。');
     svg.setAttribute('aria-label', t(caption.textContent, caption.textContent));
   }
   render();

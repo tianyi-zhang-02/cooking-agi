@@ -170,6 +170,8 @@ The cascade has already paid for A. Its $u$ need not equal the router's. Real re
 
 Defaults are replaceable assumptions. This model combines prefill and decode throughput and assumes replicas run continuously. It does not simulate queues, peak provisioning, cache hits, or service-level requirements. It illustrates a cost curve, not a quote or capacity plan.
 
+Set the output price to USD 5 per million tokens and leave the other defaults alone. One additional task per day adds USD 6.12 to the monthly API bill. A single replica costs USD 26,400 a month including operations and can handle 4,320 tasks per day. Since $26{,}400/6.12\approx 4{,}313.73$, self-hosting costs less from 4,314 to 4,320 tasks per day. At 4,321 the second replica brings the monthly bill to USD 40,800. The API is cheaper again, for a while.
+
 <!-- widget:tx-agent-cost -->
 
 </details>

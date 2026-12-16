@@ -72,14 +72,16 @@ scores = [[2.0, -2.0], [-2.0, 2.0]]
 assert math.isclose(siglip_loss(scores), 2 * math.log1p(math.exp(-2)))
 ```
 
-The code treats only diagonal pairs as positives to check the formula. If two captions fit but one is labeled negative, SigLIP still pushes its score down. To avoid these false negatives, mark all known matches as positives or exclude duplicate captions when sampling.
+The code treats only diagonal pairs as positives to check the formula. If two captions fit but one is labeled negative, its loss term still encourages a lower score for that pair. To avoid these false negatives, mark all known matches as positives or exclude duplicate captions when sampling.
 
 <details markdown="1">
 <summary>One step deeper: what do the gradient and bias do?</summary>
 
-For a binary label $q\in\{0,1\}$, the derivative of an unnormalized pair loss is $\sigma(z)-q$. Gradient descent raises an under-scored positive and lowers an over-scored negative. The full objective also applies $1/B$.
+For a binary label $q\in\{0,1\}$, the derivative of one pair's loss with respect to its logit $z$ is $\sigma(z)-q$. The full objective scales that contribution by $1/B$. **If we treat this logit as an independent variable**, gradient descent raises a positive pair's score and lowers a negative pair's score. In training, other pairs also contribute gradients to the shared parameters, so an individual score can move in the opposite direction.
 
-If all similarities are temporarily zero and only a common bias is learned, one positive and $B-1$ negatives per row give $B\sigma(b)-1=0$. Thus $b=-\log(B-1)$ for $B>1$. This simplified derivation explains class balance; it does not prescribe official initialization or the final trained bias. Changing the sampled negative ratio changes the calculation.
+Hold all similarities at zero and update only the shared bias $b$. Each row has one positive and $B-1$ negatives. Summing within rows and averaging across rows gives $\partial L/\partial b=B\sigma(b)-1$. With $B=4$ and $b=0$, the gradient is $4\times0.5-1=1$. Gradient descent reduces $b$, so **even the positive pairs' scores fall**.
+
+When does the bias stop changing? Setting $B\sigma(b)-1=0$ gives $b=-\log(B-1)$ for $B>1$. This simplified derivation explains class balance; it does not prescribe official initialization or the final trained bias. Changing the sampled negative ratio changes the calculation.
 
 </details>
 

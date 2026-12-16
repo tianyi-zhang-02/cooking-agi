@@ -42,6 +42,8 @@ def causal_mha(x, Wq, Wk, Wv, Wo, h):
 
 
 def causal_gqa(x, Wq, Wk, Wv, Wo, h, g):
+    if h <= 0 or g <= 0 or h % g:
+        raise ValueError("Each KV head needs the same positive number of query heads")
     q, k, v = split(x @ Wq, h), split(x @ Wk, g), split(x @ Wv, g)
     k, v = k.repeat(h // g, axis=0), v.repeat(h // g, axis=0)   # K/V head j serves query heads j*h/g ... (j+1)*h/g - 1
     s = q @ k.transpose(0, 2, 1) / np.sqrt(q.shape[-1])

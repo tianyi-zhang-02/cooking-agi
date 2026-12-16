@@ -62,6 +62,22 @@ def zero_loss_example():
     return loss.item(), gradient.item(), next_probability.item()
 
 
+def masked_reduction_example():
+    valid = torch.tensor([[True, False, False], [True, True, True]])
+    current = torch.full(valid.shape, math.log(0.5), dtype=torch.float64)
+    current[~valid] = math.nan
+    current.requires_grad_()
+    old = current.detach().clone()
+    advantages = current.new_tensor([1.0, -1.0])
+    losses = {}
+    for reduction in ("sequence", "token"):
+        loss = masked_policy_loss(current, old, advantages, valid, reduction)
+        gradient, = torch.autograd.grad(loss, current)
+        assert torch.isfinite(gradient).all() and (gradient[~valid] == 0).all()
+        losses[reduction] = loss.item()
+    return losses
+
+
 def clipping_example():
     current = torch.tensor([0.7, 0.3, 0.3, 0.7], dtype=torch.float64).log().requires_grad_()
     old = torch.full_like(current, math.log(0.5))
@@ -100,7 +116,11 @@ def shared_parameter_example():
 
 def main():
     loss, gradient, probability = zero_loss_example()
+    assert math.isclose(loss, 0, abs_tol=1e-12) and math.isclose(gradient, -0.5)
     print(f"zero loss: {loss:.6f}; gradient: {gradient:.6f}; next p: {probability:.6f}")
+    masked = masked_reduction_example()
+    assert masked == {"sequence": 0.0, "token": 0.5}
+    print("masked losses:", masked)
     losses, gradients = clipping_example()
     print("clipped losses:", losses.tolist())
     print("log-prob gradients:", gradients.tolist())

@@ -118,7 +118,17 @@ $$
 \log P(c\mid P,x)=\sum_j\log P(c_j\mid P,x,c_{<j}).
 $$
 
-One option is to use labels such as `A/B/C` that each occupy one token in the actual generation context, then map them to the business categories. This removes differences in label length, but not the model's preferences for particular letters. Check whether changing the label mapping changes the results.
+This score tells us how likely the output is to **start** with a label. When one label is a prefix of another, scoring a complete answer also requires the probability of stopping at the end of the label (EOS):
+
+$$
+\log P(c,\mathrm{EOS}\mid P,x)
+=\sum_j\log P(c_j\mid P,x,c_{<j})
++\log P(\mathrm{EOS}\mid P,x,c).
+$$
+
+Suppose the labels are `a` and `a b`. The first token is always `a`. Next the model stops with probability 0.1 or produces `b` with probability 0.9, then always stops. Scoring prefixes favors `a` by 1 to 0.9. Scoring complete answers favors `a b` by 0.9 to 0.1.
+
+What if the interface reads only the first token? Both labels start with `a`, so it can't tell them apart. Give each class a distinct one-token code instead, say `A` for `a` and `B` for `a b`. Check that each code takes one token after the actual prompt, then compare their first-step probabilities. This removes the length difference, but the model may still favor one letter. Swap the codes and check whether the predictions change.
 
 ### Constrained decoding {#constrained-decoding}
 

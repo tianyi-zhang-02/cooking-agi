@@ -70,11 +70,17 @@ $\delta_t$ 是 **temporal-difference error**（时序差分误差）：新观察
 
 沿用上面那条回答：$\delta_0=-0.1+0.6-0.5=0$，$\delta_1=-0.1+0.8-0.6=0.1$，$\delta_2=0.9+0-0.8=0.1$。三项相加是 0.2，正好等于 $G_0-V(s_0)$：$\gamma=1$ 时，中间的估值逐项抵消。只拿 $\delta_t$ 当 advantage，是 GAE 取 $\lambda=0$ 的一端；把后面的 $\delta$ 全部加起来，是 $\lambda=1$ 的一端，也就是上表的 Monte Carlo 优势。
 
-策略梯度的核心因此可以写成：
+把一条回答里各个位置的贡献加起来，才得到这条轨迹的策略梯度估计。设目标是从起点算的期望回报 $J(\theta)=\mathbb E_\tau[G_0]$。这里先从固定的问题分布抽题，再由当前策略生成完整轨迹 $\tau$，其中有 $T$ 个动作。先看奖励规则不依赖策略参数的情形：
 
-$$\nabla_\theta J(\theta)\approx\mathbb E\left[\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\hat A_t\right].$$
+$$
+\nabla_\theta J(\theta)\approx
+\mathbb E_\tau\left[\sum_{t=0}^{T-1}\gamma^t
+\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\hat A_t\right].
+$$
 
-$\hat A_t>0$ 时，提高这次采样动作的概率；$\hat A_t<0$ 时，降低它。这个公式只对实际采样到的位置求和；但在同一状态下，softmax 的各项共享归一化：采样 log-prob 对 logits 的梯度是 $e_a-\pi$。advantage 为正时，直接沿这个梯度更新 logits，会抬高采样 token 的 logit、压低其他 logits。但概率还要一起归一化，不能据此说其他概率都会下降。
+$G_t$ 从第 $t$ 步才开始折扣，所以还要乘 $\gamma^t$，把这一步的贡献折算到起点。上例不折扣，$\gamma=1$。若只从这条轨迹中均匀抽一个位置，抽到的那一项平均起来是全轨迹之和的 $1/T$。例如两个位置对同一个参数各贡献 1，求和是 2，抽一个的期望是 1。要估计总和，就把抽到的项乘以这条轨迹的长度 $T$。
+
+单看某个位置，$\hat A_t>0$ 时，这一项鼓励提高采样动作的概率；$\hat A_t<0$ 时则相反。在同一状态下，softmax 的各项共享归一化：采样 log-prob 对 logits 的梯度是 $e_a-\pi$。advantage 为正时，直接沿这个梯度更新 logits，会抬高采样 token 的 logit、压低其他 logits。但概率还要一起归一化，不能据此说其他概率都会下降。
 
 例如，从 `[0.2, 0.7, 0.1]` 出发，采样第一个 token，取 advantage 为 1、logit 更新步长为 0.1，得到的概率约为 `[0.22374, 0.67402, 0.10224]`。第三个概率也上升了；在这个直接更新 logits 的例子里，下降的是未采样 token 的概率总和。共享参数还会把影响带到其他状态。
 

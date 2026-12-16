@@ -249,7 +249,7 @@ assert abs(loss.item()) < 1e-12
 assert abs(theta.grad.item() + 0.5) < 1e-12
 ```
 
-这段只检查第一次更新，省略尚未生效的 clipping。配套 [CPU 脚本](code/policy_gradient_checks.py)另用完整 `min + clamp` 目标验证相同结果，并检查梯度、mask 和归一化。没有调用模型、采样服务或 GPU。
+这段只看第一次更新，ratio 是 1，裁剪还没起作用。配套的 [PyTorch CPU 脚本](code/policy_gradient_checks.py)用完整的 `min + clamp` 目标核对 loss 和梯度。它还会跑下面那对长短回答：把填充位放上 `NaN`，确认这些位置的梯度是 0。先按回答平均，loss 是 0；按有效 token 平均，loss 是 0.5。不需要模型、采样服务或 GPU。
 
 </details>
 

@@ -41,13 +41,33 @@ class ServingCapacityTests(unittest.TestCase):
         self.assertAlmostEqual(step(0, 512) * 1e3, 22.3, places=1)
         self.assertGreater(step(0, 512), values["WEIGHTS"] / values["BW"] * 5)
 
-    def test_ceiling_table(self):
-        step, ceiling = self.values["step_s"], self.values["ceiling"]
-        for slots, share, total, rate in ((2, 169.3, 191.7, 5.2), (8, 50.4, 72.7, 13.7),
-                                          (16, 30.6, 52.9, 18.9), (32, 20.7, 43.0, 23.3)):
-            self.assertAlmostEqual(128 * step(slots) / slots * 1e3, share, places=1)
-            self.assertAlmostEqual((step(0, 512) + 128 * step(slots) / slots) * 1e3, total, places=1)
-            self.assertAlmostEqual(ceiling(slots), rate, places=1)
+    def test_serial_baseline_counts_first_token_in_prefill(self):
+        step, serial_rate = self.values["step_s"], self.values["serial_rate"]
+        for slots, share, total, rate in ((2, 168.0, 190.3, 5.3), (8, 50.0, 72.3, 13.8),
+                                          (16, 30.4, 52.7, 19.0), (32, 20.5, 42.8, 23.3)):
+            self.assertAlmostEqual(127 * step(slots) / slots * 1e3, share, places=1)
+            self.assertAlmostEqual(1e3 / serial_rate(slots), total, places=1)
+            self.assertAlmostEqual(serial_rate(slots), rate, places=1)
+            for language in ("", ".en"):
+                source = (ROOT / f"{PAGE}{language}.md").read_text()
+                self.assertIn(f"| {slots} | {share} ms | 22.3 ms | {total} ms | {rate}", source)
+
+    def test_one_output_needs_no_decode_round(self):
+        original = self.values["N_OUT"]
+        try:
+            self.values["N_OUT"] = 1
+            samples = self.values["ttft_samples"](10000, 1, n=3)
+            self.assertEqual([missed for _, missed in samples], [0, 0, 1])
+            self.assertAlmostEqual(1 / self.values["serial_rate"](8), self.values["step_s"](0, 512))
+        finally:
+            self.values["N_OUT"] = original
+
+    def test_waiting_time_and_missed_rounds_are_distinct(self):
+        samples = self.values["ttft_samples"](12.5, 8)
+        self.assertEqual(len(samples), 2700)
+        self.assertEqual(sum(missed >= 2 for _, missed in samples), 1583)
+        self.assertIn("near 1 s: 3.1 to 3.7 req/s", self.output.getvalue())
+        self.assertIn("near 1 s: 11.3 to 12.8 req/s", self.output.getvalue())
 
     def test_seed_zero_crossings_quoted_in_the_text(self):
         p99 = self.values["ttft_p99"]
@@ -55,13 +75,12 @@ class ServingCapacityTests(unittest.TestCase):
         self.assertAlmostEqual(p99(4, 2), 1.25, places=2)
         self.assertAlmostEqual(p99(12.5, 8), 0.90, places=2)
         self.assertAlmostEqual(p99(13, 8), 1.25, places=2)
-        self.assertIn("2 slots: ceiling 5.2 req/s", self.output.getvalue())
+        self.assertIn("2 slots: serial baseline 5.3 req/s", self.output.getvalue())
 
-    def test_more_slots_keep_more_of_the_ceiling(self):
-        p99, ceiling = self.values["ttft_p99"], self.values["ceiling"]
-        # at 80% of each ceiling, two slots already miss the 1 s target and eight do not
-        self.assertGreater(p99(0.8 * ceiling(2), 2), 1.0)
-        self.assertLess(p99(0.8 * ceiling(8), 8), 1.0)
+    def test_more_slots_keep_more_of_the_serial_baseline(self):
+        p99, baseline = self.values["ttft_p99"], self.values["serial_rate"]
+        self.assertGreater(p99(0.8 * baseline(2), 2), 1.0)
+        self.assertLess(p99(0.8 * baseline(8), 8), 1.0)
 
 
 if __name__ == "__main__":

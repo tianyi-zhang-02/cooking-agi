@@ -67,7 +67,9 @@ The **shoot** in the name is planning: the network outputs a cost map in BEV, "s
 
 <!-- paper-figure:bevformer-arch -->
 
-Use the same camera as before: the cell centred at $(12,3)$ satisfies $3=0.25\times12$, so it lies exactly on the ray from before and projects to the same pixel. $(4,1)$, $(8,2)$ and $(16,4)$ all project to the same column too. If each cell just copied that pixel's feature, all 4 cells would get the identical thing: the ambiguity along the ray has not gone away, it has moved. What separates them: the same cell is seen by another camera, or at the next time step from another angle; reference points at different heights project to different pixel rows, and a car body and the road surface look different at different heights; and the attention weights themselves are learned.
+Project the 4 points sampled in the lift step back into the same camera. All four, $(4,1)$, $(8,2)$, $(12,3)$ and $(16,4)$, satisfy $y/x=0.25$, so they project to the same image column. That column alone cannot tell us their depths. The 4 points occupy only 3 cells: on the 8 m grid, $(8,2)$ and $(12,3)$ both fall in $[8,16)\times[0,8)$, centred at $(12,4)$. Project the centre instead and $y/x=4/12=1/3$, a different column.
+
+BEVFormer's 4 reference points sit at **different heights on the same pillar**, not at 4 depths along a camera ray. They can project to different image rows and pick up cues from the car body and road surface. Other cameras and nearby frames can supply different viewpoints, and the model learns attention weights to combine these cues.
 
 | Comparison | Lift-splat (push) | BEV query (pull) |
 | --- | --- | --- |

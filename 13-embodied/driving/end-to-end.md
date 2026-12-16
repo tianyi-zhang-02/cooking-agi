@@ -106,7 +106,13 @@ $$
 \text{PDMS}=\text{NC}\times\text{DAC}\times\frac{5\,\text{EP}+5\,\text{TTC}+2\,\text{C}}{12}
 $$
 
-NC 是没有自己负责的碰撞，取 0、1/2 或 1；DAC 是没有驶出可行驶区域，取 0 或 1；EP 是行驶进度，在 0 到 1 之间；TTC 是碰撞时间没有低于阈值，C 是舒适，都取 0 或 1（[指标文档](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md)）。算一次：NC=DAC=1，EP=0.8，TTC=C=1，PDMS $=(4+5+2)/12\approx0.917$，论文里写成 91.7。若像第 2 篇的候选 A 那样离前车太近、TTC=0，PDMS 降到 $(4+0+2)/12=0.5$；若驶出路面、DAC=0，其他项再好也是 0。这和第 2 篇的结构一样：硬约束相乘，软项加权平均。
+NC 衡量自车是否发生有责碰撞，取 0、1/2 或 1；DAC 表示是否留在可行驶区域内，取 0 或 1；EP 是行驶进度，在 0 到 1 之间。公式里的 TTC 是碰撞时间检查的**得分**，不是秒数。它和舒适度 C 都取 0 或 1（[指标文档](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md)）。
+
+**4 s 是模拟时长，不是每次检查向前看的时长。** 按[论文](https://arxiv.org/pdf/2406.15349#page=4)的 10 Hz 设置，[v1 评分代码](https://github.com/autonomousvision/navsim/blob/v1.0/navsim/planning/simulation/planner/pdm_planner/scoring/pdm_scorer.py#L424-L496)在每个模拟时刻保持自车当前速度和航向，分别外推 0、0.3、0.6、0.9 s，检查自车轮廓是否与对应时刻的其他物体相交。只要有一次相交符合扣分条件，整条轨迹的 TTC 得分就从 1 变成 0。
+
+沿用第 2 篇的候选 A，把车距当作两车保险杠之间的净距。两车同向匀速行驶，4 s 末净距最小，为 14 m，仍以 4 m/s 缩短。此时距碰撞还有 $14/4=3.5$ s；即使外推到最远的采样点，仍相隔 $14-4\times0.9=10.4$ m。这辆前车不会触发扣分。
+
+单看各项得分怎样影响结果：设 NC=DAC=1，EP=0.8，TTC=C=1，PDMS $=(4+5+2)/12\approx0.917$，按百分制写成 91.7。换一条轨迹，假设只有 TTC 得分变成 0，PDMS 就降到 $(4+0+2)/12=0.5$；若驶出可行驶区域、DAC=0，其他项再好也得 0 分。这和第 2 篇的结构一样：硬约束相乘，软项加权平均。
 
 论文 navtest 上的 PDMS：人类 94.8，TransFuser 84.0，UniAD 83.4，只用自车状态的 MLP 65.6，匀速外推 20.6。在这里，只看自车状态的方法明显落后，nuScenes L2 上看不出这一点。论文也写明了自己的局限：不模拟其他车的反应，不看误差累积，不含红绿灯和停车标志规则，建议同时跑 CARLA。
 

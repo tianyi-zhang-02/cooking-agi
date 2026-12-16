@@ -87,6 +87,15 @@ class VlmFamilyNotesTests(unittest.TestCase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 calculate(*values)
 
+    def test_shift_never_predicts_an_answer_from_padding(self):
+        calculate = example_namespace("vlm-finetuning")["answer_labels"]
+        with self.assertRaises(ValueError):
+            calculate([0, 7], [False, True], [False, True], [False, False])
+        self.assertEqual(calculate([0, 7, 2], [False, True, True], [False, True, True],
+                                   [False] * 3), [-100, -100, 2])
+        self.assertEqual(calculate([0, 30, 7], [False, False, True], [False, True, True],
+                                   [False] * 3), [-100, -100, 7])
+
     def test_vlm_loss_guidance_identifies_version_guard_and_alternative(self):
         for suffix in (".md", ".en.md"):
             source = (FOLDER / ("vlm-finetuning" + suffix)).read_text()

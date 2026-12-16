@@ -52,11 +52,13 @@ All hand-worked numbers are teaching examples, not measurements of any model.
 
 ## What has settled and what is still moving
 
+At a fixed budget, $C\approx 6ND$ means doubling the parameter count $N$ leaves room for half as many training tokens $D$. Doubling both takes four times the compute. The first row below asks a different question: as the budget grows, how does the best allocation change?
+
 Each cell points to a dated public record. The "signals" column says what kind of result would change the picture; it is not a prediction.
 
 | Settled | Still moving | Signals to watch next |
 | --- | --- | --- |
-| At a fixed training budget, parameters and data grow in roughly equal proportion: Chinchilla's three approaches give 0.46–0.50, and replication and refitting give about 20 tokens per parameter | The ratio moves with data quality, tokenizer and recipe: DeepSeek LLM got 0.450–0.578 on three datasets | Published raw IsoFLOP data and confidence intervals, not just a fitted line |
+| As training budgets grow, optimal model size and data tend to grow together. The three fits in [Chinchilla, Table 2](https://arxiv.org/pdf/2203.15556#page=8) give $N_{\rm opt}\propto C^a$ with $a=0.46$–$0.50$. The often quoted 20 tokens per parameter is a ratio $D/N$ in a particular setting | Even the slope can change with the data. [DeepSeek LLM, Table 4](https://arxiv.org/pdf/2401.02954#page=12) measures size by model compute per token and finds scaling exponents of 0.450, 0.524 and 0.578 on three datasets. The tokenizer and training recipe also matter when comparing ratios | Published raw IsoFLOP data and confidence intervals, not just a fitted line |
 | Models meant for deployment are trained far past compute-optimal: Llama 3 8B at about 1,900 tokens per parameter, Qwen3's small models even more | How loss flattens at extreme ratios: Sardana et al. found that fits on typical ratios overestimate the gain | Systematic measurements at thousands of tokens per parameter |
 | Under the standard parametrization the optimal learning rate moves with width, and µP makes it transferable across width | Transfer across depth, batch size and training length; Everett et al. found that the standard parametrization with per-layer learning-rate rules also transfers | Large-scale, public comparisons of µP against other parametrizations |
 | Cosine must match the run length; a short WSD cooldown matches it | Whether the critical batch size tracks data size or loss: Zhang et al. and Bergsma et al. fit differently from Kaplan and DeepSeek LLM | Comparing, on one recipe, the prediction error of batch fits against $C$ versus against $D$ |

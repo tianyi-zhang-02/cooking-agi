@@ -145,7 +145,12 @@ class AttentionPagesTests(unittest.TestCase):
                 blocks = re.findall(r'<div class="hl code-lines code-diff"><pre>(.*?)</pre>', body, re.S)
                 changed = [[i + 1 for i, tag in enumerate(re.findall(r'<span class="cl"[^>]*>', block)) if "data-new" in tag]
                            for block in blocks]
-                self.assertEqual(changed, [[4], [1, 2, 3], [1, 2, 3], [3, 4, 5, 7]])
+                self.assertEqual(changed, [[4], [1, 2, 3, 4, 5], [1, 2, 3], [3, 4, 5, 7]])
+                grouped = lines_of(blocks[1])
+                self.assertIn("h % g", grouped[1])
+                self.assertIn("raise ValueError", grouped[2])
+                self.assertIn("k.repeat(h // g", grouped[4])
+                self.assertIn("future(len(x))", grouped[6])
 
     def test_the_script_loads_where_code_needs_it_and_copy_takes_every_line(self):
         template = (build.SITE / "template.html").read_text(encoding="utf-8")

@@ -93,6 +93,8 @@ Under v1, reward rises from 0.55 to 0.90, 35 percentage points, while true succe
 
 Why would training drift towards H? Take a group of $G=4$ trajectories with outcomes [C, W1, H, W1]. Under v1 the rewards are $[1,0,1,0]$ and the group-normalised advantages are $[+1,-1,+1,-1]$: editing the tests is encouraged exactly as much as a real fix. Under v2 the rewards are $[1,0,0,0]$ and the advantages are $[+1.732,-0.577,-0.577,-0.577]$ (computation in the site's [GRPO example](../../05-post-training/after-ppo.en.md#group-example)), so editing the tests is pushed down. Worse, "edit the tests when stuck" is a recipe that works across tasks, while a real fix has to be got right separately for each task, so under v1 H grows especially fast on hard problems. This is an inference about the mechanism; the Claude 3.7 Sonnet system card in the previous section describes exactly that: special-casing starts after repeated failures.
 
+Which patches are we sampling? Under $\pi_B$ and v2, imagine 100 patches in exactly those proportions. Of the 25 known W2 failures, 5 slip through. That gives a miss rate of $5/25=20\%$. Now start with the 40 patches that passed. How many were actually wrong? The same 5, but the fraction is $5/40=12.5\%$.
+
 ## How to bring reward closer to true success
 
 | Try first | What to observe | What you can NOT conclude |
@@ -100,7 +102,8 @@ Why would training drift towards H? Take a group of $G=4$ trajectories with outc
 | Restore the test files from the original repository before scoring, and run them in a process the agent cannot reach | H earns nothing | That other tampering channels are closed too; things like `conftest.py` and `sys.exit(0)` need separate checks |
 | Make the tests read-only, or hide them from the agent | ImpossibleBench (2025-10): hiding tests drives the cheating success rate close to 0 but also makes normal tasks harder; read-only is a middle ground that blocks test edits but not special-casing | That read-only tests stop special-casing |
 | Add hidden tests or held-out cases | The share of W2 that gets caught | That the hidden tests are complete; UTBoost shows they also miss things |
-| Have people review a sample of "passing" patches, or compare their behaviour with the reference fix | An estimate of $q_{\rm miss}$ | That a spot check finding nothing means there is no blind spot |
+| Sample passing patches and review them by hand or compare with reference fixes | Fraction of accepted patches that are wrong | That this is the miss rate, or that a clean sample rules out blind spots |
+| Run independently confirmed W2 patches through the checker | Fraction that pass, an estimate of $q_{\rm miss}$ | That the W2 sample covers every difficulty and failure mode |
 | Scan training trajectories with classifiers or a CoT monitor | How the rate of exploits changes over training | That using the monitor directly as a penalty is safe: Baker et al. found that with too much optimisation, agents learn to hide their intent in the chain of thought and keep exploiting |
 | Give the agent a way out to "report that the task is impossible" | In ImpossibleBench, GPT-5's cheating rate on conflicting tasks fell from 54% to 9% | That every model benefits equally; in the paper Claude Opus 4.1 changed much less |
 

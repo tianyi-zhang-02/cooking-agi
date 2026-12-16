@@ -85,19 +85,30 @@ $$
 T_{\text{step}}(n)=\max\big(4.18\ \text{ms},\;n\times0.01415\ \text{ms}\big)
 $$
 
-The equation displays rounded values; the tables and code below use the unrounded constants, giving a crossover at about 295.167 positions. Below it, reading the weights dominates and extra positions are nearly free; above it, compute dominates. First, consider a teaching estimate for one request with a 512-token prompt and 256 generated tokens:
+The equation displays rounded values; the tables and code below use the unrounded constants, giving a crossover at about 295.167 positions. Below it, reading the weights dominates and extra positions are nearly free; above it, compute dominates. First, consider a teaching estimate for one request with a 512-token prompt and 256 generated tokens.
+
+Stop the clock when the last token is ready. AR samples token one from the prefill logits, leaving 255 decode steps for 256 tokens. Block diffusion also pays for prompt prefill, but still has to denoise the first block. Whole-sequence diffusion recomputes the prompt at each step, so it has no separate prefill charge. The table first assumes that cache writes need no separate forward pass.
 
 | Scheme | Positions per step | Lower bound per step | Steps | Total time | Relative to AR |
 | --- | --- | --- | --- | --- | --- |
-| AR + KV cache | 1 (plus one 512-token prefill, 7.24 ms) | 4.18 ms | 256 | 1,076 ms | 1× |
+| AR + KV cache | 1 (plus one 512-token prefill, 7.24 ms) | 4.18 ms | 255 | 1,072 ms | 1× |
 | Whole-sequence diffusion, no cache, 1 per step | 768 | 10.87 ms | 256 | 2,782 ms | 0.39× |
-| Same, 4 per step | 768 | 10.87 ms | 64 | 696 ms | 1.55× |
-| Blocks $G=32$ + prefix cache, 1 per step | 32 | 4.18 ms | 256 | 1,076 ms | 1.0× |
+| Same, 4 per step | 768 | 10.87 ms | 64 | 696 ms | 1.54× |
+| Blocks $G=32$ + prefix cache, 1 per step | 32 | 4.18 ms | 256 | 1,076 ms | 0.996× |
 | Same, 4 per step | 32 | 4.18 ms | 64 | 275 ms | 3.9× |
 
-In this estimate, every uncached step recomputes 768 positions, past the 295 mark, so its time bound is 2.6 times that of an AR step. At one token per step, the total time bound is also 2.6 times AR's. With blocks and a cache, each step computes only 32 positions, so weight reads still determine the time bound; committing 4 tokens per step gives an estimated speed close to 4 times AR's. If each finished block gets one extra forward pass to write the cache (as DiffusionGemma does), 8 blocks add $8\times4.18=33$ ms, giving a total time bound of 308 ms and an estimated speedup of about 3.5 times.
+AR takes $7.245+255\times 4.1766\approx 1072.28$ ms. One more forward pass would bring it to about 1,076 ms and cache the last token too. The table measures time to the answer, so it excludes that pass.
 
-Now many concurrent requests (still the teaching model, decode phase only, block diffusion with $G=32$, $\tau=4$):
+In this estimate, every uncached step recomputes 768 positions, past the 295 mark, so its time bound is 2.6 times that of an AR step. At one token per step, the total time bound is about 2.59 times AR's. With blocks and a cache, each step computes only 32 positions, so weight reads still determine the time bound; committing 4 tokens per step gives an estimated speed close to 4 times AR's.
+
+**What if writing the cache takes a separate forward pass?** Our example has 8 blocks and 8 denoising steps per block, or 64 steps in all. Block 2 needs the cached first block, block 3 needs the first two, and so on. If these writes cannot overlap with denoising, the time depends on when you stop the clock:
+
+- **Answer ready:** No block follows block 8, so only 7 cache writes are on the path to the answer. They add about 29 ms, for a total of **304 ms**, a **3.53×** speedup over AR at 1,072 ms.
+- **Cache ready for continued generation:** Include the last write too. The 8 writes add about 33 ms, for a total of **308 ms**. AR also needs to cache its last token, so compare against 1,076 ms, for about a 3.5× speedup.
+
+This example borrows the [block commit mechanism from DiffusionGemma](https://developers.googleblog.com/diffusiongemma-the-developer-guide/), not its block size. We use 32 tokens per block here; DiffusionGemma uses 256.
+
+Now many concurrent requests (still the teaching model, decode phase only, no separate cache writes, block diffusion with $G=32$, $\tau=4$):
 
 | Concurrent requests | AR positions per step | AR throughput bound | Diffusion positions per step | Diffusion throughput bound |
 | --- | --- | --- | --- | --- |
@@ -115,8 +126,16 @@ W = 1.4e10 / 3.352e12 * 1e3      # reading the weights once: 4.18 ms
 C = 1.4e10 / 989.4e12 * 1e3      # compute per position: 0.01415 ms
 step = lambda n: max(W, n * C)   # lower bound for one forward pass over n positions
 prefill = step(512)              # 7.24 ms
-print(round(prefill + 256 * step(1)), round(256 * step(768)), round(64 * step(768)))  # 1076 2782 696
-print(round(prefill + 64 * step(32)), round(prefill + 72 * step(32)))     # 275 308 (the latter with 8 cache writes)
+output_tokens = 256
+ar_time = prefill + (output_tokens - 1) * step(1)
+print(round(ar_time), round(256 * step(768)), round(64 * step(768)))
+print(round(prefill + 256 * step(32)))
+block_size = 32
+blocks = output_tokens // block_size
+denoise_time = prefill + (output_tokens // 4) * step(block_size)
+answer_time = denoise_time + (blocks - 1) * step(block_size)
+cache_ready = answer_time + step(block_size)
+print(round(denoise_time), round(answer_time), round(cache_ready))
 for b in (1, 8, 64, 295):
     print(b, round(b / step(b) * 1e3), round(4 * b / step(32 * b) * 1e3))  # AR and diffusion tok/s at concurrency b
 ```

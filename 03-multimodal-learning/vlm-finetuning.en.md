@@ -77,13 +77,13 @@ def answer_labels(token_ids, answer_mask, attention_mask, image_mask):
     masks = (*answer_mask, *attention_mask, *image_mask)
     if any(type(value) is not bool for value in masks):
         raise ValueError("masks must contain booleans")
-    labels = [
-        token if answer and visible and not image else -100
-        for token, answer, visible, image in zip(
-            token_ids, answer_mask, attention_mask, image_mask
-        )
-    ]
-    if not any(label != -100 for label in labels[1:]):
+    labels = [-100] * len(token_ids)
+    for pos in range(1, len(token_ids)):
+        if not (attention_mask[pos - 1] and attention_mask[pos]):
+            continue
+        if answer_mask[pos] and not image_mask[pos]:
+            labels[pos] = token_ids[pos]
+    if not any(label != -100 for label in labels):
         raise ValueError("no target survives the causal shift")
     return labels
 
@@ -97,6 +97,8 @@ assert labels == [-100, -100, -100, -100, 40, 2, -100]
 ```
 
 This is a mask example, not a production collator. A chat template determines real answer spans; splitting on a guessed string is unreliable. A causal LM usually shifts once inside the model or loss: logits at position 3 predict label 4. Do not shift in both preprocessing and the model.
+
+Why check the previous position too? With left padding, `[PAD, answer]` leaves a visible answer, but the logits that would predict it come from PAD. There is no usable target. In `[PAD, start, answer]`, the start marker has no loss of its own, yet its logits can predict the answer. This example assumes one sequence per row. For packed sequences, check segment boundaries too.
 
 With two supervised positions, the loss is:
 

@@ -1,3 +1,4 @@
+import itertools
 import json
 import math
 
@@ -7,6 +8,20 @@ def rloo_advantages(rewards):
         raise ValueError("Expected at least two finite rewards")
     total = math.fsum(rewards)
     return [reward - (total - reward) / (len(rewards) - 1) for reward in rewards]
+
+
+def bernoulli_gradient_example():
+    probability, group_size = 0.3, 3
+    leave_one_out, inclusive = 0.0, 0.0
+    for actions in itertools.product((0, 1), repeat=group_size):
+        successes = sum(actions)
+        mass = probability ** successes * (1 - probability) ** (group_size - successes)
+        baseline = successes / group_size
+        for action, advantage in zip(actions, rloo_advantages(actions)):
+            score = action - probability
+            leave_one_out += mass * score * advantage / group_size
+            inclusive += mass * score * (action - baseline) / group_size
+    return {"exact": probability * (1 - probability), "rloo": leave_one_out, "group_mean": inclusive}
 
 
 def grouped_advantages(records, group_size):
@@ -107,6 +122,9 @@ def demo_logits():
 
 
 def main():
+    gradients = bernoulli_gradient_example()
+    assert math.isclose(gradients["rloo"], gradients["exact"])
+    assert math.isclose(gradients["group_mean"], 2 * gradients["exact"] / 3)
     records = demo_records()
     expected = {"Q1-0": 0.75, "Q1-1": -0.75, "Q1-2": 0.0,
                 "Q2-0": 0.0, "Q2-1": 0.0, "Q2-2": 0.0}
@@ -119,7 +137,7 @@ def main():
                                  "token_mean": 5 / 3, "fixed_length": 1.25}.items():
         assert math.isclose(reductions[name], expected_value)
     print(json.dumps({"advantages": advantages, "sequence_log_probability": log_probability,
-                      "reductions": reductions}, indent=2))
+                      "reductions": reductions, "expected_gradients": gradients}, indent=2))
 
 
 if __name__ == "__main__":

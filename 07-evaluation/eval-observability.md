@@ -27,32 +27,37 @@
 
 [Agent 可观测性](../06-systems/agent-observability.md)已经讲了 trace 怎样串起模型、检索和工具调用，以及怎样回放和脱敏。这里只问一件事：**为了事后能评估这条请求，必须留下哪些字段？** 也就是能让 judge 或人重新看懂这次回答的条件：哪个 prompt 模板和版本、哪个模型和参数、检索到了什么、调用了哪些工具、输出了什么、花了多少时间和 token，以及用户之后做了什么。
 
-OpenTelemetry（OTel）为这些字段定义了 GenAI 语义约定（semantic conventions）。字段名还在变，所以先说状态，截至 2026-10-15：
+同一批请求，为什么旧面板有数据，新面板却是空的？先看埋点库（instrumentation）发出来的字段，对照它采用的 OpenTelemetry（OTel）GenAI 语义约定。
 
 - 这套约定的状态是 **Development**（OTel 以前把这一级叫 Experimental）。按 [OTel 的版本与稳定性说明](https://opentelemetry.io/docs/specs/otel/versioning-and-stability/#development)，这一级可能有 breaking change，而且“Long-term dependencies SHOULD NOT be taken against signals in Development”，即不应对它建立长期依赖。
-- 核心语义约定从 [v1.42.0](https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.42.0)（2026-06-12）起弃用全部 `gen_ai.*` 定义，迁到独立的 [semantic-conventions-genai 仓库](https://github.com/open-telemetry/semantic-conventions-genai)；从 v1.42.0 到目前最新的 v1.44.0（2026-08-04），核心仓库和 [opentelemetry.io 上的 GenAI 页面](https://opentelemetry.io/docs/specs/semconv/gen-ai/)都只剩“已迁移”的说明。
-- 新仓库截至 2026-10-15 没有任何 release 或 tag，CHANGELOG 只有“Unreleased”，其中已攒下约 10 条 breaking 变更。
+- 从核心约定 [v1.42.0](https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.42.0) 起，`gen_ai.*` 迁到[独立仓库](https://github.com/open-telemetry/semantic-conventions-genai)。2026 年 10 月整理这篇笔记时，新仓库还没有发布版本。
+- 现在可以按独立仓库的 [v0.1.0 发布说明](https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0) 核对迁移。两个仓库各自编号，不能拿 0.1 和 1.41 比大小。升级前，先抓一条测试请求看实际字段。
 
-所以下表分两列：左边是最后一个带完整 GenAI 文档的核心发布 v1.41.0 里的名字（[spans](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-spans.md)、[metrics](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-metrics.md)、[events](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-events.md)；v1.41.1 没有改动这几份文档），右边注明新仓库 main 分支（2026-10-14，未发布）上已知的变化。
+下表保留核心约定 v1.41.0 的对照（[spans](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-spans.md) · [metrics](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-metrics.md) · [events](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-events.md)，v1.41.1 未改这三份文档）。右栏标出新接入推理服务时容易混淆的地方。
 
-| 要记的内容 | v1.41.0 中的名字 | 注意（含 main 上的变化） |
+| 要记的内容 | 旧版字段（核心 v1.41.0） | 使用时注意（含 GenAI v0.1.0 变化） |
 | --- | --- | --- |
 | 操作类型、提供方 | `gen_ai.operation.name`、`gen_ai.provider.name` | 操作取值有 `chat`、`retrieval`、`execute_tool`、`invoke_agent`、`embeddings` 等 |
 | 请求的模型、实际回答的模型 | `gen_ai.request.model`、`gen_ai.response.model` | 规范示例分别是 `gpt-4` 和 `gpt-4-0613`；两者都记，才看得出别名背后换了版本 |
 | 生成参数 | `gen_ai.request.temperature`、`gen_ai.request.top_p`、`gen_ai.request.max_tokens` | 只记实际发出的值 |
-| Prompt 模板和版本 | `gen_ai.prompt.name` 只在属性注册表里，没挂到任何 span 上 | main 上新增 `gen_ai.prompt.version`；在发布之前用自定义属性 |
+| Prompt 模板和版本 | `gen_ai.prompt.name` 只在属性注册表里，没有挂到 span 上 | v0.1.0 可用 `gen_ai.prompt.name` 和 `gen_ai.prompt.version` 记录模板名和版本 |
 | 会话 | `gen_ai.conversation.id` | 多轮对话按会话聚类分析 |
 | 系统指令、输入和输出原文 | `gen_ai.system_instructions`、`gen_ai.input.messages`、`gen_ai.output.messages` | 都是 Opt-In，规范写明默认不应采集 |
 | 检索 | `retrieval` 操作的 span；`gen_ai.data_source.id`；`gen_ai.retrieval.documents` | 文档内容是 Opt-In |
 | 工具调用 | `execute_tool` 操作的 span；`gen_ai.tool.name`、`gen_ai.tool.call.id` | 参数和结果 `gen_ai.tool.call.arguments`、`gen_ai.tool.call.result` 是 Opt-In |
 | 结束原因 | `gen_ai.response.finish_reasons` | `length` 的比例上升，常常意味着截断 |
-| Token | `gen_ai.usage.input_tokens`、`gen_ai.usage.output_tokens`；直方图 `gen_ai.client.token.usage` | main 上删掉了这个直方图，换成 `gen_ai.client.inference.usage.input_tokens`、`…output_tokens` 等按方向拆开的指标 |
-| 延迟 | span 时长；指标 `gen_ai.client.operation.duration`、`gen_ai.client.operation.time_to_first_chunk` | main 上推理调用改用 `gen_ai.client.inference.duration`、`gen_ai.client.inference.time_to_first_chunk` |
+| Token | span 属性 `gen_ai.usage.input_tokens`、`gen_ai.usage.output_tokens`；直方图 `gen_ai.client.token.usage` | 旧直方图靠 `gen_ai.token.type` 区分输入和输出。v0.1.0 把两个方向拆成两个直方图，见下例 |
+| 延迟 | span 时长；指标 `gen_ai.client.operation.duration`、`gen_ai.client.operation.time_to_first_chunk` | v0.1.0 的推理请求用 `gen_ai.client.inference.duration`、`gen_ai.client.inference.time_to_first_chunk` |
 | 错误 | `error.type` | 这个属性是 Stable |
 | 评估结果 | 事件 `gen_ai.evaluation.result`：`gen_ai.evaluation.name`、`gen_ai.evaluation.score.value`、`gen_ai.evaluation.score.label`、`gen_ai.evaluation.explanation` | 挂在被评估的 span 下；拿不到 span 时用 `gen_ai.response.id` 关联 |
 | 费用、用户反馈 | 没有标准属性 | 费用用 token 数乘以带日期的价目表在下游算；反馈用自定义事件，按 trace id 或 response id 关联 |
 
-使用这些字段时，可以分别检查三件事：
+两次请求分别用了 100 和 300 个输入 token。你想知道的是“单次请求有多长”，还是“一共用了多少”？在 [v0.1.0 的推理指标](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/client-inference.md#metrics)里，答案来自两类不同的数据：
+
+- **单次分布**看直方图（histogram）`gen_ai.client.inference.operation.input_tokens`，两次观测是 100 和 300。输出用 `gen_ai.client.inference.operation.output_tokens`。请求失败时标记 `error.type`；没有响应或用量信息时按约定记 0。这个 0 不代表服务商没计费。
+- **累计用量**看计数器（counter）`gen_ai.client.inference.usage.input_tokens`，这段时间增加了 400。输出用 `gen_ai.client.inference.usage.output_tokens`。这两个计数器只累加已知的正数，按 `gen_ai.token.modality` 区分模态；分不清就填 `unknown`。别拿计数器的增量算单次请求的 P99。
+
+接入时再检查三件事：
 
 1. 记录所用约定的版本，在面板查询和原始字段之间保留一层映射。升级 instrumentation 时，字段名可能变化。v1.41.0 规定，原来按 v1.36.0 或更早版本发数据的 instrumentation 默认保持旧名字，设置 `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental` 才切到最新实验版。
 2. 在请求发出时记录模型名、参数和 prompt 版本。事后从配置推断，容易与实际请求对不上。
@@ -136,7 +141,7 @@ $$
 \mathrm{MDE}\approx(1.96+0.84)\sqrt{2}\,\mathrm{SE}(\hat p)=2.8\times1.414\times0.0133\approx0.053.
 $$
 
-也就是说，真实通过率要从 90% 掉到约 84.7%，日环比比较才有八成把握报警。换几个条件再算：
+假设两天的样本独立，评判器的灵敏度和特异度不变。差值的标准误约为 1.88 个百分点。只做一次双侧 5% 检验时，观察到的差异超过 $1.96\times1.88\approx3.68$ 个点就显著了。那 5.3 个点是什么？如果真实通过率从 90% 降到约 84.7%，这套检验大约有八成机会发现它。前者是判定线，后者是设计抽样方案时用的 MDE。换几个条件再算：
 
 | 方案 | 每天评判条数 | 通过率的 95% 区间 | 日环比 MDE |
 | --- | --- | --- | --- |
@@ -154,7 +159,8 @@ def judge_monitor(n, q, s=0.95, t=0.85, z=1.96, z_power=0.84):
     j = s + t - 1                         # share of a true difference that survives the judge
     p_hat = (q + t - 1) / j               # misclassification-corrected pass rate
     se = sqrt(q * (1 - q) / n) / j        # sampling error only; s and t treated as known
-    mde = (z + z_power) * sqrt(2) * se    # day over day, two-sided 5%, about 80% power
+    cutoff = z * sqrt(2) * se
+    mde = cutoff + z_power * sqrt(2) * se
     return p_hat, z * se, mde
 
 rows = {n: judge_monitor(n, q=0.87) for n in (1000, 5000, 20, 100, 500)}
@@ -195,10 +201,10 @@ for n, (p_hat, half_width, mde) in rows.items():
 | 每条请求的 token 与费用 | 全部 | 小时级；同时看每个成功任务的费用，重试变多时它会上升 |
 | `length` 结束原因的比例 | 全部 | 上升常意味着截断或输出变长 |
 | 拒答率、安全标记率 | 全部（规则或小分类器）或抽样（judge） | 双向看：太高是过度拒答，太低可能是护栏失效；安全标记单条也可能要人看 |
-| judge 通过率（校正后） | 抽样 | 按天或按周的窗口，阈值来自上一节的 MDE |
+| judge 通过率（校正后） | 抽样 | 用 MDE 规划日或周样本量；告警阈值另按误报预算和检查频率设置 |
 | 点踩、重新生成的比例 | 全部，但稀疏有偏 | 看趋势；没有点踩不等于满意，见[从反馈到训练目标](../01-data-and-feedback/feedback-to-objectives.md) |
 
-每条请求都能算的信号可以快速告警；judge 给的质量信号是抽样的、有延迟的，阈值应该从上一节的计算来，而不是拍一个整数。每个要单独盯的切片都要单独算样本量，不然它的告警只是噪声。
+全量信号可以很快触发告警，抽样评分则有延迟。每天反复检查多个切片，不能每次都照搬上面的单次阈值。先给各切片算样本量，再按监控周期分配误报预算，或采用序贯检验。窗口重叠时还要计入相关性。
 
 ## Judge 自己也会漂移
 

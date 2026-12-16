@@ -38,11 +38,13 @@ Atari screens cannot be handled by filling out a small state table. Early DQN es
 
 More expressive representations expanded the tasks an agent could tackle while complicating estimation and stability. Replay, targets, and data distributions are more useful lessons than a game score alone. [Original paper, §§2 and 4](https://arxiv.org/html/1312.5602) · [DQN and Double DQN](../05-post-training/deep-rl/dqn.en.md)
 
-### 2015 · TRPO: large changes make old-policy evidence unreliable {#trpo}
+### 2015 · TRPO: why limit the size of a policy update? {#trpo}
 
-Judging a new policy with data from an old one becomes harder as the policies diverge. TRPO develops a practical trust-region algorithm from policy-improvement analysis. Its practical approximations are not an unconditional monotonic-improvement guarantee.
+A new policy can lead the agent to different states. TRPO's local surrogate objective estimates the gain from switching policies using the old policy's state visitation frequencies. A large update can make that approximation inaccurate. Practical TRPO constrains the average KL divergence between policies, but it does not guarantee improvement at every step.
 
-This line leads into PPO. Current discussions of KL, probability ratios, and update size still concern the same underlying problem. [Original paper, §3–5](https://arxiv.org/html/1502.05477) · [Natural gradient and TRPO](../05-post-training/deep-rl/trust-region.en.md)
+Not all off-policy evaluation requires the two policies to be close. Suppose a task ends after one choice. The old policy picks A or B with equal probability, while the new one always picks A. The old policy covers A, so multiply each observed reward by the corresponding probability ratio, $1/0.5=2$ for A and $0/0.5=0$ for B. Averaging over all samples gives an unbiased estimate of the new policy's expected reward.
+
+This line leads into PPO. Current discussions of KL, probability ratios, and update size still concern the same underlying problem. [Original paper, §§2–5](https://proceedings.mlr.press/v37/schulman15.pdf) · [Natural gradient and TRPO](../05-post-training/deep-rl/trust-region.en.md)
 
 </div>
 

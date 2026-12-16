@@ -5,16 +5,17 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = "12-infra/quantization/formats-and-error"
+PTQ = "12-infra/quantization/weight-only-and-ptq"
 
 
 def note_text(chapter, suffix):
     return (ROOT / (chapter + suffix)).read_text(encoding="utf-8")
 
 
-def example_namespace(suffix):
+def example_namespace(suffix, chapter=CHAPTER):
     namespace = {}
-    for block in re.findall(r"```python\n(.*?)```", note_text(CHAPTER, suffix), re.S):
-        exec(compile(block, CHAPTER + suffix, "exec"), namespace)
+    for block in re.findall(r"```python\n(.*?)```", note_text(chapter, suffix), re.S):
+        exec(compile(block, chapter + suffix, "exec"), namespace)
     return namespace
 
 
@@ -36,6 +37,57 @@ def round_e4m3(value):
 
 
 class QuantizationReviewTests(unittest.TestCase):
+    def test_gptq_compensates_before_removing_the_first_column(self):
+        for suffix in (".md", ".en.md"):
+            source = note_text(PTQ, suffix)
+            example = example_namespace(suffix, PTQ)
+            first, second = example["w"]
+            adjusted = second + (first - example["q1"]) * example["h12"] / example["h22"]
+            self.assertEqual(example["quant"](adjusted), 0.5)
+            self.assertLess(source.index(r"| $\{1,2\}$"), source.index(r"| $\{2\}$"))
+            self.assertIn(fr"{second}\to{adjusted:.3f}", source)
+            self.assertIn(fr"{adjusted:.3f}\to0.5", source)
+
+    def test_awq_scaling_can_increase_error_at_a_fixed_step(self):
+        for suffix in (".md", ".en.md"):
+            source = note_text(PTQ, suffix)
+            scale = 1.6
+            restored = round(scale) / scale
+            self.assertGreater(abs(restored - 1), 0)
+            self.assertIn(f"{round(scale)}/{scale}={restored}", source)
+            self.assertIn("平均绝对" if suffix == ".md" else "mean absolute", source)
+
+    def test_awq_five_point_grid_misses_scale_two(self):
+        weights = [0.9, 0.2, -0.35, 0.5]
+        magnitudes = [1, 8, 1, 1]
+        for suffix in (".md", ".en.md"):
+            source = note_text(PTQ, suffix)
+            quantize = example_namespace(suffix)["quantize_sym"]
+            errors = {}
+            for alpha in (0, 0.25, 0.5, 0.75, 1, 1 / 3):
+                scales = [value ** alpha for value in magnitudes]
+                step, _, restored = quantize([weight * scale for weight, scale in zip(weights, scales)])
+                errors[alpha] = sum(((weight - value / scale) * magnitude) ** 2
+                                    for weight, value, scale, magnitude in zip(weights, restored, scales, magnitudes))
+                if alpha != 1 / 3:
+                    self.assertIn(f"| {alpha} | {scales[1]:.3g} | {step:.4f} | {errors[alpha]:.4f} |", source)
+            self.assertLess(errors[1 / 3], errors[0.75])
+            self.assertIn(r"$\alpha=1/3$", source)
+            self.assertIn(f"{errors[1 / 3]:.4f}", source)
+            self.assertIn(f"{1.6 / 0.9 - 1:.0%}", source)
+
+    def test_replay_improves_auc_without_changing_the_top_five(self):
+        original = list(range(20))
+        replay = original.copy()
+        replay.insert(7, replay.pop())
+        self.assertEqual(original[:5], replay[:5])
+        for suffix in (".md", ".en.md"):
+            source = note_text("14-production-ml-and-recs/data-and-experiments", suffix)
+            self.assertIn("20 条曝光" if suffix == ".md" else "20 impressions", source)
+            for order in (original, replay):
+                pairs = len(order) - 1 - order.index(original[-1])
+                self.assertIn(f"{pairs}/19$", source)
+
     def test_kv_grouping_example_uses_a_real_minimum_offset(self):
         keys = [[0.4, -0.2, 9.0, 0.1], [-0.3, 0.5, 11.0, -0.4],
                 [0.2, -0.6, 10.0, 0.3], [0.5, 0.1, 12.0, -0.2]]

@@ -27,7 +27,11 @@ With independent samples from a fixed distribution and a unique mode, the probab
 <details class="interview" markdown="1">
 <summary>With best-of-N plus a verifier, what sets the ceiling on accuracy?</summary>
 
-Let a single try be right with probability $p$, and let the verifier accept correct answers with probability $r$ and wrong ones with probability $f$, independently across samples. For large N you always return some accepted sample, so accuracy tends to the precision $pr/\big(pr+(1-p)f\big)$. With $p=0.4$ and $r=1$: the ceiling is 87.0% at $f=0.1$, 69.0% at $f=0.3$, and at $f=0$ accuracy is just coverage, $1-0.6^N$. Unlike voting, a verifier still works when errors are concentrated, provided its mistakes are not correlated with the generator's; if it too always accepts the common wrong answer, you are back to a single sample. With a scoring verifier and argmax selection, a larger N makes it easier to pick a high-scoring wrong answer.
+**First choose a rule: take the first accepted answer or pick uniformly at random among accepted samples. Count no acceptance as a failure.** Repeat sampling and verification independently on the same problem. Each attempt is correct with probability $p$. The verifier accepts a correct answer with probability $r$ and a wrong one with probability $f$. The acceptance rate is $a=pr+(1-p)f$. For $a>0$, at least one sample passes with probability $1-(1-a)^N$. Conditional on that event, the selected answer is correct with probability $pr/a$. Accuracy is the product of the two probabilities and tends to $pr/a$ as $N$ grows.
+
+Take $p=0.4$ and $r=1$. At $f=0.1$, the limit is $0.4/(0.4+0.06)$, about 87.0%. At $f=0.3$, it is about 69.0%. At $f=0$, accuracy equals coverage, $1-0.6^N$.
+
+**Change the selection rule and the limit can change.** Back at $f=0.1$, suppose all correct votes go to the same answer. Its share of all samples approaches 0.4, while the combined share of accepted wrong answers approaches only 0.06. A majority vote among accepted samples then approaches 100% accuracy. If you take the highest score instead, you need to know how the verifier's scores are distributed for correct and incorrect answers. The rates $r$ and $f$ alone do not tell you that.
 
 </details>
 
@@ -72,7 +76,7 @@ Yue et al. (NeurIPS 2025) found that RL models are better at small $k$, base mod
   <strong>Use these questions to check your understanding:</strong>
   <ol>
     <li>Given the answer distribution on one problem, where does voting push accuracy? Why is the dataset's average $p$ not enough?</li>
-    <li>In the best-of-N accuracy formula, how do $r$ and $f$ each affect the ceiling? What happens when the verifier's errors are correlated with the generator's?</li>
+    <li>How do $r$ and $f$ affect accuracy when you take the first accepted answer? Why might voting among accepted samples beat 87%?</li>
     <li>Under Snell et al.'s accounting, how does the extra inference compute available to the small model change as the inference load $R$ goes from 0.16 to 22, and why?</li>
     <li>An RL training log shows average length rising. Which curves would you split out to tell "learned to check" from length bias?</li>
     <li>What four things do you ask when you read "model X scores 9x% on AIME"? With 30 problems at 80% accuracy, roughly how wide is the 95% confidence interval?</li>

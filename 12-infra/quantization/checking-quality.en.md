@@ -65,11 +65,22 @@ $$
 
 Plugging in, $\hat d=-0.004$, the standard error is about 0.0075, and the 95% interval is about $[-1.87,\ +1.07]$ points; the exact McNemar p-value is about 0.69. **1,000 questions cannot tell "unchanged" from "down 1.5 points"**, and the 56 flipped items are the ones to read one by one.
 
+Match questions before comparing scores. The two lists below come from the same table in the same order. For separate runs, pass dictionaries keyed by question ID. Report missing, timed-out or unparseable results separately. A plain `zip` can silently drop the tail, and row 30 in one run need not be row 30 in the other.
+
 ```python
 from math import comb, sqrt
 
 def paired_report(base_correct, quant_correct):
-    pairs = list(zip(base_correct, quant_correct))
+    if isinstance(base_correct, dict) or isinstance(quant_correct, dict):
+        if not isinstance(base_correct, dict) or not isinstance(quant_correct, dict):
+            raise ValueError("Use the same input format for both runs")
+        if base_correct.keys() != quant_correct.keys():
+            raise ValueError("Question IDs differ")
+        pairs = [(base_correct[key], quant_correct[key]) for key in base_correct]
+    else:
+        pairs = list(zip(base_correct, quant_correct, strict=True))
+    if not pairs or any(type(value) is not bool for pair in pairs for value in pair):
+        raise ValueError("Expected nonempty pairs of boolean scores")
     n = len(pairs)
     lost = sum(b and not q for b, q in pairs)
     gained = sum(q and not b for b, q in pairs)
@@ -78,7 +89,8 @@ def paired_report(base_correct, quant_correct):
     k = gained + lost
     tail = sum(comb(k, j) for j in range(min(gained, lost) + 1))
     p = min(1.0, 2 * tail / 2 ** k) if k else 1.0
-    return {"flips": k / n, "diff": d, "ci95": (d - 1.96 * se, d + 1.96 * se), "p": p}
+    interval = (d - 1.96 * se, d + 1.96 * se) if se > 0 else None
+    return {"flips": k / n, "diff": d, "ci95": interval, "p": p}
 
 base = [True] * 720 + [False] * 280
 quant = [True] * 690 + [False] * 30 + [True] * 26 + [False] * 254
@@ -86,6 +98,8 @@ r = paired_report(base, quant)
 assert r["flips"] == 0.056 and abs(r["diff"] + 0.004) < 1e-12
 assert abs(r["p"] - 0.6889) < 1e-4
 ```
+
+When every paired difference is identical, the estimated standard error is zero. The code leaves the interval unset: seeing no flips in 100 questions does not rule out flips on new ones. The normal approximation can also be unreliable with very few flips.
 
 Public measurements (Dutta et al., MMLU 5-shot, Table 5; flips count only right-to-wrong and wrong-to-right, not one wrong answer turning into another):
 

@@ -352,7 +352,9 @@ $$
 =\sigma^2CC^\top\succeq0.
 $$
 
-所以 OLS 在线性无偏估计量中协方差最小。若存在异方差（heteroscedasticity）或相关误差，OLS 在条件零均值下仍可能无偏，但不再最优；已知协方差结构时，应考虑广义最小二乘（GLS）。
+在这些条件下，OLS 在线性无偏估计量中协方差最小。若存在异方差（heteroscedasticity）或相关误差，条件零均值仍能保证 OLS 无偏，但**不再保证它是最优线性无偏估计量（BLUE）**。已知误差协方差时，可以考虑广义最小二乘（GLS）。
+
+例如，只用两个观测估计一个截距。设两项误差的方差都是 1，协方差为 0.5。任何线性无偏估计量都可以写成 $w y_1+(1-w)y_2$，方差为 $w^2+(1-w)^2+w(1-w)=(w-0.5)^2+0.75$。最小值在 $w=0.5$ 处取得：尽管误差相关，OLS 和 GLS 给出的都是样本均值。
 
 </div>
 <div class="concept-face concept-en" data-concept-en markdown="1">
@@ -380,9 +382,9 @@ $$
 =\sigma^2CC^\top\succeq0.
 $$
 
-Thus OLS has minimum covariance among linear unbiased estimators. With heteroscedastic
-or correlated errors, OLS may remain unbiased under conditional mean zero but is no
-longer best; known covariance structure motivates GLS.
+Under these conditions OLS has the smallest covariance among linear unbiased estimators. With heteroscedastic or correlated errors, conditional mean zero still gives unbiasedness, but OLS is **no longer guaranteed to be BLUE**. If the error covariance is known, consider generalized least squares (GLS).
+
+For example, estimate only an intercept from two observations. Let both errors have variance 1 and their covariance be 0.5. Any linear unbiased estimate has the form $w y_1+(1-w)y_2$, with variance $w^2+(1-w)^2+w(1-w)=(w-0.5)^2+0.75$. The minimum is at $w=0.5$: despite the correlation, OLS and GLS both give the sample mean.
 
 </div>
 </section>

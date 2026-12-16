@@ -170,24 +170,26 @@ def nucleus_distribution(logits, threshold=0.9, temperature=1.0):
         scaled_logits = [(value - maximum) / temperature for value in logits]
     maximum = max(scaled_logits)
     weights = [math.exp(value - maximum) for value in scaled_logits]
-    total = sum(weights)
-    probabilities = [weight / total for weight in weights]
-    ordered_ids = sorted(range(len(logits)), key=lambda token_id: probabilities[token_id], reverse=True)
+    target = threshold * math.fsum(weights)
+    ordered_ids = sorted(range(len(logits)), key=weights.__getitem__, reverse=True)
     selected_ids = []
     cumulative = 0.0
     for token_id in ordered_ids:
         selected_ids.append(token_id)
-        cumulative += probabilities[token_id]
-        if threshold < 1 and cumulative >= threshold:
+        cumulative += weights[token_id]
+        if threshold < 1 and cumulative >= target:
             break
-    return {token_id: probabilities[token_id] / cumulative for token_id in selected_ids}
+    retained = math.fsum(weights[token_id] for token_id in selected_ids)
+    return {token_id: weights[token_id] / retained for token_id in selected_ids}
 
 example = nucleus_distribution([math.log(.1), math.log(.6), math.log(.3)], .8)
 assert list(example) == [1, 2]
 assert math.isclose(example[1], 2 / 3)
 ```
 
-注意返回的是原词表 ID，不是排序后的名次。还可以试试 `threshold=1`（不截断）、只有一个候选、两个最大值相同，以及极大的正负 logits。不要只测最顺的一个例子。
+注意返回的是原词表 ID，不是排序后的名次。还可以试试 `threshold=1`（不截断）、只有一个候选、两个最大值相同，以及极大的正负 logits。
+
+为什么先加权重，最后才归一化？假设 20 个候选的分数都一样，阈值是 0.5。每个概率都是 0.05，但用浮点数逐个加十次，只得到 0.49999999999999994，程序会多选一个。直接累加权重，每项都是 1，加到 10 就停。这样能避开这个舍入问题，但一般的浮点比较仍有精度限制。
 
 缩放顺序也有数值边界：`[1e308, -1e308]` 配 `T=1e308`，正确分布约为 `[0.881, 0.119]`；若先做两个 logits 的减法，差值已经溢出，后面再除温度也救不回来。代码在高温时先缩放；低温时先减最大值，避免共同的大偏置除以小温度后溢出。
 

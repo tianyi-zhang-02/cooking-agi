@@ -170,24 +170,26 @@ def nucleus_distribution(logits, threshold=0.9, temperature=1.0):
         scaled_logits = [(value - maximum) / temperature for value in logits]
     maximum = max(scaled_logits)
     weights = [math.exp(value - maximum) for value in scaled_logits]
-    total = sum(weights)
-    probabilities = [weight / total for weight in weights]
-    ordered_ids = sorted(range(len(logits)), key=lambda token_id: probabilities[token_id], reverse=True)
+    target = threshold * math.fsum(weights)
+    ordered_ids = sorted(range(len(logits)), key=weights.__getitem__, reverse=True)
     selected_ids = []
     cumulative = 0.0
     for token_id in ordered_ids:
         selected_ids.append(token_id)
-        cumulative += probabilities[token_id]
-        if threshold < 1 and cumulative >= threshold:
+        cumulative += weights[token_id]
+        if threshold < 1 and cumulative >= target:
             break
-    return {token_id: probabilities[token_id] / cumulative for token_id in selected_ids}
+    retained = math.fsum(weights[token_id] for token_id in selected_ids)
+    return {token_id: weights[token_id] / retained for token_id in selected_ids}
 
 example = nucleus_distribution([math.log(.1), math.log(.6), math.log(.3)], .8)
 assert list(example) == [1, 2]
 assert math.isclose(example[1], 2 / 3)
 ```
 
-Return original vocabulary IDs, not sorted positions. Also test `threshold=1` (no truncation), a single candidate, tied maxima, and large positive or negative logits. One convenient example is not enough.
+Return original vocabulary IDs, not sorted positions. Also test `threshold=1` (no truncation), a single candidate, tied maxima, and large positive or negative logits.
+
+Why normalize only at the end? Take 20 equal logits and a threshold of 0.5. Adding 0.05 ten times in floating point gives 0.49999999999999994, so a loop over probabilities would keep an extra token. Each unnormalized weight is 1 here, so the loop stops at 10. This avoids that particular rounding error, not every floating-point edge case.
 
 Scaling order has numerical boundaries too. Logits `[1e308, -1e308]` at `T=1e308` should give roughly `[0.881, 0.119]`. Subtracting the logits first overflows before temperature can reduce the difference. The code scales first at high temperatures; at low temperatures, it centers first to avoid overflowing a large common offset divided by a small temperature.
 

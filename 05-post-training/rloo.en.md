@@ -56,6 +56,8 @@ $$
 
 Our example becomes `[0.5, −0.5, 0]`, exactly $2/3$ of the leave-one-out advantages. Under the sampling assumptions above, the naive group-mean estimator also scales the expected gradient by $(K-1)/K$. This is a common scale factor for fixed $K$, but not if different prompts use different group sizes. With clipping, an optimizer, gradient clipping, or additional losses, changing the learning rate alone need not reproduce the same updates.
 
+Try a question with a binary reward: 1 for a correct answer and 0 otherwise. Let $p=\sigma(\theta)=0.3$ be the probability of success. The expected reward is $p$, so its derivative with respect to the logit $\theta$ is $p(1-p)=0.21$. Three independent attempts give eight ordered outcomes. For “right, wrong, wrong”, the advantages are $[1,-0.5,-0.5]$ and the scores $g_i$ are $[0.7,-0.3,-0.3]$. The gradient estimate for this group is $(0.7+0.15+0.15)/3=1/3$. Weight all eight estimates by their probabilities and add them up: 0.21 with leave-one-out, 0.14 with the inclusive mean. **An unbiased estimate need not equal 0.21 on any particular draw.**
+
 Independent samples need not have distinct text: two independent draws can happen to match. Conversely, generating a large pool and retaining only its best answers changes the sampling distribution. The proof no longer applies unchanged.
 
 ## How does one reward update every token? {#sequence-gradient}
@@ -114,4 +116,4 @@ RLOO is a manageable starting point when same-prompt rewards vary, terminal rewa
 | One update works, repeated updates diverge | Check fixed old log-probabilities, sample age, and sampler/learner probability agreement. |
 | Reward improves but answers get worse | Audit the reward and independent evaluation before replacing the algorithm. |
 
-The [batch-check program](code/rl_batch_checks.py) verifies the arithmetic and a finite-sample example of the unbiasedness conditions. Run `python3 05-post-training/code/rl_batch_checks.py` from the repository root; no model or GPU is needed. These checks validate mathematics and alignment, not a successful RL training run.
+Run `python3 05-post-training/code/rl_batch_checks.py` from the repository root. The [script](code/rl_batch_checks.py) reports the three advantages, checks prompt grouping, sequence probabilities and loss reductions, and enumerates the eight outcomes above. It uses only the Python standard library. Matching the expected gradient in this example does not tell you whether a real sampler draws independent responses.

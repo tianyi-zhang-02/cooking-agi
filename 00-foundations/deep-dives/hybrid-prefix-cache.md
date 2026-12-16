@@ -47,6 +47,8 @@ CPU │ 组 batch 2，查缓存：还没有        │ 把 batch 1 的状态写�
 
 8 个样本各算了一遍，一共 16,000 个 token，其实 2,000 个就够了。
 
+下面只按完整的 prompt 组 batch，要求 `batch_tokens >= prompt_len > 0`。如果一个 batch 只能装 1,024 个 token，就装不下这个 2,000 token 的 prompt。要算分块 prefill 的命中次数，还得知道每一块何时写入缓存。
+
 ```python
 def concurrent_misses(prompt_len, samples, batch_tokens, lag=1):
     """Samples that recompute the prompt when all of them arrive at once.
@@ -56,7 +58,13 @@ def concurrent_misses(prompt_len, samples, batch_tokens, lag=1):
     been written to the cache. With overlap scheduling, the next `lag` batches
     are formed before that, so they miss too.
     """
-    per_batch = max(1, batch_tokens // prompt_len)
+    if type(prompt_len) is not int or prompt_len <= 0:
+        raise ValueError("prompt_len must be a positive integer")
+    if type(batch_tokens) is not int or batch_tokens < prompt_len:
+        raise ValueError("batch_tokens must be an integer large enough for one whole prompt")
+    if any(type(count) is not int or count < 0 for count in (samples, lag)):
+        raise ValueError("samples and lag must be nonnegative integers")
+    per_batch = batch_tokens // prompt_len
     return min(samples, per_batch * (1 + lag))
 ```
 
@@ -90,7 +98,7 @@ assert concurrent_misses(2000, 8, 8192, lag=0) == 4   # 没有重叠调度，只
 
 不过这种保护是软的，不是钉死的（[PR #29173](https://github.com/sgl-project/sglang/pull/29173)）。池子里全是受保护的状态时，再进来一个新状态，最旧的那个仍会被挤掉。所以光开 session 不够，还得限制同时在等样本的 prompt 组数，让受保护的状态放得进池子。
 
-还是 A–D 的例子：
+回到 A–D 的例子。池子里至少要有一个空位。`warm` 和 `hold` 不设上限；只有 `hold_cap` 要传正整数 `cap`，限制已经完成 prefill、还在等样本的组数。这个上限可以超过空位数，下面就能看到这样做的代价。
 
 ```python
 def queued_misses(prompts, free_slots, policy, samples=2, cap=None):
@@ -102,6 +110,18 @@ def queued_misses(prompts, free_slots, policy, samples=2, cap=None):
     soft, so a pool full of protected states still evicts the oldest one.
     "hold_cap" is "hold" with at most `cap` prompts prefilled and waiting.
     """
+    if policy not in ("warm", "hold", "hold_cap"):
+        raise ValueError("policy must be warm, hold, or hold_cap")
+    if type(free_slots) is not int or free_slots <= 0:
+        raise ValueError("free_slots must be a positive integer")
+    if type(samples) is not int or samples < 0:
+        raise ValueError("samples must be a nonnegative integer")
+    if policy == "hold_cap":
+        if type(cap) is not int or cap <= 0:
+            raise ValueError("hold_cap requires a positive integer cap")
+    elif cap is not None:
+        raise ValueError("cap applies only to hold_cap")
+
     pool, held, misses = [], set(), 0      # pool: least recently used first
 
     def put(prompt):
@@ -139,7 +159,7 @@ assert queued_misses(four, 3, "hold_cap", cap=4) == 2     # 上限超过空位�
 
 这也是教学模型，只数 prompt 的状态，不管正在跑的请求占的槽位、decode 快照和时间先后。
 
-上限该定多少，可以拿真实的数算一遍。单卡时池子有 212 个槽位，42 个请求同时跑，实测占掉 132–143 个，剩下约 70–80 个。这放得下 32 组受保护的状态，放不下 128 组。
+用单卡实测值粗估上限：池子有 212 个槽位，42 个运行中的请求占了 132–143 个，扣掉这部分还剩 69–80 个槽位的预算。这里按每个等待组额外保护一份 prompt 快照来算：只有 prompt 的 prefill 请求带 session ID，[SGLang 的 Mamba 组件](https://github.com/sgl-project/sglang/blob/v0.5.23/python/sglang/srt/mem_cache/unified_cache/components/mamba.py#L89-L108)保护的是该 session 末端可复用的状态。按这个假设，32 组需要 32 个槽位，放得下；128 组就放不下。这不代表每组从头到尾只占一个槽位，也不保证这些槽位随时都空着。
 
 KV 池也得放得下。seed 0 的 prompt 平均 5.9k 个 token，32 个就需要约 188k 个 token 的 KV，默认的 KV 池有 373,823 个 token，够用。反过来，用 `--mamba-full-memory-ratio 4` 把更多显存分给状态池时，KV 池缩到 142,739 个 token，同样的改法反而慢了 4.3%。原因很可能就是 KV 放不下了，但没有单独验证。
 

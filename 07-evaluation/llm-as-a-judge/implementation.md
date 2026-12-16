@@ -63,7 +63,20 @@ Demo 的 coverage 分母是**所有输入 case**，其余错误也显示出来�
 
 把 API adapter 放在「调用」那一步，让请求构造、模型调用和结果汇总各自独立。Rubric 属于评分请求；重试和统计由程序处理，不交给 prompt。超时和限流可以做有上限的重试；重试次数、最终错误都保留。开发阶段先用少量脱敏样本，并限制预算。
 
-如果并行评分，结果按 case_id 对齐，不能按返回顺序拼。做缓存时把 candidate、evidence、rubric、模型与采样配置都算进 cache key；不然换了评分规则，还可能读到旧分。
+并行评分时按 `case_id` 对齐，不看谁先返回。缓存则要看完整的评分请求。比如证据写着“10 点开门、18 点关门”，回答都是“10 点”。把问题从“几点开门”换成“几点关门”，同一句回答就从对变成了错。
+
+把实际发给评判器的请求序列化后再哈希。请求里要有任务、候选回答、证据原文、评分规则、可选的参考答案，以及模板、输出格式、模型版本和采样设置。
+
+```python
+import hashlib
+import json
+
+def judge_cache_key(request):
+    payload = json.dumps(request, sort_keys=True, ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+```
+
+需要多次独立评分时，给每次抽样单独的标识或跳过缓存。把同一条缓存读五次，仍然只评了一次。
 
 ## 上线前的一页验收单
 

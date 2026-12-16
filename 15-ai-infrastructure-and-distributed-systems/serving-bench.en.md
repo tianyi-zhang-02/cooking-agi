@@ -32,7 +32,7 @@ This implements an explanatory model of the middle stages. Naming an action `dec
 
 ## Define the simulation's clock {#model}
 
-One round is a **tick**. Each round has four token-units; a request receives at most two prefill tokens by default. Requests already in decode get one output token first, then remaining budget goes to prefill.
+One round is a **tick** with a budget of 4 token-units. The serial policy can spend all 4 on a single prompt. The chunked policy gives each active decoder 1 unit first, then spends what remains on prefill, up to 2 tokens per request. The comparison changes both concurrency and chunk size.
 
 For this exercise, one prefill token and one decode token each cost one unit. Real GPU costs differ, and batch cost is not linear. **Ticks cannot be converted into milliseconds or used to rank frameworks.**
 
@@ -68,6 +68,8 @@ The local run produces:
 | short-a | 8 / 9 ticks | 5 / 6 ticks |
 | short-b | 10 / 11 ticks | 6 / 7 ticks |
 | cancel | No output; cancelled after 3 ticks | No output; cancelled after 3 ticks |
+
+Check `long` by hand. In serial mode, 12 input tokens take 3 rounds. Output starts in round 4 and ends in round 7. In chunked mode the prompt gets 2 tokens per round, so it takes 6 rounds and the outputs run from round 7 through round 10. These are elapsed rounds since arrival, not zero-based tick IDs.
 
 **The short requests improve; the long request gets slower.** That is the tradeoff to explain, not “batching makes every request faster.” Chunked processing also spends work on input that is subsequently cancelled. Whether this is worthwhile depends on traffic and service objectives.
 

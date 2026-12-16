@@ -75,17 +75,18 @@ A reproducible test is a short video with a button changing color each second an
 
 Multiple codebooks represent a speech frame through several discrete codes, completed by the main network and subsequent prediction modules. A causal audio decoder uses available context instead of waiting for future chunks. Computation and buffering still take time. [Qwen3-Omni report](https://arxiv.org/abs/2509.17765)
 
-For a teaching estimate of first-packet latency, assume serial execution with no overlap: 160 ms of input accumulation, 30 ms encoding, 90 ms initial generation, 20 ms waveform decoding, and 40 ms playback buffering total 340 ms. Pipelining can overlap some work, but it cannot eliminate every wait.
+Can the user hear the reply as soon as the first audio packet is ready? Start the clock when audio capture begins. Assume the stages run in sequence: 160 ms to collect input audio, 30 ms to encode it, 90 ms to generate the first speech tokens, and 20 ms to decode them into a waveform. The player buffers another 40 ms before playback. This example excludes network transit and any additional delay from the playback device.
 
 | Metric | What it asks |
 | --- | --- |
-| First-packet / first-audio latency | When does the user first hear the response? |
+| First-packet latency | When is the first chunk of audio ready for the server to send? 160 + 30 + 90 + 20 = **300 ms** |
+| Time to first audible response | When does the user first hear the reply? Including playback buffering, 300 + 40 = **340 ms** |
 | Real-time factor (RTF) | Generation time divided by audio duration; below one is a prerequisite for sustained real-time generation |
 | Chunk gaps and jitter | Can playback stall even when average throughput is sufficient? |
 | Interruption recovery | Does old audio continue after an interruption, and is state cleared? |
 | Semantic and acoustic quality | Is the content correct, intelligible, natural, and stable? |
 
-A paper's latency under specified conditions is not a universal serving guarantee. Networking, scheduling, and browser audio buffers can alter the experience.
+Pipelining can overlap some stages. When comparing latencies, specify when the clock starts and stops and whether the measurement includes network transit, playback buffering, and device latency. The theoretical first-packet latency in [Qwen3-Omni §2.5, Table 2](https://arxiv.org/html/2509.17765v1#S2.SS5) ends at waveform decoding. It excludes client playback buffering, so it does not measure how long the user waits to hear the reply.
 
 ## 2026: from streaming answers to multimodal agents
 

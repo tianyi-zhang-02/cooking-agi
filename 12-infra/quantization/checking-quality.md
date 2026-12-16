@@ -65,11 +65,22 @@ $$
 
 代进去，$\hat d=-0.004$，标准误约 0.0075，95% 区间约为 $[-1.87,\ +1.07]$ 个点；精确 McNemar 检验的 p 值约 0.69。**1,000 道题分不清“没变”和“掉了 1.5 个点”**，而翻转的 56 道题才是要逐个去看的。
 
+先核对题号，再比对错。下面的两列来自同一张表，顺序已经对齐。换成两次独立跑出来的结果，最好直接传两份以题号为键的字典。少答一道、超时或解析失败要另报，不能让 `zip` 悄悄丢掉尾部，也不能把两边的第 30 行当成同一道题。
+
 ```python
 from math import comb, sqrt
 
 def paired_report(base_correct, quant_correct):
-    pairs = list(zip(base_correct, quant_correct))
+    if isinstance(base_correct, dict) or isinstance(quant_correct, dict):
+        if not isinstance(base_correct, dict) or not isinstance(quant_correct, dict):
+            raise ValueError("Use the same input format for both runs")
+        if base_correct.keys() != quant_correct.keys():
+            raise ValueError("Question IDs differ")
+        pairs = [(base_correct[key], quant_correct[key]) for key in base_correct]
+    else:
+        pairs = list(zip(base_correct, quant_correct, strict=True))
+    if not pairs or any(type(value) is not bool for pair in pairs for value in pair):
+        raise ValueError("Expected nonempty pairs of boolean scores")
     n = len(pairs)
     lost = sum(b and not q for b, q in pairs)
     gained = sum(q and not b for b, q in pairs)
@@ -78,7 +89,8 @@ def paired_report(base_correct, quant_correct):
     k = gained + lost
     tail = sum(comb(k, j) for j in range(min(gained, lost) + 1))
     p = min(1.0, 2 * tail / 2 ** k) if k else 1.0
-    return {"flips": k / n, "diff": d, "ci95": (d - 1.96 * se, d + 1.96 * se), "p": p}
+    interval = (d - 1.96 * se, d + 1.96 * se) if se > 0 else None
+    return {"flips": k / n, "diff": d, "ci95": interval, "p": p}
 
 base = [True] * 720 + [False] * 280
 quant = [True] * 690 + [False] * 30 + [True] * 26 + [False] * 254
@@ -86,6 +98,8 @@ r = paired_report(base, quant)
 assert r["flips"] == 0.056 and abs(r["diff"] + 0.004) < 1e-12
 assert abs(r["p"] - 0.6889) < 1e-4
 ```
+
+如果所有题的配对差值都相同，样本标准误为零，程序会把区间留空。比如 100 题里没看到一次翻转，不等于在新题上也绝不会翻转。翻转很少时也要谨慎解读正态近似区间。
 
 公开的测量（Dutta 等，MMLU 5-shot，表 5；翻转只数对→错和错→对，不数错→另一个错）：
 

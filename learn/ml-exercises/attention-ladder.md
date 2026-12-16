@@ -73,6 +73,8 @@ def causal_mha(x, Wq, Wk, Wv, Wo, h):
 
 ```python
 def causal_gqa(x, Wq, Wk, Wv, Wo, h, g):
+    if h <= 0 or g <= 0 or h % g:
+        raise ValueError("Each KV head needs the same positive number of query heads")
     q, k, v = split(x @ Wq, h), split(x @ Wk, g), split(x @ Wv, g)
     k, v = k.repeat(h // g, axis=0), v.repeat(h // g, axis=0)   # 第 j 组 K/V 给第 j*h/g 到 (j+1)*h/g - 1 个 query 头用
     s = q @ k.transpose(0, 2, 1) / np.sqrt(q.shape[-1])
@@ -80,7 +82,7 @@ def causal_gqa(x, Wq, Wk, Wv, Wo, h, g):
     return merge(softmax(s) @ v) @ Wo
 ```
 
-`Wk`、`Wv` 的输出只有 g·d 维。对照：g = h 时和 causal MHA 完全相同；g < h 时，等于把每组 K、V 的权重复制给它负责的 h/g 个头之后的 MHA。最大误差都是 0。
+这里每组要均分查询头，所以 `g` 必须是 `h` 的正因数。`Wk`、`Wv` 的输出只有 g·d 维。对照：g = h 时和 causal MHA 完全相同；g < h 时，等于把每组 K、V 的权重复制给它负责的 h/g 个头之后的 causal MHA。最大误差都是 0。
 
 </details>
 
@@ -96,7 +98,9 @@ def causal_mla(x, Wq, Wdkv, Wuk, Wuv, Wo, h):
     return merge(softmax(s) @ v) @ Wo
 ```
 
-对照：等于把 `Wk` 换成 `Wdkv @ Wuk`、`Wv` 换成 `Wdkv @ Wuv` 的 MHA，最大误差小于 1e-15（浮点舍入）。所以这一步换的是 K、V 投影的参数化方式：它们的秩不超过 d_c。省下来的是缓存，attention 的算法没有变。
+和第二步的 `causal_mha` 对照，把 `Wk` 换成 `Wdkv @ Wuk`、`Wv` 换成 `Wdkv @ Wuv` ，最大误差小于 1e-15（浮点舍入）。所以这一步换的是 K、V 投影的参数化方式：它们的秩不超过 d_c。省下来的是缓存，attention 的算法没有变。
+
+两边得用同一张掩码。假如查询全为零，两个位置的值分别是 0 和 2，因果注意力的输出是 `[0, 1]`。如果误用第一步的 `mha`，第一行也能看到第二个位置，输出就成了 `[1, 1]`。
 
 </details>
 

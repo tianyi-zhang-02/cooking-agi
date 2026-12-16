@@ -36,6 +36,18 @@ class DeepRLTests(unittest.TestCase):
         self.assertEqual(REFERENCE.gae([1], [2], [5], [False], [False], 0.9, 0),
                          [3.5])
 
+    def test_gae_does_not_multiply_unused_nan_by_zero(self):
+        missing = float('nan')
+        self.assertEqual(REFERENCE.gae([1], [0], [missing], [False], [False], 0), [1])
+        for terminal, timeout, decay, expected in (
+            (True, False, .95, 1), (False, True, .95, 3), (False, False, 0, 3)
+        ):
+            with self.subTest(terminal=terminal, timeout=timeout, decay=decay):
+                result = REFERENCE.gae([1, missing], [0, 0], [4, 0],
+                                       [terminal, True], [timeout, False], .5, decay)
+                self.assertEqual(result[0], expected)
+                self.assertTrue(math.isnan(result[1]))
+
     def test_truncated_gae_keeps_bootstrap_tail(self):
         rewards = [1, 0, 2]
         values = [0.4, 0.3, 0.2]

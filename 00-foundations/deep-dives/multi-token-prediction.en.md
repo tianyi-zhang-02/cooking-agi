@@ -23,7 +23,7 @@ Let A, B, C, and D denote four tokens:
 
 The second task has fewer valid positions. Do not invent targets past document boundaries, padding, or sequence ends. Each extra loss needs its own target shift, mask, and normalization rule.
 
-This constructs labels for **independent future-prediction heads**, with document IDs describing contiguous segments:
+This example constructs labels for **independent future-prediction heads**. Each contiguous document has its own ID, with `-1` reserved for padding. The entire span from the current position to the target must belong to one valid document. Two adjacent PAD positions share an ID but do not form a valid pair.
 
 ```python
 def future_pairs(tokens, document_ids, horizon):
@@ -31,13 +31,15 @@ def future_pairs(tokens, document_ids, horizon):
         raise ValueError("Invalid horizon or document IDs")
     return [(tokens[position], tokens[position + horizon])
             for position in range(len(tokens) - horizon)
-            if len(set(document_ids[position:position + horizon + 1])) == 1]
+            if document_ids[position] != -1
+            and len(set(document_ids[position:position + horizon + 1])) == 1]
 
 assert future_pairs(list("ABCD"), [0, 0, 0, 0], 1) == [
     ("A", "B"), ("B", "C"), ("C", "D")]
 assert future_pairs(list("ABCD"), [0, 0, 0, 0], 2) == [
     ("A", "C"), ("B", "D")]
 assert future_pairs(list("ABCD"), [0, 0, 1, 1], 2) == []
+assert future_pairs(["A", "B", "PAD", "PAD"], [0, 0, -1, -1], 1) == [("A", "B")]
 ```
 
 There is no model forward pass here. The purpose is to verify supervision relationships before they become a silent training bug.

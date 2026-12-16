@@ -57,9 +57,9 @@ Classical analyses show that BC errors can compound over the horizon in adverse 
 
 ## IRL infers objectives, not minds
 
-Inverse RL asks which reward could explain expert behavior. Many reward functions can explain the same policy. Adding the same constant to every trajectory's return, or applying suitable potential-based shaping, can preserve policy rankings.
+Inverse reinforcement learning (IRL) asks which reward could explain expert behavior. Many reward functions can explain the same policy. Adding the same constant to the **return of each complete trajectory** preserves policy rankings. Adding it to **each step's reward** is different: when lengths vary, longer trajectories can collect the bonus more often. Suitable potential-based shaping can also preserve policy rankings.
 
-Walk through the smallest case. There is one state with two actions, left and right, and the expert picks right 9 times out of 10. Each reward below "explains" the preference for right:
+There is one state with two actions, left and right. In 10 demonstrations the expert picks right 9 times and left once. Separate two questions: is right an optimal action, and how likely is the expert to choose it?
 
 | Reward hypothesis | $R(\text{left})$ | $R(\text{right})$ | Is choosing right optimal? | $P(\text{right})$ if choices follow $P(a)\propto e^{R(a)}$ |
 | --- | --- | --- | --- | --- |
@@ -68,9 +68,11 @@ Walk through the smallest case. There is one state with two actions, left and ri
 | $R_3$: all zero | 0 | 0 | Yes, every policy is optimal | 0.5 |
 | Fitted to the observed frequency | $c$ | $c+\ln9$ | Yes | 0.9 |
 
-If the only question is whether the expert's choice is optimal, the first 3 rows all pass. The all-zero reward is always a solution; [Ng and Russell (2000), §3.1](https://aima.eecs.berkeley.edu/~russell/papers/ml00-irl.pdf) point out this degeneracy at the outset.
+Right is optimal in all four rows. But if **every demonstrated action must be optimal**, left must be optimal too. Only $R_3$ gives a tie here. It makes every choice optimal without explaining why right occurs more often. This is the all-zero reward degeneracy identified by [Ng and Russell (2000), §3.1](https://aima.eecs.berkeley.edu/~russell/papers/ml00-irl.pdf).
 
-Add a behavior model, such as [maximum-entropy IRL (Ziebart et al., 2008)](https://cdn.aaai.org/AAAI/2008/AAAI08-227.pdf), which makes a trajectory's probability proportional to $e^{R}$ (here one step is one trajectory). The 0.9 versus 0.1 frequency then determines the difference $R(\text{right})-R(\text{left})=\ln9\approx2.20$, ruling out $R_3$. But every value of $c$ gives the same likelihood, so the absolute level is still not identified. This is the same fact as "adding 100 to both scores leaves the loss unchanged" in the preference model below.
+In a one-step [maximum-entropy IRL model (Ziebart et al., 2008)](https://cdn.aaai.org/AAAI/2008/AAAI08-227.pdf), write $p=P(\text{right})$. Then $p/(1-p)=e^{R(\text{right})-R(\text{left})}$. For 10 independent choices with the same $p$, the probability of exactly 9 right choices is $\binom{10}{9}p^9(1-p)$. It peaks at $\hat p=9/10$, so the **maximum-likelihood estimate** of the reward gap for this sample is $\ln9\approx2.20$.
+
+Even under $R_3$, substituting $p=0.5$ gives a probability of $10/1024$ for exactly 9 right choices. The likelihood is lower, not zero. In this one-step model, adding any constant $c$ to both action rewards leaves the likelihood unchanged, so the absolute reward level is still unidentified.
 
 The 2.20 also depends on the model: if the expert always intends to go right but makes an execution error 10% of the time, it reflects the error frequency and cannot be read directly as preference strength.
 

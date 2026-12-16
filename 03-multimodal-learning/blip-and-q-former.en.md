@@ -68,15 +68,17 @@ A vision encoder extracts features and an LLM generates text, but they do not sh
 
 ```mermaid
 flowchart TD
-    A["Street photo"] --> B["Frozen image encoder"]
-    B -->|"patch features"| C["Q-Former: queries read visual features"]
-    C -->|"fixed number of query outputs"| D["Trainable linear projection"]
+    A["Street photo"] --> B["Frozen<br/>image encoder"]
+    B -->|"patch features"| C["Q-Former<br/>reads the image"]
+    C -->|"fixed number of<br/>query outputs"| D["Trainable<br/>linear projection"]
     D -->|"visual prefix"| E["Frozen LLM"]
-    F["Question: what is the speed limit?"] --> E
+    F["Speed limit?"] --> E
     E --> G["Generated answer"]
 ```
 
-This simplifies stage 2; it is not three models trained from scratch together. A query is a parameter, not a written question or a guaranteed object slot. Compared with a per-patch MLP projector, it introduces content-dependent summarization—and another place to lose information.
+Follow the arrow from “Speed limit?” in this sketch of stage 2. It goes straight to the LLM. When the Q-Former reads the patch features, it doesn't yet know you're interested in the road sign. If its learned queries miss the digits, the projected visual prefix may leave them out. By the time the LLM gets the question, it can't go back to the photo for a closer look.
+
+A query here is a learned parameter, not the question you typed. Nothing guarantees that each query picks out one object. Unlike an MLP projector that maps each patch separately, the Q-Former can select information based on image content, at the risk of losing detail. Both end models stay frozen rather than training all three components from scratch.
 
 <!-- paper-figure:blip2-stage2 -->
 
@@ -146,16 +148,18 @@ Multiple queries also need a scoring rule. The [official implementation](https:/
 
 ```mermaid
 flowchart TD
-    A["Image"] --> B["Reusable frozen visual features"]
-    B --> C["Instruction-aware Q-Former"]
-    Q["Question: read the digits on the sign"] --> C
-    C --> D["Projected visual prefix"]
-    D --> E["LLM"]
-    Q --> E
-    E --> F["Answer"]
+    instrA["Street photo"] --> instrB["Reusable<br/>patch features"]
+    instrB --> instrC["Instruction-aware<br/>Q-Former"]
+    instrQ["Speed limit?"] --> instrC
+    instrC --> instrD["Projected<br/>visual prefix"]
+    instrD --> instrE["LLM"]
+    instrQ --> instrE
+    instrE --> instrF["Answer"]
 ```
 
-This modifies the existing Q-Former's inputs rather than stacking another independent Q-Former. One engineering consequence follows: frozen image features can be reused for an identically preprocessed image, but question-conditioned query outputs generally need recomputation when the question changes. They are not permanent image-only cache entries.
+Ask “Speed limit?” again. This time an extra arrow carries the question to the existing Q-Former, so it can look for digits on the sign as it reads the image. There's no second Q-Former.
+
+Now ask “How many cars are parked along the street?” With the same photo and preprocessing, you can reuse the frozen image encoder's features. The query outputs depend on the instruction, so you generally need to recompute them. Cache the visual prefix by image alone and you may end up counting cars from a summary chosen for reading road signs.
 
 <!-- paper-figure:instructblip-qformer -->
 

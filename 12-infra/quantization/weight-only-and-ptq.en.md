@@ -28,7 +28,13 @@ A public measurement: [GPTQ (2022-10)](https://arxiv.org/abs/2210.17323) compres
 
 ### When the batch grows
 
-W4A16 still computes on BF16 Tensor Cores after dequantizing, so in this model its compute ceiling is the same as BF16. In W8A8, the layers using FP8 have roughly twice the peak compute, but the output layer remains BF16, giving a whole-model compute-throughput ceiling about 1.88× as high. Each step takes $\max(\text{bytes}/\text{bandwidth},\ \text{operations}/\text{peak})$, still without KV:
+W4A16 still computes on BF16 Tensor Cores after dequantizing, so in this model its compute ceiling is the same as BF16. In W8A8, the layers using FP8 have roughly twice the peak compute, but the output layer remains BF16, giving a whole-model compute-throughput ceiling about 1.88× as high.
+
+Estimate two times separately. For the weight read ($t_{\rm mem}$), divide the bytes by memory bandwidth. For the arithmetic ($t_{\rm math}$), divide each layer's operation count by its peak throughput and add up the times. Even with perfect overlap, the slower of the two sets a lower bound on step time. The table still excludes the KV cache:
+
+$$
+t_{\min}=\max(t_{\rm mem},\,t_{\rm math}).
+$$
 
 | Batch | BF16: per step · tokens/s | W4A16: per step · tokens/s | W8A8 FP8: per step · tokens/s |
 | ---: | ---: | ---: | ---: |
@@ -59,17 +65,28 @@ $$
 \hat W=\arg\min_{\hat W}\ \big\|WX-\hat WX\big\|_2^2,
 $$
 
-where $W$ is the layer's weight (one row per output) and $X$ is the layer's input on the calibration data, one column per token. For one row of weights $w$ this is a quadratic function with Hessian $H=2XX^\top$. GPTQ inherits the formula from OBQ (Optimal Brain Quantization): after quantizing the $q$-th weight, the remaining unquantized weights $F$ are updated as follows to minimize the output error:
+where $W$ is the layer's weight matrix (one row per output) and $X$ is the layer's input on the calibration data, one column per token. For one row of weights $w$ this is a quadratic function with Hessian $H=2XX^\top$.
+
+GPTQ uses the compensation formula from OBQ (Optimal Brain Quantization). Let $F$ contain the indices of all columns still unquantized at the start of this step, **including the column $q$ we are about to quantize**. First restrict the rows and columns of $H$ to $F$, then invert that submatrix $H_F$. To fix $w_q$ at its nearest grid point while minimizing output error, apply this update to all columns in $F$:
 
 $$
 \delta_F=-\frac{w_q-\operatorname{quant}(w_q)}{[H_F^{-1}]_{qq}}\,\big(H_F^{-1}\big)_{:,q}.
 $$
 
+In entry $q$, the diagonal element cancels the denominator, leaving exactly $\delta_q=\operatorname{quant}(w_q)-w_q$. The other entries in the same column determine how much the remaining weights compensate. Only after applying $\delta_F$ do we remove $q$ from $F$ and update the inverse for the next step ([GPTQ, equations 2–3](https://arxiv.org/pdf/2210.17323#page=4)).
+
 **Worked once.** One output, two input channels, 4 calibration tokens (teaching numbers): $x_1=[1,\ 2,\ -1,\ 0.5]$ and $x_2=[1,\ 1.8,\ -1.2,\ 0.6]$, two highly correlated channels; $w=[0.62,\ 0.37]$; grid step 0.25.
 
 - $H_{12}=2\sum_t x_{1t}x_{2t}=2\times6.1=12.2$, $H_{22}=2\sum_t x_{2t}^2=2\times6.04=12.08$.
 - **RTN**: $[0.5,\ 0.25]$. Both errors are +0.12 and multiply almost identical inputs, so the output errors over the 4 tokens are $[0.24,\ 0.456,\ -0.264,\ 0.132]$, with a sum of squares of 0.353.
-- **GPTQ**: first quantize $w_1\to0.5$, with error $e_1=0.12$. With only one weight left, the formula reduces to $w_2\leftarrow w_2+e_1H_{12}/H_{22}=0.37+0.12\times1.0099\approx0.491$, which then quantizes to 0.5. The output errors are $[-0.01,\ 0.006,\ 0.036,\ -0.018]$, a sum of squares of 0.00176, about 1/200 of RTN.
+- **GPTQ**: start with $F=\{1,2\}$ and choose $q=1$. Rounding $w_1$ to 0.5 leaves an error of $e_1=0.12$. For this symmetric $2\times2$ matrix, the first column of its inverse is proportional to $[H_{22},-H_{12}]^\top$. Hence $w_2\leftarrow w_2+e_1H_{12}/H_{22}=0.37+0.12\times1.0099\approx0.491$. Only column 2 remains in the next step, so round its adjusted value to 0.5.
+
+| $F$ at the start of the step | Column 1, $w_1$ | Column 2, $w_2$ |
+| --- | --- | --- |
+| $\{1,2\}$ | $0.62\to0.5$, fixed | $0.37\to0.491$, adjusted |
+| $\{2\}$ | Stays at 0.5 | $0.491\to0.5$, fixed |
+
+GPTQ's output errors are $[-0.01,\ 0.006,\ 0.036,\ -0.018]$, a sum of squares of 0.00176, about 1/200 of RTN.
 
 The intuition: $x_2\approx x_1$, so the small extra in $w_2$ makes up for what $w_1$ lost. In this example the GPTQ result also happens to be the best point on the grid (two dimensions can be checked by brute force).
 
@@ -108,14 +125,20 @@ To get from OBQ to 175B, GPTQ changes three things: all rows are quantized in th
 
 [AWQ (2023-06, MLSys 2024 best paper)](https://arxiv.org/abs/2306.00978) starts from an experiment (Table 1, OPT-6.7B, INT3-g128, WikiText perplexity): FP16 is 10.86 and RTN is 23.54; keeping just 1% of channels in FP16, chosen by activation magnitude, brings perplexity back to 11.39; chosen by weight norm it is 22.37, and chosen at random 24.23. **Whether a weight matters depends on the activation it multiplies, not on how large the weight itself is.**
 
-Mixed precision is unfriendly to hardware, so AWQ scales instead: multiply the important input channel's weights by $s>1$ and divide the corresponding input by $s$, which is mathematically equivalent. The quantizer is $Q(w)=\Delta\cdot\operatorname{Round}(w/\Delta)$, and after scaling that channel's error becomes $\Delta'\cdot\operatorname{RoundErr}(ws/\Delta')\cdot x/s$. As long as scaling one element does not change the group's maximum, $\Delta'\approx\Delta$ and that channel's error shrinks to about $1/s$. In the paper's Table 2 (OPT-6.7B), $s=2$ is best, at perplexity 11.92; at $s=4$, 21.2% of groups have a changed $\Delta$, larger by 21% on average, and perplexity rises back to 12.36.
+Mixed precision is unfriendly to hardware, so AWQ scales instead: multiply the important input channel's weights by $s>1$ and divide the corresponding input by $s$. The product is unchanged before quantization. With the quantizer $Q(w)=\Delta\cdot\operatorname{Round}(w/\Delta)$, write $\operatorname{RoundErr}(u)=\operatorname{Round}(u)-u$. After scaling, this term contributes an error of $\Delta'\cdot\operatorname{RoundErr}(ws/\Delta')\cdot x/s$ to the output.
+
+**The factor $1/s$ is a statistical approximation, not a guarantee for each weight.** Suppose the group step stays roughly constant ($\Delta'\approx\Delta$) and the mean absolute rounding error in grid units also stays about the same. For a given input $x$, this term's mean absolute output error is then about $1/s$ of its original value.
+
+For example, fix the step at $\Delta=\Delta'=1$ and take $w=x=1$. The original weight lies exactly on the grid, so its error is zero. With $s=1.6$, the scaled weight rounds to 2. Dividing back gives $2/1.6=1.25$, increasing the absolute error to 0.25.
+
+Scaling can also change the step for the whole group. In the paper's Table 2 (OPT-6.7B), $s=2$ is best, at perplexity 11.92; at $s=4$, 21.2% of groups have a changed $\Delta$, larger by 21% on average, and perplexity rises back to 12.36.
 
 **Worked once.** A group of 4 weights $w=[0.90,\ 0.20,\ -0.35,\ 0.50]$, with average activation magnitudes per input channel $s_X=[1,\ 8,\ 1,\ 1]$; channel 2 is the important one. Symmetric INT4 with $\Delta=\max|w|/7$. Teaching assumption: the channel inputs are independent with mean 0 and $\mathbb E[x_j^2]=s_{X,j}^2$, so the output's mean squared error is about $\sum_j(w_j-\hat w_j)^2s_{X,j}^2$.
 
 - **No scaling**: $\Delta=0.9/7\approx0.1286$. 0.20 is quantized to $2\Delta\approx0.257$, an error of 0.057, which after multiplying by 8 and squaring gives 0.209, almost all of the total error of 0.2105.
 - **Channel 2 times 2**: $0.4$ is still below 0.9, so $\Delta$ is unchanged; $0.4/\Delta\approx3.11$ rounds to 3 and reads back as 0.386, which divided by 2 is an effective weight of 0.193, an error of 0.007, and the total error drops to 0.0047.
 
-AWQ does not pick $s$ by hand. It sets $s=s_X^{\alpha}$ and grid-searches 20 values of $\alpha$ in $[0,1]$ to minimize $\|Q(W\operatorname{diag}(s))(\operatorname{diag}(s)^{-1}X)-WX\|$, then adds weight clipping chosen by MSE. In this small example:
+AWQ does not pick $s$ by hand. It sets $s=s_X^{\alpha}$ and grid-searches 20 values of $\alpha$ in $[0,1]$ to minimize $\|Q(W\operatorname{diag}(s))(\operatorname{diag}(s)^{-1}X)-WX\|$, then adds weight clipping chosen by MSE. To keep the arithmetic manageable, we compare just five values of $\alpha$ here, without additional clipping:
 
 | $\alpha$ | $s$ for channel 2 | $\Delta$ | Weighted error |
 | ---: | ---: | ---: | ---: |
@@ -125,7 +148,9 @@ AWQ does not pick $s$ by hand. It sets $s=s_X^{\alpha}$ and grid-searches 20 val
 | 0.75 | 4.76 | 0.1359 | 0.0079 |
 | 1 | 8 | 0.2286 | 0.0135 |
 
-At $\alpha=1$, $0.2\times8=1.6$ becomes the group maximum, $\Delta$ grows 1.78 times, and quantization error increases in the other three channels. This is why we need to search for a suitable $s$; changes in rounding also make the error fluctuate as $s$ changes.
+Why does $\alpha=1$ do worse? The group maximum becomes $0.2\times8=1.6$. The step $\Delta$ goes from $0.9/7$ to $1.6/7$, about 1.78 times its original value (a 78% increase). Quantization error rises in the other three channels.
+
+$\alpha=0.75$ gives the lowest error (0.0079) **among the five values in the table**. The earlier example with $s=2$ corresponds to $\alpha=1/3$, since $8^{1/3}=2$. That point is missing from the table and gives an even lower error (0.0047). Rounding makes the error fluctuate with $s$, so a grid search finds only the best point it tries.
 
 AWQ defaults to g128 and targets INT4 and INT3; it needs no backpropagation and no reconstruction. The paper reports that it depends less on calibration data (OPT-6.7B, INT3-g128): with 16 sequences it beats GPTQ with 192, and when calibration and evaluation data come from different domains (PubMed and Enron swapped), its perplexity rises by only 0.5–0.6 against 2.3–4.9 for GPTQ.
 

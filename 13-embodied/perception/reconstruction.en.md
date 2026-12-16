@@ -124,15 +124,17 @@ There is also a line that skips per-scene optimisation: [pixelSplat](https://arx
 
 ## Off the logged path, reconstruction has no data
 
-One top-down calculation (a teaching example, $x$ to the right, $z$ forward, in metres). The logged car is creeping forward at a red light, and its camera moves from $(0,0)$ to $(0,5)$. A van is parked ahead on the right, its rear at $z=15$, spanning $1.5\le x\le3.5$. In front of the van, at $(3,20)$, a pedestrian is about to cross. The line of sight from the camera to the pedestrian crosses $z=15$ at $x_c+(3-x_c)(15-z_c)/(20-z_c)$:
+One top-down calculation (a teaching example, $x$ to the right, $z$ forward, in metres). The logged car is creeping forward at a red light, and its camera moves from $(0,0)$ to $(0,5)$. Ahead on the right is a thin, opaque screen. Ignore its thickness: from above it is a line segment at $z=15$ spanning $1.5\le x\le3.5$. Treat a pedestrian waiting to cross behind the screen as a point at $(3,20)$. The line of sight from the camera to the pedestrian crosses $z=15$ at $x_c+(3-x_c)(15-z_c)/(20-z_c)$:
 
-| Camera position $(x_c,z_c)$ | Sight line's $x$ at $z=15$ | Blocked by the van? |
+| Camera position $(x_c,z_c)$ | Sight line's $x$ at $z=15$ | Blocked by the screen? |
 | --- | --- | --- |
 | (0, 0), start of the log | 2.25 | Blocked |
 | (0, 5), end of the log | 2.0 | Blocked |
 | (−3.5, 0), the planner now changes lanes 3.5 m to the left | 1.375 | Visible |
 
-Throughout the log this value stays between 2.25 and 2.0, so the pedestrian never appears in any frame, and the reconstructed scene contains no Gaussians for them. The new viewpoint after the lane change should see the pedestrian, but the render shows empty road or a blob of unconstrained Gaussians. The 3DGS paper's own [limitations section](https://arxiv.org/html/2308.04079v1#S7.SS4) says as much: "In regions where the scene is not well observed we have artifacts …". Waymo's [blog post](https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation/) of 2026-02-06 makes exactly this point: when the simulated route differs too much from the original drive, purely reconstructive methods (such as 3DGS) break down visually because observations are missing.
+After the lane change, $1.375<1.5$, so the sight line clears the left edge of the screen. Its negligible thickness matters. A van of the same width extending from $z=15$ past $z=16$ would still block the view: at $z=16$ the sight line is already at $x=-3.5+6.5\times16/20=1.7$.
+
+Throughout the log the sight line hits the screen at $2.0\le x\le2.25$, so the pedestrian never appears in any frame. The new viewpoint after the lane change should reveal the pedestrian, but 3DGS cannot reconstruct them from these images alone. The render may show empty road or a blob of unconstrained Gaussians. The 3DGS paper's own [limitations section](https://arxiv.org/html/2308.04079v1#S7.SS4) says as much: "In regions where the scene is not well observed we have artifacts …". Waymo's [blog post](https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation/) of 2026-02-06 makes exactly this point: when the simulated route differs too much from the original drive, purely reconstructive methods (such as 3DGS) break down visually because observations are missing.
 
 <!-- paper-figure:3dgs-sparse-views -->
 

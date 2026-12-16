@@ -112,7 +112,9 @@ Specify the primary metric, important slices, guardrails, and stopping rule befo
 
 ## Separate possible causes before changing the model {#diagnosis}
 
-Offline AUC can improve without any lift in online CTR. Suppose a new ranker moves a clicked item from rank 20 to rank 8, passing 12 negatives in a labeled replay. It orders more positive–negative pairs correctly, yet users who see only the first five results see exactly the same list.
+Offline AUC can improve without any lift in online CTR. Suppose a user actually saw 20 items on one request in a historical exploration experiment and clicked just one within 24 hours. Those 20 impressions give us one positive and 19 negatives. We leave items that were never shown unlabeled.
+
+Now have both rankers reorder those same items offline, with no tied scores. The old ranker puts the clicked item at rank 20 and the new one at rank 8, leaving the other items in the same relative order. It passes 12 negatives, so AUC for this request rises from $0/19$ to $12/19$. **Ranks 20 and 8 are replay positions, not the original display position.** If we now show only the first five results, both rankers display exactly the same items in the same order.
 
 To debug that gap, replay the same candidates through both rankers. Count how often the top five actually change. If the displayed order changes, check impressions, click attribution and latency by segment. Then see whether the experiment's confidence interval rules out the lift you care about.
 

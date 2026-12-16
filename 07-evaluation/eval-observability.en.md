@@ -27,30 +27,35 @@ Also keep monitoring and experiments apart. Monitoring answers "did quality chan
 
 [Agent observability](../06-systems/agent-observability.en.md) already covers how a trace links model, retrieval and tool calls, and how to replay and redact it. Here the only question is: **which fields must survive so this request can be evaluated later?** In other words, whatever a judge or a person needs to understand the answer again: which prompt template and version, which model and parameters, what was retrieved, which tools were called, what came out, how much time and how many tokens it took, and what the user did afterwards.
 
-OpenTelemetry (OTel) defines GenAI semantic conventions for these fields. The names are still moving, so first their status as of 2026-10-15:
+One dashboard shows token counts and another shows nothing for the same request. Check which version of the OpenTelemetry (OTel) GenAI semantic conventions the instrumentation actually emits.
 
 - The conventions have status **Development** (OTel used to call this level Experimental). Per the Development section of [OTel's versioning and stability document](https://opentelemetry.io/docs/specs/otel/versioning-and-stability/#development), this level allows breaking changes, and "Long-term dependencies SHOULD NOT be taken against signals in Development."
-- Starting with core semantic conventions [v1.42.0](https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.42.0) (2026-06-12), all `gen_ai.*` definitions are deprecated and moved to the separate [semantic-conventions-genai repository](https://github.com/open-telemetry/semantic-conventions-genai); from v1.42.0 through the latest core release, v1.44.0 (2026-08-04), both the core repository and the [GenAI page on opentelemetry.io](https://opentelemetry.io/docs/specs/semconv/gen-ai/) carry only a "moved" notice.
-- As of 2026-10-15 the new repository has no release or tag at all; its CHANGELOG has only an "Unreleased" section, which already holds about 10 breaking changes.
+- Core release [v1.42.0](https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.42.0) moved the `gen_ai.*` definitions to a [separate repository](https://github.com/open-telemetry/semantic-conventions-genai). When these notes were first written in October 2026, that repository had no tagged release.
+- The [GenAI v0.1.0 release notes](https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0) now document the migration. The two projects number releases independently. Inspect a test request before changing a dashboard query.
 
-So the table below has two kinds of information: the names in v1.41.0, the last core release with complete GenAI documents ([spans](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-spans.md), [metrics](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-metrics.md), [events](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-events.md); v1.41.1 left these documents unchanged), and, in the notes column, known changes on the new repository's main branch (as of 2026-10-14, unreleased).
+The middle column keeps the names from core v1.41.0 ([spans](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-spans.md) · [metrics](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-metrics.md) · [events](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-events.md); v1.41.1 left these documents unchanged). The last column flags changes that matter for inference.
 
-| What to record | Name in v1.41.0 | Notes (including changes on main) |
+| What to record | Legacy name (core v1.41.0) | Notes and changes in GenAI v0.1.0 |
 | --- | --- | --- |
 | Operation type, provider | `gen_ai.operation.name`, `gen_ai.provider.name` | Operation values include `chat`, `retrieval`, `execute_tool`, `invoke_agent`, `embeddings` and others |
 | Requested model, model that actually answered | `gen_ai.request.model`, `gen_ai.response.model` | The spec's examples are `gpt-4` and `gpt-4-0613`; record both, or you cannot see a version change behind an alias |
 | Generation parameters | `gen_ai.request.temperature`, `gen_ai.request.top_p`, `gen_ai.request.max_tokens` | Record the values actually sent |
-| Prompt template and version | `gen_ai.prompt.name` exists only in the attribute registry and is not attached to any span | Main adds `gen_ai.prompt.version`; use custom attributes until it is released |
+| Prompt template and version | `gen_ai.prompt.name` appears in the registry but is not attached to a span | GenAI v0.1.0 defines `gen_ai.prompt.name` and `gen_ai.prompt.version` for inference spans |
 | Conversation | `gen_ai.conversation.id` | Cluster multi-turn analysis by conversation |
 | System instructions, input and output text | `gen_ai.system_instructions`, `gen_ai.input.messages`, `gen_ai.output.messages` | All Opt-In; the spec says they should not be captured by default |
 | Retrieval | Span for the `retrieval` operation; `gen_ai.data_source.id`; `gen_ai.retrieval.documents` | Document content is Opt-In |
 | Tool calls | Span for the `execute_tool` operation; `gen_ai.tool.name`, `gen_ai.tool.call.id` | Arguments and results, `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result`, are Opt-In |
 | Finish reason | `gen_ai.response.finish_reasons` | A rising share of `length` often means truncation |
-| Tokens | `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`; histogram `gen_ai.client.token.usage` | Main removes this histogram in favour of per-direction metrics such as `gen_ai.client.inference.usage.input_tokens` and `…output_tokens` |
-| Latency | Span duration; metrics `gen_ai.client.operation.duration`, `gen_ai.client.operation.time_to_first_chunk` | On main, inference calls use `gen_ai.client.inference.duration` and `gen_ai.client.inference.time_to_first_chunk` instead |
+| Tokens | Span attributes `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`; histogram `gen_ai.client.token.usage` | The old histogram used `gen_ai.token.type` for direction. GenAI v0.1.0 has two separate histograms, as shown below. |
+| Latency | Span duration; metrics `gen_ai.client.operation.duration`, `gen_ai.client.operation.time_to_first_chunk` | For inference in v0.1.0 use `gen_ai.client.inference.duration` and `gen_ai.client.inference.time_to_first_chunk` |
 | Errors | `error.type` | This attribute is Stable |
 | Evaluation result | Event `gen_ai.evaluation.result`: `gen_ai.evaluation.name`, `gen_ai.evaluation.score.value`, `gen_ai.evaluation.score.label`, `gen_ai.evaluation.explanation` | Parent it to the evaluated span; when the span is unavailable, correlate via `gen_ai.response.id` |
 | Cost, user feedback | No standard attribute | Compute cost downstream from token counts and a dated price table; record feedback as a custom event linked by trace id or response id |
+
+Two requests use 100 and 300 input tokens. Do you need the distribution of request sizes or the total usage? The [v0.1.0 inference metrics](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/client-inference.md#metrics) answer these questions differently.
+
+- **Per request:** the histogram `gen_ai.client.inference.operation.input_tokens` records two observations, 100 and 300. Its output counterpart is `gen_ai.client.inference.operation.output_tokens`. Mark failures with `error.type`. If a response or usage report is missing, record zero. That zero says nothing about whether the provider billed the request.
+- **Across requests:** the counter `gen_ai.client.inference.usage.input_tokens` increases by 400. Use `gen_ai.client.inference.usage.output_tokens` for output. These counters add only known positive counts. Set `gen_ai.token.modality` to the modality or to `unknown` if you cannot tell. Counter increments alone cannot give you the P99 request size.
 
 Check three things when using these fields:
 
@@ -136,7 +141,7 @@ $$
 \mathrm{MDE}\approx(1.96+0.84)\sqrt{2}\,\mathrm{SE}(\hat p)=2.8\times1.414\times0.0133\approx0.053.
 $$
 
-So the true pass rate has to fall from 90% to about 84.7% before a day-over-day comparison alarms with 80% probability. Now change one condition at a time:
+Assume independent daily samples and fixed judge sensitivity and specificity. The standard error of the difference is about 1.88 percentage points. For a single two-sided 5% test, an observed gap larger than $1.96\times1.88\approx3.68$ points is significant. So where do the 5.3 points come from? If the true rate drops from 90% to about 84.7%, this test has roughly an 80% chance of detecting it. The first number is a decision threshold. The second is the MDE used to plan sample size. Now change one condition at a time:
 
 | Setup | Judged per day | 95% interval on the pass rate | Day-over-day MDE |
 | --- | --- | --- | --- |
@@ -154,7 +159,8 @@ def judge_monitor(n, q, s=0.95, t=0.85, z=1.96, z_power=0.84):
     j = s + t - 1                         # share of a true difference that survives the judge
     p_hat = (q + t - 1) / j               # misclassification-corrected pass rate
     se = sqrt(q * (1 - q) / n) / j        # sampling error only; s and t treated as known
-    mde = (z + z_power) * sqrt(2) * se    # day over day, two-sided 5%, about 80% power
+    cutoff = z * sqrt(2) * se
+    mde = cutoff + z_power * sqrt(2) * se
     return p_hat, z * se, mde
 
 rows = {n: judge_monitor(n, q=0.87) for n in (1000, 5000, 20, 100, 500)}
@@ -195,10 +201,10 @@ The basic setup uses independent, identically distributed samples and a judge no
 | Tokens and cost per request | All | Hourly; also track cost per successful task, which rises when retries increase |
 | Share of `length` finish reasons | All | A rise often means truncation or longer outputs |
 | Refusal rate, safety flag rate | All (rules or a small classifier) or sampled (judge) | Two-sided: too high is over-refusal, too low may mean a failing guard; a single safety flag may need human review |
-| Judge pass rate (corrected) | Sampled | Daily or weekly windows, thresholds from the MDE in the previous section |
+| Judge pass rate (corrected) | Sampled | Use the MDE to size daily or weekly samples. Set alert thresholds separately based on false alarms and how often you check. |
 | Share of thumbs-down and regenerate | All, but sparse and biased | Watch the trend; no thumbs-down does not mean satisfied, see [from feedback to training objectives](../01-data-and-feedback/feedback-to-objectives.en.md) |
 
-Signals computed on every request can alert quickly. Quality signals from a judge are sampled and delayed, so their thresholds should come from the calculation in the previous section, not from a round number. Every slice you want to watch on its own needs its own sample-size calculation; otherwise its alert is noise.
+Full-traffic signals can trigger alerts quickly. Sampled judgements arrive later. Checking many slices every day gives a single-test cutoff many chances to trigger a false alarm. Size each slice separately, then allocate a false-alarm budget across checks or use a sequential test. Account for correlation if windows overlap.
 
 ## Judges drift too
 

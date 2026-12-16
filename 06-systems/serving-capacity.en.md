@@ -6,7 +6,7 @@
 
 Before a launch someone asks: if time to first token (TTFT) must stay under 1 second at P99, how many requests per second can one GPU take? Peak tokens per second does not answer that. The wait for the first token has three parts: queueing for a free slot, the request's own prefill, and the extra time spent sharing each step with other requests.
 
-This page puts the earlier stops into one worked example. First, the roofline gives how long one decode step and one prefill take. Next, those times give the most requests per second the GPU can finish when it is always busy. Last, adding queueing shows where TTFT P99 crosses the line. Every number comes from published specs and is an upper bound, not a measurement; the plan for measuring it is at the end.
+First use the roofline to estimate the time for prefill and one decode step. Add them up for a full-load throughput baseline. Then let requests arrive at random and see when P99 time to first token (TTFT) crosses one second. The estimates use published specs and the queue is simulated. The measurement plan comes at the end.
 
 ## The setup {#setup}
 
@@ -51,23 +51,23 @@ Those 2.5 GB of weights and the KV bytes are exactly what quantization shrinks; 
 
 Prefill sends all 512 input positions through the matrix multiplies together. Each position costs about $2\times3.6\times10^{9}$ FLOP (the embedding is a lookup, and the vocabulary projection runs only for the last position), about $3.7\times10^{12}$ FLOP in all, so at least 22.3 ms at peak, while reading the weights once takes only 2.5 ms. At about 1,480 FLOP per byte it sits far to the right of the ridge point and is limited by compute.
 
-So on an idle GPU, TTFT cannot go below these twenty-odd milliseconds plus tokenization and the network. The catch is that prefill also occupies the whole GPU. Without chunked prefill, the requests already producing output wait during a newcomer's 22 ms, and their users see a pause between tokens. For how long inputs are split and mixed with decode in one step, see [how one request runs](llm-serving.en.md#token-budget).
+So on an idle GPU, TTFT cannot go below these twenty-odd milliseconds plus tokenization and the network. The catch is that prefill also occupies the whole GPU. If prefill and decode run separately, the requests already producing output wait during a newcomer's 22 ms, and their users see a pause between tokens. For how long inputs are split and mixed with decode in one step, see [how one request runs](llm-serving.en.md#token-budget).
 
-## How many requests per second at full load? {#ceiling}
+## A full-load throughput baseline {#ceiling}
 
-Add up the GPU time one request uses: its own prefill, plus its share of the 128 decode steps. When every slot is always busy:
+Start with separate prefill and decode passes. To return 128 tokens, sample the first one from the final prefill logits. That leaves **127 decode steps**. If all $B$ slots are busy at every decode step, a request pays for its own prefill plus one share of those 127 steps:
 
 $$
-t_{\rm req}(B)\approx t_{\rm prefill}+\frac{128\,T_{\rm step}(B)}{B},\qquad
-\lambda_{\max}=\frac{1}{t_{\rm req}(B)}.
+t_{\rm req}(B)\approx t_{\rm prefill}+\frac{127\,T_{\rm step}(B)}{B},\qquad
+\lambda_{\rm serial}=\frac{1}{t_{\rm req}(B)}.
 $$
 
-| $B$ | Decode share | Prefill | Per request | Most per second | Prefill fraction |
+| $B$ | Decode share | Prefill | Per request | Requests/s | Prefill fraction |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 | 169.3 ms | 22.3 ms | 191.7 ms | 5.2 | 12% |
-| 8 | 50.4 ms | 22.3 ms | 72.7 ms | 13.7 | 31% |
-| 16 | 30.6 ms | 22.3 ms | 52.9 ms | 18.9 | 42% |
-| 32 | 20.7 ms | 22.3 ms | 43.0 ms | 23.3 | 52% |
+| 2 | 168.0 ms | 22.3 ms | 190.3 ms | 5.3 | 12% |
+| 8 | 50.0 ms | 22.3 ms | 72.3 ms | 13.8 | 31% |
+| 16 | 30.4 ms | 22.3 ms | 52.7 ms | 19.0 | 42% |
+| 32 | 20.5 ms | 22.3 ms | 42.8 ms | 23.3 | 52% |
 
 The larger $B$ is, the cheaper decode becomes per request, and prefill grows from about an eighth of the cost to half. Raising $B$ further buys less and less capacity because prefill has become the bottleneck. Chunked prefill and running prefill and decode on different GPUs both deal with this part; see [multi-GPU deployment](inference-frameworks.en.md#deployment-map).
 
@@ -75,10 +75,11 @@ Memory is not the limit here. At $B=32$, with 640 tokens per request, the KV add
 
 ## Add queueing: where does TTFT cross the line? {#queueing}
 
-The ceiling above leaves no slack for queueing. Requests arrive at random times, and the closer the load gets to the ceiling, the more easily a queue builds up; see [queues and failures](../15-ai-infrastructure-and-distributed-systems/queues-and-failures.en.md#queue). The short program below simulates this. Requests arrive as a Poisson process. In each step the engine moves waiting requests into free slots and runs their prefill, while every running request advances by one token; each step takes the lower bound from above.
+Now change the scheduler. Requests arrive according to a Poisson process. At the start of each round, fill free slots from the queue. **Run each new prompt in full alongside one decode step for each ongoing request.** Combine the work, then take the larger of compute time and memory time, not the sum of two separate passes. The table above is a reference, not a hard limit on this mixed scheduler. See [queues and failures](../15-ai-infrastructure-and-distributed-systems/queues-and-failures.en.md#queue).
 
 ```python
 import random
+from collections import deque
 
 BW = 1008e9                     # RTX 4090 memory bandwidth, bytes/s
 PEAK = 165.2e12                 # FP16 Tensor, FP32 accumulate, dense, FLOP/s
@@ -96,32 +97,51 @@ def step_s(batch, prefill=0, context=N_IN + N_OUT // 2):
     return max(flops / PEAK, moved / BW)
 
 
-def ceiling(slots):
-    """Requests per second when every slot is always busy."""
-    return 1 / (step_s(0, N_IN) + N_OUT * step_s(slots) / slots)
+def serial_rate(slots):
+    decode_share = (N_OUT - 1) * step_s(slots) / slots
+    return 1 / (step_s(0, N_IN) + decode_share)
+
+
+def ttft_samples(rate, slots, n=3000, seed=0):
+    """Return (time to first token, missed admission rounds) after warm-up."""
+    rng, time, arrivals = random.Random(seed), 0.0, []
+    for _ in range(n):
+        time += rng.expovariate(rate)
+        arrivals.append(time)
+    now, index, turn = 0.0, 0, 0
+    waiting, running, samples = deque(), [], []
+    while index < n or waiting or running:
+        while index < n and arrivals[index] <= now:
+            waiting.append((arrivals[index], turn))
+            index += 1
+        if not waiting and not running:
+            now = arrivals[index]
+            continue
+        count = min(len(waiting), slots - len(running))
+        new = [waiting.popleft() for _ in range(count)]
+        now += step_s(len(running), N_IN * count)
+        samples.extend((now - arrival, turn - first_turn) for arrival, first_turn in new)
+        running = [done + 1 for done in running if done + 1 < N_OUT]
+        if N_OUT > 1:
+            running.extend([1] * count)
+        turn += 1
+    return samples[n // 10:]
 
 
 def ttft_p99(rate, slots, n=3000, seed=0):
-    """Poisson arrivals; each step admits waiting requests into free slots,
-    runs their prefill with one decode token for every running request."""
-    rng, t, arrivals = random.Random(seed), 0.0, []
-    for _ in range(n):
-        t += rng.expovariate(rate)
-        arrivals.append(t)
-    now, i, waiting, running, ttft = 0.0, 0, [], [], []
-    while i < n or waiting or running:
-        while i < n and arrivals[i] <= now:
-            waiting.append(arrivals[i])
-            i += 1
-        if not waiting and not running:
-            now = arrivals[i]
-            continue
-        new = [waiting.pop(0) for _ in range(min(len(waiting), slots - len(running)))]
-        now += step_s(len(running), N_IN * len(new))
-        running = [k + 1 for k in running if k + 1 < N_OUT] + [1] * len(new)
-        ttft += [now - a for a in new]
-    ttft = sorted(ttft[n // 10:])
-    return ttft[int(0.99 * (len(ttft) - 1))]
+    times = sorted(delay for delay, missed in ttft_samples(rate, slots, n, seed))
+    return times[int(0.99 * (len(times) - 1))]
+
+
+def crossing(slots, seed):
+    low, high = 0.0, serial_rate(slots)
+    for _ in range(10):
+        mid = (low + high) / 2
+        if ttft_p99(mid, slots, seed=seed) < 1:
+            low = mid
+        else:
+            high = mid
+    return low
 
 
 for b in (1, 2, 8, 16, 32):
@@ -130,19 +150,25 @@ for b in (1, 2, 8, 16, 32):
 print(f"prefill of {N_IN} positions: {step_s(0, N_IN) * 1e3:.1f} ms")
 for slots, rates in ((2, (2, 3, 3.5, 4, 4.5)), (8, (6, 10, 12, 12.5, 13))):
     p99 = ", ".join(f"{r}: {ttft_p99(r, slots):.2f} s" for r in rates)
-    print(f"{slots} slots: ceiling {ceiling(slots):.1f} req/s; TTFT p99 by rate -> {p99}")
+    rates_at_target = [crossing(slots, seed) for seed in range(5)]
+    print(f"{slots} slots: serial baseline {serial_rate(slots):.1f} req/s; TTFT p99 by rate -> {p99}")
+    print(f"near 1 s: {min(rates_at_target):.1f} to {max(rates_at_target):.1f} req/s")
+samples = ttft_samples(12.5, 8)
+print(sum(missed >= 2 for delay, missed in samples), len(samples))
 ```
 
-With seed 0 and the first 10% of requests dropped, 2 slots give a P99 of 0.96 s at 3.5 requests per second and already 1.25 s at 4; 8 slots give 0.90 s at 12.5 and 1.25 s at 13. Over five seeds, bisection finds the arrival rate where P99 reaches 1 second:
+Fix the seed at 0 and discard the first 10% of requests. With two slots, raising the arrival rate from 3.5 to 4 requests per second pushes P99 from 0.96 to 1.25 seconds. With eight slots, going from 12.5 to 13 requests per second pushes it from 0.90 to 1.25 seconds. To estimate where P99 reaches one second, run ten bisection steps between zero and the serial baseline for each seed from 0 through 4:
 
-| Slots | Full-load ceiling | Most with P99 < 1 s (5 seeds) | Share of ceiling |
+| Slots | Serial baseline | Near a 1 s P99 (5 seeds) | Share of baseline |
 | ---: | ---: | ---: | ---: |
-| 2 | 5.2 req/s | 3.1–3.7 req/s | 60%–71% |
-| 8 | 13.7 req/s | 11.3–12.8 req/s | 82%–93% |
+| 2 | 5.3 req/s | 3.1–3.7 req/s | 60%–70% |
+| 8 | 13.8 req/s | 11.3–12.8 req/s | 82%–92% |
 
-Why can 8 slots use about nine tenths of their ceiling while 2 slots use only about two thirds? With 2 slots a request holds its slot for about 0.36 s. When both are busy, a newcomer has to wait for one of them to finish, and because arrivals are random this happens often, long before the GPU is fully busy. With 8 slots a newcomer nearly always finds a free one and waits at most one step; a queue forms only close to the ceiling. It works like checkout lanes: at the same utilization, eight cashiers sharing one line keep people waiting less than two.
+Why do eight slots get closer to the baseline than two? Think of a single checkout line. With two slots, a request occupies one for about 0.36 seconds. When both are busy, a new arrival has to wait for a departure. More checkouts sharing the line give it more chances to get in.
 
-The price is slower output for each user: each request drops from 378 to 317 tokens per second, about 16% slower. With more requests running together, prefills also cut in more often, so output pauses more. In this model, holding the 1-second P99 target, 8 slots take about 3.5 times as many requests as 2 slots, so 8 is the choice. If per-user output speed matters more, as with long generations, that 16% belongs in the decision.
+That does not guarantee a wait of at most one round. Run the last two lines at 12.5 requests/s with eight slots and seed 0. After warm-up, **1,583 of 2,700** requests missed at least two admission rounds. Count from the first round in which a request could have been admitted. Rounds vary in duration, so a round count is not a latency in milliseconds.
+
+More slots slow the stream down. At full load, decode speed per request falls from 378 to 317 tokens per second, a 16% drop. Prefills can add pauses too. For a one-second P99 time to first token, the five runs average about 12.3 requests per second with eight slots versus 3.5 with two. That gives eight slots about 3.5 times the capacity, so eight makes sense here. For long answers, users may care more about how quickly the next few hundred tokens arrive. Then the 16% matters.
 
 Size capacity by where the TTFT curve starts to climb steeply, not by full-load throughput; the fewer the slots, the further that point sits below full load.
 {: .keypoint }
@@ -157,12 +183,12 @@ Size capacity by where the TTFT curve starts to climb steeply, not by full-load 
 
 ## Next: measure it on the same RTX 4090 {#measure}
 
-This is the plan; it has not been run. llama.cpp server runs the same 4-bit model once with `--parallel 2` and once with `--parallel 8`. Requests come from a fixed seed, each with a different prefix so nothing hits the cache, with input lengths matched to this page and exactly 128 output tokens. Arrivals follow a Poisson process at increasing rates. Each request records its TTFT, the prefill time the server reports, the difference between the two (the queueing), and its decode speed; every 0.5 seconds the server's counters show how many requests are running and how many are waiting.
+This is the plan; it has not been run. llama.cpp server runs the same 4-bit model once with `--parallel 2` and once with `--parallel 8`. Requests come from a fixed seed, each with a different prefix so nothing hits the cache, with input lengths matched to this page and exactly 128 output tokens. Arrivals follow a Poisson process at increasing rates. Each request records its TTFT, the prefill time the server reports, their difference (which can include tokenization and transport), queue time from arrival and admission timestamps, and its decode speed; every 0.5 seconds the server's counters show how many requests are running and how many are waiting.
 
 Three predictions to check:
 
 1. Moving from 2 slots to 8 makes each request's decode only 10–20% slower;
 2. Under the P99 < 1 s target, 8 slots take far more requests;
-3. 2 slots cross the line first because of queueing, with the waiting count rising early; 8 slots cross only close to their ceiling.
+3. 2 slots cross the line first because of queueing, with the waiting count rising early; 8 slots cross only close to their serial baseline.
 
 The results will come with software versions, the driver and the request conditions. Where they disagree with the estimates here, the write-up will say which part of the time was off.

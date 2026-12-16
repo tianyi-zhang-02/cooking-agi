@@ -4366,8 +4366,8 @@
         "en": "Shannon gave his own example. Send 1,000 symbols a second, both equally likely, and let noise corrupt one in a hundred. The tempting answer is 990 bits per second, but the receiver does not know which symbols are wrong. By Shannon's measure, the real rate is only 919 bits per second.\n\nThe capacity theorem shows good codes exist without saying how to build them. Later codes closed in on the limit. A 1993 paper presented turbo codes under the title “near Shannon limit”. In 1996, long-neglected LDPC codes were rediscovered and, in simulations, came almost as close to the limit as turbo codes."
       },
       "limit": {
-        "zh": "熵只管有多少种可能，不管内容真不真、有没有用；噪声变了，容量还得重算。",
-        "en": "Entropy counts possibilities, not whether a message is true or useful, and capacity must be recomputed when the noise changes."
+        "zh": "同样是二选一，各占一半时，熵是 1 比特；换成 99% 和 1%，只剩约 0.081 比特。熵衡量平均不确定性，不判断内容真假或用处。上例假设每个符号独立地以 1% 的概率翻转；噪声模型变了，信道容量也要重算。",
+        "en": "Two equally likely outcomes have 1 bit of entropy. With odds of 99% and 1%, the same two outcomes have only about 0.081 bits. Entropy measures average uncertainty, not truth or usefulness. The channel example assumes independent flips with probability 1%. A different noise model calls for a new capacity calculation."
       },
       "sources": [
         [
@@ -5382,20 +5382,20 @@
         "en": "Okapi BM25 · counting term frequency and document length"
       },
       "hook": {
-        "zh": "词出现越多分越高，但会饱和；文档越长，同样的词越不值钱。",
-        "en": "Repeated terms help with diminishing returns, and the same count is worth less in longer documents."
+        "zh": "一个词从出现 1 次到 2 次，比从 9 次到 10 次，对词频因子的影响大。",
+        "en": "Going from one mention to two raises the term-frequency factor more than going from nine to ten."
       },
       "body": {
-        "zh": "检索系统要按相关程度给文档排序。Okapi 系统起初不管词出现几次、文档多长，作者后来发现这样会偏爱长文档。他们把词频和长度加进公式，1994 年又把两个变体合成带参数的 BM25：词出现越多分越高，但会饱和；文档越长，同样的词频得分越低。",
-        "en": "A retrieval system ranks documents by how relevant they are to a query. City University's Okapi system at first ignored how often a term appeared in a document and how long the document was; the authors later found this favored long documents. They then added term frequency and length, and in 1994 merged two variants into one parameterized formula, BM25. More occurrences raise the score with diminishing returns, and the same count is worth less in a longer document."
+        "zh": "检索系统要按相关程度给文档排序。Okapi 系统起初不管词出现几次、文档多长，作者后来发现这样会偏爱长文档。他们把词频和长度加进公式，1994 年又把两个变体合成带参数的 BM25：重复出现会让词频因子逐渐饱和。打开长度归一化后，同样的出现次数在长文档里权重更低。",
+        "en": "A retrieval system ranks documents by how relevant they are to a query. City University's Okapi system at first ignored how often a term appeared in a document and how long the document was; the authors later found this favored long documents. They then added term frequency and length, and in 1994 merged two variants into one parameterized formula, BM25. The term-frequency factor saturates as the count grows. With length normalization, the same count carries less weight in a longer document."
       },
       "detail": {
-        "zh": "按论文常用的参数算一下。在平均长度的文档里，一个词出现 1 次得 1 分；出现 10 次，也只得 2.5 分。同样 10 次，放在两倍平均长度的文档里，只得约 2.22 分。\n\n这个公式后来进了常用的开源搜索库：2016 年，Apache Lucene 把默认打分换成了 BM25。",
-        "en": "Here is the paper's formula with its usual parameters. In a document of average length, one occurrence of a term scores 1. Ten occurrences score only 2.5. The same ten occurrences in a document twice the average length score about 2.22.\n\nThe formula later went into widely used open-source search software: in 2016, Apache Lucene made BM25 its default scoring."
+        "zh": "只看一个查询词，取 k₁ = 2、b = 0.75。文档长度等于平均值时，词频因子是 3f/(f + 2)，f 是出现次数。出现 1 次得到 1，出现 10 次得到 2.5。把文档长度翻倍，仍出现 10 次，因子变成 30/13.5 ≈ 2.22。要算整篇文档的分数，还得乘上各词的逆文档频率（IDF），再把各项加起来。\n\n这个公式后来进了常用的开源搜索库：2016 年，Apache Lucene 把默认打分换成了 BM25。",
+        "en": "Take one query term with k₁ = 2 and b = 0.75. In an average-length document its term-frequency factor is 3f/(f + 2), where f is the count. One mention gives 1 and ten give 2.5. Double the document length but keep ten mentions and the factor drops to 30/13.5 ≈ 2.22. For a document score, weight each term by its inverse document frequency (IDF) and sum the contributions.\n\nThe formula later went into widely used open-source search software: in 2016, Apache Lucene made BM25 its default scoring."
       },
       "limit": {
-        "zh": "它只数查询词出现几次、文档多长，不懂同义词，也不管词序。",
-        "en": "BM25 only counts query terms and document length; it knows nothing of synonyms or word order."
+        "zh": "基础版 BM25 依赖词面匹配，不能自动识别同义词，也不区分词序。",
+        "en": "Basic BM25 relies on lexical matches. It does not recognize synonyms on its own or account for word order."
       },
       "sources": [
         [
@@ -6592,12 +6592,12 @@
         "en": "Neural language model · Learning a vector for every word"
       },
       "hook": {
-        "zh": "词向量和下一个词的概率一起学，没见过的句子也能估计。",
-        "en": "Word vectors and next-word probabilities learned together, so unseen sentences can still be scored."
+        "zh": "见过“猫在睡觉”，能不能帮模型预测“狗在睡觉”？",
+        "en": "Can seeing “the cat sleeps” help predict “the dog sleeps”?"
       },
       "body": {
-        "zh": "n-gram 模型只认得见过的词组，换个说法就不会了。2003 年，Bengio 等人用神经网络同时学两样东西：每个词的向量，以及根据前几个词的向量预测下一个词的概率。意思相近的词向量相近，没见过的句子也能估计。word2vec 就从这个模型出发。",
-        "en": "N-gram models know only the word sequences they have seen. In 2003 Bengio and colleagues trained a neural network to learn two things at once: a vector for each word, and the probability of the next word given the vectors of the previous ones. Similar words get similar vectors, so unseen sentences can still be scored. word2vec started from this model."
+        "zh": "假设语料里出现过“狗在”，却没出现过“狗在睡觉”。直接数三元组，给“睡觉”的概率就是零。平滑或回退可以借用更短的上下文，比如看“在”后面常接什么。2003 年，Bengio 等人让网络同时学习词向量和下一个词的概率。只要“猫”和“狗”的向量相近，学过“猫在睡觉”就可能帮上忙。这条词表示的研究路线后来延伸到了 word2vec。",
+        "en": "Suppose the corpus contains “the dog” but never “the dog sleeps.” Raw trigram counts give “sleeps” zero probability in that context. Smoothing or backoff can draw on shorter contexts, such as what follows “dog.” In 2003 Bengio and colleagues learned word vectors and next-word probabilities together. If “cat” and “dog” get similar vectors, seeing “the cat sleeps” can help predict “the dog sleeps.” This line of work on word representations later led to word2vec."
       },
       "limit": {
         "zh": "要对整个词表算概率，词表一大，训练就很慢。",
@@ -8198,8 +8198,8 @@
             "en": "Predicting the next word with a neural network"
           },
           "summary": {
-            "zh": "n-gram 模型只认得见过的词组。神经语言模型给每个词学一个向量，意思相近的词向量相近，没见过的句子也能估计。",
-            "en": "N-gram models know only the word sequences they have seen. A neural language model learns a vector for every word, so similar words sit close together and unseen sentences can still be scored."
+            "zh": "没见过的词组也能估计。n-gram 模型可以平滑或回退到更短的上下文，神经语言模型还能借助词向量，把相似语境里学到的规律用到新组合上。",
+            "en": "Smoothed n-grams can score unseen combinations, for example by backing off to shorter contexts. Neural language models also transfer patterns across similar contexts through shared word vectors."
           },
           "works": [
             "neural-language-model-2003"
@@ -11433,8 +11433,8 @@
       "to": "common-crawl-2007",
       "type": "uses",
       "description": {
-        "zh": "GPT-3 的训练数据有 60% 来自经过质量过滤和去重的 Common Crawl，约 4100 亿词元。",
-        "en": "GPT-3 drew 60% of its training mix from Common Crawl after quality filtering and deduplication, about 410 billion tokens."
+        "zh": "过滤去重后的 Common Crawl 语料池约有 4100 亿个 token。GPT-3 共训练了 3000 亿个 token，按 60% 的采样权重估算，约 1800 亿个来自这个池子，相当于读了约 0.44 遍。",
+        "en": "The filtered, deduplicated Common Crawl pool held about 410 billion tokens. At a 60% sampling weight, it supplied roughly 180 billion of GPT-3’s 300 billion training tokens, or about 0.44 passes over the pool."
       },
       "source": "https://arxiv.org/abs/2005.14165"
     },

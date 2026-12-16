@@ -85,7 +85,11 @@ The first value being smaller does not make the method better. These losses use 
 
 PL probabilities sum to one over all six possible rankings. Multiplying the three pairwise probabilities for each ranking and summing those products generally does not. Pairwise training remains a reasonable choice; its product of correlated comparison probabilities is simply not automatically a normalized probability model over complete rankings.
 
-Do the two estimate the same parameters? [Zhu, Jiao and Jordan (2023), §4.1, Theorem 4.3](https://arxiv.org/html/2301.11270v5#S4.SS1) prove that, when the PL model holds and the reward is linear in known features, both the full-ranking maximum-likelihood estimate and the InstructGPT-style estimate from $K(K-1)/2$ split pairs converge to the true parameters; the full-ranking estimate has smaller asymptotic variance. Splitting is not wrong; it just uses less of the information in the same labels. When the model assumptions fail, this comparison needs to be checked again.
+Can both methods recover the same parameters? First ask what the rankings identify. Add 10 to the scores of A, B, and C. At each stage the numerator and denominator both pick up a factor of $e^{10}$, so the ranking probability stays the same. **No amount of ranking data can identify that common intercept.**
+
+[Zhu, Jiao and Jordan (2023), §2.1](https://arxiv.org/html/2301.11270v5#S2.SS1) constrain the linear reward parameters, in particular by requiring their components to sum to zero. Feature differences between candidates must also vary enough to identify the remaining parameters. [Theorem 4.3](https://arxiv.org/html/2301.11270v5#S4.SS1) gives the asymptotic distributions of both estimators. The formulas require a correctly specified PL model and identifiable parameters. On the identifiable directions, both the Fisher information matrix and the expected Hessian of the pairwise loss must be invertible.
+
+Under these conditions, as the number of independent rankings grows, both full-ranking maximum likelihood and estimation from the $K(K-1)/2$ split pairs converge to the true parameters. Full-ranking maximum likelihood is at least as efficient asymptotically, but the advantage need not be strict. With $K=2$ there is only one pair: the PL loss is the Bradley–Terry loss, so the two methods coincide.
 
 ## How one ranking moves three scores {#gradient}
 

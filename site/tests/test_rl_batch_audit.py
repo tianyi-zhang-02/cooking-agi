@@ -1,6 +1,9 @@
 import copy
+import contextlib
 import importlib.util
+import io
 import itertools
+import json
 import math
 from pathlib import Path
 import re
@@ -15,6 +18,14 @@ SPEC.loader.exec_module(checks)
 
 
 class RlooTests(unittest.TestCase):
+    def test_script_reports_the_expected_logit_gradients(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            checks.main()
+        gradients = json.loads(output.getvalue())["expected_gradients"]
+        self.assertAlmostEqual(gradients["exact"], 0.21)
+        self.assertAlmostEqual(gradients["rloo"], 0.21)
+        self.assertAlmostEqual(gradients["group_mean"], 0.14)
+
     def test_worked_group_and_mean_relationship(self):
         rewards = [1, 0, 0.5]
         advantages = checks.rloo_advantages(rewards)

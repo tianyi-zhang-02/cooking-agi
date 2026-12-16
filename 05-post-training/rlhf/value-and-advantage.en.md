@@ -70,11 +70,17 @@ $\delta_t$ is the **temporal-difference error**: the difference between the new 
 
 Continue with the answer above: $\delta_0=-0.1+0.6-0.5=0$, $\delta_1=-0.1+0.8-0.6=0.1$, and $\delta_2=0.9+0-0.8=0.1$. They sum to 0.2, exactly $G_0-V(s_0)$: with $\gamma=1$ the intermediate values cancel term by term. Using $\delta_t$ alone as the advantage is the $\lambda=0$ end of GAE; adding up all the later $\delta$ terms is the $\lambda=1$ end, which is the Monte Carlo advantage in the table.
 
-The central policy-gradient expression is therefore
+Sum the contributions from all positions in an answer to estimate the policy gradient from one trajectory. Let $J(\theta)=\mathbb E_\tau[G_0]$ be the expected return from the start. The expectation covers a prompt drawn from a fixed distribution and a complete trajectory $\tau$ of $T$ actions sampled from the current policy. For a reward rule that does not depend on the policy parameters:
 
-$$\nabla_\theta J(\theta)\approx\mathbb E\left[\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\hat A_t\right].$$
+$$
+\nabla_\theta J(\theta)\approx
+\mathbb E_\tau\left[\sum_{t=0}^{T-1}\gamma^t
+\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\hat A_t\right].
+$$
 
-When $\hat A_t>0$, increase the probability of the sampled action; when it is negative, decrease it. The sum runs only over sampled positions, but at one state the softmax probabilities share a normalizer: the gradient of the sampled log-probability with respect to the logits is $e_a-\pi$. For positive advantage, a direct update of these logits raises the sampled logit and lowers the others. That does not mean every other probability falls: they are normalized together.
+$G_t$ discounts only from step $t$ onward, so the factor $\gamma^t$ discounts that step's contribution back to the start. The example above uses no discounting: $\gamma=1$. If you sample one position uniformly from this trajectory, its expected contribution is $1/T$ of the sum. For instance, if two positions each contribute 1 to the same parameter, the sum is 2 but a single draw has expectation 1. To estimate the sum, multiply the sampled term by this trajectory's length $T$.
+
+At a single position, a positive $\hat A_t$ favors increasing the sampled action's probability, and a negative one favors decreasing it. At a given state the softmax probabilities share a normalizer: the gradient of the sampled log-probability with respect to the logits is $e_a-\pi$. For positive advantage, a direct update of these logits raises the sampled logit and lowers the others. That does not mean every other probability falls: they are normalized together.
 
 For example, starting from `[0.2, 0.7, 0.1]`, sampling the first token and taking a logit-gradient step of 0.1 with advantage 1 gives approximately `[0.22374, 0.67402, 0.10224]`. The third probability rises too; only the sum of the unsampled probabilities must fall in this direct-update example. Shared parameters carry the effect to other states as well.
 

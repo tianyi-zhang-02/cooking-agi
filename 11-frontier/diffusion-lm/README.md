@@ -69,7 +69,7 @@ the → the tea → the tea is → the tea is cold
 | 比较确定 | 还在变 | 接下来看什么信号 |
 | --- | --- | --- |
 | 掩码扩散的目标是负对数似然的上界，并等于任意顺序自回归的损失：RADD（2024-06）、ARDM（2021-10） | 掩码和均匀态哪个更好：Sahoo 等（2026-02）在 1.7B 上发现均匀态困惑度更差、GSM8K 却更好；Google 的开发者指南说 DiffusionGemma 用均匀态，第三方的 Asaria 等（2026-06）则称它为掩码扩散 | 更大规模、同数据的跨家族对照；DiffusionGemma 的技术报告 |
-| 同样计算下验证损失落后于 AR：SMDM 约 16 倍（$6\times10^{18}$–$10^{20}$ FLOPs） | 下游任务上的扩展：LLaDA 自报到 $10^{23}$ FLOPs 与同数据 AR 相当；数据重复多轮时扩散反超（Prabhudesai 等，2025-07） | 10B 以上、同数据同计算、公开 checkpoint 的对照 |
+| 达到相近的验证损失，[SMDM 的实验](https://arxiv.org/pdf/2410.18514#page=5)中掩码扩散约需 AR 的 16 倍训练算力（$6\times10^{18}$–$10^{20}$ FLOPs） | 下游任务上的扩展：LLaDA 自报到 $10^{23}$ FLOPs 与同数据 AR 相当；数据重复多轮时扩散反超（Prabhudesai 等，2025-07） | 10B 以上、同数据同计算、公开 checkpoint 的对照 |
 | 固定并行落 token 可能损失质量：Kim 等（2025-10）在生成长度 128、块大小 32 的设置下，每步 4 个时 GSM8K 73.6 → 61.7。另外，Feng 等对最坏情况 HMM 证明了线性步数下界，但有反向过程和学习误差假设，不能直接套到所有推理任务上（[适用范围](decoding-and-speed.md)） | 自适应落 token 和可修改：Fast-dLLM 的置信度阈值、LLaDA2.1 的编辑、DiffusionGemma 自报每次前向 15–20 个 token | 第三方测的“同质量下平均每步落几个” |
 | 双向上下文在变化时，旧 KV 通常也会变；分块注意力隔离了已完成前缀，可以精确复用：[缓存例子](ar-and-diffusion.md) | 块多大合适，当前块近似缓存的误差有多大 | 主流引擎里的稳定接口和公开基准：SGLang（2025-12 起）、vLLM（DiffusionGemma 指南给了 `vllm serve` 命令） |
 | 低并发下，扩散可以利用 AR decode 未充分使用的算力；Kim 等测到并发升高后优势缩小 | 不是所有实现都如此；Fast-dLLM v2 自报高 batch 仍有优势，[条件见这里](ar-and-diffusion.md) | 第三方在同硬件、同引擎、多个并发档位、同等质量下的对照 |

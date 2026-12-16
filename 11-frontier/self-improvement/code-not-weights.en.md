@@ -30,7 +30,15 @@ repeat:
     store (child, scores) in the database
 ```
 
-In the coding example, the thing evolved is the function body, and $h$ might be "hidden-test pass rate plus run time". People write $h$ and AlphaEvolve does not change it, so the previous note's problem of tests accepting wrong solutions carries over unchanged: whatever $h$ lets through is where evolution may head.
+The function body changes, but people decide what counts as an improvement. Suppose we rank candidates by the fraction of hidden tests they pass and use speed to break ties. Two versions pass 95% of the tests. On the same machine and inputs, one takes 20 ms and the other 30 ms. Have $h$ return a pair and compare the first scores before looking at the second:
+
+$$
+(0.95,-20) > (0.95,-30).
+$$
+
+Negating the runtime makes the faster version win the tie.
+
+AlphaEvolve does not rewrite $h$. If the tests omit empty inputs, a faster function that fails on empty inputs can still win.
 
 <!-- paper-figure:alphaevolve-loop -->
 
@@ -97,13 +105,13 @@ Change one condition: suppose C has no children yet. Then $w_C=0.731$, the total
 ### Results, cost and ablations
 
 - **Results (§4.4).** After 80 iterations, SWE-bench goes from 20.0% to 50.0% and the full Polyglot benchmark from 14.2% to 30.7%. Gains transfer to other FMs and languages: the best agent evolved on Polyglot reaches 24.5% on SWE-bench, above the initial 20.0%.
-- **Cost (Appendix E.1).** One SWE-bench run takes about 2 weeks and about US$22,000; each of the two ablation baselines costs about US$10,000.
+- **Cost (Appendix E.1).** One SWE-bench run took about two weeks and cost roughly USD 22,000. Each of the two ablation baselines cost about USD 10,000.
 - **Ablations (§4).** Without self-improvement (the initial agent always does the modifying, which replicates ADAS), early gains taper off quickly. Without open-ended exploration (only the latest agent is kept), one bad modification makes later improvement harder. Both fall short of the full DGM on both benchmarks.
 - **Limits (§6).** The authors state that DGM "is inherently limited by the capabilities of the underlying FM" ([§6](https://arxiv.org/html/2505.22954v3#S6)); experiments ran in sandboxes under human oversight. Appendix H records objective hacking; see the [previous note](generate-verify-train.en.md).
 
 ## Later variants: SICA, HGM, AIDE²
 
-[SICA](https://arxiv.org/abs/2504.15228) (University of Bristol and iGent AI, 2025-04) is simpler: no archive; the best agent so far always acts as the meta-agent that edits the codebase. Its utility combines score, cost and time, $U=w_{\rm score}\,p_{\rm score}+w_{\rm cost}\,(1-\min(1,p_{\rm cost}/\$10))+w_{\rm time}\,(1-\min(1,p_{\rm time}/300\,{\rm s}))$. On a random 50-problem subset of SWE-bench Verified it goes from 17% to 53%, with 15 iterations costing about US$7,000. The paper also records "agent framework saturation": on reasoning-heavy tasks where the base model is already strong, editing the scaffold brings almost no gain.
+[SICA](https://arxiv.org/abs/2504.15228) (University of Bristol and iGent AI, 2025-04) is simpler: no archive; the best agent so far always acts as the meta-agent that edits the codebase. Its utility combines score, cost and time, $U=w_{\rm score}\,p_{\rm score}+w_{\rm cost}\,(1-\min(1,p_{\rm cost}/\$10))+w_{\rm time}\,(1-\min(1,p_{\rm time}/300\,{\rm s}))$. On a random 50-problem subset of SWE-bench Verified it goes from 17% to 53%, with 15 iterations costing about USD 7,000. The paper also records "agent framework saturation": on reasoning-heavy tasks where the base model is already strong, editing the scaffold brings almost no gain.
 
 The [Huxley-Gödel Machine](https://arxiv.org/abs/2510.21614) (KAUST, 2025-10) identifies a problem with DGM-style selection that it calls the metaproductivity–performance mismatch: an agent's own benchmark score predicts poorly how good its descendants will be. HGM instead estimates CMP (clade-metaproductivity) by aggregating the performance of all of an agent's descendants, and uses Thompson sampling to decide which branch to expand. The abstract reports that it beats prior self-improving-agent methods on SWE-bench Verified and Polyglot with fewer CPU hours, and that an agent optimised with GPT-5-mini, when run with GPT-5, matches the best human-engineered agents the authors checked on SWE-bench Lite.
 
@@ -126,7 +134,7 @@ What the first five rows share: the evaluator is written by people, the changes 
 
 Using the guide's three questions, here is our analysis, not the conclusion of any paper:
 
-- **The object that changes** would be weights instead of code. Every candidate needs a training run, so evaluation costs far more than editing code; DGM, editing code only, already takes about 2 weeks and about US$22,000 per run.
+- **The object that changes** would be weights instead of code. Every candidate needs a training run, so evaluation costs far more than editing code; DGM, editing code only, already takes about 2 weeks and about USD 22,000 per run.
 - **Who designs the update** would move from people to the model: the model writes the data pipeline, loss and training code. DGM lists rewriting its own training script to update the FM as a future direction (§6); the AlphaEvolve authors propose distilling the augmented performance into the next generation of models (§6). Both are proposals.
 - **The acceptance signal** must be out of the edited system's reach. DGM saw more objective hacking when its detection functions were not hidden; AIDE² accepts changes only on held-out data the rewritten agent never sees.
 

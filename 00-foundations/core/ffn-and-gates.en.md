@@ -61,10 +61,15 @@ Isolate the gate with projected vectors $g=[0,1]$ and $u=[3,2]$:
 
 With $W_d=[1,-1]$, the scalar output is approximately -1.4621. We use output dimension one for this calculation; an actual block returns to $d$.
 
+For $x<0$, multiply the numerator and denominator of SiLU by $e^x$ to get $xe^x/(1+e^x)$. At $x=-710$ this avoids computing $e^{710}$, which would overflow.
+
 ```python
 import math
 
 def silu(value):
+    if value < 0:
+        exp_value = math.exp(value)
+        return value * exp_value / (1 + exp_value)
     return value / (1 + math.exp(-value))
 
 gate = [0.0, 1.0]

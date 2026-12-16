@@ -68,15 +68,17 @@ assert audit == {"kept": 3, "precision": 2 / 3, "retention": 0.75, "recall": 2 /
 
 ```mermaid
 flowchart TD
-    A["同一张街景照片"] --> B["冻结的视觉编码器"]
-    B -->|"patch features"| C["Q-Former：queries 读取视觉信息"]
-    C -->|"固定数量的 query outputs"| D["可训练的线性投影"]
-    D -->|"visual prefix"| E["冻结的 LLM"]
-    F["问题：限速多少？"] --> E
+    A["街景照片"] --> B["视觉编码器<br/>（冻结）"]
+    B -->|"图块特征"| C["Q-Former<br/>用 query 读图"]
+    C -->|"固定数量的向量"| D["线性投影<br/>（可训练）"]
+    D -->|"视觉前缀"| E["冻结的 LLM"]
+    F["限速多少？"] --> E
     E --> G["生成回答"]
 ```
 
-图中是第二阶段的简化路径，不是三个模型同时从头训练。query 是参数，不是一条手写问题，也不保证每个 query 固定对应一个物体。与逐 patch 的 MLP projector 相比，它多了内容相关的汇总，同时也多了一个可能丢信息的地方。
+这是第二阶段的简图。顺着“限速多少？”那根箭头看，问题直接交给了 LLM。Q-Former 读图块特征（patch features）时还不知道你要看路牌。它用学到的 query 汇总信息，把输出向量（query outputs）投影成视觉前缀（visual prefix）。如果这一步漏掉了路牌上的数字，LLM 再看到问题时，已经没法回头看原图了。
+
+这里的 query 是模型参数，和你输入的问题是两回事，也不保证一个 query 就对应一个物体。相比逐个图块做投影的 MLP projector，Q-Former 能根据图像内容取舍信息，代价是有些细节可能被舍掉。训练时两端的模型都冻结，不需要一起从头训练。
 
 <!-- paper-figure:blip2-stage2 -->
 
@@ -146,16 +148,18 @@ ITC 的相似度还要处理“多个 query 对一个文本”。[官方实现](
 
 ```mermaid
 flowchart TD
-    A["图片"] --> B["可复用的冻结视觉特征"]
-    B --> C["instruction-aware Q-Former"]
-    Q["问题：读路牌上的数字"] --> C
-    C --> D["投影后的视觉前缀"]
-    D --> E["LLM"]
-    Q --> E
-    E --> F["回答"]
+    instrA["街景照片"] --> instrB["图块特征<br/>（可复用）"]
+    instrB --> instrC["Q-Former<br/>根据问题读图"]
+    instrQ["限速多少？"] --> instrC
+    instrC --> instrD["投影后的<br/>视觉前缀"]
+    instrD --> instrE["LLM"]
+    instrQ --> instrE
+    instrE --> instrF["回答"]
 ```
 
-这是修改已有 Q-Former 的输入路径，不是再叠一个独立 Q-Former。工程上也带来取舍：对于同一张经过相同预处理的图片，可以复用冻结视觉编码器的结果；但问题变了，instruction-aware query 输出通常需要重算。问题依赖的特征不能当作永远可缓存的图片常量。
+还是问“限速多少？”，这次多了一根指向 Q-Former 的箭头。原来的 Q-Former 读图时就知道要找路牌上的数字了，并没有多加一个模型。
+
+如果下一问是“路边停了几辆车？”，哪些计算可以省下来？照片和预处理都没变，冻结的视觉编码器算出的特征可以复用。但这次要找的是车，受指令影响的 query 输出（instruction-aware query outputs）通常得重算。只按图片缓存上一次的视觉前缀，就可能把读路牌时选出的信息拿去数车。
 
 <!-- paper-figure:instructblip-qformer -->
 

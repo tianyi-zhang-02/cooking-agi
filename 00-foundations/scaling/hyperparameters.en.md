@@ -12,7 +12,7 @@ It helps to read [one training step](../deep-dives/training-step.en.md) and [fro
 
 ## Batch size: when bigger stops paying
 
-How many tokens go into one update determines two things: how many steps you take (wall-clock time) and how much data you see in total (compute). [McCandlish et al. (2018-12)](https://arxiv.org/abs/1812.06162) give a simple model: to reach a fixed loss, the number of steps $S$ and the number of examples processed $E=BS$ satisfy
+Changing the number of tokens per update affects both the step count and the total data needed to reach a target loss. In the simple model of [McCandlish et al. (2018-12)](https://arxiv.org/abs/1812.06162), batch size $B$, steps $S$, and examples processed $E=BS$ satisfy
 
 $$
 \left(\frac{S}{S_{\min}}-1\right)\left(\frac{E}{E_{\min}}-1\right)=1,\qquad B_{\rm crit}=\frac{E_{\min}}{S_{\min}}.
@@ -30,7 +30,9 @@ Teaching numbers: $S_{\min}=10{,}000$ steps and $B_{\rm crit}=2\text{M}$ tokens,
 | 4M | 15,000 | 60B | 1.5x | 3.0x |
 | 16M | 11,250 | 180B | 1.1x | 9.0x |
 
-Below $B_{\rm crit}$, doubling the batch nearly halves the steps with little extra data, so more GPUs buy time; above it, going from 4M to 16M saves only 25% of the steps but costs 3 times the data. Exactly at $B_{\rm crit}$, both steps and data are twice their minimums.
+Doubling the batch nearly halves the steps with little extra data only when the batch is **far below** $B_{\rm crit}$. In the example above, 0.9M and 1.8M are both below 2M. Yet doubling from 0.9M to 1.8M cuts the step count from about 32,222 to 21,111, just 34.5% fewer steps. Tokens processed rise from 29B to 38B, about 31% more.
+
+Exactly at $B_{\rm crit}$, both steps and data are twice their minimums. Above it, going from 4M to 16M saves only 25% of the steps but costs 3 times the data. **Step count is not wall-clock time.** Time per step also varies with batch size and communication overhead, so measure the actual time saved.
 
 $B_{\rm crit}$ is not a constant. Kaplan et al. fit $B_{\rm crit}(L)\approx2\times10^{8}/L^{1/0.21}$ tokens ($L$ is the loss on WebText2): the critical batch doubles for roughly every 13% drop in loss, and as the loss falls from 3 to 2 it grows from about 1.1M to about 7.4M tokens. That is why many large runs start with a smaller batch and increase it: Llama 3 405B starts at 4M tokens, doubles to 8M after 252M tokens and to 16M after 2.87T tokens; DeepSeek-V3 raises its batch size from 3072 to 15360 over the first 469B tokens (the report gives no unit; with its 4K pretraining sequence length these are presumably sequences, about 12.6M to 62.9M tokens).
 

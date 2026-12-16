@@ -26,6 +26,31 @@ class HybridPrefixCacheTests(unittest.TestCase):
             "warm": 4, "hold": 2, "hold_cap_3": 0, "hold_cap_4": 2,
         })
 
+    def test_concurrent_batches_require_a_whole_prompt(self):
+        self.assertEqual(cache.concurrent_misses(2000, 8, 2000, lag=0), 1)
+        for length, budget in ((2000, 1024), (0, 1024), (-1, 1024)):
+            with self.subTest(length=length, budget=budget), self.assertRaises(ValueError):
+                cache.concurrent_misses(length, 8, budget)
+
+    def test_sample_counts_and_lag_are_nonnegative(self):
+        self.assertEqual(cache.concurrent_misses(1, 0, 1), 0)
+        self.assertEqual(cache.queued_misses(["A"], 1, "warm", samples=0), 0)
+        with self.assertRaises(ValueError):
+            cache.concurrent_misses(1, 1, 1, lag=-1)
+        with self.assertRaises(ValueError):
+            cache.concurrent_misses(1, -1, 1)
+        with self.assertRaises(ValueError):
+            cache.queued_misses(["A"], 1, "warm", samples=-1)
+
+    def test_queue_rejects_invalid_policy_slots_and_cap(self):
+        for slots, policy, cap in (
+            (3, "unknown", None), (0, "warm", None), (-1, "hold", None),
+            (3, "hold_cap", None), (3, "hold_cap", 0), (3, "hold_cap", 1.5),
+            (3, "warm", 2),
+        ):
+            with self.subTest(slots=slots, policy=policy, cap=cap), self.assertRaises(ValueError):
+                cache.queued_misses(["A"], slots, policy, cap=cap)
+
     def test_a_cap_within_the_free_slots_never_misses(self):
         prompts = list("ABCDEFGHIJ")
         for free in range(1, 6):

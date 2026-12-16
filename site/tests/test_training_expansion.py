@@ -175,6 +175,8 @@ class TrainingExpansionTests(unittest.TestCase):
         self.assertEqual(pairs(list("ABCDE"), [0, 0, 1, 1, 1], 1),
                          [("A", "B"), ("C", "D"), ("D", "E")])
         self.assertEqual(pairs(list("ABCDE"), [0, 0, 1, 1, 1], 2), [("C", "E")])
+        self.assertEqual(pairs(["A", "B", "PAD", "PAD"], [0, 0, -1, -1], 1), [("A", "B")])
+        self.assertEqual(pairs(["A", "PAD", "B"], [0, -1, 0], 2), [])
         self.assertEqual(pairs(list("ABC"), [0, 0, 0], 10), [])
         with self.assertRaises(ValueError):
             pairs(list("AB"), [0, 0], 0)
@@ -183,6 +185,7 @@ class TrainingExpansionTests(unittest.TestCase):
 
     def test_swiglu_gate_gradient_and_matched_budget(self):
         silu = namespace_for("00-foundations/core/ffn-and-gates")["silu"]
+        self.assertTrue(math.isclose(silu(-710.0), -3.1781632202293424e-306))
         step = 1e-6
         numerical = (3 * silu(step) - 3 * silu(-step)) / (2 * step)
         self.assertAlmostEqual(numerical, 1.5, places=6)
@@ -229,6 +232,29 @@ class TrainingExpansionTests(unittest.TestCase):
         self.assertEqual(budget(128, 64, 32, 8, shared=1)[1] / baseline[1], 1.125)
         with self.assertRaises(ValueError):
             budget(128, 64, 4, 5)
+
+    def test_unselected_expert_none_vs_zero_with_weight_decay(self):
+        namespace = namespace_for("00-foundations/moe/router", "sparse_moe")
+        torch = namespace["torch"]
+        hidden = torch.ones(1, 1, requires_grad=True)
+        weight = torch.nn.Parameter(torch.ones(1))
+        experts = [lambda inputs: inputs, lambda inputs: inputs * weight]
+        optimizer = torch.optim.AdamW([weight], lr=0.1, weight_decay=0.1)
+
+        optimizer.zero_grad(set_to_none=True)
+        sparse = namespace["sparse_moe"](hidden, torch.tensor([[1., 0.]]), experts, top_k=1)
+        sparse.sum().backward()
+        self.assertIsNone(weight.grad)
+        optimizer.step()
+        self.assertEqual(weight.item(), 1.0)
+
+        optimizer.zero_grad(set_to_none=True)
+        dense = experts[0](hidden) + 0 * experts[1](hidden)
+        torch.testing.assert_close(dense, sparse)
+        dense.sum().backward()
+        self.assertEqual(weight.grad.item(), 0.0)
+        optimizer.step()
+        self.assertAlmostEqual(weight.item(), 0.99)
 
     def test_selection_bias_does_not_become_gate_weight(self):
         route = namespace_for("00-foundations/moe/load-balancing", "route_with_bias")["route_with_bias"]

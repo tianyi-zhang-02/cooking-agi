@@ -61,10 +61,15 @@ $$
 
 若 $W_d=[1,-1]$，则标量输出约为 -1.4621。这个小例子把输出维度缩成 1，真实 block 会回到 $d$。
 
+手写 SiLU 时，若 $x<0$，把分子分母同乘 $e^x$，得到 $xe^x/(1+e^x)$。这样输入 $-710$ 时，就不必计算会溢出的 $e^{710}$。
+
 ```python
 import math
 
 def silu(value):
+    if value < 0:
+        exp_value = math.exp(value)
+        return value * exp_value / (1 + exp_value)
     return value / (1 + math.exp(-value))
 
 gate = [0.0, 1.0]

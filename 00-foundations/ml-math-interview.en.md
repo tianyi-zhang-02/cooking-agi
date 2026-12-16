@@ -195,9 +195,9 @@ $$
 =\sigma^2CC^\top\succeq0.
 $$
 
-So OLS has the smallest covariance among linear unbiased estimators. Under
-heteroscedasticity or correlated errors, OLS may still be unbiased given conditional mean
-zero, but it is no longer best; when the covariance structure is known, consider GLS.
+Under these conditions OLS has the smallest covariance among linear unbiased estimators. With heteroscedastic or correlated errors, conditional mean zero still gives unbiasedness, but OLS is **no longer guaranteed to be BLUE**. If the error covariance is known, consider generalized least squares (GLS).
+
+For example, estimate only an intercept from two observations. Let both errors have variance 1 and their covariance be 0.5. Any linear unbiased estimate has the form $w y_1+(1-w)y_2$, with variance $w^2+(1-w)^2+w(1-w)=(w-0.5)^2+0.75$. The minimum is at $w=0.5$: despite the correlation, OLS and GLS both give the sample mean.
 
 ## Self-check
 

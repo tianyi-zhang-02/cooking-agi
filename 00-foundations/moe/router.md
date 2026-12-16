@@ -114,7 +114,10 @@ def sparse_moe(hidden, logits, experts, top_k, normalization="selected"):
 
 ## 怎么知道实现没把梯度弄丢？ {#routing-gradients}
 
-先做一个慢但容易信任的对照：让所有专家都计算全部输入，把未选专家的权重设为 0，再求和。对没有 dropout 等随机性、也没有跨 token 耦合的专家，这应该与稀疏分发得到相同输出；输入、router 和专家参数的梯度也应一致。它是测试用的 **dense oracle**，不是部署方式。
+先做一个慢但容易核对的参照实现（**dense oracle**）：让所有专家都计算全部输入，把未选专家的门值设为 0，再求和。对没有 dropout 等随机性、也没有跨 token 耦合的专家，两种实现的输出和任务梯度在数学上应当一致。实际测试分两步：
+
+1. **比较梯度。** 先用 `zero_grad(set_to_none=True)` 清空梯度。如果整批都没选中某个独立专家，稀疏实现会跳过它，参数的 `.grad` 仍是 `None`；稠密实现算了再乘零，得到的是零张量。核对任务梯度时，确认该专家确实未入选，再把这个 `None` 按零比较。
+2. **比较更新。** 保留原始的 `.grad`，分别执行一次 `optimizer.step()`。例如，初始权重为 1，AdamW 的学习率和 weight decay 都是 0.1。第一步遇到 `None` 会跳过该参数，权重仍为 1；遇到零梯度仍会做权重衰减，权重变为 0.99。见 [PyTorch 对两种行为的说明](https://docs.pytorch.org/docs/2.8/generated/torch.optim.Optimizer.zero_grad.html)。
 
 还可以只看一个 token，刻意留出一个从未入选的专家：
 

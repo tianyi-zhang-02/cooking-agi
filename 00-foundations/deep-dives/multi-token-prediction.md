@@ -23,7 +23,7 @@
 
 后一列的有效位置更少。越过文档边界、padding 或序列末尾的标签不能硬补进去。MTP 看起来像多一个 loss，实际却多了一组 shift、mask 和分母约定。
 
-下面仅构造**独立多步预测头**的标签对，假设 document IDs 对应连续的文档片段：
+下面只构造**独立多步预测头**的标签对。每段连续的文档用一个 ID，保留 `-1` 表示 padding。从当前位置到目标位置，整段都要属于同一篇有效文档。两个相邻的 PAD 虽然 ID 相同，也不能配成一对。
 
 ```python
 def future_pairs(tokens, document_ids, horizon):
@@ -31,13 +31,15 @@ def future_pairs(tokens, document_ids, horizon):
         raise ValueError("Invalid horizon or document IDs")
     return [(tokens[position], tokens[position + horizon])
             for position in range(len(tokens) - horizon)
-            if len(set(document_ids[position:position + horizon + 1])) == 1]
+            if document_ids[position] != -1
+            and len(set(document_ids[position:position + horizon + 1])) == 1]
 
 assert future_pairs(list("ABCD"), [0, 0, 0, 0], 1) == [
     ("A", "B"), ("B", "C"), ("C", "D")]
 assert future_pairs(list("ABCD"), [0, 0, 0, 0], 2) == [
     ("A", "C"), ("B", "D")]
 assert future_pairs(list("ABCD"), [0, 0, 1, 1], 2) == []
+assert future_pairs(["A", "B", "PAD", "PAD"], [0, 0, -1, -1], 1) == [("A", "B")]
 ```
 
 代码不包含模型前向；它先把最容易悄悄错掉的监督关系检查清楚。

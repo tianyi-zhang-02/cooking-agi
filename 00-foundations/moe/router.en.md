@@ -116,7 +116,10 @@ This is a **dropless, single-device teaching implementation** with no capacity c
 
 ## Check the gradients, not just the shapes {#routing-gradients}
 
-Build a slow reference: run every expert on every token, assign zero weight to unselected experts, and sum. For deterministic experts without cross-token coupling, this **dense oracle** should match sparse dispatch in both outputs and gradients of the inputs, router, and expert parameters. It is a test reference, not a serving strategy.
+Build a slow reference: run every expert on every token, set the gates of unselected experts to zero, and sum. For deterministic experts without cross-token coupling, this **dense oracle** and sparse dispatch should agree mathematically on outputs and task gradients. Test two things separately:
+
+1. **Compare gradients.** Start with `zero_grad(set_to_none=True)`. If no token in the batch selects an expert with its own parameters, sparse dispatch skips it and leaves its parameters’ `.grad` as `None`. The dense version computes the output and multiplies it by zero, giving a zero gradient tensor. Treat `None` as zero for this comparison only after confirming the expert was never selected.
+2. **Compare updates.** Keep the original `.grad` values and call `optimizer.step()` in each implementation. Start a weight at 1 with AdamW’s learning rate and weight decay both set to 0.1. On the first step, AdamW skips the parameter with `None`, leaving it at 1. With a zero gradient, weight decay still takes it to 0.99. See [PyTorch’s explanation of the difference](https://docs.pytorch.org/docs/2.8/generated/torch.optim.Optimizer.zero_grad.html).
 
 Then isolate one token and deliberately leave an expert unselected:
 

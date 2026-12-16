@@ -115,7 +115,7 @@ In the combinations above, the model and the planner are trained and checked sep
 
 <!-- paper-figure:muzero-model -->
 
-[Which model to learn](model-types.en.md) used box pushing to show the cost: such a model is tied to the current task and must be retrained when the reward changes; its hidden states do not correspond to inspectable physical states, so the steps that planning "imagines" cannot be checked against reality one by one, only the predicted rewards and values.
+The [box-pushing example](model-types.en.md) shows the trade-off. A model can ignore box position when only reaching the goal matters. If each push now costs points, the old hidden state may no longer suffice. You may need to retrain the representation, but logs that record box positions at each step let you relabel rewards without collecting new trajectories. Hidden states need not have an obvious physical interpretation, so start by checking predicted rewards and values against real trajectories step by step.
 
 As of October 2026, whether it is better to learn as complete a world model as possible and then plan, or to learn only an implicit model of what matters for value, is still changing quickly, and the answer differs by domain. The site's [world models series](../../11-frontier/world-models/README.en.md) tracks that question; the MCTS, PUCT, and AlphaZero training targets in this note are settled material.
 

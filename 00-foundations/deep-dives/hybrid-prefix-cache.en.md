@@ -58,6 +58,8 @@ CPU │ form batch 2, look up cache: nothing    │ write batch 1's state to the
 
 All 8 samples compute the prompt: 16,000 tokens where 2,000 would do.
 
+This example batches whole prompts only, so it requires `batch_tokens >= prompt_len > 0`. A 1,024-token batch cannot fit even one 2,000-token prompt. Modeling chunked prefill would also require tracking when each chunk becomes available in the cache.
+
 ```python
 def concurrent_misses(prompt_len, samples, batch_tokens, lag=1):
     """Samples that recompute the prompt when all of them arrive at once.
@@ -67,7 +69,13 @@ def concurrent_misses(prompt_len, samples, batch_tokens, lag=1):
     been written to the cache. With overlap scheduling, the next `lag` batches
     are formed before that, so they miss too.
     """
-    per_batch = max(1, batch_tokens // prompt_len)
+    if type(prompt_len) is not int or prompt_len <= 0:
+        raise ValueError("prompt_len must be a positive integer")
+    if type(batch_tokens) is not int or batch_tokens < prompt_len:
+        raise ValueError("batch_tokens must be an integer large enough for one whole prompt")
+    if any(type(count) is not int or count < 0 for count in (samples, lag)):
+        raise ValueError("samples and lag must be nonnegative integers")
+    per_batch = batch_tokens // prompt_len
     return min(samples, per_batch * (1 + lag))
 ```
 
@@ -118,7 +126,7 @@ With `--enable-session-radix-cache`, an SGLang session protects a prompt's state
 
 The protection is soft, not pinned ([PR #29173](https://github.com/sgl-project/sglang/pull/29173)). When the pool is full of protected states and a new one arrives, the oldest still goes. So a session alone is not enough. The number of prompt groups waiting for their samples also has to be capped, so that the protected states fit in the pool.
 
-Back to A–D:
+Return to A–D. The pool needs at least one free slot. Only `hold_cap` takes a `cap`: a positive integer limiting how many prefilled groups can wait for their samples. Neither `warm` nor `hold` sets that limit. The cap can exceed the number of free slots, as the last example shows.
 
 ```python
 def queued_misses(prompts, free_slots, policy, samples=2, cap=None):
@@ -130,6 +138,18 @@ def queued_misses(prompts, free_slots, policy, samples=2, cap=None):
     soft, so a pool full of protected states still evicts the oldest one.
     "hold_cap" is "hold" with at most `cap` prompts prefilled and waiting.
     """
+    if policy not in ("warm", "hold", "hold_cap"):
+        raise ValueError("policy must be warm, hold, or hold_cap")
+    if type(free_slots) is not int or free_slots <= 0:
+        raise ValueError("free_slots must be a positive integer")
+    if type(samples) is not int or samples < 0:
+        raise ValueError("samples must be a nonnegative integer")
+    if policy == "hold_cap":
+        if type(cap) is not int or cap <= 0:
+            raise ValueError("hold_cap requires a positive integer cap")
+    elif cap is not None:
+        raise ValueError("cap applies only to hold_cap")
+
     pool, held, misses = [], set(), 0      # pool: least recently used first
 
     def put(prompt):
@@ -167,7 +187,7 @@ assert queued_misses(four, 3, "hold_cap", cap=4) == 2     # a cap above the free
 
 This is a teaching model too. It counts only prompt states. It leaves out the slots held by running requests, the decode snapshots, and timing.
 
-To size the cap, use the real numbers. On one GPU the pool has 212 slots. With 42 requests running they used 132–143, which leaves about 70–80. That fits 32 protected states but not 128.
+For a rough cap estimate, start with the single-GPU measurements. The 42 running requests used 132–143 of the pool’s 212 slots, leaving a budget of 69–80 slots. Count one additional protected prompt snapshot per waiting group: only the prompt prefill carries the session ID, and [SGLang’s Mamba component](https://github.com/sgl-project/sglang/blob/v0.5.23/python/sglang/srt/mem_cache/unified_cache/components/mamba.py#L89-L108) protects the reusable state at the session frontier. On that assumption, 32 groups need 32 slots and fit; 128 do not. This does not mean a group uses only one slot throughout its lifetime or that the remaining slots are always free.
 
 The KV pool has to fit as well. Seed 0's prompts average 5.9k tokens, so 32 of them need about 188k tokens of KV; the default KV pool holds 373,823.
 

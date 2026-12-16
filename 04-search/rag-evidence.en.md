@@ -128,7 +128,9 @@ Save queries, evidence snapshots, labeling rules, and model configuration. Tune 
 
 Start with a simple retrieval baseline, then change chunking, hybrid retrieval, and reranking separately. Fix the generation budget and record evidence tokens, latency, and cost. Changing retrieval and the model together makes attribution difficult even if the score improves.
 
-Suppose 80 of 100 questions retrieve the right evidence, but only 55 get complete, supported answers. [Trace the missing 25](../07-evaluation/evaluation-stack.en.md#3-how-do-100-questions-turn-80-into-55): was the evidence missing, dropped from context, or misused? Fix the first failing stage before adding another component.
+Start with [100 questions](../07-evaluation/evaluation-stack.en.md#3-how-do-100-questions-turn-80-into-55). Retrieval finds the necessary evidence for 80. Of those 80, 70 keep it in the final context, 60 support every key claim, and 55 of those also answer the question in full. That accounts for the 25 losses: 10 dropped the evidence, 10 failed to support a claim, and 5 gave incomplete answers. The 20 retrieval misses are separate.
+
+What if the dashboard just says “55 correct overall”? If 10 of those were lucky guesses without the evidence, only 45 questions had both a retrieval hit and a correct answer. That leaves **35**, not 25, retrieval hits with a wrong answer. Join the two reports by question ID before deciding what to fix.
 
 - [Hybrid retrieval and reranking](hybrid-and-reranking.en.md): whether sources add complementary results.
 - [Vector indexes](vector-indexes.en.md): approximation error versus relevance error.

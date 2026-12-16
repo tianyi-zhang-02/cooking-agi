@@ -101,13 +101,15 @@ def gae(rewards, values, next_values, terminated, truncated,
     result = [0.0] * len(rewards)
     carry = 0.0
     for step in reversed(range(len(rewards))):
-        bootstrap = 0.0 if terminated[step] else next_values[step]
+        bootstrap = 0.0 if terminated[step] or gamma == 0 else next_values[step]
         residual = rewards[step] + gamma * bootstrap - values[step]
-        same_episode = not (terminated[step] or truncated[step])
-        carry = residual + gamma * trace_decay * same_episode * carry
+        continue_trace = not (terminated[step] or truncated[step]) and gamma * trace_decay != 0
+        carry = residual + gamma * trace_decay * carry if continue_trace else residual
         result[step] = carry
     return result
 ```
+
+试着把下一回合的奖励填成 `NaN`。哪怕上一步已经终止，写成 `0 * carry` 仍会得到 `NaN`。所以在回合边界直接用当前残差重新开始。时间截断（truncation）也要切断递推，但只要折扣不为零，仍需用最后的观测估值。分支只跳过不需要的项，真正参与计算的值仍须有效。
 
 next_values 必须来自对应 transition 的 final observation，不是 reset 后的 observation。Gymnasium 1.x 默认的 next-step autoreset 下，结束后的下一次 `step` 才返回 reset 后的观察，这一条要 mask 掉，不能拿来续接 GAE；细节见[MC、TD 与终止条件](returns-and-td.md)和 [Farama 的说明](https://farama.org/Vector-Autoreset-Mode)。普通 rollout buffer 到尾但任务没结束，也可以用尾部 value bootstrap，递推在 buffer 边界停下。
 

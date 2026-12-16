@@ -32,7 +32,7 @@
 
 ## 先说清实验里的“时间” {#model}
 
-一轮叫一个 **tick**。每轮总预算为 4 个 token-unit；默认一条请求每轮最多处理 2 个 prefill token。已进入 decode 的请求，每轮先分到 1 个输出 token，剩余预算再给 prefill。
+把一轮叫作一个 **tick**。每轮一共有 4 个 token-unit。串行版一条请求独占预算，能一次处理 4 个 prefill token。分块版先给每条正在 decode 的请求 1 个单位，再把剩余预算分给 prefill，每条最多 2 个。这里同时改变了并发数和分块大小。
 
 为便于推演，我们假定 prefill 和 decode 的一个 token 都花一个单位。真实 GPU 上它们的成本不相同，batch 的代价也不线性，所以 **tick 不能换算成毫秒，结果不能当框架性能排名**。
 
@@ -68,6 +68,8 @@ python3 run_lab.py serving --output /tmp/serving-01
 | short-a | 8 / 9 ticks | 5 / 6 ticks |
 | short-b | 10 / 11 ticks | 6 / 7 ticks |
 | cancel | 未输出，3 ticks 后取消 | 未输出，3 ticks 后取消 |
+
+拿 `long` 验算。串行时，12 个输入分 3 轮读完，第 4 轮输出第一个 token，第 7 轮输出第四个。分块时每轮只读 2 个，6 轮才读完，所以是 7 和 10。这里按到达后经历的轮数计时，不是从 0 开始的 tick 编号。
 
 **短请求更快，长请求反而更慢。** 这才是需要解释的取舍，不是一句“开启 batching，所有请求都加速”。分块版还提前处理了最终被取消的输入，做了没交付结果的工作。是否值得，取决于流量和服务目标。
 

@@ -245,7 +245,7 @@ assert abs(loss.item()) < 1e-12
 assert abs(theta.grad.item() + 0.5) < 1e-12
 ```
 
-This checks the first update, omitting clipping before it takes effect. The accompanying [CPU script](code/policy_gradient_checks.py) verifies the same result with the full `min + clamp` objective and tests gradients, masking, and reductions. It does not call a model, sampling service, or GPU.
+This first update has a ratio of 1, so clipping is inactive. The [PyTorch CPU script](code/policy_gradient_checks.py) checks the loss and gradient with the full `min + clamp` objective. It also runs the short and long responses below, puts `NaN` in the padding positions and checks that their gradients are zero. The loss is 0 when each response gets equal weight and 0.5 when each valid token does. No model, sampler or GPU is needed.
 
 </details>
 

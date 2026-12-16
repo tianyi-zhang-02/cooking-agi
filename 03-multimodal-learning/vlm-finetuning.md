@@ -75,13 +75,13 @@ def answer_labels(token_ids, answer_mask, attention_mask, image_mask):
     masks = (*answer_mask, *attention_mask, *image_mask)
     if any(type(value) is not bool for value in masks):
         raise ValueError("masks must contain booleans")
-    labels = [
-        token if answer and visible and not image else -100
-        for token, answer, visible, image in zip(
-            token_ids, answer_mask, attention_mask, image_mask
-        )
-    ]
-    if not any(label != -100 for label in labels[1:]):
+    labels = [-100] * len(token_ids)
+    for pos in range(1, len(token_ids)):
+        if not (attention_mask[pos - 1] and attention_mask[pos]):
+            continue
+        if answer_mask[pos] and not image_mask[pos]:
+            labels[pos] = token_ids[pos]
+    if not any(label != -100 for label in labels):
         raise ValueError("no target survives the causal shift")
     return labels
 
@@ -95,6 +95,8 @@ assert labels == [-100, -100, -100, -100, 40, 2, -100]
 ```
 
 这是 mask 算例，不是生产 collator。真实答案区间由 chat template 确定，不能简单按某个字符串切分。Causal LM 通常在模型或 loss 内做一次 shift：位置 3 的 logits 预测 label 4；不要在数据处理和模型里各移一次。
+
+为什么还要检查前一个位置？左填充（left padding）后，`[PAD, 回答]` 里只有答案可见，预测它的却是 PAD 那一行。这个样本没有可用的监督信号。换成 `[PAD, 回答开始, 回答]` 就不同了：开始标记不算 loss，但它能预测后面的答案。这里假设每行只有一个样本；拼接多段样本时还得检查段边界。
 
 答案有 2 个有效位置，损失为：
 
