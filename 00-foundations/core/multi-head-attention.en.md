@@ -2,19 +2,23 @@
 
 [中文](multi-head-attention.md) · **English**
 
-Take three quarters of `[2, 0]` and one quarter of `[0, 4]`. They add up to `[1.5, 1]`. An attention head mixes values this way, but it works out the proportions from the input. Multi-head attention (MHA) lets each head choose its own mix.
+Take three tokens: **Cats / love / naps**. At “love,” the model has to predict “naps.” During training, all three words are already in the input. How do we keep it from reading the answer?
 
-On a first pass, follow [one row of scores](#1-compute-one-scalar-score-for-every-pair-of-tokens) through to [the output projection](#5-every-head-computes-its-own-set-then-they-merge). Then [compare head layouts on the same input](#compare-heads). If you're implementing attention, go straight to [the reference check](#experiment-verify-three-equivalent-implementations) or [the mask for cached decoding](#cached-causal-mask).
+<!-- widget:sketch-row -->
 
-## The core computation: match and aggregate information {#the-core-computation-match-and-aggregate-information}
+## Reading the row for “love” {#the-core-computation-match-and-aggregate-information}
 
-Each position compares its **query vector** with the **key vectors** at all visible positions. A higher matching score gives that position's **value vector** more weight in the output. The result is a weighted average of the values.
+The first attention head, A, gives 75% of the weight to “Cats” and 25% to “love.” The two positions supply the vectors `[2, 0]` and `[0, 4]`. Their weighted sum is:
 
-Each head uses its own projections to compute a weighted result, and the results are concatenated. Some heads may learn patterns such as proximity or coreference, but those roles are neither assigned in advance nor guaranteed to be individually interpretable.
+<p class="value-mix"><span>0.75 × [2, 0]</span> + <span>0.25 × [0, 4]</span> <span>= [1.5, 1]</span></p>
 
-## What the attention matrix represents {#what-the-attention-matrix-represents}
+The 1.5 comes entirely from “Cats.” The 1 comes entirely from “love.” Head B mixes the same vectors in the opposite proportions and gets `[0.5, 3]`.
 
-Start with self-attention: $Q$, $K$, and $V$ are three learned linear projections of the same input $X$. Cross-attention can instead obtain K/V from another sequence; see [the vanilla Transformer](vanilla-transformer.en.md).
+That 75% tells us **how much weight head A gives “Cats.”** It says nothing directly about the probability of predicting “naps.” Where does the split come from?
+
+## From three scores to two head outputs {#what-the-attention-matrix-represents}
+
+In self-attention, three learned linear projections turn the same input $X$ into $Q$, $K$, and $V$:
 
 $$
 \begin{gathered}
@@ -24,22 +28,55 @@ V=XW_V
 \end{gathered}
 $$
 
-They are not three individual dimensions with assigned meanings. This example sets $d_v=d_k$: with $T$ tokens, $Q,K,V$ each have shape $(T,d_k)$, although V can have a different width in general. Their **computational roles** differ: Q/K compute the weights; V supplies the vectors to aggregate.
+Take the **query** at “love” and compare it with the **key** at each position. Those comparisons determine the proportions. What actually goes into the mixture? The **values** in the last column.
 
-The full computation has only the following five steps.
+For head A, use $q_2=(\sqrt 2,0)$. The subscript 2 is the position of “love.” We chose these numbers to make the arithmetic easy: taking the exponential of $\ln 3$ gives exactly 3.
 
-### 1. Compute one scalar score for every pair of tokens {#1-compute-one-scalar-score-for-every-pair-of-tokens}
+<div class="compact-table" markdown="1">
+
+| $j$ | $k_j$ | $v_j$ |
+| --- | --- | --- |
+| 1 · Cats | $(\ln 3,0)$ | `[2, 0]` |
+| 2 · love | $(0,\ln 3)$ | `[0, 4]` |
+| 3 · naps | $(\ln 4,\ln 4)$ | `[4, 4]` |
+
+</div>
+
+<details markdown="1">
+<summary>How big are these matrices? What changes in cross-attention?</summary>
+
+$Q,K,V$ are matrices, not three coordinates. For a sequence of $T$ tokens, each head has $Q$ and $K$ of shape $(T,d_k)$. The widths must match for the dot product. The shape of $V$ is $(T,d_v)$. We chose $d_v=d_k=2$, but the two widths need not match.
+
+In cross-attention, the keys and values can come from a different sequence. You still get one row of scores per query, but the other sequence determines the number of columns. See [the original Transformer](vanilla-transformer.en.md).
+
+</details>
+
+### 1. Score each word from “love” {#1-compute-one-scalar-score-for-every-pair-of-tokens}
+
+The second coordinate of $q_2$ is zero. Only the first coordinate of each key contributes to the dot product. Dividing by $\sqrt{d_k}=\sqrt 2$ gives us three scores:
+
+$$
+\begin{aligned}
+s_{21}&=(\sqrt 2\cdot\ln 3+0)/\sqrt 2=\ln 3,\\
+s_{22}&=(0+0)/\sqrt 2=0,\\
+s_{23}&=(\sqrt 2\cdot\ln 4+0)/\sqrt 2=\ln 4.
+\end{aligned}
+$$
+
+Doing the same for the other two queries fills in a $3\times3$ table. One matrix product computes all three rows:
 
 $$
 S=\frac{QK^\top}{\sqrt{d_k}},\qquad
 S_{ij}=\frac{\mathbf q_i^\top\mathbf k_j}{\sqrt{d_k}}
 $$
 
-$S$ has shape $(T,T)$; this is the attention score matrix. Row $i$ means “where the current position $i$ wants to fetch information from”; column $j$ means “candidate source position $j$”. Each cell $S_{ij}$ is just one scalar; **$V$ has not been used yet.**
+In this $T\times T$ score matrix, row $i$ is the position doing the reading and column $j$ is the position it might read. So $s_{23}$ is the score “love” gives “naps.” It's the highest score in the row. We haven't touched $V$ yet.
 
-### 2. A decoder-only model first blocks future positions {#2-a-decoder-only-model-first-blocks-future-positions}
+### 2. The answer got the highest score. Now what? {#2-a-decoder-only-model-first-blocks-future-positions}
 
-When GPT predicts the next token at position $i$, it may use only position $i$ and everything to its left. The causal mask is written
+At “love,” only “Cats” and “love” should be visible. Replace the third score with $-\infty$. The row changes from $(\ln 3,0,\ln 4)$ to $(\ln 3,0,-\infty)$.
+
+In an autoregressive model like GPT, position $i$ can read itself and **every** earlier position. We can enforce this rule by adding a causal mask to the scores:
 
 $$
 M_{ij}=
@@ -49,7 +86,7 @@ M_{ij}=
 \end{cases}
 $$
 
-For three tokens the score matrix becomes:
+Read across the rows. The first sees only “Cats,” the second also sees “love,” and only the third gets to see “naps”:
 
 $$
 S+M=
@@ -60,9 +97,23 @@ s_{31} & s_{32} & s_{33}
 \end{bmatrix}
 $$
 
-The mask does not restrict the model to the single previous token. It lets a position see **itself and every earlier token**, while hiding the future. Training computes all positions in parallel; without the upper-right triangle masked, earlier positions could read the correct answers that come later, and the training objective would leak information. A bidirectional encoder normally has no causal mask, though it may still use a padding mask.
+Training can compute all three rows in parallel without leaking the answer into row two. A bidirectional encoder usually lets words see their right neighbors, though it may still need a padding mask.
 
-### 3. Apply softmax to every row {#3-apply-softmax-to-every-row}
+### 3. Where do 75% and 25% come from? {#3-apply-softmax-to-every-row}
+
+Exponentiate each score in row two and divide by the sum:
+
+$$
+\begin{aligned}
+(e^{\ln 3},e^0,e^{-\infty})&=(3,1,0),\\
+A_{2,:}&=\frac{(3,1,0)}{3+1+0}\\
+&=(0.75,0.25,0).
+\end{aligned}
+$$
+
+“Cats” gets three shares out of four and “love” gets one. The masked score doesn't even contribute to the denominator. **What if we set it to zero instead?** Since $e^0=1$, “naps” would still get one fifth of the weight.
+
+Apply the same operation independently to each row to get the attention weights:
 
 $$
 \begin{gathered}
@@ -70,30 +121,53 @@ A=\operatorname{softmax}_{j}(S+M)
 \end{gathered}
 $$
 
-Softmax runs over the column index $j$, so every row satisfies
+The subscript $j$ means we normalize across columns. For each fixed row $i$,
 
 $$
 \sum_j A_{ij}=1
 $$
 
-Because $e^{-\infty}=0$, masked positions receive zero weight. This assumes at least one allowed position per row, with finite scores at allowed positions. An entirely masked row has no valid normalization denominator; ordinary softmax cannot be expected to return zeros automatically. $A$ is the attention weight matrix: row $i$ specifies how much to take from each allowed position.
+Each row needs at least one visible position, and the visible scores must be finite. Mask everything and the denominator is zero. Ordinary softmax is undefined there; don't assume you'll get a row of zeros.
 
-### 4. Use that row of weights to aggregate all values {#4-use-that-row-of-weights-to-aggregate-all-values}
+### 4. Mix the values {#4-use-that-row-of-weights-to-aggregate-all-values}
+
+Read the last column of the table again. “Cats” contributes `[1.5, 0]`, “love” contributes `[0, 1]`, and “naps” contributes `[0, 0]`. They add up to `[1.5, 1]`, just as in the diagram. For all rows at once:
 
 $$
 O=AV,\qquad
 \mathbf o_i=\sum_j A_{ij}\mathbf v_j
 $$
 
-$QK^\top$ supplies scores, not weights. Masking and softmax turn a row of those scores into the weights used to mix $V$. Each weight is a scalar, but the mixture is a vector with $d_v$ components (here, $d_v=d_k$).
+Each entry in $A$ is a single number, but it multiplies a whole vector. Each output row therefore has $d_v$ coordinates, two in our example.
 
-### 5. Every head computes its own set, then they merge {#5-every-head-computes-its-own-set-then-they-merge}
+Now try “No mask.” Head A splits the weight in the ratio $3:1:4$. “Naps” alone contributes $0.5\times[4,4]=[2,2]$. Add the first two contributions and the output becomes `[2.75, 2.5]`. The model would be making its prediction from a vector that already contains information from the answer.
 
-Each head has its own projections, score matrix, and attention weights, so heads can learn different ways of matching. The outputs of all heads are concatenated first, then projected through $W_O$ back to the model dimension.
+### 5. Change the query and join the heads {#5-every-head-computes-its-own-set-then-they-merge}
+
+Head B uses $q_2=(0,\sqrt 2)$ at “love,” so only the second coordinate of each key matters. We've deliberately given the two heads identical key and value numbers to isolate the effect of changing the query. In standard multi-head attention (MHA), each head has its own Q, K, and V projections.
+
+<div class="compact-table" markdown="1">
+
+| Row two | Head A | Head B |
+| --- | --- | --- |
+| After exp | `[3, 1, 0]` | `[1, 3, 0]` |
+| First two weights | 75%, 25% | 25%, 75% |
+| Weighted sum | `[1.5, 1]` | `[0.5, 3]` |
+
+</div>
+
+**Keep both results.** At “love,” concatenate them to get `[1.5, 1, 0.5, 3]`. The output projection $W_O$ can now mix features across heads. If we set $W_O$ to the identity, we get that same vector back.
+
+We have three positions with four features each. Including the batch axis, each projection starts at `[1, 3, 4]`. Split the heads and transpose to get `[1, 2, 3, 2]`. One 2 counts heads, the other counts features per head. The weights have shape `[1, 2, 3, 3]`.
+
+<details markdown="1">
+<summary>What changes with four tokens and eight features?</summary>
 
 Try one sequence of four tokens at model width eight. Split each projection into two heads and transpose: `[1, 4, 8]` becomes `[1, 2, 4, 4]` (batch, head, position, feature). Each head gets a 4 × 4 weight matrix because there are four *positions*, not because each head happens to have four features. Shorten the sequence to three tokens: the weight matrix becomes 3 × 3, but each head still returns four features per position. Joining the heads gives eight again.
 
-The whole data flow compresses into one line:
+</details>
+
+Looking back at the second row, $S$ holds the scores, $A$ the proportions, and $O$ the vectors each head returns:
 
 $$
 \begin{gathered}
@@ -103,11 +177,15 @@ O=AV.
 \end{gathered}
 $$
 
-In the opening example, `[0.75, 0.25]` is one row of $A$, and `[2, 0]` and `[0, 4]` are two rows of $V$. Mask out the second position and the weights become `[1, 0]`; now the output is just `[2, 0]`.
+One useful check: if we accidentally hide “love” from itself as well, head A gets weights `[1, 0, 0]` and returns exactly `[2, 0]`, the value at “Cats.” We'll see this very bug in [cached decoding](#cached-causal-mask).
 
-> The softmax in MHA does provide nonlinearity, but it mainly decides “whom to communicate with” along the token dimension. The FFN activation instead performs a nonlinear transformation along each token's feature dimension; the two play different roles.
+> Softmax introduces a nonlinearity that controls how positions exchange information. The feed-forward network (FFN) applies a nonlinear transformation to the features within each position.
 
-## What a single head computes {#what-a-single-head-computes}
+To implement this, trace [one row of scores](#1-compute-one-scalar-score-for-every-pair-of-tokens) through [the output projection](#5-every-head-computes-its-own-set-then-they-merge), then [check against the library](#experiment-verify-three-equivalent-implementations). For cache sizes, [compare MHA, GQA and MQA](#compare-heads).
+
+## Can one head produce any vector? {#what-a-single-head-computes}
+
+Combine the three operations for one head and you get the familiar equation. For the moment, leave out the mask so all positions are visible:
 
 $$
 \begin{gathered}
@@ -116,21 +194,26 @@ $$
 \end{gathered}
 $$
 
-Broken down to a single query $\mathbf{q}_i$:
+To keep the mask, add it back before taking exponentials. For a single query at position $i$, $\alpha_{ij}$ is the entry we called $A_{ij}$:
 
 $$
 \begin{gathered}
 s_{ij}=\mathbf q_i^\top\mathbf k_j/\sqrt{d_k},\\
-\alpha_{ij}=\frac{\exp(s_{ij})}{\sum_{j\prime}\exp(s_{ij\prime})},\\
+\alpha_{ij}=\frac{\exp(s_{ij}+M_{ij})}
+{\sum_{\ell=1}^{T}\exp(s_{i\ell}+M_{i\ell})},\\
 \mathbf o_i=\sum_j\alpha_{ij}\mathbf v_j.
 \end{gathered}
 $$
 
-Without attention dropout, the weights are nonnegative and sum to one, so **one head's output before output projection** is a convex combination of its values. The opening `[1.5, 1]` example illustrates this. That does not describe the entire Transformer block: dropout, output projection, and residual connections change the result. The weights also depend on the input; this is not a fixed average.
+Could we get `[2, 4]` at “love” just by changing the weights? As long as “naps” is masked, giving “Cats” a fraction $p$ leaves only $1-p$ for “love.” The result has to be $(2p,4(1-p))$. Getting 2 in the first coordinate takes all the weight, leaving zero for the second.
+
+Plot the two outputs `[1.5, 1]` and `[0.5, 3]`. Both lie on the line segment from `[2, 0]` to `[0, 4]`. This is a **convex combination**: the weights vary with the input but stay nonnegative and sum to one. That guarantee applies to a single head without attention dropout, before the output projection. It doesn't extend to a whole Transformer block with projections and residual connections.
 
 ## Why divide by $\sqrt{d_k}$ {#why-divide-by-sqrtd_k}
 
-Start with what scaling changes. Suppose a head has dimension 64 and one query gives dot-product scores `[8, −8]` for two keys:
+Head A gave “Cats” 75% of the weight. Skip the division by $\sqrt 2$ and the gap between visible scores grows from $\ln 3$ to $\sqrt 2\ln 3$. The weight on “Cats” rises to $3^{\sqrt 2}/(3^{\sqrt 2}+1)$, about **82.5%**, even though the words and dot products haven't changed.
+
+For a head of width 64, the difference can be stark. Take two dot products of 8 and −8:
 
 | Treatment | Input to softmax | Weights on the two positions |
 | --- | --- | --- |
@@ -138,9 +221,9 @@ Start with what scaling changes. Suppose a head has dimension 64 and one query g
 | Divide by $\sqrt{64}=8$ | `[1, −1]` | About `[0.881, 0.119]` |
 | Subtract the maximum only | `[0, −16]` | Same as the first row |
 
-Without scaling, almost all weight goes to the first position. After scaling, the second still contributes. **Uniform weights are not the goal. We want to avoid making attention extremely sharp simply by increasing the head dimension.**
+Without scaling, the second position barely contributes. Scaling helps prevent the distribution from getting too sharp just because the head is wider. A model can still learn a big gap when it needs to focus on one token.
 
-Dividing by a positive constant changes the gaps between scores and therefore the weights. Subtracting a common constant preserves the gaps; it makes exponentiation safer without changing the mathematical result. Even `[1000, 1000]` should give `[0.5, 0.5]`. Large absolute values alone do not imply saturation.
+The last row shows why subtracting the maximum serves a different purpose. **Dividing by 8 changes the gap. Subtracting 8 doesn't.** Subtraction makes overflow less likely. Even `[1000, 1000]` becomes `[0, 0]` after subtracting the maximum and still gives `[0.5, 0.5]`.
 
 <!-- widget:step-sqrt-dk -->
 
@@ -187,11 +270,22 @@ This concerns **the gradient path through attention**, not every gradient in the
 
 </details>
 
-Use the **head dimension $d_k$**, not the full model width $d_\text{model}$. If a model also uses QK normalization or a learned temperature, follow its actual formula. Scaling addresses one source of trouble; it does not guarantee stable training.
+Use the **head dimension $d_k$**. Our model is four features wide, but each dot product sums just two terms, so we divide by $\sqrt 2$, not $\sqrt 4$. For models with QK normalization or a learned temperature, check the actual formula. Scaling alone doesn't guarantee stable training.
 
-### Writing backward: the other position matters too {#softmax-backward}
+### Backpropagation: can the other word change the loss? {#softmax-backward}
 
-Take two equal attention weights, $\alpha=(0.5,0.5)$, and let the loss be the first weight. Raising the first score increases the loss. Raising the second steals weight from the first and lowers the loss. The score gradients are therefore $(0.25,-0.25)$, not $(0.25,0)$.
+Take the first coordinate of head A's output as a toy loss: $\ell=2\alpha_{21}=1.5$. The value for “love” is `[0, 4]`, so it contributes nothing directly to this coordinate. Could raising its score still change the loss?
+
+Yes. Both words share a denominator. More weight on “love” leaves less for “Cats,” so the loss goes down. Differentiating with respect to the scores before masking gives
+
+$$
+\begin{aligned}
+\partial\ell/\partial s_{21}&=2(0.75)(1-0.75)=0.375,\\
+\partial\ell/\partial s_{22}&=-2(0.75)(0.25)=-0.375.
+\end{aligned}
+$$
+
+Changing the raw score of the masked third token has no effect, so its gradient is zero. For another quick check, split the weights evenly and take just the first weight as the loss. The gradients are $(0.25,-0.25)$, not $(0.25,0)$.
 
 <details markdown="1">
 <summary>Turn this into a backward rule for any row</summary>
@@ -222,7 +316,9 @@ The second check is easy to remember: if the loss sums all weights, it is always
 
 </details>
 
-## Why use multiple heads: the goal is not more dimensions {#why-use-multiple-heads-the-goal-is-not-more-dimensions}
+## Can one wider head replace two? {#why-use-multiple-heads-the-goal-is-not-more-dimensions}
+
+Both coordinates of head A use a 75/25 split. Give it four coordinates and all four still have to use that same split. Two heads can use 3:1 for the first pair and 1:3 for the second.
 
 $$
 \begin{gathered}
@@ -233,9 +329,9 @@ $$
 \end{gathered}
 $$
 
-One head uses one set of attention weights for all value channels. Splitting a fixed width into $h$ heads gives several such relations at similar projection and matmul cost, although storing separate attention matrices and executing kernels can add overhead. The three points below explain the tradeoff.
+$\operatorname{Concat}$ joins the feature axes. Here $W^O$ is the output projection $W_O$ from our example. At fixed total width, projections and the two attention matrix products take roughly the same amount of arithmetic. Storing a full weight matrix per head or launching separate kernels can still add memory or scheduling costs.
 
-### 1. The core of multi-head: multiple sets of attention relations {#1-the-core-of-multi-head-multiple-sets-of-attention-relations}
+### 1. What do all 512 features share? {#1-the-core-of-multi-head-multiple-sets-of-attention-relations}
 
 Suppose $d_{\text{model}}=512$. One full-width attention head computes
 
@@ -246,11 +342,9 @@ O=AV.
 \end{gathered}
 $$
 
-The key limitation is not that “512 dimensions are not enough”. It is that every
-value channel shares the same attention matrix $A$. To resolve “she” in “Xiao Ming
-gave the book to Xiao Hong because she loves reading”, the model may need to track
-coreference, syntactic dependency, semantic role, and local adjacency at the same
-time; a single head must compress all of these relations into one distribution.
+At “love,” head A used the same 75/25 split for both coordinates. A 512-dimensional head still uses just one split for all 512 coordinates at that position.
+
+Consider “Ming gave Hong a book because she loves reading.” At “she,” the model might use the name “Hong” to resolve the pronoun, the role of the recipient to interpret the sentence, and the nearby “because” for syntax. One head can encode several of these clues in its values, but it still has to mix the positions in the same proportions for every channel.
 
 Multi-head lets head $i$ learn its own projections and weights:
 
@@ -266,13 +360,9 @@ $$
 A_i=\operatorname{softmax}\!\left(\frac{Q_iK_i^\top}{\sqrt{d_k}}\right).
 $$
 
-The model therefore obtains $A_1,\ldots,A_h$: several ways to read the sequence.
-Some heads may lean toward coreference, others toward locality or syntax, but those
-jobs are not assigned by hand and can overlap. The more precise conclusion is that
-**different features can use different attention weights instead of all sharing one
-distribution.**
+Heads can learn different matrices $A_1,\ldots,A_h$. Now one group of features can draw heavily on “Hong” while another draws on nearby words. These are possible patterns, not assigned jobs. Several heads can learn similar patterns.
 
-### 2. Splitting dimensions controls the budget {#2-splitting-dimensions-controls-the-budget}
+### 2. Why eight heads of width 64? {#2-splitting-dimensions-controls-the-budget}
 
 The original model uses $d_{\text{model}}=512$ and $h=8$, usually with
 
@@ -308,30 +398,24 @@ to fuse QKV projection into one GEMM: $X[W_Q\;W_K\;W_V]=[XW_Q\;XW_K\;XW_V]$.
 The result is then split into Q, K, and V. The output projection $W_O$ remains a separate
 operation; QKV fusion is an implementation choice, not a consequence of splitting heads.
 
-### 3. Expressivity is not a generalization guarantee {#3-expressivity-is-not-a-generalization-guarantee}
+### 3. Do more heads always help? {#3-expressivity-is-not-a-generalization-guarantee}
 
-What multi-head attention increases first is expressivity: it lets several token
-relations, matching functions, and contextual summaries coexist. Better
-representations sometimes improve performance on unseen data, but “it uses multiple
-heads” does not by itself imply better generalization.
+What if head B learned exactly the same projections as head A? We would concatenate two copies of `[1.5, 1]`. Having two heads gives us the option to learn different matching rules and different summaries. It doesn't guarantee that the model will use that capacity or generalize better.
 
-With too many heads, each head may become too narrow, several heads may duplicate
-one another, parameters may be used inefficiently, and the model may even overfit.
-In practice some heads can often be pruned with almost no loss in quality.
-Therefore:
+At fixed width, each extra head leaves fewer dimensions per head. Some heads end up doing similar work and can be pruned with little loss on a particular task. The model can also overfit.
 
-**Multi-head attention provides several attention relations at similar cost while keeping the total width unchanged.**
+Suppose one head attends strongly to “Apple” in a story about a phone. That alone doesn't establish that it handles the company and another head handles the fruit. To test a claim about what a head does, change its activations and measure the effect. For an example, see [activation patching on the IOI task](../../11-frontier/interpretability/circuits.en.md).
 
-“Different representation subspaces” also needs care. Independent parameters let heads
-learn different matching functions. They do not guarantee that, for an ambiguous word
-such as “apple,” one head handles the company and another handles the fruit. Those roles
-are neither assigned in advance nor necessarily interpretable. A claim that a head performs
-a particular function needs a causal test, such as patching specific heads on the IOI task;
-see [circuits](../../11-frontier/interpretability/circuits.en.md).
+## MHA, GQA and MQA: which heads share keys and values? {#compare-heads}
 
-## What changes when you switch attention variants? {#compare-heads}
+Back in “Cats love naps,” we gave both heads the same key and value numbers. Their different queries produced different weights. Could we deliberately share one set of keys and values and cache it only once?
 
-Keep the input fixed: one decoder layer has read four tokens and is about to read a fifth. It has eight query heads; each key and each value is 64 elements wide. Change only which heads share K/V. How much does one more token add to the cache?
+One decoder layer has read four tokens and is about to read a fifth. It has eight query heads; each key and each value is 64 elements wide. Change only which heads share K/V. How much does one more token add to the cache?
+
+<!-- widget:sketch-heads -->
+
+<details class="plot-table" markdown="1">
+<summary>Compare the arithmetic for all three layouts</summary>
 
 | Layout | Where do the eight query heads get their K/V? | New cache elements per token |
 | --- | --- | ---: |
@@ -339,13 +423,15 @@ Keep the input fixed: one decoder layer has read four tokens and is about to rea
 | Grouped-query attention (GQA) | Four heads share a pair; two pairs in all | 2 × 2 × 64 = 256 |
 | Multi-query attention (MQA) | All eight share one pair | 1 × 2 × 64 = 128 |
 
+</details>
+
 Those are **elements in one layer for one sequence**, not bytes or total GPU memory. Sharing keys and values doesn't force two queries to agree: one head can still put most of its weight on the first token and another on the fourth. [GQA paper](https://aclanthology.org/2023.emnlp-main.298/)
 
 Now change a different rule. With a three-token **sliding window** that includes the current token, position five can read positions three, four and five. That changes *which tokens are visible*. [FlashAttention](https://arxiv.org/abs/2205.14135) instead changes how the computation is tiled to reduce memory traffic; it doesn't impose a shorter window. These choices can be combined. Try changing the head counts in the [Transformer Lab](../transformer-lab.en.md#tx-kv-heads), or follow [one attention implementation from MHA to GQA and MLA](../../learn/ml-exercises/attention-ladder.en.md).
 
 ## The six places a from-scratch implementation goes wrong {#the-six-places-a-from-scratch-implementation-goes-wrong}
 
-Check these six details before trying to diagnose a mistake from the final loss:
+If head A doesn't match the diagram, print the second row. Does “naps” have zero weight? Do the other two weights sum to one? Use those clues to narrow down which step went wrong.
 
 | # | Trap | Correct |
 | --- | --- | --- |
@@ -362,7 +448,9 @@ Check these six details before trying to diagnose a mistake from the final loss:
 
 On the site, the from-scratch and framework code below carries the same numbers next to these six places.
 
-## Experiment: check the handwritten version against the library {#experiment-verify-three-equivalent-implementations}
+## Does our implementation match the library? {#experiment-verify-three-equivalent-implementations}
+
+Try the diagram's numbers with the NumPy function below. Pass only the query at “love,” but all three keys and values. One query needs just one row of the mask. Check that row before debugging how the whole layer splits and joins heads.
 
 <details class="code-drop" markdown="1">
 <summary><b>From scratch</b> · pure NumPy, no framework</summary>
@@ -422,6 +510,20 @@ class MultiHeadAttention:
 
 def causal_mask(t):
     return np.triu(np.ones((t, t), dtype=bool), k=1)  # strict upper triangle = the future
+```
+
+Reproduce the diagram with two heads and one query position per head. We supply only one set of keys and values so NumPy broadcasts it across both heads. Here `True` blocks a position. SDPA uses the opposite convention below.
+
+```python
+queries = np.sqrt(2) * np.eye(2)[None, :, None, :]
+keys = np.log([[3, 1], [1, 3], [4, 4]])[None, None, :, :]
+values = np.array([[2., 0.], [0., 4.], [4., 4.]])[None, None, :, :]
+blocked = np.array([False, False, True])
+outputs, weights = attention(queries, keys, values, blocked)
+np.testing.assert_allclose(weights[0, :, 0], [[.75, .25, 0], [.25, .75, 0]])
+np.testing.assert_allclose(outputs[0, :, 0], [[1.5, 1], [.5, 3]])
+unmasked, _ = attention(queries, keys, values)
+np.testing.assert_allclose(unmasked[0, 0, 0], [2.75, 2.5])
 ```
 
 Full runnable version, with shape printouts and self-checks: [`../code/attention_numpy.py`](../code/attention_numpy.py)
@@ -512,7 +614,9 @@ The same attention, changed a few lines at a time: causal, GQA and MLA, each che
 
 ## Where does the causal mask start with a KV cache? {#cached-causal-mask}
 
-The earlier mask was square: five queries against five keys. Now suppose positions 0, 1, and 2 are cached, and we append positions 3 and 4 together. Only two queries are new, but they need access to five keys.
+Suppose “Cats” is already cached and we feed in only “love.” We have just one query, but it still needs to see both words. Head A should return `[1.5, 1]`. Treat that query as the first position of the entire sentence and it can see only “Cats,” giving the wrong answer, `[2, 0]`.
+
+Now append two tokens at a time. Switching to zero-based indices to match the code, positions 0, 1, 2 are cached and positions 3 and 4 are new. We compute just two queries against five keys.
 
 The rule is still “do not read the future.” The difference is that **query row 0 now represents position 3**, not position 0 in the full sequence.
 
@@ -619,7 +723,7 @@ Adding zero to a blocked logit does not mask it. Setting it to zero still leaves
 ## Self-check {#self-check}
 
 <div class="taste-check">
-  <strong>If you really understand this, you should be able to explain:</strong>
+  <strong>Try these four questions without looking at the equations:</strong>
   <ol>
     <li>Write scaled dot-product attention without looking at code, then use two scores to compare masking first with only zeroing weights after softmax.</li>
     <li>Why is the divisor $\sqrt{d_\text{head}}$ rather than $\sqrt{d_\text{model}}$? What happens without it?</li>

@@ -45,6 +45,19 @@ class ArraySoftmaxTests(unittest.TestCase):
             cls.inline_examples.append(namespace)
             cls.implementations.append(namespace["softmax"])
 
+    def test_two_head_walkthrough_and_score_gradients(self):
+        for suffix, helpers in zip((".md", ".en.md"), self.inline_examples):
+            with self.subTest(suffix=suffix):
+                snippets = python_examples("00-foundations/core/multi-head-attention", suffix)
+                namespace = helpers.copy()
+                for marker in ("queries = np.sqrt", "def softmax_backward"):
+                    snippet = next(code for code in snippets if marker in code)
+                    exec(compile(snippet, "two-head-example" + suffix, "exec"), namespace)
+                weights = namespace["weights"][0, 0, 0]
+                upstream = namespace["values"][0, 0, :, 0]
+                gradients = namespace["softmax_backward"](weights, upstream)
+                np.testing.assert_allclose(gradients, [0.375, -0.375, 0.0])
+
     def test_inline_attention_uses_each_calls_sequence_length(self):
         oracle = runpy.run_path(str(ROOT / "00-foundations/code/attention_numpy.py"))
         generator = np.random.default_rng(42)

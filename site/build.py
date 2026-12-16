@@ -661,6 +661,15 @@ FIGURE_LAB = [
     ("step-depth-scale", "相对深度要一个已知距离，仿射深度要两个", "Relative depth needs one known distance, affine needs two", "step"),
     ("step-alpha-blend", "从前往后叠四个 Gaussian：顺序改颜色，不改透射率", "Blending four Gaussians front to back: order changes the colour, not the transmittance", "step"),
 ]
+for _name, _zh, _en in (
+    ("sketch-row", "读到「爱」时，三个词各占多少？", "At “love,” how much weight does each word get?"),
+    ("sketch-heads", "8 个查询头，缓存里要留几对 K/V？", "How many K/V pairs do eight query heads need?"),
+    ("sketch-rescale", "值是 0，能跳过这一项吗？", "Can we skip a position if its value is zero?"),
+):
+    WIDGETS[_name] = f"""
+<figure class="concept-plot" id="{_name}" data-widget="{_name}" hidden>
+  <figcaption><span class="widget-title" data-zh="{_zh}" data-en="{_en}"></span></figcaption>
+</figure>"""
 for _name, _zh, _en, _kind in FIGURE_LAB:
     WIDGETS[_name] = f"""
 <figure class="widget tx-lab algo-lab" id="{_name}" data-widget="{_name}">
@@ -2361,7 +2370,7 @@ def linked_notes(page, published):
     return list(dict.fromkeys(targets))
 
 
-SEARCH_LAB = re.compile(r'<figure\b[^>]*\bid="(step-[a-z0-9-]+)"[^>]*data-widget="\1"[^>]*>\s*'
+SEARCH_LAB = re.compile(r'<figure\b[^>]*\bid="((?:step|sketch)-[a-z0-9-]+)"[^>]*data-widget="\1"[^>]*>\s*'
                         r'<figcaption[^>]*>\s*<span class="widget-title"[^>]*>([^<]+)</span>')
 
 
@@ -2381,7 +2390,7 @@ def search_index(pages, language):
                for page in pages if page.lang == language]
     seen_terms = set()
     for entry, page in zip(entries, (p for p in pages if p.lang == language)):
-        labs = SEARCH_LAB.findall(getattr(page, "body", ""))
+        labs = SEARCH_LAB.findall(SEARCH_TERM.sub(r"\1", getattr(page, "body", "")))
         if labs:
             entry["labs"] = [(anchor, html.unescape(title)) for anchor, title in labs]
         vocabulary = page if language == "zh" else getattr(page, "sibling", None)
@@ -3254,7 +3263,7 @@ def reading_controls_html(page):
     href = html.escape(page.rel(target), quote=True)
 
     def anchors(note):
-        return set(re.findall(r'<(?:h[2-6]|span)\b[^>]*?\sid="([a-zA-Z][\w-]*)"', getattr(note, "body", "")))
+        return set(re.findall(r'<(?:h[2-6]|span|figure)\b[^>]*?\sid="([a-zA-Z][\w-]*)"', getattr(note, "body", "")))
 
     shared = sorted(anchors(page) & anchors(sibling))
     fragments = f' data-shared-anchors="{" ".join(shared)}"' if shared else ""
@@ -3396,6 +3405,10 @@ def assemble(page, sections, nav, built, template):
     description = share_description(page) or site["tagline_zh" if zh else "tagline_en"]
     has_learning_views = learning_views.supports(page, ROOT)
     content = figures.tag(learning_views.render(page.lang, page.body)) if has_learning_views else page.body
+    if has_learning_views or 'class="concept-plot"' in content:
+        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/concept-plots.css?v={built}">\n</head>')
+    if 'class="concept-plot"' in content:
+        template = template.replace('</head>', f'<script defer src="{prefix}static/concept-plots.js?v={built}"></script>\n</head>')
     if has_learning_views:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/learning-views.css?v={built}">\n<script defer src="{prefix}static/learning-views.js?v={built}"></script>\n</head>')
     # the reader's own records (saved notes, reading history, positions) and the reading drawer

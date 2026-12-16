@@ -86,10 +86,18 @@
           assigned = switcher.href = practice.href;
           return;
         }
-        for (var node of document.querySelectorAll(".article-body :is(h2,h3,h4,h5,h6,span)[id]")) {
+        for (var node of document.querySelectorAll(".article-body :is(h2,h3,h4,h5,h6,span,figure.concept-plot)[id]")) {
           if (node.id.startsWith("practice-")) continue;
           if (!node.getClientRects().length) continue;
-          var top = node.getBoundingClientRect().top;
+          var rect = node.getBoundingClientRect();
+          var top = rect.top;
+          if (node.tagName === "FIGURE") {
+            if (shared.has(node.id) && top < window.innerHeight * 0.55 && rect.bottom > edge) {
+              anchor = node.id;
+              break;
+            }
+            continue;
+          }
           var limit = node.hasAttribute("data-language-landmark") ? window.innerHeight : edge;
           if (node.id === linked && shared.has(linked) && top >= header.bottom - 24 && top <= limit) {
             anchor = linked;

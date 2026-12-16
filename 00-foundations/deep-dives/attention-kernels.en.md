@@ -41,14 +41,24 @@ u'&=au+\sum_{j\in b}e^{s_j-m'}v_j.
 \end{aligned}
 $$
 
-This is not a mean of independently normalized block outputs. Different denominators make that incorrect.
+In our example, the third position has the highest score but a value of zero. Let's split the merge into two steps: rescale the first two positions using the new maximum, then add the third. Which step changes the output?
+
+<!-- widget:sketch-rescale -->
+
+<details class="plot-table" markdown="1">
+<summary>Compare m, ℓ and u before and after the merge</summary>
 
 | Processed positions | $m$ | $\ell$ | $u$ |
 | --- | --- | ---: | ---: |
 | First two | $\log2$ | 1.5 | 25 |
+| Rescaled, before adding the third | $\log3$ | 1 | $50/3$ |
 | Include the third | $\log3$ | 2 | $50/3$ |
 
-The second step multiplies old statistics by $2/3$ before adding the new block. The result remains $25/3$. Even though the third value is zero, its contribution to the denominator must remain.
+The maximum rises from $\log 2$ to $\log 3$, so we multiply both the old numerator and the old denominator by $2/3$. The third position adds zero to the numerator and one to the denominator. We get $(50/3)/2=25/3$, just as we did for the whole row.
+
+</details>
+
+Add the rescaled numerators together and the rescaled denominators together. Averaging the two blocks’ outputs instead would give each block half the weight. That happens to work here, but a different set of scores can break it.
 
 ### Online does not mean probabilities are final immediately {#online-output}
 

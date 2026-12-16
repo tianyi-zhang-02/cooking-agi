@@ -67,6 +67,35 @@
     return element;
   }
 
+  const feed = select('#kv-feed-token');
+  let previewStep = 0;
+  function previewToken() {
+    const state = stepState(previewStep);
+    select('.mini-tokens').replaceChildren(...state.tokens.map(token => {
+      const cell = document.createElement('span');
+      cell.textContent = token;
+      return cell;
+    }));
+    select('.mini-new').textContent = state.prediction;
+    const line = select('#kv-otter-line');
+    if (previewStep === 0) {
+      line.textContent = chinese ? '还没呢，模型刚猜出 D，还没读过它。等你把 D 送回去，我才能存下它的 K/V。'
+        : 'Not yet! The model predicted D, but I can’t cache its keys and values until D goes back in.';
+      feed.textContent = chinese ? '把 D 输入模型 →' : 'Feed D back in →';
+    } else {
+      line.textContent = chinese ? 'D 的 K/V 我收好了。你看，刚预测出来的 E 还在外面等着呢。'
+        : 'Now I’ve tucked away D’s keys and values. See how E is still waiting its turn?';
+      feed.textContent = chinese ? '← 回到上一步' : '← Go back one step';
+    }
+  }
+  if (feed) {
+    feed.addEventListener('click', () => {
+      previewStep = 1 - previewStep;
+      previewToken();
+    });
+    previewToken();
+  }
+
   function render() {
     const state = stepState(step);
     select('#kv-step-index').textContent = `${step + 1} / 4`;

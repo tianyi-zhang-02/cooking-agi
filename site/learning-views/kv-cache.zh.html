@@ -2,16 +2,26 @@
       <div class="quick-layout">
         <div class="quick-main">
           <h2>用三个 token 就能说明白</h2>
-          <p>输入是 A、B、C。模型先处理整段输入，预测出 D；下一步把 D 喂进去，再预测 E。</p>
-          <div class="mini-sequence" aria-label="输入 A B C，预测 D"><div class="mini-tokens"><span>A</span><span>B</span><span>C</span></div><span class="arrow">→</span><span class="mini-new">D</span></div>
+          <p>模型读完 A、B、C，刚预测出 D。现在缓存里有 D 的 K/V 吗？</p>
+          <div class="cache-preview">
+            <div class="mini-sequence">
+              <div>已缓存 K/V<div class="mini-tokens"></div></div>
+              <div>刚预测出<span class="mini-new"></span></div>
+            </div>
+            <div class="plot-guide">
+              <span class="plot-portrait plot-otter" role="img" aria-label="藏贝海獭"></span>
+              <div><div id="kv-otter-line" aria-live="polite"></div>
+                <button type="button" class="text-link" id="kv-feed-token"></button></div>
+            </div>
+          </div>
           <div class="explanation"><span class="number">01</span><div><h3>留下前面的 K、V</h3><p>A、B、C 的 Key 和 Value 已经算过，可以缓存起来。它们不是之前生成的文字，而是每一层算出的向量。</p></div></div>
           <div class="explanation"><span class="number">02</span><div><h3>下一步只算新来的 D</h3><p>给 D 算新的 Q、K、V，把新的 K、V 接到缓存后，再计算 D 这一行 attention。旧 token 的 K、V 不用重算，但 D 仍要关注整个前缀。</p></div></div>
           <div class="explanation"><span class="number">03</span><div><h3>少算一点，多存一点</h3><p>上下文越长，缓存通常越大。算得更少不代表一定快同样的倍数：读缓存、搬数据和其他层也要花时间。</p></div></div>
         </div>
         <aside class="note-margin">
-          <h3>一个容易混的细节</h3>
-          <p>刚预测出 D 时，缓存里只有 A、B、C。等下一步真正把 D 输入模型，才会得到 D 的 K、V。</p>
-          <button class="text-link" id="kv-try-lab" data-learning-open="lab">去图里走一遍 →</button>
+          <h3>只输入 D，为什么要算 4 个分数？</h3>
+          <p>D 只带来一个新 query，但它要和 A、B、C、D 的 key 各比一次。旧的 K/V 不用重算，还是得读。</p>
+          <button class="text-link" id="kv-try-lab" data-learning-open="lab">对比有无缓存 →</button>
           <div class="conditions"><h3>什么情况下能复用？</h3><p>这里讨论因果 decoder 的推理：模型权重、前缀和位置设置不变，dropout 关闭。不是所有 attention 都能照搬这套缓存。</p></div>
         </aside>
       </div>

@@ -2,16 +2,26 @@
       <div class="quick-layout">
         <div class="quick-main">
           <h2>Start with just three tokens</h2>
-          <p>The input is A, B, C. The model processes that prefix and predicts D. Next, it takes D as input to predict E.</p>
-          <div class="mini-sequence" aria-label="Input A B C, predict D"><div class="mini-tokens"><span>A</span><span>B</span><span>C</span></div><span class="arrow">→</span><span class="mini-new">D</span></div>
+          <p>The model has read A, B and C and just predicted D. Are D’s keys and values in the cache yet?</p>
+          <div class="cache-preview">
+            <div class="mini-sequence">
+              <div>Tokens with cached K/V<div class="mini-tokens"></div></div>
+              <div>Just predicted<span class="mini-new"></span></div>
+            </div>
+            <div class="plot-guide">
+              <span class="plot-portrait plot-otter" role="img" aria-label="Sea otter"></span>
+              <div><div id="kv-otter-line" aria-live="polite"></div>
+                <button type="button" class="text-link" id="kv-feed-token"></button></div>
+            </div>
+          </div>
           <div class="explanation"><span class="number">01</span><div><h3>Keep the earlier keys and values</h3><p>The keys and values for A, B, C have already been computed. Cache those vectors at each layer—not just the text that was generated.</p></div></div>
           <div class="explanation"><span class="number">02</span><div><h3>Compute only the new token, D</h3><p>Compute Q, K, V for D. Its query attends to the cached keys and its new key. The earlier keys and values are reused, but D still attends to the whole prefix.</p></div></div>
           <div class="explanation"><span class="number">03</span><div><h3>Less computation, more memory</h3><p>A longer context generally means a larger cache. Less work does not translate directly to the same speedup: reading the cache, moving data, and running other layers still take time.</p></div></div>
         </div>
         <aside class="note-margin">
-          <h3>One detail worth catching</h3>
-          <p>Right after predicting D, the cache only contains A, B, C. D gets its own keys and values when it is fed into the model on the next step.</p>
-          <button class="text-link" id="kv-try-lab" data-learning-open="lab">Walk through it →</button>
+          <h3>One new token, four scores?</h3>
+          <p>D brings one new query, but it still needs to match all four keys: A, B, C and D. We skip recomputing the old keys and values, not reading them.</p>
+          <button class="text-link" id="kv-try-lab" data-learning-open="lab">Compare with and without a cache →</button>
           <div class="conditions"><h3>When can we reuse it?</h3><p>This example uses a causal decoder at inference time, with unchanged weights, prefix, and position settings, and dropout off. The same cache strategy does not apply to every attention pattern.</p></div>
         </aside>
       </div>

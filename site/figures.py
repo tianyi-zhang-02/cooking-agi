@@ -16,6 +16,7 @@ KINDS = ("stepper", "explorer", "compare", "chart", "code")
 
 # whole families, by the widget name's prefix or the lab's data attribute
 PREFIX = (
+    ("sketch-", "compare"),
     ("step-", "stepper"),        # the ~76 worked step-throughs
     ("tx-", "stepper"),          # the Transformer figures
 )

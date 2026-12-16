@@ -54,7 +54,7 @@
         practice: typeof item.p === "string" && /^[a-z0-9-]+$/.test(item.p) ? item.p : "",
         links: Array.isArray(item.links) ? item.links.filter(safePath) : [],
         labs: Array.isArray(item.labs) ? item.labs.filter(pair => Array.isArray(pair) &&
-          /^step-[a-z0-9-]+$/.test(pair[0]) && typeof pair[1] === "string") : [],
+          /^(?:step|sketch)-[a-z0-9-]+$/.test(pair[0]) && typeof pair[1] === "string") : [],
         glossary: Array.isArray(item.glossary) ? item.glossary.filter(function (pair) {
           return Array.isArray(pair) && pair.length === 2 && pair.every(function (word) { return typeof word === "string"; });
         }) : [],

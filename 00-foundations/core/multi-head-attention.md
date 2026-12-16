@@ -2,21 +2,25 @@
 
 **中文** · [English](multi-head-attention.en.md)
 
-两个位置分别带来向量 `[2, 0]` 和 `[0, 4]`。从第一个取四分之三，从第二个取四分之一，相加就是 `[1.5, 1]`。注意力（attention）也这样取值，区别在于这两个比例不是人定的，而是根据当前输入算出来的。多头注意力（MHA）让不同的头各算一组比例。
+把「小猫爱睡觉」分成三个词：**小猫 / 爱 / 睡觉**。读到「爱」时，模型要猜下一个词。可训练时整句话都在输入里，怎么才能让它看不到答案？
 
-第一次读，跟着[一行分数](#1-token)算到[多头合并](#5)就好。想对照不同做法，看[同一段输入在各个头里怎么读](#compare-heads)；准备动手写，再去[对照库实现](#_6)和[检查带缓存的 mask](#cached-causal-mask)。
+<!-- widget:sketch-row -->
 
 <span id="_1"></span>
 
-## 核心计算：匹配并聚合信息 {#_2}
+## 「爱」这一行怎么读？ {#_2}
 
-每个位置用自己的**查询向量（query）**与各位置的**键向量（key）**计算匹配程度。匹配分数越高，对应的**值向量（value）**在输出中所占的权重就越大。最后得到的是这些 value 的加权平均。
+先看第一个注意力头（attention head）。它给「小猫」分了 75%，给「爱」分了 25%。这两个位置各提供一个向量，分别是 `[2, 0]` 和 `[0, 4]`。按这个比例相加：
 
-多头会使用不同的投影，各算一份加权结果，再拼起来。有些头可能学到位置邻近或指代关系，但这些分工不是预先指定的，也不保证每个头都对应一个人能命名的功能。
+<p class="value-mix"><span>0.75 × [2, 0]</span> + <span>0.25 × [0, 4]</span> <span>= [1.5, 1]</span></p>
 
-## Attention Matrix 表示什么 {#attention-matrix}
+第一个数 1.5 全来自「小猫」，第二个数 1 全来自「爱」。换到头 B，两个向量没变，比例反过来了，结果就成了 `[0.5, 3]`。
 
-这里先讲 self-attention：$Q$、$K$、$V$ 来自同一个输入 $X$ 的三组可学习线性投影。Cross-attention 则可以从另一条序列取 K/V，详见[原版 Transformer](vanilla-transformer.md)。
+所以，75% 说的是头 A 在算这个向量时给了「小猫」多少权重。至于下一个词是不是「睡觉」，还得等后面的网络算完才知道。那 75% 是怎么来的？
+
+## 从三个分数算到两个头的输出 {#attention-matrix}
+
+刚才把每个词当作一个 token。现在把三个位置的输入向量排成三行，记作 $X$。在自注意力（self-attention）里，模型用三组学出来的投影矩阵，把同一个 $X$ 变成三张表：
 
 $$
 \begin{gathered}
@@ -26,22 +30,55 @@ V=XW_V
 \end{gathered}
 $$
 
-它们不是三个单独的维度，也没有人为规定好的语义。本例令 $d_v=d_k$：序列有 $T$ 个 token 时，$Q,K,V$ 都是 $(T,d_k)$；一般情况下 V 的宽度可以不同。公式赋予了它们不同的**计算角色**：Q/K 用来算权重，V 是之后被加权汇总的向量。
+我们取「爱」的**查询向量（query）**，跟三个位置的**键向量（key）**逐个做比较。比较结果决定各占多少，真正按比例加起来的，是最后一列的**值向量（value）**。
 
-完整计算只有下面五步。
+头 A 的查询向量取 $q_2=(\sqrt 2,0)$。下标 2 表示「爱」在第二个位置。表里的数都是为方便手算挑的。比如 $\ln 3$，等会儿取指数就还原成 3 了。
 
-### 1. 每两个 token 算一个标量分数 {#1-token}
+<div class="compact-table" markdown="1">
+
+| $j$ | $k_j$ | $v_j$ |
+| --- | --- | --- |
+| 1 · 小猫 | $(\ln 3,0)$ | `[2, 0]` |
+| 2 · 爱 | $(0,\ln 3)$ | `[0, 4]` |
+| 3 · 睡觉 | $(\ln 4,\ln 4)$ | `[4, 4]` |
+
+</div>
+
+<details markdown="1">
+<summary>这三张表多大？换成交叉注意力呢？</summary>
+
+$Q,K,V$ 各是一张表，不是三个维度。序列有 $T$ 个位置时，每个头的 $Q,K$ 形状都是 $(T,d_k)$，这样两行才能做点积。$V$ 是 $(T,d_v)$，本例恰好 $d_v=d_k=2$，一般不要求相等。
+
+交叉注意力（cross-attention）可以从另一条序列取 K/V。这时每个 query 仍然有一行分数，列数却由另一条序列的长度决定。见[原版 Transformer](vanilla-transformer.md)。
+
+</details>
+
+### 1. 从「爱」出发，给三个词打分 {#1-token}
+
+$q_2$ 的第二个分量是 0，所以在这个例子里，点积只用到了每个 key 的第一个数。再除以 $\sqrt{d_k}=\sqrt 2$，三个分数就出来了：
+
+$$
+\begin{aligned}
+s_{21}&=(\sqrt 2\cdot\ln 3+0)/\sqrt 2=\ln 3,\\
+s_{22}&=(0+0)/\sqrt 2=0,\\
+s_{23}&=(\sqrt 2\cdot\ln 4+0)/\sqrt 2=\ln 4.
+\end{aligned}
+$$
+
+把另外两个位置也这样算一遍，就是一张 $3\times3$ 的分数表。用矩阵乘法可以一次算完：
 
 $$
 S=\frac{QK^\top}{\sqrt{d_k}},\qquad
 S_{ij}=\frac{\mathbf q_i^\top\mathbf k_j}{\sqrt{d_k}}
 $$
 
-$S$ 的形状是 $(T,T)$，这就是 attention score matrix。第 $i$ 行表示“当前位置 $i$ 想从哪里取信息”，第 $j$ 列表示“候选来源位置 $j$”。其中每个格子 $S_{ij}$ 只是一个标量；**这里还没有使用 $V$**。
+$S$ 是 $T\times T$ 的分数矩阵（attention scores）。行号 $i$ 表示谁在读，列号 $j$ 表示读谁。比如 $s_{23}$ 是「爱」给「睡觉」打的分。它偏偏还是这一行的最高分。此时 $V$ 一次都没用上。
 
-### 2. Decoder-only 模型先把未来位置遮住 {#2-decoder-only}
+### 2. 最高分给了答案，怎么办？ {#2-decoder-only}
 
-GPT 在位置 $i$ 预测下一个 token 时，只允许使用位置 $i$ 及其左边的信息。因果 mask 写成：
+在第二行，我们只允许模型读到「小猫」和「爱」。把第三个分数换成 $-\infty$，这一行就从 $(\ln 3,0,\ln 4)$ 变成了 $(\ln 3,0,-\infty)$。
+
+对 GPT 这类自回归模型，每个位置 $i$ 都能看自己和左边的**所有**位置。把这条规则写成一个加到分数上的因果遮罩（causal mask）：
 
 $$
 M_{ij}=
@@ -51,7 +88,7 @@ M_{ij}=
 \end{cases}
 $$
 
-三个 token 的分数矩阵会变成：
+把下面这张表横着读。第一行只看「小猫」，第二行多看一个「爱」，到第三行才看得见「睡觉」：
 
 $$
 S+M=
@@ -62,9 +99,23 @@ s_{31} & s_{32} & s_{33}
 \end{bmatrix}
 $$
 
-mask 并不限制模型只看前一个 token：它能看到**自己和之前的所有 token**，只是看不到未来。训练时所有位置会并行计算；如果不遮住右上角，前面的位置就能直接读取后面的正确答案，训练目标会发生信息泄漏。双向 encoder 通常没有 causal mask，但仍可能使用 padding mask。
+这样，训练时三行可以一起算，第二行又读不到要预测的词。双向编码器通常允许读右边的词，但仍可能需要遮住补齐长度的空位（padding mask）。
 
-### 3. 对每一行做 softmax {#3-softmax}
+### 3. 为什么恰好是 75% 和 25%？ {#3-softmax}
+
+先把第二行的每个数取指数，再除以这一行的总和：
+
+$$
+\begin{aligned}
+(e^{\ln 3},e^0,e^{-\infty})&=(3,1,0),\\
+A_{2,:}&=\frac{(3,1,0)}{3+1+0}\\
+&=(0.75,0.25,0).
+\end{aligned}
+$$
+
+「小猫」占四份里的三份，「爱」占一份。「睡觉」虽然原来分数最高，遮住后连分母都不影响。**如果只是把第三个分数改成 0 呢？** 因为 $e^0=1$，它还是会分走五分之一。
+
+每一行都独立做这件事，得到的才是注意力权重矩阵（attention weights）：
 
 $$
 \begin{gathered}
@@ -72,30 +123,53 @@ A=\operatorname{softmax}_{j}(S+M)
 \end{gathered}
 $$
 
-Softmax 沿列索引 $j$ 进行，因此每一行满足：
+这里的 $j$ 表示沿着列的方向归一化。固定一行 $i$，就有：
 
 $$
 \sum_j A_{ij}=1
 $$
 
-由于 $e^{-\infty}=0$，被 mask 的位置权重为 0。这里要求每行至少有一个允许的位置，且允许位置的分数有限；整行都屏蔽时，普通 softmax 没有有效的归一化分母，不能指望它自动返回全零。$A$ 才是 attention weight matrix：第 $i$ 行给出了当前位置从允许位置各取多少信息。
+前提是这行至少有一个可见位置，且可见位置的分数有限。整行都被遮住时，分母也是 0，普通 softmax 没有定义，不能假定它会返回一行 0。
 
-### 4. 用这一行权重汇总所有 value {#4-value}
+### 4. 把权重乘回去 {#4-value}
+
+现在再看表格的最后一列。「小猫」贡献 `[1.5, 0]`，「爱」贡献 `[0, 1]`，「睡觉」贡献 `[0, 0]`。加起来正好是图里的 `[1.5, 1]`。把每一行都这样算，写成矩阵乘法就是：
 
 $$
 O=AV,\qquad
 \mathbf o_i=\sum_j A_{ij}\mathbf v_j
 $$
 
-$QK^\top$ 给出匹配分数，遮住不该看的位置、做完 softmax，才得到权重。一个格子里只有一个数，整行乘上 $V$ 却能得到一个向量：它有 $d_v$ 个分量，在这个例子里恰好等于 $d_k$。
+$A$ 的每一格只有一个数。它乘的是一整条向量，所以输出的每一行都有 $d_v$ 个数。这里正好是两个。
 
-### 5. 多个头各算一套，再合并 {#5}
+再试试图里的「不遮住」。头 A 现在按 $3:1:4$ 分配权重，光是「睡觉」就贡献了 $0.5\times[4,4]=[2,2]$。加上前两个位置，输出变成 `[2.75, 2.5]`。模型还没猜，答案就已经混进了它拿来做预测的向量里。
 
-每个头都有自己的投影、score matrix 和 attention weights，因此可以学到不同的匹配方式。所有头的输出先拼接，再经过 $W_O$ 投影回模型维度。
+### 5. 换一个头，再把结果拼起来 {#5}
+
+头 B 在「爱」这里用 $q_2=(0,\sqrt 2)$。这次只看 key 的第二个数。为了看清这个变化，我们特意让两个头算出的 K 和 V 数值相同；标准多头注意力（MHA）里，每个头都有自己的 Q、K、V 投影。
+
+<div class="compact-table" markdown="1">
+
+| 第 2 行 | 头 A | 头 B |
+| --- | --- | --- |
+| 取指数后 | `[3, 1, 0]` | `[1, 3, 0]` |
+| 前两项权重 | 75%、25% | 25%、75% |
+| 加权结果 | `[1.5, 1]` | `[0.5, 3]` |
+
+</div>
+
+在「爱」这个位置，两个结果都保留。把它们拼成 `[1.5, 1, 0.5, 3]`，再乘输出投影矩阵 $W_O$，就能组合不同头的特征。比如把 $W_O$ 设为单位矩阵，输出就还是这四个数。
+
+再对一下代码里的形状。每个位置有 4 个数，算上批次，每组投影的形状是 `[1, 3, 4]`。拆成两个头，再把头这一维移到位置前面，就得到 `[1, 2, 3, 2]`。前一个 2 是头数，后一个 2 是每头的维度。每个头都算一张 3 × 3 的权重表，合起来就是 `[1, 2, 3, 3]`。
+
+<details markdown="1">
+<summary>换成 4 个 token、8 维输入，哪几个数字会变？</summary>
 
 拿 1 条有 4 个 token 的输入试一下：模型宽度取 8，拆成 2 个头，每头 4 维。每组投影从 `[1, 4, 8]` 拆头并交换轴，得到 `[1, 2, 4, 4]`（批次、头、位置、特征）。每个头算一张 4 × 4 的权重表，是因为有 4 个位置，不是因为每头恰好有 4 个特征。把输入换成 3 个 token，权重表就变成 3 × 3，每头输出仍是 4 维；拼回去，每个位置还是 8 维。
 
-整条数据流可以压缩成一句：
+</details>
+
+回头看这一行，三个字母就能对上刚才的三步：$S$ 是分数，$A$ 是比例，$O$ 是每个头按比例取回的向量。
 
 $$
 \begin{gathered}
@@ -105,11 +179,15 @@ O=AV.
 \end{gathered}
 $$
 
-再看开头的 `[1.5, 1]`：`[0.75, 0.25]` 是 $A$ 的一行，`[2, 0]` 和 `[0, 4]` 是 $V$ 的两行。把第二个位置遮住，权重就变成 `[1, 0]`，结果也随之变成 `[2, 0]`。
+还可以反过来验算。头 A 如果连「爱」自己也不能读，权重就只剩 `[1, 0, 0]`，输出一定是「小猫」的 `[2, 0]`。后面讲[带缓存的解码](#cached-causal-mask)时，会遇到一个恰好算出这个错误结果的例子。
 
-> MHA 里的 softmax 确实提供了非线性，但它主要在 token 维度上决定“和谁通信”。FFN 的激活函数则在每个 token 的特征维度上做非线性变换；两者作用不同。
+> 注意力里的 softmax 引入了非线性，决定不同位置怎样交换信息。前馈网络（FFN）的激活函数则在每个位置内部对特征做非线性变换。
 
-## 单个头在算什么 {#_3}
+想自己实现，可以从[一行分数](#1-token)跟到[合并两个头](#5)，再[用库函数核对](#_6)。如果你关心的是缓存大小，可以先看 [MHA、GQA 和 MQA 的对比](#compare-heads)。
+
+## 一个头能算出任意向量吗？ {#_3}
+
+先把一个头的三步合成常见的公式。这里暂时不加遮罩，相当于所有位置都可见：
 
 $$
 \begin{gathered}
@@ -118,21 +196,26 @@ $$
 \end{gathered}
 $$
 
-拆到单个 query $\mathbf{q}_i$ 看：
+要保留遮罩，就把它加回到取指数之前。单看第 $i$ 行，$\alpha_{ij}$ 就是刚才的 $A_{ij}$：
 
 $$
 \begin{gathered}
 s_{ij}=\mathbf q_i^\top\mathbf k_j/\sqrt{d_k},\\
-\alpha_{ij}=\frac{\exp(s_{ij})}{\sum_{j\prime}\exp(s_{ij\prime})},\\
+\alpha_{ij}=\frac{\exp(s_{ij}+M_{ij})}
+{\sum_{\ell=1}^{T}\exp(s_{i\ell}+M_{i\ell})},\\
 \mathbf o_i=\sum_j\alpha_{ij}\mathbf v_j.
 \end{gathered}
 $$
 
-在没有 attention dropout 时，每行权重非负且和为 1，所以**单个头在输出投影 $W_O$ 之前的结果**是 value 的凸组合。开头的 `[1.5, 1]` 就是一个例子。别把这个结论套到整个 Transformer block：dropout、输出投影和残差连接都会改变它；权重本身也随输入变化，并不是固定的平均。
+我们能不能只改权重，让第二行的输出变成 `[2, 4]`？不行。只要「睡觉」仍被遮住，分给「小猫」的比例是 $p$，留给「爱」的就只有 $1-p$。结果只能是 $(2p,4(1-p))$。要拿到第一个数 2，就得把全部权重给「小猫」，第二个数也就成了 0。
+
+画在平面上，`[1.5, 1]` 和 `[0.5, 3]` 都落在 `[2, 0]` 与 `[0, 4]` 之间的线段上。这就是**凸组合（convex combination）**：权重随输入变化，但始终非负、和为 1。这个结论说的是没有注意力 dropout 时、输出投影之前的单个头，不能直接套到经过投影和残差相加的整个 Transformer 层。
 
 ## 为什么除以 $\sqrt{d_k}$ {#sqrtd_k}
 
-先看它改变了什么。假设一个头的维度为 64，某个 query 对两个 key 的点积分数是 `[8, −8]`：
+刚才头 A 给「小猫」分了 75%。如果点积后不除以 $\sqrt 2$，两个可见位置的分数差就从 $\ln 3$ 变成了 $\sqrt 2\ln 3$。「小猫」的权重会变成 $3^{\sqrt 2}/(3^{\sqrt 2}+1)$，约 **82.5%**。词没换，点积也没换，比例却更悬殊了。
+
+每个头有 64 维时，这个差别可以很大。比如两个点积分别是 8 和 −8：
 
 | 怎么处理分数 | 送进 softmax 的值 | 两个位置分到的权重 |
 | --- | --- | --- |
@@ -140,9 +223,9 @@ $$
 | 除以 $\sqrt{64}=8$ | `[1, −1]` | 约 `[0.881, 0.119]` |
 | 只减去最大值 | `[0, −16]` | 与第一行相同 |
 
-不缩放时，几乎全部权重都落在第一个位置上。缩放以后，第二个位置还能参与输出。**缩放要防的是：仅仅因为维度变大，softmax 就过早变得很尖；权重并不是越平均越好。**
+不缩放时，第二个位置几乎不起作用。缩放是为了避免仅仅因为维度变大，softmax 就把权重都压到一个位置上。模型如果确实需要集中看一个词，依旧可以学出很大的分数差。
 
-这里要分清两件事：除以一个正数会改变分数差，也会改变权重；减去同一个数不改变分数差，只是让指数运算更稳。`[1000, 1000]` 仍然应该得到 `[0.5, 0.5]`，不能笼统地说“输入大就会饱和”。
+表里最后一行也很有用。**除以 8 改变了分数差，减去 8 没有。** 后者只是让取指数时不容易溢出。比如 `[1000, 1000]`，减去最大值就成了 `[0, 0]`，结果仍然是 `[0.5, 0.5]`。
 
 <!-- widget:step-sqrt-dk -->
 
@@ -189,11 +272,22 @@ $$
 
 </details>
 
-手写时用 **head dimension $d_k$**，不是整个模型的 $d_\text{model}$。如果模型还有 QK normalization 或可学习的温度，要以它的实际公式为准；缩放能缓解一个问题，不是训练稳定性的保证。
+写代码时，$d_k$ 取**每个头**里做点积的那一维。我们的模型宽度是 4，但每个头只拿两个数做点积，所以除以 $\sqrt 2$，不除以 $\sqrt 4$。遇到 QK 归一化（QK normalization）或可学习的温度参数，要看具体模型的公式；单靠缩放不能保证训练稳定。
 
-### 手写反向：另一个位置的梯度也要算进去 {#softmax-backward}
+### 反向传播时，另一个词的分数也有影响吗？ {#softmax-backward}
 
-两个位置各分到一半权重：$\alpha=(0.5,0.5)$。如果 loss 只取第一个权重，增加第一个分数会让 loss 上升；增加第二个分数会抢走第一个位置的权重，让 loss 下降。因此，对两个分数的梯度是 $(0.25,-0.25)$，而不是 $(0.25,0)$。
+拿头 A 输出的第一个数当作一个简单的损失：$\ell=2\alpha_{21}=1.5$。「爱」的值向量是 `[0, 4]`，它对第一个数的直接贡献是 0。如果把「爱」的分数调高一点，损失会变吗？
+
+会。两个位置用的是同一个分母。「爱」分得多了，「小猫」就分得少了，损失也会跟着下降。对遮罩前的分数求导：
+
+$$
+\begin{aligned}
+\partial\ell/\partial s_{21}&=2(0.75)(1-0.75)=0.375,\\
+\partial\ell/\partial s_{22}&=-2(0.75)(0.25)=-0.375.
+\end{aligned}
+$$
+
+第三个位置被遮住了，改它的原始分数不会影响输出，梯度为 0。另一个方便手算的检查是让两个位置各分一半，损失只取第一个权重。此时梯度是 $(0.25,-0.25)$，漏算分母的影响就会误写成 $(0.25,0)$。
 
 <details markdown="1">
 <summary>把这一行写成通用的 backward</summary>
@@ -224,7 +318,9 @@ assert np.allclose(softmax_backward(probabilities, np.ones(2)), [0.0, 0.0])
 
 </details>
 
-## 为什么使用多头：目的不是增加维度 {#_4}
+## 把一个头加宽，能代替两个头吗？ {#_4}
+
+头 A 的两个分量都得按 75% 和 25% 混合。即使把它加宽到四维，后两个分量也得照这个比例来。换成两个头，前两维可以按 3:1 取，后两维可以按 1:3 取。
 
 $$
 \begin{gathered}
@@ -235,19 +331,19 @@ $$
 \end{gathered}
 $$
 
-单头对所有 value 通道只用一套注意力权重。把固定宽度拆成 $h$ 个头，可以在相近的投影和矩阵乘法成本下得到多套这样的关系；不过分别保存各头的注意力矩阵、启动各自的 kernel，也可能带来额外开销。下面三点说明其中的取舍。
+这里的 $\operatorname{Concat}$ 沿特征维拼接，$W^O$ 就是前面的 $W_O$。固定总宽度时，投影和两次矩阵乘法的总计算量相近。不过，如果实现里保留每个头的完整权重表，或者为不同的头分别启动计算内核（kernel），显存和调度开销仍然可能增加。
 
 <div class="bilingual-note bilingual-intro">
   <span>逐概念双语 · CONCEPT-BY-CONCEPT</span>
-  <p>下面三张卡默认中文；点 <strong>English ↻</strong> 可在原位置查看完整英文。</p>
+  <p>点 <strong>English ↻</strong>，可以对照这一段的英文说法。</p>
 </div>
 
 <section class="concept-card" data-concept-card markdown="1">
 <div class="concept-face concept-zh" data-concept-zh markdown="1">
 
-### 1. 多头的核心：多套注意力关系 {#1}
+### 1. 512 个分量，为什么只有一套权重？ {#1}
 
-假设 $d_{\text{model}}=512$。一个完整维度的单头会计算
+把刚才的例子放大。令 $d_{\text{model}}=512$，先用一个头，暂时省略遮罩：
 
 $$
 \begin{gathered}
@@ -256,11 +352,11 @@ O=AV.
 \end{gathered}
 $$
 
-关键限制在于所有 value 通道共享同一套注意力矩阵 $A$，和“512 维够不够”关系不大。处理
-“小明把书送给小红，因为她很喜欢阅读”中的“她”时，模型可能同时需要追踪指代、
-语法依赖、语义角色和局部邻近；单头必须把这些关系压进一套分布。
+在「爱」这个位置，$A$ 里只有一行权重。$V$ 有 512 列，每一列都要乘同一行。
 
-多头让第 $i$ 个头学习自己的投影和权重：
+再读一句长一点的：「小明把书送给小红，因为她很喜欢阅读。」读到「她」，想弄清她指谁，可能要回头看「小红」和谁收到了书。想弄清这半句跟前面是什么关系，紧挨着的「因为」也很重要。单头可以把指代、语法和语义角色都编码在向量里，只是没法给不同分量各选一套位置权重。
+
+如果第 $i$ 个头有自己的投影，就可以单独算出一张权重表：
 
 $$
 \begin{gathered}
@@ -274,14 +370,12 @@ $$
 A_i=\operatorname{softmax}\!\left(\frac{Q_iK_i^\top}{\sqrt{d_k}}\right).
 $$
 
-于是模型得到 $A_1,\ldots,A_h$ 多套读取方式。某些头可能偏向指代，另一些偏向
-邻近或语法，但这些职责不是人工指定的，也可能彼此重叠。更准确的结论是：
-**不同特征可以使用不同的注意力权重，不必全部共享一套分布。**
+有了 $A_1,\ldots,A_h$，一组特征可以多取些「小红」的信息，另一组多看附近的词。这里只是举例。模型没有预先指定谁管指代、谁管语法，几个头也可能学得很像。
 
 </div>
 <div class="concept-face concept-en" data-concept-en markdown="1">
 
-<div class="concept-title-en" role="heading" aria-level="3">1. The core purpose: multiple attention relations</div>
+<div class="concept-title-en" role="heading" aria-level="3">1. What do all 512 features share?</div>
 
 Suppose $d_{\text{model}}=512$. One full-width attention head computes
 
@@ -292,10 +386,9 @@ O=AV.
 \end{gathered}
 $$
 
-The main limitation is not that 512 dimensions are insufficient. It is that every
-value channel shares the same attention matrix $A$. Resolving “she” in “Xiao Ming gave the book to Xiao Hong because she loves reading” may require
-coreference, syntactic dependency, semantic role, and local-neighborhood signals at
-the same time; one head must compress all of them into one distribution.
+At “love,” head A used the same 75/25 split for both coordinates. A 512-dimensional head still uses just one split for all 512 coordinates at that position.
+
+Consider “Ming gave Hong a book because she loves reading.” At “she,” the model might use the name “Hong” to resolve the pronoun, the role of the recipient to interpret the sentence, and the nearby “because” for syntax. One head can encode several of these clues in its values, but it still has to mix the positions in the same proportions for every channel.
 
 Head $i$ instead learns its own projections and weights:
 
@@ -311,10 +404,7 @@ $$
 A_i=\operatorname{softmax}\!\left(\frac{Q_iK_i^\top}{\sqrt{d_k}}\right).
 $$
 
-The model therefore obtains $A_1,\ldots,A_h$: several ways to read the sequence.
-Some heads may emphasize coreference, locality, or syntax, but those jobs are not
-assigned by hand and can overlap. The precise advantage is that **different feature
-groups can use different attention weights instead of sharing one distribution.**
+Heads can learn different matrices $A_1,\ldots,A_h$. Now one group of features can draw heavily on “Hong” while another draws on nearby words. These are possible patterns, not assigned jobs. Several heads can learn similar patterns.
 
 </div>
 </section>
@@ -322,7 +412,7 @@ groups can use different attention weights instead of sharing one distribution.*
 <section class="concept-card" data-concept-card markdown="1">
 <div class="concept-face concept-zh" data-concept-zh markdown="1">
 
-### 2. 拆分维度是在控制预算 {#2}
+### 2. 为什么是 8 个头，每头 64 维？ {#2}
 
 原版使用 $d_{\text{model}}=512,h=8$，通常令
 
@@ -345,10 +435,9 @@ $$
 8\times(512\times64)=512\times512.
 $$
 
-因此标准 MHA 的 Q/K/V 和输出投影总参数量约为 $4d_{\text{model}}^2$，与头数本身
-无关。对 Q、K、V 中的每一种投影，可以用一次大矩阵乘法同时得到所有头，再 reshape
-并 transpose 成 `(B, H, T, d_head)`，无需顺序执行 8 次小投影。本页代码分别计算
-Q、K、V，因此这一阶段是三次投影，并不是拆头后整个 MHA 只剩一次 GEMM。
+所以在这个设定下，不计偏置，标准 MHA 的 Q、K、V 和输出投影加起来是 $4d_{\text{model}}^2$ 个参数。只改头数，不改总宽度，这个数就不变。
+
+算起来也不用让 8 个头排队。以 Q 为例，一次大矩阵乘法就能得到全部 8 个头的结果，再拆维度（reshape）、交换轴（transpose），排成 `(B, H, T, d_head)`。下面的代码对 Q、K、V 各做一次这样的投影，所以光这一步就有三次矩阵乘法（GEMM）。
 
 自注意力中三者使用同一输入 $X$，还可以拼接权重，把 QKV 投影融合成一次 GEMM：
 $X[W_Q\;W_K\;W_V]=[XW_Q\;XW_K\;XW_V]$，再拆出 Q、K、V。输出投影 $W_O$
@@ -357,7 +446,7 @@ $X[W_Q\;W_K\;W_V]=[XW_Q\;XW_K\;XW_V]$，再拆出 Q、K、V。输出投影 $W_O$
 </div>
 <div class="concept-face concept-en" data-concept-en markdown="1">
 
-<div class="concept-title-en" role="heading" aria-level="3">2. Splitting dimensions controls the budget</div>
+<div class="concept-title-en" role="heading" aria-level="3">2. Why eight heads of width 64?</div>
 
 The original model uses $d_{\text{model}}=512$ and $h=8$, usually with
 
@@ -399,50 +488,38 @@ operation; QKV fusion is an implementation choice, not a consequence of splittin
 <section class="concept-card" data-concept-card markdown="1">
 <div class="concept-face concept-zh" data-concept-zh markdown="1">
 
-### 3. 表达能力不等于泛化保证 {#3}
+### 3. 头越多就越好吗？ {#3}
 
-多头首先增加的是表达能力：它允许多种 token 关系、匹配函数和上下文摘要并存。
-更好的表示有时会改善模型在未见数据上的表现，但使用多头并不自动保证更好的泛化能力
-（generalization）。
+假如头 B 学到的投影跟头 A 完全一样，拼起来的就是两份 `[1.5, 1]`。多一个头，模型就多了一次单独打分、汇总信息的机会。它会不会用好这个机会，在没见过的数据上能不能表现得更好（泛化，generalization），得另做实验。
 
-头数过多时可能出现每头维度太小、多个头功能重复、参数利用率低，甚至过拟合。
-实践中经常可以剪掉部分头而几乎不损失性能。所以：
+固定总宽度时，头越多，留给每个头的维度就越少。有些头做了重复的工作，在特定任务上剪掉也几乎不影响结果。增加头数也不排除过拟合的可能。
 
-**多头的用处是在相近成本下获得多套注意力关系，总维度并没有变大。**
-
-“不同表示子空间”也不要过度解释。每个头确实有独立参数，因此可以学习不同匹配
-函数；但拿多义词“苹果”来说，“某个头一定负责公司义、另一个一定负责水果义”并不是预先设计或必然
-可解释的事实。要说某个头承担某项功能，得做因果干预，例如 IOI 任务里对具体头的激活修补，见[电路分析](../../11-frontier/interpretability/circuits.md)。
+比如，读一段手机新闻时，发现某个头特别关注「苹果」，能说它专门负责公司名、另一个头专门负责水果吗？光看权重还不够。要检验它到底起了什么作用，可以替换这个头的激活值，看输出跟着怎么变。具体做法见[电路分析里的 IOI 实验](../../11-frontier/interpretability/circuits.md)。
 
 </div>
 <div class="concept-face concept-en" data-concept-en markdown="1">
 
-<div class="concept-title-en" role="heading" aria-level="3">3. Expressivity is not a generalization guarantee</div>
+<div class="concept-title-en" role="heading" aria-level="3">3. Do more heads always help?</div>
 
-Multi-head attention primarily increases expressivity: several token relations,
-matching functions, and contextual summaries can coexist. Better representations may
-improve performance on unseen data, but using multiple heads does not guarantee
-better generalization.
+What if head B learned exactly the same projections as head A? We would concatenate two copies of `[1.5, 1]`. Having two heads gives us the option to learn different matching rules and different summaries. It doesn't guarantee that the model will use that capacity or generalize better.
 
-Too many heads can make each head too narrow, create redundant attention patterns,
-waste capacity, or contribute to overfitting. In practice, some heads can often be
-pruned with little quality loss. Therefore:
+At fixed width, each extra head leaves fewer dimensions per head. Some heads end up doing similar work and can be pruned with little loss on a particular task. The model can also overfit.
 
-**Multi-head attention provides several attention relations at similar cost while keeping the total width unchanged.**
-
-“Different representation subspaces” also needs care. Independent parameters let heads
-learn different matching functions. They do not guarantee that, for an ambiguous word
-such as “apple,” one head handles the company and another handles the fruit. Those roles
-are neither assigned in advance nor necessarily interpretable. A claim that a head performs
-a particular function needs a causal test, such as patching specific heads on the IOI task;
-see [circuits](../../11-frontier/interpretability/circuits.md).
+Suppose one head attends strongly to “Apple” in a story about a phone. That alone doesn't establish that it handles the company and another head handles the fruit. To test a claim about what a head does, change its activations and measure the effect. For an example, see [activation patching on the IOI task](../../11-frontier/interpretability/circuits.en.md).
 
 </div>
 </section>
 
-## 换一种 attention，究竟换了什么？ {#compare-heads}
+## MHA、GQA、MQA：哪些头可以共用 K 和 V？ {#compare-heads}
 
-先固定一件事：同一层 decoder，已经读了 4 个 token，现在要读第 5 个。它有 8 个 query 头，每个 key、value 都是 64 维。只改 K/V 的共享方式，看看这一层每多留一个 token，要多存多少个数：
+回到「小猫爱睡觉」。我们特意让两个头的 K 和 V 取了相同的数，头 A 和头 B 照样给出了不同的权重。既然如此，能不能直接让几个头共用一份 K 和 V，解码时就少存几份？
+
+解码器已经读了 4 个 token，正要读第 5 个。这一层有 8 个查询头，每个键（key）和值（value）都是 64 维。如果几个头共用一对 K/V，第 5 个 token 能省下多少缓存？
+
+<!-- widget:sketch-heads -->
+
+<details class="plot-table" markdown="1">
+<summary>对照三种做法的计算过程</summary>
 
 | 做法 | 8 个 query 头怎样取 K/V？ | 每 token 新增的缓存元素 |
 | --- | --- | ---: |
@@ -450,13 +527,15 @@ see [circuits](../../11-frontier/interpretability/circuits.md).
 | 分组查询（GQA） | 每 4 个头共享一对，共 2 对 | 2 × 2 × 64 = 256 |
 | 多查询（MQA） | 8 个头共用一对 | 1 × 2 × 64 = 128 |
 
+</details>
+
 这里数的是**单条序列、单层的元素**，不是字节，也不是整台机器的峰值显存。共享 K/V 不等于共享注意力权重：同一组里的两个 query 仍可能一个偏向第 1 个词，一个偏向第 4 个词。[GQA 原论文](https://aclanthology.org/2023.emnlp-main.298/)
 
 再改另一个条件。如果第 5 个位置只许看最近 3 个（含自己），它就看第 3、4、5 个位置；这是**滑动窗口**，改的是能看多远。换成 [FlashAttention](https://arxiv.org/abs/2205.14135) 则是换一种分块计算方式，少读写显存，并不自动缩短窗口。这几种做法可以组合，不是从低级到高级的排名。想把参数拨一拨，看缓存数字怎样变，可以打开 [Transformer Lab](../transformer-lab.md#tx-kv-heads)；想看代码逐步从 MHA 变成 GQA、再到 MLA，读[同一个 attention 的五种写法](../../learn/ml-exercises/attention-ladder.md)。
 
 ## 从零实现时最容易错的六处 {#_5}
 
-实现时先检查这六处，比盯着最终 loss 猜原因更直接：
+如果手写的头 A 算出来跟图里不一样，可以先打印第二行。看「睡觉」的权重是不是 0，前两项加起来是不是 1，再回头查是哪一步出错了。
 
 | # | 坑 | 正确做法 |
 | --- | --- | --- |
@@ -473,7 +552,9 @@ see [circuits](../../11-frontier/interpretability/circuits.md).
 
 网页版会在下面「从零实现」和「调包」的代码旁，用同样的编号标出这六处。
 
-## 实验：让手写版本与库实现对上 {#_6}
+## 手写的结果和库函数对得上吗？ {#_6}
+
+把图里的数放进下面的 NumPy 函数，`q` 只传「爱」这一个位置，`k` 和 `v` 各传三个位置。因为只算这一行，遮罩也只需要一行。先核对它，再去查整层的拆头和合头。
 
 <details class="code-drop" markdown="1">
 <summary><b>从零实现</b> · 纯 NumPy，不依赖任何框架</summary>
@@ -533,6 +614,20 @@ class MultiHeadAttention:
 
 def causal_mask(t):
     return np.triu(np.ones((t, t), dtype=bool), k=1)  # 严格上三角 = 未来
+```
+
+用这段代码复算开头的图。`queries` 有两个头，每个头只查「爱」这一个位置。`keys` 和 `values` 都只写一份，靠广播（broadcasting）让两个头用上同一组数。这里 `True` 表示遮住，和后面的 SDPA 接口正好相反。
+
+```python
+queries = np.sqrt(2) * np.eye(2)[None, :, None, :]
+keys = np.log([[3, 1], [1, 3], [4, 4]])[None, None, :, :]
+values = np.array([[2., 0.], [0., 4.], [4., 4.]])[None, None, :, :]
+blocked = np.array([False, False, True])
+outputs, weights = attention(queries, keys, values, blocked)
+np.testing.assert_allclose(weights[0, :, 0], [[.75, .25, 0], [.25, .75, 0]])
+np.testing.assert_allclose(outputs[0, :, 0], [[1.5, 1], [.5, 3]])
+unmasked, _ = attention(queries, keys, values)
+np.testing.assert_allclose(unmasked[0, 0, 0], [2.75, 2.5])
 ```
 
 完整可运行版本（含形状打印和自检）：[`../code/attention_numpy.py`](../code/attention_numpy.py)
@@ -623,7 +718,9 @@ output = F.scaled_dot_product_attention(
 
 ## 接上 KV cache，mask 要从哪里开始？ {#cached-causal-mask}
 
-前面画的是正方形：5 个 query 对 5 个 key。接上缓存后，假设已经有位置 0、1、2，现在一次追加位置 3、4。只计算两个新 query，但它们要读 5 个 key。
+假设「小猫」已经存在缓存里，现在只输入「爱」。虽然只有一行 query，它仍然要读「小猫」和「爱」两个位置，所以头 A 还应该输出 `[1.5, 1]`。如果把这唯一的一行当成整句话的第一行，只允许它看第一个 key，就会误算成 `[2, 0]`。
+
+再看一次追加两个 token 的情形。从这里开始按代码习惯从 0 编号。缓存里已有位置 0、1、2，新来的是位置 3、4。我们只算两个新 query，却要读五个 key。
 
 因果关系没有变，仍然是“不能看未来”。变的是**query 的第 0 行，现在代表位置 3**，不是整段文本的位置 0。
 
@@ -730,7 +827,7 @@ print(aligned.flatten().tolist(), upper_left.flatten().tolist())
 ## 自检 {#_8}
 
 <div class="taste-check">
-  <strong>如果真的理解了，你应该能解释：</strong>
+  <strong>合上公式，试试这四道题：</strong>
   <ol>
     <li>不看代码，写出缩放点积注意力，并用两个分数说明“先 mask”和“softmax 后只置零”的区别。</li>
     <li>为什么除的是 $\sqrt{d_\text{head}}$ 而不是 $\sqrt{d_\text{model}}$？不除会怎样？</li>

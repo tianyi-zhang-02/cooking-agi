@@ -100,6 +100,15 @@ switcher.href = base + 'note.en.html?view=lab';
 taps.click();
 assert.equal(switcher.href, base + 'note.en.html?view=lab');
 
+const plotSwitch = {...switcher, href: base + 'note.en.html', dataset: {sharedAnchors: 'weather-pack sketch-heads'}};
+const plot = {...section, tagName: 'FIGURE', id: 'sketch-heads', getBoundingClientRect: () => ({top: 180, bottom: 480})};
+simulate({switcher: plotSwitch, markers: [section, plot]});
+taps.click();
+assert.equal(plotSwitch.href, base + 'note.en.html#sketch-heads');
+plot.getBoundingClientRect = () => ({top: -300, bottom: 0});
+taps.click();
+assert.equal(plotSwitch.href, base + 'note.en.html#weather-pack');
+
 const catalogSwitch = {...switcher, href: base + 'topics/agents.en.html', dataset: {sharedAnchors: 'all-topic-notes'}};
 const catalog = {...section, tagName: 'H2', id: 'all-topic-notes', hasAttribute: key => key === 'data-language-landmark',
   getBoundingClientRect: () => ({top: 416})};

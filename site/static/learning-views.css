@@ -16,10 +16,25 @@
 .learning-views :is(button, a):focus-visible { outline: 2px solid var(--lv-accent); outline-offset: 4px; }
 .learning-views .quick-layout { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 34px; }
 .learning-views .quick-main > p { color: var(--muted); }
-.learning-views .mini-sequence { display: flex; align-items: center; gap: 25px; padding: 16px 0 26px; }
-.learning-views .mini-tokens { display: flex; gap: 8px; }
-.learning-views .mini-tokens span, .learning-views .mini-new { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: var(--r-4); font: 18px/1 var(--mono); }
-.learning-views .mini-new { border-color: var(--lv-accent); color: var(--lv-accent); }
+.learning-views .cache-preview { container-type: inline-size; margin: 0 0 12px; }
+.learning-views .mini-sequence {
+  --cell: clamp(30px, 13cqi, 44px);
+  display: flex; align-items: end; gap: clamp(16px, 6cqi, 32px); margin: 0 0 18px;
+  font-size: calc(13px * var(--text-scale, 1)); line-height: 1.4; color: var(--muted);
+}
+.learning-views .mini-tokens {
+  display: grid; grid-template-columns: repeat(4, var(--cell)); gap: 2cqi; margin-top: 8px;
+}
+.learning-views .mini-tokens span, .learning-views .mini-new {
+  display: grid; place-items: center; width: var(--cell); height: var(--cell); border: 1px solid var(--rule);
+  border-radius: var(--r-4); font: 18px/1 var(--mono); color: var(--ink);
+}
+.learning-views .mini-new { margin: 8px auto 0; }
+.learning-views .mini-tokens span:nth-child(4), .learning-views .mini-new {
+  border-color: var(--lv-accent); color: var(--lv-accent);
+}
+.learning-views .mini-tokens span:nth-child(4) { background: var(--lv-soft); }
+.learning-views .cache-preview .plot-guide { align-items: start; font-size: calc(15px * var(--text-scale, 1)); }
 .learning-views .arrow { color: var(--muted); }
 .learning-views .explanation { display: flex; gap: 16px; padding: 19px 0; border-top: 1px solid var(--rule); }
 .learning-views .number { font-size: 12px; color: var(--muted); padding-top: 4px; font-variant-numeric: tabular-nums; }

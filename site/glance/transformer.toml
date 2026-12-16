@@ -65,40 +65,40 @@ points = ["Where Q, K/V and the mask come from at each attention site", "Why the
 "quick-learning-one-2017-transformer-layer-from-end-to-end" = "The shift and the causal mask are both needed: shift alone lets position t read its answer one step right; mask alone makes the answer its own input."
 
 ["00-foundations/core/multi-head-attention.md".zh]
-answers = "attention 权重怎样由 Q、K 算出，哪些位置要遮住，多个头又怎样拼成一个模块。"
-points = ["为什么缩放用每个头的 d_k，而不是 d_model", "mask 为什么要在 softmax 之前加", "多头为什么不加参数，却多出几套注意力权重"]
+answers = "从「小猫爱睡觉」的第二个词，算出两个头各自的输出。"
+points = ["为什么「小猫」占 75%，「爱」占 25%？", "遮住答案，为什么不能把分数设为 0？", "两组权重最后怎么合到一起？"]
 
 ["00-foundations/core/multi-head-attention.md".zh.lines]
-"compare-heads" = "同一层保留 8 个查询头，把 KV 头从 8 个减到 2 个，每个 token 新增的缓存就只要四分之一。"
-"_2" = "输出是 value 的加权平均，权重来自 query 和 key 的匹配；多个头各算一份再拼接，分工不是预先指定的。"
-"attention-matrix" = "五步：Q、K 两两打分，mask 删掉不许读的位置，逐行 softmax，再加权汇总 V。Q、K 只定权重，被取出的是 V。"
-"_3" = "没有 attention dropout 时，单个头在 W_O 之前输出的是 value 的凸组合；权重随输入变化，不是固定平均。"
-"sqrtd_k" = "点积方差随 d_k 增长，不缩放时 softmax 只因维度变大就过早变尖，经权重传回的梯度也变小。缩放用每个头的 d_k。"
-"_4" = "单头让所有 value 通道共用一套权重；拆成多头，参数不变，却有多套注意力关系。这加的是表达能力，不保证泛化。"
-"_5" = "reshape 要先拆出头再转置，mask 要在 softmax 前设成 -inf，缩放用 d_head。错的 reshape 形状照样对，不会报错。"
-"_6" = "手写版与 SDPA、`nn.MultiheadAttention` 在同一组权重上输出一致；还要核对 bias、dtype、mask 方向和梯度。"
-"cached-causal-mask" = "接上 cache 后，query 行号不等于文本位置，mask 要按实际位置构造；SDPA 的 `is_causal=True` 左上角对齐，会漏读历史。"
-"_7" = "参数量是 4d²，与头数无关；Q=K 只让原始分数对称，权重不一定对称；部分头能剪掉，但不能推广到所有模型。"
-"_8" = "四道题：先 mask 与事后置零的区别、为什么除以每个头维度的平方根、错的 reshape 为什么不报错、多头把参数量变成几倍。"
-"multi-head-attention" = "Q、K 决定从哪里读，V 提供读到的内容；多头各学一种关系，不是加宽。强制 Q=K 会少一部分有方向的匹配。"
+"compare-heads" = "每个词都要存 K 和 V。8 个查询头共用 2 对 K/V，这一层每个词新增的缓存就降到原来的四分之一。"
+"_2" = "头 A 和头 B 读的是同一句话，给「小猫」的权重却分别是 75% 和 25%。"
+"attention-matrix" = "先用查询和键打分，再遮住答案。剩下的分数决定每个值向量占多少。"
+"_3" = "只读前两个词时，单头的输出只能落在两个值向量之间的线段上。"
+"sqrtd_k" = "少除一个根号 2，「小猫」的权重就从 75% 涨到了约 82.5%。"
+"_4" = "单头再宽，同一行的所有分量也得按同一个比例取值。两个头可以各选一个比例。"
+"_5" = "先查「睡觉」的权重是不是 0，再看前两项加起来是不是 1。形状对了，数据也可能排错。"
+"_6" = "先用 NumPy 重现图里的三个结果，再对照 PyTorch 的输出、遮罩方向和梯度。"
+"cached-causal-mask" = "只输入「爱」时，虽然只有一行查询，它还是应该读到两个位置。"
+"_7" = "参数量、计算量、共享投影和剪枝：哪些结论需要额外的条件？"
+"_8" = "试着改一次遮罩、换一个缩放因子，再看看拆头和合头时各维度的顺序。"
+"multi-head-attention" = "查询和键决定比例，值向量提供内容。把查询和键绑在一起，会限制哪些匹配方式？"
 
 ["00-foundations/core/multi-head-attention.md".en]
-answers = "Where attention weights come from, which positions get masked, and how several heads form one module."
-points = ["Why the scale uses each head's d_k, not d_model", "Why the mask goes in before the softmax", "How heads add attention patterns without adding parameters"]
+answers = "Follow one word in “Cats love naps” through two attention heads."
+points = ["Where does the 75/25 split come from?", "Why does a score of zero let the answer leak?", "How do the two heads combine their outputs?"]
 
 ["00-foundations/core/multi-head-attention.md".en.lines]
-"compare-heads" = "Keep all eight query heads but share two KV heads instead of keeping eight: each new token adds a quarter as much cache in this layer."
-"the-core-computation-match-and-aggregate-information" = "Each query averages the values, giving more weight to positions whose keys match it. Heads do this separately; their roles are not assigned."
-"what-the-attention-matrix-represents" = "Five steps: score every Q–K pair, mask forbidden positions, softmax each row, then weight and sum V. Q and K only set the weights; V is what is read."
-"what-a-single-head-computes" = "Without attention dropout, one head's output before W_O is a convex combination of values, with weights that change with the input."
-"why-divide-by-sqrtd_k" = "Unscaled scores spread more as d_k grows, so softmax sharpens just because heads are wider and attention gradients shrink. Use each head's d_k."
-"why-use-multiple-heads-the-goal-is-not-more-dimensions" = "One head gives all value channels one set of weights. Heads add more sets at the same parameter count: more expressivity, no generalization guarantee."
-"the-six-places-a-from-scratch-implementation-goes-wrong" = "Split heads before transposing, mask with -inf before softmax, scale by d_head. A wrong reshape keeps the right shape and raises no error."
-"experiment-verify-three-equivalent-implementations" = "The handwritten version matches SDPA and `nn.MultiheadAttention` on shared weights; also compare biases, dtype, mask direction and gradients."
-"cached-causal-mask" = "With a cache, query row numbers are not positions; build the mask from real positions. SDPA's `is_causal=True` aligns top-left and drops history."
-"common-interview-questions" = "Parameters are 4d² for any head count; Q=K makes raw scores symmetric but not the weights; some heads can be pruned, though not in every model."
-"self-check" = "Four questions: mask before versus zero after softmax, why scale by d_head, why a wrong reshape raises no error, how heads change parameter count."
-"quick-learning-multi-head-attention-in-one-sentence-and-its-boundary-conditions" = "Q and K decide where to read, V what is read. Heads learn separate relations, not extra width; forcing Q=K loses some directional matching."
+"compare-heads" = "With eight queries sharing two K/V pairs, each token adds a quarter as many cache elements as in standard MHA."
+"the-core-computation-match-and-aggregate-information" = "Head A gives “Cats” 75% of the weight. Head B gives the same word just 25%."
+"what-the-attention-matrix-represents" = "Score the keys, hide the answer, then turn the remaining scores into proportions for mixing the values."
+"what-a-single-head-computes" = "With two visible words, the output before projection lies on the line segment between their values when dropout is off."
+"why-divide-by-sqrtd_k" = "Skip the division by the square root of two and the weight on “Cats” jumps from 75% to about 82.5%."
+"why-use-multiple-heads-the-goal-is-not-more-dimensions" = "Even a very wide head mixes values in the same proportions across all coordinates. Two heads can choose two different splits."
+"the-six-places-a-from-scratch-implementation-goes-wrong" = "Check that “naps” gets zero weight and the first two weights sum to one. Even the right shape can hide scrambled data."
+"experiment-verify-three-equivalent-implementations" = "Reproduce all three results in NumPy, then compare outputs, mask conventions and gradients in PyTorch."
+"cached-causal-mask" = "When “love” is the only new token, its single query still needs to see two positions."
+"common-interview-questions" = "What changes the parameter count or runtime? When do shared projections and head pruning make a difference?"
+"self-check" = "Change the mask or the scale, then trace the axes when splitting and joining heads."
+"quick-learning-multi-head-attention-in-one-sentence-and-its-boundary-conditions" = "Queries and keys set the proportions. Values carry the content. What kinds of matches do we lose by tying queries and keys?"
 
 ["00-foundations/core/tokenization.md".zh]
 answers = "一段文字或一轮对话，怎样变成 token ID，再查表成为模型开始计算的向量。"
