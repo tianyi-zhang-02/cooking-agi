@@ -20,7 +20,9 @@ $$N=\frac{224}{16}\frac{224}{16}=196,\qquad P^2C=16^2\times3=768.$$
 
 <span id="timetable-patches"></span>
 
-Suppose a stroke in **22:40** lands at row 112, column 160 in the resized photo. Starting at zero, divide both coordinates by 16 and round down: the stroke belongs to patch (7, 10). There are 14 patches across, so its patch index is **7 × 14 + 10 = 108**. That tells you *where* the pixel went, not what it says. A digit can straddle two patches; one patch can contain both a stroke and a grid line.
+Suppose a stroke in **22:40** lands at row 112, column 160 in the resized photo. Starting at zero, divide both coordinates by 16 and round down: the stroke belongs to patch (7, 10). There are 14 patches across, so its patch index is **7 × 14 + 10 = 108**.
+
+Move one pixel down and right to (113, 161). Rounding down still gives patch (7, 10). But slide from column 175 to 176 on that row and the patch index changes from 108 to 109. That tells you *where* the pixel went, not what it says. A digit can straddle two patches; one patch can contain both a stroke and a grid line.
 
 | Step | Batched shape | What happens |
 | --- | --- | --- |

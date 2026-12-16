@@ -117,8 +117,8 @@
       {...base, stage: 5, metrics: shown(4), hits: ['C'], missed: ['A', 'E'], zh: 'Reciprocal rank = 1/2：第一篇相关文档排在第 2。MRR 是多个查询的平均，不是这一个数的别名。',
         en: 'Reciprocal rank = 1/2: the first relevant document is at rank 2. MRR averages this over many queries; it is not another name for one query’s value.'},
       {returned, relevant: ['C'], stage: 6, metrics: shown(4), hits: ['C'], done: true, values: {hit: '1', precision: '1/3', recall: '1', rr: '1/2'},
-        zh: '把相关集合改成 {C}：Precision 仍是 1/3，Recall 变成 1。两者这次相同只是巧合。',
-        en: 'Change the relevant set to {C}: precision stays at 1/3, while recall becomes 1. They matched before only by coincidence.'}
+        zh: '把相关集合改成 {C}：Precision 仍是 1/3，Recall 变成 1。刚才两者相等，是因为返回的文档和相关的文档恰好都是 3 篇。',
+        en: 'Change the relevant set to {C}: precision stays at 1/3, while recall becomes 1. They matched earlier because the returned and relevant sets both had three documents.'}
     ]);
   };
 
@@ -132,8 +132,8 @@
     const base = {query, codebooks, table};
     const sum = code => lookup(code).reduce((a, b) => a + b, 0);
     return frames([
-      {...base, stage: 0, zh: '查询向量 [1, 2, 3, 4] 切成两段：[1, 2] 和 [3, 4]。每一段单独量化。',
-        en: 'Split the query [1, 2, 3, 4] into two parts, [1, 2] and [3, 4]. Each part is quantized on its own.'},
+      {...base, stage: 0, zh: '把查询 [1, 2, 3, 4] 切成 [1, 2] 和 [3, 4]。这里用非对称距离计算（ADC）：只量化库里的向量，查询保留原值。',
+        en: 'Split the query [1, 2, 3, 4] into [1, 2] and [3, 4]. Asymmetric distance computation (ADC) keeps the query at full precision. Only the stored vectors are quantized.'},
       {...base, stage: 1, zh: '每段各有一本 3 个码字的码本。库里的向量不存原值，只存每段用了第几个码字。',
         en: 'Each part has its own codebook of 3 codewords. A stored vector keeps only the index of the codeword chosen for each part.'},
       {...base, stage: 2, zh: `先为这个查询算一张表：第一段到三个码字的距离是 ${table[0].join('、')}，第二段是 ${table[1].join('、')}（都是平方距离）。`,

@@ -187,8 +187,18 @@ rank; $\mathbb E[\epsilon\mid X]=0$; and
 $\operatorname{Var}(\epsilon\mid X)=\sigma^2I$, that is, homoscedastic and uncorrelated errors.
 **Normality is not a necessary condition for BLUE.**
 
-Proof skeleton: let $A_0=(X^\top X)^{-1}X^\top$. Any other linear unbiased estimator can be
-written as $(A_0+C)y$, and unbiasedness gives $CX=0$. The cross terms then vanish:
+Let $A_0=(X^\top X)^{-1}X^\top$. Any other linear unbiased estimator can be
+written as $(A_0+C)y$. Unbiasedness for every $\beta$ requires $(A_0+C)X=I$. Since $A_0X=I$, we get $CX=0$.
+
+Could the extra term $Cy$ cancel some of the noise in $A_0y$? Hold $X$ fixed and compute the cross-covariance:
+
+$$
+\operatorname{Cov}(A_0y,Cy\mid X)
+=\sigma^2 A_0C^\top
+=\sigma^2(X^\top X)^{-1}(CX)^\top=0.
+$$
+
+The other cross term is its transpose. That leaves only the covariance of $Cy$:
 
 $$
 \operatorname{Var}((A_0+C)y)-\operatorname{Var}(A_0y)

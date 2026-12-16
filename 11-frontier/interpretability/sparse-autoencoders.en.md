@@ -31,7 +31,7 @@ $x\in\mathbb R^d$ is an activation somewhere in the model, $f(x)\in\mathbb R^F$ 
 
 ## By hand: one 2-D activation, three dictionary directions (a teaching example)
 
-Take $d=2$ and a dictionary of three unit directions: $d_1=(1,0)$, $d_2=(0,1)$, $d_3=(0.707,0.707)$. The activation is $x=(1,1)$. To see the objective itself, we solve directly for the best non-negative coefficients rather than going through an encoder:
+Take $d=2$ and a dictionary of three unit directions: $d_1=(1,0)$, $d_2=(0,1)$, $d_3=(1,1)/\sqrt2\approx(0.707,0.707)$. The activation is $x=(1,1)$. To see the objective itself, we solve directly for the best non-negative coefficients rather than going through an encoder:
 
 $$
 \min_{f\ge 0}\ \|x-Df\|_2^2+\lambda\,(f_1+f_2+f_3)
@@ -39,7 +39,11 @@ $$
 
 With $\lambda=0$ there are infinitely many solutions: $(1,1,0)$, $(0,0,\sqrt2)$ and any mixture of the two all reconstruct $x$ exactly. Reconstruction alone cannot pick out which of them is "the" feature.
 
-Adding L1 changes that. For an exact reconstruction, using only $d_3$ costs $\sqrt2\approx1.414$ in L1, while $d_1+d_2$ costs 2. Compare the optimal coefficients of the two options at two values of $\lambda$: with $d_3$ alone, $a=\sqrt2-\lambda/2$; with only $d_1,d_2$, $b=1-\lambda/2$ (take the derivative of the loss with respect to the coefficient and set it to zero).
+Adding L1 changes that. For an exact reconstruction, using only $d_3$ costs $\sqrt2\approx1.414$ in L1, while $d_1+d_2$ costs 2.
+
+Allow a little reconstruction error and we can shrink the coefficients. Move a distance $a$ along the diagonal $d_3$ and the remaining distance is $\sqrt2-a$ for $0\le a\le\sqrt2$. The loss is $(\sqrt2-a)^2+\lambda a$. Its derivative is $2(a-\sqrt2)+\lambda$. Set it to zero and enforce nonnegativity to get $a=\max(0,\sqrt2-\lambda/2)$.
+
+With $d_1$ and $d_2$, move a distance $b$ along each axis. The loss is $2(1-b)^2+2\lambda b$, giving $b=\max(0,1-\lambda/2)$. Neither solution hits the lower bound for the two values of $\lambda$ below.
 
 | $\lambda$ | Option | Coefficient | Reconstruction | Squared error | $\lambda\times$ L1 | Total loss |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,7 +64,9 @@ A real SAE does not optimise the coefficients separately for each input. It comp
 
 ## Dead latents, feature splitting, and absorption
 
-**Dead latents.** In the example above, $d_2$ is never chosen when $x$ lies on the diagonal. If no input in the whole training set makes a ReLU latent fire, it gets no gradient from the reconstruction term and never comes back. Anthropic counts a feature as dead if it has not fired over $10^7$ tokens: the 1M, 4M and 34M SAEs had roughly 2%, 35% and 65% dead features, and the 34M one had only about 12 million alive ([Templeton et al., May 2024](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html)). OpenAI reports up to 90% dead latents without mitigations; initialising the encoder as the transpose of the decoder and adding an auxiliary loss in which dead latents fit the reconstruction residual (AuxK) left only 7% dead in a 16-million-wide SAE ([Gao et al., June 2024](https://arxiv.org/abs/2406.04093)).
+**Does one zero make a dead latent?** For $x=(1,1)$, both positive values of $\lambda$ in the table favor $d_3$ alone. Both $d_1$ and $d_2$ have zero coefficients. Switch to $x=(1,0)$ and $\lambda=1$, though, and the optimum uses $d_1$ alone with a coefficient of 0.5. A single input can't tell us whether a feature ever fires.
+
+A ReLU unit that stays inactive across the training set gets no gradient from the reconstruction term while inactive, making it hard to revive through that loss alone. Anthropic counts a feature as dead if it has not fired over $10^7$ tokens: the 1M, 4M and 34M SAEs had roughly 2%, 35% and 65% dead features, and the 34M one had only about 12 million alive ([Templeton et al., May 2024](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html)). OpenAI reports up to 90% dead latents without mitigations; initialising the encoder as the transpose of the decoder and adding an auxiliary loss in which dead latents fit the reconstruction residual (AuxK) left only 7% dead in a 16-million-wide SAE ([Gao et al., June 2024](https://arxiv.org/abs/2406.04093)).
 
 **Feature splitting.** As the dictionary grows, one feature splits into several finer ones. Bricken et al. saw a base64 feature in a one-layer model split into three; Templeton et al. saw a "San Francisco" feature in the 1M SAE become 2 features in the 4M SAE and 11 in the 34M SAE. Dictionaries of different sizes act like different resolutions.
 

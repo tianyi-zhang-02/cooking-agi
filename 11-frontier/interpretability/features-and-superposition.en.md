@@ -89,9 +89,20 @@ $$
 
 - $p=0.1$: superposition gives $0.015+0.0015=0.0165$ against 0.1 for dropping, about 6 times better.
 - $p=0.5$: superposition gives $0.375+0.1875=0.5625$ against 0.5, so dropping is better.
-- The break-even point: $1.5p^2+1.5p-1=0$, so $p\approx0.457$.
+- Both losses vanish at $p=0$. The other crossing: $1.5p^2+1.5p-1=0$, so $p\approx0.457$.
 
-Now remove the ReLU and redo it. With one active feature the reconstruction is $(1,-0.5,-0.5)$, an error of 0.5; at $p=0.1$ the expected loss is 0.165, worse than dropping. Negative interference can only be filtered out by the nonlinearity, which matches the paper's finding that a linear model learns only the top $m$ features. The paper also defines a per-feature "dimensionality"; here it is $1/(1+0.25+0.25)=2/3$, exactly the value of the triangle line in the paper.
+Remove ReLU but keep the weights fixed. The column just before ReLU now gives the reconstruction. When only feature 1 fires, we get $(1,-0.5,-0.5)$. The first entry is right. Each of the other two should be zero, so each adds $0.5^2$ to the error.
+
+| Active features | Probability ($p=0.1$) | Squared error with ReLU | Without ReLU |
+| --- | --- | --- | --- |
+| 0 | 0.729 | 0 | 0 |
+| 1 | 0.243 | 0 | 0.5 |
+| 2 | 0.027 | 0.5 | $0.5+(-1)^2=1.5$ |
+| 3 | 0.001 | 3 | 3 |
+
+Weight the last column by its probabilities: $0.243\times0.5+0.027\times1.5+0.001\times3=0.165$. Dropping the third feature costs just 0.1. The single-feature case alone accounts for 0.1215. **ReLU helps most on the most common nonempty input.**
+
+With these weights, ReLU removes the negative interference. This helps explain why the linear model in the paper learns only the top $m$ features. The paper also defines a per-feature "dimensionality"; here it is $1/(1+0.25+0.25)=2/3$, exactly the value of the triangle line in the paper.
 
 The example fixes the geometry instead of training it and assumes the features are independent; the paper also finds that anti-correlated features prefer to sit in opposite directions. It is meant to show one thing only: **the sparser the features, the more superposition pays**. For someone reading a model, this means that looking neuron by neuron shows a jumble of meanings, and what you need to find is directions. [The next note, on sparse autoencoders](sparse-autoencoders.en.md), is about exactly that.
 

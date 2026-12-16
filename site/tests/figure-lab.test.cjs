@@ -35,7 +35,10 @@ test('retrieval metrics: 1, 1/3, 1/3, 1/2; with relevant {C}, recall becomes 1',
 });
 
 test('PQ: code [1, 1] is 2, code [2, 1] is 14', () => {
-  assert.deepEqual(last(F.pq()).results, [[[1, 1], 2], [[2, 1], 14]]);
+  const frames = F.pq();
+  assert.deepEqual(frames[0].query, [[1, 2], [3, 4]]);
+  assert.deepEqual(frames[2].table, [[5, 1, 13], [25, 1, 5]]);
+  assert.deepEqual(last(frames).results, [[[1, 1], 2], [[2, 1], 14]]);
 });
 
 test('ViT: embeddings and the [2, 3, 4, 5] collision', () => {

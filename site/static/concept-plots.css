@@ -98,6 +98,31 @@
 .concept-plot .plot-rescale > :nth-child(3n+1) { text-align: start; font-weight: 550; }
 .concept-plot .plot-rescale > :nth-child(-n+3) { color: var(--plot-soft); font-weight: 400; }
 .concept-plot .plot-rescale sup { font-size: .8em; }
+.concept-plot .plot-axis, .concept-plot .plot-slots {
+  display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: center; text-align: center;
+}
+.concept-plot .plot-axis { max-width: 390px; margin-inline: auto; }
+.concept-plot .plot-axis > :nth-child(n+4):not(:nth-child(3n+1)) {
+  font-weight: 600; font-size: 17px; padding-block: 6px; border-radius: 6px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.concept-plot .plot-axis .plot-blue { outline: 1px solid currentColor; }
+.concept-plot .plot-axis > :nth-child(5) { text-decoration: underline; text-underline-offset: 3px; }
+.concept-plot[data-widget="sketch-skip"] .plot-nodes > * { width: min(calc(100% - 5px), 145px); }
+:root figure.concept-plot svg.plot-direction {
+  width: min(100%, 360px); height: auto; display: block; margin: 0 auto; font-size: 14px;
+}
+.plot-direction :is(path, line) { fill: none; stroke: currentColor; stroke-width: 2; }
+.plot-direction :is(text, circle) { fill: currentColor; }
+.plot-direction path.plot-cut { stroke-width: 1; stroke-dasharray: none; opacity: .55; }
+.plot-direction .plot-projection { stroke-dasharray: 3 3; }
+.concept-plot .plot-slots { grid-template-columns: auto minmax(0, 1fr) auto; }
+.concept-plot .plot-slot-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.concept-plot .plot-slot-row > * {
+  height: 30px; line-height: 30px; font-weight: 650; border-radius: 4px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.concept-plot .plot-slot-row > .plot-cut { border: 1px dashed currentColor; background: none; }
 @container (max-width: 380px) {
   .concept-plot .plot-guide { font-size: 14px; }
   .concept-plot .plot-mix { font-size: 13px; column-gap: 8px; }

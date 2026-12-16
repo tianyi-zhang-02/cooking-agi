@@ -44,7 +44,7 @@ Streaming also requires a decision about what can be shown immediately and what 
 
 For search without generation, imagine one serial request: admission 20 ms, query encoding 30 ms, retrieval 80 ms, reranking 60 ms, response 30 ms. That totals 220 ms, leaving 30 ms in a 250 ms budget. This is one illustrative path. **Adding service p95s does not yield end-to-end p95**, and parallel work must be analyzed on the critical path.
 
-Now take a 500 ms request with 300 ms in model computation and 200 ms elsewhere. Making model computation three times faster gives $200+300/3=300$ ms overall: only $500/300\approx1.67$ times faster end to end.
+Take a different request, this time lasting 500 ms. If the model runs three times faster, how much less does the user wait? Model computation drops from 300 ms to 100 ms, but the other 200 ms stay put. The request now takes $200+300/3=300$ ms, only $500/300\approx1.67$ times faster end to end.
 
 ```python
 def end_to_end_speedup(total_ms, accelerated_ms, factor):
@@ -79,11 +79,22 @@ A small project can start with old artifacts, a switchable pointer, fixed compar
 | Model quality | Relevance, abstention, support, slices | Stable aggregate score hides worse Chinese long-document results |
 | Product outcome | Task completion, feedback, actual usage cost | Longer answers make the relevant detail harder to find |
 
-A distribution change may reflect new users. A metric drop may be broken instrumentation. Check measurement and pipelines before choosing retraining. Delayed labels may require early proxies, but final conclusions need mature labels and stable definitions.
+A distribution change may reflect new users. A metric drop may be broken instrumentation. Check measurement and pipelines before deciding to retrain. Early monitoring can use proxies for delayed feedback, but final comparisons need mature labels and consistent definitions. For clicks, is it enough to wait until the observation window closes?
 
 ## 7 · Feedback: retain what was actually shown {#feedback}
 
-A click should connect to the request, displayed list and positions, actual model / index revisions, exposure time, and experiment assignment. “User clicked document X” alone cannot reconstruct what else the user could choose or establish whether a change in behavior came from the new version.
+Return to the 10:00 search from the previous page. Retrieval found ten candidates, but the user saw only X and Y. For **each impression**, did the user click that document within five minutes? Count at most one click per impression.
+
+| Time | What happened | What can we count? |
+| --- | --- | --- |
+| 10:00 | X and Y appear | The denominator is 2. The other eight never appeared. |
+| 10:04 | The user clicks X. The event is in transit. | No click is visible in the log yet. |
+| 10:05 | The five-minute window closes | It's too soon to mark both impressions as unclicked. |
+| 10:06 | The click on X arrives with event time 10:04 | The click fell inside the window. Label X as 1. |
+
+Only once we know the log is complete through 10:05 can we label Y as 0 if there's still no click. The click-through rate (CTR) per impression is **1/2**, not 1/10. Ask instead what fraction of searches led to at least one click, and the same log gives **1/1**.
+
+“User clicked document X” alone can't even recover the 2 in 1/2. Link each click to the request ID, displayed list and positions, exposure time, actual model / index revisions, and experiment assignment. That lets us reconstruct what else the user could choose and investigate whether the new version changed behavior.
 
 Where appropriate, sample actual serving features or revisions sufficient to reconstruct them, then compare training and serving. [Google's Rules of ML](https://developers.google.com/machine-learning/guides/rules-of-ml) discusses training-serving skew and feedback loops. Collection must still be minimized and respect authorization and retention limits.
 

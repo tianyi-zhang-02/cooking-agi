@@ -70,7 +70,9 @@ $$
 
 The new policy goes directly to $M$ and collects, earning 5 without using an unseen state-action pair. It combines compatible transitions at the same Markov state, not arbitrary video clips. If the routes leave different hidden keys, energy levels, or remaining time, they do not reach the same complete state. In a stochastic environment, observing each edge once would not reveal its conditional expectation exactly either.
 
-The example also distinguishes two kinds of coverage. Suppose the logging policy independently chooses each action with probability $1/2$ at each state and happens to produce these two episodes. For the prespecified target policy “direct, then collect,” A has weight $2\times0$ and B has weight $0\times2$. Trajectory IS returns 0; SNIS and ESS are undefined. Yet population support is not missing: the behavior policy generates the target trajectory with probability $1/4$. This finite sample simply missed it.
+We got 5 by taking the first step of A and the second step of B. **Which complete episode went straight to $M$ and collected?** Neither. That matters for trajectory importance sampling (IS).
+
+Suppose the logging policy independently chooses each action with probability $1/2$ at each state and happens to produce these two episodes. For the prespecified target policy “direct, then collect,” A has weight $2\times0$ and B has weight $0\times2$. Trajectory IS returns 0; SNIS and ESS are undefined. Yet population support is not missing: the behavior policy generates the target trajectory with probability $1/4$. This finite sample simply missed it.
 
 Under the stipulated deterministic Markov structure, tabular FQE for that fixed target can fit the terminal rewards and then recover initial value 5. **Trajectory IS does not automatically exploit stitchable local coverage; FQE gains from additional structure, not from escaping support requirements.** Two episodes do not establish determinism; it is an assumption of this toy. Nor does this example establish a general estimator ranking.
 

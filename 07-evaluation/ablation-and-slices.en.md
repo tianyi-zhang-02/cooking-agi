@@ -62,7 +62,11 @@ More slices aren't always better. Define primary slices beforehand. Patterns fou
 ```mermaid
 flowchart TD
     A["Run both versions under a fixed protocol"] --> B["Paired differences and primary slices"]
-    B --> C["Inspect samples and failure types"]
+    B --> G{"Detectable difference?"}
+    G -->|No| H["Check the code path<br/>and sensitivity"]
+    G -->|Yes| I["Repeat with new seeds<br/>or time windows"]
+    H --> C["Inspect samples and failure types"]
+    I --> C
     C --> D["Test one explanation at a time"]
     D --> E["Check an independent holdout"]
     E --> F["Controlled online validation when appropriate"]

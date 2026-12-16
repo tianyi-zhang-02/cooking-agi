@@ -4,7 +4,9 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10-16 · Examples and numbers are teaching assumptions, not measured model results.
 
-Post-training has a way of sending you back to the data, scoring rules, or environment. You have already picked SFT, DPO, or GRPO. Why is there still so much to figure out? The algorithm settles only part of the experiment: tasks, feedback, data updates, and generation budgets still affect whether the run improves the model.
+Of 100 demonstrations for a registration assistant, 10 teach it to ask for more information when the evidence is incomplete. Do those clarifications carry 10% of the weight in training? First check how many short clarifications survive filtering. Then check whether each response or each supervised token gets equal weight.
+
+Even after picking SFT, DPO, or GRPO, we still have to choose tasks, feedback, when to update the data, and how much to spend on generation. That's why post-training keeps sending us back to the data, scoring rules, and environment.
 
 SFT, preference optimization, and online RL have well-defined methods and implementations. But a data mixture, reward, or training setup that works for one model may not suit another task or budget. Data determines which tasks the model practices; evaluation helps reveal what it learned and what it missed. Both need iteration, alongside work on exploration, optimization, and the training system.
 
@@ -67,7 +69,9 @@ Behavioral feedback needs similar care: not clicking a result does not necessari
 
 ## The algorithm can stay fixed while the objective changes {#objective}
 
-Consider one explicit SFT convention: average over supervised response tokens within each example, then take a weighted sum across examples.
+Take two demonstrations for the registration assistant. The first asks a short follow-up question because the notice is missing. The second gives the date and cites the notice. If each appears once in a batch, do they get equal weight?
+
+Consider one SFT convention. The first line averages the loss over supervised tokens within each response. The second line decides how much weight each of those averages gets.
 
 $$
 \begin{aligned}
@@ -78,15 +82,24 @@ $$
 
 Here $x_i$ is the visible input, $y_i$ the demonstration, $T_i$ the supervised positions, and $\alpha_i$ the example weight. Every example must have at least one valid target. **This is the normalization convention chosen here, not a claim about every trainer's default.**
 
-Changing inputs changes what the model can use. Changing responses changes what it imitates. Changing masks changes which tokens are supervised. Changing the sampling mixture changes how often particular mistakes contribute to parameter updates. None requires renaming the algorithm.
+For easy arithmetic, suppose the mask leaves one supervised token in the follow-up and three in the answer with a citation. The first line gives mean losses of 0.2 and 1.0, respectively. Now change only $\alpha_i$ in the second line:
 
-For example, take two examples with 1 and 3 supervised tokens and mean losses of 0.2 and 1.0. Equal example weighting gives 0.6; averaging all supervised tokens gives 0.8. The latter weights the second example more heavily—it is not merely a different loss display. Multi-GPU execution and gradient accumulation must preserve the intended denominator too.
+| What gets equal weight? | Example weights $(\alpha_1,\alpha_2)$ | Batch loss |
+| --- | --- | --- |
+| Each response | $(1/2,1/2)$ | $(0.2+1.0)/2=0.6$ |
+| Each supervised token | $(1/4,3/4)$ | $(1\times0.2+3\times1.0)/4=0.8$ |
+
+Where does $3/4$ come from? Three of the four supervised tokens belong to the answer with a citation. Averaging over all supervised tokens means setting $\alpha_i=\frac{|T_i|}{\sum_j|T_j|}$. The second example gets more weight, while **the same follow-up goes from half the weight to a quarter**. That changes the training objective, not just the displayed loss.
+
+Suppose each of two GPUs gets one example. Averaging their reported losses of 0.2 and 1.0 takes us right back to 0.6. To get 0.8, sum the token losses across both GPUs and divide by the total supervised token count, 4. Preserve the chosen denominator across GPUs and gradient accumulation steps.
+
+Changing inputs changes what the model can use. Changing responses changes what it imitates. Changing masks changes which tokens are supervised. Changing the sampling mixture changes how often particular mistakes contribute to parameter updates. None requires renaming the algorithm.
 
 That is why “another 100,000 examples” is not enough information. What are they? Which examples do they displace? How often will they be sampled under the same training budget?
 
 ## A tidier dataset can lose important practice {#filtering}
 
-Return to the registration assistant. For easy arithmetic, assume 100 demonstrations: 90 with sufficient evidence and 10 without it. We add a filter: “Remove short responses.”
+Return to the original 100 demonstrations: 90 with sufficient evidence and 10 without it. Use each example once with equal weight and the clarifications do carry 10% of the weight. With equal weight per token, row counts alone can't tell us. Now keep equal example weights and add one filter: “Remove short responses.”
 
 It retains 81 supported-answer examples but only 2 missing-evidence examples. “The deadline isn't listed here. Could you share the notice?” happens to be short.
 
@@ -103,7 +116,7 @@ assert after_share == Fraction(2, 83)
 print(f"Before: {float(before_share):.1%}; after: {float(after_share):.1%}")
 ```
 
-The output is `Before: 10.0%; after: 2.4%`. Under uniform sampling of the retained examples, the model gets less practice handling missing evidence. **This calculation establishes a change in the data mixture, not a particular decrease in model accuracy.**
+The output is `Before: 10.0%; after: 2.4%`. Two of the original ten clarifications survived, a **retention rate** of 2/10. But draw uniformly from the 83 remaining examples and the **probability of drawing a clarification** is only 2/83. The model gets less practice handling missing evidence. That doesn't tell us how much, if at all, accuracy will drop.
 
 Inspect the rejected short responses first: distinguish inadequate answers from appropriate clarification. Repair or remove incorrect labels, then check retention by situation. Collect or resample examples where needed, but do not retain wrong answers just to meet a quota. Nor is 50:50 a universal recipe: overemphasizing missing-evidence cases may encourage unnecessary abstention on answerable questions.
 

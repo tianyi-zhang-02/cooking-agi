@@ -92,7 +92,15 @@ $$
 P_{\rm single}=s_1^{\,3},\qquad P_{\rm multi}=\big(s_2\,(1-d)\big)^{3}.
 $$
 
-Take $s_1=0.90$ and $s_2=0.95$. The single agent gets $0.9^3=0.729$. With $d=0.02$, the multi-agent version gets $(0.95\times0.98)^3\approx0.807$ and the split wins; with $d=0.10$, it gets $0.855^3\approx0.625$ and the split loses. They break even when $s_2(1-d)=s_1$, that is $d^*=1-0.90/0.95\approx5.3\%$.
+Take $s_1=0.90$ and $s_2=0.95$. First follow one fact through the handoff, then ask whether all three survive:
+
+| Design | One fact survives | All three survive (assuming independence) |
+| --- | ---: | ---: |
+| One agent | 0.90 | $0.90^3=0.729$ |
+| Split, summaries omit 2% | $0.95\times0.98=0.931$ | $0.931^3\approx0.807$ |
+| Split, summaries omit 10% | $0.95\times0.90=0.855$ | $0.855^3\approx0.625$ |
+
+How much can summaries lose before they wipe out the benefit of shorter contexts? Set $s_2(1-d)=s_1$ to get $d^*=1-0.90/0.95\approx5.3\%$. Being able to split the tasks doesn't make the errors independent. A shared summary template could lose all three facts at once.
 
 In this simplified model, **any accuracy gain from splitting comes entirely from $s_2>s_1$: shorter contexts are less likely to lose key facts.** If the single agent already uses its context well ($s_1=s_2$), any $d>0$ makes the multi-agent version worse. This is consistent with the direction of Tran and Kiela's argument.
 

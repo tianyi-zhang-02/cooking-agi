@@ -4,9 +4,9 @@
 
 > Last reviewed: 2026-10 · Prerequisite: [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.en.md)
 
-A model answers quickly on its own, then feels slow behind a website. The forward pass may not be the problem. Requests can wait in a queue, CPU input processing can fall behind, and a newly arrived document can occupy the next batch.
+A model that feels fast on its own can feel slow on a website. Suppose the engine takes 60 ms to process the prompt and sample the first token, but the client waits 156 ms to receive it. Where did the other 96 ms go?
 
-Follow one request through the service: who prepares it, who decides when it runs, and who sends the result to the screen. A short token trace establishes the mechanics; scheduling and queueing examples then show why higher throughput need not mean an earlier answer or smoother streaming. We focus on ordinary autoregressive generation. Speculative decoding, hybrid-state models, and cross-machine caches add other paths.
+We'll stick to ordinary autoregressive generation. Speculative decoding, hybrid-state models, and cross-machine caches introduce other execution paths.
 
 ## Start with who does what {#request-map}
 
@@ -23,24 +23,32 @@ vLLM V1 separates API handling, engine-core scheduling and KV management, and GP
 
 ## Trace a short request {#request-trace}
 
-Suppose the prepared prompt is `[A, B, C]` and the generated answer is `[D, E]`. Letters stand in for token IDs. Keep track of two different events: processing a position and selecting the next token. Selecting a token does not mean it has already been fed back through the model.
+Call the request R. Its prepared prompt is `[A, B, C]` and the whole answer is `[D, E]`. Each letter stands for one token. Assume the engine reuses no prefix, D and E arrive separately, and the request ends when E arrives.
 
-| Stage | What happens | What you cannot conclude yet |
+The timings come from the [model service example](../15-ai-infrastructure-and-distributed-systems/serving-system.en.md#timeline). Start the clock when the client sends R and ignore travel time to the server.
+
+| Time | What happens to R? | What to watch for |
 | --- | --- | --- |
-| Receive | Validate parameters and length; the chat template adds roles and separators | Visible text length equals model token count |
-| Register and queue | Store request ID and sampling settings; wait for resources | Accepting HTTP means GPU work has started |
-| Match and schedule | Find reusable prefix state; assign KV slots and a compute budget | A cache hit eliminates queueing or all computation |
-| Prefill | Process A, B, C; use C's output to sample D | D already has cached K/V |
-| Next decode iteration | Feed D through the model, creating its K/V, then sample E | The answer was retrieved from a response cache |
-| Output and finish | Update text, check stopping conditions, clean up request state | Each network message contains exactly one token |
+| 0–6 ms | The API server validates parameters and length, then applies the chat template. | Roles and separators take up positions too. A character count won't give the token count. |
+| 6 ms | The engine records the request ID and sampling settings, then queues R. | HTTP acceptance doesn't mean the GPU has started on R. |
+| 86 ms | The scheduler checks for a cached prefix and assigns KV slots and a budget for the remaining work. | A cache hit can still leave some work and a wait. |
+| 146 ms | Prefill finishes processing A, B, C. The engine samples D from the output at C. | The cache holds K/V for A, B, C but not D. |
+| 156 ms | The client receives D. | The engine can keep going before D arrives. |
+| 176 ms | The client receives E, completing the answer. | The 20 ms gap isn't necessarily 20 ms of GPU work. |
 
-The first generated token is sampled too. Prefill, decode, and sampling are not three stages that each run once. Whenever the model selects another token, it applies the relevant logit-processing and sampling rules. An intermediate prefill chunk usually cannot produce an answer yet; the request must reach a generation boundary.
+R joined the queue at 6 ms and got a turn at 86 ms. That's `86 − 6 = 80 ms` just waiting. Add 6 ms of input preparation and 10 ms to deliver D after sampling, and we've accounted for all 96 ms.
 
-Output processing is more than converting each token ID into one character. A character or stop string can span tokens, requiring buffering. “A token was computed” and “a text chunk is ready to send” are different events. Follow [`AsyncLLM.generate`](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/async_llm.py) and the [output processor](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/output_processor.py) at the pinned version to connect the two.
+Where did E come from? The next decode step feeds D back through the model, computes its K/V, and samples E from the output at D. The cache didn't hold a ready-made answer. If generation stops at E, the model never needs to compute E's own K/V.
+
+Both D and E require sampling. Each time the model selects a token, it applies the sampling rules to the scores (logits) at the relevant position. If the first chunk of prefill ends at B, we don't yet have the scores at C. That's why an intermediate chunk usually can't start the answer.
+
+Now suppose D and E together encode a single character. D alone wouldn't be enough to display it at 156 ms. The output processor assembles text, checks for stop strings that may span several updates, buffers output as needed, and cleans up when the request ends. One network message need not correspond to one token. See [`AsyncLLM.generate`](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/async_llm.py) and the [output processor](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/output_processor.py) at the pinned revision.
 
 ## A long prompt arrives while others are streaming {#token-budget}
 
-Now put that request into a shared service. Two requests are decoding, each needing one input position this iteration. A new 10-token prompt arrives. To isolate chunking, allow six input positions per iteration, schedule decode first, and give the remaining budget to prefill.
+Suppose a 10-token prompt arrives just as the engine samples D. Does R have to wait for all ten positions before it can get E?
+
+This time, let R continue past E so that R and one other active stream each have at least three decode steps left. Give each iteration a budget of six input positions. Schedule decode first: one position per stream, with R using its first turn to process D. That leaves `6 − 2 = 4` positions for the new prompt.
 
 | Iteration | Existing requests | New prompt processed | Prompt still waiting |
 | --- | ---: | ---: | ---: |
@@ -48,9 +56,9 @@ Now put that request into a shared service. Two requests are decoding, each need
 | 2 | 2 tokens | 4 tokens | 2 |
 | 3 | 2 tokens | 2 tokens | 0 |
 
-The new request can produce its first token after completing prefill in iteration 3. Existing requests receive compute each iteration. With a budget of 12, the prompt fits in one iteration—but that iteration may take longer, pausing the streams already in progress. The tradeoff is between starting the new answer sooner and keeping existing answers moving steadily.
+At the end of the first iteration, the engine can sample E for R even though six positions of the new prompt remain. Both streams advance every round. The newcomer can't get its first token until prefill finishes in round 3. Raise the budget to 12 and all `2 + 10` positions fit in one round. That saves the newcomer two rounds, but a longer first round could delay E.
 
-This is **budget arithmetic, not a latency prediction**. One prefill position and one decode position need not cost the same. KV capacity, batch shapes, priorities, and kernels also matter. Six scheduled positions do not imply a fixed number of milliseconds. Why a larger decode batch moves from bandwidth-bound toward compute-bound is covered in [Performance: decode batching](../12-infra/performance.en.md#decode-batching).
+Each row represents one forward pass in this example. The CPU can [plan the next pass early](#source-route) without changing which positions the GPU processes in this one. You can't convert rounds directly into milliseconds. A prefill position and a decode position can cost different amounts. KV capacity, batch shapes, priorities, and kernels also matter. [Performance: decode batching](../12-infra/performance.en.md#decode-batching) explains how a larger batch can shift the bottleneck from bandwidth to compute.
 
 <!-- widget:step-chunked-prefill -->
 
@@ -86,15 +94,17 @@ The [vLLM tuning guide](https://docs.vllm.ai/en/latest/configuration/optimizatio
 
 ## Cancellation has to reach the engine {#request-lifecycle}
 
-Scheduling also needs to account for requests that have left. A user asks for up to 50 tokens but closes the page after five. If the service computes the rest anyway, it consumes GPU time and cache capacity for output nobody will receive.
+Suppose R allows up to 50 tokens and the user closes the page after five. Should R still get a position in the next round? Left running, it could consume GPU time and KV capacity for up to 45 more tokens nobody will see.
 
 Both normal completion and cancellation need cleanup: stop accepting further output for the request, notify the engine, stop scheduling new work, and release cache references. Already-issued GPU work may not be interruptible at an arbitrary instruction, so cancellation needs a defined completion boundary. At the pinned version, [`generate` handles cancellation](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/async_llm.py#L763) by aborting the request; the [engine iteration](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/core.py#L647) also processes aborts received during execution.
 
 Releasing a reference does not return memory to the operating system. Another request may still use the prefix, or an unused cached block may remain in a preallocated pool until reuse or eviction. Continue with the [cache lifecycle](../00-foundations/deep-dives/attention-kernels.en.md#cache-lifecycle) for that distinction.
 
-## Measure the delay before tuning parameters {#latency-diagnosis}
+## A slow first token or a long pause between tokens? {#latency-diagnosis}
 
-Use the request path to choose measurement points: input processing, queueing, the model computation needed for the first token, and output handling / transport. These are useful measurement boundaries, not necessarily disjoint intervals. Adding separate mean durations does not give end-to-end P95 latency.
+Go back to the two-token answer. On the client's clock, time to first token (TTFT) is `156 − 0 = 156 ms` and inter-token latency (ITL) is `176 − 156 = 20 ms`. Cut only the queueing time from 80 ms to 20 ms. D and E now arrive at 96 ms and 116 ms. The answer starts and finishes 60 ms earlier, but the gap stays the same.
+
+To locate a slowdown, time input preparation, queueing, computation through the first sample, and output handling and delivery for the same request. These intervals can overlap. Compute end-to-end P95 from individual requests' elapsed times, not by adding stage averages or stage P95s.
 
 | Observation | First checks | An easy wrong turn |
 | --- | --- | --- |
@@ -108,14 +118,18 @@ Load generation matters too. In a fixed-concurrency test, a completed request is
 
 ### A small example: who benefits from waiting to batch? {#batching-wait}
 
-Consider a **simplified queueing example, not a hardware measurement**. Four requests reach one idle executor at times 0, 1, 2, and 3. Assume processing one request takes 4 time units, while processing all four as a batch takes 6. Units are arbitrary, other overhead is ignored, and batches cannot overlap. To isolate queueing, treat each request as one indivisible computation rather than a stream of tokens.
+R reaches an idle executor at time 0. Three more requests arrive at times 1, 2, and 3. To isolate the cost of waiting for a batch, treat each request as one indivisible computation rather than a stream of tokens. Assume the executor takes 4 time units for a single request or 6 for all four together. Batches can't overlap and we ignore other overhead. The units are arbitrary, not measured milliseconds.
 
 | Scheduling choice | Execution intervals | Completion times for the four requests | First request's arrival-to-completion latency |
 | --- | --- | --- | --- |
-| Serve one at a time in arrival order, starting whenever idle | 0–4, 4–8, 8–12, 12–16 | 4, 8, 12, 16 | 4 |
-| Wait for all four, then process them together | 3–9 | 9, 9, 9, 9 | 9, including 3 waiting |
+| Serve one at a time in arrival order, starting whenever idle | 0–4, 4–8, 8–12, 12–16 | 4, 8, 12, 16 | 0 waiting + 4 running = 4 |
+| Wait for all four, then process them together | 3–9 | 9, 9, 9, 9 | 3 waiting + 6 running = 9 |
 
-Measured from time 0 until all requests finish, the completion rates are `4 / 16 = 0.25` and `4 / 9 ≈ 0.44` requests per time unit. Batching finishes the workload sooner but makes the first request finish later. These are **finite-window completion rates, not steady-state throughput or TTFT**. They do not justify always waiting for a full batch. Continuous batching can change membership at iteration boundaries rather than waiting for every answer in a batch to finish; the course section below explains that distinction.
+R's latency rises by 5 time units: 3 in the queue and `6 − 4 = 2` in extra execution time. The last request starts immediately instead of waiting until time 12. Its latency drops from `16 − 3 = 13` to `9 − 3 = 6`.
+
+Count completions from time 0 until all four finish. Throughput rises from `4 / 16 = 0.25` to `4 / 9 ≈ 0.44` requests per time unit even though R finishes later. The denominator is 9, not 6, because the clock was running while the batch filled.
+
+These are finite-window completion rates, not steady-state throughput or TTFT. A real service needn't wait for a full batch. Continuous batching can admit new requests at iteration boundaries before every answer has finished, as the lecture below shows. What if [200 requests are already ahead of R](../15-ai-infrastructure-and-distributed-systems/queues-and-failures.en.md#queue) when it arrives?
 
 ## Use the flow to choose a deployment {#serving-choices}
 

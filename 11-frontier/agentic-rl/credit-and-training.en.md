@@ -20,7 +20,9 @@ $$
 
 $y_{i,t}$ is the $t$-th token of trajectory $i$, and $y_{i,<t}$ is everything before it, tool outputs included; $m_{i,t}$ is 1 on tokens the model generated and 0 on the prompt, tool outputs and padding; $\hat A_{i,t}$ is the advantage assigned to that token. Here the denominator counts all valid action tokens; you can instead average within each trajectory and then across trajectories, and the two choices weight long trajectories differently, see [DAPO's two averages](../../05-post-training/dapo.en.md).
 
-Search-R1 (Jin et al., 2025-03, [paper](https://arxiv.org/abs/2503.09516) §3.1) writes this mask as an indicator $I(y_t)$ so that the policy gradient is computed only over tokens the model generated. In verl's [Agent Loop documentation](https://verl.readthedocs.io/en/latest/advance/agent_loop.html), `response_mask` is 1 for model-generated tokens and 0 for tool-response tokens. Masked tokens stay in the context, and later actions are generated while looking at them; the mask only decides where the gradient lands. Multi-agent systems draw the same line: when Kimi K2.5 ([paper](https://arxiv.org/abs/2602.02276), 2026-02) trains its parallel agents, it freezes the subagents, treats their outputs as environment observations and updates only the orchestrator with RL, to avoid ambiguous credit assignment and unstable training.
+Search-R1 (Jin et al., 2025-03, [paper](https://arxiv.org/abs/2503.09516) §3.1) writes this mask as an indicator $I(y_t)$ so that the policy gradient is computed only over tokens the model generated. In verl's [Agent Loop documentation](https://verl.readthedocs.io/en/latest/advance/agent_loop.html), `response_mask` is 1 for model-generated tokens and 0 for tool-response tokens. Masked tokens stay in the context, and later actions are generated while looking at them; the mask only controls which positions contribute directly to the policy loss. Gradients from later actions can still flow back through attention to the representations of the tool output.
+
+Multi-agent systems draw the same line: when Kimi K2.5 ([paper](https://arxiv.org/abs/2602.02276), 2026-02) trains its parallel agents, it freezes the subagents, treats their outputs as environment observations and updates only the orchestrator with RL, to avoid ambiguous credit assignment and unstable training.
 
 <!-- paper-figure:searchr1-rollout -->
 
@@ -41,9 +43,11 @@ $$
 \hat A_i=\frac{R_i-\bar R}{\operatorname{std}(R)}\quad\Rightarrow\quad \hat A=[+0.577,\;-1.732,\;+0.577,\;+0.577]
 $$
 
-By default, PyTorch's `torch.std` uses $G-1$ as the denominator of the **variance**, then takes the square root ([docs](https://docs.pytorch.org/docs/stable/generated/torch.std.html)). Here the sum of squared deviations is 0.75, so the sample variance is $0.75/(4-1)=0.25$ and the sample standard deviation is $\sqrt{0.25}=0.5$. Dividing the centred rewards by this standard deviation gives $[+0.5,-1.5,+0.5,+0.5]$: same proportions, different scale. The rewards are not divided directly by $G-1$. DeepSWE (Agentica and Together AI, 2025-07-02, [blog](https://www.together.ai/blog/deepswe)) dropped the division by the standard deviation in its GRPO variant and used a leave-one-out baseline instead: each trajectory subtracts the mean of the other 3, giving $[+0.333,-1,+0.333,+0.333]$. All three advantage conventions have the same signs and relative sizes, and each sums to 0. In the episode-level approach $\hat A_{i,t}=\hat A_i$: every action token in a trajectory gets the same number.
+By default, PyTorch's `torch.std` uses $G-1$ as the denominator of the **variance**, then takes the square root ([docs](https://docs.pytorch.org/docs/stable/generated/torch.std.html)). Here the sum of squared deviations is 0.75, so the sample variance is $0.75/(4-1)=0.25$ and the sample standard deviation is $\sqrt{0.25}=0.5$. Dividing the centred rewards by this standard deviation gives $[+0.5,-1.5,+0.5,+0.5]$: same proportions, different scale. The rewards are not divided directly by $G-1$.
 
-Expanding τ1 into tokens, with made-up token counts:
+DeepSWE (Agentica and Together AI, 2025-07-02, [blog](https://www.together.ai/blog/deepswe)) dropped the division by the standard deviation in its GRPO variant and used a leave-one-out baseline instead: each trajectory subtracts the mean of the other 3, giving $[+0.333,-1,+0.333,+0.333]$. In this batch all three conventions give the same signs and relative sizes. Before rounding, each set sums to zero. In the episode-level approach $\hat A_{i,t}=\hat A_i$: every action token in a trajectory gets the same number.
+
+For the token counts below, go back to the population standard deviation. Every action token in the successful trajectory τ1 gets `(1 − 0.75) / 0.433 ≈ +0.577`. How many such tokens are there? Try these illustrative lengths:
 
 | Segment | Content | Tokens | Produced by | $m$ | Advantage per token |
 | --- | --- | --- | --- | --- | --- |
@@ -54,11 +58,15 @@ Expanding τ1 into tokens, with made-up token counts:
 | $o_2$ | Visible test log | 300 | Tool | 0 | Not in the loss |
 | $a_3$ | Submit | 20 | Model | 1 | +0.577 |
 
-Of 1,800 tokens, only 200 receive gradient, one ninth. If all 4 trajectories have 200 action tokens, the denominator in the formula above is 800; τ2's 200 action tokens are each multiplied by −1.732 and pushed down, and the other three are pushed up.
+The sequence has 1,800 tokens. The model wrote `30 + 150 + 20 = 200` of them, one ninth of the total. With 200 action tokens per trajectory, the loss denominator is `4 × 200 = 800`. The mask determines that count. Choosing a different advantage convention won't change it.
+
+What changes is the weight in the numerator. Each of τ2's 200 action tokens gets −1.732, while those in the other three trajectories get +0.577. In isolation, a negative weight pushes the corresponding action probability down and a positive weight pushes it up. With shared parameters, the combined update need not move every probability that way.
 
 ### What happens if tool outputs are not masked
 
-τ1's 900 file-content tokens and 300 test-log tokens would also get +0.577: training would raise the probability of "the model writing this file content and this log itself", even though that text came from the environment and was not the model's decision. τ2's log would be multiplied by −1.732, which amounts to teaching the model "do not predict this real error message". In this example, tool outputs outnumber action tokens 6 to 1 (1,200 against 200), so most of the gradient would land on things unrelated to decisions. Search-R1's ablation (§5.4, Table 4, Qwen2.5-7B base, PPO): average exact match 0.431 with the mask and 0.343 without.
+Without the mask, τ1's 900 file tokens and 300 test-log tokens would also get +0.577, as if the model had written the file and the log itself. The −1.732 for τ2 would penalize predicting an actual error message from the tool.
+
+Tool outputs outnumber action tokens six to one here (1,200 versus 200). That adds many loss terms, but token counts alone don't tell us the size of their gradients. In [Search-R1's ablation (v3, Table 6)](https://arxiv.org/html/2503.09516v3#A4.T6), Qwen2.5-7B base trained with PPO averaged 0.431 exact match with retrieved tokens masked and 0.343 without the mask.
 
 ## Where one score per trajectory falls short
 

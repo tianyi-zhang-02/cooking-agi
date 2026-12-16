@@ -239,7 +239,9 @@ the same tokens. Dropout follows the embedding-plus-position sum.
 
 ### Attention 的维度与边界条件 {#attention_2}
 
-对单个 attention head，更一般的 shape 是：
+还是那 3 个输入位置。只看编码器 8 个头中的一个，每个位置各有一条 64 维的查询、键和值。每个查询都和 3 个键打分，得到一张 $3\times3$ 的表。拿一行权重去混合 3 条 64 维的值向量，得到的仍是一条 64 维向量。所以这个头最后交出的是 $3\times64$，不是 $3\times3$。
+
+这里两边恰好都是 3 个位置。换成交叉注意力，查询和键可能来自长度不同的两句话，得把两个长度分开记作 $L_q$ 和 $L_{kv}$：
 
 $$Q\in\mathbb R^{L_q\times d_k},\qquad
 K\in\mathbb R^{L_{kv}\times d_k},\qquad
@@ -271,7 +273,9 @@ $$QK^\top=\text{addressing / routing},\qquad V=\text{retrieved content}.$$
 
 <div class="concept-title-en" role="heading" aria-level="3">Attention dimensions and edge cases</div>
 
-For one attention head, the general shapes are
+Take the same three source tokens and look at one of the encoder's eight heads. Each token gets a 64-dimensional query, key and value. A query scores all three keys, so the score matrix is $3\times3$. Each row then mixes three 64-dimensional values into one vector. The output is $3\times64$, not $3\times3$.
+
+Here both lengths are 3. In cross-attention the queries and keys can come from different sequences, so we need two lengths, $L_q$ and $L_{kv}$:
 
 $$Q\in\mathbb R^{L_q\times d_k},\qquad
 K\in\mathbb R^{L_{kv}\times d_k},\qquad

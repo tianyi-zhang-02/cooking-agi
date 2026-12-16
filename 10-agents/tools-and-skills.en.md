@@ -98,7 +98,9 @@ Consider these **invented token counts**. Real lengths must be measured with the
 | Relevant reference excerpt | 1 at 600 | 600 |
 | Total | Excludes the conversation and tool results | **3,480** |
 
-A catalog-plus-all-instructions approach, with every procedure assumed to be 1,800 tokens and the same reference included, would total **23,280**. This is neither a measured saving nor the complete request bill. A tool may return a long document, and later calls may carry already-loaded material again.
+Loading all 12 procedures up front brings the total to **23,280**. Both bars below include the same 1,080 tokens of descriptions and the same 600-token reference. The entire gap comes from the 11 unused procedures: $11\times1{,}800=19{,}800$ tokens.
+
+That's a difference in input length under these assumptions, not a measured saving or a bill for the whole request. A tool can return a long document, and later calls may carry the same material again.
 
 <!-- widget:step-skill-loading -->
 

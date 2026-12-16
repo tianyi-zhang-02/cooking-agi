@@ -4,47 +4,67 @@
 
 > Checked 2026-10-11. We separate the SigLIP objective (2023) from SigLIP 2 extensions (2025). Arithmetic and code are original teaching examples, not pretraining results.
 
-[CLIP](clip.en.md) asks which text in a batch matches an image. SigLIP asks a different question: **does this particular image–text pair match?** Each pair contributes a loss without first normalizing a whole row into probabilities summing to one.
+The cat photo still scores 0.8 against its own caption. Raise only its score against “a bicycle” from 0.2 to 0.6. In [CLIP](clip.en.md), the bicycle caption takes a larger share of the probability, so the loss for retrieving the cat caption goes up. [SigLIP](https://arxiv.org/abs/2303.15343) judges each pair on its own. The loss for the cat and its caption stays put.
 
-The architecture can still encode images and text separately and compare their vectors. Changing the objective does not create a conversational multimodal LLM. [SigLIP paper](https://arxiv.org/abs/2303.15343)
+In the batch of cat, bicycle and coffee photos, the cat's row is `[0.8, 0.2, 0.1]` and the bicycle caption's column is `[0.2, 0.7, 0.1]`. The 0.2 in each list is the same cell. Raising it increases both softmax denominators.
 
-## Start with two pictures {#two-pairs}
+Set CLIP's temperature to 1 and SigLIP's scale to 1 with zero bias. Both formulas now use cosine similarities as logits. Compare each loss before and after the change. A smaller number in one column doesn't mean a more accurate model.
 
-Take a bicycle and a cup of coffee, with matching descriptions. Suppose the model produces these **logits**, already including similarity scaling and bias—not raw cosines:
+| Positive pair (arrow shows CLIP query direction) | CLIP query loss | SigLIP pair loss |
+| --- | ---: | ---: |
+| Cat image → cat caption | 0.716 → 0.840 | 0.371 → 0.371 |
+| Bicycle caption → bicycle image | 0.768 → 0.898 | 0.403 → 0.403 |
+
+To get the last column, apply the sigmoid function $\sigma(z)=1/(1+e^{-z})$ to each logit separately. Each score lies between 0 and 1, but a row needn't sum to one. For the cat and its own caption, a positive pair, the loss is $-\log\sigma(0.8)\approx0.371$.
+
+Where did the new 0.6 go? The cat image and the bicycle caption form a negative pair. A higher score increases its loss, $-\log(1-\sigma(z))$. Plug in 0.2 and 0.6 to get 0.798 and 1.037.
+
+Of SigLIP's nine loss terms, only the one for that negative pair changes. Once training updates the shared parameters, other pairs can be affected too.
+{: .keypoint }
+
+## Two pictures and an extra caption {#two-pairs}
+
+Keep the bicycle and coffee and choose new logits, including scaling and bias. These aren't raw cosines. We're applying two formulas to the same invented scores, not comparing two trained models.
 
 | | “A bicycle” | “A cup of coffee” |
 | --- | ---: | ---: |
 | Bicycle image | 2 | −2 |
 | Coffee image | −2 | 2 |
 
-Sigmoid maps 2 to about 0.881 and −2 to 0.119. Each entry is a separate decision: high scores on the diagonal, low scores elsewhere.
+Apply sigmoid to each cell. The two positives on the diagonal have logit 2 and score about 0.881. The two negatives have logit −2 and score about 0.119.
 
-For the bicycle, logits `[2, −2]` give the first caption a CLIP probability of 0.982. Add another valid caption with logit 2 and that probability falls to 0.495. SigLIP still scores the original pair at 0.881. **The model and existing logits are fixed here.** Adding negatives during training can still change the parameters.
+For the bicycle, logits `[2, −2]` give the first caption a CLIP probability of 0.982. Add another valid caption with logit 2 and that probability falls to 0.495. SigLIP still scores the original pair at 0.881. We're holding the model and existing logits fixed. Adding negatives during training can still change the parameters.
 
-Neither number is inherently more accurate. They answer different questions, and neither is automatically a calibrated real-world correctness probability.
+The extra caption adds $e^2$ to the original softmax denominator of $e^2+e^{-2}$. No other caption enters $\sigma(2)$. The scores answer different questions, and neither is automatically calibrated to predict real-world accuracy.
 
-## The dual encoder remains; the objective changes {#architecture}
+## From two vectors to one loss term {#architecture}
 
 <figure class="worked-update" lang="en">
 <ol>
 <li><small>01 / Encode separately</small><strong>Images and text become vectors</strong><span>Encode, project, and normalize. Candidate vectors can still be precomputed.</span></li>
-<li><small>02 / Score pairs</small><strong>Scale similarity and add bias</strong><span>z = scale × cosine + bias. Negatives outnumber positives, so the bias matters.</span></li>
-<li><small>03 / Learn from pairs</small><strong>Each pair contributes logistic loss</strong><span>Positive scores should rise; negative scores should fall. All terms update shared encoder parameters.</span></li>
+<li><small>02 / Score pairs</small><strong>Scale similarity and add bias</strong><span>z = scale × cosine + bias. In the three-image batch, the bias shifts the scores of all 3 positives and 6 negatives.</span></li>
+<li><small>03 / Learn from pairs</small><strong>Each pair contributes one loss term</strong><span>A higher z reduces the loss for a positive and increases it for a negative. All terms update shared encoder parameters.</span></li>
 </ol>
 <figcaption>Pairwise loss terms do not imply separate parameters or statistically independent training examples.</figcaption>
 </figure>
 
-For $B$ paired examples, let $u_i,v_j$ be normalized vectors, $z_{ij}=\exp(a)u_i^\top v_j+b$ the logits, and $y_{ij}\in\{+1,-1\}$ the labels. The parameters $a$ and $b$ are learned; the exponential keeps the scale positive.
+As in CLIP, separate encoders produce normalized image and text vectors $u_i$ and $v_j$. The logit is $z_{ij}=\exp(a)u_i^\top v_j+b$. Both $a$ and $b$ are learned. The exponential keeps the scale positive. The opening example used $a=b=0$.
 
-With one positive per row and all image–text combinations in the batch, the objective is:
+Label a positive pair $y_{ij}=+1$ and a negative pair $y_{ij}=-1$. Since $1-\sigma(z)=\sigma(-z)$, one logistic loss covers both cases:
+
+$$
+-\log\sigma(yz)=\log(1+e^{-yz})=\operatorname{softplus}(-yz).
+$$
+
+With $B$ pairs and one positive per row, sum over all image–text combinations and average over rows. This gives the objective in [§3.2 of the SigLIP paper](https://arxiv.org/abs/2303.15343):
 
 $$L=\frac{1}{B}\sum_{i=1}^{B}\sum_{j=1}^{B}\operatorname{softplus}(-y_{ij}z_{ij}).$$
 
-The denominator is $B$, not $B^2$. The [official trainer](https://github.com/google-research/big_vision/blob/0127fb6b337ee2a27bf4e54dea79cff176527356/big_vision/trainers/proj/image_text/siglip.py#L289) sums pair losses within rows and averages rows. A default BCE mean over all matrix elements reduces the gradient scale by another factor of $B$. You can account for that scale at fixed batch size, but it is not an unchanged training setup.
+In the three-image example the batch loss rises by $(1.037-0.798)/3\approx0.080$. The [official trainer](https://github.com/google-research/big_vision/blob/0127fb6b337ee2a27bf4e54dea79cff176527356/big_vision/trainers/proj/image_text/siglip.py#L289) divides by $B$, not $B^2$. With the default elementwise mean for binary cross-entropy (BCE), gradients are $1/B$ as large. You can compensate at a fixed batch size, but skipping that adjustment changes the training conditions.
 
-## Compute the loss {#loss-example}
+## Check the code against the four cells {#loss-example}
 
-All four terms above equal $\log(1+e^{-2})\approx0.1269$, giving $L\approx4\times0.1269/2=0.2539$. This standard-library example avoids directly computing `exp(1000)`:
+Use the two photos and their original two captions. For a positive, $yz=(+1)\times2$. For a negative, $yz=(-1)\times(-2)$. Either way we get 2, so all four terms equal $\log(1+e^{-2})\approx0.1269$ and $L=4\log(1+e^{-2})/2\approx0.2539$. This standard-library implementation rewrites softplus to avoid evaluating `exp(1000)`:
 
 ```python
 import math
@@ -72,14 +92,16 @@ scores = [[2.0, -2.0], [-2.0, 2.0]]
 assert math.isclose(siglip_loss(scores), 2 * math.log1p(math.exp(-2)))
 ```
 
-The code treats only diagonal pairs as positives to check the formula. If two captions fit but one is labeled negative, its loss term still encourages a lower score for that pair. To avoid these false negatives, mark all known matches as positives or exclude duplicate captions when sampling.
+To check the opening example, subtract `pair_loss(0.2, False)` from `pair_loss(0.6, False)` and divide by 3. The call for the cat and its own caption is `pair_loss(0.8, True)` both times.
+
+The code treats only diagonal pairs as positives. If two captions fit but one is labeled negative, the loss still pushes its score down. To reduce false negatives, mark all known matches as positives or exclude duplicate captions when sampling.
 
 <details markdown="1">
-<summary>One step deeper: what do the gradient and bias do?</summary>
+<summary>How can a bias update lower even the positive scores?</summary>
 
-For a binary label $q\in\{0,1\}$, the derivative of one pair's loss with respect to its logit $z$ is $\sigma(z)-q$. The full objective scales that contribution by $1/B$. **If we treat this logit as an independent variable**, gradient descent raises a positive pair's score and lowers a negative pair's score. In training, other pairs also contribute gradients to the shared parameters, so an individual score can move in the opposite direction.
+Write the label as $q=(y+1)/2\in\{0,1\}$. The derivative of one pair's loss with respect to its logit $z$ is $\sigma(z)-q$. The full objective scales that contribution by $1/B$. If we could update just that logit, gradient descent would raise a positive score and lower a negative one. But training updates shared parameters, and every pair gets a say.
 
-Hold all similarities at zero and update only the shared bias $b$. Each row has one positive and $B-1$ negatives. Summing within rows and averaging across rows gives $\partial L/\partial b=B\sigma(b)-1$. With $B=4$ and $b=0$, the gradient is $4\times0.5-1=1$. Gradient descent reduces $b$, so **even the positive pairs' scores fall**.
+Hold all similarities at zero and update only the shared bias $b$. Each row has one positive and $B-1$ negatives. Summing within rows and averaging across rows gives $\partial L/\partial b=B\sigma(b)-1$. With $B=4$ and $b=0$, the gradient is $4\times0.5-1=1$. Gradient descent reduces $b$, so even the positive pairs' scores fall.
 
 When does the bias stop changing? Setting $B\sigma(b)-1=0$ gives $b=-\log(B-1)$ for $B>1$. This simplified derivation explains class balance; it does not prescribe official initialization or the final trained bias. Changing the sampled negative ratio changes the calculation.
 
@@ -87,28 +109,32 @@ When does the bias stop changing? Setting $B\sigma(b)-1=0$ gives $b=-\log(B-1)$ 
 
 ## Easier chunking does not make negatives free {#distributed}
 
-Without a global softmax denominator, pair terms can be accumulated in chunks. In this teaching example, divide 128 pairs evenly among four data-parallel processes (ranks), giving each rank 32 pairs. Local comparisons provide 31 negatives per image. A target pool of all 128 pairs also requires information about 96 texts on other ranks. Embedding exchange, computation placement, and gradient flow still need an implementation.
+You can finish computing the cat pair's loss before the bicycle caption arrives. There's no softmax denominator to wait for. When the caption does arrive, add the negative pair's loss. That's what makes it easy to process pairs in chunks.
 
-Four accumulated local batches do not automatically create cross-batch pairs. Dropping negatives or changing their ratio changes the objective, not just its memory use. A larger pool can also contain more false negatives.
+Suppose four data-parallel processes (ranks) split 128 pairs evenly. With 32 pairs on each rank, local comparisons give each image 31 negatives. To get all 127, you still need information about the other 96 captions. You have to decide where to compute scores, how to exchange vectors and how to pass gradients back. Accumulating four local batches of gradients won't create those missing pairs.
+
+Chunking the same set of pairs can save memory without changing the objective. Dropping negatives or changing their ratio changes the objective itself. A larger pool can also contain more false negatives.
 
 ## What SigLIP 2 adds {#siglip2}
 
-[SigLIP 2](https://arxiv.org/html/2502.14786v1) extends multilingual data and the training recipe with captioning-related tasks, self-distillation, masked prediction, and different image-shape handling. **Not every variant uses every stage**: the paper's NaFlex path omits the standard variant's self-distillation and masked-prediction stage.
+Matching a photo to “a bicycle” doesn't require locating the wheels. [SigLIP 2](https://arxiv.org/html/2502.14786v1) retains the pairwise loss, expands multilingual training data and adds tasks such as captioning. The standard variant also uses self-distillation and masked prediction to improve local features. The paper's NaFlex variant accommodates different image sizes while minimizing aspect ratio distortion. It skips those two extra objectives.
 
 <!-- paper-figure:siglip2-recipe -->
 
-| Problem | Useful interpretation | Check when selecting a checkpoint |
+| Problem | Training approach | What to check |
 | --- | --- | --- |
-| Global matching works, local semantics are weak | Supervise local representations as well as global alignment | Pooled vectors versus patch features downstream |
-| Languages differ greatly in quality | Coverage depends on data and training | Language- and task-specific evaluations |
-| Square resizing loses detail in a long screenshot | Preserve aspect ratio and adjust visual token budgets | Whether it is actually NaFlex and uses the matching processor |
+| Finds bicycles but struggles to locate wheels | Supervise local features as well as the whole image | Does the task use pooled vectors or patch features? |
+| Quality varies by language | Adjust language coverage and training mix | How does the checkpoint perform on your language and task? |
+| Square resizing loses detail in long screenshots | Preserve aspect ratio and adjust the visual token budget | Is it NaFlex? Which processor goes with it? |
 
-Use the checkpoint's processor rather than carrying over CLIP resize, normalization, or tokenizer settings. Fixed-resolution and NaFlex inputs are not interchangeable switches. Consult the [official release](https://google-research.github.io/big_vision/big_vision/configs/proj/image_text/README_siglip2.html) and [Transformers SigLIP2 interface](https://huggingface.co/docs/transformers/en/model_doc/siglip2).
+Use the checkpoint's own processor. Fixed-resolution and NaFlex models expect different preprocessing, and you shouldn't carry over CLIP's resize, normalization or tokenizer settings. Check the [official release](https://google-research.github.io/big_vision/big_vision/configs/proj/image_text/README_siglip2.html) and the [Transformers SigLIP2 interface](https://huggingface.co/docs/transformers/en/model_doc/siglip2).
 
 ## Retrieval and VLMs use different outputs {#downstream}
 
-Image–text retrieval usually needs comparable global vectors: encode candidates offline, encode queries online, then use ANN or exact scoring. After an encoder upgrade, old candidate vectors generally cannot be mixed with new query vectors. Plan reindexing and a coordinated switch.
+To search for “a bicycle,” compare a vector for the whole query with one for each image. Encode candidates offline and queries online, then use approximate nearest neighbor (ANN) search or exact scoring. After an encoder upgrade, new query vectors generally won't work with the old image vectors. Plan to rebuild the index and switch both sides together.
 
-A generative VLM often uses visual token or patch features, followed by a projector or resampler feeding an LLM. It still needs the connector, training data, and a generation objective. Adding a SigLIP encoder alone does not teach visual question answering. See [vision to language](vision-to-language.en.md). Robot VLA models connect it the same way: OpenVLA feeds DINOv2 and SigLIP features together into Llama 2 and outputs actions; see [Robot learning: VLA](../13-embodied/robot-learning/vla.en.md).
+Which side of the photo is the front wheel on? To answer that, a generative vision-language model (VLM) often passes visual tokens or patch features through a projector or resampler to a large language model (LLM). A SigLIP encoder alone can't answer questions. You still need that connector, training data and a generation objective. See [how images reach a language model](vision-to-language.en.md).
 
-Compare CLIP, SigLIP, and SigLIP 2 on the slices you need: languages, small text, similar objects, duplicate descriptions, degraded images, and offline/online encoding costs. A newer name is not evidence of improvement on your task. Fix the data split and retrieval protocol before comparing results.
+Robots can use these features too. OpenVLA feeds both DINOv2 and SigLIP features into Llama 2 and outputs actions. See [Robot learning: VLA](../13-embodied/robot-learning/vla.en.md).
+
+When comparing CLIP, SigLIP and SigLIP 2, fix the data split and retrieval protocol first. Break out results for Chinese and English, small text, similar objects, duplicate captions and low-resolution images. Measure offline encoding and online query costs separately.

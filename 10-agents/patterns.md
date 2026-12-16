@@ -23,7 +23,9 @@
 
 这些不是从低级到高级的排行榜，也可以组合。一个固定工作流可能并发调用很多模型，比一个只查一次资料的 agent 更贵；要看实际执行了什么。
 
-表里的 voting 和 evaluator-optimizer，在推理模型那边叫测试时计算：同一题多采几份再投票，或让验证器挑一份。多花的计算什么时候值得，见[采样、投票与验证器](../11-frontier/test-time-compute/parallel-and-verify.md)。
+同样开三个并行任务，分工可以完全不同。三个助手各查一张报表，最后把三份结果拼起来，这是拆分（sectioning）。三个助手各自核对**同一个总数**，最后看哪两个答案一致，这才是投票（voting）。如果都拿错了表，票数再多也没用。
+
+投票、让验证器从几个候选中挑一个、根据反馈重写，都在推理时多花了计算。多花的计算什么时候值得，见[采样、投票与验证器](../11-frontier/test-time-compute/parallel-and-verify.md)。
 
 <!-- widget:step-agent-patterns -->
 

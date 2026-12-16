@@ -149,7 +149,7 @@ Peak = number of Tensor Cores × FMAs per Tensor Core per cycle × 2 × clock. C
 | --- | ---: | ---: | ---: | ---: | ---: |
 | V100 SXM2 | 640 | 64 (FP16) | 1,530 MHz | 125.3 TFLOPS | 125 TFLOPS |
 | A100 SXM | 432 | 256 (FP16/BF16) | 1,410 MHz | 311.9 TFLOPS | 312 TFLOPS |
-| H100 SXM | 528 | 512 (FP16/BF16) | 1,830 MHz | 989.4 TFLOPS | 989.4 TFLOPS |
+| H100 SXM | 528 | 512 (FP16/BF16, inferred) | 1,830 MHz | 989.4 TFLOPS | 989.4 TFLOPS |
 
 The V100 row comes from the Volta whitepaper and the A100 row from the [Ampere architecture blog](https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/). The H100 row's clock and official figure come from whitepaper V1.04: a boost clock of 1,830 MHz for Tensor Core operations, 989.4 TFLOPS dense FP16/BF16 (FP32 accumulate), and 1,978.9 TFLOPS sparse. The 512 FMAs per Tensor Core per cycle is this note's inference: the whitepaper says the per-SM MMA rate is 2× the A100's at the same clock; plugging in $528\times512\times2\times1.83\ \text{GHz}$ gives exactly 989.4 TFLOPS.
 

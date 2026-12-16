@@ -190,6 +190,15 @@ Attention 里可以按完整 head 分：Q/K/V 投影生成本卡的 heads，本�
 <figcaption>这是一个明确的布局示例，不是所有框架的 SP 定义。SP 本身也不等于把 attention 的上下文依赖切断。</figcaption>
 </figure>
 
+把开头那一行扩成两行，权重不动。rank 0 起初拿到 `[2, −1]`，rank 1 拿到 `[1, 1]`。AllGather 之后，两张卡都能读到两行输入，但仍只算自己负责的通道。
+
+| 输入 | rank 0 的部分和 | rank 1 的部分和 | ReduceScatter 之后 |
+| --- | --- | --- | --- |
+| `[2, −1]` | `[1, 2]` | `[8, 4]` | rank 0 留下 `[9, 6]` |
+| `[1, 1]` | `[2, 5]` | `[4, 2]` | rank 1 留下 `[6, 7]` |
+
+核对第二行：两边乘完 $A_i$ 再过 ReLU，分别是 `[2, 1]` 和 `[0, 2]`。各乘自己的 $B_i$，就得到表里的两份部分和。**中间按通道分工，出入口按 token 分工。**
+
 配对的反向会交换 AllGather / ReduceScatter 的角色；实现可以把输入梯度通信与权重梯度计算重叠。看 [固定版本的线性层](https://github.com/NVIDIA/Megatron-LM/blob/4603a836261fb39fd0050342d58dc66aecdf6f74/megatron/core/tensor_parallel/layers.py) 时，把 `sequence_parallel`、`gather_output` 和 `input_is_parallel` 连起来看，别只搜一个 AllReduce 名字。该版本于 2026-10-09 核对，其他 backend 或更新后的实现需要重新确认。
 
 GQA / MQA 还要检查 KV heads 如何分配；头数少时可能有复制。MoE 会引入 expert dispatch，context parallel 会交换上下文相关信息，激活重算会重跑部分前向。因此“四次”是理解一种基线的起点，不是所有 Decoder 的固定属性。

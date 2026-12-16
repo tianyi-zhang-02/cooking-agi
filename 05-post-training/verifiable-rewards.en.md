@@ -69,7 +69,16 @@ def verifies_sort(original, candidate):
 
 This teaching function checks **one input/output pair**, not all possible inputs, and does not provide a safe way to execute unknown programs. A real evaluation must also specify allowed types, whether input mutation is permitted, how exceptions and timeouts are handled, and how execution is isolated.
 
-Now let a policy choose equally between `[1, 3]` and `[]`. Its output entropy—a measure of uncertainty over outputs for this fixed input—is $\log2$, but neither output solves the task. Another policy could always return the correct `[1, 1, 3]`, with entropy 0. **Reward loopholes and falling entropy need separate checks.** The [entropy example](alignment-tax.en.md#entropy-versus-hacking) compares the two.
+Keep the input fixed at `[3, 1, 1]` and let the policy choose equally between `[1, 3]` and `[]`. **Two possible outputs, but how many possible rewards?** Checking order alone gives both outputs a 1. Adding the `Counter` check gives both a 0.
+
+Change the verifier but keep the policy fixed, and each output still has probability one half. **Output entropy** measures the uncertainty about which result the policy will return. Using natural logarithms gives:
+
+$$
+H=-\tfrac12\log\tfrac12-\tfrac12\log\tfrac12
+=\log 2\approx0.693\ \text{nat}.
+$$
+
+Both outputs are wrong. Conversely, a policy that always returns the correct `[1, 1, 3]` has output entropy $-1\log 1=0$. **Reward loopholes and falling entropy need separate checks.** The [entropy example](alignment-tax.en.md#entropy-versus-hacking) compares the two.
 
 <details markdown="1">
 <summary>How do you test the verifier itself?</summary>
@@ -82,7 +91,11 @@ Keep training checks separate from held-out checks that were not used for traini
 
 ## When binary rewards provide no within-group signal {#a-new-problem-binary-rewards-are-sparse}
 
-Return to sorting: four implementations of the same task receive `[0, 0, 0, 0]`. Subtracting the group mean from each outcome reward gives four zero advantages. This term cannot distinguish which output's probability should increase. `[0, 1, 0, 0]` does provide a within-group signal. If advantages are also divided by the group standard deviation, zero variance needs explicit handling—for example, a small positive constant in the denominator—rather than computing $0/0$.
+Sample four implementations of the same sorting task. Compute each advantage by subtracting the group mean from the outcome reward. If the rewards are `[0, 0, 0, 0]`, all four advantages are zero. **What if all four pass?** Each advantage is $1-1=0$. This term still cannot tell us which response to make more likely.
+
+Suppose the four implementations return `[1, 3]`, `[1, 1, 3]`, `[]`, and `[1, 3]` for the input `[3, 1, 1]`, in that order. All four pass the order check. Checking element counts as well gives rewards `[0, 1, 0, 0]` with mean $1/4=0.25$. The second implementation now has advantage $1-0.25=0.75$ and the other three each have $0-0.25=-0.25$.
+
+If advantages are also divided by the group standard deviation, zero variance needs explicit handling—for example, a small positive constant in the denominator—rather than computing $0/0$.
 
 This concerns the outcome-reward policy-gradient term. A KL penalty that discourages deviation from a reference policy, an entropy objective that adjusts output diversity, or other auxiliary objectives can still produce updates. Programmatic rewards need not be binary: scoring the fraction of tests passed distinguishes partial solutions, but changes the objective and may encourage solving only the easy parts.
 

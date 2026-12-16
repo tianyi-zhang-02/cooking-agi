@@ -32,7 +32,16 @@ The loss at a single position:
 
 $$\ell_t=-\log p_\theta(y_t\mid x_{\le t})$$
 
-Here $y_t=x_{t+1}$ is the true token after position $t$. The gradient with respect to the logits is $p-e_{y_t}$, where $e_{y_t}$ is the one-hot vector for $y_t$. When losses are summed over all positions, frequent tokens and long samples contribute more terms. Data mixing, sample weighting, and loss masking therefore shape the training objective; they are not merely implementation details.
+Number the positions in the weather report from 1. The target $y_t=x_{t+1}$ is **one position to the right** of the prediction.
+
+| Prefix | Target | Suppose its probability is | Loss in nats |
+| --- | --- | ---: | ---: |
+| `rain` | `stops` | 0.8 | $-\ln 0.8\approx0.223$ |
+| `rain stops` | EOS | 0.5 | $-\ln 0.5\approx0.693$ |
+
+The mean is about 0.458. The model was less sure about stopping, so that term contributes more. With no start marker we don't score a prediction of `rain`, and there's no target after EOS.
+
+The gradient with respect to the logits is $p-e_{y_t}$, where $e_{y_t}$ is the one-hot vector for $y_t$. When losses are summed over all positions, frequent tokens and long samples contribute more terms. Data mixing, sample weighting, and loss masking therefore shape the training objective; they are not merely implementation details.
 
 How much more say does a long answer get than a short one? Suppose a 20-token answer has a mean loss of 1.0 and a 200-token answer has a mean loss of 2.0:
 

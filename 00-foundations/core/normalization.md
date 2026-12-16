@@ -4,17 +4,23 @@
 
 > 阅读时间：约 17 分钟 · 最近审阅：2026-10
 
-拿向量 `[1, 3]` 看归一化会比较直观。暂时忽略 epsilon 和可学习参数：LayerNorm 先减均值 2，再除以标准差 1，得到 `[-1, 1]`；RMSNorm 不减均值，而是除以均方根 √5。两者都改变尺度，却没有做同一件事。下面再把这笔计算放回一批序列里，看清到底沿哪个轴统计。
+两条样本各有两个特征，第一行是 `[1, 3]`，第二行是 `[0, 7]`。给左上角的 **1** 做归一化，拿它和右边的 3 比，还是和下面的 0 比？
 
-## 核心区别：归一化轴不同 {#_1}
+<!-- widget:sketch-norm -->
 
-**BatchNorm 沿着「一批样本」求统计量，LayerNorm 沿着「一个样本自己的特征」求。**
+先忽略防止除零的小量 $\epsilon$，也不加可学习的缩放和平移。沿第一行算，均值是 2，标准差是 1，LayerNorm 把 `[1, 3]` 变成 `[-1, 1]`。沿第一列算，均值和标准差都是 0.5，训练时的 BatchNorm 却把同一个 1 变成了 **+1**。
 
-先看统计轴，再看 running statistics 与 train / eval 模式；只看轴还不够，三者合起来才能判断变长、batch size 为 1 和自回归生成时的行为。
+## 哪些数一起算？ {#_1}
+
+所以，**一个数比均值大还是小，得先说清楚跟谁比。** 这张表里，BatchNorm 比的是不同样本的同一个特征，LayerNorm 比的是一条样本里的不同特征。
+
+RMSNorm 也横着看，但它不减均值。第一行的均方根（root mean square）是 $\sqrt{(1^2+3^2)/2}=\sqrt5$，所以第一个数变成 $1/\sqrt5\approx0.447$。下图把两行扩成一批样本，圈出的数一起参与计算。
 
 ![三种归一化各自沿哪条轴](../assets/norm-axes.svg)
 
-图中每行是一条 feature vector。放到 `[B,T,d]` 序列里，逐 token 归一化对应 `LayerNorm(d)` / `RMSNorm(d)`；写成 `(T,d)` 就会把时间维也算进去。**是不是逐 token，要看 `normalized_shape`，不能只看层的名字。** [LayerNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.LayerNorm.html) 和 [RMSNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.RMSNorm.html) 的接口都允许归一化多个末尾维度。
+换成形状为 `[B,T,d]` 的序列，每个 token 都有一行这样的特征。`LayerNorm(d)` 和 `RMSNorm(d)` 只在这一行里算；写成 `(T,d)` 就把不同位置也混在了一起。**想知道是否逐 token 归一化，要看 `normalized_shape`。** [LayerNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.LayerNorm.html) 和 [RMSNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.RMSNorm.html) 的接口都允许归一化多个末尾维度。
+
+还有个问题：换掉第二条样本，第一条的结果会跟着变吗？BatchNorm 在训练和推理时用的统计量可能不同。看完公式，我们就用同一批数试一次，再看变长序列、单样本和自回归生成。
 
 ## 三个公式 {#_2}
 
@@ -40,7 +46,7 @@ $$y_{ij} = \gamma_j\,\frac{x_{ij}}{\sqrt{\frac{1}{d}\sum_{k} x_{ik}^2+\epsilon}}
 
 上面的 BatchNorm 公式用二维输入举例；在 `[N,C,L]` 上，`BatchNorm1d` 对每个 channel 沿 `N,L` 统计。默认训练用当前输入的统计量，eval 用积累下来的 running statistics；`track_running_stats=False` 时 eval 也用当前输入。它们是统计状态，不是由优化器学习的 gamma / beta。[PyTorch 2.14 文档](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BatchNorm1d.html)明确区分了这些行为（2026-10 核对）。
 
-先别急着归因于“训练和测试的数据分布不同”。**就算喂同一批 `[1,3]`，结果也可能不同。** 令 `eps=0`、不加 affine，并用 `momentum=1` 让 running statistics 直接采用这一批的值：
+这次把 `1` 和 `3` **竖着放**：输入是 `[[1], [3]]`，两条样本、一个特征。前后两次输入完全一样，只把训练模式切成了评估模式，为什么结果变了？为方便手算，设 `eps=0`、关闭仿射变换（affine），并用 `momentum=1` 让这批数直接决定运行统计量（running statistics）。
 
 <figure class="worked-update worked-update--pairs" id="normalization-train-eval" lang="zh-CN">
 <figcaption>同样输入 [1, 3]，分母不同</figcaption>
@@ -93,7 +99,7 @@ BatchNorm 在每次前向传播时就用当前这批样本算好了均值和方�
 
 还有一个常见混淆：`torch.no_grad()` 关闭梯度记录，不会切换 BN 模式；训练模式下仍会更新 running statistics。要用已有统计量做验证，通常是 `.eval()` 加 `no_grad()`，分别控制两件事。[Autograd 文档](https://docs.pytorch.org/docs/2.14/notes/autograd.html#evaluation-mode-nn-module-eval)
 
-## 四个概念：先会答，再深挖 {#_3}
+## 归一化放在哪里，为什么？ {#_3}
 
 需要先补输入特征的 min–max 与 Z-score，可以看[预处理和网络 Norm 的区别](../deep-dives/generalization.md)。
 
@@ -286,9 +292,11 @@ $$
 
 Pre-LN 管住了送进子层的 $x$，但 attention 里还有一个会自己涨起来的量：logit $q\cdot k/\sqrt{d_k}$。$x$ 被归一化了，$q=xW_Q$、$k=xW_K$ 的长度却还跟着投影权重走。
 
-看一个小例子。这里只比较分数差，先省略 $\sqrt{d_k}$ 这个固定常数。$q=[2,1]$，两个 key 是 $[1,0]$ 和 $[0,1]$，分数是 2 和 1，softmax 约为 `[0.731, 0.269]`。训练中如果 $W_Q$、$W_K$ 各自整体变大 3 倍，$q=[6,3]$，key 变成 $[3,0]$ 和 $[0,3]$，分数是 18 和 9。分数差从 1 变成 9，softmax 约为 `[0.99988, 0.00012]`，几乎是 one-hot，经 softmax 传回分数的梯度也变得很小（推导见[多头注意力](multi-head-attention.md#sqrtd_k)）。[ViT-22B](https://arxiv.org/abs/2302.05442) 报告过这种情况：attention logit 变得极大，注意力熵接近 0，训练几千步后 loss 发散。
+为看清放大倍数，先用**未缩放的点积**算两次 softmax。这里暂时不除以 $\sqrt{d_k}$，除回去后，概率也会变。$q=[2,1]$，两个 key 是 $[1,0]$ 和 $[0,1]$，分数是 2 和 1，softmax 约为 `[0.731, 0.269]`。
 
-**QK-norm** 在点积之前，对每个 head 的 $q$ 和 $k$ 各做一次 RMSNorm（各带一组可学习的 gain）：
+训练中如果 $W_Q$、$W_K$ 各自整体变大 3 倍，$q=[6,3]$，key 变成 $[3,0]$ 和 $[0,3]$，分数是 18 和 9。分数差从 1 变成 9，softmax 约为 `[0.99988, 0.00012]`，几乎是 one-hot，经 softmax 传回分数的梯度也变得很小（推导见[多头注意力](multi-head-attention.md#sqrtd_k)）。[ViT-22B](https://arxiv.org/abs/2302.05442) 报告过这种情况：attention logit 变得极大，注意力熵接近 0，训练几千步后 loss 发散。
+
+一种做法是把归一化放到投影之后、点积之前，称为 **QK-norm**。这里用 RMSNorm，分别归一化每个头的 $q$ 和 $k$，两边各有一组可学习的增益（gain）：
 
 $$
 \hat q=\operatorname{RMSNorm}(q),\qquad
@@ -296,7 +304,11 @@ $$
 s=\frac{\hat q\cdot\hat k}{\sqrt{d_k}}.
 $$
 
-前面讲过，忽略 epsilon 时 RMSNorm 对整体缩放不变：$[6,3]$ 和 $[2,1]$ 归一化后相同，所以权重整体放大 3 倍不再改变分数。gain 为 1 时 $\|\hat q\|=\|\hat k\|=\sqrt{d_k}$，于是 $|s|\le\sqrt{d_k}$；$d_k=128$ 时上界约 11.3。这阻止了投影范数整体放大带来的 logit 膨胀，但不代表分数只能靠 gain 变大：即使 gain 固定，q、k 的方向更接近也会抬高分数；学习 gain 还可以改变上界。这两种变化都没有“一定很慢”的保证。RoPE 是旋转，不改变向量长度，所以这个上界和 norm 放在 RoPE 前后无关；[Gemma 3 的 Transformers 实现](https://github.com/huggingface/transformers/blob/main/src/transformers/models/gemma3/modeling_gemma3.py)放在 RoPE 之前。
+现在把分母 $\sqrt{d_k}$ 放回来。还是这两个维度，先令增益为 1、$\epsilon=0$。$[2,1]$ 的均方根是 $\sqrt{2.5}$，归一化后约为 $[1.265,0.632]$。第一个 key 变成 $[\sqrt2,0]$，和它做点积再除以 $\sqrt2$，分数就是 1.265；第二个同理，得 0.632。把原来的 $q,k$ 都放大三倍，均方根也各自放大三倍，两个分数不变。
+
+这时两个向量的长度都是 $\sqrt2$。推广到 $d_k$ 维，gain 为 1 时 $\|\hat q\|=\|\hat k\|=\sqrt{d_k}$，由柯西–施瓦茨不等式得 $|s|\le\sqrt{d_k}$；$d_k=128$ 时上界约 11.3。
+
+这阻止了投影范数整体放大带来的 logit 膨胀，但不代表分数只能靠 gain 变大：即使 gain 固定，q、k 的方向更接近也会抬高分数；学习 gain 还可以改变上界。这两种变化都没有“一定很慢”的保证。RoPE 是旋转，不改变向量长度，所以这个上界和 norm 放在 RoPE 前后无关；[Gemma 3 的 Transformers 实现](https://github.com/huggingface/transformers/blob/main/src/transformers/models/gemma3/modeling_gemma3.py)放在 RoPE 之前。
 
 [Qwen3 技术报告](https://arxiv.org/abs/2505.09388)写明去掉 Qwen2 的 QKV bias、引入 QK-Norm，是为了训练稳定；[Gemma 3 技术报告](https://arxiv.org/abs/2503.19786) §2 用 QK-norm 替换了 Gemma 2 的 soft-capping。soft-capping 用 $c\tanh(s/c)$ 把分数压在 $(-c,c)$ 里，是事后截住；QK-norm 从源头限制 $q$、$k$ 的长度。
 
@@ -357,7 +369,7 @@ FFN 也一样。这里的 post-norm 只作用在**分支输出**上，加回残�
 
 归一化让每层输入的尺度可控；深度能训练，还要靠[残差连接](residual-connections.md)。两篇都读过后，接着看 [FFN 与 SwiGLU](ffn-and-gates.md)，再把零件拼成[原版 Transformer](vanilla-transformer.md)。
 
-## 30 秒建立 mental model {#30-mental-model}
+## 回头看这四个问题 {#30-mental-model}
 
 | 概念 | 一句话记忆 | 关键词 |
 | --- | --- | --- |

@@ -181,7 +181,7 @@ when the model changes.
 
 ### 3. 完整边界：Messages → Template → IDs → Embeddings {#3-messages-template-ids-embeddings}
 
-整个输入管线是：
+再看开头的 `unbelievable!`。假设把它放进用户消息后，切分方式没变，正文的四个 ID 还是查第 431、9821、612、5 行。如果分词器把 `<|im_start|>` 当作一个特殊 token，这个标记也要查一行。角色名、换行和结束标记还得另算。**正文占四个位置，不等于整个输入只占四个。**
 
 $$
 \boxed{
@@ -208,7 +208,7 @@ Chat template 没有改变 attention 公式，它只是给普通序列加了可�
 
 <div class="concept-title-en" role="heading" aria-level="3">3. The full boundary: messages → template → IDs → embeddings</div>
 
-The complete input pipeline is
+Here is where the four IDs from `unbelievable!` fit in. Suppose the text still splits the same way inside the message. Its four IDs select rows 431, 9821, 612 and 5. If the tokenizer recognizes `<|im_start|>` as a single special token, that marker gets one more lookup. The role, newlines and closing marker still need counting. **Four content tokens do not make a four-token prompt.**
 
 $$
 \boxed{

@@ -53,13 +53,19 @@ Earlier, [Huang et al. (2023)](https://arxiv.org/abs/2310.01798) tested another 
 
 ## Writing the problems too: Absolute Zero and R-Zero
 
-[Absolute Zero](https://arxiv.org/abs/2505.03335) (Zhao et al., 2025-05) has one model play two roles: a proposer emits a task $\tau$, a Python executor turns it into a validated problem and answer $(x,y^\star)$, and a solver attempts it. The objective (Eq. 3):
+[Absolute Zero](https://arxiv.org/abs/2505.03335) (Zhao et al., May 2025) uses the same model to pose problems and solve them. Follow one task through Equation 3:
+
+1. The proposer sees context $z$, such as a task type and examples from a buffer of past problems and answers. It proposes a task $\tau$.
+2. A Python executor acts as the environment $f_e$, turning the task into a validated problem $x$ and reference answer $y^\star$.
+3. In its solver role, the model sees $x$ and produces an answer $y$ to compare with $y^\star$.
+
+Each attempt earns two rewards: one for the problem and one for the solution. The objective averages over attempts, with $\lambda$ controlling the relative weight of the proposer reward:
 
 $$
 \max_\theta\;\mathbb E_{z}\;\mathbb E_{\tau\sim\pi_\theta^{\rm propose}(\cdot\mid z),\;(x,y^\star)\sim f_e(\cdot\mid\tau)}\Big[\lambda\,r^{\rm propose}(\tau,\pi_\theta)+\mathbb E_{y\sim\pi_\theta^{\rm solve}(\cdot\mid x)}\,r^{\rm solve}(y,y^\star)\Big]
 $$
 
-$z$ conditions the proposal, for example a few past task-answer pairs sampled from a buffer; $f_e$ is the environment the executor represents; $\lambda$ balances the two rewards. The proposer's learnability reward (Eq. 4) and the solver's reward (Eq. 5) are:
+The proposer's learnability reward (Eq. 4) and the solver's reward (Eq. 5) are:
 
 $$
 \bar r_{\rm solve}=\frac1G\sum_{i=1}^{G}r_{\rm solve}^{(i)},\qquad

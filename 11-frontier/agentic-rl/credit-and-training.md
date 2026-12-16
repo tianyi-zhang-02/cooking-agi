@@ -20,7 +20,9 @@ $$
 
 $y_{i,t}$ 是第 $i$ 条轨迹的第 $t$ 个 token，$y_{i,<t}$ 是它前面的全部内容，包括工具输出；$m_{i,t}$ 在模型生成的 token 上取 1，在 prompt、工具输出和 padding 上取 0；$\hat A_{i,t}$ 是这个 token 分到的 advantage。分母这里取全部有效动作 token；也可以先在每条轨迹内平均、再对轨迹平均，两种做法给长轨迹的权重不同，见 [DAPO 的两种平均方式](../../05-post-training/dapo.md)。
 
-Search-R1（Jin 等，2025-03，[论文](https://arxiv.org/abs/2503.09516) §3.1）把这个 mask 写成指示函数 $I(y_t)$，让 policy gradient 只在模型生成的 token 上计算。verl 的 [Agent Loop 文档](https://verl.readthedocs.io/en/latest/advance/agent_loop.html)里，`response_mask` 对模型生成的 token 记 1，对工具返回的 token 记 0。被 mask 的 token 仍然留在上下文里，后面的动作是看着它们生成的；mask 只决定梯度落在哪里。多 agent 系统里也有同样的划分：Kimi K2.5（[论文](https://arxiv.org/abs/2602.02276)，2026-02）训练并行 agent 时冻结子 agent，把它们的输出当作环境观察，只用 RL 更新协调者，理由是避免信用分配不清和训练不稳。
+Search-R1（Jin 等，2025-03，[论文](https://arxiv.org/abs/2503.09516) §3.1）把这个 mask 写成指示函数 $I(y_t)$，让 policy gradient 只在模型生成的 token 上计算。verl 的 [Agent Loop 文档](https://verl.readthedocs.io/en/latest/advance/agent_loop.html)里，`response_mask` 对模型生成的 token 记 1，对工具返回的 token 记 0。把日志位置标成 0，不等于从上下文里删掉日志。模型看了报错才能决定怎么改。日志本身没有对应的策略损失项，但后续动作的梯度仍能通过注意力传回日志的内部表示。
+
+多 agent 系统里也有同样的划分：Kimi K2.5（[论文](https://arxiv.org/abs/2602.02276)，2026-02）训练并行 agent 时冻结子 agent，把它们的输出当作环境观察，只用 RL 更新协调者，理由是避免信用分配不清和训练不稳。
 
 <!-- paper-figure:searchr1-rollout -->
 
@@ -41,9 +43,11 @@ $$
 \hat A_i=\frac{R_i-\bar R}{\operatorname{std}(R)}\quad\Rightarrow\quad \hat A=[+0.577,\;-1.732,\;+0.577,\;+0.577]
 $$
 
-PyTorch 的 `torch.std` 默认用 $G-1$ 作**方差**的分母，再开平方（[文档](https://docs.pytorch.org/docs/stable/generated/torch.std.html)）。这里离均差平方和为 0.75，因此样本方差是 $0.75/(4-1)=0.25$，样本标准差是 $\sqrt{0.25}=0.5$。把中心化奖励除以这个标准差，得到 $[+0.5,-1.5,+0.5,+0.5]$：比例不变，尺度不同，并不是直接把奖励除以 $G-1$。DeepSWE（Agentica 与 Together AI，2025-07-02，[博客](https://www.together.ai/blog/deepswe)）在它的 GRPO 变体里去掉了除以标准差这一步，并改用 leave-one-out 基线：每条轨迹减去其余 3 条的平均，得到 $[+0.333,-1,+0.333,+0.333]$。三种 advantage 计算约定的符号和相对大小一样，加起来都是 0。Episode 级做法里 $\hat A_{i,t}=\hat A_i$，同一条轨迹里每个动作 token 拿到同一个数。
+PyTorch 的 `torch.std` 默认用 $G-1$ 作**方差**的分母，再开平方（[文档](https://docs.pytorch.org/docs/stable/generated/torch.std.html)）。这里离均差平方和为 0.75，因此样本方差是 $0.75/(4-1)=0.25$，样本标准差是 $\sqrt{0.25}=0.5$。把中心化奖励除以这个标准差，得到 $[+0.5,-1.5,+0.5,+0.5]$：比例不变，尺度不同，并不是直接把奖励除以 $G-1$。
 
-把 τ1 展开成 token，token 数是编的：
+DeepSWE（Agentica 与 Together AI，2025-07-02，[博客](https://www.together.ai/blog/deepswe)）在它的 GRPO 变体里去掉了除以标准差这一步，并改用 leave-one-out 基线：每条轨迹减去其余 3 条的平均，得到 $[+0.333,-1,+0.333,+0.333]$。这组例子里，三种算法给出的正负号和相对大小一致，未舍入的优势值各自加起来都是 0。Episode 级做法里 $\hat A_{i,t}=\hat A_i$，同一条轨迹里每个动作 token 拿到同一个数。
+
+下面沿用第一种算法，除以总体标准差。τ1 成功了，动作 token 分到的优势值都是 `(1 − 0.75) / 0.433 ≈ +0.577`。那这条轨迹里到底有多少个动作 token？先用一组假设的长度来数：
 
 | 片段 | 内容 | token 数 | 谁产生 | $m$ | 每个 token 的 advantage |
 | --- | --- | --- | --- | --- | --- |
@@ -54,11 +58,15 @@ PyTorch 的 `torch.std` 默认用 $G-1$ 作**方差**的分母，再开平方（
 | $o_2$ | 可见测试的日志 | 300 | 工具 | 0 | 不进 loss |
 | $a_3$ | 提交 | 20 | 模型 | 1 | +0.577 |
 
-1,800 个 token 里只有 200 个有梯度，占九分之一。假设 4 条轨迹的动作 token 都是 200 个，上面公式的分母就是 800；τ2 的 200 个动作 token 各乘 −1.732，被压低，其余三条被抬高。
+一共 1,800 个 token。只加上模型写的三段，得到 `30 + 150 + 20 = 200`，占九分之一。假设每条轨迹都有 200 个动作 token，损失的分母就是 `4 × 200 = 800`。这个数由 mask 决定，换一种优势归一化方法也不会变。
+
+真正变化的是分子里每个动作的权重。τ2 的 200 个动作 token 各乘 −1.732，其余三条各乘 +0.577。单看每一项，负权重鼓励降低对应动作的概率，正权重则相反。参数是共享的，合起来更新时未必每个动作都朝这个方向变。
 
 ### 不 mask 工具输出会怎样
 
-τ1 的 900 个文件内容 token 和 300 个测试日志 token 也会拿到 +0.577：训练会抬高“模型自己写出这段文件内容、这段日志”的概率，可这些文字是环境给的，不是模型的决定。τ2 的日志被乘上 −1.732，等于教模型“别预测出这段真实的报错”。在这个例子里，工具输出是动作 token 的 6 倍（1,200 对 200），梯度的大头会落在和决策无关的地方。Search-R1 的消融（§5.4，Table 4，Qwen2.5-7B base，PPO）：加 mask 时平均 exact match 是 0.431，不加是 0.343。
+如果连工具返回的内容也当作动作，τ1 里的 900 个文件 token 和 300 个日志 token 就都乘上 +0.577，好像是模型自己写出了这份文件和日志。τ2 的日志则乘上 −1.732，连真实的报错也成了要压低概率的文本。
+
+在这个例子里，工具输出是动作 token 的 6 倍（1,200 对 200）。多出来的损失项很多，梯度大小却不能只靠数 token 判断。[Search-R1 的消融实验（v3，表 6）](https://arxiv.org/html/2503.09516v3#A4.T6)比较了是否掩掉检索结果：Qwen2.5-7B base 用 PPO 训练时，平均精确匹配率（exact match）分别是 0.431 和 0.343。
 
 ## 整条轨迹一个分数，哪里不够
 

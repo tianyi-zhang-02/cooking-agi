@@ -4,21 +4,21 @@
 
 > Reading time: ~10 min · Last reviewed: 2026-10
 
-The dual encoder has turned queries and documents into vectors. The collection now contains 10 million vectors with 768 dimensions each. Must every query compare against all of them?
+“I forgot my password. How do I recover it?” One page explains how to reset it. Another says you need it to change your profile picture. Two dot products tell us which page ranks first. What if we have 10 million 768-dimensional vectors?
 
-It can: that is exact search. The questions are whether it fits in memory and finishes within the latency budget. Approximate nearest-neighbor search (ANN) accepts some missed neighbors in exchange for speed or storage savings. Here, “missed” means neighbors under the same scoring function, **not every genuinely relevant answer**. Exact search cannot repair a poor representation.
+Run an exact search for comparison. If the reset page wins but disappears when we switch indexes, the new index might have skipped it or overestimated its distance. If the profile page wins even in exact search, a perfect index would reproduce the mistake.
 
-The [dual-encoder note](dual-encoder.en.md) provides the background. Numbers below are teaching examples, not product benchmarks.
+**Approximate nearest-neighbor search (ANN)** can save time or space at the risk of missing some exact neighbors. See [dual encoders](dual-encoder.en.md) for how we got the vectors. The numbers here are teaching examples, not benchmarks.
 
 ## 1. Start with memory and a consistent comparison
 
-Storing the float32 vectors alone takes:
+At four bytes per float32, one vector takes $768\times4=3072$ bytes. For the whole collection, the vectors alone take:
 
 $$
 10^7\times768\times4=30{,}720{,}000{,}000\ \text{bytes}\approx28.61\ \text{GiB}.
 $$
 
-That excludes IDs, index structures, metadata, replicas, and query buffers. A “48× compression” claim about vector codes does not mean the whole service uses 48× less memory.
+That excludes IDs, index structures, metadata, replicas, and query buffers. We'll use the same accounting when we calculate compression.
 
 Before comparing indexes, fix the embedding version, collection, filters, and metric. Cosine similarity is not an ordinary dot product. For nonzero vectors normalized to unit length:
 
@@ -30,9 +30,9 @@ Maximum inner product and minimum squared L2 then give the same ranking. Handle 
 
 ## 2. IVF: choose regions before searching their contents
 
-IVF assigns database vectors to clusters, each with its own list. A query selects nearby clusters and scans their lists. `nlist` counts all clusters; `nprobe` controls how many are searched. [Faiss index documentation](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes)
+First, try computing fewer distances. An inverted file index (IVF) groups vectors into clusters and keeps a list for each one. Compare the query with the cluster centers, then scan only the lists you select. `nlist` counts all clusters; `nprobe` controls how many you search. [Faiss index documentation](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes)
 
-Suppose one million vectors occupy 1,000 equally sized clusters. Probing ten clusters scans about 10,000 vectors rather than a million. Finding the clusters and maintaining top-k still cost time. Real lists are uneven, so `nprobe / nlist` is only a rough scan fraction, not a speedup prediction.
+Take a smaller collection: one million vectors split evenly across 1,000 clusters. Probing ten lists scans $10\times1000=10{,}000$ vectors, just 1% of the collection. That doesn't imply a 100× speedup. Selecting clusters and keeping track of the top k still take time. Real lists vary in size, so even the fraction scanned is only roughly `nprobe / nlist`.
 
 ```text
 The same query q
@@ -42,17 +42,33 @@ The same query q
                    the nearest vector may sit at B's edge
 ```
 
-The closest centroid need not own the closest point. Probing more clusters reduces this kind of miss at a cost. IVF-Flat still stores full vectors: it reduces the search scope, not the vector payload.
+In the diagram, the query $(252,128)$ is about 104 units from the center of A and 120 from the center of B. With one probe we'd pick A. Now compare the closest point in each cluster:
+
+- In A, $(204,112)$ is $\sqrt{48^2+16^2}\approx50.6$ units away.
+- At the edge of B, $(288,136)$ is $\sqrt{36^2+8^2}\approx36.9$ units away.
 
 <!-- widget:step-ivf -->
 
+Suppose the point in B is the reset page. No amount of precision inside A will find it. Raise `nprobe` from 1 to 2 and the reset page wins, at the cost of scanning one more list. IVF-Flat still stores all 3,072 bytes per 768-dimensional float32 vector. Can we save space too?
+
 ## 3. PQ: store IDs, but do not measure distances between IDs
 
-Product quantization (PQ) splits a vector into parts and represents each part by an entry in its own learned codebook. Split 768 dimensions into 64 parts with 256 entries per codebook: each part needs an 8-bit ID, making a 64-byte vector code. The original float32 vector needs 3,072 bytes, so the **code payload alone** is 48× smaller. Codebooks are fitted to training samples; splitting coordinates alone does not train a quantizer.
+With **product quantization (PQ)**, split 768 dimensions into 64 parts of 12 dimensions each. From training samples, learn a separate codebook of 256 representative vectors (codewords) for each part. Store only the nearest codeword's ID. Each ID takes 8 bits, so 64 IDs fit in 64 bytes. The $3072/64=48$-fold reduction applies only to the vectors.
 
-ADC keeps the query unquantized and estimates distance to the reconstruction of a stored code. Squared L2 distances add across parts. SDC quantizes the query as well. The distinction is which sides are quantized, not whether a lookup table is used. [PQ paper, Sections II–III](https://doi.org/10.1109/TPAMI.2010.57)
+How do you compare a query with a list of IDs? Asymmetric distance computation (ADC) leaves the query intact and compares it with the vector reconstructed from the codewords. Squared L2 distances add across parts. Symmetric distance computation (SDC) quantizes the query too. The difference is which sides are quantized, not whether you use a lookup table. [PQ paper, Sections II–III](https://doi.org/10.1109/TPAMI.2010.57)
 
-Shrink the example to four dimensions. The query is `[1, 2 | 3, 4]`; each subspace has three codewords. This code demonstrates ADC only: it neither trains codebooks nor chooses the nearest encoding. The illustrative IDs are not bit-packed.
+Shrink the query to four dimensions: `[1, 2 | 3, 4]`. Each part has three codewords, numbered from zero. Change just the first ID and see what happens to the distance:
+
+<div class="compact-table" markdown="1">
+
+| Code | Reconstruction | Sum of squared distances |
+| --- | --- | --- |
+| `[1, 1]` | `[1, 1, 3, 3]` | `(0² + 1²) + (0² + 1²) = 2` |
+| `[2, 1]` | `[4, 4, 3, 3]` | `(3² + 2²) + (0² + 1²) = 14` |
+
+</div>
+
+The code below demonstrates ADC only. It neither trains codebooks nor selects the nearest codeword for a given input. The IDs aren't bit-packed.
 
 ```python
 def adc_squared_distance(query_parts, codebooks, codes):
@@ -79,7 +95,7 @@ assert adc_squared_distance(query_parts, codebooks, [1, 1]) == 2.0
 assert adc_squared_distance(query_parts, codebooks, [2, 1]) == 14.0
 ```
 
-Code `[1, 1]` reconstructs `[1, 1, 3, 3]`, giving `0² + 1² + 0² + 1² = 2`. A real scan builds a query-specific table of distances to each subspace's codewords, then sums the entries selected by each stored code.
+The second part contributes 1 both times. Compute it once. In the diagram we split the query without quantizing it, tabulate distances from each part to its codewords, then look up and sum entries for each stored code.
 
 <!-- widget:step-pq -->
 
@@ -87,15 +103,17 @@ Code `[1, 1]` reconstructs `[1, 1, 3, 3]`, giving `0² + 1² + 0² + 1² = 2`. A
 
 ## 4. IVF-PQ introduces two sources of approximation
 
-IVF narrows the regions searched; PQ compresses stored vectors. A common IVFADC construction encodes each vector's **residual** relative to its coarse centroid, rather than simply chaining two unrelated steps. [PQ paper, Section IV](https://doi.org/10.1109/TPAMI.2010.57)
+Scan the same ten lists in the million-vector collection. For those 10,000 vectors of 768 dimensions, IVF-Flat stores $10{,}000\times3072$ bytes, about 29.3 MiB. IVF-PQ stores $10{,}000\times64=640{,}000$ bytes, or 625 KiB, of codes. These are sizes, not measured memory traffic. They exclude IDs, codebooks, and lookup tables.
+
+A common IVFADC design uses the cluster center twice. For a vector $x$ in a cluster centered at $c$, PQ encodes the offset $x-c$, called the **residual**. To estimate the squared distance, compare $q-c$ with the reconstructed residual. [PQ paper, Section IV](https://doi.org/10.1109/TPAMI.2010.57)
 
 | Failure | Concrete example | How to isolate it |
 | --- | --- | --- |
-| Not scanned | A useful document belongs to an unprobed cluster | Hold the codes fixed and increase `nprobe` |
-| Distance misestimated | Approximate distances reverse two candidates | Fix the scanned set and compare full-vector scores |
-| Still irrelevant | Even exact neighbors are on-topic but unhelpful | Inspect relevance labels and embeddings, not just the index |
+| Not scanned | The reset page is in B. We scanned only A. | Hold the codes fixed and increase `nprobe` |
+| Distance misestimated | We scanned both pages, but quantization put the profile page first | Rescore the same pages using the original vectors |
+| Wrong even with exact search | The profile page wins a full scan without quantization | Inspect relevance labels and embeddings |
 
-Retrieve a larger approximate shortlist and rescore its original vectors to repair ordering **within that shortlist**. This cannot recover a vector that never entered it. The originals also need storage and incur read costs. Exact-distance refinement is not the same as a [cross-encoder reading the query and document jointly](hybrid-and-reranking.en.md).
+In the second case, keep both pages and rescore the original vectors. The reset page wins again. Keep only the profile page and there's nothing to reorder. A larger shortlist costs work, and the originals need storage and reads. Recomputing a distance is different from having a [cross-encoder read the query and document together](hybrid-and-reranking.en.md).
 
 ## 5. Choosing between Flat, HNSW, and IVF-PQ
 
@@ -103,7 +121,7 @@ Retrieve a larger approximate shortlist and rescore its original vectors to repa
 
 Consider three parameters separately. `M` controls graph connectivity: larger means a denser graph and more memory. In [pgvector v0.8.7](https://github.com/pgvector/pgvector/blob/v0.8.7/src/hnsw.h#L126-L127), upper layers allow up to `M` neighbors per node, while the base layer allows `2M` (32 when `m=16`).
 
-`efConstruction` controls how many candidates are kept during construction: a larger value makes construction slower and improves graph quality. The query-time `ef` (called `efSearch` in many libraries) controls how many candidates are kept during search: a larger value raises recall and latency. In pgvector these are `m`, `ef_construction` and `hnsw.ef_search`, with defaults 16, 64 and 40 ([pgvector documentation](https://github.com/pgvector/pgvector#hnsw), v0.8.7, checked 2026-10-16).
+`efConstruction` controls how many candidates to keep while building the graph. Increasing it usually buys a better graph at the cost of a slower build. The query-time `ef` (often called `efSearch`) controls how many candidates to keep during search. Raising it usually improves recall at the cost of latency, without a rebuild. In pgvector these are `m`, `ef_construction` and `hnsw.ef_search`, with defaults 16, 64 and 40 ([pgvector documentation](https://github.com/pgvector/pgvector#hnsw), v0.8.7, checked 2026-10-16).
 
 | Option | Why try it first? | What still needs checking? |
 | --- | --- | --- |
@@ -118,9 +136,11 @@ These are starting points for experiments, not mandatory transitions at a partic
 
 ## 6. ANN recall is not task relevance recall {#ann-vs-task-recall}
 
-Let A be the exact top ten and B the approximate top ten. `|A ∩ B| / 10` measures how many exact neighbors survived. Relevance Recall@10 uses the labeled relevant documents instead.
+Score the same results twice. Here A and B denote result sets, not clusters: A is the exact top ten and B the approximate top ten. ANN recall is `|A ∩ B| / 10`. For a nonempty set R of documents labeled relevant, relevance Recall@10 is `|R ∩ B| / |R|`.
 
-Suppose just one page explains how to reset a password, and it is missing from the exact top ten. Reproduce those ten neighbors perfectly and ANN recall is **100%**, yet relevance Recall@10 is **zero**. Check ingestion and the representation before spending time tuning the index.
+Suppose only one page explains how to reset a password. It ranks tenth in exact search, but approximate search replaces it with the profile page. The other nine match, so ANN recall is $9/10=90\%$. We lost the one useful page. Relevance Recall@10 is $0/1=0$.
+
+What if the reset page never made the exact top ten? Reproduce all ten neighbors perfectly and ANN recall reaches 100%, yet relevance Recall@10 is still zero. Check that the page was indexed and inspect its representation before tuning the index.
 
 Fix a query set and collection snapshot, sweep index parameters, and record:
 
@@ -129,4 +149,6 @@ Fix a query set and collection snapshot, sweep index parameters, and record:
 - result counts after strict filters, plus rare-topic and short-query performance;
 - consistency between the index and metadata after embedding updates, document additions, and deletions.
 
-Access controls also change the eligible collection. Do not send unauthorized text to the model and rely on a prompt to keep it secret. Next: [preserving evidence and evaluating RAG answers](rag-evidence.en.md).
+Access controls change the eligible collection, so apply the same permissions to the exact baseline. Do not send unauthorized text to the model and rely on a prompt to keep it secret.
+
+What if we find the right document but still give the wrong answer? In the [booking cancellation example](rag-evidence.en.md), two notices have the same title. Under one policy there's still time to cancel. Under the other it's already too late.

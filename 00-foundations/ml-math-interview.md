@@ -344,8 +344,18 @@ $\mathbb E[\epsilon\mid X]=0$；且
 $\operatorname{Var}(\epsilon\mid X)=\sigma^2I$，即同方差、误差不相关。
 **正态性不是 BLUE 的必要条件。**
 
-证明骨架：令 $A_0=(X^\top X)^{-1}X^\top$。任意其他线性无偏估计量可以写成
-$(A_0+C)y$，无偏条件给出 $CX=0$。于是交叉项消失：
+令 $A_0=(X^\top X)^{-1}X^\top$。把任意另一个线性无偏估计量写成
+$(A_0+C)y$。对任意 $\beta$ 都无偏，要求 $(A_0+C)X=I$。而 $A_0X=I$，相减就得到 $CX=0$。
+
+多出来的 $Cy$ 会不会恰好抵消一部分噪声？固定 $X$，把交叉协方差算出来：
+
+$$
+\operatorname{Cov}(A_0y,Cy\mid X)
+=\sigma^2 A_0C^\top
+=\sigma^2(X^\top X)^{-1}(CX)^\top=0.
+$$
+
+另一项是它的转置，也为零。于是两个估计量的协方差矩阵相减，只剩下 $Cy$ 自己的那一项：
 
 $$
 \operatorname{Var}((A_0+C)y)-\operatorname{Var}(A_0y)
@@ -374,8 +384,18 @@ $\mathbb E[\epsilon\mid X]=0$, and
 $\operatorname{Var}(\epsilon\mid X)=\sigma^2I$: homoscedastic, uncorrelated errors.
 Normality is **not** required for BLUE.
 
-Proof sketch: let $A_0=(X^\top X)^{-1}X^\top$. Any other linear unbiased estimator can
-be written as $(A_0+C)y$, and unbiasedness implies $CX=0$. Cross terms vanish, giving
+Let $A_0=(X^\top X)^{-1}X^\top$. Any other linear unbiased estimator can be
+written as $(A_0+C)y$. Unbiasedness for every $\beta$ requires $(A_0+C)X=I$. Since $A_0X=I$, we get $CX=0$.
+
+Could the extra term $Cy$ cancel some of the noise in $A_0y$? Hold $X$ fixed and compute the cross-covariance:
+
+$$
+\operatorname{Cov}(A_0y,Cy\mid X)
+=\sigma^2 A_0C^\top
+=\sigma^2(X^\top X)^{-1}(CX)^\top=0.
+$$
+
+The other cross term is its transpose. That leaves only the covariance of $Cy$:
 
 $$
 \operatorname{Var}((A_0+C)y)-\operatorname{Var}(A_0y)

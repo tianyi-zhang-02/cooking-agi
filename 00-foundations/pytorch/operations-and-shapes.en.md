@@ -104,7 +104,9 @@ summed = torch.addbmm(offset, queries, keys.transpose(1, 2))
 torch.testing.assert_close(summed, scores.sum(dim=0))
 ```
 
-Each batch has 3 queries, 5 keys, and 4 features. The output scores every query against every key. `einsum` names the axes explicitly for inspection, without promising better performance. [addbmm](https://docs.pytorch.org/docs/2.14/generated/torch.addbmm.html) removes the batch axis; it is not simply `bmm` with a bias.
+Each of the two examples has 3 queries, 5 keys, and 4 features. The output scores every query against every key. `einsum` names the axes explicitly for inspection, without promising better performance. [addbmm](https://docs.pytorch.org/docs/2.14/generated/torch.addbmm.html) removes the batch axis; it is not simply `bmm` with a bias.
+
+Look at just the top-left score. In the first example, `[0, 1, 2, 3]` dotted with itself gives 14. In the second, `[12, 13, 14, 15]` dotted with `[20, 21, 22, 23]` gives 1166. With zero bias, `baddbmm` keeps two matrices with 14 and 1166 in their top-left corners. With `addbmm`, there's one `[3, 5]` matrix and its top-left entry is 1180.
 
 Useful constructors have concrete roles: `eye` creates an identity matrix; `diag` constructs a diagonal matrix from a vector or extracts a diagonal from a matrix, while `diagonal` also supports batched extraction. `triu` / `tril` keep upper/lower triangles; an upper triangle with `diagonal=1` often marks future positions. `t()` accepts inputs with at most two dimensions. For batched transposition, use `transpose(-2,-1)` rather than treating high-dimensional `.T` as a last-two-axis swap.
 

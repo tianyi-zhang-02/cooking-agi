@@ -118,7 +118,7 @@ when the model changes.
 
 ### 3. The full boundary: messages → template → IDs → embeddings {#3-the-full-boundary-messages-template-ids-embeddings}
 
-The complete input pipeline is
+Here is where the four IDs from `unbelievable!` fit in. Suppose the text still splits the same way inside the message. Its four IDs select rows 431, 9821, 612 and 5. If the tokenizer recognizes `<|im_start|>` as a single special token, that marker gets one more lookup. The role, newlines and closing marker still need counting. **Four content tokens do not make a four-token prompt.**
 
 $$
 \boxed{

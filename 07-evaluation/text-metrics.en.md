@@ -149,6 +149,8 @@ assert lcs_length([], ["word"]) == 0
 assert edit_distance([], ["one", "two"]) == 2
 ```
 
+Both word-level checks give 2, for different reasons. The longest common subsequence counts the words we can **keep in order**: `we ship`. Edit distance counts the **operations**: delete `today` from the end, then insert it at the beginning. There is no single move operation here.
+
 Substitution, insertion, and deletion each cost 1 here. Transcribing `1280` as `1230` makes one character error, giving CER 1/4, while exact amount-field accuracy is zero. They answer different questions.
 
 WER normally divides by reference words; CER by reference characters. Many insertions can produce an error rate above 100%. An empty reference needs an explicit policy, not a silently added epsilon. For combining marks or emoji, specify whether “character” means a Unicode code point or a user-perceived grapheme.

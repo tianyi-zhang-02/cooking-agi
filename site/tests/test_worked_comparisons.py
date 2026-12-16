@@ -27,6 +27,47 @@ def run_example(text, marker):
 
 
 class WorkedComparisons(unittest.TestCase):
+    def test_one_negative_changes_two_clip_queries_and_one_siglip_pair(self):
+        clip = runpy.run_path(str(ROOT / "00-foundations/code/multimodal_math.py"))
+        before = clip["SCORES"]
+        after = [row.copy() for row in before]
+        after[0][1] = 0.6
+
+        def query_losses(scores):
+            return [-clip["log_softmax"](scores[0])[0],
+                    -clip["log_softmax"]([row[1] for row in scores])[1]]
+
+        for clip_text, siglip_text in zip(notes("03-multimodal-learning/clip"),
+                                         notes("03-multimodal-learning/siglip")):
+            example, _ = run_example(siglip_text, "def siglip_loss")
+            for index, (old, new) in enumerate(zip(query_losses(before), query_losses(after))):
+                positive = example["pair_loss"](before[index][index], True)
+                self.assertIn(f"| {old:.3f} | {new:.3f} |", clip_text)
+                self.assertIn(f"| {old:.3f} → {new:.3f} | {positive:.3f} → {positive:.3f} |", siglip_text)
+            for scores in (before, after):
+                self.assertIn(f'{clip["contrastive_loss"](scores):.3f}', clip_text)
+            delta = example["siglip_loss"](after) - example["siglip_loss"](before)
+            self.assertAlmostEqual(delta, (math.log1p(math.exp(0.6)) - math.log1p(math.exp(0.2))) / 3)
+            self.assertIn(f"approx{delta:.3f}", siglip_text)
+
+    def test_superposition_with_and_without_relu(self):
+        probability = 0.1
+        for text in notes("11-frontier/interpretability/features-and-superposition"):
+            expected_relu = expected_linear = 0.0
+            for active in range(4):
+                mass = math.comb(3, active) * probability**active * (1 - probability)**(3 - active)
+                inputs = [1] * active + [0] * (3 - active)
+                decoded = [value - 0.5 * (active - value) for value in inputs]
+                linear = sum((value - raw)**2 for value, raw in zip(inputs, decoded))
+                relu = sum((value - max(0, raw))**2 for value, raw in zip(inputs, decoded))
+                row, = [line for line in text.splitlines() if line.startswith(f"| {active} | {mass:.3f} |")]
+                self.assertEqual(row.split("|")[3].strip(), f"{relu:g}")
+                self.assertEqual(row.split("|")[4].split("=")[-1].strip(" $"), f"{linear:g}")
+                expected_relu += mass * relu
+                expected_linear += mass * linear
+            self.assertIn(f"={expected_relu:.4f}$", text)
+            self.assertIn(f"={expected_linear:.3f}$", text)
+
     def test_correlated_errors_can_still_favor_equal_weights(self):
         for text in notes("00-foundations/ml-math-interview"):
             expression = re.search(r"\(w-([\d.]+)\)\^2\+([\d.]+)", text)

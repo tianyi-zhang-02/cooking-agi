@@ -64,7 +64,14 @@ Suppose generation delivers 50 training units/s and learning consumes 40. For th
 
 A unit might be a complete group, but use the same unit throughout. A rate in groups/s cannot be subtracted from tokens/s. The second row also assumes first-in, first-out service without higher-priority arrivals jumping the queue.
 
-Queueing can also increase policy age. Suppose v10 data enter the queue while the learner is at v11. If the learner completes exactly two more version updates during that 10-second wait, consumption happens at v13 and age rises from 1 to 3. With the same hypothetical limit of 1, an enqueue-only filter misses the change; eligibility needs reevaluation at the consumption point required by the objective. Those two updates are an additional assumption, not a consequence of waiting 10 seconds.
+Consider a separate 10-second wait. Data from v10 enter the queue while the learner is at v11, so their age is 1. Keep the age limit at 1 and assume the other checks pass.
+
+| During the wait | Learner at consumption | Age | Passes the age check? |
+| --- | --- | --- | --- |
+| No updates | v11 | 11 − 10 = 1 | Yes |
+| Two updates | v13 | 13 − 10 = 3 | No |
+
+Both waits last 10 seconds. What matters is how many updates the learner completed. The two updates are a new assumption, not events from the earlier timeline. An enqueue-only filter admits both cases, so check again when the objective requires the data to be eligible.
 
 Increasing generation concurrency need not improve training throughput here. Backpressure can slow production when the learner falls behind; other choices include reallocating resources or dropping data under an explicit policy. Capacity limits how much the queue stores, age limits how far data may lag, and timeouts limit task or waiting duration. A larger buffer can hold more backlog but cannot raise consumption above 40 units/s. Output lengths, tool latency and learning also affect production rates, so inspect throughput by length and record sample-age distributions.
 

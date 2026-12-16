@@ -21,9 +21,16 @@ A versioned table can do much of this in a small project. A message queue does n
 
 ## 2 · Features: was this known at the time? {#point-in-time}
 
-Suppose a prediction is made at 10:00. An event occurs at 09:58 but enters the system at 10:02. Replaying today's complete logs must not make it available to the 10:00 example.
+At 10:00 a user runs a search. To predict whether they'll click document X, the model looks up a user feature. When we replay the search later, the log contains two values for that feature. Which one should we use?
 
-For hand calculation, use integer minutes. A real pipeline also needs timezones, clock conventions, and late-arrival rules. This example looks up one feature for one entity, requiring both event and availability times to be no later than the query:
+| Feature value | Event time | Available to the model | Usable at 10:00? |
+| --- | --- | --- | --- |
+| 2 | 09:50 | 09:51 | Yes |
+| 3 | 09:58 | 10:02 | Not for another two minutes |
+
+Going by event time (`event_at`) alone would give us 3. But the 09:58 event didn't reach the system until 10:02. **Replaying the 10:00 request should give us 2.** A fresh search at 10:03 would get 3.
+
+The code counts minutes since midnight, so 10:00 is 600. For this user, keep only records where both the event time and the availability time (`available_at`) fall at or before the query. Then pick the latest of those records. A real pipeline also needs time zones, clock conventions, and late-arrival rules.
 
 ```python
 def feature_as_of(records, entity, query_time):
@@ -44,11 +51,15 @@ assert feature_as_of(records, "user-a", 600)["value"] == 2
 assert feature_as_of(records, "user-a", 603)["value"] == 3
 ```
 
+What does “latest” mean here? Suppose another record arrives at 10:03 with value 9, but its event happened at 09:55. All three records are now eligible, yet `max` still picks **3** from 09:58. It compares `event_at` first and uses the later `available_at` only to break a tie.
+
 This example assumes upstream deduplication and handles a single feature. Equal-time revisions, TTLs, and missing-value handling require additional rules. [Feast point-in-time joins](https://docs.feast.dev/getting-started/concepts/point-in-time-joins) illustrate historical feature retrieval, but availability time must be recorded and handled by your pipeline; a feature-store setting cannot reconstruct missing history.
 
 ## 3 · Examples: logs are not labels {#labels}
 
-A user may not click because they never saw the result, disliked the title, already knew the answer, or found it irrelevant. Negatives need exposure, position, observation-window, and task definitions. Unseen candidates and explicit rejections should not silently become the same label.
+Back to the 10:00 search. The user sees document X at 10:00 and clicks it at 10:04. If we predict a click within five minutes of display, that click supplies the **label**. It can't go into the **features** for the 10:00 prediction.
+
+What about the articles the user didn't click? Maybe they missed the result, disliked the title, already knew the answer, or found it irrelevant. Define negatives in terms of exposure, position, observation window, and task. An unshown candidate and an explicit rejection shouldn't silently become the same label.
 
 | Evidence | What it offers | Remaining uncertainty |
 | --- | --- | --- |

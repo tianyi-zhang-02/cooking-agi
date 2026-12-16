@@ -4,13 +4,15 @@
 
 > Reading time: about 6 minutes · Last reviewed: 2026-10
 
-“Turn text into a vector” skips an important question: why should a list of numbers mean anything? The answer lies in training—which things the model is rewarded for bringing together or separating.
+Search for “how to store an apple” and you probably want tips on keeping fruit fresh. Search for “how to free up storage on an Apple phone” and you'd expect a different result.
+
+Suppose the tokenizer maps both spellings of “apple” to the same token. Both lookups return exactly the same vector. Where does the difference come from?
 
 ## Start with a lookup, but do not stop there
 
-With $V$ tokens and $d$ numbers per token, an embedding table is $E\in\mathbb{R}^{V\times d}$. Token ID 7 selects row 7. **An ID is an address, not a distance**; IDs 7 and 8 need not be more similar than 7 and 100.
+With $V$ tokens and $d$ numbers per token, an embedding table is $E\in\mathbb{R}^{V\times d}$. If “apple” has ID 7, both queries select the row at index 7. **An ID is an address, not a distance**; IDs 7 and 8 need not be more similar than 7 and 100.
 
-That is the input embedding. A Transformer produces context-dependent hidden states. A retrieval vector for a sentence or image may then use pooling and a projection. Keep these distinct:
+The lookup can't see the surrounding words. The Transformer can use them to build a different hidden state at each position. In a bidirectional encoder, for instance, “apple” can pick up on “phone” to its right. For retrieval we often want one vector for the **whole query**, so we pool the hidden states and project the result:
 
 ```mermaid
 flowchart TD
@@ -21,11 +23,15 @@ flowchart TD
     D --> F["Pooling + projection: retrieval vector"]
 ```
 
-Last-valid-token, mean, and special-token pooling are design choices tied to training. Averaging a generative model's hidden states does not automatically make a good embedding model.
+Should we take the last non-padding token, average the states, or read a special token? That depends on how the model was trained and which pairs it learned to bring together. Averaging a language model's hidden states may give you a vector without giving you useful search results.
 
 ## What a dot product compares
 
-Here is a hand-computable example: query $q=(1,0)$ and candidates $a=(2,2)$, $b=(1,0)$.
+Say the query is $q=(1,0)$ and the two articles have vectors $a=(2,2)$ and $b=(1,0)$. These are made-up coordinates. Since $b$ matches the query exactly, shouldn't it come first?
+
+<!-- widget:sketch-direction -->
+
+With $q$ pointing along the horizontal axis, the dot product is just the candidate's horizontal coordinate. Even at an angle, $a$ reaches two units across. For cosine similarity, scale both candidates to unit length first, then read off the same coordinate:
 
 | Scoring rule | Score for $a$ | Score for $b$ | Winner |
 | --- | --- | --- | --- |
@@ -38,7 +44,9 @@ $$\operatorname{cos}(q,x)=\frac{q^\top x}{\lVert q\rVert_2\lVert x\rVert_2}.$$
 
 For unit-length vectors, dot product equals cosine. A zero vector has no well-defined direction; numerical handling must be explicit rather than dividing by zero.
 
-A correct formula can still produce an incorrect numerical result. Scaling both vectors to around $10^{200}$ can overflow intermediate squares; scaling to $10^{-200}$ can underflow them to zero. The accompanying code first divides each vector by its own largest absolute component, then computes cosine. This positive rescaling preserves direction while avoiding extreme intermediate squares. Actual zero vectors still raise an error.
+Try scaling $a$ up to $(2\times10^{200},2\times10^{200})$. Squaring even one component overflows float64. At the other extreme, squaring a component of order $10^{-200}$ can round to zero.
+
+The [example code](../code/multimodal_math.py) first divides each nonzero vector by its own largest absolute component. Our huge $a$ becomes $(1,1)$. Its direction hasn't changed, so the cosine is still $1/\sqrt2$. This avoids both overflow and mistaking a tiny vector for a zero vector. A true zero vector still raises an error.
 
 **Should everything be normalized?** Not necessarily. Magnitude may carry information learned for a task. Match the retrieval score to the training score before choosing a metric on intuition alone.
 
@@ -48,7 +56,9 @@ A cosine of 0.8 does not mean an 80% probability of relevance. Softmax can distr
 
 $$p_j=\frac{\exp(s_j/\tau)}{\sum_k\exp(s_k/\tau)},\qquad \tau>0.$$
 
-For fixed scores, lowering temperature $\tau$ concentrates probability without changing the ranking. Adding candidates changes the denominator. This is a **relative distribution within a candidate set**, not calibrated real-world confidence.
+Use the dot products 2 and 1 with $\tau=1$. Candidate $a$ gets $e^2/(e^2+e)\approx73.1\%$. Add one more article with a score of 1. Nothing about $a$ has changed, but its share drops to $e^2/(e^2+2e)\approx57.6\%$.
+
+That's a probability of choosing an item **among these candidates**, not a calibrated probability of relevance. With the same candidates and scores, lowering the temperature gives the leader a larger share without changing the ranking.
 
 Subtract the largest logit before exponentiating to avoid overflow without changing softmax. Try the temperature control in the [CLIP experiment](../../03-multimodal-learning/clip.en.md): the ranking stays fixed while probabilities and loss change.
 

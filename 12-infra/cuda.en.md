@@ -220,7 +220,18 @@ for regs, smem in [(32, 0), (64, 0), (32, 48), (80, 0)]:
     print(regs, smem, blocks, blocks * 256 // 32 / 64)
 ```
 
-This estimate leaves out two details. First, registers are allocated per warp in units of 256 (explained in BPG [§11.1.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#calculating-occupancy) with a compute capability 7.0 example); the register counts above were chosen so that each warp's usage is a multiple of 256. Second, the shared memory a block can use (227 KB) is 1 KB less than the per-SM maximum (228 KB), and the [CUDA 12.4 edition of the Guide](https://docs.nvidia.com/cuda/archive/12.4.0/cuda-c-programming-guide/index.html#compute-capability-9-0) says that 1 KB is reserved for system use; counting 1 KB more per block (49 KB) still gives 4 blocks, so the conclusion holds. For a real kernel, first read its register and shared memory usage with `nvcc --resource-usage`, then check with the Nsight Compute occupancy calculator or `cudaOccupancyMaxActiveBlocksPerMultiprocessor`.
+This estimate leaves out two details. First, consider a device that allocates registers in units of 256 per warp (explained in BPG [§11.1.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#calculating-occupancy) with a compute capability 7.0 example); the register counts above were chosen so that each warp's usage is a multiple of 256.
+
+Now try 50 registers per thread. Keep 65,536 registers and 256 threads per block, and consider only the register limit:
+
+| Calculation | Per warp | Per block (8 warps) | Blocks that fit |
+| --- | ---: | ---: | ---: |
+| Multiply directly | 1,600 | 12,800 | 5 |
+| Round each warp up to a multiple of 256 | 1,792 | 14,336 | 4 |
+
+That fifth block no longer fits. This example assumes a particular allocation granularity. Check the rule for the target architecture before using it.
+
+Second, the shared memory a block can use (227 KB) is 1 KB less than the per-SM maximum (228 KB), and the [CUDA 12.4 edition of the Guide](https://docs.nvidia.com/cuda/archive/12.4.0/cuda-c-programming-guide/index.html#compute-capability-9-0) says that 1 KB is reserved for system use; counting 1 KB more per block (49 KB) still gives 4 blocks, so the conclusion holds. For a real kernel, first read its register and shared memory usage with `nvcc --resource-usage`, then check with the Nsight Compute occupancy calculator or `cudaOccupancyMaxActiveBlocksPerMultiprocessor`.
 
 Higher occupancy is not always better. BPG states that beyond some point more occupancy does not make a kernel faster, and that fewer resident warps with more registers per thread can sometimes hide latency through instruction-level parallelism ([BPG §11.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#occupancy)). Occupancy answers "are there enough warps to switch between", not "is this kernel fast".
 

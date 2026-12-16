@@ -106,7 +106,9 @@ In practice $E$ or $F$ is estimated from matched points. Each match gives one li
 
 ## Triangulation: getting depth back
 
-The 3D point is where the two rays meet. A stereo pair with identical intrinsics and only a horizontal shift is the easiest case: depth is the same in both cameras, so the homogeneous relation in HZ eq. 9.6 becomes the ordinary equality $x'=x+Kt/Z$. Substituting $t=(-b,0,0)$ gives
+First check the units. We removed the intrinsics to get $\hat x$ in the previous section. Now we're back in pixel coordinates, with the last entry set to 1. The left image gives $x=(860,690,1)^\top$ and the right gives $x'=(810,690,1)^\top$. Why is the only change a horizontal shift of 50 pixels?
+
+The 3D point is where the two rays meet. A stereo pair with identical intrinsics and only a horizontal shift is the easiest case: depth is the same in both cameras, so the homogeneous relation in HZ eq. 9.6 becomes the ordinary equality $x'=x+Kt/Z$. Here $t=(-0.5,0,0)^\top$, so $Kt=(-500,0,0)^\top$. At depth $Z=10$ the horizontal coordinate drops by exactly 50. To work backward, call the baseline $b$. Substituting $t=(-b,0,0)$ gives
 
 $$
 d=u-u'=\frac{f\,b}{Z}\quad\Longrightarrow\quad Z=\frac{f\,b}{d}.

@@ -23,7 +23,9 @@ A model can use retrieval, tools, and memory without every agent requiring all t
 
 These are not levels in a sophistication ranking, and they can be combined. A fixed workflow calling many models concurrently may cost more than an agent that searches once. Inspect the actual execution.
 
-The table's voting and evaluator-optimizer are what reasoning-model work calls test-time compute: sample one problem several times and vote, or let a verifier pick one. When the extra compute pays off is covered in [Test-time compute: sampling, voting, and verifiers](../11-frontier/test-time-compute/parallel-and-verify.en.md).
+Three parallel workers can do very different jobs. Give each a different report and combine the results: that's sectioning. Ask all three to check **the same total** and take the majority answer: that's voting. If they all read the wrong report, a unanimous vote won't help.
+
+Voting, selecting a candidate with a verifier, and revising an answer after feedback are all ways to spend extra compute at inference time. When the extra compute pays off is covered in [Test-time compute: sampling, voting, and verifiers](../11-frontier/test-time-compute/parallel-and-verify.en.md).
 
 <!-- widget:step-agent-patterns -->
 

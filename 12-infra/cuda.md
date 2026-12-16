@@ -220,7 +220,18 @@ for regs, smem in [(32, 0), (64, 0), (32, 48), (80, 0)]:
     print(regs, smem, blocks, blocks * 256 // 32 / 64)
 ```
 
-这个估算省掉了两处细节。第一，寄存器按 warp 以 256 个为粒度分配（BPG [§11.1.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#calculating-occupancy) 在 compute capability 7.0 的例子里说明）；上面选的寄存器数让每个 warp 的用量正好是 256 的倍数。第二，每个 block 能用的 shared memory（227 KB）比每个 SM 的上限（228 KB）少 1 KB，[CUDA 12.4 版 Guide](https://docs.nvidia.com/cuda/archive/12.4.0/cuda-c-programming-guide/index.html#compute-capability-9-0) 说明这 1 KB 留给系统使用；按每个 block 多占 1 KB 算（49 KB），仍是 4 个 block，结论不变。实际 kernel 先用 `nvcc --resource-usage` 看寄存器和 shared 用量，再用 Nsight Compute 的 occupancy calculator 或 `cudaOccupancyMaxActiveBlocksPerMultiprocessor` 核对。
+这个估算省掉了两处细节。第一，以每个 warp 按 256 个寄存器向上取整的规则为例（BPG [§11.1.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#calculating-occupancy) 在 compute capability 7.0 的例子里说明）；上面选的寄存器数让每个 warp 的用量正好是 256 的倍数。
+
+换成每个线程 50 个寄存器，差别就出来了。假设仍有 65,536 个寄存器，每个 block 256 个线程，只考虑寄存器限制：
+
+| 怎么算 | 每个 warp | 每个 block（8 个 warp） | 最多放几个 block |
+| --- | ---: | ---: | ---: |
+| 直接乘 | 1,600 | 12,800 | 5 |
+| 按 256 向上取整 | 1,792 | 14,336 | 4 |
+
+多算出来的那一个 block 根本放不下。这里是用给定粒度做演示，换架构要核对实际分配规则。
+
+第二，每个 block 能用的 shared memory（227 KB）比每个 SM 的上限（228 KB）少 1 KB，[CUDA 12.4 版 Guide](https://docs.nvidia.com/cuda/archive/12.4.0/cuda-c-programming-guide/index.html#compute-capability-9-0) 说明这 1 KB 留给系统使用；按每个 block 多占 1 KB 算（49 KB），仍是 4 个 block，结论不变。实际 kernel 先用 `nvcc --resource-usage` 看寄存器和 shared 用量，再用 Nsight Compute 的 occupancy calculator 或 `cudaOccupancyMaxActiveBlocksPerMultiprocessor` 核对。
 
 Occupancy 不是越高越好。BPG 写明，超过某个点后提高 occupancy 不会再变快；少驻留几个 warp、让每个线程多用寄存器，有时能靠指令级并行把等待藏住（[BPG §11.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#occupancy)）。Occupancy 回答的是“有没有足够的 warp 可以切换”，不是“这个 kernel 快不快”。
 

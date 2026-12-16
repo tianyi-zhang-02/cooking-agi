@@ -71,7 +71,13 @@ K_k=\check P_kC^{\top}\big(C\check P_kC^{\top}+R\big)^{-1},\qquad
 \hat P_k=(I-K_kC)\,\check P_k
 $$
 
-$A$ encodes "new position = old position + velocity × one frame", and $C$ picks out the observable part, $[u,v,s,r]$. A new track's velocity has never been observed, so SORT initialises it at 0 with a large variance. The paper also says plainly that the constant-velocity model predicts real motion poorly; in its experiments a target missing for one frame is deleted ($T_{\rm Lost}=1$) and gets a new ID if it reappears.
+Start with one direction of motion. The last position was 10 metres and the object moved 2 metres per frame. Earlier we treated that displacement as known. Now estimate it as part of the state. With time in frames and a detector that observes only position, use
+
+$$A=\begin{bmatrix}1&1\\0&1\end{bmatrix},\qquad C=\begin{bmatrix}1&0\end{bmatrix}.$$
+
+$A$ takes $(10,2)^\top$ to $(12,2)^\top$, and $C$ picks out 12. The detector reports 13, so the residual is still one metre. But with uncertainty in velocity, that residual can update both position and velocity. We can't simply reuse the scalar gain of 0.75.
+
+Back in seven-dimensional SORT, $A$ encodes "new position = old position + velocity × one frame", and $C$ picks out the observable part, $[u,v,s,r]$. A new track's velocity has never been observed, so SORT initialises it at 0 with a large variance. The paper also says plainly that the constant-velocity model predicts real motion poorly; in its experiments a target missing for one frame is deleted ($T_{\rm Lost}=1$) and gets a new ID if it reappears.
 
 When you track in 3D but measure in pixels, the measurement model is note 1's projection, which is nonlinear. The extended Kalman filter (EKF) linearises once at the current estimate; Barfoot, Section 4.3.4, points out that its main weakness is exactly this single linearisation without iterating to convergence.
 

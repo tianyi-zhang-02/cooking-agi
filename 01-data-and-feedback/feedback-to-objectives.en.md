@@ -15,38 +15,55 @@ You receive a click log to train a recommender. Marking clicks as 1 and everythi
 | Clicked, then left | The click did not lead to sustained reading | Necessarily poor quality; the answer may already have been found |
 | Saved or explicitly endorsed | A more specific positive signal | That it is interchangeable with a click |
 
+Suppose a category of articles had 100 chances to appear, was shown 10 times, and received 6 clicks. Is the rate 6% or 60%?
+
 Let $x$ be user context, $i$ a candidate, $E$ exposure, and $C$ a click. If clicking requires exposure:
 
 $$
 P(C=1\mid x,i)=P(E=1\mid x,i)\,P(C=1\mid E=1,x,i).
 $$
 
-This equation gives the probability that a candidate opportunity leads to a click, including the probability of being shown first. A logged click-through rate (CTR) usually divides clicks by impressions instead. Those are different denominators. The display policy also determines which items enter the impression log, so even a comparison of logged CTRs needs to account for differences in what was shown and under what conditions.
+The left side asks how likely a candidate opportunity is to lead to a click. From all 100 opportunities we estimate $6/100=6\%$. A logged click-through rate (CTR) usually starts with the 10 impressions, giving $6/10=60\%$, the second factor on the right. Multiply by the probability of being shown and the two sides agree: $0.1\times0.6=0.06$.
+
+The display policy determines which items enter the impression log. Even when comparing two logged CTRs, check what was shown and under what conditions.
 
 Existing logs may not let us separate these effects. [Recommendations as Treatments](https://arxiv.org/abs/1602.05352) develops propensity-based approaches to selection bias in learning and evaluation. Adding weights does not guarantee that every source of bias disappears.
 
 ## Work through it: more clicks need not mean stronger preference
 
-Consider two article categories with 100 potential exposure opportunities each. To keep the calculation simple, assume random exposure within each category, identical positions, and complete feedback. Click counts below are expected counts.
+Call those articles category B and add a popular category A. Each has 100 opportunities to appear. To keep the calculation simple, assume random exposure within each category, identical positions, and complete feedback. Click counts below are expected counts.
 
 | Category | Exposure probability | Exposures | Click probability given exposure | Clicks |
 | --- | --- | --- | --- | --- |
 | A: popular topic | 0.9 | 90 | 0.2 | 18 |
 | B: niche topic | 0.1 | 10 | 0.6 | 6 |
 
-A has three times as many clicks as B, but their conditional click rates are 20% and 60%. Under equal exposure, the mean click probability is $(0.2+0.6)/2=0.4$; the observed log has $24/100=0.24$. Users and content did not change. What changed was the opportunity to appear.
+A gets three times as many clicks as B, but nine times as many impressions. Per impression, A's click rate of $18/90=20\%$ is actually lower than B's $6/10=60\%$.
+
+Together the categories got 24 clicks. What should we divide by?
+
+- **What fraction of opportunities led to a click?** Each category had 100 opportunities, giving $24/200=0.12$.
+- **What was the CTR among displayed items?** The log has 90 impressions for A and 10 for B, giving $24/100=0.24$.
+
+What if A and B split impressions equally? We can no longer use the original 24 clicks. Each category's CTR now gets half the weight, giving a mean click probability of $(0.2+0.6)/2=0.4$ per impression. The users and content haven't changed, just the share of impressions each category gets.
 
 This still measures clicks, not satisfaction. Even with equal opportunities, an appealing headline need not indicate valuable content.
 
 ## Why does inverse propensity weighting help, and when does it fail?
 
-Let $E_j$ indicate whether opportunity $j$ is observed, $Y_j$ its feedback under the specified exposure conditions, and $e_j$ its observation probability. Inverse propensity weighting (IPW) lets a rarely observed example represent more similar opportunities.
+Can we estimate that 0.4 from a log so heavily tilted toward A? If we also know the exposure probabilities and the number of target opportunities, we can let each rare impression stand in for more opportunities like it. That's the idea behind inverse propensity weighting (IPW).
+
+Let $E_j$ indicate whether opportunity $j$ is observed, $Y_j$ its feedback under the specified exposure conditions, and $e_j$ its observation probability:
 
 $$
 \hat\mu_{\mathrm{IPW}}=\frac{1}{N}\sum_{j=1}^{N}\frac{E_jY_j}{e_j}.
 $$
 
-Here $N$ is the number of target opportunities, not the number of observed exposure rows. In the example, $(18/0.9+6/0.1)/200=0.4$. This relates to off-policy evaluation with target-to-logging-policy probability ratios, but the data convention differs; do not copy denominators between them. That line is in [offline RL and OPE](../05-post-training/deep-rl/offline-and-ope.en.md); the doubly robust estimator, which combines such weights with a value model, is in [per-decision weights, doubly robust, and LSTD](../05-post-training/deep-rl/ope-estimators.en.md).
+Start with B. An unshown item has $E_j=0$, and an impression without a click has $Y_j=0$. Only the six clicks contribute to the weighted sum. Each gets weight $1/0.1=10$, for a total of $6/0.1=60$. That's an estimate of how many clicks B would get if shown on all 100 opportunities. The same calculation gives $18/0.9=20$ for A.
+
+The denominator $N$ counts **target opportunities, not logged impressions**. Each category has 100 opportunities, exactly half the total, giving $(18/0.9+6/0.1)/200=0.4$.
+
+Why does the code sum just two terms when the formula sums over individual opportunities? Within each category, every opportunity has the same $e_j$. We can count the clicks first and compute `clicks / propensity` once per category.
 
 ```python
 opportunities = 200
@@ -62,10 +79,12 @@ Why can this work? Under ignorable selection, conditional on recorded context an
 
 - **Never exposed:** with $e_j=0$, division cannot reveal the response. You need additional data.
 - **Rare exposure:** one example can receive an enormous weight and drive high variance.
-- **Clipping:** the code floors propensities at 0.25, reducing extreme weights but changing the estimate to 0.22. Stability trades against bias; report both concerns.
+- **Clipping:** flooring propensities at 0.25 cuts the weight of each B click from 10 to 4, changing the estimate to $(20+6\times4)/200=0.22$. Stability trades against bias; report both concerns.
 - **Missing selection variables:** a plausible estimated propensity does not guarantee correction of unobserved bias.
 
 Check these conditions before using IPW. If they do not hold, explain what data is missing and how it could bias the estimate, rather than treating a weighted result as necessarily unbiased.
+
+This relates to off-policy evaluation with target-to-logging-policy probability ratios, but the data convention differs; do not copy denominators between them. That line is in [offline RL and OPE](../05-post-training/deep-rl/offline-and-ope.en.md); the doubly robust estimator, which combines such weights with a value model, is in [per-decision weights, doubly robust, and LSTD](../05-post-training/deep-rl/ope-estimators.en.md).
 
 ### Unbiased does not mean accurate on every log {#weight-variance}
 
@@ -148,9 +167,9 @@ $$
 L_t=\frac{\sum_i m_{it}\,\ell(\hat y_{it},y_{it})}{\sum_i m_{it}},\qquad \sum_i m_{it}>0.
 $$
 
-Skip a task when the batch has no labels for it. In distributed training, aggregate numerators and valid counts as intended. Per-task normalization prevents missing labels alone from diluting that task, but does not automatically balance gradients. Task weights, noise, and interference still need inspection.
+Test two otherwise identical examples. The first has an unknown save label, so $m=0$ and it contributes nothing to the save task. The second is a confirmed non-save: its label is 0 **but $m=1$**. It supplies a negative example. The denominator for the save loss is therefore 1, not 2. Likewise, scrolling away isn't always explicit rejection: some interfaces use scrolling simply to continue browsing.
 
-Test two otherwise identical examples: one has an unknown save label; the other has a confirmed non-save. Only the second provides negative save supervision. Likewise, scrolling away is not always explicit rejection: some interfaces use scrolling simply to continue browsing.
+Skip a task when the batch has no labels for it. In distributed training, aggregate numerators and valid counts as intended. Per-task normalization prevents missing labels alone from diluting that task, but does not automatically balance gradients. Task weights, noise, and interference still need inspection.
 
 ## A runnable check
 

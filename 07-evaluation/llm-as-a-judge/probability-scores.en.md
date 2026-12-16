@@ -18,7 +18,11 @@ $$\bar{s}=\sum_{k=1}^{5}k\,p(k).$$
 
 For \(p(3)=0.1,\ p(4)=0.7,\ p(5)=0.2\), the result is 4.1. [G-Eval](https://arxiv.org/abs/2303.16634) uses rating-token probabilities to refine discrete scores.
 
-Raw vocabulary probabilities need not sum to one over the rating labels. Suppose all five labels are available: ratings 3, 4, and 5 have probabilities 0.08, 0.56, and 0.16, ratings 1 and 2 have zero, and other tokens hold the remaining 0.20. The raw weighted sum is 3.28. Dividing by the rating mass of 0.80 gives 4.1, the mean conditional on a valid 1–5 label. Retain that mass rather than presenting the conditional score as an unconditional distribution.
+Now suppose the API gives probabilities over the **whole vocabulary**. We have all five labels. Ratings 1 and 2 get zero; 3, 4 and 5 get 0.08, 0.56 and 0.16. Other tokens account for the remaining 0.20.
+
+The weighted sum is $3\times0.08+4\times0.56+5\times0.16=3.28$. Divide by the probability of a valid rating: $3.28/0.80=4.1$. Why the same 4.1? Each rating probability is exactly 80% of its earlier value. **The proportions among valid ratings haven't changed.**
+
+Keep both numbers: 0.80 is the probability of emitting a valid rating, and 4.1 is the mean given that the rating is valid. The mean alone hides the 20% outside the scale.
 
 <!-- widget:step-judge-renorm -->
 

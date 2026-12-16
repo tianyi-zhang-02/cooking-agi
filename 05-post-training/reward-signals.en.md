@@ -55,7 +55,7 @@ $$
 \end{aligned}
 $$
 
-Suppose three steps have labels `[1, 0, unlabelled]`. The first two positions both predict 0.75, so $z=\log3$. Average over the two labelled positions only:
+Change step 2 of solution A to “Add $6\times2=10$” and leave the final answer at 42. The annotator stops at the error in step 2, giving the labels `[1, 0, unlabelled]`. Suppose the first two positions both predict 0.75, so $z=\log3$. The mean loss is $L=(\ell_1+\ell_2)/2$, so we divide both gradients by 2 as well:
 
 | Position | Label | Individual loss | Logit gradient of the mean loss |
 | --- | --- | --- | --- |
@@ -63,7 +63,9 @@ Suppose three steps have labels `[1, 0, unlabelled]`. The first two positions bo
 | End of step 2 | 0 | $-\log0.25\approx1.3863$ | $(0.75-0)/2=0.375$ |
 | End of step 3 | Unlabelled | Excluded | 0 |
 
-The mean loss is about 0.8370. The third position contributes to neither numerator nor denominator. Filling its label with zero and averaging over all three positions would train a different objective. **A missing label is not a negative label.**
+Using the rounded losses, the mean is $(0.2877+1.3863)/2=0.8370$. At step 2, zero is the **label**. The gradient is positive (0.375), so decreasing $z_2$ reduces the loss. At step 3, zero is the **gradient**. The step contributes to neither numerator nor denominator, so changing $z_3$ cannot change $L$.
+
+What if step 3 also predicts 0.75 and we fill in a zero label, then average over all three steps? Step 3 now gets a spurious gradient of $(0.75-0)/3=0.25$, and even the gradient at step 2 shrinks from 0.375 to 0.25. **A missing label is not a negative label.**
 
 If the dataset has a genuine neutral class, three-class cross-entropy is one option. Class indices must still be distinct from ignored positions. A neutral judgment is observed information; a step nobody annotated is not.
 
@@ -88,7 +90,7 @@ To see why, write $q=P_\mu(Y=1\mid h)$. The expected loss is $\mathbb E[\ell(z,Y
 
 This asks whether a continuation drawn from the data policy will succeed, not whether the last step is logically valid. With a single terminal binary reward, $\gamma=1$, and no length penalty, KL cost, or other rewards, it coincides with $V^\mu(h)$. Change the reward or discount and value need not remain a success probability.
 
-For a minimal example, take one valid prefix. An older policy succeeds once in four continuations; an improved policy succeeds three times in four. The observed rates are 0.25 and 0.75, but the prefix itself has not changed from wrong to right. The continuation policy improved. Four samples are only teaching counts, not a precise estimate of the underlying rates, but they illustrate why **a value must be read together with its policy**.
+Give both policies the same first step, “$6\times5=30$,” and ask them to finish computing $6\times7$. An older policy succeeds once in four continuations; an improved policy succeeds three times in four. The observed rates are 0.25 and 0.75, but the first step was correct all along. What changed was the policy's ability to finish. Four samples are only teaching counts, not a precise estimate of the underlying rates, but they illustrate why **a value must be read together with its policy**.
 
 This is one reason to reevaluate a scorer trained on old rollouts before applying it to a new policy. A changed generation distribution can invalidate its earlier calibration. Updating a model-version field does not make the old predictions ground truth.
 

@@ -4,11 +4,13 @@
 
 > Reading time: ~10 min · Last reviewed: 2026-10
 
-Suppose the input is `[2, 3]` and a sublayer produces an update `[0.1, -0.2]`. Adding them gives `[2.1, 2.8]`. If the update is zero, the input passes through unchanged. **This simple addition lets each sublayer learn only how much to change the existing representation, and leaves gradients a path that bypasses the sublayer.**
+A sublayer takes `[2, 3]` and returns `[0.1, -0.2]`. What does the next layer see?
+
+With a residual connection, it sees `[2.1, 2.8]`. The sublayer tells us **what to change**: add 0.1 to the first number and subtract 0.2 from the second. To leave the input alone, the sublayer can simply return two zeros.
 
 ## The residual path provides an identity map {#the-residual-path-provides-an-identity-map}
 
-An ordinary layer replaces its input. A residual layer **edits** it:
+Call the input $x$ and the update $f(x)$. Passing on just $f(x)$ would replace the input. A residual connection keeps a direct path for $x$:
 
 $$y = x + f(x)$$
 
@@ -16,11 +18,17 @@ If $f$ is zero, the layer is the identity. An added layer can learn what needs c
 
 ## Why the gradient gets through {#why-the-gradient-gets-through}
 
+Trace a gradient of 1 back through a scalar residual layer. The skip path sends back 1. The other path contributes the slope of the branch, $f'(x)$.
+
+<!-- widget:sketch-skip -->
+
+A slope of $-0.2$ gives an input gradient of $1-0.2=0.8$. This is a **derivative**. The $-0.2$ in the opening example was an update, not a slope. For a vector, the 1 becomes the identity matrix $I$, and the slope becomes a Jacobian:
+
 $$\frac{\partial y}{\partial x} = I + \frac{\partial f}{\partial x}$$
 
-One cause of vanishing gradients is repeated shrinkage along a direction during backpropagation. In a residual connection, the identity term $I$ passes the upstream gradient through unchanged. The branch adds its own contribution, which can still cancel it.
+The identity term passes the upstream gradient through unchanged. The contribution from the branch can still cancel it.
 
-Stack $L$ layers and backprop becomes
+Even a small reduction in one direction can compound over many layers. For $L$ layers the chain rule gives
 
 $$\frac{\partial y_L}{\partial x_0} = \prod_{l=1}^{L}\left(I + \frac{\partial f_l}{\partial x_{l-1}}\right)$$
 
@@ -80,6 +88,15 @@ Whether to use dropout, where to put it, and which rate to use depend on the mod
 Residuals, dropout, and normalization solve different problems, but their **relative placement** matters:
 
 $$\underbrace{\text{Norm}(x + \text{Dropout}(f(x)))}_{\text{post-norm, 2017}} \qquad\text{vs}\qquad \underbrace{x + \text{Dropout}(f(\text{Norm}(x)))}_{\text{pre-norm, inside branch}}$$
+
+Go back to the opening numbers. Turn dropout off and choose a branch that gives exactly that update: $f(v)=0.1v-[0.1,0.5]$. Use LayerNorm without $\epsilon$ or an affine transform.
+
+| Order | Input to the branch | Update | Layer output |
+| --- | --- | --- | --- |
+| Post-Norm | `[2, 3]` | `[0.1, -0.2]` | Normalize `[2.1, 2.8]` to get `[-1, 1]` |
+| Pre-Norm | `[-1, 1]` | `[-0.2, -0.4]` | Add to the original `[2, 3]` to get `[1.8, 2.6]` |
+
+Both rows use the same $f$. Moving the normalization changes what the branch sees, so even the update is different.
 
 Post-norm multiplies each layer's gradient by the normalization Jacobian, so the skip is no longer a pure identity. The Jacobian derivation, and how far the warmup result of [On Layer Normalization](https://arxiv.org/abs/2002.04745) carries, are in question 3 of [normalization](normalization.en.md#four-concepts-answer-first-then-go-deeper).
 

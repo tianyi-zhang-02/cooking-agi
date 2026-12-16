@@ -20,7 +20,11 @@ Coverage only says the right answer is somewhere in the samples, not that you ca
 
 ## Majority voting: work it once
 
-[Self-consistency](https://arxiv.org/abs/2203.11171) (Wang et al., 2022-03, ICLR 2023) samples several reasoning paths, looks only at the final answers, and returns the most frequent one; the paper reports 17.9 points over greedy chain-of-thought decoding on GSM8K. Below, majority-vote accuracy maj@N is computed for three made-up answer distributions. The rule: return the answer with the most votes, and break ties at random.
+[Self-consistency](https://arxiv.org/abs/2203.11171) (Wang et al., 2022-03, ICLR 2023) samples several reasoning paths, looks only at the final answers, and returns the most frequent one; the paper reports 17.9 points over greedy chain-of-thought decoding on GSM8K.
+
+Suppose A is correct and gets one of three votes. With ballots A, B, C, a random tie-break gives A a one-in-three chance. With A, B, B, it has no chance. The model got exactly one answer right in both cases.
+
+Let's compute voting accuracy (maj@N) for three hypothetical distributions. The most votes win, even without an absolute majority. Break ties uniformly at random. In the first two cases we hold the single-draw accuracy at 0.4 and change only where the wrong votes go.
 
 **Case 1: the wrong answers are all different.** $p=0.4$, and the wrong 60% are a different number every time, say because the arithmetic goes wrong in many ways. With N=3, let the right answer get $a$ votes:
 

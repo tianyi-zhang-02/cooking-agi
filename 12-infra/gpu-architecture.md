@@ -149,7 +149,7 @@ $$
 | --- | ---: | ---: | ---: | ---: | ---: |
 | V100 SXM2 | 640 | 64（FP16） | 1,530 MHz | 125.3 TFLOPS | 125 TFLOPS |
 | A100 SXM | 432 | 256（FP16/BF16） | 1,410 MHz | 311.9 TFLOPS | 312 TFLOPS |
-| H100 SXM | 528 | 512（FP16/BF16） | 1,830 MHz | 989.4 TFLOPS | 989.4 TFLOPS |
+| H100 SXM | 528 | 512（FP16/BF16，推算） | 1,830 MHz | 989.4 TFLOPS | 989.4 TFLOPS |
 
 V100 一行来自 Volta 白皮书，A100 一行来自 [Ampere 架构博客](https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/)。H100 一行的频率和官方数字来自白皮书 V1.04：Tensor 运算的 boost 频率 1,830 MHz，dense FP16/BF16（FP32 累加）989.4 TFLOPS，稀疏 1,978.9 TFLOPS。每个 Tensor Core 每周期 512 次 FMA 是本文推算的：白皮书说每个 SM 同频下的 MMA 速率是 A100 的 2 倍；代入 $528\times512\times2\times1.83\ \text{GHz}$，正好得到 989.4 TFLOPS。
 

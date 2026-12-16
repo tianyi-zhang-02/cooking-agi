@@ -6,15 +6,13 @@
 
 <span id="timetable-match"></span>
 
-Your photo library has a weekend timetable and a route map. Search for “weekend train timetable”: which photo should come first? [ViT](vit.en.md#timetable-patches) explains how to represent an image. CLIP learns an image representation you can compare with a sentence. Even if it ranks the right photo first, it hasn't told you when the last train leaves.
+You search your photos for “weekend train timetable.” The timetable comes first, ahead of a route map. Raise the map's score, but not quite enough to overtake the timetable. The ranking hasn't changed. Has the training loss?
 
-First review [vectors, cosine, and softmax](../00-foundations/core/embeddings-and-similarity.en.md). This note covers the original 2021 CLIP objective, not a universal recipe for multimodal models.
+[ViT](vit.en.md#timetable-patches) showed how to turn an image into a vector. CLIP learns to compare that vector with a sentence. We'll use [vectors, cosine, and softmax](../00-foundations/core/embeddings-and-similarity.en.md) to work through the original 2021 training objective.
 
 ## Encode separately, then compare
 
-We'll work through one training batch with a cat, a bicycle, a cup of coffee and their captions. For a different training objective, the [SigLIP deep dive](siglip.en.md) works through a pairwise sigmoid loss and covers the SigLIP 2 extensions.
-
-[CLIP](https://arxiv.org/abs/2103.00020) processes images and text with separate encoders, projects to a shared dimension, normalizes, and scores pairs. The paper studied both ResNet and ViT vision branches; CLIP is not synonymous with one vision architecture.
+The image encoder can process your library in advance. When you type a query, the text encoder runs just once. Project both outputs to the same dimension and normalize them to unit length. Their dot product now gives cosine similarity. The [CLIP paper](https://arxiv.org/abs/2103.00020) tried both ResNet and ViT as image encoders.
 
 ```mermaid
 flowchart TD
@@ -28,13 +26,13 @@ flowchart TD
     H --> I["Symmetric loss updates both encoders"]
 ```
 
-Image tokens do not cross-attend to every caption here. The two inputs can be encoded independently, which is useful for retrieval. However, matching relies on the resulting compressed vectors, which may lose some details.
+You avoid running cross-attention between each photo's tokens and every new query. But the two compressed vectors are all you have for scoring. The image vector might capture enough to find the timetable but lose details like the last departure time.
 
 ## Start with a score table
 
-Where do CLIP's negatives come from? In a batch of one-to-one pairs, the cat's own caption is positive for the cat image. The bicycle and coffee captions in the same batch serve as negatives. A negative label describes a pairing, not the quality of the caption.
+Take a training batch of three photos, each with a caption: a cat, a bicycle and a cup of coffee. Encode each image and each caption once and you can compute all nine cosine similarities. These numbers are made up for the example.
 
-These are **invented teaching scores, not model measurements**. Rows are images; columns are captions. Dataset pairs lie on the diagonal.
+Read across the first row to find a caption for the cat. Read down the second column to find an image for “a bicycle.” Both searches use the 0.2 where that row and column meet.
 
 | | Cat caption | Bicycle caption | Coffee caption |
 | --- | --- | --- | --- |
@@ -42,49 +40,77 @@ These are **invented teaching scores, not model measurements**. Rows are images;
 | Bicycle image | 0.1 | 0.7 | 0.3 |
 | Coffee image | 0.2 | 0.1 | 0.9 |
 
-To retrieve a caption for the cat image, compare row 1. To retrieve an image for the cat caption, compare column 1. **Column probabilities need their own normalization; transposing row probabilities is not equivalent.**
+The three original pairs on the diagonal are **positives**. Training treats the other six as **negatives**. The very same bicycle caption is a positive for the bicycle photo and a negative for the cat photo.
+
+To find a caption for the cat, divide the first row by the temperature $\tau$ and apply softmax. At $\tau=1$ the division leaves the scores unchanged. What share goes to the cat caption?
+
+$$
+p=\frac{e^{0.8}}{e^{0.8}+e^{0.2}+e^{0.1}}\approx0.489.
+$$
+
+The cat caption wins with just 48.9%. The loss for this query is $-\log p$, about 0.716. The smaller the correct caption's share, the larger the loss. To check both numbers, choose “Paired scores are higher” in the lab, select the cat image and set the temperature to 1.00.
 
 <div class="clip-lab" data-clip-lab data-language="en"><p>The interactive experiment needs JavaScript. You can also use the table: divide scores by temperature, apply softmax along a row or column, then compute −log p for the paired target.</p></div>
 
-## Write the operation as a loss
+## One score changes. Which losses move? {#write-the-operation-as-a-loss}
 
-For normalized image and text vectors $u_i,v_j$, let $s_{ij}=u_i^\top v_j/\tau$. The row objective is:
+On paper, raise just one score: the cat image paired with the bicycle caption goes from 0.2 to 0.6. Keep the temperature fixed. The lab's “Cat image favors bicycle” setting swaps two scores instead.
+
+The cat's row now reads `[0.8, 0.6, 0.1]`. The numerator is still $e^{0.8}$, but $e^{0.6}$ replaces $e^{0.2}$ in the denominator. The cat caption still wins, now with 43.2% instead of 48.9%.
+
+Read down the bicycle caption's column. The scores go from `[0.2, 0.7, 0.1]` to `[0.6, 0.7, 0.1]`. The numerator is $e^{0.7}$ for the bicycle image. You need a fresh denominator from this column. Transposing the row probabilities won't work.
+
+| Query → target | Loss before | Loss after |
+| --- | ---: | ---: |
+| Cat image → cat caption | 0.716 | 0.840 |
+| Bicycle caption → bicycle image | 0.768 | 0.898 |
+
+Try the reverse search, starting with the cat caption. Column 1 doesn't contain the edited cell, so its loss is still 0.716.
+
+Three rows and three columns give six searches. None changes its top result. Only the row and column containing the new 0.6 have higher losses.
+{: .keypoint }
+
+CLIP's symmetric cross-entropy is the mean of those six query losses. For a batch of $N$ pairs, write $u_i$ and $v_j$ for the normalized image and text vectors. Dividing their cosine similarity by the temperature gives the logit $s_{ij}=u_i^\top v_j/\tau$ that goes into softmax. First average over the $N$ rows:
 
 $$L_{I\to T}=-\frac{1}{N}\sum_{i=1}^{N}\log\frac{\exp(s_{ii})}{\sum_{j=1}^{N}\exp(s_{ij})}.$$
 
-The column objective swaps queries and candidates; $L=(L_{I\to T}+L_{T\to I})/2$. This is the paper's symmetric cross-entropy objective. The [official implementation](https://github.com/openai/CLIP/blob/main/clip/model.py) exponentiates a learned logit scale, corresponding to $1/\tau$ here.
+Swap queries and candidates to get the column mean $L_{T\to I}$, then take $L=(L_{I\to T}+L_{T\to I})/2$. In our batch, the loss rises from 0.726 to 0.768. The [official implementation](https://github.com/openai/CLIP/blob/main/clip/model.py) exponentiates the learned `logit_scale` to get $1/\tau$.
 
-For row 1 at $\tau=1$, the paired probability is about 0.489 and its loss about 0.716. Set the lab above to τ = 1.00 with the cat image selected to see the same 48.9% and 0.716; the script below prints the row-1 probabilities and the batch symmetric loss:
+What if we only ask whether the cat image matches the cat caption? We can compute a loss from the 0.8 alone. Changing the neighboring score won't affect that term. The [SigLIP note](siglip.en.md) uses this batch to explain pairwise sigmoid loss before turning to SigLIP 2.
+
+To check the original row probabilities and symmetric batch loss, run these commands from the repository root:
 
 ```bash
 python 00-foundations/code/multimodal_math.py
 python 00-foundations/code/multimodal_math.py --torch
 ```
 
-The first needs no PyTorch. The second checks the same scores with PyTorch, then updates toy vectors. **It demonstrates loss and gradients, not training a real CLIP model.**
+The first command needs no PyTorch. The second uses PyTorch to check the same scores, then updates toy vectors to demonstrate gradients without training a CLIP model.
 
 ## Three easy mistakes
 
-First clarify “unlabeled”: CLIP does not require a human class ID for each image, but image–text pairing is supervision. Noisy web descriptions are not arbitrary text without a learning target. Natural-language supervision relaxes fixed categories while making pair quality part of the training problem. [CLIP paper](https://arxiv.org/abs/2103.00020)
+[CLIP](https://arxiv.org/abs/2103.00020) doesn't need people to assign every image a class ID from a fixed list. The supervision comes from which pairs land on the diagonal. Web captions can be noisy, and even perfectly good captions can cause trouble.
 
-1. **“Every other pairing is wrong.”** That is the single-positive target assignment, not a real-world guarantee. The duplicate-caption setting uses two cat images, each matching both identical cat captions, while the target accepts only one. Equal scores split probability, so each approaches at most 0.5 and the image-to-text pair loss cannot reach 0. The other valid caption becomes a false negative. This is separate from the wrong-score scenario where a cat image favors a bicycle caption.
-2. **“Gradient accumulation enlarges the contrastive pool.”** If each microbatch scores only its own candidates, cross-microbatch pairs never enter the denominator. Accumulation does not add them automatically; cross-device candidate sharing also requires an explicit implementation.
-3. **“Lower temperature is always better.”** It makes the highest score more decisive, including when that score is wrong. Temperature cannot repair incorrect pair labels.
+1. Is every negative a mismatch? Choose “Two identical cat captions.” Two cat photos now have identical captions. Row 1 reads `[0.8, 0.8, 0.1]`. At $\tau=1$ each cat caption gets 40.1%. Even as the coffee caption's share goes to zero, the tied captions can only split the mass equally. Only one counts as correct. The other is a **false negative**, and the row loss can't fall below $\log 2$.
+2. Will a lower temperature fix a mistake? In “Cat image favors bicycle,” row 1 reads `[0.2, 0.8, 0.1]`. This time the scores are in the wrong order. Lowering the temperature gives the bicycle caption an even larger share. It can't reverse the ranking or fix the labels in the previous example.
+3. Does gradient accumulation add candidates? If you score only within each microbatch and the cat and bicycle are in different ones, the bicycle caption never enters the cat's denominator. Adding gradients later won't put it there. Sharing candidates across devices also requires an explicit exchange.
 
 ## Where zero-shot classification comes from
 
-CLIP learns to score images against paired captions. To classify an image, write each class as a caption. In the table, the cat image scores 0.8, 0.2 and 0.1 against the cat, bicycle and coffee captions. The first caption wins without training a three-way classifier.
+Return to the original first row. Turn the classes “cat,” “bicycle” and “coffee” into descriptions such as “a photo of a cat.” Run them through the text encoder to get class vectors. With the same scores of 0.8, 0.2 and 0.1 against the cat photo, the first class wins without training a three-way classifier.
 
-Encode candidate descriptions such as “a photo of a cat,” then compare them with the image. Zero-shot here means no weight update for the downstream classification task—not no pretraining or a guarantee that related concepts were unseen. See the [official CLIP example](https://github.com/openai/CLIP#zero-shot-prediction).
+In the [official zero-shot example](https://github.com/openai/CLIP#zero-shot-prediction), no labeled examples from the downstream task are used to update the weights. CLIP has already been pretrained and may well have seen related concepts.
 
-Original CLIP scores classes or pairs; **it does not generate an answer token by token**. To ask what the person on the left is doing, continue with [connecting vision to a language model](vision-to-language.en.md).
+What if you ask, “What is the person on the left doing?” The original CLIP can score possible answers. To generate one token by token, you still need to [connect vision to a language model](vision-to-language.en.md).
 
 ## What does a score of 0.88 mean?
 
-Back in the photo library, suppose “weekend train timetable” scores the timetable and the route map at `[2, 0]` (logits). Softmax gives the timetable a share of 0.881. Add a weekday timetable that also scores 2: with `[2, 0, 2]`, the weekend photo's share falls to about 0.468. Neither of the original scores changed. The same thing happens in the other direction when you match a bicycle photo against a list of captions.
+Back in your photo library, suppose “weekend train timetable” gives the timetable and route map logits of `[2, 0]`. Softmax gives the timetable a share of 0.881. Raise the map's score to 1 and the timetable still wins, but its share drops to 0.731.
 
-This invented softmax example shows candidate-list dependence, not an “88% chance of identifying the real object correctly.” Rejection and confidence thresholds require calibration under a fixed protocol, especially when none of the candidates fits.
+Reset the map's score to 0. Now add a weekday timetable that also scores 2. With `[2, 0, 2]` the weekend photo's share falls to about 0.468, even though neither original score changed. Adding another caption to a list of candidates for a bicycle photo changes the denominator in just the same way.
 
-CLIP's text branch produces text vectors, but cross-modal training does not establish suitability for every text–text task. For sentence retrieval, compare against a dedicated text-embedding baseline on the target data. Being able to compute cosine does not establish that cosine captures the semantics you need.
+That 0.881 is a share of a particular candidate list, not an 88% chance of getting the answer right. Softmax allocates 100% even when none of the candidates fits. To set a confidence threshold for rejecting all matches, keep the candidate selection and evaluation rules fixed during calibration.
+
+What if the query and candidates are all sentences? You can compute cosines between CLIP text vectors, but training compared text with images. To find out whether the cosines capture the similarity you need, compare CLIP with a dedicated text embedding model on your retrieval data.
 
 Once you've found the right timetable, [give the photo to a visual language model](vision-to-language.en.md#timetable-answer) and ask for the last departure.

@@ -53,8 +53,10 @@ flowchart TD
     T --> R[Environment and reward: assemble valid groups]
     R --> Q[Queue and data state]
     Q --> L[Learner: loss, backward, optimizer]
-    L --> W[Publish consistent next-version weights]
-    W --> G
+    L --> W[Learner produces new weights, e.g. v11]
+    W -->|Sync weights| D{Shards and caches ready?}
+    D -->|Yes| G
+    D -->|No| H[Keep the new version off this group]
 ```
 
 Data flow toward learning; updated weights return toward generation. The first update takes v10 to v11; subsequent cycles use the newly published policy. Computing v11 in the learner does not establish that every generation worker has received v11. A synchronization protocol sits between those events. The completed answers R1–R4 remain v10 data; publishing new weights does not change their origin.

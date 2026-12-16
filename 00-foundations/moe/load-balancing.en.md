@@ -4,9 +4,13 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-Top-k controls how many experts each token uses, not how many tokens each expert receives. Eight tokens can all choose the same two experts and leave the rest idle. Load balancing addresses that second problem.
+Eight tokens, two experts, four slots each. Will they all fit?
 
-Separate three questions: how much capacity to allocate, how training encourages balance, and where to aggregate the statistics. A histogram over the whole batch can hide a very different pattern within individual sequences.
+Suppose the router picks one expert per token. Six go to expert 0 and two to expert 1. Two assignments won't fit, even though two slots are free. They're on the wrong expert.
+
+**Top-k limits how many experts a token picks, not how often an expert gets picked.** Even with top-2 routing in a larger pool, all eight tokens could choose the same pair and leave the other experts idle.
+
+We could reserve more slots or train the router to spread out the work. To tell whether either helped, we also need to decide where to count: two sequences that each use a single expert can look perfectly balanced together.
 
 ## Why a few experts can keep getting busier {#left-alone-it-collapses}
 
@@ -18,11 +22,17 @@ Below is a toy simulation; switch between the three approaches and watch the loa
 
 ## Capacity factor: how many tokens an expert may take
 
-In Switch top-1 routing, capacity factor sets the token-slot cap per expert, helping plan compute and buffers. It does not guarantee equal runtime on every device:
+Take the 6 : 2 split from the opening example. In [Switch Transformer’s top-1 routing](https://www.jmlr.org/papers/volume23/21-0998/21-0998.pdf#page=5), each expert gets the average load multiplied by a capacity factor (CF):
 
 $$C = \frac{T}{N}\cdot\mathrm{CF}$$
 
 $T$ counts tokens participating in routing, $N$ is the expert count, CF is the capacity factor, and $C$ is the slot budget per expert. Allocating integer slots also requires an implementation-specific rounding rule.
+
+Here $T=8$ and $N=2$. Raising CF from 1 to 1.5 takes each expert from four slots to six. A dot marks a used slot, a dashed outline an empty one, and a cross an assignment that didn't fit. The counts on the right show requests / capacity.
+
+<!-- widget:sketch-slots -->
+
+Adding slots leaves four of twelve unused. Routing four tokens to each expert instead fits the original eight slots, but changes which experts run and can change the answer. Even equal token counts don't guarantee equal runtime on each device.
 
 Switch skips overflowing expert branches while tokens continue through the residual path. A small CF saves slots but may drop more branches; a large CF reduces overflow but can leave more empty slots. Choose it with routing and throughput measurements. Dropless implementations keep expert assignments but still need load and buffer management. The top-1 formula is not a universal capacity definition for top-k implementations.
 
@@ -48,7 +58,9 @@ Take two sequences of four valid tokens, two experts, and top-1 routing. Set the
 | Sequence B | `[0.1, 0.9]` | `[0, 4]` | `[0.1, 0.9]` |
 | Combined batch | Four of each kind | `[4, 4]` | `[0.5, 0.5]` |
 
-The batch is balanced, yet A only uses expert 0 and B only uses expert 1. The auxiliary loss above is `1.0` over the combined batch. Computing it separately for each sequence and then averaging gives `1.8`. These are different constraints, not two ways of calculating the same number.
+Across the batch, each expert gets half the assignments and a mean probability of 0.5, so the loss is $2(0.5^2+0.5^2)=1.0$. On A alone, all four tokens pick expert 0, giving $2(1\times0.9+0\times0.1)=1.8$. B swaps the experts and gives the same 1.8.
+
+**Pool first and the loss is 1.0. Average the two losses and it's 1.8.** Pooling hides the fact that each sequence used just one expert.
 
 Local skew is not automatically a defect. If the sequences come from different domains, it may reflect useful specialization. Forcing every short sequence toward uniform routing restricts that freedom; looking only at global statistics can miss extreme concentration within one sequence. Choose the scope against model quality and system load, rather than increasing the coefficient until every histogram looks flat.
 
@@ -68,6 +80,8 @@ $S_t$ is the selected set. Here $p_{t,i}$ is normalized over **all $N$ routed ex
 For four experts, four tokens, and top-2, suppose the selected sets are `{0,1}`, `{0,1}`, `{0,2}`, and `{1,3}`. Counts are `[3,3,1,1]`; dividing by eight gives `[0.375,0.375,0.125,0.125]`. Dividing by four instead makes the fractions sum to two and adds a factor of $K$ if the rest of the formula is unchanged.
 
 [DeepSeek-V3 §2.1.2, equations 17–20](https://arxiv.org/html/2412.19437v1#S2.SS1.SSS2) absorbs $N$ into $f_i=Nq_i$ and forms $P_i$ from sigmoid affinities normalized over all routed experts. Its auxiliary statistic is written using top-k of the original affinities; bias-adjusted dispatch has a separate formula. Check which selection each implementation uses rather than assuming every `topk` is identical. Our teaching code has neither bias nor device-group restrictions.
+
+Check the counts above: $q=[0.375,0.375,0.125,0.125]$ sums to 1. In the paper's notation, $f=Nq=[1.5,1.5,0.5,0.5]$ sums to 4. Here 1.5 means one and a half times the load under uniform routing, not a probability.
 
 ### Why not minimize squared count errors directly? {#balance-gradient}
 

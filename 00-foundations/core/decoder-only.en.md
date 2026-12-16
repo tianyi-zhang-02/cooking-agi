@@ -280,7 +280,9 @@ A common decoder-only generation loop takes its next-token scores from `logits[:
 | Logits index | Last position, C | Predict after the actual prefix |
 | Loss mask | Score only target positions | Exclude padding from training or evaluation loss |
 
-A common position-ID construction is `attention_mask.cumsum(-1) - 1`, with a legal placeholder assigned to padded positions. Valid tokens then start at zero. **This is not a universal model interface:** multimodal positions, cached prefixes, and specialized serving engines may require different handling.
+In the padded row, C sits at tensor index 4 but is only the third word. One common way to compute positions is `attention_mask.cumsum(-1) - 1`. It gives `[-1, -1, 0, 1, 2]`. Replace the first two entries with legal placeholders and A, B, C have position IDs 0, 1, 2. With those IDs, RoPE rotates C at position 2. To predict what comes next, we still read logits at tensor index 4.
+
+**This is not a universal model interface.** Multimodal positions, cached prefixes and specialized serving engines may need different handling.
 
 <details markdown="1">
 <summary>Check “last position” against “last valid token” in code</summary>

@@ -128,7 +128,98 @@
     return [grid, result, guide('plot-ray', say('闪电鳐', 'Lightning ray'), hint[stage])];
   }
 
+  function norm(method) {
+    const batch = method === 'BatchNorm';
+    const rms = method === 'RMSNorm';
+    const grid = box('plot-axis', label('', ''), label('', say('特征 1', 'Feature 1')), label('', say('特征 2', 'Feature 2')));
+    const samples = [[1, 3], [0, 7]];
+    samples.forEach((row, sample) => {
+      grid.append(label('', say('样本 ', 'Sample ') + (sample + 1)));
+      row.forEach((value, feature) => {
+        const selected = (batch ? feature : sample) === 0;
+        grid.append(label(selected ? 'plot-blue' : 'plot-cut', String(value)));
+      });
+    });
+    const pair = batch ? samples.map(row => row[0]) : samples[0];
+    const center = rms ? 0 : (pair[0] + pair[1]) / 2;
+    const divisor = Math.hypot(pair[0] - center, pair[1] - center) / Math.SQRT2;
+    const expression = rms ? '1 ÷ √5 ≈ ' : '(1 − ' + center + ') ÷ ' + decimal(divisor) + ' = ';
+    const result = box('plot-mix-result', label('plot-number', expression + decimal((1 - center) / divisor)));
+    const hint = batch ? say('竖着看。1 比这列的均值 0.5 大，所以结果是正的。', 'Read down. The 1 is above the column mean of 0.5, so the result is positive.')
+      : rms ? say('还是看第一行。这次没减均值，所以 1 除完还是正的。', 'Same row, but no subtraction. Dividing by the root mean square keeps the sign.')
+        : say('横着看。1 比这行的均值 2 小，所以结果是负的。', 'Read across. The 1 is below the row mean of 2, so the result is negative.');
+    return [grid, result, guide('plot-pencil', say('泡芙', 'Puff'), hint)];
+  }
+
+  function skip(slope) {
+    const incoming = box('plot-nodes', label('plot-blue', '∂L/∂y = 1'));
+    const paths = box('plot-nodes', label('plot-blue', say('直通：1', 'Skip: 1')),
+      label('plot-teal', 'f′ = ' + decimal(slope)));
+    const total = box('plot-nodes', label('plot-blue', '∂L/∂x = ' + decimal(1 + slope)));
+    const hint = slope === -1 ? say('两路一加，刚好抵消。直通的那份 1 还在。', 'The skip still contributes 1. The branch cancels it exactly.')
+      : slope === 1 ? say('两路同号，梯度翻倍。再过一层相同的，就变成 4。', 'Both contributions are positive. The gradient doubles here and reaches 4 after another identical layer.')
+        : say('分支传回 −0.2，和直通的 1 相加，还剩 0.8。', 'The branch sends back −0.2. Add the 1 from the skip and 0.8 reaches the input.');
+    return [incoming, wires([[50, 25, 'plot-blue'], [50, 75, 'plot-teal']]), paths,
+      wires([[25, 50, 'plot-blue'], [75, 50, 'plot-teal']]), total, box('plot-readout', hint)];
+  }
+
+  function direction(unit) {
+    const score = unit ? Math.SQRT1_2 : 2;
+    const canvas = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    canvas.setAttribute('viewBox', '0 0 280 180');
+    canvas.setAttribute('class', 'plot-direction');
+    canvas.setAttribute('aria-hidden', 'true');
+    function mark(tag, style, attributes, text = '') {
+      const node = document.createElementNS(canvas.namespaceURI, tag);
+      node.setAttribute('class', style);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      node.textContent = text;
+      canvas.append(node);
+    }
+    const origin = 64, baseline = 144, scale = 60;
+    const end = origin + scale * score, height = baseline - scale * score;
+    mark('path', 'plot-cut', {d: 'M64 10V144H260'});
+    mark('line', 'plot-blue plot-projection', {x1: end, x2: end, y1: height, y2: baseline});
+    mark('line', 'plot-blue', {x1: origin, x2: end, y1: baseline, y2: height});
+    mark('circle', 'plot-blue', {cx: end, cy: height, r: 3});
+    mark('text', 'plot-blue', {x: end + 7, y: height + 3}, unit ? 'a / ‖a‖' : 'a');
+    mark('line', 'plot-teal', {x1: origin, x2: origin + scale, y1: baseline, y2: baseline});
+    mark('circle', 'plot-teal', {cx: origin + scale, cy: baseline, r: 3});
+    mark('text', 'plot-teal', {x: origin + scale + 8, y: baseline - 9}, 'b = q');
+    for (const tick of [0, 1, 2]) mark('text', 'plot-cut', {x: origin + scale * tick, y: baseline + 20, 'text-anchor': 'middle'}, tick);
+    const result = box('plot-mix-result', label('plot-blue', (unit ? 'a ≈ ' : 'a = ') + decimal(score)), label('plot-teal', 'b = 1'));
+    const hint = unit ? say('把 a 缩到长度 1，虚线就落在 1 左边。b 本来就是单位向量，和 q 完全重合。', 'After scaling a to unit length, its projection falls short of 1. The unit vector b still coincides with q.')
+      : say('沿虚线往下看，a 在横轴上投到了 2。它虽然偏了 45°，但够长，点积还是赢了。', 'Follow the dashed line down to 2. Even at a 45° angle, a is long enough to win on dot product.');
+    return [canvas, result, box('plot-readout', hint)];
+  }
+
+  function slots([first, capacity]) {
+    const loads = [first, 8 - first];
+    const grid = box('plot-slots');
+    let overflow = 0;
+    loads.forEach((load, index) => {
+      const row = box('plot-slot-row');
+      for (let slot = 0; slot < Math.max(load, capacity); slot++) {
+        if (slot >= capacity) overflow++;
+        row.append(label(slot >= capacity ? 'plot-negative' : slot < load ? 'plot-blue' : 'plot-cut',
+          slot >= capacity ? '×' : slot < load ? '●' : ''));
+      }
+      row.setAttribute('aria-hidden', 'true');
+      grid.append(label('', say('专家 ', 'Expert ') + index), row, label('plot-number', load + ' / ' + capacity));
+    });
+    const unused = capacity * 2 - (8 - overflow);
+    const result = say('溢出 ' + overflow + ' 次，空着 ' + unused + ' 个槽位。', overflow + ' assignments dropped, ' + unused + ' slots unused.');
+    const hint = overflow ? say('专家 1 还有空位，但路由选的是专家 0。', 'Expert 1 has room, but the router chose expert 0.')
+      : first === 4 ? say('换两个 token 的去向，原来的 8 个槽位就够了。', 'Routing two tokens differently makes the original eight slots enough.')
+        : say('去向没变。给两边各加两个槽位，专家 1 这边就空了四个。', 'Same routing. Giving both experts two extra slots leaves four empty on expert 1.');
+    return [grid, guide('plot-octopus', say('八爪领航员', 'Octopus'), result + ' ' + hint)];
+  }
+
   const plots = {
+    norm: {draw: norm, choices: ['LayerNorm', 'BatchNorm', 'RMSNorm'].map(method => [method, method])},
+    skip: {draw: skip, choices: [['f′ = −0.2', -0.2], ['f′ = −1', -1], ['f′ = 1', 1]]},
+    direction: {draw: direction, choices: [[say('点积', 'Dot product'), false], [say('余弦相似度', 'Cosine similarity'), true]]},
+    slots: {draw: slots, choices: [['6 : 2', [6, 4]], [say('增加容量', 'Add slots'), [6, 6]], [say('改成 4 : 4', 'Route 4 : 4'), [4, 4]]]},
     row: {draw: attentionRow, choices: [[say('头 A', 'Head A'), 'A'], [say('头 B', 'Head B'), 'B'],
       [say('A · 不遮住', 'A · No mask'), 'open'], [say('A · 设为 0', 'A · Score 0'), 'zero']]},
     heads: {draw: heads, choices: [['MHA', 8], ['GQA', 2], ['MQA', 1]], initial: 1},

@@ -51,7 +51,9 @@ The paper reports DeepSeekMoE 16B matching LLaMA2 7B with about 40% of the compu
 
 ## Not everyone does this
 
-| Model | Routed experts per layer | Experts per token | Shared expert |
+In the [DeepSeek-V3 configuration](https://arxiv.org/html/2412.19437v1#S4.SS2), “pick eight” doesn't mean “run eight.” With the three matrices above, each expert has $3\times7168\times2048=44{,}040{,}192$ weights. Every token also goes through a shared expert of the same width. That's nine sets of weights, or 396,361,728 active expert weights in one layer, excluding routing and attention.
+
+| Model | Routed pool per layer | Routed per token | Additional shared experts |
 | --- | --- | --- | --- |
 | DeepSeek-V3 | 256 | 8 | 1 |
 | Original Qwen3-235B-A22B / 30B-A3B | 128 | 8 | none |

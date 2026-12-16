@@ -111,6 +111,15 @@ records[0]["status"] = "deleted"
 assert current_memories(records, "demo", "meetings", 6) == []
 ```
 
+Halfway through the code, `records[1]["observed"] = 4` changes one fact about the example. The trip still starts on day 3, but the notice arrives on day 4 instead of day 1. Replay the same meeting request twice:
+
+| Meeting date | Messages available | Schedule |
+| --- | --- | --- |
+| Day 3 | Through day 3 | No notice yet: keep `usual` |
+| Day 3 | Through day 4 | Trip now known: use `trip` |
+
+Judging the first decision against the second row would require the system to know about the trip a day early.
+
 This covers authorized records with resolved scope and acyclic override relationships. Production systems must reject cross-user overrides, cycles, and ambiguous conflicts. Database access must enforce user isolation rather than trusting a caller-provided `user` string. The code makes one error-prone temporal rule checkable; it does not solve all memory problems.
 
 Here `status` still reflects the current state. `known_at` excludes records received too late; it does not reconstruct every historical version. Replaying an old decision requires a state snapshot that may legitimately be retained, not renewed access to content the user asked to delete. The deletion tests below must continue to enforce current permissions.

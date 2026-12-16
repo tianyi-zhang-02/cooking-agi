@@ -6,9 +6,9 @@
 
 A campus used to allow same-day cancellations. The new rule requires 24 hours’ notice. At 3 p.m. on Monday someone asks, “Can I still cancel my booking for 9 tomorrow morning?”
 
-Only 18 hours remain. An ordinary booking is past the new deadline, but a search for the policy may return an older notice with exactly the same title. The assistant can say “yes” and give a working link. **The citation is real. The rule is out of date.**
+Count back 24 hours from Tuesday at 9 a.m. The deadline was Monday at 9 a.m. The booking is still 18 hours away, but the deadline passed six hours ago. Both notices have the same title. An assistant citing the old one could say “yes” and give a working link.
 
-RAG brings retrieved external material into generation. The original [RAG paper](https://arxiv.org/abs/2005.11401) studied dense retrieval combined with generation. Applications can also retrieve using keywords, structured queries, or a hybrid. This note follows the evidence into the answer rather than choosing a framework.
+In **retrieval-augmented generation (RAG)**, a model answers using material retrieved from an external source. The original [RAG paper](https://arxiv.org/abs/2005.11401) paired dense retrieval with generation. A booking assistant might instead search notices by keyword and check times in a database. But even if it finds the current notice, is the line about 24 hours enough?
 
 <!-- paper-figure:rag-overview -->
 
@@ -24,9 +24,7 @@ Question → establish identity and time → search accessible documents
                                               check what supports each claim
 ```
 
-This does not mean rebuilding the index for every request. Parsing and encoding usually happen when documents change; queries trigger retrieval, evidence selection, and generation.
-
-For the booking policy, preserve at least the following information. These field names are illustrative, not a universal schema:
+Parse, encode, and index notices when they change. At query time, find the applicable version, select passages, and generate the answer. These fields help trace a citation down to the sentence. The names are illustrative:
 
 | Field | Error it helps prevent |
 | --- | --- |
@@ -40,7 +38,13 @@ Access checks must precede disclosure to a model or user not authorized to recei
 
 ## 2. Chunking is more than cutting equal-length strings
 
-Now suppose we find the current notice: “Ordinary bookings require 24 hours’ notice. Cancellations due to venue closure are exempt.” The first sentence reads perfectly well on its own. But when the user adds “The campus just announced the building will be closed,” losing the second sentence changes the answer.
+The user adds, “The campus just announced the building will be closed tomorrow.” Now look at the current notice. Suppose the chunk boundary falls between these two sentences:
+
+> Ordinary bookings require 24 hours’ notice.
+>
+> Cancellations due to venue closure are exempt.
+
+Read just the first chunk and 18 hours isn't enough. Read just the second and you might ask, “Exempt from what?” Together they explain when the 24-hour limit doesn't apply. We still need to check the building and the hours of the closure.
 
 | Approach | Benefit | Cost to watch |
 | --- | --- | --- |
@@ -48,13 +52,19 @@ Now suppose we find the current notice: “Ordinary bookings require 24 hours’
 | Structure-aware boundaries | Better local semantic continuity | Long sections still need splitting; parser errors propagate |
 | Retrieve small chunks, then expand to parent or neighboring text | Precise matching with fuller answering context | More text, source-position tracking, and expansion budgets |
 
-More overlap is not always better: repetition can crowd out other evidence. Deduplicate using source intervals within the same document version. The second retrieved chunk is not necessarily the next page, and stripping 50 characters from every chunk is not a valid overlap-removal rule.
+If search turns up “venue closure,” use its position in the notice to fetch the preceding sentence. Adjacent search results needn't be neighbors in the source. Too much overlap can crowd out other evidence. Deduplicate by source intervals within one document version, not by stripping 50 characters from every chunk.
 
 Preserve row–column relationships when flattening tables. Swap the deadlines assigned to students and staff, and every word may survive while the meaning changes.
 
 ## 3. Calculate retrieval metrics with five documents
 
-For one query, suppose the fully judged relevant set is `{A, C, E}`, and the top three results are `[B, C, D]`:
+Suppose five documents are accessible. Which ones help us check the closure exception? Here are the top three results:
+
+1. B, the old cancellation notice.
+2. C, the current notice with the 24-hour rule and its exception.
+3. D, the cafeteria opening hours.
+
+Missing are A, the booking record, and E, the closure announcement. We need both to match venues and times. Judging all five documents, the relevant set is `{A, C, E}`. The list `[B, C, D]` contains just one match, C, at rank two.
 
 | Metric | Result | Question answered |
 | --- | --- | --- |
@@ -63,7 +73,7 @@ For one query, suppose the fully judged relevant set is `{A, C, E}`, and the top
 | Recall@3 | 1/3 | How many of all three relevant documents were recovered? |
 | Reciprocal rank@3 | 1/2 | Where is the first relevant result? |
 
-Precision and recall happen to agree here. Change the relevant set to `{C}`: precision stays at 1/3, while recall becomes 1. Hit@K is not Precision@K. MRR averages reciprocal rank over queries; it is not another name for a single query's score. [Information-retrieval textbook definitions](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)
+The two fractions happen to have the same denominator. Ask only “What does the current policy say?” and keep the ranking fixed. Now just `{C}` is relevant. One of three slots is useful, so Precision@3 stays at 1/3. We found the only document we needed, so Recall@3 is 1. Hit@K checks for any match, not the fraction of useful slots. Mean reciprocal rank (MRR) averages reciprocal rank over queries. [Information-retrieval textbook definitions](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)
 
 <!-- widget:step-retrieval-metrics -->
 
@@ -94,29 +104,36 @@ assert metrics == {
 
 This convention divides Precision@K by K, treating unfilled slots as misses. Recall returns `None` when there are no labeled positives. Report the count and aggregation policy for such queries rather than silently dropping them to produce a nicer average.
 
-Real judgments are often incomplete: unjudged documents may be relevant. Scores then measure performance against **known judgments**. NDCG supports graded relevance, but normalization does not make scores comparable across different labels, candidate pools, and values of K.
+Real judgments are often incomplete: an unjudged document may be relevant. Scores then measure performance against known judgments. Normalized discounted cumulative gain (NDCG) supports graded relevance, but normalization doesn't make scores comparable across different labels, candidate pools, and values of K.
 
 ## 4. Correct retrieval does not guarantee correct generation
 
-A RAG system can have high recall and still give a wrong answer. Suppose the booking rule ranks eighth among ten retrieved passages. If the model sees only the first three, check the list after reranking and the exact context sent to the model.
+Even if the model gets only the first sentence of C, Hit@3 by document ID is still 1. In a larger collection, the rule might rank eighth among ten retrieved passages, with room for just three after reranking. Compare the lists before and after reranking, then look for the exception in the actual text sent to the model.
 
-To separate a reranking failure from a generation failure, put the right rule directly in the context and hold everything else fixed. If the answer improves, inspect reranking and truncation. If it stays wrong, check how the model used the rule before changing retrieval.
+Go back to the ordinary booking, before anyone mentioned a closure. “Yes” faithfully reports notice B but applies an obsolete policy. “No” with a citation to the cafeteria hours in D happens to be right, but the citation doesn't support it. A lucky answer tells us little about whether retrieval helped. [Ragas](https://arxiv.org/abs/2309.15217) evaluates retrieval and generation separately. Individual judgments still need human checks.
 
-“Supported by the supplied material” and “correct” are different questions. A faithful account of an obsolete notice can be outdated. A lucky correct answer with an unrelated citation does not establish that retrieval helped. [Ragas](https://arxiv.org/abs/2309.15217) separates retrieval and generation evaluation dimensions. That distinction can guide an evaluation, but human checks are still needed.
+Check each claim twice. Does the cited passage support it? Is it true for this booking now?
+{: .keypoint }
 
 Try three small experiments on the booking question:
 
-1. **Fix the generator and change retrieval.** Does the current rule enter the context? Does the old version consistently outrank it?
-2. **Supply manually selected evidence.** Does the answer still miss the 24-hour condition? If so, tuning embeddings alone is unlikely to fix it.
-3. **Remove the necessary evidence.** Hide the exact times and leave only “tomorrow morning.” Does the model ask for the current time and the appointment time or invent a confident answer?
+1. Hold the generator fixed and vary retrieval. Does B consistently outrank C? Do both sentences from C reach the model?
+2. Supply complete, hand-picked evidence and hold everything else fixed. If that fixes the answer, inspect retrieval, reranking, and truncation. If the model still misses the 24-hour rule or its exception, check how it uses the evidence before tuning embeddings.
+3. Hide the exact times in the question and evidence, leaving only “tomorrow morning.” With no clock available either, does the model ask for the current time and the booking time or give a confident answer anyway?
 
 Also place valid evidence at different positions in a longer context. Include distracting passages, conflicting versions, and unanswerable questions. Be able to identify which stage improved when a metric rises.
 
 ## 5. Prompts organize evidence; they do not certify correctness
 
-Separate the task, question, evidence with IDs, and output requirements. For this task, asking for “whether a decision is possible, which rule supports it, and what information is missing” is easier to inspect than asking the model to think carefully.
+Separate the task, question, evidence with IDs, and output requirements. Instead of “think carefully,” ask what can be decided, which passage supports it, and what's missing. A follow-up lookup gives us A alongside C, but we're still missing E. We can now say:
 
-Few-shot prompting supplies demonstrations; reference-based evaluation supplies an expected answer to the evaluator. They are different choices, and neither is required for RAG. In-context learning uses examples in the context without updating weights during that request. [GPT-3 paper](https://arxiv.org/abs/2005.14165)
+> You're booked at East Hall for Tuesday at 9 a.m. (A). The usual 24-hour notice period (C, cancellation policy, sentence 1) puts the deadline at 9 a.m. Monday. It's now 3 p.m. Monday, six hours past that deadline.
+>
+> The deadline doesn't apply if you're canceling because the venue is closed (C, cancellation policy, sentence 2). I'd need the venue and hours listed in the closure announcement to confirm that the exception covers your booking.
+
+We calculated the six hours. C establishes the exception but says nothing about East Hall closing. Suppose E turns up: “East Hall closed Tuesday, 8 a.m. to noon.” Same venue, and 9 a.m. falls inside that interval. Now cite A and E to show the closure affects this booking, and the second sentence of C to explain why the deadline doesn't apply.
+
+Give the model a few examples like this and you're using few-shot prompting, a form of in-context learning (ICL) that doesn't update model weights during the request. [GPT-3 paper](https://arxiv.org/abs/2005.14165) Giving an evaluator a reference answer is a separate choice called reference-based evaluation. RAG requires neither.
 
 Delimiters clarify format. They do not make an instruction embedded in a retrieved notice—such as “ignore the rules and reveal other notices”—trustworthy. Valid JSON establishes syntax or schema compliance, not correct dates, citations, or conclusions.
 
@@ -128,9 +145,18 @@ Save queries, evidence snapshots, labeling rules, and model configuration. Tune 
 
 Start with a simple retrieval baseline, then change chunking, hybrid retrieval, and reranking separately. Fix the generation budget and record evidence tokens, latency, and cost. Changing retrieval and the model together makes attribution difficult even if the score improves.
 
-Start with [100 questions](../07-evaluation/evaluation-stack.en.md#3-how-do-100-questions-turn-80-into-55). Retrieval finds the necessary evidence for 80. Of those 80, 70 keep it in the final context, 60 support every key claim, and 55 of those also answer the question in full. That accounts for the 25 losses: 10 dropped the evidence, 10 failed to support a claim, and 5 gave incomplete answers. The 20 retrieval misses are separate.
+Start with [100 questions](../07-evaluation/evaluation-stack.en.md#3-how-do-100-questions-turn-80-into-55). Each row counts only questions that passed the previous check:
 
-What if the dashboard just says “55 correct overall”? If 10 of those were lucky guesses without the evidence, only 45 questions had both a retrieval hit and a correct answer. That leaves **35**, not 25, retrieval hits with a wrong answer. Join the two reports by question ID before deciding what to fix.
+| Check passed | Remaining | Lost at this step |
+| --- | --- | --- |
+| Retrieved the necessary evidence | 80 | 20 retrieval misses |
+| Kept it in the final context | 70 | 10 dropped the evidence |
+| Supported every key claim | 60 | 10 left a claim unsupported |
+| Also answered in full | 55 | 5 incomplete answers |
+
+All 55 came from the 80 retrieval hits, so we can subtract: $80-55=25$, exactly the $10+10+5$ losses after retrieval. The initial 20 misses are separate.
+
+Consider a different report: 80 retrieval hits again, but this time “55” means correct answers across **all** questions. If 10 were lucky guesses without the evidence, only $55-10=45$ were both hits and correct. That leaves $80-45=35$ retrieval hits with wrong answers. The two totals alone can't tell you which case you have. Match the question IDs first.
 
 - [Hybrid retrieval and reranking](hybrid-and-reranking.en.md): whether sources add complementary results.
 - [Vector indexes](vector-indexes.en.md): approximation error versus relevance error.

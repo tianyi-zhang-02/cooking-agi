@@ -80,11 +80,14 @@ Positive advantage clips only the upper side; negative advantage clips only the 
 
 ## Does a clipped token still have a gradient? {#clipped-token-gradients}
 
-Take a negative advantage of −1 and a clipping margin of 0.2. At a ratio of 0.6, PPO takes min(−0.6, −0.8) = −0.8, so pushing the ratio lower buys nothing. At 1.4 it takes min(−1.4, −1.2) = −1.4: making this action more likely still hurts. These are values of the objective we maximize. The loss in the table below has the opposite sign.
+Return to the addition problem. As the probability of “5” rises from 40% to 60%, the probability of “6” falls from 60% to 40%. For each possible sample, compute the loss the code minimizes, $L_t=-\ell_t$:
 
-For PPO clipping with a margin of 0.2 and a nonzero advantage, the local gradient with respect to the ratio is zero in two cases: positive advantage with a ratio above 1.2, or negative advantage with a ratio below 0.8. Computing `clamp` isn't enough. The `min` must actually select that flat branch.
+- Sample “5”: $\rho_t=0.6/0.4=1.5$ and the advantage is $0.6$. Then $L_t=-\min(0.9,0.72)=-0.72$. Nudging the probability near 60% changes the 0.9 term but leaves the 0.72 selected by `min` unchanged. The gradient is zero.
+- Sample “6”: $\rho_t=0.4/0.6=2/3$ and the advantage is $-0.4$. The actual ratio is already below 0.8. The `min` selects the term computed at the lower bound of 0.8, giving $L_t=-[0.8\times(-0.4)]=0.32$. This gradient is zero too.
 
-Fix the old probability at 0.5 and $\epsilon=0.2$. These are 4 separate sampled positions. Use the loss that code minimizes, $L_t=-\ell_t$:
+**What if the probability moves the other way?** To isolate the direction, switch to four independent sampled positions. Each has an old probability of 0.5. Use advantages of $\pm1$ as in the figure and keep $\epsilon=0.2$.
+
+Start with the two rows where the advantage is $-1$. At a current probability of 0.3 the ratio is $0.3/0.5=0.6$, so the objective takes $\min(-0.6,-0.8)=-0.8$. Pushing the ratio lower buys nothing. At 0.7 the ratio is $0.7/0.5=1.4$, so the objective takes $\min(-1.4,-1.2)=-1.4$. Making this action more likely still hurts. The loss column flips the signs of these objective values.
 
 | Current probability | Ratio | Advantage | $L_t$ | Gradient with respect to current log-probability |
 |---|---|---|---|---|
@@ -93,7 +96,18 @@ Fix the old probability at 0.5 and $\epsilon=0.2$. These are 4 separate sampled 
 | 0.3 | 0.6 | −1 | +0.8 | **0**: the unfavorable token is already much less likely |
 | 0.7 | 1.4 | −1 | +1.4 | **+1.4**: an unfavorable token became more likely; correct it |
 
-All 4 ratios lie outside the interval; only 2 terms have zero gradient. These derivatives are with respect to the **selected log-probability**, not directly to a logit or model parameter. Backpropagation through the rest of the model still follows. Old log-probabilities and advantages are fixed during this update.
+All four ratios lie outside the interval, but only two terms have zero gradient. With a nonzero advantage, the local derivative with respect to the ratio vanishes in just two cases: positive advantage with a ratio above 1.2, or negative advantage with a ratio below 0.8. Computing `clamp` isn't enough. The `min` must actually select the flat branch.
+
+Why is the last gradient $+1.4$ rather than $+1$? The table differentiates with respect to the selected token's current **log-probability**, denoted by $u$. The old log-probability $u_{\rm old}$ and the advantage are fixed during this update. The last row uses the unclipped branch, so:
+
+$$
+\begin{aligned}
+\rho_t&=e^{u-u_{\rm old}}, & \frac{\partial\rho_t}{\partial u}&=\rho_t,\\
+L_t&=-\rho_t\hat A_t, & \frac{\partial L_t}{\partial u}&=-\hat A_t\rho_t.
+\end{aligned}
+$$
+
+Substituting the last row gives $-(-1)\times1.4=+1.4$. The second row gives $-(+1)\times0.6=-0.6$ by the same calculation. Gradients with respect to logits or model parameters require backpropagating further.
 
 <details markdown="1">
 <summary>Check all 4 cases in PyTorch</summary>
@@ -142,7 +156,7 @@ Not every implementation uses a KL penalty or entropy bonus; check the actual co
 The [CPU teaching script](../code/policy_gradient_checks.py) tests both mechanisms separately:
 
 - **Other losses:** current probabilities are 0.7/0.3, both old and Reference probabilities are 0.5/0.5, and the first action has advantage +1. Add $0.1\,\mathrm{KL}(\pi\|\pi_{\rm ref})$ to the policy loss and subtract $0.01H(\pi)$. With respect to the first action's logit, the policy gradient is 0 but the total gradient is about 0.0196. This toy uses **exact KL summed over both actions**, not a sampled KL estimator.
-- **Shared parameters:** two different prompts use the same scalar logit for their selected action. Both current probabilities are 0.7 and old probabilities are 0.5, with advantages +1 and −1. The first term is flat; the second is not. Their mean has gradient 0.21 with respect to the shared logit, so an update still lowers the first action's probability.
+- **Shared parameters:** two different prompts use the same scalar logit $z$ for their selected action. Both current probabilities are $p=\sigma(z)=0.7$ and old probabilities are 0.5, with advantages +1 and −1. These are the first and last rows of the table: the log-probability gradients are 0 and 1.4. Since $d\log p/dz=1-p$, the mean loss has gradient $(0+1.4)(1-0.7)/2=0.21$ with respect to the shared logit. An update still lowers the first action's probability.
 
 </details>
 

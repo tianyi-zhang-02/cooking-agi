@@ -96,7 +96,7 @@ $$
 
 We also assume the reward mechanism conditional on the action has not changed. This is an exact expectation identity for a single stochastic decision; finite-sample estimates still have error.
 
-The following synthetic log deliberately contains 45 A actions and 5 B actions, matching the expected proportions for easy arithmetic. Real samples need not have those counts.
+The following synthetic log deliberately contains 45 A actions and 5 B actions, matching the expected proportions for easy arithmetic. Real samples need not have those counts. The 45 A observations carry a total weight of $45\times5/9=25$. The 5 B observations carry just as much: $5\times5=25$. Each action now accounts for half the weight, giving a reward estimate of $(25\times1+25\times3)/50=2$.
 
 ```python
 import math
@@ -115,7 +115,13 @@ assert math.isclose(effective_size, 18.0)
 print(round(logged_mean, 2), round(estimate, 2), round(effective_size, 2))
 ```
 
-There are 50 records, but the weight-based effective sample size (ESS) is only 18: the few B observations carry a large share of the weight. This is a **weight-concentration diagnostic**, not a guarantee of equivalence to 18 independent observations or a confidence interval.
+Why does the code print 18 at the end when there are 50 records? In the denominator of the effective sample size (ESS), we **square each record's weight before summing**:
+
+$$
+\mathrm{ESS}=\frac{(25+25)^2}{45(5/9)^2+5\times5^2}=18.
+$$
+
+The B observations account for just a tenth of the records but half the weight. ESS is a **weight-concentration diagnostic**, not a guarantee of equivalence to 18 independent observations or a confidence interval.
 
 <details markdown="1">
 <summary>Does importance sampling stop working with just one draw?</summary>
@@ -142,13 +148,23 @@ Adding a tiny constant to the denominator prevents a numerical error but cannot 
 
 ### 2. Small token-level differences can multiply
 
-A full-trajectory importance weight typically contains a product of stepwise ratios. Even a ratio of $1.1$ per step becomes $1.1^{20}\approx6.73$ after twenty steps. Real ratios need not all move in the same direction; the point is that long sequences can amplify estimator variance. For how per-decision importance sampling, which multiplies ratios only up to the current step, eases this, see [off-policy evaluation, one layer deeper](../deep-rl/ope-estimators.en.md).
+Let each policy make two independent choices using its original probabilities from the table. The probability of choosing B twice is $0.1^2=0.01$ under the behavior policy and $0.5^2=0.25$ under the target. Dividing the path probabilities shows why the two single-step weights multiply:
+
+| Path | Behavior probability | Target probability | Path weight |
+|---|---|---|---|
+| AA | 0.81 | 0.25 | $0.25/0.81=(5/9)^2\approx0.309$ |
+| AB or BA (each) | 0.09 | 0.25 | $0.25/0.09=(5/9)\times5\approx2.78$ |
+| BB | 0.01 | 0.25 | $0.25/0.01=5\times5=25$ |
+
+In one step, B carries $5/(5/9)=9$ times the weight of A. In two steps, BB carries $9^2=81$ times the weight of AA. Independence just keeps the arithmetic simple here. When generating text from a fixed prompt, the second step uses probabilities **conditional on the first token**, but the full path weight is still the product of the stepwise ratios.
+
+Even a ratio of $1.1$ per step becomes $1.1^{20}\approx6.73$ after twenty steps. Real ratios need not all move in the same direction; the point is that long sequences can amplify estimator variance. For how per-decision importance sampling, which multiplies ratios only up to the current step, eases this, see [off-policy evaluation, one layer deeper](../deep-rl/ope-estimators.en.md).
 
 Adding log-probabilities helps numerics, not statistical variance. Nor should PPO's token-level surrogate be described as an exact correction of the entire old trajectory distribution.
 
 ### 3. Clipping weights changes the estimate
 
-If we cap weights at 2 in the example, the five B observations contribute less. The estimate becomes $(45\times5/9+5\times2\times3)/50=1.1$, rather than 2. The bias–variance tradeoff is concrete; “clipping makes it stable” is not a complete explanation.
+Return to the 50 single-step records. Capping each weight at 2 cuts the total weight of the five B observations from 25 to 10. The estimate becomes $(45\times5/9+5\times2\times3)/50=1.1$, rather than 2. The bias–variance tradeoff is concrete; “clipping makes it stable” is not a complete explanation.
 
 This is ordinary importance-weight clipping, **not the complete PPO clipped objective**. PPO also takes a minimum depending on the advantage sign; see [PPO clipping](ppo-clipping.en.md).
 

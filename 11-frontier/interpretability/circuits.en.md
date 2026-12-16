@@ -77,15 +77,33 @@ Finding circuits was later automated: on GPT-2 small's "greater-than" task, ACDC
 
 The IOI circuit analysis required substantial manual work and covered only one task. Anthropic's March 2025 [Circuit Tracing](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) aims to map the model's computation on each prompt automatically.
 
-It works in four steps. First, train a cross-layer transcoder (CLT): features at layer $\ell$ read from that layer's residual stream and can write to the MLP outputs of layer $\ell$ and every later layer; the CLTs trained on Claude 3.5 Haiku have between 300 thousand and 30 million features in total. Replacing every MLP with it gives a replacement model; their largest CLT, on an 18-layer small model, gives the same next token as the original model on only 50% of a diverse set of prompts. Second, for a single prompt, freeze the original model's attention patterns and normalisation denominators, and add an "error node" at each position and layer to make up for what the CLT fails to reconstruct, so that the activations and outputs of this local replacement model match the original model exactly. Third, compute edges on this now-linearised graph:
+**1. Replace the MLPs.** Train a cross-layer transcoder (CLT): features at layer $\ell$ read from that layer's residual stream and can write to the MLP outputs of layer $\ell$ and every later layer; the CLTs trained on Claude 3.5 Haiku have between 300 thousand and 30 million features in total. Replacing every MLP with it gives a replacement model; their largest CLT, on an 18-layer small model, gives the same next token as the original model on only 50% of a diverse set of prompts.
+
+**2. Correct for this prompt.** For a single prompt, freeze the original model's attention patterns and normalisation denominators, and add an "error node" at each position and layer to make up for what the CLT fails to reconstruct, so that the activations and outputs of this local replacement model match the original model exactly.
+
+**3. Trace one edge.** In this local model, the direct contribution of one feature to another is:
 
 $$
 A_{s\to t}=a_s\,w_{s\to t}
 $$
 
-$a_s$ is the source feature's activation and $w_{s\to t}$ is the "virtual weight" between the two through the residual stream and frozen attention. Fourth, prune weak edges, group features with similar roles into supernodes, and go back to the original model to validate with interventions.
+$a_s$ is the source feature's activation and $w_{s\to t}$ is the "virtual weight" between the two through the residual stream and frozen attention.
 
-The companion [Biology](https://transformer-circuits.pub/2025/attribution-graphs/biology.html) paper reports a set of case studies. The two-step reasoning mentioned at the start: suppressing "Dallas" features weakens the "Texas" features and the downstream "say Austin", while "say a capital" is largely unaffected. Planning in poems: on the newline before a line begins, features for candidate rhyme words (such as rabbit and habit) are already active, and editing them makes the model rewrite the whole line to end in the new word; the authors say they found such planned-word features in about half of the poems they examined. There are also case studies on multilinguality, addition, medical diagnosis, hallucination, refusal, jailbreaks, chain-of-thought faithfulness and hidden goals.
+**4. Test the hypothesis in the original model.** Prune weak edges and group features with similar roles into supernodes. Intervene on those features and check whether the output changes as the graph predicts.
+
+Take the [companion paper’s example](https://transformer-circuits.pub/2025/attribution-graphs/biology.html): What is the capital of the state that contains Dallas? A simplified graph shows two routes from Dallas to Austin:
+
+```mermaid
+flowchart TD
+    City[Dallas] --> State[Texas]
+    State --> Answer[Say Austin]
+    Capital[Say a capital] --> Answer
+    City -->|Direct link| Answer
+```
+
+The arrows show influence between groups of features, not a sequence of words the model generated. Suppressing the Dallas features weakens the Texas features and the downstream tendency to say Austin. The features for saying a capital hardly change. The intervention separates **which state** from **what kind of place to name**.
+
+Planning in poems: on the newline before a line begins, features for candidate rhyme words (such as rabbit and habit) are already active, and editing them makes the model rewrite the whole line to end in the new word; the authors say they found such planned-word features in about half of the poems they examined. There are also case studies on multilinguality, addition, medical diagnosis, hallucination, refusal, jailbreaks, chain-of-thought faithfulness and hidden goals.
 
 The methods paper has a section on limitations: it does not explain why attention looks at a given position (QK circuits), so in examples such as induction and multiple-choice questions the graph "skips the interesting part"; the CLT does not reconstruct everything, and error nodes sometimes hide the key computation, as on an obfuscated jailbreak prompt where almost all nodes are error nodes; inactive features and inhibition are hard to represent; the graphs are complex; feature splitting and absorption put features at the wrong level of abstraction; it only looks at single prompts, and global circuits are hard; and the replacement model may not use the same mechanism as the original. The Biology paper says attribution graphs give satisfying insight on about a quarter of the prompts tried, and the examples shown are success cases.
 

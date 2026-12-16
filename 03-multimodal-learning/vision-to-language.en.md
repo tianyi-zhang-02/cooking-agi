@@ -45,7 +45,9 @@ This is one paper's recipe, not a rule that all VLMs freeze vision. Check each a
 
 In this answer-generation teaching setup, the input contains the image, question, and true answer prefix. The objective predicts the next answer token. Visual and question positions do not directly contribute to answer-only loss, but they remain valid context: they influence answers and can carry gradients to trainable modules.
 
-Count one made-up sample: the image becomes 196 visual positions, the question “Is the red square left of the circle?” is assumed to take 8 tokens, the answer “Yes” plus an end marker takes 2 tokens, and 2 padding positions fill out the batch.
+Why 196 positions rather than the 197 in the ViT classification example? Here we pass on just the patch vectors. We leave out CLS and don't compress the patches. When counting a different model's inputs, check which vectors actually reach the language model.
+
+In this toy example, the question “Is the red square left of the circle?” is assumed to take 8 tokens, the answer “Yes” plus an end marker takes 2 tokens, and 2 padding positions fill out the batch.
 
 | Position | Count | Scored as a prediction target? | Can answer positions read it through attention? |
 | --- | ---: | --- | --- |

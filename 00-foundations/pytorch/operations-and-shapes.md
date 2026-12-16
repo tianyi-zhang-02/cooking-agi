@@ -104,7 +104,9 @@ summed = torch.addbmm(offset, queries, keys.transpose(1, 2))
 torch.testing.assert_close(summed, scores.sum(dim=0))
 ```
 
-这里每个 batch 有 3 个 query、5 个 key、4 个特征；输出是每个 query 对每个 key 的分数。`einsum` 把这件事写成带字母的轴约定，便于核对，不保证比 `matmul` 更快。[addbmm](https://docs.pytorch.org/docs/2.14/generated/torch.addbmm.html)会消掉 batch 轴，不能把它当作带 bias 的普通 `bmm`。
+这里一批有两条样本，每条样本 有 3 个 query、5 个 key、4 个特征；输出是每个 query 对每个 key 的分数。`einsum` 把这件事写成带字母的轴约定，便于核对，不保证比 `matmul` 更快。[addbmm](https://docs.pytorch.org/docs/2.14/generated/torch.addbmm.html)会消掉 batch 轴，不能把它当作带 bias 的普通 `bmm`。
+
+只盯住左上角的分数。第一条样本里，`[0, 1, 2, 3]` 和自己做点积，得 14；第二条里，`[12, 13, 14, 15]` 和 `[20, 21, 22, 23]` 做点积，得 1166。偏置为零时，`baddbmm` 会留下两张表，左上角分别是 14 和 1166。`addbmm` 只剩一张 `[3, 5]` 的表，左上角是 1180。
 
 常用的矩阵构造也有实际用途：`eye` 是单位矩阵，`diag` 可从向量构造对角矩阵或从二维矩阵取对角线；批量取对角可看 `diagonal`。`triu` / `tril` 只保留上 / 下三角，`diagonal=1` 的上三角常用于标记“未来位置”。`t()` 面向不超过二维的输入，批量转置用 `transpose(-2,-1)`，别拿整个高维 `.T` 当成只交换最后两个轴。
 

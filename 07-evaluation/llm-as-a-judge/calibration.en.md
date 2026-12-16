@@ -27,8 +27,8 @@ These 12 examples are **deliberately constructed teaching data**, split into RAG
 
 Follow the individual tiles instead of watching only the percentages:
 
-1. Keep all cases, a 3.5 threshold, and review off. R4, A4 and A5 are approved although the human marked them as failures; R4 (4.1) and A4 (4.5) even score high. **A high score alone doesn't establish correctness.**
-2. Raise the threshold to 4.0. False approvals fall from 3 to 2, while false rejections rise from 2 to 3. Accuracy stays at 7/12. The total looks unchanged, but the mistakes differ.
+1. Keep all cases, a 3.5 threshold, and review off. Of the seven approvals, four agree with the human. The other three are R4, A4 and A5; R4 (4.1) and A4 (4.5) even score high. **A high score alone doesn't establish correctness.**
+2. Raise the threshold to 4.0. Now the judge approves five cases: three correctly and two incorrectly. False approvals fall from 3 to 2, while false rejections rise from 2 to 3. Accuracy stays at 7/12. The total looks unchanged, but the mistakes differ.
 3. Turn on human review. Six cases leave the automatic decision set, so only six remain in the table. You haven't eliminated six errors; you've handed six decisions to a person.
 
 The 2×2 table crosses whether the human thinks a case should pass with whether the rule actually approves it. Understand those two axes before memorizing TP and FP.

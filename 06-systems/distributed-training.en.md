@@ -148,6 +148,8 @@ To calculate communication volume, use four ranks, 8 MiB each for the full gradi
 
 This instantiates the analysis in [ZeRO §7](https://arxiv.org/html/1910.02054v3#S7), assuming equal transfer precision for parameters and gradients, no gradient accumulation, and no extra regathers. Bucketing, parameter retention, and recomputation can change the path. The Stage 3 total is not universal.
 
+The first two rows both send 12 MiB. At an assumed 3 MiB/ms, ignoring startup costs, each transfer takes 4 ms. Hide 3 ms behind independent computation and only 1 ms remains on the critical path. If the next operation needs all the data and there's no other work to do, the full 4 ms is exposed. These are two possible schedules, not timings assigned to DP and Stage 2.
+
 Equal bytes still need not take equal time. Message sizes, launch timing, overlap with computation, and the slowest rank all affect waiting. Measure **volume, scheduling, and exposed wait**, not just whether the byte count increased. This is arithmetic, not a multi-GPU benchmark.
 
 ## TP splits individual matrix operations

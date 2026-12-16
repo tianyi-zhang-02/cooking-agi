@@ -53,7 +53,7 @@ $$o_t = \sigma(W_o[x_t;h_{t-1}] + b_o), \qquad h_t = o_t \odot \tanh(c_t)$$
 
 The important part is the additive path inside $c_t$. A forget gate near 1 causes less attenuation along this direct path. New writes can still change the state, and other gradient paths remain, so this does not guarantee successful long-range learning.
 
-Continue the numbers from the previous section. With the gates held fixed, each step along this direct cell-state path multiplies by the forget gate (derived in the deep dive at the end). The table counts only this one path, with hand-set gate values:
+Watch the two different uses of 0.9. In the RNN, 0.9 is a weight. Multiply by the tanh derivative of 0.75 and the gradient picks up a factor of 0.675 per step. In the LSTM example, 0.9 is a forget gate value we set by hand. Hold the gates fixed and trace just the direct path through $c_t$: the factor is 0.9 itself. The derivation is at the end.
 
 | Factor per step | 10 steps apart | 50 steps apart |
 | --- | ---: | ---: |

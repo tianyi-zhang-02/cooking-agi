@@ -4,43 +4,51 @@
 
 > 阅读时间：约 10–12 分钟 · 最近审阅：2026-11
 
-动作只有“左、右、停”时，网络可以一次输出 3 个 Q 值，直接选最大值。看起来像普通回归，但标签不是固定真值：**标签里也有网络自己的估计。**
+机器人送完一单，得 1 分，到了充电站。网络估计，刚才这个动作连同后续回报一共值 3 分。这次训练该把 3 往上调，还是往下调？
 
-想先看清“回归 loss 降了，为什么 value 还可能跑偏”，从 [Fitted Q 的两状态反例](fitted-q.md)开始；这一篇接着讲 DQN 如何缓解这些问题。
+[一步 Q-learning](returns-and-td.md) 查表看下一步值多少。深度 Q 网络（DQN）一次算出整行，比如给“左、右、停”各打一个分，选 Q 值最大的动作。用这些估值构造训练标签，网络一变，标签也可能跟着变。[Fitted Q 的两状态反例](fitted-q.md)解释了为什么回归损失下降，估值反而会跑偏。
 
 ## 把一条 transition 变成 loss
 
-回放缓冲区（replay buffer）存 $(s,a,r,s',d)$。在线网络 $Q_\theta$ 预测当前动作的价值。
+从回放缓冲区（replay buffer）抽出 $(s,a,r,s',d)$：机器人从 $s$ 出发，执行送货动作 $a$，得 $r=1$，到达充电站 $s'$。任务还没结束，$d=0$。只有真实终止才记 $d=1$，不能见到重置就记 1。
 
-更新较慢的目标网络（target network）$Q_{\bar\theta}$ 用来构造标签：
+在线网络 $Q_\theta$ 在 $s$ 给送货动作估了 3 分。在 $s'$，更新较慢的**目标网络** $Q_{\bar\theta}$ 给 A（收工）和 B（充电）估出 $[2,6]$。和查表时的 $[2,5]$ 相比，B 多了 1 分。取 $\gamma=0.9$，目标就从 5.5 升到 $1+0.9\times6=6.4$，这条记录的平方误差是 $(3-6.4)^2=11.56$。
 
 $$
 y=r+\gamma(1-d)\max_{a'}Q_{\bar\theta}(s',a'),\qquad
 L(\theta)=\mathbb E[(Q_\theta(s,a)-\mathrm{stopgrad}(y))^2].
 $$
 
-$d$ 是真实终止，不是所有 reset。经验回放减弱连续样本的强相关，也重用交互；目标网络减慢目标漂移。它们缓解问题，不保证神经网络一定收敛。
+式里的 $\mathrm{stopgrad}$ 把 6.4 当常数。反向传播只经过当前预测 3，不对 Bellman 残差里每一处估值都求导。这就是半梯度更新。
 
-这叫半梯度：只沿当前 Q 反传，不沿 target 反传。不是对完整 Bellman residual 的所有出现位置同时求导。
+随机回放既能重用记录，又能减弱连续样本间的相关性。目标网络减缓标签的变化。两者都不能保证神经网络收敛。
 
 ## DQN 与 Double DQN，差在选择和估值
 
-最大值会更容易挑中被噪声高估的动作。Double DQN 用 online network 选动作，再让 target network 估值：
+刚才目标网络选中 B，又用自己给 B 的 6 分构造标签。要是 6 恰好估高了，取最大值反而更容易选中它。Double DQN 改用在线网络选动作，再由目标网络估值：
 
 $$
 a^*=\arg\max_a Q_\theta(s',a),\qquad
 y_{\rm DDQN}=r+\gamma(1-d)Q_{\bar\theta}(s',a^*).
 $$
 
-取 online Q 为 $[5,4]$，target Q 为 $[2,6]$，$r=1,\gamma=0.9$。DQN 选 target 的 6，得到 6.4；Double DQN 选 online 排第一的动作，再取 target 对它的 2，得到 2.8。
+在同一个到站状态 $s'$，在线网络给出 $[5,4]$，目标网络仍是 $[2,6]$。两行都按 A、B 排列。
+
+<figure class="worked-update worked-update--pairs" lang="zh-CN" aria-label="两种选法让当前预测 3 收到方向相反的 TD 误差">
+<ol>
+<li><small>DQN · 目标网络选 B</small><strong>1 + 0.9 × 6 = 6.4</strong><span>读目标网络的 B 列。误差 6.4 − 3 = +3.4，往上调。</span></li>
+<li><small>Double DQN · 在线网络选 A</small><strong>1 + 0.9 × 2 = 2.8</strong><span>读目标网络的 A 列。误差 2.8 − 3 = −0.2，往下调。</span></li>
+</ol>
+<figcaption>在线网络的 5 只用来选列。两边要调整的，都是出发时对送货动作的预测 3。</figcaption>
+</figure>
 
 <div class="drl-lab" data-drl-lab="double-q"><p>静态对照：DQN target=6.4，Double DQN target=2.8。交互可改变 online 的排序。</p></div>
 
-这里没有真实 $Q^*$，所以**不能凭 target 小就说更准**。这个例子只展示解耦机制。两个网络依然相关，也可能低估。
+把滑块从 5 拖到 3，在线网络就会改选 B。这里不知道真实的 $Q^*$，不能凭 2.8 比 6.4 小就说它更准。两个网络的误差仍可能相关，Double DQN 也可能低估。
 
 ## 写代码时看 shape 和梯度
 
-下面沿用相同的 Double DQN target，但把公式里的平方误差换成 Smooth L1（这里等价于阈值为 1 的 Huber loss），减弱很大 TD 误差对梯度的影响。它没有改变选动作和估值的规则。
+代码沿用 Double DQN 的选法，把平方误差换成 Smooth L1（这里等价于阈值为 1 的 Huber 损失），限制大 TD 误差对梯度的影响。
 
 ```python
 import torch
@@ -71,19 +79,23 @@ def double_dqn_loss(online, target, states, actions, rewards,
     return torch.nn.functional.smooth_l1_loss(prediction, expected)
 ```
 
-这里 `states` 是 `[batch, state_dim]`，`actions` 是 int64 `[batch]`，`rewards` 是浮点 `[batch]`，`terminated` 是布尔 `[batch]`；示例使用同设备、同浮点精度的普通 MLP。形状检查会拒绝 `[batch, 1]` 的奖励，避免它与 `[batch]` 的 Q 广播出一张 `[batch, batch]` 的错误表。
+只放入上面这一条记录，传 `gamma=0.9`（默认是 0.99）。第一次 `gather` 用回放里实际的送货动作，取出 3。`argmax` 在到站后选 A，索引为 0；第二次 `gather` 用这个索引取出 2。于是 `expected` 是 2.8，误差绝对值小于 1，返回的损失是 $\tfrac12(3-2.8)^2=0.02$。
 
-真实终止的后继状态不进入网络：target 就是 reward。若先算出 NaN 再乘零，仍会得到 NaN。外部截断不是终止，必须留下 reset 前的有效 final observation。网络若含 dropout / BatchNorm，还要另定模式；`no_grad` 不等于 `eval()`，改变有效 batch 也会影响 BatchNorm 统计。这个小实现不替你管理这些训练状态。
+示例用同设备、同浮点精度的普通多层感知机（MLP）。`states` 是 `[batch, state_dim]`，`actions`、`rewards`、`terminated` 都是 `[batch]`，分别用 int64、浮点和布尔类型。若奖励是 `[batch, 1]`，与 `[batch]` 的 Q 广播会得到 `[batch, batch]`，把不同记录两两配对，所以代码直接拒绝这种输入。
+
+若送完这单就真终止，目标只有 1。代码跳过终止行的后继状态，避免算出 NaN 再乘零仍是 NaN。折扣为 0 时也不用查后继。若只是采样被截断，要留下重置前的最后观测。
+
+网络若含 dropout 或 BatchNorm，还得自己设置训练或评估模式。`no_grad` 不等于 `eval()`，筛掉终止行也可能改变 BatchNorm 的统计量。
 
 ## 几个名字别混
 
 | 改动 | 改了什么 | 没改什么 |
 | --- | --- | --- |
 | Double DQN | 下一动作的选择与估值解耦 | 仍是 Q-learning |
-| Dueling network | 以 value 与 action advantage 组合 Q | 不等于两个 target network |
-| Prioritized replay | 更常抽取某些 transition | 不改 target 公式；但采样分布变了，要用重要性权重校正偏差 |
+| Dueling network | 用状态价值与动作优势组合出 Q | 不等于用了两个目标网络 |
+| 优先经验回放（Prioritized replay） | 更常抽取某些转移 | 目标公式不变；采样分布变了，要用重要性权重校正偏差 |
 
-探索通常用 $\epsilon$-greedy。训练时随机动作是为了收集信息，评估时是否关掉要明确记录。把探索噪声造成的低分和 policy 本身的低分混在一起，曲线会不好解释。
+训练时常用 $\epsilon$-greedy 随机探索。评估时要记录是否关掉探索，否则得分低时，很难分清是随机动作拖了后腿，还是贪心策略本身就差。
 
 ## 为什么 max 会把零均值噪声变成高估？
 
@@ -96,17 +108,17 @@ def double_dqn_loss(online, target, states, actions, rewards,
 | +1，−1 | +1 |
 | +1，+1 | +1 |
 
-每个动作的误差均值为 0，最大值的期望却是 0.5。选择过程留下了看起来最好的噪声。若换一组独立、零均值误差评价被选中的动作，这个例子里的估值期望会回到 0。
+每个动作的误差均值为 0，取最大值后却有三行留下了 +1，期望是 $(-1+1+1+1)/4=0.5$。若换一组独立、零均值的误差评价被选中的动作，这个例子里的估值期望就回到 0。
 
 Double DQN 的网络并不真正独立，所以这解释的是动机，不是无偏性证明。目标网络太接近在线网络，误差可能高度相关；太久不更新，又可能过时。
 
 ## Replay 和 target 的“慢”，分别慢在哪里？
 
-Replay 存历史 transition，不是永久固定的 target。抽出 $(s,a,r,s')$ 后，再按当前约定的目标网络构造标签。随机打散减弱连续样本的相关性，却不保证旧数据覆盖新策略会去的状态。
+回放存的是转移 $(s,a,r,s')$ 和终止标记。下次抽到同一条记录，要用现在的网络重算标签，不能直接沿用 2.8。打散旧记录也不能保证覆盖新策略会去的状态。
 
-冻结目标网络不等于所有标签都固定。普通 DQN 对同一 transition 的标签在硬同步之间不变（假设网络输出确定）；Double DQN 的 online 网络仍在选动作，排序变化时标签也会变。例如 $r=1,\gamma=0.9$，target 仍为 $[2,6]$，online 从 $[5,4]$ 变成 $[3,4]$，Double DQN 的标签就从 2.8 变为 6.4，无须同步 target。
+假设网络输出确定，在两次硬同步之间，目标网络一直给出 $[2,6]$，DQN 的标签就一直是 6.4。Double DQN 却会随在线网络的排序改变：从 $[5,4]$ 换成 $[3,4]$，选的从 A 变成 B，标签就从 2.8 变成了 6.4。
 
-目标网络可以周期性硬复制，也可以软更新 $\bar\theta\leftarrow(1-\tau)\bar\theta+\tau\theta$。同步周期要说明按环境步还是梯度步计数：每次交互训练 10 次，与训练 1 次时的“1000 步”，不是同样节奏。
+目标网络可以定期复制在线网络的参数（硬同步），也可以软更新 $\bar\theta\leftarrow(1-\tau)\bar\theta+\tau\theta$。说“每 1000 步同步”得标明单位。若指 1000 次环境交互，每次训练 1 次和 10 次，两次同步之间就分别有 1000 和 10000 步梯度更新。
 
 | 增加什么 | 可能的帮助 | 额外风险 |
 | --- | --- | --- |
@@ -118,16 +130,16 @@ Replay 存历史 transition，不是永久固定的 target。抽出 $(s,a,r,s')$
 
 ## 单步可以 off-policy，多步为什么还要校正？ {#multistep-off-policy}
 
-单步 Q-learning 已经固定当前 $(s_t,a_t)$，从同一 MDP 得到的 $r_t,s_{t+1}$ 不因行为策略版本不同而改变条件分布。下一动作由 target 的 max 决定，所以不需要为当前动作再乘概率比。但把 replay 中连续 $n$ 步奖励拼起来，情况就变了：
+单步 Q-learning 不必知道机器人后来有没有充电。给定 $(s_t,a_t)$，在同一 MDP 中，行为策略的版本不会改变 $r_t,s_{t+1}$ 的条件分布。下一步取 Q 值最大的动作，当前动作不必再乘概率比。若从回放中连读 $n$ 步奖励呢？
 
 $$
 y_t^{(n)}=\sum_{k=0}^{n-1}\gamma^k r_{t+k}
 +\gamma^n\max_aQ_{\bar\theta}(s_{t+n},a).
 $$
 
-这里先假设片段内没有真实终止；遇到终点就停止奖励求和并去掉后续项，也不能跨 reset。$n>1$ 时，中间 $n-1$ 个动作来自行为策略 $\mu$，并非 target 想评价的贪心策略。**只在最后取 max，不能把已经观察到的中间动作改成贪心动作。** 这与 Critic 是否准确是两个问题。
+上式假设片段内没有真实终止；遇到终点就停止求和，去掉后续项，也不能跨过重置。$n>1$ 时，中间 $n-1$ 个动作来自行为策略 $\mu$，未必是目标策略想选的动作。只在末尾取最大值，改不了已经发生的选择。即使估值完全准确，这个问题也在。
 
-**两步就能看出偏差。** 起点只有一个动作，奖励 1，确定进入第二个状态。在那里，“领取”得 6 分后终止，“放弃”得 0 分后终止。令 $\gamma=0.9$；目标策略 $\pi$ 总是领取，旧行为策略 $\mu$ 只有 1/4 的概率领取。即使 target Q 完全准确，也有：
+换一个两步就终止的任务，这回知道真实奖励。起点只有一个动作，得 1 分，必定到达第二个状态。“领取”得 6 分，“放弃”得 0 分，选完就结束。取 $\gamma=0.9$。目标策略 $\pi$ 总是领取，旧行为策略 $\mu$ 却只有 1/4 的概率领取。假设目标网络的 Q 值完全准确：
 
 | Target | 在旧 replay 中的取值 | 条件期望 |
 | --- | --- | --- |
@@ -135,14 +147,22 @@ $$
 | 未校正的两步 return | 概率 1/4 得 6.4，概率 3/4 得 1 | 2.35 |
 | 下述重要性校正的两步 return | 概率 1/4 得 22.6，概率 3/4 得 1 | 6.4 |
 
-在这个两步终止例子里，只需校正第二个动作：令 $\rho_1=\pi(a_1\mid s_1)/\mu(a_1\mid s_1)$，则 $\tilde y=r_0+\gamma\rho_1r_1$。领取时 $\rho_1=4$，所以 $\tilde y=1+0.9\times4\times6=22.6$；放弃时 $\rho_1=0$，所以 $\tilde y=1$。平均回到 $\frac14\times22.6+\frac34\times1=6.4$，但样本波动很大。起点动作已作为条件，不需要校正它；更长轨迹需要对各奖励使用相应的后续动作概率乘积，并保证行为分布支持目标动作。
+第一步的 1 分已经拿到，不受第二个动作影响。只给 $r_1$ 乘上概率比 $\rho_1=\pi(a_1\mid s_1)/\mu(a_1\mid s_1)$，得到 $\tilde y=r_0+\gamma\rho_1r_1$。领取时 $\rho_1=4$，所以 $\tilde y=1+0.9\times4\times6=22.6$；放弃时 $\rho_1=0$，所以 $\tilde y=1$。平均回到 $\frac14\times22.6+\frac34\times1=6.4$，代价是样本波动很大。
 
-这不是说多步方法不能重用数据，而是需要相配的估计器。[Munos 等（2016），§1–3](https://papers.neurips.cc/paper_files/paper/2016/file/c3992e9a68c5ae12bd18488bc579b30d-Paper.pdf)将这类方法写成加权的 target-policy TD residual：例如 Retrace 使用 $c_t=\lambda\min(1,\rho_t)$ 控制后续 trace，配合 $\delta_t^\pi=r_t+\gamma\sum_a\pi(a\mid s_{t+1})Q(s_{t+1},a)-Q(s_t,a_t)$，而不是随意截断原始 return 的重要性权重。若直接把上例的 4 截成 1，期望又回到 2.35，并没有修好偏差。其算子和表格收敛结论也不是任意神经网络 DQN 的收敛保证。
+嫌 22.6 太大，直接把 4 截成 1 呢？领取时又只算 6.4，放弃时仍是 1，均值退回 $\frac14\times6.4+\frac34\times1=2.35$。对更长的轨迹，逐奖励的重要性采样要乘上从起点动作之后到该奖励为止的各个动作概率比，且行为策略必须覆盖目标动作。
 
-实际用 n-step replay 前，要明确保存连续轨迹及边界、目标策略、行为概率是否可得，以及采用哪种校正或有意保留哪种近似。Double DQN 改的是末端的选择与估值，不能代替这一步多步分布校正。
+[Munos 等（2016），§1–3](https://papers.neurips.cc/paper_files/paper/2016/file/c3992e9a68c5ae12bd18488bc579b30d-Paper.pdf)给出了另一种重用旧数据的办法。Retrace 用 $c_t=\lambda\min(1,\rho_t)$ 控制后续各步的权重，加权的是目标策略下的 TD 残差：
+
+$$
+\delta_t^\pi=r_t+\gamma\sum_a\pi(a\mid s_{t+1})Q(s_{t+1},a)-Q(s_t,a_t).
+$$
+
+在这个两步例子里，Retrace 给单步目标加上 $\gamma c_1\delta_1^\pi$。领取时残差是 $6-6=0$，放弃时是 $0-0=0$，两种情况都保留了 6.4。截断的是残差的权重，而非原始奖励的权重。论文的算子和表格收敛结论不能保证任意神经网络 DQN 收敛。
+
+做多步回放，要存好连续轨迹和边界，明确目标策略、能否拿到行为概率、用哪种校正或有意保留哪种近似。Double DQN 只改末端的选择与估值，不能校正中间动作的分布。
 
 ## 检查这 4 件事，再调参
 
-先测终止 target 是否等于 reward；再确认 target 无梯度；再核对 replay 里的 action 与 state 是否对齐；最后看 target 同步和环境步数的单位。Loss 降低但 return 不涨，优先排查这些语义，不要先堆更大网络。
+损失下降、回报却没涨，先别急着加大网络。拿到站那条记录检查：改成真实终止后，目标是不是 1？目标分支有没有梯度？第一次 `gather` 取的是出发时的送货动作，还是错拿了到站后的动作？同步周期数的是环境步还是梯度步？
 
 参考：[DQN：经验回放与目标网络（Mnih 等，2015）](https://www.nature.com/articles/nature14236) · [Double DQN（arXiv v3，2015）](https://arxiv.org/abs/1509.06461v3)。下一篇：[连续动作没法枚举最大值，怎么办？](continuous-control.md)

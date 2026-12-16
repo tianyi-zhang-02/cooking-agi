@@ -190,6 +190,15 @@ For one forward FFN:
 <figcaption>This describes a specific layout, not every framework's use of “SP.” It does not remove attention dependencies across the context.</figcaption>
 </figure>
 
+Give the opening example a second row without changing the weights. Rank 0 starts with `[2, −1]`, rank 1 with `[1, 1]`. After AllGather, both ranks can read both rows, but each computes only its own channels.
+
+| Input | Rank 0 partial sum | Rank 1 partial sum | After ReduceScatter |
+| --- | --- | --- | --- |
+| `[2, −1]` | `[1, 2]` | `[8, 4]` | Rank 0 keeps `[9, 6]` |
+| `[1, 1]` | `[2, 5]` | `[4, 2]` | Rank 1 keeps `[6, 7]` |
+
+Check the second row: applying each $A_i$ and ReLU gives `[2, 1]` and `[0, 2]`. Multiply by the respective $B_i$ matrices to recover the two partial sums. **The middle of the block splits channels. Its boundaries split tokens.**
+
 The paired backward swaps the AllGather / ReduceScatter roles; an implementation can overlap input-gradient communication with weight-gradient computation. In the [pinned linear-layer implementation](https://github.com/NVIDIA/Megatron-LM/blob/4603a836261fb39fd0050342d58dc66aecdf6f74/megatron/core/tensor_parallel/layers.py), read `sequence_parallel`, `gather_output`, and `input_is_parallel` together rather than searching for AllReduce alone. This revision was checked on 2026-10-09; other backends or later versions require another check.
 
 GQA / MQA also require checking KV-head placement: few heads can lead to replication. MoE adds expert dispatch, context parallelism exchanges context information, and activation recomputation repeats some forward work. “Four” describes a useful baseline, not an immutable property of a Decoder.

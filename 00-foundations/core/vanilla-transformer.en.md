@@ -111,7 +111,9 @@ is applied after the sum.
 
 ### Attention dimensions and edge cases {#attention-dimensions-and-edge-cases}
 
-For a single attention head, the more general shapes are
+Take the same three source tokens and look at one of the encoder's eight heads. Each token gets a 64-dimensional query, key and value. A query scores all three keys, so the score matrix is $3\times3$. Each row then mixes three 64-dimensional values into one vector. The output is $3\times64$, not $3\times3$.
+
+Here both lengths are 3. In cross-attention the queries and keys can come from different sequences, so we need two lengths, $L_q$ and $L_{kv}$:
 
 $$Q\in\mathbb R^{L_q\times d_k},\qquad
 K\in\mathbb R^{L_{kv}\times d_k},\qquad

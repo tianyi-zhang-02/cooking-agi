@@ -53,13 +53,19 @@ Meta 与 NYU 的 [Self-Rewarding Language Models](https://arxiv.org/abs/2401.100
 
 ## 题目也自己出：Absolute Zero 与 R-Zero
 
-[Absolute Zero](https://arxiv.org/abs/2505.03335)（Zhao 等，2025-05）让一个模型扮演两个角色：出题者提出任务 $\tau$，Python 执行器把它变成经过验证的题目和答案 $(x,y^\star)$，解题者再来解。目标（Eq. 3）：
+[Absolute Zero](https://arxiv.org/abs/2505.03335)（Zhao 等，2025-05）让同一个模型先出题，再解题。读公式时，顺着一道题走一遍：
+
+1. 出题时给模型一些条件 $z$，比如任务类型和从缓存里抽出的几组旧题与答案。模型据此提出任务 $\tau$。
+2. Python 执行器充当环境 $f_e$，把任务变成经过验证的题目 $x$ 和参考答案 $y^\star$。
+3. 模型这次扮演解题者，看到 $x$，给出答案 $y$，再和 $y^\star$ 比较。
+
+一次尝试有两份奖励：这道题出得怎么样，答案又做得怎么样？式（3）对这些尝试取期望，用 $\lambda$ 调节出题奖励的相对权重：
 
 $$
 \max_\theta\;\mathbb E_{z}\;\mathbb E_{\tau\sim\pi_\theta^{\rm propose}(\cdot\mid z),\;(x,y^\star)\sim f_e(\cdot\mid\tau)}\Big[\lambda\,r^{\rm propose}(\tau,\pi_\theta)+\mathbb E_{y\sim\pi_\theta^{\rm solve}(\cdot\mid x)}\,r^{\rm solve}(y,y^\star)\Big]
 $$
 
-$z$ 是出题时的条件，例如从缓存里抽几个旧的题目–答案对；$f_e$ 是执行器所代表的环境；$\lambda$ 平衡两种奖励。出题者的 learnability reward（Eq. 4）和解题者的奖励（Eq. 5）是：
+出题者的可学习性奖励（learnability reward，式 4）和解题者的奖励（式 5）分别是：
 
 $$
 \bar r_{\rm solve}=\frac1G\sum_{i=1}^{G}r_{\rm solve}^{(i)},\qquad
