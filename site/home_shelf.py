@@ -38,7 +38,7 @@ def opening(lang, tree, groups, href, site_title):
     return f"""
 <header class="shelf-intro"><div class="shelf-kicker">{label("中英双语笔记", "Bilingual field notes")} <i></i> ML / LLM</div>
 <h1 id="home-title">{escape(site_title)}</h1>
-<p>{label("学模型，也看它怎么跑起来。各专题从核心笔记读起，推导和实现留在深读里。", "Study the models and the systems that run them. Each topic starts with the essentials, with the math and code a level deeper.")}</p>
+<p>{label("先跟着例子学原理。想看推导和代码，再展开「深读」。", "Start with a worked example. Follow the deep dives for the math and code.")}</p>
 <nav class="shelf-actions" aria-label="{label("阅读入口", "Reading options")}">
 <a class="shelf-primary" href="{href("topics/README.md")}">{label("笔记目录", "Browse notes")} <b aria-hidden="true">→</b></a>
 <a href="{href("learn/self-check.md")}">{label("做自测", "Self-check")} <b aria-hidden="true">→</b></a>

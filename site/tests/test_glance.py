@@ -90,6 +90,21 @@ def problems(entries):
 
 
 class GlanceTests(unittest.TestCase):
+    def test_missing_history_is_not_presented_as_a_new_revision(self):
+        pages()
+        for lang in ("zh", "en"):
+            page = build.BY_SRC["05-post-training/after-ppo.md"][lang]
+            dated = page.updated
+            try:
+                page.updated = ""
+                footer = build.footer_html(page, "owner/repo")
+                self.assertNotIn('class="updated"', footer)
+                self.assertIn("owner/repo/blob/main/", footer)
+                page.updated = "2025-07-10T10:25:00+00:00"
+                self.assertIn(">2025-07-10</time>", build.footer_html(page, "owner/repo"))
+            finally:
+                page.updated = dated
+
     def test_every_written_note_is_complete_and_matches_its_headings(self):
         entries = build.written_glance()
         self.assertGreater(len(entries), 0)
@@ -101,7 +116,8 @@ class GlanceTests(unittest.TestCase):
         build.build_page(page, [], "owner/repo", pages()["known"])
         head = build.page_header_html(page)
         self.assertIn('class="note-brief"', head)
-        self.assertEqual(head.count("<li>"), 3)
+        prompts = head.split('<ol class="brief-points">')[1].split("</ol>")[0]
+        self.assertEqual(prompts.count("<li>"), 3)
         self.assertIn('<p class="sec-line"><span>一句话</span>', page.body)
         self.assertIn("<b>", build.toc_html(page))
         self.assertNotIn('id="_8"', page.body)                         # 继续阅读 moved into the ending

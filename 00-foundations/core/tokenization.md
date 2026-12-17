@@ -260,7 +260,7 @@ Tokenizer 结束于 `(B, T)`；神经网络从 `(B, T, d)` 开始。
   <ol>
     <li>新名字能怎样拆成已知片段？若连其中的字符都未收录，还需要什么机制？</li>
     <li>为什么同一句话换一个 tokenizer，推理成本也可能变化？</li>
-    <li><code>(B, T)</code> 是在哪一步变成 <code>(B, T, d)</code> 的？</li>
+    <li><code>(B, T)</code> 是在哪一步变成 <code>(B, T, d)</code> 的？ <span class="qa-given">题设：$B$ 是批大小，$T$ 是序列长度，$d$ 是向量宽度。输入是 token ID，词表大小为 $V$。</span></li>
   </ol>
 </div>
 

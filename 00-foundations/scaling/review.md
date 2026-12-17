@@ -9,9 +9,9 @@
 ## 常见问题
 
 <details class="interview" markdown="1">
-<summary>$C\approx6ND$ 是怎么来的？64 张 H100 跑 4.6 天，按 Chinchilla 该训多大的模型？</summary>
+<summary>$C\approx6ND$ 是怎么来的？64 张 H100 跑 4.6 天，按 Chinchilla 该训多大的模型？ <span class="qa-given">题设：$N$ 是参数量，$D$ 是训练 token 数。每张 H100 SXM 的 BF16 稠密峰值取 989.4 TFLOPS，MFU 取 40%，按每个参数 20 个 token 估算。</span></summary>
 
-dense Transformer 每个训练 token 前向约 $2N$ FLOPs（每个权重一次乘加），反向约是前向的两倍，合计 $6N$，乘以 token 数 $D$。它略去了随上下文增长的 attention 项；Kaplan 的 $N$ 不含 embedding，Chinchilla 的含。预算等于 GPU 数 × 峰值 × 模型浮点利用率（MFU）× 时间：$64\times989.4$ TFLOPS（BF16 dense）$\times0.4\times3.95\times10^{5}$ 秒 $\approx10^{22}$ FLOPs。按每参数 20 个 token，$N=\sqrt{C/120}\approx9.1\times10^{9}$，$D\approx1.8\times10^{11}$。用 sparse 峰值算会把预算高估一倍。
+dense Transformer 每个训练 token 前向约 $2N$ FLOPs（每个权重一次乘加），反向约是前向的两倍，合计 $6N$，乘以 token 数 $D$。它略去了随上下文增长的 attention 项；Kaplan 的 $N$ 不含 embedding，Chinchilla 的含。预算等于 GPU 数 × 峰值 × 模型浮点利用率（MFU）× 时间：$64\times989.4$ TFLOPS（BF16 dense）$\times0.4\times397{,}440$ 秒 $\approx10^{22}$ FLOPs。把预算取整到 $10^{22}$ FLOPs，按每参数 20 个 token，$N=\sqrt{C/120}\approx9.1\times10^{9}$，$D\approx1.8\times10^{11}$。用 sparse 峰值算会把预算高估一倍。
 
 </details>
 
@@ -69,10 +69,10 @@ McCandlish 等：$S=S_{\min}(1+B_{\rm crit}/B)$，$E=E_{\min}(1+B/B_{\rm crit})$
 <div class="taste-check">
   <strong>如果真的理解了，你应该能解释：</strong>
   <ol>
-    <li>给你 GPU 数、峰值、MFU 和天数，怎样一步算到 Chinchilla 意义下的 $N$ 和 $D$？哪一步最容易把预算算错一倍？</li>
+    <li>给你 GPU 数、峰值、MFU 和天数，怎样一步算到 Chinchilla 意义下的 $N$ 和 $D$？哪一步最容易把预算算错一倍？ <span class="qa-given">题设：设有 $g$ 张卡，单卡稠密峰值 $F$ FLOP/s，MFU 为 $u$，训练 $t$ 天。$N$ 是参数量，$D$ 是训练 token 数，取 $D/N=20$。</span></li>
     <li>为什么 Kaplan 固定 cosine 长度会让“少数据”的模型看起来更差，并把指数推高？</li>
-    <li>拟合出的指数差 0.04，外推 10 倍和 1000 倍时的影响分别有多大？为什么最优点附近的平坦让这件事没那么可怕？</li>
-    <li>推理 token 从 0 增到 $10^{13}$，最优模型怎样变？为什么表里最右边的节省是偏乐观的？</li>
+    <li>拟合出的指数差 0.04，外推 10 倍和 1000 倍时的影响分别有多大？为什么最优点附近的平坦让这件事没那么可怕？ <span class="qa-given">题设：两条幂律曲线在起点重合。一条指数比另一条大 0.04，比较同一预算下两者的比值。</span></li>
+    <li>推理 token 从 0 增到 $10^{13}$，最优模型怎样变？为什么表里最右边的节省是偏乐观的？ <span class="qa-given">题设：保持目标损失不变。$N$ 是参数量，训练和推理每个 token 的开销分别按 $6N$ 和 $2N$ FLOPs 计。</span></li>
     <li>宽度乘 8 时，SP 下 Adam 第一步对激活的影响乘多少？µP 怎样把它拉回来，又不能保证什么？</li>
   </ol>
 </div>

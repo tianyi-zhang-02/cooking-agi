@@ -357,7 +357,7 @@ FFN 也一样。这里的 post-norm 只作用在**分支输出**上，加回残�
 <div class="taste-check">
   <strong>如果真的理解了，你应该能解释：</strong>
   <ol>
-    <li>对 $B\times T\times d$ 的激活，LayerNorm 沿哪条轴统计？</li>
+    <li>对 $B\times T\times d$ 的激活，LayerNorm 沿哪条轴统计？ <span class="qa-given">题设：$B$ 是批大小，$T$ 是序列长度，$d$ 是隐藏层宽度。调用的是 LayerNorm(d)。</span></li>
     <li>为什么“BatchNorm 一定泄漏未来”不够严谨？什么实现会真的泄漏？</li>
     <li>写出 Pre-LN 与 Post-LN，并指出 final LN 在哪里。</li>
     <li>为什么 Pre-LN 的 Jacobian 里有一条 identity path？</li>

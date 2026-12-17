@@ -429,7 +429,7 @@ for segments in (4, 10):
 <div class="taste-check">
   <strong>不看上面的表，试着回答：</strong>
   <ol>
-    <li>为什么很多层 linear layer 中间没有 activation，最后仍然只是一层 linear？</li>
+    <li>为什么很多层 linear layer 中间没有 activation，最后仍然只是一层 linear？ <span class="qa-given">题设：有 $n$ 个样本，每个样本 $d$ 维。两层的权重矩阵分别是 $d\times h$ 和 $h\times k$，都有偏置。写出合并后的权重和偏置。</span></li>
     <li>sigmoid + cross-entropy 真正改善的是表达能力，还是优化行为？</li>
     <li>“隐藏层学习一个新坐标系”这句话，怎样用 XOR 的图来证明？</li>
     <li>为什么 multi-label 用 Sigmoid，而 mutually exclusive multi-class 用 Softmax？</li>

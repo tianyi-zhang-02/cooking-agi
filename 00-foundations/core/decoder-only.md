@@ -600,7 +600,7 @@ Sampling 决定怎样从模型给出的概率分布中选择 token，但不会�
   <strong>如果真的理解了，你应该能解释：</strong>
   <ol>
     <li>为什么输入和标签只需要错开一个 token？</li>
-    <li>Prefill 与 decode 使用同一模型，性能特征为什么完全不同？</li>
+    <li>Prefill 与 decode 使用同一模型，性能特征为什么完全不同？ <span class="qa-given">题设：同一条请求，提示词长 $n$，模型宽度为 $d$。对比一次处理整段提示词和已有 $n$ 个位置的 KV 缓存后再处理一个 token。</span></li>
     <li>temperature、top-k 和 top-p 改的是模型，还是读取模型分布的方法？</li>
   </ol>
 </div>

@@ -1033,6 +1033,15 @@ a.kb-card:hover strong, a.viz-card:hover strong, a.thread-card:hover strong { co
 .prose .qa-list details.qa[open] > summary { border-bottom: 0; }
 .prose .qa-list details.qa[open] .qa-q { font-weight: 600; }
 .qa-q { flex: 1; min-width: 0; }
+.prose .qa-given {
+  display: block;
+  margin-top: .35em;
+  font-size: max(.89em, 14px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
 .qa-from { flex: none; margin-left: auto; }
 .prose .qa-list details.qa > summary::after { margin-left: 0; align-self: center; }
 .prose .qa-list details.qa > :not(summary) { margin-left: 0; margin-right: 0; }
@@ -1056,6 +1065,7 @@ a.kb-card:hover strong, a.viz-card:hover strong, a.thread-card:hover strong { co
   .prose .qb-index ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .prose :is(.qa-list details.qa > summary, .qa-ask li a) { flex-wrap: wrap; gap: .25rem 1rem; }
+  .qa-ask .qa-q { flex-basis: 100%; }
   .qa-from { margin-left: 0; }
   .qb-show { margin-left: 0; }
 }

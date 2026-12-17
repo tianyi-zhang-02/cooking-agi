@@ -27,7 +27,7 @@ The log-probability of a trajectory splits into two parts: the probability of th
 </details>
 
 <details class="interview" markdown="1">
-<summary>Four 3-turn trajectories on the same task get rewards [1, 0, 1, 1]. What are the group-relative advantages, and which tokens receive gradient?</summary>
+<summary>Four 3-turn trajectories on the same task get rewards [1, 0, 1, 1]. What are the group-relative advantages, and which tokens receive gradient? <span class="qa-given">Given: Use one score per trajectory. Start with the population standard deviation across all four, without an epsilon. Only model-generated actions enter the policy loss.</span></summary>
 
 The mean is 0.75 and the population standard deviation about 0.433, so the normalised advantages are [+0.577, −1.732, +0.577, +0.577]. Using $G-1$ as the sample-variance denominator gives a standard deviation of $\sqrt{0.75/(4-1)}=0.5$; dividing the centred rewards by that gives [+0.5, −1.5, +0.5, +0.5]. Without the standard deviation and with a leave-one-out baseline, as in DeepSWE, they are [+0.333, −1, +0.333, +0.333]. In the episode-level approach this number is spread over every model-generated token in that trajectory; the prompt and tool outputs such as file contents and test logs have mask 0. In the teaching example a trajectory has 1,800 tokens, of which only 200 action tokens receive gradient. A shared step with the same context, tokens and forward computation has the same unweighted log-probability gradient, but positive and negative advantages make its weighted contributions point in opposite directions. If all 4 first steps are identical, their contributions sum to 0 under the main text's simplified objective with common weighting and normalisation and no additional clipping or loss terms; other steps can still change its probability through shared parameters.
 
@@ -74,9 +74,9 @@ A large share of the time is spent off the GPU: starting containers, running com
   <strong>Use these questions to check your understanding:</strong>
   <ol>
     <li>Starting from the decomposition of a trajectory's log-probability, why should tool-output tokens produce no gradient, yet stay in the context?</li>
-    <li>With rewards [1, 0, 1, 1], what results do the three advantage conventions (population standard deviation, sample standard deviation, leave-one-out) give? Why does each sum to 0?</li>
+    <li>With rewards [1, 0, 1, 1], what results do the three advantage conventions (population standard deviation, sample standard deviation, leave-one-out) give? Why does each sum to 0? <span class="qa-given">Given: Omit epsilon. Center on the group mean and use 4 or 3 as the variance denominator. For leave-one-out, subtract the other three rewards’ mean without rescaling.</span></li>
     <li>When does a GiGPO anchor-state group add information beyond episode-level group-relative advantages, and when does it degrade to GRPO?</li>
-    <li>In the "tests catch only some failures" example, how does the expected-reward formula show which outcome categories account for most of the reward gain under checker v1?</li>
+    <li>In the "tests catch only some failures" example, how does the expected-reward formula show which outcome categories account for most of the reward gain under checker v1? <span class="qa-given">Given: For correct, caught, missed and tampered outcomes, the shares change from [30,45,20,5]% to [35,10,25,30]%. Only caught errors get zero under v1; the rest get one.</span></li>
     <li>Scoring a trajectory that hits a limit as 0, dropping it, or treating it as truncated and bootstrapping a value estimate: which way does each push the model?</li>
   </ol>
 </div>

@@ -21,6 +21,7 @@ async function check(browser, base, english, mobile) {
     await choose(english ? 'Self-check' : '自测题');
     assert.equal(await page.locator('.side .lib-topic').count(), 0);
     if (mobile) await page.locator('.topbar .menu').tap();
+    await page.locator('.check-tracks > summary').click();
     await page.locator('.check-nav a[href="#q-agents"]').click();
     await page.waitForURL(new URL('learn/self-check' + suffix + '#q-agents', base).href);
     if (mobile) assert.equal(await page.locator('.topbar .menu').getAttribute('aria-expanded'), 'false');

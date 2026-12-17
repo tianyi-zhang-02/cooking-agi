@@ -2,7 +2,7 @@
 
 <!-- repository-only -->
 
-**Bilingual notes on ML and language models.** Work through a training step on paper, follow a token through a Transformer, or see what a serving engine does between one output token and the next.
+**Bilingual notes on ML and language models.** Work out a gradient by hand or follow a token through a Transformer.
 
 <p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">Read in Chinese →</a> &nbsp;·&nbsp; <a href="README.zh.md">中文 README</a></p>
 
@@ -11,9 +11,9 @@
 
 <p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
 
-The notes are free to read and will stay that way. No sign-up. [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.en.html) keeps your place in this browser and lets you export a backup.
+Free to read, no sign-up. Progress stays in your browser. Export a backup from [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.en.html) before switching devices.
 
-**On GitHub:** choose **Watch** for project notifications, or [follow the author](https://github.com/tianyi-zhang-02) for public activity. <a href="#contributors">Contributors</a> · <a href="CONTRIBUTING.md#english">Contribute a note or correction</a>.
+**Watch** for updates · [Follow the author](https://github.com/tianyi-zhang-02) · <a href="#contributors">Contributors</a> · <a href="CONTRIBUTING.md#english">Contribute</a>
 
 <!-- /repository-only -->
 
@@ -25,20 +25,21 @@ The notes are free to read and will stay that way. No sign-up. [My reading](http
 
 ## Start here
 
-| What brings you here? | Try this |
+| Goal | Where to start |
 | --- | --- |
-| I'm new to ML | [Train one small model](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.en.html). Make a prediction, measure its error, then change one weight. No GPU needed. |
-| I'm reviewing for an interview | [Pick a self-check question](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.en.html). Try explaining it aloud; go back to the note where your explanation gets stuck. |
-| I want to understand one subject | [Open the Transformer topic](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.en.html). Follow the core notes in order, or open a deep dive under the part you want to unpack. |
-| I'm curious how we got here | [Browse the tech timeline](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.en.html). Follow one branch, such as chips or networks, to see what made later work possible. |
+| Interview prep | [Self-check](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.en.html): explain Q, K and V, then pick a set for your role. |
+| First steps in ML | [Train a tiny model](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.en.html): change one weight and see what happens to the error. |
+| One topic in depth | [Transformer architecture](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.en.html): start with the core notes, then dig into the math. |
+| Historical context | [Tech timeline](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.en.html): follow a branch such as chips or networking. |
 
-For another subject, [choose a reading route](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.en.html#tracks).
-
-If a search takes you away from a topic you’ve unfolded, use **Back to your place** on the note to pick up where you left off. This also works when the result is in Chinese.
+[All learning routes](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.en.html#tracks) · <a href="#changelog">Recent updates</a>
 
 <span id="_2"></span>
 
 ## What's inside
+
+<details markdown="1">
+<summary>Browse topics and individual notes</summary>
 
 <a href="https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.en.html"><picture><source media="(prefers-color-scheme: dark)" srcset="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-en-dark.svg"><img src="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-en-light.svg" width="100%" alt="What the notes are checked and illustrated with, topics by area, and what is being worked on now and next; updated on every deploy"></picture></a>
 
@@ -48,7 +49,9 @@ If a search takes you away from a topic you’ve unfolded, use **Back to your pl
 - **What's moving:** [Frontier watch](https://tianyi-zhang-02.github.io/cooking-agi/11-frontier/index.en.html) · [AI infrastructure](https://tianyi-zhang-02.github.io/cooking-agi/12-infra/index.en.html) · [Perception, robots and driving](https://tianyi-zhang-02.github.io/cooking-agi/13-embodied/index.en.html)
 - **Building and running models:** [From formulas to code](https://tianyi-zhang-02.github.io/cooking-agi/learn/ml-exercises/index.en.html) · [An ML system in production](https://tianyi-zhang-02.github.io/cooking-agi/14-production-ml-and-recs/ml-system/index.en.html) · [Inside the runtime](https://tianyi-zhang-02.github.io/cooking-agi/06-systems/mlsys-llmsys-map.en.html) · [System design](https://tianyi-zhang-02.github.io/cooking-agi/learn/system-design/index.en.html)
 
-[Coverage](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.en.html) shows what each area covers and what has been checked. What comes next is in the [roadmap](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.en.html); how the site is updated is in [updates](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.en.html).
+</details>
+
+[Coverage](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.en.html) · [Roadmap](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.en.html) · [Updates and reading history](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.en.html)
 
 <span id="contributors"></span>
 
@@ -62,7 +65,7 @@ Commit counts tell only part of the story; questions, reviews, and corrections c
 
 ## Join us!
 
-If a passage is confusing, something is out of date, or a topic is missing, tell us. You don't need the answer first.
+Found a confusing step, a wrong answer or an outdated claim? Point us to the passage.
 
 - **Feedback:** [open an issue](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=note-feedback.yml) and link the passage. Every note also has a feedback link at the end.
 - **Changes:** small fixes can go straight into a PR. For a new article, start with a [content proposal](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml).
@@ -111,19 +114,20 @@ Some experiments also need PyTorch; their tests skip when it isn't installed.
 
 ## Why this exists
 
-Useful explanations are scattered across lectures, papers, documentation, and bookmarks. These notes bring them together, with worked examples that connect reading a method to explaining and implementing it. Sharing the notes also gives others a way to question the explanations and help fill the gaps.
-
-The aim is to make a field easier to start without a background in it or someone to hand you a reading list. Less time spent searching can mean more time for learning—and for the rest of life.
+It takes time to piece together a lecture, a paper and a working example. We put them side by side so you can spend less time hunting for references and more time working through the problem.
 
 <span id="_6"></span>
 
 ## Changelog
+
+Practice the [interview essentials](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.en.html#practice-core) or [choose a role](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.en.html#practice-focus). Try the [interactive normalization example](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/normalization.en.html#sketch-norm) to compare what changes across axes.
 
 <details markdown="1">
 <summary>Selected updates, newest first</summary>
 
 | Date | Major | Minor |
 | --- | --- | --- |
+| 2026-12-16 | Self-check now separates interview essentials, role-specific practice and deep dives. All questions are still available by topic. | Interactive examples for normalization, residual connections, vector similarity and MoE load balancing. |
 | 2026-12-03 | Topic filters keep the full list of notes, and returning from a note restores the expanded group. Core notes and optional deep dives now have distinct next links ([#181](https://github.com/tianyi-zhang-02/cooking-agi/pull/181)). | — |
 | 2026-11-25 | Why a prompt's GRPO samples miss the prefix cache on a hybrid model, with two small examples and measured numbers ([#154](https://github.com/tianyi-zhang-02/cooking-agi/pull/154)) | — |
 | 2026-11-22 | The KV cache note gains a quick read and a visual lab that steps through the cache ([#153](https://github.com/tianyi-zhang-02/cooking-agi/pull/153)) | Every page shares one set of colours and type sizes ([#153](https://github.com/tianyi-zhang-02/cooking-agi/pull/153)) |

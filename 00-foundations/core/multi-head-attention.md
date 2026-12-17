@@ -779,21 +779,23 @@ print(aligned.flatten().tolist(), upper_left.flatten().tolist())
 ## 常见问题 {#_7}
 
 <details class="interview" markdown="1">
-<summary>多头注意力有多少参数？</summary>
+<summary>多头注意力有多少参数？ <span class="qa-given">题设：模型宽度为 $d$，有 $h$ 个头，每头宽 $d/h$。只算 Q、K、V 和输出投影的权重，不计偏置。</span></summary>
 
-四个 $d_\text{model} \times d_\text{model}$ 矩阵，$4d^2$（不含 bias）。和**头数无关**——切头只是把同样的参数重新分组。
-
-</details>
-
-<details class="interview" markdown="1">
-<summary>时间和显存复杂度是多少？</summary>
-
-设 batch 大小为 B、模型宽度为 d。包含投影的时间复杂度是 $O(BTd^2+BT^2d)$；显式保存各头注意力矩阵需要 $O(BhT^2)$ 空间。FlashAttention 通过分块避免把完整注意力矩阵写入显存，但 dense attention 的二次计算量并没有因此消失，其他激活、KV 和参数也仍占空间。
+以 Q 为例，一个头的投影矩阵有 $d\times(d/h)$ 个权重，合起来是 $h\times d\times(d/h)=d^2$。K 和 V 各占 $d^2$，拼回宽度 $d$ 之后，输出投影再占 $d^2$。合计 **$4d^2$**，不含偏置。只要模型宽度不变，多分几个头并不会增加参数量。
 
 </details>
 
 <details class="interview" markdown="1">
-<summary>Q 和 K 为什么用两个不同的矩阵，不能共享？</summary>
+<summary>时间和显存复杂度是多少？ <span class="qa-given">题设：每批 $B$ 条序列，每条长 $n$ 个 token。模型宽度为 $d$，有 $h$ 个头。计算整段自注意力的前向开销，包含投影。显存只算显式保存的注意力权重。</span></summary>
+
+这里的 $n$ 就是上文的序列长度 $T$。四次投影都要处理 $Bn$ 个向量，共需 $O(Bnd^2)$。每个头要算 $n^2$ 对位置，每对做一次长度为 $d/h$ 的点积。乘上 $Bh$ 个头，再算权重与 V 的乘积，两步合计 $O(Bn^2d)$。所以总时间复杂度为 $O(Bnd^2+Bn^2d)$。
+
+如果显式保存权重，每个头都要留一张 $n\times n$ 的表，共 $O(Bhn^2)$ 个元素。FlashAttention 分块计算，不用把整张表写回显存，但稠密注意力的计算量仍随序列长度平方增长。其他激活、KV 和参数也仍占显存。
+
+</details>
+
+<details class="interview" markdown="1">
+<summary>Q 和 K 为什么用两个不同的矩阵，不能共享？ <span class="qa-given">题设：考虑同一段长 $n$ 的序列，Q、K 的形状都是 $n\times d_k$。不加位置变换或 mask。分别比较 softmax 前后的对称性。</span></summary>
 
 可以共享，但会限制匹配函数。在本节没有额外位置变换的 self-attention 中，若 Q=K，原始分数 $QQ^\top$ 对称；逐行 softmax 的分母不同，最终权重却不一定对称。分开的投影允许两个方向连原始分数都不同；不要把“分数对称”说成“注意力权重对称”。
 
@@ -818,7 +820,9 @@ print(aligned.flatten().tolist(), upper_left.flatten().tolist())
 </details>
 
 <details class="interview" markdown="1">
-<summary>mask 为什么要在 softmax 之前加？填 0 行不行？</summary>
+<summary>mask 为什么要在 softmax 之前加？填 0 行不行？ <span class="qa-given">题设：一行分数为 $[-2,-1]$，第二个位置不可见。分别用负无穷和 0 替换第二个分数，比较第一个位置的权重。</span></summary>
+
+用 $-\infty$ 时，只剩第一个位置，权重是 1。换成 0 后，第一个位置的权重只有 $e^{-2}/(e^{-2}+1)\approx0.119$。本来不该看的位置反而拿走了约 88% 的权重。
 
 给禁止位置的 logit 加 0 不会屏蔽它；把 logit 设成 0 也仍有 $e^0=1$ 的未归一化权重。softmax 前设成 $-\infty$ 才把它从分母里去掉。softmax 后置零再重新归一化，在非空有效支持集上数学等价，但仅置零不等价，数值稳定性也更难处理。
 
@@ -829,10 +833,10 @@ print(aligned.flatten().tolist(), upper_left.flatten().tolist())
 <div class="taste-check">
   <strong>合上公式，试试这四道题：</strong>
   <ol>
-    <li>不看代码，写出缩放点积注意力，并用两个分数说明“先 mask”和“softmax 后只置零”的区别。</li>
-    <li>为什么除的是 $\sqrt{d_\text{head}}$ 而不是 $\sqrt{d_\text{model}}$？不除会怎样？</li>
-    <li><code>view(B,T,H,dh).transpose(1,2)</code> 和 <code>view(B,H,T,dh)</code> 的结果差在哪？为什么后者不报错却全错？</li>
-    <li>多头把参数量变成几倍？</li>
+    <li>不看代码，写出缩放点积注意力，并用两个分数说明“先 mask”和“softmax 后只置零”的区别。 <span class="qa-given">题设：单头，Q、K 宽度为 $d_k$。两项缩放后的分数都是 0，第二项不可见，后置零时不再归一化。</span></li>
+    <li>为什么除的是 $\sqrt{d_\text{head}}$ 而不是 $\sqrt{d_\text{model}}$？不除会怎样？ <span class="qa-given">题设：$d_\text{model}=d$，均分给 $h$ 个头，每头宽 $d_\text{head}$。假设 Q、K 各分量独立、均值为 0、方差为 1。</span></li>
+    <li><code>view(B,T,H,dh).transpose(1,2)</code> 和 <code>view(B,H,T,dh)</code> 的结果差在哪？为什么后者不报错却全错？ <span class="qa-given">题设：连续存储的输入是两个 token 的向量 [0,1,2,3] 和 [4,5,6,7]。批大小 B=1，序列长 T=2，头数 H=2，每头宽 dh=2。</span></li>
+    <li>多头把参数量变成几倍？ <span class="qa-given">题设：输入和输出宽度都固定为 $d$。从单头换成 $h$ 头，每头宽 $d/h$，两边都算四个投影，不算偏置。</span></li>
   </ol>
 </div>
 

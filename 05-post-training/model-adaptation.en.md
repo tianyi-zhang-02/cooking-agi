@@ -234,7 +234,7 @@ The student can use full fine-tuning, LoRA, or another parameter-adaptation meth
   <strong>Questions to check your understanding:</strong>
   <ol>
     <li>Why does a soft prompt not correspond to vocabulary tokens, and why can it usually not be read as words?</li>
-    <li>Where do Prompt Tuning and Prefix Tuning inject their parameters?</li>
+    <li>Where do Prompt Tuning and Prefix Tuning inject their parameters? <span class="qa-given">Given: Freeze a model of width $d$ with $L$ layers. Use $m$ virtual positions in each method. Assume standard multi-head attention and optimize prefix keys and values directly, without an extra network.</span></li>
     <li>Why is “LoRA versus SFT” an incomplete comparison?</li>
     <li>How can a generative classifier be forced to return only legal enum values?</li>
     <li>What information does response distillation lose compared with token-distribution distillation?</li>

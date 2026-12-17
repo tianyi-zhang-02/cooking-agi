@@ -102,26 +102,28 @@ en = "Recently updated"
 author_profile = "https://github.com/tianyi-zhang-02"
 
 [[updates.item]]
-date = 2026-12-05
-href = "04-search/tfidf-and-bm25.md"
-note_zh = "用同一条报错搜四篇笔记：为什么旧报错排在真正的修复前面？"
-note_en = "Search four notes for the same error. Why does an old error log outrank the fix?"
+date = 2026-12-16
+href = "learn/self-check.md"
+note_zh = "从 Transformer 开始练，再按岗位选题。"
+note_en = "Start with Transformers, then choose a set for your role."
 
 [[updates.item]]
-date = 2026-12-05
-href = "03-multimodal-learning/clip.md"
-note_zh = "用一句话从相册里找出时刻表，看看 CLIP 怎么给图文配对。"
-note_en = "Find a timetable in a photo album: how does CLIP match the words to the right image?"
+date = 2026-12-16
+href = "00-foundations/core/normalization.md"
+note_zh = "同一组数，换个方向做归一化，结果差多少？"
+note_en = "Keep the numbers fixed and change the axis. How much does the normalized value change?"
 
 [[updates.item]]
-date = 2026-11-25
-href = "00-foundations/deep-dives/hybrid-prefix-cache.md"
+date = 2026-12-16
+href = "00-foundations/moe/load-balancing.md"
+note_zh = "看看专家的容量有限时，哪些 token 会被挤掉。"
+note_en = "See which tokens get dropped when an expert runs out of slots."
 
 [[updates.item]]
-date = 2026-11-22
+date = 2026-12-15
 href = "00-foundations/deep-dives/kv-cache-and-inference.md"
-note_zh = "新增可视化实验，代码和讲解一步步对应"
-note_en = "now with a visual lab, and the same step in code"
+note_zh = "生成下一个词时，哪些计算可以省下来？"
+note_en = "What can the model reuse when it generates the next token?"
 
 
 [foot]

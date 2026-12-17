@@ -131,10 +131,10 @@ MoE 把一个 FFN 换成多个 expert，再由 router 为每个 token 选其中 
   <ol>
     <li>从原版 Transformer 到 Llama 3，block 里改了哪四处？各自解决什么问题？</li>
     <li>KV cache 在什么条件下可以复用？为什么减少计算后，仍可能卡在内存带宽？</li>
-    <li>GQA、MQA、MLA 各自缓存的是什么？MLA 的 cache 为什么和 head 数无关？</li>
-    <li>Sliding window 每层只看 $w$ 个 token，信息是怎么传到更远的地方的？</li>
+    <li>GQA、MQA、MLA 各自缓存的是什么？MLA 的 cache 为什么和 head 数无关？ <span class="qa-given">题设：按每层、每个 token 计算。查询有 $h$ 个头，GQA 有 $g$ 个 KV 头，每头宽 $d_h$。MLA 缓存宽度为 $r$ 的压缩向量，另存 $d_R$ 维的位置键。讨论改变 $h$ 时哪些量保持不变。</span></li>
+    <li>Sliding window 每层只看 $w$ 个 token，信息是怎么传到更远的地方的？ <span class="qa-given">题设：因果窗口包含当前位置。设有 $L$ 层，没有全局 token 或跨层捷径。求最后一个 token 最多能看到多少个位置。</span></li>
     <li>FlashAttention 为什么是精确的？它省掉的是哪一类开销？</li>
-    <li>MoE 的总参数量和激活参数量，分别随什么增长？</li>
+    <li>MoE 的总参数量和激活参数量，分别随什么增长？ <span class="qa-given">题设：有 $E$ 个同样大小的专家，每个有 $P$ 个参数。每个 token 选 $k$ 个，另有 $S$ 个参数始终参与计算。</span></li>
   </ol>
 </div>
 

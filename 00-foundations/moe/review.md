@@ -7,7 +7,7 @@
 ## 常见问题
 
 <details class="interview" markdown="1">
-<summary>总参数和激活参数分别由什么决定？Mixtral 8x7B 为什么不是 56B？</summary>
+<summary>总参数和激活参数分别由什么决定？Mixtral 8x7B 为什么不是 56B？ <span class="qa-given">题设：设共享参数有 $S$ 个，$E$ 个专家各有 $P$ 个参数，每个 token 选 $k$ 个专家。忽略路由器的开销。</span></summary>
 
 固定 expert 大小时，总 expert 参数随 N 增长，每个 token 的主要 expert 计算随 k 增长；router 仍需为 N 个 experts 打分。Mixtral 8x7B 复制的是 FFN，不是 8 个完整模型，因此总参数为 46.7B、每 token 激活 12.9B，而不是直接算 8×7B。
 
@@ -21,7 +21,7 @@
 </details>
 
 <details class="interview" markdown="1">
-<summary>为什么需要负载均衡？Switch 的辅助 loss 为什么是 f_i 乘 P_i？</summary>
+<summary>为什么需要负载均衡？Switch 的辅助 loss 为什么是 f_i 乘 P_i？ <span class="qa-given">题设：用 top-1 路由。$f_i$ 是分给专家 $i$ 的 token 比例，$P_i$ 是路由器给它的平均概率。</span></summary>
 
 某个 expert 被选得多，就拿到更多 token、得到更多训练，可能越来越常被选，形成自我强化的不均衡，也可能让部分设备等待。Switch 的辅助 loss 是 $\alpha N \sum f_i P_i$：$f_i$ 是不可导的分配比例，$P_i$ 是可导的平均 router 概率。梯度通过 $P_i$ 回传；完全均匀时值为 $\alpha$，但这不是所有路由分布下的严格下界。
 

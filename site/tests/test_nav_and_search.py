@@ -50,8 +50,11 @@ class NavAndSearchTests(unittest.TestCase):
                                  [build.topic_page_of(catalog, key).url for shelf in build.home_data()["shelf"] for key in shelf["topics"]])
                 sidebar = build.sidebar_html(bank, self.sections, [])
                 self.assertNotIn("data-lib-view", sidebar)
-                expected = ["q-" + bucket["id"] for bucket in build.bank_buckets(lang) if bucket["rows"]]
-                self.assertEqual(re.findall('href="#([^"]+)"', sidebar), expected)
+                tracks = ["q-" + bucket["id"] for bucket in build.bank_buckets(lang) if bucket["rows"]]
+                practice = ["practice-all"] + ["practice-" + key for key in build.practice_counts(lang)]
+                links = re.findall('href="#([^"]+)"', sidebar)
+                self.assertCountEqual(links, practice + tracks)
+                self.assertEqual([key for key in links if key.startswith("q-")], tracks)
 
     def test_practice_links_only_target_existing_questions(self):
         for lang in ("zh", "en"):

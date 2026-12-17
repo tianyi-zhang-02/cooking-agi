@@ -214,7 +214,7 @@ For example, estimate only an intercept from two observations. Let both errors h
 <div class="taste-check">
   <strong>If you really understand this, you should be able to explain:</strong>
   <ol>
-    <li>Why is the gradient of CE with respect to the logits $p-y$, and why does the stable implementation use LogSumExp?</li>
+    <li>Why is the gradient of CE with respect to the logits $p-y$, and why does the stable implementation use LogSumExp? <span class="qa-given">Given: One example and $K$ mutually exclusive classes. Let $p$ be the softmax probabilities and $y$ the one-hot target. Use natural logs, without batch averaging.</span></li>
     <li>Why does the subgradient of L1 at zero produce exact sparsity, while L2 usually does not?</li>
     <li>Which loss does the standard bias–variance identity depend on?</li>
     <li>Which regularizers do the Gaussian and Laplace priors correspond to?</li>

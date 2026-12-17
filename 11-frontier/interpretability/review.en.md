@@ -87,10 +87,10 @@ What to ask: was the problem implanted, or did it occur naturally? Who reported 
 <div class="taste-check">
   <strong>Use these questions to check your understanding:</strong>
   <ol>
-    <li>Three features 120° apart in 2 dimensions, zero bias, with a ReLU: what is the reconstruction when features 1 and 2 are both active? At $p=0.1$, what are the expected losses of superposition and of "dropping one feature"?</li>
-    <li>A linear probe at 97.2 against 71.2 on the control task, an MLP probe at 97.3 against 92.8: what is each selectivity? Why do near-identical accuracies lead to different conclusions?</li>
-    <li>Dictionary $(1,0)$, $(0,1)$, $(0.707,0.707)$ and activation $(1,1)$: at $\lambda=1$, what are the L1 SAE's optimal coefficients and reconstruction? At what $\lambda$ does nothing fire? What does TopK with $k=1$ do?</li>
-    <li>In the 3-node example, why does denoising B restore 86% while noising B loses only 43%? Why do the two path effects add up to 143%?</li>
+    <li>Three features 120° apart in 2 dimensions, zero bias, with a ReLU: what is the reconstruction when features 1 and 2 are both active? At $p=0.1$, what are the expected losses of superposition and of "dropping one feature"? <span class="qa-given">Given: Each feature is independently 1 with probability $p$ and 0 otherwise. Encode with unit columns of $W$, decode with its transpose, then apply ReLU. Sum the three squared errors.</span></li>
+    <li>A linear probe at 97.2 against 71.2 on the control task, an MLP probe at 97.3 against 92.8: what is each selectivity? Why do near-identical accuracies lead to different conclusions? <span class="qa-given">Given: Each pair gives task accuracy first and control accuracy second, both as percentages. Report selectivity in percentage points.</span></li>
+    <li>Dictionary $(1,0)$, $(0,1)$, $(0.707,0.707)$ and activation $(1,1)$: at $\lambda=1$, what are the L1 SAE's optimal coefficients and reconstruction? At what $\lambda$ does nothing fire? What does TopK with $k=1$ do? <span class="qa-given">Given: Take the third column as $(1,1)/\sqrt{2}$. For dictionary $D$ and nonnegative $f$, minimize $\|x-Df\|_2^2+\lambda\sum_i f_i$. For TopK minimize reconstruction error alone.</span></li>
+    <li>In the 3-node example, why does denoising B restore 86% while noising B loses only 43%? Why do the two path effects add up to 143%? <span class="qa-given">Given: Use $s=1$ for clean and $s=0$ for corrupted. Set $A=2s$, $B=1.5A$, $C=\mathrm{ReLU}(A-0.5B)$ and $y=B+C$. Swap node values across runs and recompute downstream nodes.</span></li>
     <li>An attribution graph says "the model thinks of Texas before saying Austin": what further evidence do you need before believing this is the original model's mechanism and not just the replacement model's?</li>
   </ol>
 </div>

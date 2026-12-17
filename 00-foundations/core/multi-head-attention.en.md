@@ -675,21 +675,23 @@ This example isolates the mask, not an entire decoder. A full model also needs c
 ## Common questions {#common-interview-questions}
 
 <details class="interview" markdown="1">
-<summary>How many parameters does multi-head attention have?</summary>
+<summary>How many parameters does multi-head attention have? <span class="qa-given">Given: The model has width $d$ and $h$ heads of width $d/h$. Count the query, key, value and output weights, excluding biases.</span></summary>
 
-Four $d_\text{model} \times d_\text{model}$ matrices, so $4d^2$ (without biases) — **independent of the number of heads**. Splitting into heads only regroups the same parameters.
-
-</details>
-
-<details class="interview" markdown="1">
-<summary>What is the time and memory complexity?</summary>
-
-For batch size B and model width d, time including projections is $O(BTd^2+BT^2d)$; explicitly storing the per-head attention matrices takes $O(BhT^2)$ space. FlashAttention uses tiling to avoid writing those full matrices to GPU memory. It does not remove dense attention's quadratic compute, nor the storage for other activations, KV, and parameters.
+Each head needs $d\times(d/h)$ query weights, so all $h$ heads together use $h\times d\times(d/h)=d^2$. Keys and values each add another $d^2$. Concatenating the heads restores width $d$, so the output projection also uses $d^2$. That gives **$4d^2$ weights** before biases, independent of the head count as long as the model width stays fixed.
 
 </details>
 
 <details class="interview" markdown="1">
-<summary>Why do Q and K use two different matrices? Can they be shared?</summary>
+<summary>What is the time and memory complexity? <span class="qa-given">Given: Use $B$ sequences of $n$ tokens each, model width $d$ and $h$ heads. Include projections in the full self-attention forward pass. For memory, count only the stored attention weights.</span></summary>
+
+Here $n$ is the sequence length called $T$ above. The four projections process $Bn$ vectors at a total cost of $O(Bnd^2)$. Each head scores $n^2$ pairs with dot products of width $d/h$. Across the batch and all heads, that costs $O(Bn^2d)$. Applying the weights to V costs the same order, giving **$O(Bnd^2+Bn^2d)$** time overall.
+
+Storing one $n\times n$ weight matrix per head per sequence takes $O(Bhn^2)$ elements. FlashAttention uses tiles so it need not write the full matrices to GPU memory. Dense attention still takes quadratic work in sequence length, and the other activations, KV and parameters still need storage.
+
+</details>
+
+<details class="interview" markdown="1">
+<summary>Why do Q and K use two different matrices? Can they be shared? <span class="qa-given">Given: Use self-attention on $n$ tokens, with Q and K both of shape $n\times d_k$. Omit positional transforms and masking. Compare symmetry before and after softmax.</span></summary>
 
 They can be shared, but that restricts the matching function. In this self-attention example without extra positional transformations, Q=K makes the raw scores $QQ^\top$ symmetric. Row-wise softmax uses different denominators, so the final weights need not be symmetric. Separate projections let even the raw scores differ by direction; symmetric scores do not imply symmetric attention weights.
 
@@ -714,7 +716,9 @@ Some heads can be redundant. [Head-pruning research](https://arxiv.org/abs/1905.
 </details>
 
 <details class="interview" markdown="1">
-<summary>Why must the mask be added before the softmax? Would filling with 0 work?</summary>
+<summary>Why must the mask be added before the softmax? Would filling with 0 work? <span class="qa-given">Given: The scores are $[-2,-1]$. Mask the second key with negative infinity, then with zero. How much weight does the first key get in each case?</span></summary>
+
+With $-\infty$ in the second slot, the first key gets weight 1. With zero, its weight drops to $e^{-2}/(e^{-2}+1)\approx0.119$. The key we meant to hide gets about 88% of the weight.
 
 Adding zero to a blocked logit does not mask it. Setting it to zero still leaves an unnormalized weight of $e^0=1$. Setting it to $-\infty$ before softmax removes it from the denominator. Zeroing weights after softmax and renormalizing is mathematically equivalent on a nonempty allowed support, but zeroing alone is not, and numerical stability is harder to handle.
 
@@ -725,10 +729,10 @@ Adding zero to a blocked logit does not mask it. Setting it to zero still leaves
 <div class="taste-check">
   <strong>Try these four questions without looking at the equations:</strong>
   <ol>
-    <li>Write scaled dot-product attention without looking at code, then use two scores to compare masking first with only zeroing weights after softmax.</li>
-    <li>Why is the divisor $\sqrt{d_\text{head}}$ rather than $\sqrt{d_\text{model}}$? What happens without it?</li>
-    <li>How do the results of <code>view(B,T,H,dh).transpose(1,2)</code> and <code>view(B,H,T,dh)</code> differ? Why does the latter raise no error yet get everything wrong?</li>
-    <li>By what factor does multi-head attention multiply the parameter count?</li>
+    <li>Write scaled dot-product attention without looking at code, then use two scores to compare masking first with only zeroing weights after softmax. <span class="qa-given">Given: Use a single head with query and key width $d_k$. Both scaled scores are zero. Mask the second key and do not renormalize after zeroing.</span></li>
+    <li>Why is the divisor $\sqrt{d_\text{head}}$ rather than $\sqrt{d_\text{model}}$? What happens without it? <span class="qa-given">Given: Split $d_\text{model}=d$ across $h$ equal heads of width $d_\text{head}$. Assume independent query and key coordinates with mean 0 and variance 1.</span></li>
+    <li>How do the results of <code>view(B,T,H,dh).transpose(1,2)</code> and <code>view(B,H,T,dh)</code> differ? Why does the latter raise no error yet get everything wrong? <span class="qa-given">Given: The two token vectors [0,1,2,3] and [4,5,6,7] are contiguous. Batch B=1, length T=2, heads H=2, width per head dh=2.</span></li>
+    <li>By what factor does multi-head attention multiply the parameter count? <span class="qa-given">Given: Keep input and output width $d$ fixed. Compare one head with $h$ heads of width $d/h$. Count all four projection matrices and no biases in either case.</span></li>
   </ol>
 </div>
 

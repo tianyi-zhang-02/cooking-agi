@@ -30,7 +30,7 @@ INT8 格子等距，在没有截断的范围内，绝对舍入误差的上界固
 </details>
 
 <details class="interview" markdown="1">
-<summary>为什么 roofline 估算在 batch 1 时给出 W4A16 三倍多的提速，而大 batch 时不再预测提速？交点怎么估？</summary>
+<summary>为什么 roofline 估算在 batch 1 时给出 W4A16 三倍多的提速，而大 batch 时不再预测提速？交点怎么估？ <span class="qa-given">题设：同一个 8B 模型，BF16 和 W4A16 权重分别占 16 GB、4.87 GB。带宽取 3,352 GB/s，两者都用 BF16 计算，稠密峰值 989.4 TFLOPS，不计 KV 读写。</span></summary>
 
 在正文的硬件峰值、无 KV cache 假设下，BF16 batch 1 的 decode 每读 1 字节只做约 1 次运算，时间下限约等于权重字节除以带宽。教学 8B 模型 BF16 是 16 GB、4.77 ms；W4A16 g128（输出层保留 BF16）是 4.87 GB、1.45 ms，预测提速约 3.29 倍，不到 4 倍是因为没压的输出层和 scale。W4A16 用 BF16 算，batch $B$ 时计算时间下限是 $B\times2N/(989.4\times10^{12})$ 秒；令它等于 1.45 ms，得 $B\approx90$。W4A16 在此先进入算力受限，BF16 要到约 295；两者都受相同算力上限约束后，模型才不再预测提速。FP8 W8A8 也在约 295 交叉；量化层峰值约翻倍，但保留 BF16 输出层使整个模型的吞吐上限只提高到约 1.88 倍。实际结果还受反量化、kernel、激活与 KV 读写影响。Marlin 自报 batch 16–32 以内接近 4 倍，之后下降；Kurtic 等建议同步低延迟场景用 W4A16，高吞吐连续组 batch 用 W8A8。
 
@@ -73,10 +73,10 @@ KIVI 观察到 key 里有少数固定通道幅值特别大，value 没有明显�
 <div class="taste-check">
   <strong>可以用下面的问题检查理解：</strong>
   <ol>
-    <li>给一个 70B 模型和一张 80 GB 的卡，BF16、FP8、INT4 g128 三种权重各占多少，剩下多少给 KV，batch 1 每个 token 的下限是多少？</li>
+    <li>给一个 70B 模型和一张 80 GB 的卡，BF16、FP8、INT4 g128 三种权重各占多少，剩下多少给 KV，batch 1 每个 token 的下限是多少？ <span class="qa-given">题设：按十进制 GB 算，运行时预留 4 GB。FP8 忽略元数据，INT4 每 128 个权重共享一个 16 位 scale。对放得下的格式，按 3,352 GB/s 估算只读一遍权重的耗时。</span></li>
     <li>为什么权重的输出通道 scale 能在 GEMM 之后乘回去，沿输入维度分组的 scale 却要在 kernel 里反量化，或者靠 Blackwell 的块缩放 MMA？</li>
     <li>MXFP4 用 E2M1 存元素。按 MX 规范 §6.3 的换算，先取不超过块内最大绝对值的最大 2 的幂，再除以 E2M1 能表示的最大 2 的幂 4。块内最大绝对值是 3.5 时，为什么 scale 是 0.5，读回的最大值却只有 3？MXFP8 训练配方为什么改成向上取整？</li>
-    <li>128K 上下文、batch 3 时，只压权重和只压 KV，每步读的字节各降多少？为什么短上下文时结论反过来？</li>
+    <li>128K 上下文、batch 3 时，只压权重和只压 KV，每步读的字节各降多少？为什么短上下文时结论反过来？ <span class="qa-given">题设：一批共读一次权重。权重从 16 GB 压到 8.5 GB；每条序列的 KV 从 16 GiB 压到 8 GiB。两种方案都和全 BF16 比。</span></li>
     <li>一次量化之后，你会记录哪些字段、报告哪几种指标和切片，才能让别人复现并相信“没掉多少”？</li>
   </ol>
 </div>

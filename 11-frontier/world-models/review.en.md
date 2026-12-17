@@ -85,11 +85,11 @@ Then ask whether it actually helps in a downstream closed loop rather than just 
 <div class="taste-check">
   <strong>Try explaining these in your own words:</strong>
   <ol>
-    <li>why an interactive video model can only generate causally, and how many milliseconds each step gets at most at 24 fps with 4 sampling steps per frame;</li>
+    <li>why an interactive video model can only generate causally, and how many milliseconds each step gets at most at 24 fps with 4 sampling steps per frame; <span class="qa-given">Given: Split one frame interval equally across four sequential steps. Ignore encoding, transmission and display time.</span></li>
     <li>where the gradients of $L_{\rm dyn}$ and $L_{\rm rep}$ go in the RSSM, and what free bits do when the KL is below 1 nat;</li>
     <li>what the cheapest "solution" is once a JEPA drops the EMA target encoder and stop-gradient, and why SIGReg penalises it;</li>
-    <li>why, in the five-policy example, a Pearson of 0.98 still picks the wrong top policy, and what Spearman becomes when only the top three are compared;</li>
-    <li>with a real fall rate of 30%, what the expected Brier scores are for a model that always says "falls" and one that always says "stays", and why a single video cannot tell them apart.</li>
+    <li>why, in the five-policy example, a Pearson of 0.98 still picks the wrong top policy, and what Spearman becomes when only the top three are compared; <span class="qa-given">Given: In A–E order the true rates are [0.10,0.25,0.45,0.70,0.80] and the predictions are [0.05,0.20,0.30,0.55,0.50]. Rank C, D and E again within the subset.</span></li>
+    <li>with a real fall rate of 30%, what the expected Brier scores are for a model that always says "falls" and one that always says "stays", and why a single video cannot tell them apart. <span class="qa-given">Given: A drop is 1. The two models always report probability 1 or 0. Use squared error for this binary event.</span></li>
   </ol>
 </div>
 

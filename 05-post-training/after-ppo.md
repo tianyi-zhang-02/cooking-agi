@@ -492,7 +492,9 @@ Learned Reward Model 要监控 reward hacking、长度偏好、风格捷径以�
 </details>
 
 <details class="interview" markdown="1">
-<summary>2. GRPO 中有多少组全对或全错？</summary>
+<summary>2. GRPO 中有多少组全对或全错？ <span class="qa-given">题设：每题采样 4 次，三组奖励分别为 [1,1,1,1]、[1,0,0,1]、[0,0,0,0]。给出组数和占比。</span></summary>
+
+第一组全对，第三组全错，合计 2 组，占 $2/3$。只有第二组里有高低分之分，能看出同一道题的哪条回答更好。
 
 直接记录 zero-variance group rate（为什么这些组没有信号，见上文问题一）。比例过高时，可以调整题目难度、增加组大小、改善 reward 分辨率，或用 dynamic sampling 过滤无信息组；但过滤也会改变训练数据分布，需要同时监控。
 

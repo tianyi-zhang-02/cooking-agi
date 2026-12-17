@@ -425,6 +425,11 @@
     var select = picker && $("select", picker);
     var rows = cards.concat(asks);
     var sets = $$(".practice-set", root);
+    var tier = "all";
+    function inScope(row, key) {
+      return !key || row.dataset.practiceTopic === key || row.dataset.practiceNote === key ||
+        (row.dataset.unit && "set-" + row.dataset.unit === key);
+    }
     bar.hidden = false;                           // the controls need this script; without it every question is listed
     function show(which) {
       root.setAttribute("data-qb-showing", which);
@@ -432,17 +437,28 @@
       if (!select) return;
       var key = select.value;
       var total = 0;
+      var hasAnswer = false;
+      var hasPrompt = false;
       rows.forEach(function (row) {
-        var matches = !key || row.dataset.practiceTopic === key || row.dataset.practiceNote === key;
+        var matches = inScope(row, key) && (tier === "all" || row.dataset.tier === tier);
+        if (matches && row.tagName === "DETAILS") hasAnswer = true;
+        else if (matches) hasPrompt = true;
         row.hidden = !matches || (which === "ask" && row.tagName === "DETAILS") || (which === "answered" && row.tagName !== "DETAILS");
         if (!row.hidden) total++;
         if (row.hidden) row.classList.remove("is-picked");
+      });
+      shows.forEach(function (button) {
+        button.disabled = (button.dataset.qbShow === "ask" && !hasPrompt) ||
+          (button.dataset.qbShow === "answered" && !hasAnswer);
+      });
+      $$("[data-qb=open], [data-qb=close]", bar).forEach(function (button) {
+        button.disabled = !hasAnswer || which === "ask";
       });
       sets.forEach(function (set) {
         $$(".qa-list, .qa-ask", set).forEach(function (group) { group.hidden = !group.querySelector("[data-practice-note]:not([hidden])"); });
         set.hidden = !set.querySelector("[data-practice-note]:not([hidden])");
       });
-      root.classList.toggle("practice-focused", Boolean(key));
+      root.classList.toggle("practice-focused", Boolean(key) || tier !== "all");
       root.classList.toggle("practice-one-note", key.startsWith("note-"));
       $(".practice-status", picker).textContent = total ? (LANG === "zh" ? total + " 道题" : total + (total === 1 ? " question" : " questions"))
         : (LANG === "zh" ? "没有这一类题，试试「全部」。" : "No questions of this kind. Try All.");
@@ -481,13 +497,95 @@
     });
     if (select) {
       var anchors = $("[data-practice-anchors]", picker);
-      $$(".practice-anchor", root).forEach(function (marker) { anchors.appendChild(marker); });
+      $$(".practice-anchor, .review-anchor", root).forEach(function (marker) { anchors.appendChild(marker); });
       var head = document.querySelector(".article-head");
       if (head) head.prepend(anchors);
       picker.hidden = false;
+      var practiceNav = $(".check-nav");
+      var modes = $(".review-modes", root);
+      var modeLinks = $$("[data-review]", modes);
+      var originalParents = new Map(rows.map(function (row) { return [row, row.parentNode]; }));
+      var units = new Map($$("[data-review-unit]", root).map(function (section) {
+        return [section.dataset.reviewUnit, section];
+      }));
+      var layout = "";
+      function groupQuestions(next) {
+        if (layout === next) return;
+        if (layout) originalParents.forEach(function (parent, row) { parent.appendChild(row); });
+        layout = next;
+        if (!layout) return;
+        rows.filter(function (row) { return row.dataset.tier === layout; })
+          .sort(function (left, right) { return left.dataset.order - right.dataset.order; })
+          .forEach(function (row) {
+            var group = units.get(row.dataset.unit);
+            $(row.tagName === "DETAILS" ? ".qa-list" : ".qa-ask ul", group).appendChild(row);
+          });
+      }
+      function syncReview(key, requested) {
+        var unit = key.startsWith("set-");
+        var topic = unit ? "" : key;
+        var counts = {core: 0, focus: 0, extra: 0, all: 0};
+        rows.forEach(function (row) {
+          if (!inScope(row, topic)) return;
+          counts[row.dataset.tier]++;
+          counts.all++;
+        });
+        tier = unit ? select.selectedOptions[0].dataset.tier : counts[requested] ? requested : "all";
+        modeLinks.forEach(function (link) {
+          var name = link.dataset.review;
+          link.hidden = !counts[name];
+          link.hash = "practice-" + (topic ? topic + (name === "all" ? "" : "--" + name) : name);
+          if (!unit && name === tier) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+        modes.hidden = unit || modeLinks.filter(function (link) { return !link.hidden; }).length <= 2;
+        var route = !topic && (tier === "core" || tier === "focus") ? tier : "";
+        groupQuestions(route);
+        var subjects = new Map();
+        rows.forEach(function (row) {
+          if (tier !== "all" && row.dataset.tier !== tier) return;
+          var id = row.dataset.practiceTopic;
+          subjects.set(id, (subjects.get(id) || 0) + 1);
+        });
+        $$("option[data-subject]", select).forEach(function (option) {
+          var count = subjects.get(option.value);
+          option.disabled = option.hidden = !count;
+          option.textContent = option.dataset.subject + (count ? " (" + count + ")" : "");
+        });
+        $$("optgroup", select).forEach(function (group) {
+          group.hidden = (group.dataset.tier || "") !== route || !group.querySelector("option:not([disabled])");
+          group.disabled = group.hidden;
+        });
+        select.querySelector('option[value=""]').textContent = route ? (LANG === "zh" ? "全部题组" : "All sets") :
+          (LANG === "zh" ? "全部专题" : "All topics");
+      }
+      function syncPracticeNav(key) {
+        if (!practiceNav) return;
+        var fragment = location.hash.startsWith("#q-") ? location.hash : "#practice-" + (key || tier);
+        var active = null;
+        $$("a", practiceNav).forEach(function (link) {
+          if (link.hash === fragment) {
+            link.setAttribute("aria-current", "location");
+            active = link;
+          } else link.removeAttribute("aria-current");
+        });
+        if (!active) return;
+        var group = active.closest("details");
+        if (group) group.open = true;
+        requestAnimationFrame(function () {
+          var bounds = practiceNav.getBoundingClientRect();
+          var item = active.getBoundingClientRect();
+          if (item.top < bounds.top || item.bottom > bounds.bottom) {
+            practiceNav.scrollTop += item.top - bounds.top - bounds.height / 3;
+          }
+        });
+      }
       function syncScope() {
         var previous = root.classList.contains("practice-focused");
-        var key = location.hash.startsWith("#practice-") ? location.hash.slice(10) : "";
+        var parts = location.hash.startsWith("#practice-") ? location.hash.slice(10).split("--") : [];
+        var globalTier = modeLinks.some(function (link) { return link.dataset.review === parts[0]; });
+        var requested = !location.hash ? "core" : globalTier ? parts[0] : parts[1];
+        var key = globalTier ? "" : parts[0] || "";
         var current = rows.find(function (row) { return row.dataset.practiceNote === key; });
         var source = $(".practice-source", picker);
         source.hidden = !current;
@@ -503,14 +601,22 @@
           option.dataset.currentNote = "";
           select.add(option, 0);
         }
-        select.value = Array.from(select.options).some(function (option) { return option.value === key && !option.disabled; }) ? key : "";
+        select.value = key && rows.some(function (row) { return inScope(row, key); }) ? key : "";
+        syncReview(select.value, requested);
+        syncPracticeNav(select.value.startsWith("set-") ? "" : select.value);
         show("all");
         if (previous && location.hash.startsWith("#q-")) {
           var track = document.getElementById(location.hash.slice(1));
           if (track) requestAnimationFrame(function () { track.scrollIntoView({block: "start"}); });
         }
       }
-      select.addEventListener("change", function () { location.hash = select.value ? "practice-" + select.value : "practice-all"; });
+      select.addEventListener("change", function () {
+        var key = select.value;
+        if (key && !key.startsWith("set-") && tier !== "all" && rows.some(function (row) {
+          return inScope(row, key) && row.dataset.tier === tier;
+        })) key += "--" + tier;
+        location.hash = "practice-" + (key || tier);
+      });
       window.addEventListener("hashchange", syncScope);
       syncScope();
     } else show("all");

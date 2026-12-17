@@ -340,12 +340,12 @@ During training the true target sequence is known, so it can be shifted right as
 <div class="taste-check">
   <strong>After drawing the architecture diagram, ask yourself:</strong>
   <ol>
-    <li>Where do Q/K/V come from in encoder self-attention, decoder self-attention, and cross-attention?</li>
-    <li>Why must Q and K share the same final dimension, while $d_v$ may differ?</li>
-    <li>Why divide by $\sqrt{d_k}$? What happens to softmax and the gradients without the scaling?</li>
-    <li>If $Q=K$ is forced, what property does the raw score matrix have, and how is expressiveness limited?</li>
+    <li>Where do Q/K/V come from in encoder self-attention, decoder self-attention, and cross-attention? <span class="qa-given">Given: Use $n$ source tokens and $m$ target tokens. For one head with queries and keys of width $d_k$, give the shapes of all three score matrices.</span></li>
+    <li>Why must Q and K share the same final dimension, while $d_v$ may differ? <span class="qa-given">Given: One cross-attention head has $m$ queries and $n$ key–value pairs. Keys have width $d_k$ and values width $d_v$. Give the shapes of the score matrix and output.</span></li>
+    <li>Why divide by $\sqrt{d_k}$? What happens to softmax and the gradients without the scaling? <span class="qa-given">Given: Use $d_k$ coordinates per head for Q and K. Start with independent, zero-mean, unit-variance coordinates and compute the variance of their dot product.</span></li>
+    <li>If $Q=K$ is forced, what property does the raw score matrix have, and how is expressiveness limited? <span class="qa-given">Given: One self-attention head, $n$ positions, width $d_k$. Examine the matrix before masking and softmax.</span></li>
     <li>Why can Transformer training be parallel while generation is still token by token?</li>
-    <li>If positional encoding is removed, exactly what information does the model lose?</li>
+    <li>If positional encoding is removed, exactly what information does the model lose? <span class="qa-given">Given: Compare an encoder with unrestricted attention and a decoder that keeps its causal mask. Neither has any other positional bias.</span></li>
   </ol>
 </div>
 

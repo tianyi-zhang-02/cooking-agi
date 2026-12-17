@@ -86,10 +86,10 @@ Eager 模式下，`y = torch.relu(x @ w + b)` 是 3 个 ATen 算子、至少 3 �
   <strong>可以用下面的问题检查理解：</strong>
   <ol>
     <li>同样设 $D_0=0.1$ 个/cm²，800 mm² 的整块 die 每片晶圆约 29 块好 die，拆成两块 400 mm² 却能配出 48 对；这笔账漏掉了哪些成本？</li>
-    <li>分块把矩阵乘的 global 读取从 $2n^3$ 降到 $2n^3/T$，为什么 Best Practices Guide 在 V100 上只把有效带宽从 119.9 GB/s 提到 195.5 GB/s？</li>
-    <li>NVLink 900 GB/s、PCIe 128 GB/s、InfiniBand 400 Gb/s 各是什么口径？都换成每个方向的字节后，从 HBM 到网卡差多少？</li>
-    <li>70B 模型 batch 为 1 时，为什么 H100 上 FP8 一张卡和 BF16 两张卡的每 token 下限都是 20.9 ms，而两张 A100 比五张 V100 还慢？</li>
-    <li>同样 14 GB 的 BF16 梯度，按文中假设的 busbw，为什么单机 8 卡的 all-reduce 只占一步约 1.9%，两机 16 卡却占 18%？DDP 的 bucket 能藏掉多少，tensor parallel 为什么藏不了？</li>
+    <li>分块把矩阵乘的 global 读取从 $2n^3$ 降到 $2n^3/T$，为什么 Best Practices Guide 在 V100 上只把有效带宽从 119.9 GB/s 提到 195.5 GB/s？ <span class="qa-given">题设：两矩阵都是 $n$ 阶方阵，分块边长为 $T$，$n$ 是 $T$ 的整数倍。只数输入元素的读取次数，不算结果写回。</span></li>
+    <li>NVLink 900 GB/s、PCIe 128 GB/s、InfiniBand 400 Gb/s 各是什么口径？都换成每个方向的字节后，从 HBM 到网卡差多少？ <span class="qa-given">题设：以 H100 SXM 为例，HBM 带宽取 3,352 GB/s。假设链路上下行对称，网卡只有一个端口，不计协议开销。</span></li>
+    <li>70B 模型 batch 为 1 时，为什么 H100 上 FP8 一张卡和 BF16 两张卡的每 token 下限都是 20.9 ms，而两张 A100 比五张 V100 还慢？ <span class="qa-given">题设：单卡带宽分别取 3,352、2,039、900 GB/s。后两组用 16 位权重。假设均匀分片、带宽能叠加，只算读权重。</span></li>
+    <li>同样 14 GB 的 BF16 梯度，按文中假设的 busbw，为什么单机 8 卡的 all-reduce 只占一步约 1.9%，两机 16 卡却占 18%？DDP 的 bucket 能藏掉多少，tensor parallel 为什么藏不了？ <span class="qa-given">题设：每步按 3.64 秒算。单机和跨机的 busbw 分别取 360 和 40 GB/s。先假设通信与计算完全不重叠。</span></li>
   </ol>
 </div>
 

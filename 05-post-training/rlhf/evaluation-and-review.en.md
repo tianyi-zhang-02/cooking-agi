@@ -110,7 +110,7 @@ RLVR fits tasks or subgoals with automatically checkable outcomes. Open-ended di
     <li>What the reference KL and the old-policy ratio each compare the current policy against.</li>
     <li>What the Critic helps estimate, and what tradeoffs GRPO makes by not training one.</li>
     <li>Why DPO needs no reward model, and what it gives up for that.</li>
-    <li>For PPO-style clipping, which two combinations of advantage sign and ratio crossing make the local gradient zero?</li>
+    <li>For PPO-style clipping, which two combinations of advantage sign and ratio crossing make the local gradient zero? <span class="qa-given">Given: Let $\rho$ be the current-to-old probability ratio for the same action. Hold $\hat A$ fixed and nonzero. Use $\epsilon=0.2$ and consider only the clipped objective, away from the boundaries.</span></li>
   </ol>
 </div>
 

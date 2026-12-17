@@ -429,7 +429,7 @@ These are comparisons to try, not fixed rules by data type. Use the same splits,
 <div class="taste-check">
   <strong>Without looking at the tables above, try to answer:</strong>
   <ol>
-    <li>Why do many linear layers with no activation in between still amount to a single linear layer?</li>
+    <li>Why do many linear layers with no activation in between still amount to a single linear layer? <span class="qa-given">Given: Use $n$ rows of $d$ features. The weight matrices are $d\times h$ and $h\times k$, both layers have biases, and inputs multiply weights on the right. Give the equivalent weights and bias.</span></li>
     <li>Does sigmoid + cross-entropy really improve expressive power, or optimization behavior?</li>
     <li>How would you use the XOR figures to demonstrate the statement “the hidden layer learns a new coordinate system”?</li>
     <li>Why does multi-label classification use Sigmoid, while mutually exclusive multiclass classification uses Softmax?</li>

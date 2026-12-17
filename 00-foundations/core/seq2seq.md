@@ -104,7 +104,7 @@ Attention 在 Transformer 之前就已经用于 Seq2Seq。原始 Transformer 不
 <div class="taste-check">
   <strong>试着把这三件事讲给没学过的人：</strong>
   <ol>
-    <li>为什么 source 和 target 长度不一样也没关系？</li>
+    <li>为什么 source 和 target 长度不一样也没关系？ <span class="qa-given">题设：输入有 $n$ 个 token，目标有 $m$ 个，隐藏层宽度是 $d$。先看不带注意力的编码器和解码器，说明是谁决定何时停止生成。</span></li>
     <li>attention 相比固定 context vector，究竟放松了哪个假设？</li>
     <li>teacher forcing 为什么让训练容易，却在生成时带来 exposure bias？</li>
   </ol>

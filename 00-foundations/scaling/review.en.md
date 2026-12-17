@@ -11,9 +11,9 @@ This page condenses the series into common questions and a self-check; every num
 ## Common questions
 
 <details class="interview" markdown="1">
-<summary>Where does $C\approx6ND$ come from? With 64 H100s for 4.6 days, how big a model does Chinchilla suggest?</summary>
+<summary>Where does $C\approx6ND$ come from? With 64 H100s for 4.6 days, how big a model does Chinchilla suggest? <span class="qa-given">Given: Let $N$ count parameters and $D$ training tokens. Use 989.4 dense BF16 TFLOPS per H100 SXM, 40% MFU and 20 tokens per parameter.</span></summary>
 
-For each training token a dense Transformer does about $2N$ FLOPs in the forward pass (one multiply-add per weight) and about twice that in the backward pass, $6N$ in total, multiplied by the number of tokens $D$. It drops the attention term that grows with context; Kaplan's $N$ excludes embeddings, Chinchilla's includes them. The budget is GPUs × peak × MFU × time: $64\times989.4$ TFLOPS (BF16 dense) $\times0.4\times3.95\times10^{5}$ seconds $\approx10^{22}$ FLOPs. At 20 tokens per parameter, $N=\sqrt{C/120}\approx9.1\times10^{9}$ and $D\approx1.8\times10^{11}$. Using the sparse peak would overstate the budget by a factor of two.
+For each training token a dense Transformer does about $2N$ FLOPs in the forward pass (one multiply-add per weight) and about twice that in the backward pass, $6N$ in total, multiplied by the number of tokens $D$. It drops the attention term that grows with context; Kaplan's $N$ excludes embeddings, Chinchilla's includes them. The budget is GPUs × peak × MFU × time: $64\times989.4$ TFLOPS (BF16 dense) $\times0.4\times397{,}440$ seconds $\approx10^{22}$ FLOPs. Using the rounded budget of $10^{22}$ FLOPs and 20 tokens per parameter, $N=\sqrt{C/120}\approx9.1\times10^{9}$ and $D\approx1.8\times10^{11}$. Using the sparse peak would overstate the budget by a factor of two.
 
 </details>
 
@@ -71,10 +71,10 @@ Under the standard parametrization (SP) the optimal learning rate moves with wid
 <div class="taste-check">
   <strong>If you really understand it, you should be able to explain:</strong>
   <ol>
-    <li>Given GPU count, peak, MFU and days, how do you get to Chinchilla's $N$ and $D$ in one pass? Which step most easily doubles the budget by mistake?</li>
+    <li>Given GPU count, peak, MFU and days, how do you get to Chinchilla's $N$ and $D$ in one pass? Which step most easily doubles the budget by mistake? <span class="qa-given">Given: Use $g$ GPUs, a dense peak of $F$ FLOP/s per GPU, MFU $u$, and $t$ days. Let $N$ count parameters and $D$ training tokens, with $D/N=20$.</span></li>
     <li>Why does Kaplan's fixed cosine length make models trained on less data look worse and push the exponent up?</li>
-    <li>If the fitted exponent is off by 0.04, how large is the effect at 10x and at 1000x extrapolation? Why does the flatness near the optimum make this less alarming?</li>
-    <li>As inference tokens grow from 0 to $10^{13}$, how does the optimal model change? Why are the savings on the right of the table optimistic?</li>
+    <li>If the fitted exponent is off by 0.04, how large is the effect at 10x and at 1000x extrapolation? Why does the flatness near the optimum make this less alarming? <span class="qa-given">Given: The two power laws agree at the starting budget. One exponent is 0.04 larger. Compare their predictions at each new budget.</span></li>
+    <li>As inference tokens grow from 0 to $10^{13}$, how does the optimal model change? Why are the savings on the right of the table optimistic? <span class="qa-given">Given: Hold target loss fixed. For a model with $N$ parameters, budget $6N$ FLOPs per training token and $2N$ per inference token.</span></li>
     <li>When width grows 8 times under SP, by how much does Adam's first step change the activations? How does µP bring it back, and what can it not guarantee?</li>
   </ol>
 </div>

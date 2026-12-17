@@ -56,9 +56,9 @@ CoT adds generated positions; looping adds hidden-state updates. They can coexis
   <strong>You understand this if you can explain:</strong>
   <ol>
     <li>why an ordinary Transformer's depth and parameters are tied, and how looping unties them;</li>
-    <li>which budgets differ between shared and independent weights when both execute twelve layer evaluations;</li>
+    <li>which budgets differ between shared and independent weights when both execute twelve layer evaluations; <span class="qa-given">Given: Compare 12 distinct layers with one layer run 12 times. Each layer has $P$ parameters. Match sequence length and width, and ignore loop-control overhead.</span></li>
     <li>how ACT's accumulation, PonderNet's stepwise sampling, and Ouro's cumulative-probability threshold differ, and whether all require per-token decisions;</li>
-    <li>when full KV storage scales directly with loop count, and why Huginn's 2+4+2 layout needs only 2.5 times the KV at four loops versus one;</li>
+    <li>when full KV storage scales directly with loop count, and why Huginn's 2+4+2 layout needs only 2.5 times the KV at four loops versus one; <span class="qa-given">Given: The outer stacks have two layers each. Only the four middle layers repeat. Cache the same amount of KV separately for every layer execution.</span></li>
     <li>which tasks suit a looped model and which do not.</li>
   </ol>
 </div>

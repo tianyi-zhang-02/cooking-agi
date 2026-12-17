@@ -18,7 +18,7 @@ It is the extra computation spent answering one question with the weights fixed:
 </details>
 
 <details class="interview" markdown="1">
-<summary>When does majority voting actually lower accuracy? Give an example you can compute by hand.</summary>
+<summary>When does majority voting actually lower accuracy? Give an example you can compute by hand. <span class="qa-given">Given: Draw three independent samples for one question. Each is correct with probability 0.4, and all mistakes give the same wrong answer.</span></summary>
 
 With independent samples from a fixed distribution and a unique mode, the probability of voting for that mode approaches 1 as N grows. This asymptotic result does not guarantee monotonic gains at finite N. Example: a single try is right with probability 0.4, and the wrong 0.6 is always the same answer B. With 3 votes the right answer needs at least 2, with probability $0.064+0.288=0.352$, below the 0.4 of a single sample, and it tends to 0 as N→∞. With the same $p=0.4$ but all wrong answers different, 3 votes give 0.496 and 5 votes about 0.715, tending to 1. So the average $p$ cannot predict the score after voting; you have to check, problem by problem, whether errors are spread out or concentrated. Voting also needs answers that can be compared.
 
@@ -76,10 +76,10 @@ Yue et al. (NeurIPS 2025) found that RL models are better at small $k$, base mod
   <strong>Use these questions to check your understanding:</strong>
   <ol>
     <li>Given the answer distribution on one problem, where does voting push accuracy? Why is the dataset's average $p$ not enough?</li>
-    <li>How do $r$ and $f$ affect accuracy when you take the first accepted answer? Why might voting among accepted samples beat 87%?</li>
-    <li>Under Snell et al.'s accounting, how does the extra inference compute available to the small model change as the inference load $R$ goes from 0.16 to 22, and why?</li>
+    <li>How do $r$ and $f$ affect accuracy when you take the first accepted answer? Why might voting among accepted samples beat 87%? <span class="qa-given">Given: Use independent draws with accuracy 0.4. The verifier accepts correct answers at rate $r=1$ and errors at $f=0.1$. All correct votes agree. Consider the large-sample limit.</span></li>
+    <li>Under Snell et al.'s accounting, how does the extra inference compute available to the small model change as the inference load $R$ goes from 0.16 to 22, and why? <span class="qa-given">Given: Use a 14× parameter ratio and equal pretraining token counts. $R$ is the original inference-to-pretraining token ratio. Charge 6 training and 2 inference FLOPs per parameter per token.</span></li>
     <li>An RL training log shows average length rising. Which curves would you split out to tell "learned to check" from length bias?</li>
-    <li>What four things do you ask when you read "model X scores 9x% on AIME"? With 30 problems at 80% accuracy, roughly how wide is the 95% confidence interval?</li>
+    <li>What four things do you ask when you read "model X scores 9x% on AIME"? With 30 problems at 80% accuracy, roughly how wide is the 95% confidence interval? <span class="qa-given">Given: Treat the 30 questions as independent Bernoulli trials. Use the normal approximation and give both the half-width and the full width in percentage points.</span></li>
   </ol>
 </div>
 

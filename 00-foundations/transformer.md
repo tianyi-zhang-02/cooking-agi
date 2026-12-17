@@ -228,9 +228,9 @@ $$2 \cdot n_{\text{layer}} \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot T \cd
 <div class="taste-check advanced">
   <strong>完成这一章后，至少要能解释四个关键问题：</strong>
   <ol>
-    <li>为什么 attention score 要除以 $\sqrt{d_k}$？</li>
+    <li>为什么 attention score 要除以 $\sqrt{d_k}$？ <span class="qa-given">题设：$d_k$ 是一个头里 query 和 key 的维度。假设各分量相互独立、均值为 0、方差为 1。</span></li>
     <li>pre-norm 把 norm 挪到残差分支里以后，梯度多了哪条直通的路径？</li>
-    <li>RoPE 的相对性为什么要求同时旋转 Q 和 K？</li>
+    <li>RoPE 的相对性为什么要求同时旋转 Q 和 K？ <span class="qa-given">题设：只看一对坐标。查询在位置 $i$，键在位置 $j$，每前进一步旋转 $\theta$。比较两边都转和只转查询时的点积。</span></li>
     <li>怎样证明 KV cache 是正确实现，而不是只让生成结果“看起来没坏”？</li>
   </ol>
 </div>

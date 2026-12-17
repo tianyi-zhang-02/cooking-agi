@@ -155,6 +155,15 @@ def questions(text: str):
     return out
 
 
+def question_parts(prompt: str) -> tuple[str, str]:
+    """Keep the original stem separate from the optional, editable problem setup."""
+    for marker in (" Given: ", " 题设："):
+        stem, separator, setup = prompt.partition(marker)
+        if separator:
+            return stem, (separator + setup).strip()
+    return prompt, ""
+
+
 def note_questions(text: str):
     """(kind, section heading, question, answer markdown) for every question a note contains."""
     return [(kind, "Self-check" if kind == "self-check" else h, q, clean_md(answer) if answer else "")
@@ -198,7 +207,8 @@ def build(out: Path) -> dict:
         topic["notes"].append({"path": rel, "title": title, "questions": len(qs)})
         topic["questions"] += len(qs)
         for kind, section, q, answer in qs:
-            qid = hashlib.sha1(f"{rel}\n{q}".encode()).hexdigest()[:8]
+            stem, _ = question_parts(q)
+            qid = hashlib.sha1(f"{rel}\n{stem}".encode()).hexdigest()[:8]
             bank.append({"id": qid, "topic": tid, "kind": kind, "question": q, "answer": answer,
                          "note": rel, "note_title": title, "note_url": url, "section": section, "draft": draft})
     topics = [t for t in topics.values() if t["notes"]]

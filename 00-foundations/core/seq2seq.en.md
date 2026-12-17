@@ -104,7 +104,7 @@ This minimal script fixes both input and output length at 7 tokens, stops after 
 <div class="taste-check">
   <strong>Try explaining these three things to someone who has never studied them:</strong>
   <ol>
-    <li>Why does it not matter that the source and the target have different lengths?</li>
+    <li>Why does it not matter that the source and the target have different lengths? <span class="qa-given">Given: The source has $n$ tokens, the target $m$ and the hidden width is $d$. Start with an encoder–decoder without attention. What determines when generation stops?</span></li>
     <li>Compared with a fixed context vector, exactly which assumption does attention relax?</li>
     <li>Why does teacher forcing make training easy yet cause exposure bias at generation time?</li>
   </ol>

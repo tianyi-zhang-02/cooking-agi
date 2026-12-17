@@ -62,3 +62,22 @@
   :root:root .edition .desk-peek { padding:10px 10px 3px; }
   .desk-scoped .practice-foot { gap:6px; flex-wrap:wrap; }
 }
+.check-edition:has(.practice-picker:not([hidden])) .head-meta,
+.desk-scoped-page .practice-set[data-review-unit] > h2 { display:none; }
+.check-edition .review-modes { display:flex; gap:clamp(10px,3vw,32px); margin:0 0 14px; border-bottom:1px solid var(--rule); }
+:root:root .check-edition .review-modes a {
+  display:flex; align-items:center; gap:6px; min-height:46px; padding:0;
+  font:550 15px/1.4 var(--body); color:var(--soft); text-decoration:none; border-bottom:2px solid transparent;
+}
+:root:root .check-edition .review-modes a[aria-current] { color:var(--tint-ink); font-weight:650; border-bottom-color:currentColor; }
+:root:root .check-edition .practice-picker:not(.desk-scoped) {
+  display:flex; align-items:center; gap:14px; margin:0; padding:0; border:0; background:transparent;
+}
+.practice-picker:not(.desk-scoped) label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.check-edition .practice-picker:not(.desk-scoped) select { flex:1; margin:0; }
+.check-edition .practice-picker:not(.desk-scoped) .practice-status { margin:0; color:var(--soft); font-weight:400; }
+.check-edition .qb-tools button:disabled { opacity:.5; cursor:default; }
+@media(max-width:620px) {
+  .check-edition .review-modes { justify-content:space-between; gap:4px; }
+  :root:root .check-edition .review-modes a { justify-content:center; min-width:44px; font-size:14px; }
+}

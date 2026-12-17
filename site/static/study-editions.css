@@ -50,7 +50,8 @@
 :root:root .edition .practice-set details.qa { margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; border-bottom:1px solid var(--rule); }
 :root:root .edition .practice-set details.qa:last-child { border:0; }
 :root:root .edition .practice-set details.qa.is-picked { box-shadow:inset 3px 0 var(--tint-ink); padding-inline-start:10px; }
-:root:root .edition .practice-set details.qa > summary { min-height:48px; padding-block:12px; color:var(--ink); }
+:root:root .edition .practice-set details.qa > summary { min-height:48px; padding:12px 22px 12px 0; color:var(--ink); }
+.edition .practice-set .qa-q { font-weight:500; }
 .edition .practice-set .qa[open] .qa-q { color:var(--tint-ink); }
 :root:root .edition :is(.directory-jumps a,.home-topic,summary,button,select):focus-visible { outline:2px solid var(--tint-ink); outline-offset:2px; }
 @media (hover:hover) { .edition .directory-jumps a:hover { text-decoration:underline; text-underline-offset:3px; } }

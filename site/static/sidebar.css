@@ -11,29 +11,34 @@
 .side button:hover:not(:disabled) { color: var(--ink); }
 .side button:disabled { opacity: .45; cursor: default; }
 .side :is(button, select, summary, a, input):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-.side-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 .35rem .8rem; }.side-directory-actions {
+.side-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 .35rem .8rem; }
+.side-scroll:has(.side-directory-actions:not([hidden])) { scroll-padding-top: 48px; }
+.side-directory-actions {
   display: flex;
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--panel);
+  background: var(--side-bg);
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  padding: .2rem .55rem .6rem;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--rule-soft);
+  margin-bottom: 6px;
 }
 .side-directory-actions button {
   border: 0;
   background: transparent;
-  padding: .4rem .1rem;
+  padding: 4px;
   color: var(--muted);
-  font: var(--fs-12)/1.5 var(--body);
+  font: 500 12.5px/1.4 var(--body);
   min-height: 36px;
 }
 .side-directory-actions[hidden] { display: none; }
-@media (pointer: coarse) {
+.lib-panel:has(.side-directory-actions:not([hidden])) { padding-top: 3px; }
+@media (max-width: 1080px), (pointer: coarse) {
   .side-directory-actions button { min-height: 44px; }
-}   /* one ember line marks the current note */
+}
 /* the drawer: one map, the same tracks as the Foundations page. "Start", then each track's stops
    in order (bright once opened in this browser, an ember dot on the one being read), then the
    track's other notes folded under "More notes". */

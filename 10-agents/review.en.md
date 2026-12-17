@@ -44,9 +44,11 @@ Compare specific models, tools, and deployment configurations on your own end-to
 </details>
 
 <details class="interview" markdown="1">
-<summary>Why does a small gap in per-step accuracy grow large in an agent?</summary>
+<summary>Why does a small gap in per-step accuracy grow large in an agent? <span class="qa-given">Given: All 20 steps must succeed. Assume independent steps with no retries. Compare per-step success rates of 95% and 99%.</span></summary>
 
-If steps are independent and any failure is unrecoverable, errors compound: at 95% per step, all 20 steps are right only about 36% of the time; at 99% per step, about 82%. Real errors correlate and systems can retry or recover, so the product is a warning that motivates end-to-end evaluation and recording where failures happen, not a prediction.
+The task succeeds only if all $n$ steps succeed. At a per-step success rate of $p$, that happens with probability $p^n$ under these assumptions. Here $0.95^{20}\approx36\%$, while $0.99^{20}\approx82\%$. A gap of 4 percentage points per step becomes about 46 points over the whole task.
+
+In practice, errors can be correlated and retries can work. Measure end-to-end success and record both where the agent failed and whether it recovered.
 
 </details>
 
@@ -72,7 +74,7 @@ A cascade lets the small model answer first and decides whether to escalate afte
     <li>where the line between a workflow and an agent sits, and what each costs;</li>
     <li>why having a verification signal is the key test of whether a setting suits an agent;</li>
     <li>why an agent that reads web pages must treat their content as data, not instructions;</li>
-    <li>why self-hosting has a fixed cost floor, and when it becomes cheaper than an API;</li>
+    <li>why self-hosting has a fixed cost floor, and when it becomes cheaper than an API; <span class="qa-given">Given: Use a monthly fixed cost $F$, a self-hosted cost of $c$ per request and an API price $p>c$. For equal-sized requests within one server’s capacity, find the break-even monthly volume.</span></li>
     <li>what besides cost decides between a frontier API and an open model.</li>
   </ol>
 </div>

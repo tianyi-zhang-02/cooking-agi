@@ -702,12 +702,12 @@ predicted.
 <div class="taste-check">
   <strong>画完结构图后，再问自己：</strong>
   <ol>
-    <li>encoder self-attention、decoder self-attention 和 cross-attention 的 Q/K/V 分别来自哪里？</li>
-    <li>为什么 Q/K 的最后一维必须相同，而 $d_v$ 可以不同？</li>
-    <li>为什么除以 $\sqrt{d_k}$？不缩放时 softmax 和梯度会怎样？</li>
-    <li>若强制 $Q=K$，原始 score 矩阵有什么性质，表达能力受到什么限制？</li>
+    <li>encoder self-attention、decoder self-attention 和 cross-attention 的 Q/K/V 分别来自哪里？ <span class="qa-given">题设：源序列有 $n$ 个 token，目标序列有 $m$ 个。只看一个头，Q、K 的宽度都是 $d_k$。分别写出三张打分矩阵的形状。</span></li>
+    <li>为什么 Q/K 的最后一维必须相同，而 $d_v$ 可以不同？ <span class="qa-given">题设：单头交叉注意力有 $m$ 个查询、$n$ 对键值，键的维度是 $d_k$，值的维度是 $d_v$。写出打分矩阵和最终输出的形状。</span></li>
+    <li>为什么除以 $\sqrt{d_k}$？不缩放时 softmax 和梯度会怎样？ <span class="qa-given">题设：$d_k$ 是每个头中 Q、K 的宽度。先按分量独立、零均值、单位方差计算点积的方差。</span></li>
+    <li>若强制 $Q=K$，原始 score 矩阵有什么性质，表达能力受到什么限制？ <span class="qa-given">题设：单头自注意力，$n$ 个位置，每个向量宽 $d_k$。看加 mask 和做 softmax 之前的矩阵。</span></li>
     <li>为什么 Transformer 训练可以并行，生成却仍然逐 token？</li>
-    <li>如果拿掉位置编码，模型具体失去了什么信息？</li>
+    <li>如果拿掉位置编码，模型具体失去了什么信息？ <span class="qa-given">题设：对比两种情形：编码器里所有位置互相可见；解码器保留因果 mask。两者都没有其他位置偏置。</span></li>
   </ol>
 </div>
 

@@ -114,7 +114,7 @@ Then change delay to 64 while keeping length = 96; require `0 < delay < length`.
   <strong>Use these three questions to check your understanding:</strong>
   <ol>
     <li>Why does adding parameters or stacking more RNN layers not automatically solve long-term memory?</li>
-    <li>Why does the LSTM cell state pass gradients more easily than a plain hidden state?</li>
+    <li>Why does the LSTM cell state pass gradients more easily than a plain hidden state? <span class="qa-given">Given: Follow the direct path through the cell state, ignoring indirect gradients through the gates. Over $n$ steps with a constant forget gate $f$, what multiplies the gradient?</span></li>
     <li>An LSTM mitigates forgetting, so why is it still unsuited to large-scale parallel training?</li>
   </ol>
 </div>

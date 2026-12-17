@@ -167,7 +167,7 @@ This teaching implementation collapses whitespace, maps unseen characters to `<u
   <ol>
     <li>How can a new name be split into known pieces? What extra mechanism is needed if even its characters are unknown?</li>
     <li>Why can the same sentence cost a different amount of inference when the tokenizer changes?</li>
-    <li>At which step does <code>(B, T)</code> become <code>(B, T, d)</code>?</li>
+    <li>At which step does <code>(B, T)</code> become <code>(B, T, d)</code>? <span class="qa-given">Given: The input contains token IDs. $B$ is batch size, $T$ sequence length, $d$ embedding width and $V$ vocabulary size.</span></li>
   </ol>
 </div>
 

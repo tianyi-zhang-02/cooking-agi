@@ -376,7 +376,7 @@ A training example contains both the prompt and the response, but the goal is us
   <strong>If you really understand this, you should be able to explain:</strong>
   <ol>
     <li>Why do inputs and labels only need to be offset by one token?</li>
-    <li>Prefill and decode use the same model, so why are their performance characteristics completely different?</li>
+    <li>Prefill and decode use the same model, so why are their performance characteristics completely different? <span class="qa-given">Given: Use one prompt of $n$ tokens and model width $d$. Compare processing the whole prompt with processing one new token after caching the first $n$ positions.</span></li>
     <li>Do temperature, top-k, and top-p change the model, or the way the model's distribution is read?</li>
   </ol>
 </div>

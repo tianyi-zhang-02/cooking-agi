@@ -489,7 +489,9 @@ For a learned Reward Model, monitor reward hacking, length or style shortcuts, a
 </details>
 
 <details class="interview" markdown="1">
-<summary>2. What fraction of GRPO groups are all-right or all-wrong?</summary>
+<summary>2. What fraction of GRPO groups are all-right or all-wrong? <span class="qa-given">Given: Sample four answers per prompt. The three reward groups are [1,1,1,1], [1,0,0,1] and [0,0,0,0]. Give both the count and the fraction.</span></summary>
+
+The first group is entirely correct and the third entirely wrong: 2 groups out of 3, or $2/3$. Only the second group gives a comparison between better and worse answers to the same prompt.
 
 Log the zero-variance group rate directly (problem one above explains why these groups carry no signal). If the rate is high, adjust problem difficulty, group size, or reward resolution, or use dynamic sampling to filter uninformative groups—while monitoring the distribution shift caused by filtering.
 

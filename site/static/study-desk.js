@@ -69,15 +69,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const key = select.value;
     const current = key && select.selectedOptions[0];
     const fromNote = key.startsWith("note-");
+    const unit = key.startsWith("set-");
     title.textContent = !current ? original.title : fromNote ? (current.title || current.textContent) : current.textContent.replace(/\s*\(\d+\)$/, "");
     kicker.textContent = current ? original.title : original.kicker;
     picker.classList.toggle("desk-scoped", !!current);
     picker.classList.remove("desk-editing");
     change.hidden = !current;
     change.setAttribute("aria-expanded","false");
-    const hasTopic = current && !fromNote;
-    backlink.hidden = !hasTopic;
-    if (hasTopic) backlink.href = "../topics/index" + (english ? ".en.html" : ".html") + "#topic-" + key;
+    const hasTopic = current && !fromNote && !unit;
+    backlink.hidden = !(hasTopic || unit);
+    backlink.textContent = unit ? words("返回题组", "All sets") : words("回专题目录", "Back to topics");
+    if (unit) backlink.href = "#practice-" + current.dataset.tier;
+    else if (hasTopic) backlink.href = "../topics/index" + (english ? ".en.html" : ".html") + "#topic-" + key;
     else backlink.removeAttribute("href");
     document.body.classList.toggle("desk-scoped-page", !!current);
   }
@@ -98,9 +101,8 @@ document.addEventListener("DOMContentLoaded", () => {
   addEventListener("pageshow", sync);
   sync();
   const root = picker.parentElement;
-  const questions = [...root.querySelectorAll("[data-practice-note]")];
   function nextFor(row) {
-    const visible = questions.filter(question => !question.hidden && question.getClientRects().length);
+    const visible = [...root.querySelectorAll("[data-practice-note]:not([hidden])")].filter(question => question.getClientRects().length);
     const index = visible.indexOf(row);
     return {target:visible[(index + 1) % visible.length], wrap:index === visible.length - 1};
   }

@@ -88,10 +88,10 @@ Gang scheduling binds nothing if the whole group does not fit, leaving the third
   <strong>Use these questions to check your understanding:</strong>
   <ol>
     <li>why, at the same $D_0=0.1$ per cm², a monolithic 800 mm² die gives about 29 good dies per wafer while two 400 mm² halves give 48 pairs, and which costs that arithmetic leaves out;</li>
-    <li>why tiling cuts a matrix multiply's global reads from $2n^3$ to $2n^3/T$, yet the Best Practices Guide's V100 example only raises effective bandwidth from 119.9 GB/s to 195.5 GB/s;</li>
-    <li>what basis NVLink 900 GB/s, PCIe 128 GB/s and InfiniBand 400 Gb/s are each quoted on, and how far apart HBM and the network card are once all are converted to bytes per direction;</li>
-    <li>why, for a 70B model at batch 1, FP8 on one H100 and BF16 on two H100s share the same 20.9 ms per-token floor, and why two A100s are slower than five V100s;</li>
-    <li>why, with the busbw values assumed in the text, the same 14 GB of BF16 gradients take only about 1.9% of a step to all-reduce on one 8-GPU node but 18% on two 8-GPU nodes, how much of that DDP buckets can hide, and why tensor parallelism cannot hide it.</li>
+    <li>why tiling cuts a matrix multiply's global reads from $2n^3$ to $2n^3/T$, yet the Best Practices Guide's V100 example only raises effective bandwidth from 119.9 GB/s to 195.5 GB/s; <span class="qa-given">Given: Both matrices are $n$ by $n$, with square tiles of side $T$ dividing $n$. Count input element reads, not output writes.</span></li>
+    <li>what basis NVLink 900 GB/s, PCIe 128 GB/s and InfiniBand 400 Gb/s are each quoted on, and how far apart HBM and the network card are once all are converted to bytes per direction; <span class="qa-given">Given: Use 3,352 GB/s for H100 SXM HBM. Assume symmetric links and a single network port. Ignore protocol overhead.</span></li>
+    <li>why, for a 70B model at batch 1, FP8 on one H100 and BF16 on two H100s share the same 20.9 ms per-token floor, and why two A100s are slower than five V100s; <span class="qa-given">Given: Per GPU, use 3,352, 2,039 and 900 GB/s respectively. Use 16-bit weights on A100 and V100. Assume even sharding and ideal aggregate bandwidth. Count only weight reads.</span></li>
+    <li>why, with the busbw values assumed in the text, the same 14 GB of BF16 gradients take only about 1.9% of a step to all-reduce on one 8-GPU node but 18% on two 8-GPU nodes, how much of that DDP buckets can hide, and why tensor parallelism cannot hide it. <span class="qa-given">Given: Use 3.64 seconds as the step baseline and bus bandwidths of 360 GB/s within one node and 40 GB/s across nodes. Start with no overlap.</span></li>
   </ol>
 </div>
 

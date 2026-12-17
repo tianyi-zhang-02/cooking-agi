@@ -226,9 +226,9 @@ Sources: [original Transformer](https://arxiv.org/abs/1706.03762), [RoFormer](ht
 <div class="taste-check advanced">
   <strong>After finishing this chapter, you should be able to explain at least four key questions:</strong>
   <ol>
-    <li>Why is the attention score divided by $\sqrt{d_k}$?</li>
+    <li>Why is the attention score divided by $\sqrt{d_k}$? <span class="qa-given">Given: Each query and key has $d_k$ coordinates per head. Assume independent coordinates with mean 0 and variance 1.</span></li>
     <li>Once pre-norm moves the norm inside the residual branch, what direct path does the gradient gain?</li>
-    <li>Why does RoPE's relative property require rotating both Q and K?</li>
+    <li>Why does RoPE's relative property require rotating both Q and K? <span class="qa-given">Given: Consider one pair of coordinates. The query is at position $i$, the key at $j$, and each step rotates by $\theta$. Compare rotating both vectors with rotating only the query.</span></li>
     <li>How do you prove that a KV cache is implemented correctly, rather than the generations merely "not looking broken"?</li>
   </ol>
 </div>

@@ -38,7 +38,7 @@
 .practice-picker select { margin-top:7px; width:100%; min-height:44px; padding-inline:10px; font:16px var(--body); color:var(--shelf-ink); background:var(--shelf-paper); border:1px solid var(--shelf-rule); border-radius:4px; }
 :root:root .prose .practice-status { margin:6px 0 0; font-weight:400; font-size:13px; color:var(--shelf-soft); }
 .article-head:has([data-practice-anchors]) { position:relative; }
-[data-practice-anchors], [data-practice-anchors] .practice-anchor { position:absolute; top:0; left:0; scroll-margin-top:calc(var(--top-h) + 12px); }
+[data-practice-anchors], [data-practice-anchors] span[id] { position:absolute; top:0; left:0; scroll-margin-top:calc(var(--top-h) + 12px); }
 :root:root .prose .qb-tools { padding:8px 0; margin:0; border:0; border-bottom:1px solid var(--shelf-rule); gap:4px 8px; }
 :root:root .prose .qb-tools button { min-height:44px; }
 :root:root .prose .qb-random { background:var(--shelf-accent); color:var(--shelf-paper); border-color:var(--shelf-accent); }

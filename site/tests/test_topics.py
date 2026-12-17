@@ -83,6 +83,54 @@ class TopicTests(unittest.TestCase):
         self.assertIn('aria-current="page"', side)
         for view in ("topics", "recent", "saved"):
             self.assertIn(f'data-lib-view="{view}"', side)
+        self.assertIn("data-side-current", side)
+        self.assertIn("data-side-collapse", side)
+
+    def test_self_check_sidebar_matches_the_bank_in_both_languages(self):
+        for lang in ("zh", "en"):
+            with self.subTest(lang=lang):
+                side = build.practice_sidebar(lang)
+                choices = re.findall(r'data-check-choice="([^"]+)".*?class="lib-count">(\d+)', side)
+                counts = {key: int(count) for key, count in choices}
+                self.assertEqual(len(choices), len(counts))
+                self.assertEqual(counts.pop("all"), build.bank_counts(lang)[0])
+                self.assertEqual(counts, build.practice_counts(lang))
+                for bucket in build.bank_buckets(lang):
+                    if bucket["rows"]:
+                        self.assertIn(f'href="#q-{bucket["id"]}"', side)
+
+    def test_interview_sets_pair_the_same_questions_across_languages(self):
+        coverage = {}
+        for lang in ("zh", "en"):
+            buckets = build.bank_buckets(lang)
+            plan, assignments = build.practice_plan(buckets, lang)
+            self.assertEqual(set(plan), {"core", "focus"})
+            self.assertEqual(plan["core"][0]["id"], "attention")
+            ids = [unit["id"] for units in plan.values() for unit in units]
+            self.assertEqual(len(ids), len(set(ids)))
+            rows = [row for bucket in buckets for row in bucket["rows"]]
+            coverage[lang] = [(row["note"], assignments.get(row["q"])) for row in rows]
+            core = [entry for entry in assignments.values() if entry[0] == "core"]
+            self.assertTrue(0 < len(core) <= 30)
+            self.assertLess(len(assignments), len(rows))
+            markup = build.question_bank_md(build.BY_SRC[build.QUESTION_BANK][lang])
+            for key in ["core", "focus", "extra", "all"] + ["set-" + name for name in ids]:
+                self.assertEqual(markup.count(f'id="practice-{key}"'), 1)
+        self.assertEqual(coverage["zh"], coverage["en"])
+
+    def test_givens_match_between_languages_and_survive_rendering(self):
+        coverage = {}
+        for lang in ("zh", "en"):
+            rows = [row for bucket in build.bank_buckets(lang) for row in bucket["rows"]]
+            coverage[lang] = [(row["note"], index) for index, row in enumerate(rows)
+                              if build.agent_api.question_parts(row["q"])[1]]
+            bank = build.question_bank_md(build.BY_SRC[build.QUESTION_BANK][lang])
+            marker = "题设：" if lang == "zh" else "Given: "
+            self.assertEqual(bank.count(f'<span class="qa-given">{marker}'), len(coverage[lang]))
+            note = "00-foundations/core/multi-head-attention.md"
+            mha = [build.agent_api.question_parts(row["q"])[1] for row in rows if row["note"] == note]
+            self.assertTrue(any(all(symbol in setup for symbol in ("$n$", "$d$", "$B$", "$h$")) for setup in mha))
+        self.assertEqual(coverage["zh"], coverage["en"])
 
     def test_a_note_head_names_its_topic_and_links_the_topic_page(self):
         page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]

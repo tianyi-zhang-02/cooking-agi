@@ -38,6 +38,15 @@ class ReadingLayoutTests(unittest.TestCase):
             with self.subTest(touch=touch):
                 self.assertNotIn(touch, rules)
 
+    def test_one_outline_with_review_questions_and_section_links(self):
+        for language in ("zh", "en"):
+            output = self.output["note", language]
+            self.assertEqual(output.count('<details class="mobile-toc'), 1)
+            outline = output.split('<details class="mobile-toc note-outline">')[1].split('</details>')[0]
+            self.assertIn('class="brief-points"', outline)
+            self.assertIn('<a href="#', outline)
+            self.assertIn('class="brief-answers"', output.split('<details class="mobile-toc')[0])
+
     def test_reading_pages_are_marked_and_the_cover_is_not(self):
         for language in ("zh", "en"):
             with self.subTest(language=language):

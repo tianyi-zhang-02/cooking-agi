@@ -1,0 +1,198 @@
+[[core]]
+id = "attention"
+zh = "Transformer 与注意力"
+en = "Transformer attention"
+questions = [
+    ["Q 和 K 为什么用两个不同的矩阵，", "Why do Q and K use two different matrices?"],
+    ["V 为什么不参与打分？", "Why doesn't V take part in the scoring?"],
+    ["多头注意力有多少参数？", "How many parameters does multi-head attention have?"],
+    ["时间和显存复杂度是多少？", "What is the time and memory complexity?"],
+    ["mask 为什么要在 softmax 之前加？", "Why must the mask be added before the softmax?"],
+    ["为什么 attention score 要除以 $\\sqrt{d_k}$？", "Why is the attention score divided by $\\sqrt{d_k}$?"],
+    ["为什么 Q/K 的最后一维必须相同，", "Why must Q and K share the same final dimension,"],
+]
+
+[[core]]
+id = "block"
+zh = "从输入到下一词预测"
+en = "From input to next-token prediction"
+questions = [
+    ["残差连接解决了什么问题？", "What problem do residual connections solve?"],
+    ["为什么 Transformer 通常不用 BatchNorm？", "Why do Transformers usually avoid BatchNorm?"],
+    ["Pre-LN 和 Post-LN 放在哪里？", "Where do Pre-LN and Post-LN go,"],
+    ["RoPE 的相对性为什么要求同时旋转 Q 和 K？", "Why does RoPE's relative property require rotating both Q and K?"],
+    ["为什么 Transformer 训练可以并行，", "Why can Transformer training be parallel while generation is still token by token?"],
+    ["为什么输入和标签只需要错开一个 token？", "Why do inputs and labels only need to be offset by one token?"],
+]
+
+[[core]]
+id = "ml"
+zh = "激活函数与损失"
+en = "Activations and losses"
+questions = [
+    ["ReLU：为什么一个简单的 max 能让深层网络不再等价于线性层？", "ReLU: how can a simple max stop a deep network from being equivalent to a linear layer?"],
+    ["Softmax：", "Softmax: why is it not an elementwise activation?"],
+    ["为什么很多层 linear layer 中间没有 activation，", "Why do many linear layers with no activation in between still amount to a single linear layer?"],
+    ["为什么 CE 对 logits 的梯度是 $p-y$，", "Why is the gradient of CE with respect to the logits $p-y$,"],
+    ["为什么 multi-label 用 Sigmoid，", "Why does multi-label classification use Sigmoid,"],
+]
+
+[[core]]
+id = "decode"
+zh = "推理与采样"
+en = "Inference and sampling"
+questions = [
+    ["temperature 是作用在 logits 上还是概率上？", "Does temperature act on the logits or on the probabilities?"],
+    ["top-k 和 top-p 的区别？", "How do top-k and top-p differ in the number of candidates they retain?"],
+    ["Prefill 与 decode 使用同一模型，", "Prefill and decode use the same model,"],
+    ["KV cache 在什么条件下可以复用？", "Under what conditions can KV be reused,"],
+]
+
+[[core]]
+id = "tuning"
+zh = "微调与偏好对齐"
+en = "Fine-tuning and preferences"
+questions = [
+    ["DPO 和 PPO 最关键的区别在哪？", "What is the key difference between DPO and PPO?"],
+    ["为什么“LoRA 和 SFT 哪个更好”不是一个完整的问题？", "Why is “LoRA versus SFT” an incomplete comparison?"],
+]
+
+[[focus]]
+id = "implementation"
+zh = "模型实现与调试"
+en = "Implementation and debugging"
+questions = [
+    ["不看代码，写出缩放点积注意力，", "Write scaled dot-product attention without looking at code,"],
+    ["view(B,T,H,dh).transpose(1,2) 和 view(B,H,T,dh) 的结果差在哪？", "How do the results of view(B,"],
+    ["新名字能怎样拆成已知片段？", "How can a new name be split into known pieces?"],
+    ["为什么同一句话换一个 tokenizer，", "Why can the same sentence cost a different amount of inference when the tokenizer changes?"],
+    ["(B, T) 是在哪一步变成 (B, T, d) 的？", "At which step does (B,"],
+    ["encoder self-attention、decoder self-attention 和 cross-attention 的 Q/K/V 分别来自哪里？", "Where do Q/K/V come from in encoder self-attention,"],
+    ["如果拿掉位置编码，", "If positional encoding is removed,"],
+    ["为什么是相加不是拼接？", "Why add instead of concatenate?"],
+    ["为什么深层网络需要 normalization？", "Why do deep networks need normalization?"],
+    ["RMSNorm 为什么只做 re-scaling 也能工作？", "Why can RMSNorm work with re-scaling alone?"],
+    ["对 $B\\times T\\times d$ 的激活，", "For activations shaped $B\\times T\\times d$,"],
+]
+
+[[focus]]
+id = "train"
+zh = "模型训练与扩展"
+en = "Training and scaling"
+questions = [
+    ["$C\\approx6ND$ 是怎么来的？", "Where does $C\\approx6ND$ come from?"],
+    ["“每个参数 20 个 token”在什么条件下成立？", "Under what conditions does \"20 tokens per parameter\" hold,"],
+    ["数据不够时，重复训练值多少？", "When data runs short,"],
+    ["什么是临界 batch size？", "What is the critical batch size?"],
+    ["MoE 的总参数量和激活参数量，", "What do total and active parameters each scale with in an MoE?"],
+    ["总参数和激活参数分别由什么决定？", "What sets the total and the active parameter count?"],
+    ["Router 怎么算门控权重？", "How does the router compute gate weights?"],
+    ["为什么需要负载均衡？", "Why is load balancing needed?"],
+    ["MoE 省显存吗？", "Does MoE save memory?"],
+]
+
+[[focus]]
+id = "rl"
+zh = "微调与强化学习"
+en = "Fine-tuning and RL"
+questions = [
+    ["典型 PPO-style RLHF 有哪些角色？", "What roles appear in typical PPO-style RLHF,"],
+    ["为什么需要 Reference model 和 KL 惩罚？", "Why are the reference model and KL penalty needed?"],
+    ["Critic 是干什么的？", "What is the Critic for,"],
+    ["Reward 是 learned 还是 verified？", "Is the reward learned or verified,"],
+    ["GRPO 中有多少组全对或全错？", "What fraction of GRPO groups are all-right or all-wrong?"],
+    ["DPO 偏好数据来自哪个 policy？", "Which policy produced the DPO preference data,"],
+    ["为什么 GRPO 省掉 Critic，", "Why does GRPO remove the Critic but not rollout?"],
+    ["奖励模型的分数可以直接比较大小吗？", "Can reward-model scores be compared directly?"],
+    ["有了 verifier，", "Why is independent evaluation still needed with a verifier?"],
+    ["Prompt Tuning 与 Prefix Tuning 分别在哪一层加入参数？", "Where do Prompt Tuning and Prefix Tuning inject their parameters?"],
+    ["只保存教师的回答，", "What information does response distillation lose compared with token-distribution distillation?"],
+    ["Reference KL 和 old-policy ratio 的参照对象分别是谁？", "What the reference KL and the old-policy ratio each compare the current policy against."],
+    ["对 PPO-style clipping，", "For PPO-style clipping,"],
+    ["RL 训练做 rollout 时，", "How should the sampling parameters be set for rollouts in RL training?"],
+    ["Rollout 分布经过温度或截断后，", "After changing rollout sampling,"],
+    ["为什么用自己的数据训练，", "Why does training on your own data saturate within a few rounds?"],
+    ["模型真实正确率 40%，", "A model is truly correct 40% of the time,"],
+]
+
+[[focus]]
+id = "serving"
+zh = "推理部署与量化"
+en = "Serving and quantization"
+questions = [
+    ["怎样证明 KV cache 是正确实现，", "How do you prove that a KV cache is implemented correctly,"],
+    ["GQA、MQA、MLA 各自缓存的是什么？", "What exactly do GQA,"],
+    ["Sliding window 每层只看 $w$ 个 token，", "With a sliding window each layer sees only $w$ tokens. How does information travel further than that?"],
+    ["FlashAttention 为什么是精确的？", "Why is FlashAttention exact,"],
+    ["W4A16、W8A8 和 FP8 KV cache 各换来什么？", "What do W4A16, W8A8 and an FP8 KV cache each buy?"],
+    ["一个离群值为什么能毁掉 per-tensor INT4？", "Why can one outlier ruin per-tensor INT4?"],
+    ["为什么 roofline 估算在 batch 1 时给出 W4A16 三倍多的提速，", "Why does the roofline estimate predict a W4A16 speedup above threefold at batch 1,"],
+    ["GPTQ 怎样补偿量化误差？", "How does GPTQ compensate for quantization error?"],
+    ["SmoothQuant 怎样让 W8A8 可行？", "How does SmoothQuant make W8A8 work?"],
+    ["怎样评估一个量化模型能否投入使用？", "How do you decide whether a quantized model is ready to use?"],
+    ["给一个 70B 模型和一张 80 GB 的卡，", "Given a 70B model and one 80 GB GPU,"],
+    ["128K 上下文、batch 3 时，", "At 128K context and batch 3,"],
+]
+
+[[focus]]
+id = "system"
+zh = "GPU 与分布式系统"
+en = "GPUs and distributed systems"
+questions = [
+    ["为什么 batch 为 1 的 decode 受显存带宽限制？", "Why is batch-1 decode limited by memory bandwidth?"],
+    ["一个 kernel 的 occupancy 由什么决定？", "What determines a kernel's occupancy?"],
+    ["什么是访存合并（coalescing）？", "What is memory coalescing,"],
+    ["MFU 衡量的是什么？", "What does MFU measure?"],
+    ["torch.compile 融合了什么？", "What does torch.compile fuse,"],
+    ["为什么分布式训练在 Kubernetes 上需要成组调度（gang scheduling）？", "Why does distributed training on Kubernetes need gang scheduling?"],
+]
+
+[[focus]]
+id = "eval"
+zh = "生成策略与评测"
+en = "Generation and evaluation"
+questions = [
+    ["为什么 beam search 的分数更高，", "Why can beam search find a higher-scoring but worse answer?"],
+    ["temperature=0 和 greedy 是一回事吗？", "Are temperature=0 and greedy the same thing?"],
+    ["同样是 0.9，", "With the same 0.9,"],
+    ["如何让生成式分类器保证只返回合法枚举值？", "How can a generative classifier be forced to return only legal enum values?"],
+    ["什么是测试时计算？", "What is test-time compute?"],
+    ["多数投票什么时候反而会降低准确率？", "When does majority voting actually lower accuracy?"],
+    ["Best-of-N 加一个验证器，", "With best-of-N plus a verifier,"],
+    ["读到“某模型 AIME 9x%”时要问哪四件事？", "What four things do you ask when you read \"model X scores 9x% on AIME\"?"],
+]
+
+[[focus]]
+id = "agent"
+zh = "Agent 与工具调用"
+en = "Agents and tool use"
+questions = [
+    ["Workflow 和 agent 有什么区别？", "What is the difference between a workflow and an agent?"],
+    ["一个 agent 由哪几部分组成？", "What parts make up an agent?"],
+    ["怎么评估一个客服 agent 的可靠性？", "How do you evaluate the reliability of a customer-support agent?"],
+    ["什么时候用 frontier API，", "When do you use a frontier API,"],
+    ["为什么单步准确率上的小差距，", "Why does a small gap in per-step accuracy grow large in an agent?"],
+    ["什么是 reward hacking？", "What is reward hacking?"],
+    ["级联和路由都是在小模型和 frontier 模型之间分配请求，", "Cascades and routers both split requests between a small model and a frontier one. What is the difference?"],
+    ["为什么「有没有验证信号」是判断一个场景适不适合 agent 的关键？", "why having a verification signal is the key test of whether a setting suits an agent;"],
+    ["一个会读网页的 agent，", "why an agent that reads web pages must treat their content as data,"],
+    ["自己 serve 的成本为什么有一块固定的底？", "why self-hosting has a fixed cost floor,"],
+    ["从单轮 RLVR 换到多轮 agent RL，", "Going from single-turn RLVR to multi-turn agent RL,"],
+    ["为什么工具返回的 token 不进 loss？", "Why are tokens returned by tools kept out of the loss?"],
+    ["测试只能抓住一部分失败。", "Tests catch only some failures. How can training reward and true success diverge?"],
+    ["撞上上下文上限、步数上限或超时的轨迹，", "How should a trajectory that hits the context limit,"],
+]
+
+[[focus]]
+id = "classical"
+zh = "机器学习与序列模型"
+en = "ML and sequence models"
+questions = [
+    ["Sigmoid：", "Sigmoid: when should one logit be read as a probability or a gate?"],
+    ["为什么 L1 的零点 subgradient 会产生精确稀疏，", "Why does the subgradient of L1 at zero produce exact sparsity,"],
+    ["Bias–Variance 的标准等式依赖哪一种 loss？", "Which loss does the standard bias–variance identity depend on?"],
+    ["sigmoid + cross-entropy 真正改善的是表达能力，", "Does sigmoid + cross-entropy really improve expressive power,"],
+    ["LSTM 的 cell state 为什么比普通 hidden state 更容易传梯度？", "Why does the LSTM cell state pass gradients more easily than a plain hidden state?"],
+    ["LSTM 缓解了遗忘，", "An LSTM mitigates forgetting,"],
+    ["teacher forcing 为什么让训练容易，", "Why does teacher forcing make training easy yet cause exposure bias at generation time?"],
+]

@@ -9,7 +9,7 @@
 ## Common questions
 
 <details class="interview" markdown="1">
-<summary>What sets the total and the active parameter count? Why is Mixtral 8x7B not 56B?</summary>
+<summary>What sets the total and the active parameter count? Why is Mixtral 8x7B not 56B? <span class="qa-given">Given: Let $S$ be the shared parameter count. Each of $E$ experts has $P$ parameters. Route each token to $k$ experts and ignore router overhead.</span></summary>
 
 At fixed expert size, total expert parameters grow with N and main expert compute per token grows with k; the router still scores N experts. Mixtral 8x7B duplicates FFNs, not eight complete models, yielding 46.7B total and 12.9B active parameters rather than 8×7B.
 
@@ -23,7 +23,7 @@ A common router scores experts with a linear layer, then selects top-k. Mixtral 
 </details>
 
 <details class="interview" markdown="1">
-<summary>Why is load balancing needed? Why is the Switch auxiliary loss f_i times P_i?</summary>
+<summary>Why is load balancing needed? Why is the Switch auxiliary loss f_i times P_i? <span class="qa-given">Given: Use top-1 routing. $f_i$ is the fraction of tokens sent to expert $i$ and $P_i$ is its mean routing probability.</span></summary>
 
 An expert that receives more tokens gets more training and can become even more likely to be chosen; this self-reinforcing imbalance can also leave devices waiting. Switch uses $\alpha N \sum f_i P_i$: assignment fraction $f_i$ is nondifferentiable, while mean router probability $P_i$ is differentiable. Gradients flow through $P_i$. The value is $\alpha$ at perfect balance, not a strict lower bound over all routing distributions.
 

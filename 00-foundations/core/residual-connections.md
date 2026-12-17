@@ -120,20 +120,24 @@ pre-norm 把 norm 挪进分支里，保留恒等通路。各层更新仍会不�
 </details>
 
 <details class="interview" markdown="1">
-<summary>为什么是相加不是拼接？</summary>
+<summary>为什么是相加不是拼接？ <span class="qa-given">题设：输入和残差分支的输出都是 $n\times d$，$n$ 是序列长度，$d$ 是特征维度。若沿特征轴拼接，下一层要接收多宽的输入？</span></summary>
 
-拼接（如 DenseNet）也能保留信息，但会增加后续层的输入宽度，需要管理参数和显存。相加保持当前宽度，便于堆叠；它不意味着能无限加深，也不要求各层参数量完全相同。
+相加之后还是 $n\times d$，沿特征轴拼接则变成 $n\times 2d$。如果下一层要投影回宽度 $d$，不计偏置，前者要 $d^2$ 个权重，后者要 $2d^2$ 个。
+
+拼接（如 DenseNet）也能保留信息，但要为后续层增加的宽度安排参数和显存。相加保持当前宽度，便于堆叠；它不意味着能无限加深，也不要求各层参数量完全相同。
 
 另外相加让「什么都不做」成为一个**可达的解**（$f=0$ 即恒等），拼接则需要后续层专门学出「忽略新拼进来的部分」。
 
 </details>
 
 <details class="interview" markdown="1">
-<summary>$x + f(x)$ 中 $f$ 的输出方差会怎样？</summary>
+<summary>残差相加后，$x+f(x)$ 的方差会怎样变化？ <span class="qa-given">题设：只看一个坐标。先假设两项不相关、方差都是 1，再考虑它们正相关的情况。</span></summary>
 
 先对一个坐标写完整：
 
 $$\operatorname{Var}(x+f)=\operatorname{Var}(x)+\operatorname{Var}(f)+2\operatorname{Cov}(x,f).$$
+
+题设里，前两项各为 1。如果两项不相关，结果就是 2；如果相关系数为 $\rho>0$，结果变成 $2+2\rho$。
 
 只有协方差可忽略、各层更新方差相近时，才近似随深度线性增长。若 $f=-x$，输出方差反而为 0。分支缩放可以控制每层增量；final norm 只控制末端送入输出头的尺度，不能把中间传播问题都修好。
 
@@ -176,9 +180,9 @@ Post-norm 逐层归一化残差输出，训练条件和表示行为不同。质�
   <strong>如果真的理解了，你应该能解释：</strong>
   <ol>
     <li>为什么说残差解决的是优化问题而不是过拟合？用什么实验现象能区分？</li>
-    <li>$\partial y/\partial x = I + \partial f/\partial x$ 里的 $I$ 在反向传播时具体起了什么作用？</li>
+    <li>$\partial y/\partial x = I + \partial f/\partial x$ 里的 $I$ 在反向传播时具体起了什么作用？ <span class="qa-given">题设：$x$ 和 $y$ 都是 $d$ 维列向量，损失是标量，上游梯度记作 $g$。</span></li>
     <li>post-norm 为什么会破坏这条通路？</li>
-    <li>残差流的方差随深度怎么变？有哪些常见处理？</li>
+    <li>残差流的方差随深度怎么变？有哪些常见处理？ <span class="qa-given">题设：共 $L$ 层，初始方差为 1。先假设每个残差分支的输出方差为 1，且与输入不相关，再讨论这些假设不成立的情况。</span></li>
   </ol>
 </div>
 

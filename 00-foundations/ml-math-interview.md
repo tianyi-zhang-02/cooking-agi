@@ -414,7 +414,7 @@ For example, estimate only an intercept from two observations. Let both errors h
 <div class="taste-check">
   <strong>如果真的理解了，你应该能解释：</strong>
   <ol>
-    <li>为什么 CE 对 logits 的梯度是 $p-y$，以及稳定实现为什么使用 LogSumExp？</li>
+    <li>为什么 CE 对 logits 的梯度是 $p-y$，以及稳定实现为什么使用 LogSumExp？ <span class="qa-given">题设：一个样本、$K$ 个互斥类别。$p$ 是 softmax 输出，$y$ 是 one-hot 标签，用自然对数，不做批次平均。</span></li>
     <li>为什么 L1 的零点 subgradient 会产生精确稀疏，而 L2 通常不会？</li>
     <li>Bias–Variance 的标准等式依赖哪一种 loss？</li>
     <li>Gaussian / Laplace prior 分别对应什么正则化？</li>

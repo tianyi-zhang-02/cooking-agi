@@ -114,7 +114,7 @@ python 00-foundations/code/sequence_torch.py --task delay --model lstm --delay 8
   <strong>可以用这三个问题检查自己的理解：</strong>
   <ol>
     <li>为什么只给 RNN 加参数或多叠几层，不能自动解决长期记忆？</li>
-    <li>LSTM 的 cell state 为什么比普通 hidden state 更容易传梯度？</li>
+    <li>LSTM 的 cell state 为什么比普通 hidden state 更容易传梯度？ <span class="qa-given">题设：只跟踪记忆单元的直接传递路径，忽略经由门的间接梯度。若连续 $n$ 步的遗忘门都等于 $f$，梯度会乘上什么？</span></li>
     <li>LSTM 缓解了遗忘，为什么仍然不适合大规模并行训练？</li>
   </ol>
 </div>

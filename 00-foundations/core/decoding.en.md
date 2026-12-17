@@ -266,7 +266,7 @@ In ordinary PPO, the denominator is the old policy that collected the batch, not
   <strong>If you really understand this, you should be able to explain:</strong>
   <ol>
     <li>At which step does temperature act? Why is multiplying the probabilities by a coefficient useless?</li>
-    <li>With the same 0.9, how large is the top-p candidate pool on a steep distribution and on a flat one?</li>
+    <li>With the same 0.9, how large is the top-p candidate pool on a steep distribution and on a flat one? <span class="qa-given">Given: Keep the shortest descending prefix with mass at least 0.9. Compare [0.92,0.04,0.03,0.01] with [0.25,0.25,0.25,0.25].</span></li>
     <li>On which tasks is beam search appropriate, and on which does it tend to fail? Why?</li>
 <li>After changing rollout sampling, what must agree between log-probs and the training objective?</li>
   </ol>

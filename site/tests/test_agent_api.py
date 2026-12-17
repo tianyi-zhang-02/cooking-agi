@@ -1,5 +1,6 @@
 """The agent data API (site/agent_api.py): the notes and their questions as read-only JSON."""
 from pathlib import Path
+import hashlib
 import json
 import re
 import sys
@@ -33,6 +34,21 @@ class AgentApiTests(unittest.TestCase):
         self.assertEqual(listed, set(self.notes))
         self.assertTrue({q["note"] for q in self.bank} <= set(self.notes))
         self.assertTrue((self.out / "llms.txt").read_text(encoding="utf-8").count("/api/v1/") >= 3)
+
+    def test_givens_are_visible_without_changing_question_ids(self):
+        self.assertEqual(agent_api.question_parts("几层？ 题设：宽度为 $d$。"), ("几层？", "题设：宽度为 $d$。"))
+        self.assertEqual(agent_api.question_parts("Given: a vector."), ("Given: a vector.", ""))
+        kinds = set()
+        for item in self.bank:
+            stem, setup = agent_api.question_parts(item["question"])
+            if not setup:
+                continue
+            kinds.add(item["kind"])
+            self.assertTrue(setup.startswith("Given: "))
+            self.assertNotIn("<span", setup)
+            old_key = f"{item['note']}\n{stem}".encode()
+            self.assertEqual(item["id"], hashlib.sha1(old_key).hexdigest()[:8])
+        self.assertTrue({"interview", "self-check"} <= kinds)
 
     def test_only_published_study_notes(self):
         tops = {path.split("/")[0] for path in self.notes}

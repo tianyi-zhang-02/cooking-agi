@@ -32,7 +32,7 @@ INT8's grid is evenly spaced, so its absolute rounding-error bound is constant w
 </details>
 
 <details class="interview" markdown="1">
-<summary>Why does the roofline estimate predict a W4A16 speedup above threefold at batch 1, but no speedup at large batch? How do you estimate the crossover?</summary>
+<summary>Why does the roofline estimate predict a W4A16 speedup above threefold at batch 1, but no speedup at large batch? How do you estimate the crossover? <span class="qa-given">Given: An 8B model uses 16 GB of BF16 weights or 4.87 GB of W4A16 weights. Use 3,352 GB/s and 989.4 dense BF16 TFLOPS for both. Ignore KV traffic.</span></summary>
 
 Under the main text's hardware-peak assumptions and without KV cache, BF16 batch-1 decode does about 1 operation per byte read, so its time lower bound is roughly weight bytes divided by bandwidth. The teaching 8B model is 16 GB and 4.77 ms in BF16; W4A16 g128 (output layer kept in BF16) is 4.87 GB and 1.45 ms, a predicted 3.29× speedup, short of 4× because of the uncompressed output layer and scales. W4A16 computes in BF16, so its compute-time lower bound at batch $B$ is $B\times2N/(989.4\times10^{12})$ seconds. Equating this to 1.45 ms gives $B\approx90$. W4A16 becomes compute-bound first; BF16 does so at about 295. Only once both face the same compute ceiling does the model predict no speedup. FP8 W8A8 also crosses over at about 295: its quantized layers have roughly twice the peak compute, but retaining the BF16 output layer limits whole-model throughput to about 1.88×. Actual results also depend on dequantization, kernels, activations and KV traffic. Marlin self-reports close to 4× up to batch 16–32, declining thereafter; Kurtic et al. recommend W4A16 for synchronous low-latency serving and W8A8 for high-throughput continuous batching.
 
@@ -75,10 +75,10 @@ Also record whether calibration data overlaps the evaluation, the format and sca
 <div class="taste-check">
   <strong>Use these questions to check your understanding:</strong>
   <ol>
-    <li>Given a 70B model and one 80 GB GPU, how much do BF16, FP8 and INT4 g128 weights take, how much is left for KV, and what is the batch-1 floor per token?</li>
+    <li>Given a 70B model and one 80 GB GPU, how much do BF16, FP8 and INT4 g128 weights take, how much is left for KV, and what is the batch-1 floor per token? <span class="qa-given">Given: Use decimal GB and reserve 4 GB for the runtime. Ignore FP8 metadata and store one 16-bit scale per 128 INT4 weights. For formats that fit, time one weight read at 3,352 GB/s.</span></li>
     <li>Why can a weight's output-channel scale be applied after the GEMM, while scales grouped along the input dimension need dequantization inside the kernel or Blackwell's block-scaled MMA?</li>
     <li>For MXFP4 with E2M1 elements, the conversion in MX §6.3 takes the largest power of two at or below the block’s maximum magnitude and divides it by 4, the largest power of two E2M1 can represent. If the maximum magnitude is 3.5, why is the scale 0.5 and the largest reconstructed value only 3? Why does the MXFP8 training recipe round up instead?</li>
-    <li>At 128K context and batch 3, by how much do the bytes read per step fall when only the weights are compressed, and when only the KV is? Why does the conclusion flip at short context?</li>
+    <li>At 128K context and batch 3, by how much do the bytes read per step fall when only the weights are compressed, and when only the KV is? Why does the conclusion flip at short context? <span class="qa-given">Given: Read the weights once per batch. Weights shrink from 16 GB to 8.5 GB; KV per sequence shrinks from 16 GiB to 8 GiB. Compare each change separately with all-BF16.</span></li>
     <li>After a quantization, which fields would you record and which metrics and slices would you report, so others can reproduce it and believe that "not much was lost"?</li>
   </ol>
 </div>

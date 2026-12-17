@@ -116,20 +116,24 @@ Separate optimization from overfitting by inspecting training error as well as v
 </details>
 
 <details class="interview" markdown="1">
-<summary>Why add instead of concatenate?</summary>
+<summary>Why add instead of concatenate? <span class="qa-given">Given: The input and residual branch each have shape $n\times d$ for $n$ tokens of width $d$. What width would the next layer see after concatenation along the feature axis?</span></summary>
 
-Concatenation, as in DenseNet, also preserves information but increases later input widths, requiring parameter and memory management. Addition preserves the current width and makes stacking convenient; it neither permits infinite depth nor requires identical parameter counts in every layer.
+Addition leaves the shape at $n\times d$. Concatenating along the feature axis gives $n\times 2d$. A projection to width $d$ in the next layer needs $d^2$ weights after addition but $2d^2$ after concatenation, excluding biases.
+
+Concatenation, as in DenseNet, also preserves information, but the wider inputs cost parameters and memory. Keeping the width fixed makes it easier to stack residual layers. It neither permits infinite depth nor requires identical parameter counts in every layer.
 
 Addition also makes "do nothing" a *reachable* solution ($f = 0$). With concatenation, later layers have to actively learn to ignore what was appended.
 
 </details>
 
 <details class="interview" markdown="1">
-<summary>What happens to the variance of $x + f(x)$?</summary>
+<summary>What happens to the variance of $x + f(x)$? <span class="qa-given">Given: Consider one coordinate. Start with two uncorrelated terms of unit variance, then allow positive correlation.</span></summary>
 
 For one coordinate, write the full expression:
 
 $$\operatorname{Var}(x+f)=\operatorname{Var}(x)+\operatorname{Var}(f)+2\operatorname{Cov}(x,f).$$
+
+Both variances are 1 here. The sum has variance 2 if the terms are uncorrelated, and $2+2\rho$ if their correlation is $\rho>0$.
 
 Approximately linear growth requires negligible covariance and comparable update variance across layers. If $f=-x$, the output variance is zero instead. Branch scaling controls each increment; final normalization only controls the scale entering the output head, not every intermediate propagation problem.
 
@@ -172,9 +176,9 @@ This is a useful analogy between propagation across time and depth, not an equiv
   <strong>You understand this if you can explain:</strong>
   <ol>
     <li>Why is this an optimization fix rather than an overfitting fix, and what experiment separates the two?</li>
-    <li>What does the $I$ in $\partial y/\partial x = I + \partial f/\partial x$ do during backprop?</li>
+    <li>What does the $I$ in $\partial y/\partial x = I + \partial f/\partial x$ do during backprop? <span class="qa-given">Given: Both $x$ and $y$ are $d$-dimensional column vectors. The loss is scalar and the incoming gradient is $g$.</span></li>
     <li>Why does post-norm break that path?</li>
-    <li>How does residual-stream variance behave with depth, and what are the usual remedies?</li>
+    <li>How does residual-stream variance behave with depth, and what are the usual remedies? <span class="qa-given">Given: Start with unit input variance and $L$ layers. Each residual branch has unit variance and is uncorrelated with its input. What changes without those assumptions?</span></li>
   </ol>
 </div>
 

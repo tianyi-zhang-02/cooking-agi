@@ -30,7 +30,7 @@ Song et al. define the generation-verification gap: how much the true score rise
 </details>
 
 <details class="interview" markdown="1">
-<summary>A model is truly correct 40% of the time, and the tests accept 10% of wrong solutions. After filtering by the tests and fine-tuning, how high can true correctness go?</summary>
+<summary>A model is truly correct 40% of the time, and the tests accept 10% of wrong solutions. After filtering by the tests and fine-tuning, how high can true correctness go? <span class="qa-given">Given: Use a fixed test for each problem. Every correct solution passes. Each round, assume the model exactly reproduces the distribution of passing solutions with no further exploration.</span></summary>
 
 This is a teaching assumption. Accepted samples make up $0.40+0.60\times0.10=0.46$, of which $0.40/0.46\approx87\%$ are correct. If fine-tuning imitates them perfectly, true correctness reaches 87% while the tests show 100%. In the next round the tests treat "correct" and "wrong but passing" alike, the gap is 0, and the loop stops at 87%. With a 30% false-accept rate the ceiling is 69%; at 2% it rises to about 97%. Raising the ceiling means strengthening the verifier, for example with hidden tests and edge cases.
 
@@ -71,7 +71,7 @@ First classify it: a task-level measurement, a lab determination against a thres
   <ol>
     <li>Given a "self-improving" system, how do you state the object it changes, who proposes changes, and what signal accepts them, and decide which of types (a)–(d) it is?</li>
     <li>Why is STaR's filter equivalent to a 0/1 reward? When "correct" is replaced by "passes the tests", what is the loop actually optimising?</li>
-    <li>If the false-accept rate falls from 10% to 2%, how does the ceiling of filter-then-fine-tune change? Why, in the ideal case, does the second round gain nothing?</li>
+    <li>If the false-accept rate falls from 10% to 2%, how does the ceiling of filter-then-fine-tune change? Why, in the ideal case, does the second round gain nothing? <span class="qa-given">Given: Start at 40% accuracy. Correct answers always pass. Compare two fixed checkers, assuming exact imitation of each filtered distribution.</span></li>
     <li>In DGM's parent selection, what roles do score and number of children play? Why does HGM argue that score alone is not enough?</li>
     <li>When a model succeeds more than half the time on every task group, how is its 50% time horizon obtained, and how far can that number be trusted?</li>
   </ol>

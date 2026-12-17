@@ -222,7 +222,7 @@ $$
   <strong>可以用这几个问题检查自己的理解：</strong>
   <ol>
     <li>为什么软提示不必对应词表里的某个词，也不一定能还原成可读的句子？</li>
-    <li>Prompt Tuning 与 Prefix Tuning 分别在哪一层加入参数？</li>
+    <li>Prompt Tuning 与 Prefix Tuning 分别在哪一层加入参数？ <span class="qa-given">题设：主干冻结，共 $L$ 层，宽度 $d$。两种方法都用 $m$ 个虚拟位置。假设标准多头注意力，直接优化前缀 K、V，不经过额外的网络。</span></li>
     <li>为什么“LoRA 和 SFT 哪个更好”不是一个完整的问题？</li>
     <li>如何让生成式分类器保证只返回合法枚举值？</li>
     <li>只保存教师的回答，和保存每一步的 token 分布，能给学生提供的信息有何不同？</li>

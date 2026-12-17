@@ -110,7 +110,7 @@ RLVR 适合能自动检查结果的任务或子目标；开放式对话也可能
     <li>Reference KL 和 old-policy ratio 的参照对象分别是谁？</li>
     <li>Critic 帮助构造什么估计？GRPO 不训练 Critic，换来了哪些代价？</li>
     <li>为什么 DPO 不需要奖励模型？它因此付出了什么代价？</li>
-    <li>对 PPO-style clipping，$\hat A$ 正负与 $\rho$ 越界分别在哪两种情况下让梯度归零？</li>
+    <li>对 PPO-style clipping，$\hat A$ 正负与 $\rho$ 越界分别在哪两种情况下让梯度归零？ <span class="qa-given">题设：$\rho$ 是当前策略与旧策略对同一动作的概率之比，$\hat A$ 固定且非零。取 $\epsilon=0.2$，只看裁剪目标，忽略边界点。</span></li>
   </ol>
 </div>
 

@@ -114,10 +114,25 @@
 :root:root .side .side-nav { display: flex; flex-direction: column; min-height: 0; flex: 1; margin: 0; }
 :root:root .side .side-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0 12px; scrollbar-width: thin; }
 :root:root .side-scrim { display: none !important; }
-.check-nav strong { display: block; padding: 8px 12px; color: var(--ink); }
+.check-nav strong { display: block; padding: 6px 10px 10px; color: var(--ink); font-size: 15px; }
 .check-nav ul { margin: 0; padding: 0; list-style: none; }
-.check-nav a { display: block; padding: 12px; border-radius: 8px; color: var(--ink-soft); text-decoration: none; line-height: 1.5; }
+.check-nav a {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 38px; padding: 7px 10px; border-radius: 7px; color: var(--ink-soft);
+  font: 500 14px/1.45 var(--body); text-decoration: none; overflow-wrap: anywhere;
+}
 .check-nav a:is(:focus-visible, :hover) { background: var(--side-hover); color: var(--ink); }
+.check-nav .lib-tree { border-top: 1px solid var(--rule-soft); margin-top: 6px; padding-top: 6px; }
+.check-topic > summary { position: relative; padding-left: 24px; border-radius: 7px; }
+.check-topic[open] > summary a { color: var(--ink); }
+.check-nav .check-topic > ul { border-left: 1px solid var(--rule); margin: 2px 0 6px 33px; padding-left: 6px; }
+.check-topic li a, .check-tracks a { font-size: 13px; font-weight: 400; color: var(--muted); }
+.check-nav a[aria-current], .check-topic[open] > summary a[aria-current] {
+  color: var(--blue, var(--ember)); background: var(--side-here); font-weight: 600;
+}
+.check-nav a[aria-current] .lib-count { color: inherit; }
+.check-tracks { margin-top: 8px; border-top: 1px solid var(--rule-soft); }
+.check-tracks summary { cursor: pointer; padding: 13px 8px; font-size: 13px; color: var(--muted); }
 
 .lib-views { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--side-hover); flex: none; }
 .lib-views button {
@@ -165,6 +180,9 @@
 }
 .lib-notes a:hover, .lib-item:hover { background: var(--side-hover); color: var(--ink); }
 .lib-notes a.active, .lib-item.is-here { background: var(--side-here); color: var(--ink); font-weight: 600; }
+.lib-notes a.active:not(.is-half,.is-done) > .lib-mark::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+}
 .lib-notes .drawer-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .lib-notes .stop-n { display: none; }
 .side-measure { display: none; }
@@ -811,6 +829,28 @@
   content: counter(point); flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 3px;
   border-radius: 50%; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink-soft); font: 600 12px var(--body); font-variant-numeric: tabular-nums;
 }
+:root:root .page-reading .prose .article-head:has(.note-outline) { padding-bottom:0; }
+:root:root .page-reading .prose .note-brief:has(.note-outline) { margin:14px 0 0; background:none; padding:0; }
+:root:root .page-reading .prose .note-brief:has(.note-outline) .brief-answers {
+  font:500 18px/1.6 var(--body); text-wrap:pretty; color:var(--ink-soft);
+}
+:root:root .page-reading .prose .note-outline { display:block; margin:8px 0 0; border:0; }
+:root:root .page-reading .note-outline summary { min-height:44px; }
+:root:root .page-reading .note-outline summary span { float:none; color:var(--ember); }
+:root:root .page-reading .note-outline .brief-points { margin:0 0 16px; }
+@media (min-width:1280px) {
+  .note-outline .outline-label, .note-outline nav { display:none; }
+}
+@media (max-width:1279px) {
+  .note-outline .review-label { display:none; }
+}
+@media (max-width:640px) {
+  :root:root .page-article.page-reading .prose .article-head h1 { font-size:clamp(26px,7.4vw,32px); line-height:1.32; margin-top:10px; }
+  .page-article .head-meta { gap:4px 12px; margin-top:8px; }
+  .page-article .head-meta .note-tools { flex-wrap:wrap; }
+  :root:root .page-reading .prose .note-brief:has(.note-outline) { margin-top:6px; }
+  :root:root .page-reading .prose .note-brief:has(.note-outline) .brief-answers { font-size:17px; }
+}
 
 :root:root :is(.rail .toc, .mobile-toc) li.has-line a { display: block; padding-top: 6px; padding-bottom: 6px; }
 :root:root :is(.rail .toc, .mobile-toc) li.has-line b { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
@@ -872,12 +912,16 @@
 .lib-topic-d[open] > .lib-groups .lib-group > summary { margin-inline-start: 3px; }
 .note-search-depth { flex: none; color: var(--ink-soft); font-weight: 600; }
 .note-search-close > span { display: none; }
+@media (max-width: 1080px), (pointer: coarse) {
+  .check-nav a, .lib-group > summary, .lib-notes > li > a, :root:root .lib-deep .lib-notes a { min-height: 44px; }
+  .check-topic > summary { padding-left: 44px; }
+  .lib-tree .check-topic > summary::before { left: 18px; }
+  .check-nav .check-topic > ul { margin-left: 48px; }
+}
 @media (max-width: 640px) {
   .lib-topic > details > summary { min-height: 44px; padding-inline-start: 42px; }
   .lib-topic > details > summary::before { left: 17px; }
   .lib-topic-link { padding-block: 6px; }
-  .lib-group > summary { min-height: 40px; }
-  .lib-notes > li > a, :root:root .lib-deep .lib-notes a { min-height: 40px; }
   :root:root .lib-notes li.lib-has-deep > .lib-deep > summary { top: 2px; min-height: 36px; }
   :root:root .note-search-close kbd, :root:root .note-search-footer { display: none; }
   .note-search-close > span { display: inline; }

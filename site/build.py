@@ -1005,6 +1005,22 @@ def bank_meta(lang: str) -> str:
             else f"{total} questions · {answered} with a reference answer")
 
 
+def practice_plan(buckets, lang):
+    """Pair unique question openings, not positions. Unlisted questions stay in further study."""
+    plan = tomllib.loads((SITE / "practice.toml").read_text(encoding="utf-8"))
+    rows = [row for bucket in buckets for row in bucket["rows"]]
+    assignments = {}
+    for tier, units in plan.items():
+        for unit in units:
+            for order, pair in enumerate(unit["questions"]):
+                prefix = pair[0 if lang == "zh" else 1]
+                matches = [row["q"] for row in rows if row["q"].startswith(prefix)]
+                if len(matches) != 1 or matches[0] in assignments:
+                    raise ValueError(f"Expected one unassigned question in {unit['id']} ({lang}): {prefix!r}")
+                assignments[matches[0]] = (tier, unit["id"], order)
+    return plan, assignments
+
+
 def question_bank_md(page) -> str:
     """Self-check questions: every question the notes hold, track by track. A question with an
     answer opens in place, with the note it comes from; one whose answer is the note itself links
@@ -1012,9 +1028,22 @@ def question_bank_md(page) -> str:
     go through the same rewriting as hand-written ones."""
     zh = page.lang == "zh"
     buckets = bank_buckets(page.lang)
+    plan, assignments = practice_plan(buckets, page.lang)
     home = BY_SRC.get("learn/README.md", {}).get(page.lang)
     to = lambda target: os.path.relpath(target.src, page.src.parent).replace(os.sep, "/")
     esc = html.escape
+
+    def escape_prompt(text):
+        """Escape prose here; the Markdown renderer escapes TeX when it restores math."""
+        prose, equations = protect_math(text)
+        safe = esc(prose)
+        for token, tex in equations:
+            safe = safe.replace(token, tex)
+        return safe
+
+    def question_html(prompt):
+        stem, setup = agent_api.question_parts(prompt)
+        return escape_prompt(stem) + (f' <span class="qa-given">{escape_prompt(setup)}</span>' if setup else "")
 
     def where(source):
         zone, index = curriculum.track_of(NAV, source)
@@ -1055,35 +1084,66 @@ def question_bank_md(page) -> str:
                          f'<span aria-hidden="true"> →</span></small></a></li>')
         else:
             index.append(f'<li><span class="qb-empty"><span>{name}</span><small>{"还没有题" if zh else "none yet"}</small></span></li>')
+    tiers = {"core": ("面试核心", "Essentials"), "focus": ("岗位专项", "By role"),
+             "extra": ("进阶选读", "Deep dives"), "all": ("全部", "All")}
+    links = "".join(f'<a href="#practice-{key}" data-review="{key}">{names[0 if zh else 1]}</a>'
+                    for key, names in tiers.items())
+    modes = (f'<nav class="review-modes" hidden aria-label="{"复习范围" if zh else "Review sets"}">'
+             f'{links}</nav>')
+    ask_title = "答案在笔记里" if zh else "Find the answer in the note"
+    units_html = []
+    unit_options = []
+    anchors = [f'<span id="practice-{key}"></span>' for key in tiers if key != "all"]
+    for tier, units in plan.items():
+        choices = []
+        for unit in units:
+            key = unit["id"]
+            title = esc(unit[page.lang])
+            choices.append(f'<option value="set-{key}" data-tier="{tier}">{title} ({len(unit["questions"])})</option>')
+            anchors.append(f'<span id="practice-set-{key}"></span>')
+            units_html.append(
+                f'<section class="practice-set" data-review-unit="{key}" hidden>'
+                f'<h2>{title}</h2><div class="qa-list"></div>'
+                f'<div class="qa-ask"><p class="q-sub">{ask_title}</p><ul></ul></div></section>')
+        unit_options.append(f'<optgroup data-tier="{tier}" label="{tiers[tier][0 if zh else 1]}">{"".join(choices)}</optgroup>')
     counts = practice_counts(page.lang)
     topics_by_id = {topic["id"]: topic for topic in topic_tree()}
     options = []
     for shelf in home_data()["shelf"]:
-        choices = "".join(f'<option value="{key}"{"" if key in counts else " disabled"}>{esc(topics_by_id[key][page.lang])}'
+        choices = "".join(f'<option value="{key}" data-subject="{esc(topics_by_id[key][page.lang], quote=True)}"'
+                          f'{"" if key in counts else " disabled"}>{esc(topics_by_id[key][page.lang])}'
                           f' ({counts.get(key) or ("暂无题" if zh else "no questions yet")})</option>' for key in shelf["topics"])
         if choices:
             options.append(f'<optgroup label="{esc(shelf[page.lang], quote=True)}">{choices}</optgroup>')
-    picker = (f'<div class="practice-picker" hidden><div id="practice-all" data-practice-anchors></div>'
-              f'<label for="practice-scope">{"练哪一组？" if zh else "What would you like to practise?"}</label>'
-              f'<select id="practice-scope"><option value="">{"全部题目" if zh else "All questions"}</option>{"".join(options)}</select>'
+    picker = (f'<div class="practice-picker" hidden><div id="practice-all" data-practice-anchors>{"".join(anchors)}</div>'
+              f'<label for="practice-scope">{"选择题组" if zh else "Choose a set"}</label>'
+              f'<select id="practice-scope"><option value="">{"全部专题" if zh else "All topics"}</option>'
+              f'{"".join(unit_options)}{"".join(options)}</select>'
               f'<div class="practice-foot"><p class="practice-status" role="status"></p>'
               f'<a class="practice-source" hidden>{"回看本篇笔记" if zh else "Revisit this note"} →</a></div></div>')
-    out = [picker, "", tools, "",
+    out = [modes, "", picker, "", tools, "",
            f'<details class="qb-index"><summary id="qb-index-title">{"按原学习线查找" if zh else "Browse the original tracks"}</summary>'
-           f'<nav aria-labelledby="qb-index-title"><ol>{"".join(index)}</ol></nav></details>', ""]
+           f'<nav aria-labelledby="qb-index-title"><ol>{"".join(index)}</ol></nav></details>', "", *units_html, ""]
     seen_scopes = set()
 
     def row_scope(row):
         note = prep_progress.identifier(row["note"])
         topic = topic_place(row["page"])[0]
         topic_id = topic["id"] if topic else ""
+        tier, unit, order = assignments.get(row["q"], ("extra", "", 0))
         markers = []
         for key in (note, topic_id):
+            if key and (key, tier) not in seen_scopes:
+                seen_scopes.add((key, tier))
+                markers.append(f'<span id="practice-{key}--{tier}" class="review-anchor"></span>')
             if key and key not in seen_scopes:
                 seen_scopes.add(key)
                 name = f' data-practice-name="{esc(row["page"].title, quote=True)}"' if key == note else ""
                 markers.append(f'<span id="practice-{key}" class="practice-anchor"{name} aria-hidden="true"></span>')
-        return f'data-practice-note="{note}" data-practice-topic="{topic_id}"', "".join(markers)
+        attrs = f'data-practice-note="{note}" data-practice-topic="{topic_id}" data-tier="{tier}"'
+        if unit:
+            attrs += f' data-unit="{unit}" data-order="{order}"'
+        return attrs, "".join(markers)
     for b in buckets:
         rows = b["rows"]
         if not rows:
@@ -1104,7 +1164,7 @@ def question_bank_md(page) -> str:
                       f'{(" · " + position) if position else ""}</span>'
                       f'<a class="qa-open" href="{esc(link, quote=True)}">{"打开笔记" if zh else "Open the note"}</a></p>')
             attrs, anchors = row_scope(r)
-            out.append(f'<details class="qa" {attrs} markdown="1">\n<summary>{anchors}<span class="qa-q">{esc(r["q"])}</span>'
+            out.append(f'<details class="qa" {attrs} markdown="1">\n<summary>{anchors}<span class="qa-q">{question_html(r["q"])}</span>'
                        f'<span class="qa-from">{esc(label(r))}</span></summary>\n\n'
                        f'<div class="qa-answer" markdown="1">\n<p class="qa-answer-label">{"参考答案" if zh else "Reference answer"}</p>\n\n'
                        f'{rebase_links(r["answer"], r["note"], page)}\n\n{source}\n\n</div>\n\n</details>\n')
@@ -1115,7 +1175,7 @@ def question_bank_md(page) -> str:
             for r in asks:
                 link = to(r["page"]) + (f'#{r["anchor"]}' if r["anchor"] else "")
                 attrs, anchors = row_scope(r)
-                out.append(f'<li {attrs}><a href="{esc(link, quote=True)}">{anchors}<span class="qa-q">{esc(r["q"])}</span>'
+                out.append(f'<li {attrs}><a href="{esc(link, quote=True)}">{anchors}<span class="qa-q">{question_html(r["q"])}</span>'
                            f'<span class="qa-from">{esc(label(r))} <span aria-hidden="true">↗</span></span></a></li>')
             out.append('</ul>\n</div>\n')
         out.append('</section>\n')
@@ -2603,6 +2663,41 @@ def zone_notes(page, zone_id, sections, groups):
     return out
 
 
+def practice_sidebar(lang):
+    zh = lang == "zh"
+    counts = practice_counts(lang)
+    buckets = bank_buckets(lang)
+    tracks = "".join(
+        f'<li><a href="#q-{html.escape(bucket["id"], quote=True)}">{html.escape(bucket[lang])}</a></li>'
+        for bucket in buckets if bucket["rows"])
+
+    def choice(key, label, count):
+        return (f'<a href="#practice-{key}" data-check-choice="{key}"><span>{html.escape(label)}</span>'
+                f'<span class="lib-count">{count}</span></a>')
+
+    branches = []
+    for topic in topic_tree():
+        key = topic["id"]
+        if key not in counts:
+            continue
+        entries = []
+        for group in topic["groups"]:
+            for pair in group["pairs"]:
+                note = prep_progress.identifier(note_source(pair["zh"]))
+                if note in counts:
+                    target = pair[lang]
+                    label = target.title if note_source(target).endswith("/review.md") else nav_label(target)
+                    entries.append(f'<li>{choice(note, label, counts[note])}</li>')
+        branches.append(
+            f'<li><details class="check-topic"><summary>{choice(key, topic[lang], counts[key])}</summary>'
+            f'<ul>{"".join(entries)}</ul></details></li>')
+    return (f'<div class="side-scroll check-nav"><strong>{"自测题" if zh else "Self-check"}</strong>'
+            f'{choice("all", "全部题目" if zh else "All questions", bank_counts(lang)[0])}'
+            f'<ul class="lib-tree">{"".join(branches)}</ul>'
+            f'<details class="check-tracks"><summary>{"按原学习线查找" if zh else "Browse the original tracks"}</summary>'
+            f'<ul>{tracks}</ul></details></div>')
+
+
 def sidebar_html(page, sections, groups):
     """The sidebar: three views of the same notes. Topics is the catalogue, every note under its topic
     and group (the topic's name opens its page, the chevron folds it); Recent and Saved are drawn by
@@ -2612,11 +2707,7 @@ def sidebar_html(page, sections, groups):
     lang = "zh" if zh else "en"
     here = note_source(page)
     if here == QUESTION_BANK:
-        tracks = "".join(
-            f'<li><a href="#q-{html.escape(bucket["id"], quote=True)}">{html.escape(bucket[lang])}</a></li>'
-            for bucket in bank_buckets(lang) if bucket["rows"])
-        return (f'<div class="side-scroll check-nav"><strong>{"自测题" if zh else "Self-check"}</strong>'
-                f'<ul>{tracks}</ul></div>')
+        return practice_sidebar(lang)
     tree = topic_tree()
     rows = []
     for topic in tree:
@@ -2665,6 +2756,9 @@ def sidebar_html(page, sections, groups):
         f'<div class="lib-views" role="tablist" aria-label="{"侧栏怎么排" if zh else "Sidebar view"}">{tabs}</div>'
         f'<div class="side-scroll"><div id="side-directory">'
         f'<section class="lib-panel" id="lib-panel-topics" role="tabpanel" aria-labelledby="lib-tab-topics" data-lib-panel="topics">'
+        f'<div class="side-directory-actions" hidden>'
+        f'<button type="button" data-side-current>{"定位当前" if zh else "Current note"}</button>'
+        f'<button type="button" data-side-collapse>{"收起其他" if zh else "Collapse others"}</button></div>'
         f'<ul class="lib-tree">{"".join(rows)}</ul></section>'
         f'<section class="lib-panel" id="lib-panel-recent" role="tabpanel" aria-labelledby="lib-tab-recent" data-lib-panel="recent" hidden>'
         f'<div data-lib-list="recent"></div><p class="lib-empty" data-lib-empty="recent">{empty_recent}</p></section>'
@@ -3047,7 +3141,6 @@ def page_header_html(page):
                  f'<button type="button" data-side-save aria-pressed="false">{"收藏" if zh else "Save"}</button>'
                  '<a class="note-resume" data-note-resume hidden></a>'
                  f'<span class="note-tool-status" role="status" aria-live="polite"></span></div>')
-    line = f'<div class="head-meta">{meta}{tools}</div>' if meta or tools else ""
     intro = brief_html(page)
     if is_retrieval_note(page):
         toc = toc_html(page)
@@ -3070,6 +3163,7 @@ def page_header_html(page):
                          else ("专题自测" if zh else "Topic self-check"))
         practice = (f'<a class="head-practice" href="{html.escape(page.rel(bank_page.url))}#practice-{scope}">'
                     f'{practice_name} <span aria-hidden="true">→</span></a>')
+    line = f'<div class="head-meta">{meta}{tools}{practice}</div>' if meta or tools or practice else ""
     title = f'<h1>{html.escape(page.title)}</h1>'
     if bank or note_source(page) == "topics/README.md":
         kicker = ("练习册" if zh else "Practice book") if bank else ("专题索引" if zh else "Subject index")
@@ -3079,7 +3173,7 @@ def page_header_html(page):
 <header class="article-head">
   {crumbs}
   {title}
-  {line}{practice}
+  {line}
   {intro}
 </header>"""
 
@@ -3091,6 +3185,15 @@ def brief_html(page):
         return ""
     zh = page.lang == "zh"
     points = "".join(f"<li>{glance_text(point)}</li>" for point in glance.get("points", []))
+    if points and not is_retrieval_note(page):
+        toc = toc_html(page)
+        label = "复习问题" if zh else "Review questions"
+        outline = ("提纲与复习问题" if zh else "Outline and review questions") if toc else label
+        links = f'<nav aria-label="{"小节" if zh else "Sections"}">{toc}</nav>' if toc else ""
+        return (f'<div class="note-brief"><p class="brief-answers">{glance_text(glance["answers"])}</p>'
+                f'<details class="mobile-toc note-outline"><summary><span class="outline-label">{outline}</span>'
+                f'<span class="review-label">{label}</span></summary>'
+                f'<ol class="brief-points">{points}</ol>{links}</details></div>')
     then = (f'<p class="brief-label brief-then">{"读完能说清" if zh else "After it you can explain"}</p>'
             f'<ol class="brief-points">{points}</ol>') if points else ""
     return (f'<div class="note-brief"><p class="brief-label">{"这篇回答" if zh else "This note answers"}</p>'
@@ -3108,7 +3211,8 @@ def reading_bar_html(page):
 
 
 def mobile_toc_html(page):
-    if is_retrieval_note(page) or note_source(page) in {QUESTION_BANK, "topics/README.md"}:
+    glance = glance_of(page)
+    if is_retrieval_note(page) or (glance.get("answers") and glance.get("points")) or note_source(page) in {QUESTION_BANK, "topics/README.md"}:
         return ""
     toc = toc_html(page)
     if not toc:
@@ -3201,19 +3305,19 @@ def star_link(repo: str, zh: bool) -> str:
             f'{"☆ 在 GitHub 上给个 Star" if zh else "☆ Star it on GitHub"}</a></span>')
 
 
-def footer_html(page, repo, built):
+def footer_html(page, repo):
     if page.kind == "home":   # the home page ends on its own footer (home.toml)
         return ""
-    when = page.updated[:10] if page.updated else built[:10]
     src = f"https://github.com/{repo}/blob/main/{page.src.relative_to(ROOT)}"
     zh = page.lang == "zh"
+    stamp = (f'<span class="updated">{"最后更新" if zh else "Last updated"} '
+             f'<time datetime="{page.updated}">{page.updated[:10]}</time></span> '
+             f'<span class="sep">·</span>' if page.updated else "")
     return f"""
 <footer class="page-foot">
   {collaboration.page_panel(page, collaboration.load_config(), repo)}
   <div class="foot-meta">
-    <span class="updated">{'最后更新' if zh else 'Last updated'}
-      <time datetime="{page.updated or built}">{when}</time></span>
-    <span class="sep">·</span>
+    {stamp}
     <a href="{src}">{'查看源文件' if zh else 'View source'}</a>
     {star_link(repo, zh)}
   </div>
@@ -3509,7 +3613,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{page_nav}}", page_nav_html(page))
             .replace("{{reading_bar}}", reading_bar_html(page))
             .replace("{{glossary}}", glossary_html(page))
-            .replace("{{footer}}", footer_html(page, site["repo"], built))
+            .replace("{{footer}}", footer_html(page, site["repo"]))
             .replace("{{built}}", built))
     output = TEMPLATE_IF.sub(lambda m: m.group(2) + m.group(3) if page_needs(m.group(1), page, output) else "", output)
     output = re.sub(r"(static/([\w./-]+\.(?:css|js)))\?v=" + re.escape(built),

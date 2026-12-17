@@ -131,10 +131,10 @@ These are **specific historical versions**, not a ranking of each family's lates
   <ol>
     <li>Which four parts of the block changed between the original Transformer and Llama 3, and what did each fix?</li>
     <li>Under what conditions can KV be reused, and why can memory bandwidth still limit decoding after computation is reduced?</li>
-    <li>What exactly do GQA, MQA and MLA cache? Why is the MLA cache independent of the number of heads?</li>
-    <li>With a sliding window each layer sees only $w$ tokens. How does information travel further than that?</li>
+    <li>What exactly do GQA, MQA and MLA cache? Why is the MLA cache independent of the number of heads? <span class="qa-given">Given: Count elements per layer per token. Use $h$ query heads, $g$ GQA KV heads and head width $d_h$. MLA stores a latent of width $r$ plus a positional key of width $d_R$. State what stays fixed as $h$ changes.</span></li>
+    <li>With a sliding window each layer sees only $w$ tokens. How does information travel further than that? <span class="qa-given">Given: The causal window includes the current token. With $L$ layers, no global tokens and no cross-layer shortcuts, how many positions can influence the last token at most?</span></li>
     <li>Why is FlashAttention exact, and which kind of cost does it remove?</li>
-    <li>What do total and active parameters each scale with in an MoE?</li>
+    <li>What do total and active parameters each scale with in an MoE? <span class="qa-given">Given: There are $E$ experts of $P$ parameters each. Each token uses $k$ experts plus $S$ always-active parameters.</span></li>
   </ol>
 </div>
 
