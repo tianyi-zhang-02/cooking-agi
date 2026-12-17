@@ -28,8 +28,8 @@ reading_en = "Reading in English"
 [example]   # 例 01 on the home page: one small model, drawn twice (the line and its errors, the loss curve), one step by hand
 zh = "例 01：一步训练，手算一遍"
 en = "Example 01: one training step, by hand"
-lead_zh = "输入 1 和 2，目标 2 和 4，从 weight = 1 开始。拖动直线或曲线上的点，看误差怎么变；再按“走一步”，沿梯度更新一次。"
-lead_en = "Inputs 1 and 2, targets 2 and 4, starting at weight = 1. Drag the line or the point on the curve to see the errors change, then take one step down the gradient."
+lead_zh = "输入 1 和 2，目标分别是 2 和 4。从 weight = 1 出发，学习率选 0.1 或 1，各走一步，哪一次会让损失变大？"
+lead_en = "The inputs are 1 and 2, and the targets are 2 and 4. Start at weight = 1 each time. Which learning rate makes the loss go up after one step: 0.1 or 1?"
 panels_zh = ["预测和误差", "loss 和梯度"]
 panels_en = ["Predictions and errors", "Loss and gradient"]
 terms_zh = ["预测", "loss", "梯度", "走一步后"]
@@ -42,12 +42,12 @@ reset_zh = "重来"
 reset_en = "Reset"
 optimizer = "00-foundations/deep-dives/optimizers.md"
 loop = "00-foundations/pytorch/training-loop.md"
-more_zh = "同一个模型，换个角度："
-more_en = "The same model, another way:"
-optimizer_read_zh = "优化器：SGD 和 Adam 各走一步"
-optimizer_read_en = "Optimizers: one step of SGD and of Adam"
-loop_read_zh = "训练循环：这一步写成 PyTorch"
-loop_read_en = "Training loop: this step in PyTorch"
+more_zh = "接着读"
+more_en = "Read next"
+optimizer_read_zh = "比较 SGD 和 Adam 的第一步"
+optimizer_read_en = "Compare the first step of SGD and Adam"
+loop_read_zh = "用 PyTorch 写训练循环"
+loop_read_en = "Write a training loop in PyTorch"
 inputs = [1, 2]
 targets = [2, 4]
 weight = 1
@@ -66,18 +66,18 @@ step_rule_zh = "新参数 = 旧参数 − 学习率 × 梯度"
 step_rule_en = "new weight = old weight − learning rate × gradient"
 rate_zh = "学习率"
 rate_en = "Learning rate"
-better_zh = "loss 变小了：在训练数据上更合适了。"
-better_en = "Loss went down: the weight fits the training data better."
-worse_zh = "步子太大，越过了最低点，loss 反而变大。"
-worse_en = "The step is too large: it overshoots, and loss goes up."
-still_zh = "梯度是 0：已经在最低点，这一步不动。"
-still_en = "The gradient is 0: this is the minimum, so the step goes nowhere."
+better_zh = "这一步更接近曲线的最低点，损失减小了。"
+better_en = "This step brought the weight closer to the minimum, so the loss fell."
+worse_zh = "这一步跨过了最低点，落在了更高的位置。试试降低学习率。"
+worse_en = "The step overshot the minimum and landed higher on the curve. Try a smaller learning rate."
+still_zh = "已经到了最低点，梯度为 0，权重不再变化。"
+still_en = "At the minimum the gradient is zero, so the weight stays put."
 slope_zh = "斜率"
 slope_en = "slope"
 axis_zh = ["weight", "loss"]
 axis_en = ["weight", "loss"]
-caption_zh = "数字和起步路线里的算例一致；梯度这一步的推导见[为什么往这个方向改](learn/start-small.md#update)。"
-caption_en = "The numbers are the worked example in Starting out; the gradient step is derived in [why the weight moves this way](learn/start-small.md#update)."
+caption_zh = "负梯度指向局部下降的方向，步子太大却可能让损失上升。[看这一步的推导](learn/start-small.md#update)"
+caption_en = "The negative gradient points downhill, but a large step can still increase the loss. [See the calculation](learn/start-small.md#update)."
 read_zh = "读这一课 →"
 read_en = "Read the lesson →"
 
@@ -104,26 +104,26 @@ author_profile = "https://github.com/tianyi-zhang-02"
 [[updates.item]]
 date = 2026-12-16
 href = "learn/self-check.md"
-note_zh = "从 Transformer 开始练，再按岗位选题。"
-note_en = "Start with Transformers, then choose a set for your role."
+note_zh = "先练注意力机制的核心题，再按岗位选题。"
+note_en = "Start with the essentials of attention, then choose a set for your role."
 
 [[updates.item]]
 date = 2026-12-16
 href = "00-foundations/core/normalization.md"
-note_zh = "同一组数，换个方向做归一化，结果差多少？"
-note_en = "Keep the numbers fixed and change the axis. How much does the normalized value change?"
+note_zh = "同一组数，按行和按列归一化，结果差多少？"
+note_en = "How do the results change when you normalize by column instead of by row?"
 
 [[updates.item]]
 date = 2026-12-16
 href = "00-foundations/moe/load-balancing.md"
-note_zh = "看看专家的容量有限时，哪些 token 会被挤掉。"
-note_en = "See which tokens get dropped when an expert runs out of slots."
+note_zh = "专家的容量用完了，哪些 token 会被丢弃？"
+note_en = "Which tokens get dropped when an expert runs out of slots?"
 
 [[updates.item]]
 date = 2026-12-15
 href = "00-foundations/deep-dives/kv-cache-and-inference.md"
-note_zh = "生成下一个词时，哪些计算可以省下来？"
-note_en = "What can the model reuse when it generates the next token?"
+note_zh = "上下文变长时，KV cache 要多占多少显存？"
+note_en = "How much more GPU memory does the KV cache need as the context grows?"
 
 
 [foot]
@@ -140,22 +140,22 @@ note_en = "Working notes, not an official curriculum. Free to read; notes are CC
 id = "models"
 zh = "模型与训练"
 en = "Models & training"
-caption_zh = "从反向传播到偏好学习"
-caption_en = "From backprop to preference learning"
+caption_zh = "同一句话，两个注意力头为什么会算出不同的结果？"
+caption_en = "Why can two attention heads give different outputs for the same input?"
 topics = ["basics", "transformer", "pretraining", "post-training"]
 
 [[shelf]]
 id = "systems"
 zh = "推理与系统"
 en = "Serving & systems"
-caption_zh = "从一次请求到线上评测"
-caption_en = "From a single request to live evaluation"
+caption_zh = "模型装得下，为什么一接请求就显存不足？"
+caption_en = "The model fits on the GPU. Why does the first request run out of memory?"
 topics = ["inference", "systems", "evaluation", "practice"]
 
 [[shelf]]
 id = "applications"
 zh = "应用与前沿"
 en = "Applications & frontiers"
-caption_zh = "检索、图像、工具与新方法"
-caption_en = "Retrieval, images, tools and new ideas"
+caption_zh = "RAG 找到了正确的文档，为什么还会答错？"
+caption_en = "Why can a RAG system find the right document and still get the answer wrong?"
 topics = ["agents", "multimodal", "frontier"]

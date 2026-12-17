@@ -84,6 +84,14 @@ class NavAndSearchTests(unittest.TestCase):
         self.assertEqual(note["p"], build.practice_scope(self.by_note["05-post-training/after-ppo.md"]))
         self.assertTrue(note["p"].startswith("note-"))
 
+    def test_search_opens_the_note_scope_for_a_contextual_question(self):
+        bank = self.by_note["learn/self-check.md"]
+        entries = {entry["u"]: entry for entry in self.index}
+        results = entries[bank.url]["h"]
+        scope = build.practice_scope(build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"])
+        self.assertIn("practice-" + scope, [key for key, title, _, _ in results if "遮住下一个词" in title])
+        self.assertNotIn("mask-question", [key for key, *_ in results])
+
     def test_search_keeps_paragraph_boundaries_and_code_out_of_citations(self):
         markup = '<h2 id="one">Heading</h2><p>First <b>paragraph</b>.</p><pre>code()</pre><p>Next.</p>'
         self.assertEqual(build.search_sections(markup), [["one", "Heading", "First paragraph .\nNext.", "code()"]])

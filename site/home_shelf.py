@@ -22,33 +22,34 @@ def opening(lang, tree, groups, href, site_title):
     listed = [key for group in groups for key in group["topics"]]
     if len(set(listed)) != len(listed) or set(listed) != set(by_id):
         raise ValueError("The home shelves must list every topic exactly once.")
-    glyphs = ('<path d="M3 19C9 19 13 18 18 14S26 5 33 4"/><path opacity=".4" d="M3 5v16h31"/>',
-              '<path d="M2 16h6V6h6v13h5V9h6v7h9"/>',
-              '<path d="M3 11h9m0 0 8-7h12m-20 7 8 7h12"/><circle cx="12" cy="11" r="2"/>')
     shelves = []
-    for group in groups:
+    for number, group in enumerate(groups, 1):
         rows = []
         for key in group["topics"]:
             name = "Transformer 架构" if zh and key == "transformer" else by_id[key][lang]
             rows.append(f'<li><a href="{href("topics/" + key + ".md")}">{escape(name)}<span aria-hidden="true">›</span></a></li>')
-        glyph = glyphs[len(shelves) % len(glyphs)]
-        shelves.append(f'<section class="shelf-group" id="{escape(group["id"])}"><div class="shelf-mark">'
-                       f'<svg viewBox="0 0 36 24" aria-hidden="true">{glyph}</svg><h3>{escape(group[lang])}</h3></div>'
-                       f'<p class="group-caption">{escape(group["caption_" + lang])}</p><ul>{"".join(rows)}</ul></section>')
+        shelves.append(f'<details class="shelf-group" id="{escape(group["id"])}" open><summary class="shelf-mark">'
+                       f'<h3><small aria-hidden="true">{number:02d}</small>{escape(group[lang])}</h3></summary>'
+                       f'<p class="group-caption">{escape(group["caption_" + lang])}</p><ul>{"".join(rows)}</ul></details>')
     return f"""
-<header class="shelf-intro"><div class="shelf-kicker">{label("中英双语笔记", "Bilingual field notes")} <i></i> ML / LLM</div>
+<header class="shelf-intro"><div class="shelf-kicker">{label("机器学习与大语言模型", "Machine learning and LLMs")}</div>
 <h1 id="home-title">{escape(site_title)}</h1>
-<p>{label("先跟着例子学原理。想看推导和代码，再展开「深读」。", "Start with a worked example. Follow the deep dives for the math and code.")}</p>
+<p>{label("选个专题读笔记，或先做几道题，看看哪里还需要复习。", "Pick a topic or try a few questions to see what to review.")}</p>
 <nav class="shelf-actions" aria-label="{label("阅读入口", "Reading options")}">
 <a class="shelf-primary" href="{href("topics/README.md")}">{label("笔记目录", "Browse notes")} <b aria-hidden="true">→</b></a>
-<a href="{href("learn/self-check.md")}">{label("做自测", "Self-check")} <b aria-hidden="true">→</b></a>
+<a href="{href("learn/self-check.md")}">{label("做题复习", "Practice")} <b aria-hidden="true">→</b></a>
 <a id="shelf-resume" href="{href("my-reading.md")}"><span id="home-continue-title">{label("我的阅读", "My reading")}</span><small class="resume-title" hidden></small> <b aria-hidden="true">→</b></a>
 </nav>{bookplate()}</header>
 <section class="home-topics shelf-catalog" aria-labelledby="home-topics-title"><span id="_2"></span><span id="whats-inside"></span>
 <div class="shelf-heading"><h2 id="home-topics-title">{label("按专题读","Browse by topic")}</h2><small>{len(tree)} {label("个专题","topics")}</small></div>
-<div class="shelf-groups">{"".join(shelves)}</div></section>
-<section class="shelf-example"><div><div class="shelf-kicker">{label("笔记选读","INSIDE A NOTE")}　 /　 KV CACHE</div>
-<h2>{label("生成下一个词，哪些计算不用重做？","What can we reuse when predicting the next token?")}</h2>
-<a href="{href("00-foundations/deep-dives/kv-cache-and-inference.md")}">{label("看 KV 缓存的分步图解","Follow a decoding step")} →</a></div>
+<div class="shelf-groups">{"".join(shelves)}</div></section>"""
+
+
+def cache_example(zh, href):
+    return f"""
+<section class="shelf-example"><div><div class="shelf-kicker">{"推理 · KV cache" if zh else "Inference · KV cache"}</div>
+<h2>{"生成下一个 token，哪些计算不用重做？" if zh else "What can we reuse when predicting the next token?"}</h2>
+<p>{"旧位置的键和值（K、V）可以直接复用。新位置的查询（Q）仍要和每个可见的键算一次分数。" if zh else "We can reuse the keys and values from earlier tokens. The new query still needs a score for every visible key."}</p>
+<a href="{href}">{"看 KV cache 的分步图解" if zh else "Walk through a decoding step"} →</a></div>
 <figure><div><small>Prefill</small><i></i><i></i><i></i></div><div><small>Decode</small><i class="reuse"></i><i class="reuse"></i><i class="reuse"></i><i class="fresh"></i></div>
-<figcaption>{label("轮廓：已有的 KV　实色：本步计算","Outline: cached KV · Solid: computed this step")}</figcaption></figure></section>"""
+<figcaption>{"空心格是复用的 KV，实心格是这一步新算的 KV。" if zh else "Outlined blocks show cached KV pairs. Solid blocks show newly computed pairs."}</figcaption></figure></section>"""

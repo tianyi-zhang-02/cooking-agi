@@ -29,6 +29,27 @@ async function check(browser, lang, mobile) {
     await page.locator('.directory-jumps a').last().click();
     await page.waitForURL(url => url.hash === '#shelf-applications');
     await page.locator('.directory-jumps a').first().click();
+    const preview = page.locator('#topic-transformer');
+    await preview.locator('[data-desk-peek]').click();
+    assert.equal(await preview.locator('.desk-question:visible').count(), 3);
+    await capture('transformer');
+    await preview.locator('.desk-peek a[href$="multi-head-attention' + suffix + '"]').click();
+    const comparison = page.locator('.head-split');
+    await comparison.waitFor();
+    assert.deepEqual(await comparison.locator('span').evaluateAll(labels =>
+      labels.map(label => label.textContent.split(' ').pop())), ['75%', '25%', '25%', '75%']);
+    await checkWidth();
+    await capture('attention');
+    if (!mobile) {
+      const toggle = page.locator('.rail-summary-option input');
+      const line = page.locator('.rail .toc li.has-line a > span').first();
+      assert.equal(await line.isVisible(), false);
+      await toggle.check();
+      assert.ok(await line.isVisible());
+      await toggle.uncheck();
+    }
+    await page.goBack();
+    await preview.locator('.desk-peek').waitFor();
     await page.locator('.directory-shelf a[href="transformer' + suffix + '"]').click();
     await page.locator('.article-body a[href$="multi-head-attention' + suffix + '"]').first().click();
     const menu = page.locator('.topbar .menu');
@@ -72,6 +93,35 @@ async function check(browser, lang, mobile) {
     assert.ok((await page.locator('.practice-source').getAttribute('href')).includes('multi-head-attention' + suffix));
     await checkWidth();
     await capture('self-check');
+    const warmup = page.locator('.mask-check');
+    await warmup.waitFor();
+    const choices = warmup.locator('.mask-choices button');
+    const result = warmup.locator('.mask-result');
+    assert.equal(await result.isVisible(), false);
+    const weights = [0, 1, 4].map(mass => 100 * mass / (3 + 1 + mass) + '%');
+    assert.deepEqual(await choices.allTextContents(), weights);
+    const explanations = new Set();
+    for (const weight of weights) {
+      await warmup.getByRole('button', {name:weight, exact:true}).click();
+      assert.equal(await warmup.locator('[aria-pressed=true]').textContent(), weight);
+      explanations.add(await warmup.locator('.mask-reason').innerText());
+      assert.deepEqual(await result.locator('tbody td:last-child').allTextContents(), weights);
+      assert.equal(await result.locator('.mask-answer td:last-child').innerText(), '20%');
+      assert.ok(await result.locator('.table-wrap').evaluate(table => table.scrollWidth <= table.clientWidth + 1),
+        'all four columns of the answer must fit without swiping');
+      await checkWidth();
+    }
+    assert.equal(explanations.size, 3);
+    await capture('feedback');
+    await warmup.locator('.mask-actions button').click();
+    assert.equal(await result.isVisible(), false);
+    assert.equal(await choices.first().evaluate(button => button === document.activeElement), true);
+    const anchor = lang === 'zh' ? '#3-softmax' : '#3-apply-softmax-to-every-row';
+    await warmup.locator('.mask-actions a').click();
+    await page.waitForURL(target('00-foundations/core/multi-head-attention' + suffix + anchor));
+    assert.ok(await page.evaluate(() => !!document.getElementById(location.hash.slice(1))));
+    await page.goBack();
+    await warmup.waitFor();
     await page.locator('.topbar .lang-btn').click();
     await page.waitForURL(target('learn/self-check' + other + '#practice-' + note));
     assert.equal(await select.inputValue(), note);
@@ -82,6 +132,7 @@ async function check(browser, lang, mobile) {
     await topicLink.click();
     await page.waitForURL(url => url.hash === '#practice-transformer');
     await page.waitForFunction(() => document.querySelector('#practice-scope').value === 'transformer');
+    assert.equal(await warmup.isVisible(), false);
     assert.equal(await rows.count(), topicCount);
     assert.equal(await active.getAttribute('data-check-choice'), 'transformer');
     if (mobile) {

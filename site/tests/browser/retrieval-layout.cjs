@@ -78,7 +78,7 @@ async function checkArticle(page, suffix, phone) {
   if (phone) await summary.tap();
   else await summary.click();
   assert.ok(await points.isVisible());
-  await outline.locator('a[href="#bm25-score"]').click();
+  await outline.locator('li.has-line a[href="#bm25-score"]').click();
   await page.waitForURL(article + '#bm25-score');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
@@ -98,7 +98,9 @@ async function checkArticle(page, suffix, phone) {
           await checkTopic(page, suffix, phone);
           await checkArticle(page, suffix, phone);
           await page.goto(url('03-multimodal-learning/clip', suffix));
-          assert.equal(await page.locator('.retrieval-outline, .rail-summary-option').count(), 0);
+          assert.equal(await page.locator('.retrieval-outline').count(), 0);
+          assert.equal(await page.locator('.rail-summary-option input').isChecked(), false);
+          assert.equal(await page.locator('.rail .toc li.has-line a > span:visible').count(), 0);
         } finally { await context.close(); }
       }
     }

@@ -1,0 +1,449 @@
+["12-infra/README.md"]
+zh = [
+  "输出 6 个 token 要做几步解码？",
+  "一条聊天请求在网络和网关耗时 40 ms，分词 2 ms，排队 50 ms。预填充（prefill）用 64 ms 产出首个 token，之后每步解码用 8 ms 产出一个 token。各段串行，生成第 6 个 token 时共过了多久？",
+  "196 ms", "204 ms", "156 ms",
+  "首个 token 在 40 + 2 + 50 + 64 = 156 ms 时产生。还差 5 个，需 5×8 = 40 ms，总计 196 ms。",
+  "先标出首个 token 出现的时刻，再按剩余输出长度估算解码时间，避免把首个 token 算两遍。",
+  "_3"
+]
+en = [
+  "How many decode steps produce six output tokens?",
+  "A chat request spends 40 ms on the network and gateway, 2 ms on tokenization and 50 ms in a queue. Prefill takes 64 ms and produces the first token. Each subsequent decode step produces one token in 8 ms. With no overlap, when is token 6 ready?",
+  "196 ms", "204 ms", "156 ms",
+  "Token 1 is ready at 40 + 2 + 50 + 64 = 156 ms. The other 5 take 5×8 = 40 ms, bringing the total to 196 ms.",
+  "Locate the first token on the timeline before multiplying by the remaining output length. Otherwise it is easy to count it twice.",
+  "work-out-one-chat-request-by-hand"
+]
+
+["06-systems/mlsys-llmsys-map.md"]
+zh = [
+  "生成速度翻倍，整轮 RL 能快几倍？",
+  "一轮强化学习（RL）先用 60 秒生成回答，再训练 25 秒、同步权重 5 秒。只把生成速度提高到原来的 2 倍，工作量不变，各阶段仍串行。整轮加速比是多少？",
+  "1.5 倍", "2 倍", "1.16 倍",
+  "原来一轮用 90 秒。现在生成用 30 秒，整轮用 30 + 25 + 5 = 60 秒。加速比为 90/60 = 1.5。",
+  "估算优化收益要看该阶段原先占了多少时间。若阶段能重叠，还要看哪些工作决定整轮结束时间。",
+  "budgets"
+]
+en = [
+  "Does doubling generation speed double RL throughput?",
+  "A reinforcement learning (RL) round takes 60 s to generate answers, 25 s to train and 5 s to sync weights, in sequence. Only generation speed doubles. For the same work and no overlap, what is the speedup for the round?",
+  "1.5×", "2×", "1.16×",
+  "The original round took 90 s. Generation now takes 30 s, so the round takes 30 + 25 + 5 = 60 s. The speedup is 90/60 = 1.5.",
+  "A stage’s original share of wall time limits the payoff. With overlap, check which work actually determines the finish time.",
+  "budgets"
+]
+
+["12-infra/gpu-architecture.md"]
+zh = [
+  "只有 8 个线程走长分支，利用率多高？",
+  "一个 warp 有 32 个线程，24 个走 10 条指令的路径，8 个走 20 条指令的路径。两条路径串行，每条指令占 32 个线程槽。忽略其他开销，有效线程槽占比约为多少？",
+  "41.7%", "50%", "75%",
+  "有效槽数是 24×10 + 8×20 = 400，总槽数是 32×(10 + 20) = 960，所以占比为 400/960 ≈ 41.7%。",
+  "分支发散的代价取决于每条路径有多长、多少线程参与。少量线程走很长的路径也会留下大量空槽。",
+  "warp-simt32"
+]
+en = [
+  "How full is a warp if only eight lanes take the long branch?",
+  "In a 32-thread warp, 24 threads take a 10-instruction path and 8 take a 20-instruction path. The paths run serially, with 32 lane slots per instruction. Ignoring overhead, roughly what fraction of slots do useful work?",
+  "41.7%", "50%", "75%",
+  "Useful slots total 24×10 + 8×20 = 400 out of 32×(10 + 20) = 960. That gives 400/960 ≈ 41.7%.",
+  "Divergence depends on both path length and active lanes. A long branch taken by a few threads can leave many slots idle.",
+  "warps-and-simt-32-threads-share-one-instruction"
+]
+
+["12-infra/chips-and-fabs.md"]
+zh = [
+  "96 颗合格小芯片能交付多少套？",
+  "一片晶圆筛出 96 颗合格且可互换的小芯片（chiplet）。每套产品需要两颗，封装一次成功的概率为 87.5%。全部配对封装，失败不返工。预计能交付多少套？",
+  "42 套", "48 套", "84 套",
+  "先把合格芯片配成 96/2 = 48 套。封装后期望通过 48×0.875 = 42 套。芯片已经筛过，无需再乘一次晶圆良率。",
+  "比较单片与多芯片方案时，要统一到可交付的成品数量，并把晶圆筛选和封装损失分开算。",
+  "chiplet"
+]
+en = [
+  "How many products can ship from 96 good chiplets?",
+  "A wafer yields 96 tested, interchangeable good chiplets. Each product needs two. Packaging succeeds with probability 87.5% per pair. All pairs are packaged once, with no rework. How many finished products are expected to pass?",
+  "42", "48", "84",
+  "There are 96/2 = 48 pairs. Packaging leaves an expected 48×0.875 = 42 products. The chiplets already passed screening, so wafer yield does not apply again.",
+  "Compare monolithic and chiplet designs in finished units. Keep losses at die screening separate from losses at assembly.",
+  "cut-it-in-two-and-join-the-halves-the-chiplet-arithmetic"
+]
+
+["12-infra/cpu-architecture.md"]
+zh = [
+  "连续读一行，缓存要缺失几次？",
+  "一个按行连续存放的矩阵，每行有 64 个 float32，每个 4 字节。行首按 64 字节对齐，缓存行也是 64 字节。缓存初始为空，无预取，依次读完第一行，缓存缺失几次？",
+  "4 次", "1 次", "64 次",
+  "每个缓存行装 64/4 = 16 个元素。第一次读入一组，后面 15 次都命中。总共 64/16 = 4 组，各缺失一次。",
+  "矩阵的一行与硬件的缓存行不是同一单位。估算局部性时，先看每次搬进来的数据有多少会被紧接着用到。",
+  "_3"
+]
+en = [
+  "How many cache misses does one matrix row cost?",
+  "A row-major matrix has 64 float32 values per row, 4 bytes each. The row starts on a 64-byte boundary and cache lines are 64 bytes. With an empty cache and no prefetching, how many misses occur reading the first row in order?",
+  "4", "1", "64",
+  "Each line holds 64/4 = 16 values. The first access misses and the next 15 hit. There are 64/16 = 4 such groups, each with one miss.",
+  "A matrix row and a cache line are different units. To reason about locality, count how much of each fetched line is used right away.",
+  "same-matrix-row-by-row-or-column-by-column"
+]
+
+["12-infra/nvidia-generations.md"]
+zh = [
+  "权重减半却少用一张卡，读取会更快吗？",
+  "70B 模型的 BF16 权重共 140 GB，均分到两张卡并行读。改用 FP8 后共 70 GB，只用一张卡。每卡带宽均为 3500 GB/s。每步只读一遍权重，忽略其他开销。两种方案的理想读取时间分别是多少？",
+  "20 ms 和 20 ms", "40 ms 和 20 ms", "20 ms 和 10 ms",
+  "双卡每张读 140/2 = 70 GB，单卡也读 70 GB。两者都需 70/3500 = 0.02 秒。权重减半的同时，总带宽也减半了。",
+  "比较解码速度要同时看每步读多少字节和能并用多少带宽。装得下模型的最少卡数不一定给出最低延迟。",
+  "70b-token"
+]
+en = [
+  "Do half the weight bytes on half the GPUs load faster?",
+  "A 70B model has 140 GB of BF16 weights split evenly across two GPUs reading in parallel, or 70 GB of FP8 weights on one GPU. Each GPU supplies 3500 GB/s. For one full weight read per step with no other costs, what are the ideal BF16 and FP8 read times, respectively?",
+  "20 ms and 20 ms", "40 ms and 20 ms", "20 ms and 10 ms",
+  "Each GPU in the pair reads 140/2 = 70 GB. The single GPU also reads 70 GB. Both take 70/3500 = 0.02 s. Aggregate bandwidth halves along with weight size.",
+  "Compare bytes per step against bandwidth available in parallel. The fewest GPUs that fit a model need not give the lowest latency.",
+  "worked-example-how-many-gpus-a-70b-model-needs-and-the-fastest-possible-token"
+]
+
+["12-infra/cuda.md"]
+zh = [
+  "线程倒着读，还能合并访存吗？",
+  "数组首地址按 32 字节对齐。一个 warp 的 32 个线程同时各读一个 4 字节的 float32，线程 0 读元素 31，线程 1 读元素 30，依此类推直到元素 0。按每个触及的 32 字节段计一次事务，共几次？",
+  "4 次", "5 次", "32 次",
+  "虽然顺序反了，地址仍覆盖从偏移 0 到 127 的连续字节。起点对齐，128/32 = 4 个段就够了。",
+  "判断访存能否合并，要看整条 warp 指令触及哪些地址段，不要求线程号和元素号同向递增。",
+  "coalescing"
+]
+en = [
+  "Can a warp coalesce loads in reverse order?",
+  "An array starts on a 32-byte boundary. In one load, 32 threads in a warp each read one 4-byte float32. Thread 0 reads element 31, thread 1 reads element 30, and so on down to element 0. Counting one transaction per 32-byte segment touched, how many are needed?",
+  "4", "5", "32",
+  "The reversed order still covers consecutive bytes 0 through 127. The start is aligned, so 128/32 = 4 segments suffice.",
+  "Coalescing depends on the set of address segments touched by a warp instruction. Element indices need not increase with thread IDs.",
+  "coalescing"
+]
+
+["12-infra/frameworks.md"]
+zh = [
+  "融合偏置加法和 ReLU 能少搬多少？",
+  "矩阵乘法已写出 32 MiB 的结果。加偏置和 ReLU 原本各读一遍、写一遍同样大的张量，现合并成一次读、一次写。忽略偏置本身和缓存，只算矩阵乘法之后的读写。节省多少显存流量？",
+  "64 MiB", "32 MiB", "128 MiB",
+  "分开执行读写共 4×32 = 128 MiB。融合后只需 2×32 = 64 MiB，省去中间结果的一次写回和一次读入。",
+  "融合主要消除中间张量的往返。要判断端到端收益，还得看矩阵乘法和其他未变部分占多久。",
+  "_4"
+]
+en = [
+  "How much traffic does fusing bias addition and ReLU save?",
+  "A matrix multiply has written a 32 MiB result. Bias addition and ReLU each read and write a tensor of that size. Fusing them leaves one read and one write. Ignoring the bias vector and caching, how much post-matmul memory traffic is saved?",
+  "64 MiB", "32 MiB", "128 MiB",
+  "Separate kernels move 4×32 = 128 MiB. The fused kernel moves 2×32 = 64 MiB, eliminating a write and a read of the intermediate result.",
+  "Fusion removes intermediate data transfers. Its end-to-end payoff depends on how much time the matmul and other unchanged work take.",
+  "do-the-memory-arithmetic"
+]
+
+["12-infra/performance.md"]
+zh = [
+  "算术强度为 50 时，性能上限是多少？",
+  "某算子每从显存搬运 1 字节做 50 FLOP。该精度下计算峰值为 300 TFLOP/s，显存带宽为 2 TB/s，均按十进制计。按 Roofline 模型，吞吐上限是多少？",
+  "100 TFLOP/s", "150 TFLOP/s", "300 TFLOP/s",
+  "带宽能支持 50×2 = 100 TFLOP/s，低于 300 TFLOP/s 的计算峰值。两者取小，得到 100 TFLOP/s。",
+  "峰值除以带宽得到的是分界点，单位为 FLOP/字节。低于分界点时，提高数据复用率能抬高带宽给出的上限。",
+  "roofline"
+]
+en = [
+  "What is the roofline at 50 FLOPs per byte?",
+  "An operation does 50 FLOPs per byte transferred to or from device memory. Peak compute at this precision is 300 TFLOP/s and memory bandwidth is 2 TB/s, both in decimal units. What throughput ceiling does the roofline model give?",
+  "100 TFLOP/s", "150 TFLOP/s", "300 TFLOP/s",
+  "Bandwidth supports 50×2 = 100 TFLOP/s, below the 300 TFLOP/s compute peak. The lower ceiling wins.",
+  "Peak compute divided by bandwidth gives the ridge point in FLOPs per byte. Below it, better data reuse can raise the bandwidth ceiling.",
+  "roofline"
+]
+
+["12-infra/review.md"]
+zh = [
+  "重算的工作量算进 MFU 吗？",
+  "某训练步用时 1 秒，设备同精度的稠密峰值为 100 TFLOP/s。模型必要的前向和反向共 40 TFLOP，另做 15 TFLOP 激活重算。模型算力利用率（MFU）是多少？",
+  "40%", "55%", "15%",
+  "这 1 秒理论上能做 100 TFLOP。MFU 只计必要的 40 TFLOP，因此是 40%。把重算也算进来得到的是硬件算力利用率（HFU）55%。",
+  "比较训练实现时，要统一有效工作量和峰值的口径。设备一直在忙，也可能只是在重复计算。",
+  "_1"
+]
+en = [
+  "Does recomputation count toward MFU?",
+  "A training step lasts 1 s on hardware with a dense peak of 100 TFLOP/s at the precision used. Required forward and backward work totals 40 TFLOP, plus 15 TFLOP of activation recomputation. What is model FLOPs utilization (MFU)?",
+  "40%", "55%", "15%",
+  "The device could do 100 TFLOP in that second. MFU counts only the required 40 TFLOP, giving 40%. Counting recomputation as well gives hardware FLOPs utilization (HFU) of 55%.",
+  "Compare training runs using consistent definitions of useful work and peak capacity. A busy device may be repeating work.",
+  "common-questions"
+]
+
+["06-systems/distributed-training.md"]
+zh = [
+  "两卡平均梯度前，本地损失该怎么缩放？",
+  "两个 DDP 进程分别有 2 和 6 个有效 token，全局目标是每个有效 token 等权。同步时两份梯度取平均，无其他缩放。若各进程都把本地损失总和乘同一个系数再反传，这个系数是多少？",
+  "1/4", "1/8", "1/2",
+  "全局共 8 个目标，每项最终权重应为 1/8。同步还会除以 2，所以反传前系数要取 2/8 = 1/4。",
+  "先写出全局目标的分母，再检查通信是求和还是取平均。若同步已经做了除法，本地就不能再照搬全局系数。",
+  "_2"
+]
+en = [
+  "How should each rank scale its loss sum before DDP averaging?",
+  "Two DDP ranks have 2 and 6 valid tokens. Each token should have equal weight in the global mean. Synchronization averages the two gradients, with no other scaling. What common factor should each rank multiply its local loss sum by before backpropagation?",
+  "1/4", "1/8", "1/2",
+  "Each of the 8 targets needs a final weight of 1/8. Gradient averaging divides by 2, so each rank must start with a factor of 2/8 = 1/4.",
+  "Write down the global denominator first. Then check whether communication sums or averages gradients before setting the local scale.",
+  "the-global-denominator-is-easy-to-miss"
+]
+
+["06-systems/tensor-parallel.md"]
+zh = [
+  "两张卡的部分和该拼接还是相加？",
+  "张量并行（TP）中，两张卡分别算出同一对输出通道的部分和 (2, 5) 和 (7, 9)。下一层要求两张卡各自拿到完整结果 (9, 14)。哪个单次集合通信符合要求？",
+  "AllReduce（求和）", "AllGather", "ReduceScatter（求和）",
+  "对应通道要相加，得到 (2 + 7, 5 + 9)。AllReduce 把和交给每张卡；AllGather 会拼成四个值，ReduceScatter 只让每张卡保留一部分和。",
+  "选通信操作前先确认两件事：各卡持有不同通道还是同一通道的部分和，下一步需要完整结果还是分片。",
+  "collectives"
+]
+en = [
+  "Should two tensor-parallel partial outputs be joined or added?",
+  "Two tensor-parallel GPUs produce partial sums (2, 5) and (7, 9) for the same two output channels. The next layer needs the full result (9, 14) on both GPUs. Which single collective does that?",
+  "AllReduce with sum", "AllGather", "ReduceScatter with sum",
+  "The channels add to (2 + 7, 5 + 9). AllReduce returns that sum to both GPUs. AllGather gives four values, while ReduceScatter leaves each GPU with only part of the sum.",
+  "First identify whether shards contain distinct channels or partial sums. Then ask whether the next operation needs a full result or a shard.",
+  "collectives"
+]
+
+["06-systems/megatron-basics.md"]
+zh = [
+  "八张卡一次更新到底读几条序列？",
+  "8 张卡组成 2 路张量并行（TP）和 2 段流水线并行（PP），其余维度用于数据并行（DP）。每个 DP 副本每个微批次输入 3 条新序列，累积 4 个微批次后更新。全局批大小是多少？",
+  "24 条", "96 条", "12 条",
+  "一个副本占 2×2 = 4 张卡，共有 8/4 = 2 个副本。每个副本处理 3×4 = 12 条，所以一次更新共用 24 条。",
+  "TP 和 PP 让多卡协作处理同一批数据。计算全局批大小时，只有处理不同样本的副本才增加样本数。",
+  "_8"
+]
+en = [
+  "How many sequences feed one update on eight GPUs?",
+  "Eight GPUs use 2-way tensor parallelism (TP) and 2 pipeline stages (PP), with the remaining dimension for data parallelism (DP). Each DP replica gets 3 new sequences per microbatch and accumulates 4 microbatches per update. What is the global batch size?",
+  "24 sequences", "96 sequences", "12 sequences",
+  "Each replica uses 2×2 = 4 GPUs, leaving 8/4 = 2 replicas. Each processes 3×4 = 12 sequences, giving 24 across the update.",
+  "TP and PP cooperate on the same examples. Only replicas processing different examples multiply the global sample count.",
+  "how-many-sequences-does-one-update-process"
+]
+
+["06-systems/training-frameworks.md"]
+zh = [
+  "分片后，显存峰值能把各项最大值相加吗？",
+  "某 FSDP 训练步每卡常驻分片 4 GB。前向时另有 3 GB 激活和 0.2 GB 临时张量，反向时另有 2 GB 激活和 0.9 GB 临时张量。忽略其他开销，其余时刻占用更低。单卡峰值是多少？",
+  "7.2 GB", "7.9 GB", "6.9 GB",
+  "前向为 4 + 3 + 0.2 = 7.2 GB，反向为 4 + 2 + 0.9 = 6.9 GB。3 GB 激活和 0.9 GB 临时张量没有同时出现。",
+  "分析显存峰值要沿时间线加总同时存活的张量，再取最大值。分片能减少常驻状态，不能消除临时用量。",
+  "memory"
+]
+en = [
+  "Can you add separate memory peaks to size an FSDP run?",
+  "Each GPU holds 4 GB of persistent shards. The forward pass adds 3 GB of activations and 0.2 GB of temporary tensors. Backward adds 2 GB of activations and 0.9 GB of temporaries instead. All other times use less memory. Ignoring overhead, what is the per-GPU peak?",
+  "7.2 GB", "7.9 GB", "6.9 GB",
+  "Forward uses 4 + 3 + 0.2 = 7.2 GB. Backward uses 4 + 2 + 0.9 = 6.9 GB. The 3 GB of activations never coexist with the 0.9 GB of temporaries.",
+  "Sum live tensors at each instant before taking the maximum. Sharding reduces persistent state but does not remove temporary allocations.",
+  "memory"
+]
+
+["06-systems/rl-systems.md"]
+zh = [
+  "一半权重已更新，能接新版请求吗？",
+  "一个生成实例需要两张卡共同处理每条请求。训练端已发布 v11，卡 A 已装好 v11，卡 B 仍只有 v10。新请求指定 v11，且不允许混用版本。这个实例最早何时能接它？",
+  "两卡都确认 v11 且旧缓存已隔离时", "卡 A 确认 v11 时", "训练端完成更新时",
+  "两张卡分别提供本次计算需要的分片。B 仍用 v10 时，实例还拼不出完整的 v11。即使分片齐了，也不能直接复用不兼容的旧 KV。",
+  "按请求实际依赖的工作进程判断版本是否就绪。独立实例可以继续服务旧版，不必把局部同步扩大为全局停机。",
+  "_8"
+]
+en = [
+  "Can a half-updated worker group serve the new policy?",
+  "A generation replica needs both GPUs for every request. The trainer has released v11. GPU A has loaded v11, but GPU B has only v10. A new request requires v11 and mixing versions is forbidden. When can this replica first serve it?",
+  "Both confirm v11 and old caches are isolated", "As soon as A confirms v11", "As soon as the trainer finishes updating",
+  "Each GPU supplies a required shard. While B is on v10, the replica cannot assemble v11. Even after loading, it must avoid incompatible old KV entries.",
+  "Check readiness across the workers a request depends on. Independent replicas can keep serving an older version without a global pause.",
+  "prepare-a-complete-version-before-publishing-it"
+]
+
+["06-systems/execution-boundaries.md"]
+zh = [
+  "CPU 调用返回，GPU 就算完了吗？",
+  "CPU 向同一条 CUDA 流先提交矩阵乘法，再提交对结果求和的操作。第二次异步调用返回时，CPU 还没同步或读回结果。此时能确定什么？",
+  "求和会按序使用乘法结果", "乘法已完成但求和还没开始", "求和已经完成并传回 CPU",
+  "同一条流保证求和排在乘法之后。CPU 不用等待乘法结束就能提交求和，所以仅凭调用返回，无法判断 GPU 执行到了哪一步。",
+  "测设备执行时间时，用流上的事件标出边界，或等相关工作完成再停表。提交耗时和执行耗时要分开。",
+  "_2"
+]
+en = [
+  "Is the GPU finished when the CPU call returns?",
+  "The CPU submits a matrix multiply and then a sum of its output to the same CUDA stream. The second asynchronous call returns without synchronization or readback. What is guaranteed at this point?",
+  "The sum is ordered after the multiply", "Only the multiply has finished", "The sum has reached the CPU",
+  "The stream enforces the dependency, but the host can submit the sum before the multiply finishes. Returning from the calls does not tell us how far the GPU has progressed.",
+  "To time device work, bracket it with stream events or wait for the relevant work before stopping the clock. Report submission time separately.",
+  "submission-execution-and-waiting-are-different-moments"
+]
+
+["06-systems/async-rl.md"]
+zh = [
+  "异步回答刚到，也可能已经过期吗？",
+  "一条回答全程由策略 v10 采样，送达时训练端已是 v12，排队后准备计算损失时是 v13。规则只看计算损失时的版本差，最多允许落后 2 版。应怎样处理？",
+  "落后 3 版，拒绝", "落后 2 版，接受", "落后 1 版，接受",
+  "采样版本仍是 v10，使用时版本为 v13，差值 13 − 10 = 3。按送达时的 v12 检查会漏掉排队期间的一次更新。",
+  "保留实际生成这条回答的策略版本，并在规则指定的时刻检查。队列等待也会消耗允许的版本差。",
+  "_1"
+]
+en = [
+  "Can a freshly delivered rollout already be stale?",
+  "Policy v10 sampled an entire response. The learner was at v12 on delivery and v13 when it took the response from the queue to compute loss. The rule allows a gap of at most 2 versions at loss computation. What happens?",
+  "Gap 3, reject", "Gap 2, accept", "Gap 1, accept",
+  "The behavior policy remains v10. At use time the gap is 13 − 10 = 3. Checking against v12 on arrival would miss an update during the wait.",
+  "Record the policy that actually sampled the response and check at the specified boundary. Queueing consumes part of the staleness budget.",
+  "follow-one-slow-task"
+]
+
+["06-systems/runtime-reading/README.md"]
+zh = [
+  "把两条请求合批，哪些 token 能一起算？",
+  "两个独立请求 A、B 都准备好生成下一个 token。模型按普通自回归方式解码，没有草稿或验证机制。一次前向可以一起得出哪两个尚未生成的 token？",
+  "A 和 B 各自的下一个", "A 接下来的两个", "B 接下来的两个",
+  "两个请求都有各自已知的前缀，可以分别算下一步。对同一条请求，第二步的条件还包含第一步尚未采样的结果。",
+  "从源码看批处理时，先区分独立请求之间的并行和同一序列内部的因果依赖。复用前缀缓存也不会消除这种依赖。",
+  "connection"
+]
+en = [
+  "Which tokens can two batched requests generate together?",
+  "Independent requests A and B are ready for their next tokens. An ordinary autoregressive decoder has no draft or verification mechanism. Which two not-yet-generated tokens can it sample together from one forward pass?",
+  "One next token each for A and B", "The next two tokens of A", "The next two tokens of B",
+  "Each request has a known prefix for its next step. Within one request, the second step also depends on the first token, which has not yet been sampled.",
+  "When tracing batching code, distinguish parallelism across requests from dependencies within a sequence. Prefix caching does not remove those dependencies.",
+  "connection"
+]
+
+["06-systems/runtime-reading/nemo-rl.md"]
+zh = [
+  "工具返回的 token 也算策略动作吗？",
+  "一次采样中，模型先生成 3 个工具调用 token，工具返回 12 个 token，模型再生成 5 个答案 token。策略损失只监督模型采样的动作，所有位置都保留在上下文中。应选中多少个位置计分？",
+  "8 个", "20 个", "5 个",
+  "工具调用和最终答案都是模型生成的，共 3 + 5 = 8 个位置。工具返回的 12 个位置属于环境观测，能影响后续答案，但不是策略选择的动作。",
+  "把多轮记录转换成训练数据时，按 token 来源核对动作掩码。只检查序列长度，发现不了把环境输出当成动作的错误。",
+  "_1"
+]
+en = [
+  "Do tool responses count as policy actions?",
+  "In one rollout, the model generates 3 tool-call tokens, the tool returns 12 tokens, and the model generates 5 answer tokens. All positions stay in context, but the policy loss scores only actions sampled by the model. How many positions should it score?",
+  "8", "20", "5",
+  "The model produced both the call and the answer: 3 + 5 = 8 tokens. The 12 tool tokens are environment observations. They inform the answer but were not actions chosen by the policy.",
+  "When converting a transcript to training data, check the action mask against token provenance. Matching sequence lengths cannot catch a mislabeled observation.",
+  "step-two-turn-answers-into-training-records"
+]
+
+["06-systems/runtime-reading/training-stability.md"]
+zh = [
+  "裁剪梯度范数会改变方向吗？",
+  "梯度已还原缩放，向量为 (3, 4)。将整个向量的 L2 范数裁剪到上限 2，忽略数值稳定用的小常数。裁剪后是什么？",
+  "(1.2, 1.6)", "(2, 2)", "(0.6, 0.8)",
+  "原范数是 √(3² + 4²) = 5。两个分量都乘 2/5，得到 (1.2, 1.6)，范数恰为 2，方向不变。",
+  "范数裁剪约束整体长度，不是逐元素截断。若裁剪前已有 NaN，要先找出第一个非有限值的来源。",
+  "numerics"
+]
+en = [
+  "Does gradient norm clipping change direction?",
+  "After undoing loss scaling, the gradient is (3, 4). Clip its overall L2 norm to a maximum of 2, ignoring any numerical epsilon. What is the resulting vector?",
+  "(1.2, 1.6)", "(2, 2)", "(0.6, 0.8)",
+  "The original norm is √(3² + 4²) = 5. Multiply both components by 2/5 to get (1.2, 1.6), with norm 2 and the same direction.",
+  "Norm clipping limits overall length rather than clipping each component. If NaNs are present beforehand, trace the first nonfinite value instead.",
+  "numerics"
+]
+
+["15-ai-infrastructure-and-distributed-systems/serving-system.md"]
+zh = [
+  "10 GiB 的 KV 缓存能留给几条长请求？",
+  "服务可用的 KV 缓存预算为 10 GiB。每条请求有 8192 个输入 token，另预留 512 个输出 token，每个 token 占 128 KiB。无共享前缀，忽略分配开销。最多能同时为几条请求留足空间？",
+  "9 条", "10 条", "32 条",
+  "每条要留 (8192 + 512)×128 KiB = 1088 MiB。10 GiB 是 10240 MiB，除以 1088 后向下取整得 9。只算输入才会得到 10。",
+  "按最大输出做准入预算时，先算每条序列可能占用的总 token 数。实际逐步分配不代表后续增长不需要空间。",
+  "memory"
+]
+en = [
+  "How many long requests fit in a 10 GiB KV budget?",
+  "A service has 10 GiB available for KV cache. Each request has 8192 input tokens and reserves 512 output tokens. Each token costs 128 KiB. With no shared prefixes or allocation overhead, how many requests can be fully covered at once?",
+  "9", "10", "32",
+  "Each request needs (8192 + 512)×128 KiB = 1088 MiB. Divide 10240 MiB by 1088 MiB and round down to get 9. Counting only the input would give 10.",
+  "For worst-case admission, budget for total sequence length. Allocating cache incrementally still requires room for later growth.",
+  "memory"
+]
+
+["15-ai-infrastructure-and-distributed-systems/queues-and-failures.md"]
+zh = [
+  "轮到我时，队列就清空了吗？",
+  "先来先服务（FIFO）的队列里，R 前面有 200 个请求。服务每秒处理 100 个，新请求以每秒 75 个的速度排在 R 后面。按连续流量近似，不计 R 自身，无超时。从 R 到达算起，多久轮到它，多久积压才清空？",
+  "等 2 秒，8 秒清空", "等 8 秒，8 秒清空", "等 2 秒，2 秒清空",
+  "R 只等前面 200 个处理完，需 200/100 = 2 秒。整个队列每秒净减少 100 − 75 = 25 个，清空需 200/25 = 8 秒。",
+  "估算单个 FIFO 请求的等待时间，看前方工作量；估算系统恢复时间，还得扣除持续到达的新负载。",
+  "queue"
+]
+en = [
+  "Is the backlog gone when my request reaches the front?",
+  "Request R arrives behind 200 others in a FIFO queue. Service runs at 100 requests/s and arrivals continue at 75 requests/s behind R. Use a fluid approximation with no timeouts and ignore R’s own work. From R’s arrival, how long until its turn and until the backlog clears?",
+  "Turn at 2 s, clear at 8 s", "Turn at 8 s, clear at 8 s", "Turn at 2 s, clear at 2 s",
+  "The 200 requests ahead take 200/100 = 2 s. The whole backlog shrinks by only 100 − 75 = 25 requests/s, so clearing it takes 200/25 = 8 s.",
+  "For one FIFO request, measure the work ahead. For system recovery, subtract ongoing arrivals from service capacity.",
+  "queue"
+]
+
+["06-systems/failure-and-recovery.md"]
+zh = [
+  "提交后超时，能把动作记为失败吗？",
+  "系统已提交一次退款，等待响应时超时。外部服务支持按原操作编号查询状态，但没有承诺重复提交会去重。下一步应怎么做？",
+  "标为结果未知，按原编号查询", "标为失败，换新编号再提交", "标为成功，直接结束任务",
+  "超时只能说明没有及时收到响应。服务可能已执行退款，也可能尚未执行。按原编号查询能核对结果，又不会再发起一笔退款。",
+  "把通信状态和外部动作状态分开记录。只有服务端明确提供相应的幂等保证时，才能依靠同一标识防止重复执行。",
+  "unknown-outcome"
+]
+en = [
+  "Does a timeout mean the action failed?",
+  "A refund request was submitted, but the response timed out. The service supports status lookup by the original operation ID and makes no promise to deduplicate submissions. What should the caller do next?",
+  "Record an unknown outcome and query the original ID", "Mark failed and submit under a new ID", "Mark successful and close the task",
+  "A timeout means the reply did not arrive in time. The service may or may not have issued the refund. A lookup checks the original action without requesting another one.",
+  "Track transport status separately from action status. Reusing an ID prevents duplicate effects only under an explicit server-side idempotency guarantee.",
+  "unknown-outcome"
+]
+
+["12-infra/kubernetes.md"]
+zh = [
+  "空着 16 张卡，为什么训练还在等？",
+  "三个节点分别空着 4、4、8 张 GPU。一个训练任务有两个 Pod，各需独占同一节点上的 8 张卡。两个 Pod 必须成组调度，不允许抢占或迁移。现在这个任务会占用几张卡？",
+  "0 张", "8 张", "16 张",
+  "只有第三个节点能放下一个完整 Pod。前两台的空卡无法拼给另一个 Pod，整组无法同时放下，所以不分配。",
+  "判断成组任务能否启动时，逐节点核对每个 Pod 的资源需求。集群空闲总数会掩盖碎片化。",
+  "_1"
+]
+en = [
+  "Why can a job wait with 16 GPUs free?",
+  "Three nodes have 4, 4 and 8 free GPUs. A training job has two pods, each requiring 8 exclusive GPUs on a single node. Scheduling is strictly all-or-nothing, without preemption or migration. How many GPUs will the job occupy now?",
+  "0", "8", "16",
+  "Only the third node can fit a whole pod. The two smaller free allocations cannot be combined for the second pod, so the gang gets no allocation.",
+  "Check per-node placement for every pod in a gang. Cluster-wide free capacity can hide fragmentation.",
+  "why-distributed-training-needs-gang-scheduling"
+]
+
+["15-ai-infrastructure-and-distributed-systems/serving-bench.md"]
+zh = [
+  "读完输入的当轮能生成首个 token 吗？",
+  "模拟调度器每轮有 4 个单位，先给已完成预填充的请求各解码 1 个 token，再用剩余预算做预填充，每条每轮最多读 2 个 token。每读或生成 1 个 token 花 1 单位。第 1 轮开始时，A 已能解码，B 还剩 2 个输入 token。没有其他请求或取消，B 最早在哪轮生成首个 token？",
+  "第 2 轮", "第 1 轮", "第 3 轮",
+  "第 1 轮 A 用 1 单位，B 用 2 单位读完输入。虽还剩 1 单位，本轮解码阶段已经过去。第 2 轮 B 才能参加解码。",
+  "复算调度时间线时，既要扣预算，也要检查请求在哪个阶段获得执行资格。不同实现对首个 token 的生成时点可能有不同约定。",
+  "trace"
+]
+en = [
+  "Can a request decode in the tick that finishes its prefill?",
+  "A simulator has 4 units per tick. It first decodes one token per request already done with prefill, then spends the rest on prefill, capped at 2 tokens per request. Each token costs 1 unit. At the start of tick 1, A can decode and B has 2 input tokens left. With no other requests or cancellations, when can B first emit a token?",
+  "Tick 2", "Tick 1", "Tick 3",
+  "In tick 1, A spends 1 unit and B spends 2 finishing prefill. One unit remains, but the decode phase has passed. B becomes eligible to decode in tick 2.",
+  "Trace eligibility as well as capacity. The stage that produces the first token can differ across schedulers.",
+  "trace"
+]

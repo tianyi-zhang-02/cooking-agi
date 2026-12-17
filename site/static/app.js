@@ -524,7 +524,7 @@
       function syncReview(key, requested) {
         var unit = key.startsWith("set-");
         var topic = unit ? "" : key;
-        var counts = {core: 0, focus: 0, extra: 0, all: 0};
+        var counts = {core: 0, quick: 0, focus: 0, extra: 0, all: 0};
         rows.forEach(function (row) {
           if (!inScope(row, topic)) return;
           counts[row.dataset.tier]++;

@@ -7,6 +7,12 @@ import build
 
 
 class ChineseCopyTests(unittest.TestCase):
+    def test_quick_check_answer_matches_the_button_but_the_explanation_keeps_glosses(self):
+        key = '<span class="quick-key"><strong>监督微调</strong></span>'
+        output, _ = build.annotate(f'<p>{key} · 监督微调用示范训练。</p>', self.terms)
+        self.assertIn(key, output)
+        self.assertEqual(output.count('class="term-en"'), 1)
+
     def setUp(self):
         self.terms = [
             ("多头注意力", "multi-head attention", "多组注意力并行计算"),

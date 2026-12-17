@@ -1,18 +1,24 @@
-# Multi-head attention: from equations to implementation
+# Multi-head attention
 
 [中文](multi-head-attention.md) · **English**
 
-Take three tokens: **Cats / love / naps**. At “love,” the model has to predict “naps.” During training, all three words are already in the input. How do we keep it from reading the answer?
+Treat “Cats / love / naps” as three tokens. During training, all three are in the input. At “love,” the model has to predict the next token without peeking at “naps.”
 
-<!-- widget:sketch-row -->
+The causal mask hides “naps.” Here’s how two attention heads might split the weight between the other two words:
+
+<figure class="head-split">
+  <div><b>Head A</b><span>Cats 75%</span><span>love 25%</span></div>
+  <div><b>Head B</b><span>Cats 25%</span><span>love 75%</span></div>
+  <figcaption>Neither head can see “naps,” so both give it zero weight.</figcaption>
+</figure>
 
 ## Reading the row for “love” {#the-core-computation-match-and-aggregate-information}
 
-The first attention head, A, gives 75% of the weight to “Cats” and 25% to “love.” The two positions supply the vectors `[2, 0]` and `[0, 4]`. Their weighted sum is:
+Start with head A. Suppose the value vectors are `[2, 0]` for “Cats” and `[0, 4]` for “love.” Weight each vector by its share of the bar:
 
 <p class="value-mix"><span>0.75 × [2, 0]</span> + <span>0.25 × [0, 4]</span> <span>= [1.5, 1]</span></p>
 
-The 1.5 comes entirely from “Cats.” The 1 comes entirely from “love.” Head B mixes the same vectors in the opposite proportions and gets `[0.5, 3]`.
+The 1.5 comes entirely from “Cats.” The 1 comes entirely from “love.” To isolate the effect of the weights, we give head B the same value vectors. It flips the proportions and gets `[0.5, 3]`.
 
 That 75% tells us **how much weight head A gives “Cats.”** It says nothing directly about the probability of predicting “naps.” Where does the split come from?
 
@@ -131,7 +137,7 @@ Each row needs at least one visible position, and the visible scores must be fin
 
 ### 4. Mix the values {#4-use-that-row-of-weights-to-aggregate-all-values}
 
-Read the last column of the table again. “Cats” contributes `[1.5, 0]`, “love” contributes `[0, 1]`, and “naps” contributes `[0, 0]`. They add up to `[1.5, 1]`, just as in the diagram. For all rows at once:
+Read the last column of the table again. “Cats” contributes `[1.5, 0]`, “love” contributes `[0, 1]`, and “naps” contributes `[0, 0]`. They add up to `[1.5, 1]`, just as we calculated at the start. For all rows at once:
 
 $$
 O=AV,\qquad
@@ -139,6 +145,8 @@ O=AV,\qquad
 $$
 
 Each entry in $A$ is a single number, but it multiplies a whole vector. Each output row therefore has $d_v$ coordinates, two in our example.
+
+<!-- widget:sketch-row -->
 
 Now try “No mask.” Head A splits the weight in the ratio $3:1:4$. “Naps” alone contributes $0.5\times[4,4]=[2,2]$. Add the first two contributions and the output becomes `[2.75, 2.5]`. The model would be making its prediction from a vector that already contains information from the answer.
 
@@ -156,7 +164,7 @@ Head B uses $q_2=(0,\sqrt 2)$ at “love,” so only the second coordinate of ea
 
 </div>
 
-**Keep both results.** At “love,” concatenate them to get `[1.5, 1, 0.5, 3]`. The output projection $W_O$ can now mix features across heads. If we set $W_O$ to the identity, we get that same vector back.
+**Take a weighted sum within each head, then concatenate the heads’ outputs.** At “love,” that gives us `[1.5, 1, 0.5, 3]`. The output projection $W_O$ can now mix features across heads. If we set $W_O$ to the identity, we get that same vector back.
 
 We have three positions with four features each. Including the batch axis, each projection starts at `[1, 3, 4]`. Split the heads and transpose to get `[1, 2, 3, 2]`. One 2 counts heads, the other counts features per head. The weights have shape `[1, 2, 3, 3]`.
 

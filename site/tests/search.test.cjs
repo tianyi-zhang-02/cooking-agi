@@ -277,6 +277,20 @@ const feedback = {
       ['grpo', 'GRPO 怎样比较？', '同题采样，算出组内均值。', '']]
 };
 
+test('a question matching a heading opens it before related single-word topics', () => {
+  const question = 'Does a score of zero hide the next token?';
+  const index = prepareIndex([
+    note('scores.en.html', 'Score', 'A token can get a score of zero.'),
+    note('learn/self-check.en.html', 'Self-check', '', {h: [['practice-note-abc123', question, '', '']]})
+  ]);
+  for (const query of [question, question.slice(0, -1)]) {
+    const result = searchNotes(index, query, 'en', false);
+    assert.equal(result.hits[0].anchor, 'practice-note-abc123');
+    assert.equal(result.partial, false);
+  }
+  assert.deepEqual(searchNotes(index, 'score', 'en', false).hits.map(hit => hit.u), ['scores.en.html']);
+});
+
 test('a comparison links to the two real sections and the exact self-check scope', async () => {
   const page = await search('PPO 和 GRPO 有什么区别？', 'zh', [feedback]);
   assert.deepEqual(page.results.querySelectorAll('a').map(link => link.href), [

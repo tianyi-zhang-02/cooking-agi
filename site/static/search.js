@@ -50,6 +50,12 @@
         Array.isArray(item.h);
     }).map(function (item) {
       var title = fold(item.t + " " + (typeof item.a === "string" ? item.a : ""));
+      var checks = new Map();
+      var sections = item.h.filter(isSection).filter(function (section) {
+        if (!/^practice-note-[a-z0-9]+$/.test(section[0])) return true;
+        checks.set(fold(section[1]).replace(/\?$/, ""), section);
+        return false;
+      });
       return { u: item.u, t: item.t, s: item.s, l: item.l, d: typeof item.d === "string" ? item.d : "",
         practice: typeof item.p === "string" && /^[a-z0-9-]+$/.test(item.p) ? item.p : "",
         links: Array.isArray(item.links) ? item.links.filter(safePath) : [],
@@ -63,7 +69,8 @@
         o: typeof item.o === "number" ? item.o : 10000, x: item.x === 1,
         // the other language's title too, so an English term finds the Chinese note
         title: title, name: fold(item.t), section: fold(item.s),
-        sections: item.h.filter(isSection).map(function (section) {
+        checks: checks,
+        sections: sections.map(function (section) {
           return { anchor: section[0], heading: section[1], text: section[2],
             head: fold(section[1]), prose: fold(section[2]), body: fold(section[2] + " " + section[3]) };
         }) };
@@ -191,6 +198,16 @@
   }
 
   function searchNotes(items, query, language, allLanguages) {
+    var requested = fold(query).replace(/\?$/, "");
+    var bank = items.find(function (item) {
+      return (item.l === language || allLanguages) && item.checks && item.checks.has(requested);
+    });
+    if (bank) {
+      var check = bank.checks.get(requested);
+      var direct = {u: bank.u, l: bank.l, t: bank.t, d: bank.d, s: bank.s, deep: false,
+        anchor: check[0], heading: check[1], preview: "", titleMatch: false};
+      return {terms: query, hits: [direct], steps: [], guide: "", partial: false};
+    }
     var plan = planQuery(query);
     var terms = plan ? plan.terms : query;
     var hits = rankNotes(items, terms, language, allLanguages);

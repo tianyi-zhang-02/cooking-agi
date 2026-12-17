@@ -1,6 +1,7 @@
 # Transformer: architecture, attention, model families, MoE, looped models. Format and limits: see post-training.toml.
 
 ["00-foundations/transformer.md".zh]
+preview = "一层里，哪些计算会用到别的词？"
 answers = "Transformer 的部件落到矩阵运算里各做什么，以及怎样用测试检查一份从零实现。"
 points = ["换掉 Q/K/V 的来源，怎样得到三种 attention", "RoPE 为什么要同时旋转 q 和 k", "怎样用测试证明因果性和 KV cache 没写错"]
 
@@ -17,6 +18,7 @@ points = ["换掉 Q/K/V 的来源，怎样得到三种 attention", "RoPE 为什�
 "transformer_1" = "attention 混合 token，FFN 混合通道。attention 权重随输入变化，所以最后接线性 head，整个模型也不是线性的。"
 
 ["00-foundations/transformer.md".en]
+preview = "Which operations in a layer mix information across tokens?"
 answers = "What each Transformer part does as matrix operations, and how tests check a from-scratch build."
 points = ["How changing Q/K/V sources gives three kinds of attention", "Why RoPE must rotate both q and k", "How tests show that causality and the KV cache are correct"]
 
@@ -65,12 +67,13 @@ points = ["Where Q, K/V and the mask come from at each attention site", "Why the
 "quick-learning-one-2017-transformer-layer-from-end-to-end" = "The shift and the causal mask are both needed: shift alone lets position t read its answer one step right; mask alone makes the answer its own input."
 
 ["00-foundations/core/multi-head-attention.md".zh]
-answers = "从「小猫爱睡觉」的第二个词，算出两个头各自的输出。"
-points = ["为什么「小猫」占 75%，「爱」占 25%？", "遮住答案，为什么不能把分数设为 0？", "两组权重最后怎么合到一起？"]
+preview = "读到同一个词，两个头算出的结果一样吗？"
+answers = "同一句话，两个头为什么算出不同的结果？"
+points = ["75% 是注意力权重，还是预测概率？", "把分数设为 0，为什么还会泄露答案？", "两个头各算出一个向量，接下来怎么合并？"]
 
 ["00-foundations/core/multi-head-attention.md".zh.lines]
 "compare-heads" = "每个词都要存 K 和 V。8 个查询头共用 2 对 K/V，这一层每个词新增的缓存就降到原来的四分之一。"
-"_2" = "头 A 和头 B 读的是同一句话，给「小猫」的权重却分别是 75% 和 25%。"
+"_2" = "权重告诉我们每个词贡献多少，值向量决定它贡献什么。"
 "attention-matrix" = "先用查询和键打分，再遮住答案。剩下的分数决定每个值向量占多少。"
 "_3" = "只读前两个词时，单头的输出只能落在两个值向量之间的线段上。"
 "sqrtd_k" = "少除一个根号 2，「小猫」的权重就从 75% 涨到了约 82.5%。"
@@ -83,12 +86,13 @@ points = ["为什么「小猫」占 75%，「爱」占 25%？", "遮住答案，
 "multi-head-attention" = "查询和键决定比例，值向量提供内容。把查询和键绑在一起，会限制哪些匹配方式？"
 
 ["00-foundations/core/multi-head-attention.md".en]
-answers = "Follow one word in “Cats love naps” through two attention heads."
-points = ["Where does the 75/25 split come from?", "Why does a score of zero let the answer leak?", "How do the two heads combine their outputs?"]
+preview = "Do two heads give the same word the same weight?"
+answers = "How can two heads read the same words and produce different vectors?"
+points = ["Is 75% an attention weight or a next-token probability?", "Why can a score of zero still leak the answer?", "Do we add the two heads’ outputs or concatenate them?"]
 
 ["00-foundations/core/multi-head-attention.md".en.lines]
 "compare-heads" = "With eight queries sharing two K/V pairs, each token adds a quarter as many cache elements as in standard MHA."
-"the-core-computation-match-and-aggregate-information" = "Head A gives “Cats” 75% of the weight. Head B gives the same word just 25%."
+"the-core-computation-match-and-aggregate-information" = "A value vector tells us what a word contributes. Its weight tells us how much."
 "what-the-attention-matrix-represents" = "Score the keys, hide the answer, then turn the remaining scores into proportions for mixing the values."
 "what-a-single-head-computes" = "With two visible words, the output before projection lies on the line segment between their values when dropout is off."
 "why-divide-by-sqrtd_k" = "Skip the division by the square root of two and the weight on “Cats” jumps from 75% to about 82.5%."
@@ -101,6 +105,7 @@ points = ["Where does the 75/25 split come from?", "Why does a score of zero let
 "quick-learning-multi-head-attention-in-one-sentence-and-its-boundary-conditions" = "Queries and keys set the proportions. Values carry the content. What kinds of matches do we lose by tying queries and keys?"
 
 ["00-foundations/core/tokenization.md".zh]
+preview = "playing 算一个 token，还是两个？"
 answers = "一段文字或一轮对话，怎样变成 token ID，再查表成为模型开始计算的向量。"
 points = ["为什么用 subword，而不按单词或字符切", "BPE 怎样从语料里学出有顺序的合并规则", "chat template 为什么必须和 checkpoint 匹配"]
 
@@ -117,6 +122,7 @@ points = ["为什么用 subword，而不按单词或字符切", "BPE 怎样从�
 "tokenizer" = "模板排好消息，分词器给出 ID，嵌入表把 ID 换成向量。换 checkpoint 时要核对模板和词表。"
 
 ["00-foundations/core/tokenization.md".en]
+preview = "Why can “playing” count as one token or two?"
 answers = "How text or a conversation becomes token IDs, and then the vectors the model starts computing on."
 points = ["Why subwords, rather than words or characters", "How BPE learns an ordered list of merges from a corpus", "Why a chat template must match its checkpoint"]
 

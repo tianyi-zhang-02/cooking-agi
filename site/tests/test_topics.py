@@ -99,6 +99,24 @@ class TopicTests(unittest.TestCase):
                     if bucket["rows"]:
                         self.assertIn(f'href="#q-{bucket["id"]}"', side)
 
+    def test_every_topic_note_has_its_own_bilingual_check(self):
+        expected = {build.note_source(pair["zh"]) for topic in self.tree
+                    for group in topic["groups"] for pair in group["pairs"]}
+        self.assertEqual(set(build.study_edition.checks()), expected)
+        for lang in ("zh", "en"):
+            bucket = next(group for group in build.bank_buckets(lang) if group["id"] == "quick")
+            self.assertCountEqual([row["note"] for row in bucket["rows"]], expected)
+            self.assertEqual(len({row["q"].casefold() for row in bucket["rows"]}), len(expected))
+            for row in bucket["rows"]:
+                with self.subTest(note=row["note"], lang=lang):
+                    check = build.study_edition.checks()[row["note"]][lang]
+                    self.assertTrue(row["quick"])
+                    self.assertEqual(build.practice_scope(row["page"]), build.prep_progress.identifier(row["note"]))
+                    self.assertTrue(check.question.endswith(("?", "？")))
+                    self.assertNotIn("#", check.anchor)
+                    if lang == "en":
+                        self.assertNotRegex(" ".join(check), "[一-鿿]")
+
     def test_interview_sets_pair_the_same_questions_across_languages(self):
         coverage = {}
         for lang in ("zh", "en"):

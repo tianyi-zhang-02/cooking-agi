@@ -1,0 +1,467 @@
+["03-multimodal-learning/vit.md"]
+zh = [
+  "笔画下移一行会落在哪个图块？",
+  "ViT 把 224×224 像素的图切成不重叠的 16×16 像素块。行列从 0 计，图块从左上角起逐行编号，首块为 0。一笔从第 127 行、第 175 列向下移 1 像素，新块号是多少？",
+  "122", "108", "109",
+  "新坐标是 (128, 175)。行列分别除以 16 再向下取整，得到块坐标 (8, 10)。每行 14 块，编号为 8×14 + 10 = 122。",
+  "跨过水平边界要跳过一整行图块；只有向右跨块时编号才加 1。",
+  "token"
+]
+en = [
+  "Which patch gets the stroke one pixel lower?",
+  "A ViT splits a 224×224 image into nonoverlapping 16×16 patches. Rows, columns and patch IDs start at 0. Patches run left to right, then top to bottom. A stroke at row 127, column 175 moves down one pixel. What is its new patch ID?",
+  "122", "108", "109",
+  "The new pixel is at (128, 175). Divide both coordinates by 16 and round down to get patch (8, 10). With 14 patches per row, its ID is 8×14 + 10 = 122.",
+  "Crossing into the row below adds the grid width to the ID. Moving one patch right adds just 1.",
+  "first-count-the-tokens"
+]
+
+["03-multimodal-learning/clip.md"]
+zh = [
+  "第一名没变，CLIP 的损失会变吗？",
+  "CLIP 的配对表里，每行每列的正例都排第一。只把负例“猫图配自行车描述”的分数从 0.6 降到 0.2，温度不变。猫图搜文字和自行车描述搜图的交叉熵分别怎样变？",
+  "都降低", "都不变", "只有猫图搜文字的降低",
+  "这一格同时出现在猫图那一行和自行车描述那一列。两次 softmax 的分母都变小，正例的分子没变，所以两个正例的概率都升高，负对数都减小。",
+  "排第一只看相对次序。判断双向损失怎样变，还得沿改动的那一行和那一列看竞争有多强。",
+  "loss"
+]
+en = [
+  "Can CLIP loss change if the top matches stay the same?",
+  "In a CLIP score table, the correct pair ranks first in every row and column. Only the score for the cat image paired with the bicycle caption drops, from 0.6 to 0.2. Temperature stays fixed. What happens to the cross-entropies for the cat image query and the bicycle caption query?",
+  "Both decrease", "Neither changes", "Only the image query loss decreases",
+  "The cell belongs to the cat image row and the bicycle caption column. Both softmax denominators shrink while the correct numerators stay fixed. Both correct probabilities rise, so their negative logs fall.",
+  "Rank tells you who won. To see how strongly alternatives compete, trace the changed score through both its row and its column.",
+  "write-the-operation-as-a-loss"
+]
+
+["03-multimodal-learning/siglip.md"]
+zh = [
+  "SigLIP 一行的得分之和能超过 1 吗？",
+  "同一张自行车图配两句描述，两对的最终 logit 都是 ln 3。按 SigLIP 逐对做 sigmoid，这两个输出加起来是多少？",
+  "1.5", "1", "0.75",
+  "每一对的输出都是 1 ÷ (1 + 1/3) = 0.75。两句描述各算一次，合计 1.5。",
+  "逐对打分允许多句描述同时得高分。若改用行 softmax，候选才需要分摊同一份概率。",
+  "two-pairs"
+]
+en = [
+  "Can SigLIP scores in one row add up to more than 1?",
+  "One bicycle image has two candidate captions. Both pairs have a final logit of ln 3. What is the sum of their individual sigmoid outputs in SigLIP?",
+  "1.5", "1", "0.75",
+  "Each pair gets 1 ÷ (1 + 1/3) = 0.75. Applying the sigmoid twice gives a total of 1.5.",
+  "Several captions can score highly at once. A row softmax would instead make them share one unit of probability.",
+  "two-pairs"
+]
+
+["03-multimodal-learning/vision-to-language.md"]
+zh = [
+  "只监督答案时，平均损失该除以几？",
+  "一条看图问答样本含 196 个视觉位置、8 个问题 token、3 个回答 token、1 个结束标记和 2 个补齐位置。只监督回答和结束标记，按目标 token 求平均损失，分母是多少？",
+  "4", "208", "210",
+  "3 个回答 token 加 1 个结束标记，共 4 项。210 是补齐后的长度，208 是去掉补齐后的长度，两者都包含图片和问题。",
+  "损失掩码决定哪些预测计分，注意力掩码决定能看见什么。视觉输入不作为预测目标，仍能影响答案。",
+  "loss"
+]
+en = [
+  "How many targets count toward the answer-only loss?",
+  "A visual question has 196 image positions, 8 question tokens, 3 answer tokens, 1 end marker and 2 padding positions. Only the answer and end marker are supervised. What is the denominator of the mean loss per target token?",
+  "4", "208", "210",
+  "The 3 answer tokens and the end marker give 4 targets. The padded length of 210 and unpadded length of 208 both include the image and question.",
+  "A loss mask selects predictions to score. An attention mask controls visibility. Image inputs can influence the answer without being prediction targets.",
+  "which-positions-receive-loss"
+]
+
+["03-multimodal-learning/blip-and-q-former.md"]
+zh = [
+  "Q-Former 生成时能看到几个位置？",
+  "BLIP-2 的 Q-Former 用图像条件生成（ITG）掩码处理 2 个 query 和 3 个文本 token，没有补齐。只看自注意力，算上自身，第 2 个文本 token 可以读到多少个位置？",
+  "4 个", "2 个", "5 个",
+  "它能读两个 query、第 1 个文本 token 和自己，共 2 + 2 = 4 个位置。第 3 个文本 token 是未来输入。",
+  "检查生成掩码时还要看反方向：若 query 能读未来文本，答案就可能绕道 query 泄漏。",
+  "query"
+]
+en = [
+  "How many positions can a Q-Former text token see during ITG?",
+  "BLIP-2 uses the image-grounded generation (ITG) mask with 2 queries and 3 text tokens, without padding. In Q-Former self-attention, how many positions can the second text token read, counting itself?",
+  "4", "2", "5",
+  "It sees both queries, the first text token and itself: 2 + 2 = 4 positions. The third text token is still in the future.",
+  "Check the reverse direction too. If queries can read future text, they can leak answers back to earlier tokens.",
+  "the-same-queries-three-visibility-rules"
+]
+
+["03-multimodal-learning/vlm-finetuning.md"]
+zh = [
+  "左填充后，哪一行预测首个答案？",
+  "微调视觉语言模型（VLM）时，位置 0 到 4 依次是左填充、图像、回答开始标记、答案、结束标记。只监督答案和结束标记，模型内部将预测与标签错开一位来预测下一个 token。哪一行 logits 与答案标签比较？",
+  "位置 2", "位置 3", "位置 1",
+  "答案标签在位置 3，由前一个位置 2 的输出预测。开始标记本身不计分，但它是有效输入；位置 3 的输出用来预测结束标记。",
+  "核对首个目标时，既要检查前一格不是填充，也要避免数据处理和模型内部重复移位。",
+  "_3"
+]
+en = [
+  "Which row predicts the first answer token after left padding?",
+  "A VLM training sequence has left padding, an image, an answer-start marker, an answer token and an end marker at positions 0 through 4. Only the answer and end marker are targets. With one causal shift inside the model, which logits row is compared with the answer label?",
+  "Position 2", "Position 3", "Position 1",
+  "The answer label at position 3 pairs with the output at position 2. The start marker is a valid input even though it is not a target. Row 3 predicts the end marker.",
+  "Check that the first target has a non-padding predecessor and that the data pipeline and model do not both shift the labels.",
+  "inspect-the-supervised-positions"
+]
+
+["03-multimodal-learning/README.md"]
+zh = [
+  "怎样查出模型是否读了末班时间？",
+  "模型看一张时刻表，正确答出末班车是 22:40。问题里没有时间。想检验答案是否跟着末班那一格的数字变，哪种对照最直接？",
+  "只把末班时间改成 23:10", "删掉整张图片", "只把问题换个说法",
+  "只改一格就有明确的新答案 23:10。删图同时丢了整张表的结构，改问法则没有改变正确时间。",
+  "测试模型是否使用某条证据，先单独改动它，再预先写下答案应如何变化。换版式后的表现要另测。",
+  "modality-checks"
+]
+en = [
+  "Did the model read the last departure time?",
+  "A model correctly answers 22:40 from a timetable. The question gives no time. Which test most directly checks whether the answer follows the digits in the last departure cell?",
+  "Change only that cell to 23:10", "Remove the entire image", "Rephrase only the question",
+  "Editing one cell gives a specific new answer, 23:10. Removing the image also removes the layout. Rephrasing leaves the correct time unchanged.",
+  "Vary one piece of evidence and predict how the answer should change. Generalization to a new layout needs a separate test.",
+  "modality-checks"
+]
+
+["03-multimodal-learning/vlm-designs.md"]
+zh = [
+  "同样六块图，竖排要多几个行尾标记？",
+  "把 6 个局部图块从 2 行 3 列改排成 3 行 2 列。每块有 14×14 个位置，拼成大网格后每行末尾加 1 个标记。全局图和分隔符不变。视觉序列长度怎样变？",
+  "增加 14", "不变", "增加 42",
+  "内容仍是 6×196 个位置。拼接后的行数从 2×14 = 28 变成 3×14 = 42，所以多了 14 个行尾标记。",
+  "估算视觉输入长度时，除了图块面积，还要按拼接后的形状数结构标记。",
+  "token-4"
+]
+en = [
+  "Do six tiles need more row markers in a taller grid?",
+  "Rearrange 6 local tiles from 2 rows of 3 to 3 rows of 2. Each tile has 14×14 positions. Add one marker per row of the stitched grid. The global view and separator stay fixed. How does the visual sequence length change?",
+  "Up by 14", "No change", "Up by 42",
+  "There are still 6×196 content positions. The stitched grid grows from 2×14 = 28 rows to 3×14 = 42, adding 14 row markers.",
+  "Count structural tokens from the shape of the assembled grid, not just the total tile area.",
+  "compression-is-not-just-dividing-by-four"
+]
+
+["03-multimodal-learning/qwen-vl.md"]
+zh = [
+  "M-RoPE 怎样给右下角编号？",
+  "一张静态图合并后有 2 行 3 列。M-RoPE 的坐标顺序是（时间，高度，宽度），左上角为 (7, 7, 7)，每向下或向右一格，对应空间轴加 1。右下角的坐标是什么？",
+  "(7, 8, 9)", "(7, 9, 8)", "(12, 12, 12)",
+  "从左上角向下 1 格、向右 2 格，高度变成 8，宽度变成 9。仍是同一帧，时间为 7。",
+  "把图像展平成序列后，前后相邻的 token 可能正好跨行。多轴位置能保留这种空间差别。",
+  "m-rope"
+]
+en = [
+  "How does M-RoPE index the bottom-right patch?",
+  "A still image becomes a grid of 2 rows and 3 columns. M-RoPE uses (time, height, width), starting at (7, 7, 7) in the top left. Each step down or right adds 1 on the corresponding spatial axis. What is the bottom-right coordinate?",
+  "(7, 8, 9)", "(7, 9, 8)", "(12, 12, 12)",
+  "Move down one row and right two columns. Height becomes 8 and width becomes 9. Time stays at 7 within the frame.",
+  "Neighbors in a flattened sequence can straddle a row boundary. Separate spatial axes preserve that distinction.",
+  "m-rope-which-relationships-belong-in-positions"
+]
+
+["03-multimodal-learning/ocr-compression.md"]
+zh = [
+  "文档压到十分之一，整个输入呢？",
+  "一页文档原有 2000 个文本 token，改用 200 个视觉 token 表示。两种输入都另含 250 个问题 token，没有其他标记。新输入长度是原来的几分之几？",
+  "1/5", "1/10", "1/9",
+  "问题没有压缩。原输入长 2000 + 250 = 2250，新输入长 200 + 250 = 450，比例为 450/2250 = 1/5。",
+  "比较 OCR 方案时，先把不变的上下文算回去。要推算总耗时，还得单列图像编码和答案生成。",
+  "_1"
+]
+en = [
+  "Does a 10× shorter document mean a 10× shorter prompt?",
+  "A page takes 2000 text tokens or 200 visual tokens. Both prompts also include a 250-token question and nothing else. What fraction of the original input length remains with the visual representation?",
+  "1/5", "1/10", "1/9",
+  "The question stays intact. Input length goes from 2000 + 250 = 2250 to 200 + 250 = 450. The ratio is 450/2250 = 1/5.",
+  "Include unchanged context in an OCR token budget. To estimate total latency, account for image encoding and answer generation separately.",
+  "an-incomplete-but-useful-budget"
+]
+
+["03-multimodal-learning/omni-streaming.md"]
+zh = [
+  "首包提前了，用户能早听到多少？",
+  "从开始收音计时，旧方案在 300 ms 备好首段波形，随后缓冲 40 ms。新方案在 260 ms 备好波形，随后缓冲 70 ms。忽略其他延迟，用户听到回答的时间怎样变？",
+  "提前 10 ms", "提前 40 ms", "推迟 30 ms",
+  "旧方案首听延迟为 300 + 40 = 340 ms，新方案为 260 + 70 = 330 ms。多出的缓冲抵消了 30 ms 的收益。",
+  "衡量交互等待要把终点设在用户听见声音的时刻。后续是否卡顿，还要看分块间隔和抖动。",
+  "_3"
+]
+en = [
+  "How much sooner does a faster first packet reach the ear?",
+  "From the start of audio capture, the old system takes 300 ms to produce the first waveform, then buffers for 40 ms. The new one takes 260 ms, then buffers for 70 ms. Ignoring other delays, when does the user hear the reply?",
+  "10 ms earlier", "40 ms earlier", "30 ms later",
+  "The old wait was 300 + 40 = 340 ms. The new wait is 260 + 70 = 330 ms. Extra buffering eats up 30 ms of the gain.",
+  "Measure responsiveness through the first audible sound. To diagnose later stutters, check chunk spacing and jitter as well.",
+  "streaming-a-fast-first-sound-can-still-stutter"
+]
+
+["03-multimodal-learning/image-generation.md"]
+zh = [
+  "欧拉更新该用哪一个速度？",
+  "一维流匹配从噪声 2 沿直线走向目标 10，总时间为 1。当前位置是 4，模型预测速度为 6。用模型做一步步长为 0.2 的前向欧拉更新，新位置是多少？",
+  "5.2", "5.6", "1.2",
+  "预测位移为 0.2×6 = 1.2，加上当前位置得到 5.2。若用理想速度 10 − 2 = 8，才会得到 5.6。",
+  "训练时用目标速度衡量误差，采样时沿模型预测的速度场走。位移还要乘步长。",
+  "flow-matching"
+]
+en = [
+  "Which velocity drives an Euler step in flow matching?",
+  "A 1D training path runs straight from noise 2 to target 10 over one unit of time. At position 4 the model predicts a velocity of 6. What position does one forward Euler step of size 0.2 give when sampling with this model?",
+  "5.2", "5.6", "1.2",
+  "The predicted displacement is 0.2×6 = 1.2. Add it to 4 to get 5.2. Using the ideal velocity of 10 − 2 = 8 would give 5.6 instead.",
+  "Training compares velocities against a target. Sampling follows the predicted field, scaling each displacement by the step size.",
+  "what-flow-matching-learns"
+]
+
+["13-embodied/README.md"]
+zh = [
+  "知道行人要往哪走，还缺哪一步？",
+  "仿真车已跟踪到一个行人，也预测了他未来 3 秒可能走的两条路线。现在要在几条候选轨迹中选出本车接下来要走的一条。这是哪项任务？",
+  "自车规划", "目标跟踪", "行人运动预测",
+  "跟踪把各帧里的同一行人连起来，预测给出他可能怎么走。这次要选的是本车自己的动作序列，属于规划。",
+  "区分模块时先问输出描述的是谁，再看它是在估计状态、推测未来，还是选择行动。",
+  "_1"
+]
+en = [
+  "What comes after predicting a pedestrian’s path?",
+  "A simulated car has tracked a pedestrian and forecast two possible paths for them over the next 3 seconds. Which task selects a trajectory for the car itself from several candidates?",
+  "Ego-motion planning", "Object tracking", "Pedestrian forecasting",
+  "Tracking links the pedestrian across frames. Forecasting describes where they might go. Choosing the car’s own course of action is planning.",
+  "Identify whose motion the output describes and whether it estimates a state, forecasts a future or selects an action.",
+  "three-series"
+]
+
+["13-embodied/perception/README.md"]
+zh = [
+  "一个脚下的像素能确定距离吗？",
+  "针孔相机已标定，行人的脚落在像素 (860, 690)。已知该像素对应的射线斜向下，哪条额外信息能唯一确定脚的三维位置？",
+  "脚在位置已知的水平地面上", "检测框置信度为 0.99", "下一帧脚仍在同一像素，相机没动",
+  "相机标定把像素变成一条射线。它与已知地面只有一个交点。高置信度和重复的同一视角都没有给出沿射线的距离。",
+  "从像素恢复米制坐标要有独立的几何约束，例如已知平面或带基线的第二个视角。",
+  "_1"
+]
+en = [
+  "Can one pixel locate a pedestrian’s foot in 3D?",
+  "A calibrated pinhole camera sees a foot at pixel (860, 690). Its viewing ray points downward. Which extra fact uniquely fixes the foot’s 3D position?",
+  "It lies on a known horizontal plane", "Detection confidence is 0.99", "It stays at that pixel in a second stationary view",
+  "Calibration gives a ray. The ray meets the known ground plane at one point. Neither high confidence nor a repeat from the same viewpoint specifies distance along the ray.",
+  "Metric localization needs an independent geometric constraint, such as a known plane or a second view with a baseline.",
+  "why-geometry-and-estimation-cannot-be-skipped"
+]
+
+["13-embodied/perception/camera-geometry.md"]
+zh = [
+  "双目视差减半，深度怎样变？",
+  "校正后的平行双目相机焦距为 1000 像素，基线长 0.5 m。一个点的水平视差从 50 像素降到 25 像素。这个点的新深度是多少？",
+  "20 m", "5 m", "10 m",
+  "深度等于焦距乘基线再除以视差。原来是 1000×0.5/50 = 10 m，现在是 1000×0.5/25 = 20 m。",
+  "远处的点视差小，同样 1 像素的匹配误差会造成更大的测距误差。",
+  "_6"
+]
+en = [
+  "What happens to stereo depth when disparity halves?",
+  "A rectified parallel stereo pair has a focal length of 1000 pixels and a baseline of 0.5 m. A point’s horizontal disparity drops from 50 pixels to 25 pixels. What is its new depth?",
+  "20 m", "5 m", "10 m",
+  "Divide focal length times baseline by disparity. Depth goes from 1000×0.5/50 = 10 m to 1000×0.5/25 = 20 m.",
+  "Faraway points have small disparities, so a one-pixel matching error translates into a larger depth error.",
+  "triangulation-getting-depth-back"
+]
+
+["13-embodied/perception/reconstruction.md"]
+zh = [
+  "前面遮了两层，蓝色还能贡献多少？",
+  "3D 高斯泼溅（3DGS）从近到远合成一个像素。红、绿、蓝三层的有效 α 分别为 0.5、0.4、0.8。三层都是纯色，蓝层的蓝通道值为 1，背景为黑色。最终蓝通道是多少？",
+  "0.24", "0.8", "0.30",
+  "前两层之后的透射率是 (1 − 0.5)×(1 − 0.4) = 0.30。蓝层只贡献 0.30×0.8×1 = 0.24。",
+  "每层只能分到前面留下的光。调换前后顺序不改变总透射率，却可能改变像素颜色。",
+  "gaussian"
+]
+en = [
+  "How much blue gets through two foreground layers?",
+  "In 3D Gaussian splatting (3DGS), pure red, green and blue layers have effective alpha values of 0.5, 0.4 and 0.8 from front to back. The blue layer has a blue channel of 1. With a black background, what is the final blue channel?",
+  "0.24", "0.8", "0.30",
+  "The first two layers leave (1 − 0.5)×(1 − 0.4) = 0.30 transmittance. Blue contributes 0.30×0.8×1 = 0.24.",
+  "Each layer gets only the light budget left by nearer ones. Reordering layers can change the color even if total transmittance stays fixed.",
+  "one-calculation-four-gaussians-make-one-pixel"
+]
+
+["13-embodied/perception/detection.md"]
+zh = [
+  "两个框命中同一目标，能算两次吗？",
+  "同类检测按置信度从高到低评估，IoU 门槛为 0.5，真值框只能匹配一次。前两个预测都只与真值框 A 达标，第三个只与 B 达标。前三个预测的精确率是多少？",
+  "2/3", "1", "1/3",
+  "第一个成功匹配 A，第二个重复命中 A，记为假阳性。第三个匹配 B，所以 3 个预测中只有 2 个真阳性。",
+  "精确率的分母是已评估的预测数。重复框不会提高召回率，却会降低当前精确率。",
+  "ap3-5"
+]
+en = [
+  "Can two detections get credit for the same object?",
+  "Evaluate one class in descending confidence order at IoU 0.5. Each ground-truth box can be matched once. The first two predictions qualify only for box A, the third only for B. What is precision after these three predictions?",
+  "2/3", "1", "1/3",
+  "The first detection claims A. The duplicate is a false positive. The third claims B, so 2 of the 3 predictions are true positives.",
+  "Precision counts all evaluated predictions in its denominator. Duplicates can lower precision without adding any recall.",
+  "ap-by-hand-3-ground-truth-boxes-5-predictions"
+]
+
+["13-embodied/perception/tracking.md"]
+zh = [
+  "观测更嘈杂，位置该往它靠多少？",
+  "一维卡尔曼滤波直接观测位置。预测为 12 m，预测方差为 1.5 m²；独立观测为 13 m，噪声方差为 4.5 m²。修正后的位置是多少？",
+  "12.25 m", "12.75 m", "12.50 m",
+  "增益为 1.5/(1.5 + 4.5) = 0.25。观测比预测多 1 m，只加上其中四分之一，得到 12.25 m。",
+  "修正幅度取决于双方的不确定度。固定预测方差时，观测噪声越大，增益越小。",
+  "_2"
+]
+en = [
+  "How far should a noisy measurement move the estimate?",
+  "A scalar Kalman filter predicts a position of 12 m with variance 1.5 m². A direct position measurement reads 13 m with independent noise of variance 4.5 m². What is the updated position?",
+  "12.25 m", "12.75 m", "12.50 m",
+  "The gain is 1.5/(1.5 + 4.5) = 0.25. The measurement is 1 m above the prediction, so add one quarter of that gap to reach 12.25 m.",
+  "The correction depends on relative uncertainty. For fixed prediction variance, noisier measurements get less weight.",
+  "one-dimension-by-hand-predict-once-correct-once"
+]
+
+["13-embodied/perception/foundation-models.md"]
+zh = [
+  "有偏移的相对深度怎么换成米？",
+  "同一张图中，真实深度等于模型输出乘一个固定尺度再加一个固定偏移。无噪声标定点中，输出 0 对应 4 m，输出 1 对应 8 m。输出 3 对应多深？",
+  "16 m", "12 m", "24 m",
+  "输出为 0 时深度是 4 m，所以偏移为 4 m。输出每增加 1，深度增加 8 − 4 = 4 m。代入 3 得 3×4 + 4 = 16 m。",
+  "尺度和偏移都未知时，需要预测值不同的两个标定点。若模型输出逆深度，拟合也要在逆深度上做。",
+  "_4"
+]
+en = [
+  "How do you turn depth with an unknown offset into meters?",
+  "Within one image, true depth equals a fixed scale times the model output plus a fixed offset. Two noiseless references map output 0 to 4 m and output 1 to 8 m. What depth corresponds to output 3?",
+  "16 m", "12 m", "24 m",
+  "Output 0 fixes the offset at 4 m. Each output unit adds 8 − 4 = 4 m. For output 3, depth is 3×4 + 4 = 16 m.",
+  "Solving for scale and offset requires two distinct predicted values. If the model predicts inverse depth, fit the relation in inverse depth instead.",
+  "depth-relative-depth-is-missing-a-scale"
+]
+
+["13-embodied/driving/README.md"]
+zh = [
+  "轨迹选好了，谁把它变成转向指令？",
+  "在模块化驾驶仿真中，系统已经选定未来 4 秒的自车轨迹。车辆偏离了目标轨迹，需要结合当前车速和偏差计算方向盘指令。哪个模块负责？",
+  "控制器", "规划器", "运动预测器",
+  "规划器已给出要走的轨迹，控制器比较目标和当前状态，输出转向等指令。预测器估计的是周围交通参与者的未来运动。",
+  "排查偏差时，先分清目标轨迹本身有误，还是实际运动没有跟上目标。",
+  "_2"
+]
+en = [
+  "Who turns a planned trajectory into steering commands?",
+  "A modular driving simulator already has a target trajectory for the next 4 seconds. The car drifts off it. Which module uses the current speed and tracking error to compute a steering command?",
+  "Controller", "Planner", "Motion forecaster",
+  "The planner has supplied the desired path over time. The controller compares it with the current state to command steering. The forecaster estimates how other road users may move.",
+  "When diagnosing a deviation, distinguish an unsuitable target trajectory from a failure to track a good one.",
+  "the-classic-modular-stack"
+]
+
+["13-embodied/driving/prediction-planning.md"]
+zh = [
+  "minADE 能每秒换一条预测吗？",
+  "两条预测在第 1、2、3 秒的位置误差分别是 A：(0, 0, 6) m，B：(2, 1, 0) m。三个时刻等权，按整条候选轨迹评估，minADE 是多少？",
+  "1 m", "0 m", "2 m",
+  "A 的平均误差为 6/3 = 2 m，B 为 3/3 = 1 m，取较小的 1 m。逐时刻挑最小误差会拼出一条模型从未给出的轨迹。",
+  "先沿时间求平均，再在候选间取最小值。即使有一条预测很准，也不代表模型给它的概率高。",
+  "3-minade-minfde"
+]
+en = [
+  "Can minADE switch forecasts at each time step?",
+  "Two candidate paths have position errors at seconds 1, 2 and 3 of A: (0, 0, 6) m and B: (2, 1, 0) m. With equally weighted times and whole paths as candidates, what is minADE?",
+  "1 m", "0 m", "2 m",
+  "The average displacement error is 6/3 = 2 m for A and 3/3 = 1 m for B. The smaller is 1 m. Picking the best point at each time would invent a path the model never proposed.",
+  "Average over time before minimizing across paths. A good best-case error says nothing about the probability assigned to that path.",
+  "work-it-once-minade-and-minfde-over-3-forecasts"
+]
+
+["13-embodied/driving/bev-occupancy.md"]
+zh = [
+  "两个深度落进同一 BEV 格，特征怎么算？",
+  "一个像素的特征是 (2, 1)，在 4、8、12、16 m 四档深度上的概率依次为 0.1、0.6、0.2、0.1。只有 8 m 和 12 m 落入目标鸟瞰图（BEV）格。按深度概率加权后求和，该像素给这格贡献多少？",
+  "(1.6, 0.8)", "(1.2, 0.6)", "(2, 1)",
+  "两档分别贡献 (1.2, 0.6) 和 (0.4, 0.2)。相加等价于把原特征乘以 0.6 + 0.2 = 0.8。",
+  "先沿射线分配特征，再按落点聚合。只取最可能的深度会漏掉同格的其他贡献。",
+  "_2"
+]
+en = [
+  "What if two depths land in the same BEV cell?",
+  "A pixel has feature (2, 1). At depths 4, 8, 12 and 16 m its probabilities are 0.1, 0.6, 0.2 and 0.1. Only 8 and 12 m land in the target bird’s-eye view (BEV) cell. With probability weighting and sum pooling, what does this pixel contribute to the cell?",
+  "(1.6, 0.8)", "(1.2, 0.6)", "(2, 1)",
+  "The two bins contribute (1.2, 0.6) and (0.4, 0.2). Adding them is equivalent to multiplying the original feature by 0.6 + 0.2 = 0.8.",
+  "Distribute features along the ray, then pool by destination. Keeping only the most likely depth can miss other contributions to the same cell.",
+  "work-it-once-how-one-pixel-spreads-into-birds-eye-cells"
+]
+
+["13-embodied/driving/end-to-end.md"]
+zh = [
+  "闭环跑两步，偏移还会从零开始吗？",
+  "仿真车从车道中心出发，每 0.5 秒更新一次横向偏移。简化模型为：新偏移 = 0.5×当前偏移 + 0.1 m。闭环执行 1 秒后，车身中心偏移多少？",
+  "0.15 m", "0.10 m", "0.20 m",
+  "第一步从 0 到 0.1 m。第二步用实际到达的位置计算，得到 0.5×0.1 + 0.1 = 0.15 m。",
+  "若每步都重置到日志里的中心位置，就测不到策略偏离后能否纠正自己的误差。",
+  "_2"
+]
+en = [
+  "Does lateral drift reset on the second closed-loop step?",
+  "A simulated car starts at the lane center. Every 0.5 seconds, its new lateral offset is 0.5 times its current offset plus 0.1 m. What is the offset after 1 second of closed-loop execution?",
+  "0.15 m", "0.10 m", "0.20 m",
+  "Step one takes the car from 0 to 0.1 m. Step two starts from that actual state, giving 0.5×0.1 + 0.1 = 0.15 m.",
+  "Resetting to the logged centerline at each step hides how a policy responds to deviations it causes itself.",
+  "work-it-once-the-same-open-loop-score-opposite-closed-loop-outcomes"
+]
+
+["13-embodied/robot-learning/README.md"]
+zh = [
+  "预测一整块动作后，多久重新看一次？",
+  "机械臂策略一次预测 50 步动作，控制器以 25 Hz 执行。每执行前 5 步就丢弃余下动作，重新看图规划。忽略计算和通信时间，两次看图间隔多久？",
+  "0.2 秒", "2 秒", "0.04 秒",
+  "每步耗时 1/25 = 0.04 秒，执行 5 步后就重新观察，间隔是 5/25 = 0.2 秒。2 秒是整块动作覆盖的时间。",
+  "预测范围、实际执行的步数和控制频率是三个不同的量。判断反馈快慢时，要看新观测何时能改变动作。",
+  "_1"
+]
+en = [
+  "How soon does the arm look again after predicting a chunk?",
+  "A policy predicts 50 actions at a time. The arm executes at 25 Hz. After the first 5 steps it discards the rest, takes a new image and replans. Ignoring computation and communication, how far apart are the images?",
+  "0.2 s", "2 s", "0.04 s",
+  "Each step takes 1/25 = 0.04 s. The arm executes 5 steps before looking again, so the interval is 5/25 = 0.2 s. The full chunk spans 2 s.",
+  "Prediction horizon, executed steps and control rate are different quantities. Feedback speed depends on when a new observation can change the action.",
+  "how-the-two-notes-divide-the-work"
+]
+
+["13-embodied/robot-learning/imitation.md"]
+zh = [
+  "绕杯子时，均方误差会选哪条路？",
+  "同一画面下，100 次示范中有 75 次向左偏 1 cm，25 次向右偏 1 cm。向左为正。若策略只能输出一个连续偏移量，哪个值使平均平方误差（MSE）最小？",
+  "+0.5 cm", "+1 cm", "0 cm",
+  "平方误差最小时输出平均值，即 (75×1 + 25×(−1))/100 = 0.5 cm。最常见的动作是 +1 cm，但它不是均值。",
+  "当示范包含多种走法时，均值可能落在无人走过的区域。评估策略还要检查实际轨迹能否绕开障碍。",
+  "_2"
+]
+en = [
+  "Which way around the cup does squared error favor?",
+  "Given the same view, 75 demonstrations move 1 cm left and 25 move 1 cm right. Left is positive. If a policy must output one continuous offset, which value minimizes mean squared error (MSE)?",
+  "+0.5 cm", "+1 cm", "0 cm",
+  "Squared error is minimized at the mean: (75×1 + 25×(−1))/100 = 0.5 cm. The most common action is +1 cm, but that is not the mean.",
+  "With several valid routes, the mean can lie where no demonstrator went. Check whether the executed trajectory actually clears the obstacle.",
+  "worked-example-why-mean-squared-error-drives-into-the-obstacle"
+]
+
+["13-embodied/robot-learning/vla.md"]
+zh = [
+  "动作块减半，逐维解码要等多久？",
+  "一个视觉语言动作模型（VLA）每块先用 40 ms 编码前缀，再逐个生成动作 token，每个耗时 10 ms。块长从 50 步减到 25 步，每步 7 维，每维 1 个 token。各阶段串行，新块生成共需多久？",
+  "1790 ms", "1770 ms", "290 ms",
+  "新块要生成 25×7 = 175 个 token。加上一次前缀计算，共需 40 + 175×10 = 1790 ms。原总耗时的一半是 1770 ms，但前缀并没有减半。",
+  "评估控制延迟要把每块的固定开销和随动作维度、步数增长的串行开销分开。",
+  "_2"
+]
+en = [
+  "Does halving a VLA action chunk halve total generation time?",
+  "A vision-language-action (VLA) model spends 40 ms on the prefix once per chunk, then 10 ms per action token in sequence. The chunk shrinks from 50 to 25 steps, with 7 dimensions per step and one token per dimension. How long does the new chunk take including the prefix?",
+  "1790 ms", "1770 ms", "290 ms",
+  "There are 25×7 = 175 tokens, so total time is 40 + 175×10 = 1790 ms. Halving the old total gives 1770 ms, but the prefix cost did not halve.",
+  "Separate fixed per-chunk work from serial work that scales with both action dimension and step count.",
+  "worked-example-how-long-one-chunk-takes-teaching-numbers"
+]

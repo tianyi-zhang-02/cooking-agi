@@ -70,7 +70,7 @@ PROTECTED = {"code", "pre", "a", "script", "style", "abbr",
 # wholesale -- the annotation belongs in running prose, not in a summary card.
 NOGLOSS_CLASSES = {"lesson-recipe", "taste-check", "widget", "mermaid", "topic-coverage", "topic-index", "home",
                    "study-atlas", "study-route", "track-map", "track-context", "worked-update", "engine-map", "technology-tree", "tree-eras", "rl-budget", "qb-index", "qb-tools", "prep-progress", "prep-note", "study-workspace",
-                   "home-block", "term", "curriculum-card", "curriculum-hero",
+                   "home-block", "term", "curriculum-card", "curriculum-hero", "quick-key", "worked-trace",
                    "lab-matrix", "bilingual-intro",
                    "drl-flow", "drl-paths", "drl-lab", "interview-roles", "method-map",
                    "paper-fig", "paper-fig-link"}
@@ -962,7 +962,16 @@ def bank_buckets(lang: str) -> list:
                 {"q": q, "answer": answer, "note": source, "anchor": anchor, "page": target}
                 for kind, _, anchor, q, answer in agent_api.questions(target.src.read_text(encoding="utf-8"))
                 if kind != "concept"]
-    cache[lang] = list(buckets.values())
+    quick = []
+    for topic in topic_tree():
+        for group in topic["groups"]:
+            for pair in group["pairs"]:
+                source = note_source(pair["zh"])
+                check = study_edition.checks().get(source, {}).get(lang)
+                if check and pair.get(lang):
+                    quick.append({"q": check.question, "answer": check.explanation, "note": source,
+                                  "anchor": check.anchor, "page": pair[lang], "quick": True})
+    cache[lang] = [*buckets.values(), {"id": "quick", "zh": "随堂题", "en": "Quick checks", "rows": quick}]
     return cache[lang]
 
 
@@ -1008,7 +1017,7 @@ def bank_meta(lang: str) -> str:
 def practice_plan(buckets, lang):
     """Pair unique question openings, not positions. Unlisted questions stay in further study."""
     plan = tomllib.loads((SITE / "practice.toml").read_text(encoding="utf-8"))
-    rows = [row for bucket in buckets for row in bucket["rows"]]
+    rows = [row for bucket in buckets for row in bucket["rows"] if not row.get("quick")]
     assignments = {}
     for tier, units in plan.items():
         for unit in units:
@@ -1084,9 +1093,12 @@ def question_bank_md(page) -> str:
                          f'<span aria-hidden="true"> →</span></small></a></li>')
         else:
             index.append(f'<li><span class="qb-empty"><span>{name}</span><small>{"还没有题" if zh else "none yet"}</small></span></li>')
-    tiers = {"core": ("面试核心", "Essentials"), "focus": ("岗位专项", "By role"),
-             "extra": ("进阶选读", "Deep dives"), "all": ("全部", "All")}
-    links = "".join(f'<a href="#practice-{key}" data-review="{key}">{names[0 if zh else 1]}</a>'
+    tiers = {"core": ("面试核心", "Essentials"), "quick": ("随堂题", "Quick checks"),
+             "focus": ("岗位专项", "By role"), "extra": ("进阶选读", "Deep dives"), "all": ("全部", "All")}
+    compact = {"core": ("核心", "Core"), "quick": ("随堂题", "Quick"),
+               "focus": ("专项", "By role"), "extra": ("进阶", "Deep dives"), "all": ("全部", "All")}
+    links = "".join(f'<a href="#practice-{key}" data-review="{key}">'
+                    f'<span>{names[0 if zh else 1]}</span><span>{compact[key][0 if zh else 1]}</span></a>'
                     for key, names in tiers.items())
     modes = (f'<nav class="review-modes" hidden aria-label="{"复习范围" if zh else "Review sets"}">'
              f'{links}</nav>')
@@ -1130,7 +1142,7 @@ def question_bank_md(page) -> str:
         note = prep_progress.identifier(row["note"])
         topic = topic_place(row["page"])[0]
         topic_id = topic["id"] if topic else ""
-        tier, unit, order = assignments.get(row["q"], ("extra", "", 0))
+        tier, unit, order = ("quick", "", 0) if row.get("quick") else assignments.get(row["q"], ("extra", "", 0))
         markers = []
         for key in (note, topic_id):
             if key and (key, tier) not in seen_scopes:
@@ -1158,6 +1170,13 @@ def question_bank_md(page) -> str:
             out.append('<div class="qa-list" markdown="1">\n')
         for r in answered:
             link = to(r["page"]) + (f'#{r["anchor"]}' if r["anchor"] else "")
+            if r.get("quick"):
+                attrs, anchors = row_scope(r)
+                activity = study_edition.exercise(r["note"], page.lang, esc(link, quote=True))
+                out.append(f'<details class="qa" {attrs}><summary>{anchors}<span class="qa-q">{esc(r["q"])}</span>'
+                           f'<span class="qa-from">{esc(nav_label(r["page"]))}</span></summary>'
+                           f'<div class="qa-answer">{activity}</div></details>\n')
+                continue
             title = esc(r["page"].title)
             position = where(r["note"])
             source = (f'<p class="qa-source"><span>{"出处" if zh else "From"} <a href="{esc(link, quote=True)}">{title}</a>'
@@ -1481,8 +1500,13 @@ def topic_catalog_html(page) -> str:
                     note = note_source(target)
                     if topics.parent_of(note) in members:
                         continue
-                    choices.append(f'<li><a href="{html.escape(md_link(page, note), quote=True)}"><span>{html.escape(target.title)}</span>'
-                                   f'<small>{estimate_minutes(target.src)}{" 分钟" if zh else " min"}</small></a></li>')
+                    check = study_edition.checks().get(note, {}).get(lang)
+                    preview = glance_of(target).get("preview") or (check and check.question)
+                    if preview:
+                        caption = f'<span class="desk-question">{html.escape(nav_label(target))}<span>{glance_text(preview)}</span></span>'
+                    else:
+                        caption = f'<span>{html.escape(target.title)}</span><small>{estimate_minutes(target.src)}{" 分钟" if zh else " min"}</small>'
+                    choices.append(f'<li><a href="{html.escape(md_link(page, note), quote=True)}">{caption}</a></li>')
                     if len(choices) == 3:
                         break
                 if len(choices) == 3:
@@ -1537,6 +1561,7 @@ def home_html(page) -> str:
 <div class="home shelf-home">{legacy}
 {opening}
 <section class="home-start" aria-labelledby="home-start-title"><span id="_1"></span><span id="start-here"></span><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
+{home_shelf.cache_example(zh, esc(md_link(page, "00-foundations/deep-dives/kv-cache-and-inference.md")))}
 {example_html(page)}
 <section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
 <section class="home-updates" aria-labelledby="recently-updated"><h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol>{"".join(updates)}</ol></section>
@@ -2540,6 +2565,10 @@ def build_page(page: Page, terms, repo: str, known: set):
     page.search_sections = search_sections(prose_only, title_only=note_source(page) in SEARCH_HUBS
         or note_source(page).startswith("topics/")
         or any(marker in body for marker in ('data-technology-tree', 'class="reference-coverage"')))
+    if note_source(page) == QUESTION_BANK:
+        page.search_sections.extend(
+            ["practice-" + prep_progress.identifier(row["note"]), row["q"], "", ""]
+            for bucket in bank_buckets(page.lang) if bucket["id"] == "quick" for row in bucket["rows"])
     plain = strip_tags(prose_only)
     cjk = len(re.findall(r"[\u3400-\u9fff]", plain))
     latin = len(re.findall(r"\b[\w'-]+\b", re.sub(r"[\u3400-\u9fff]", " ", plain)))
@@ -3181,23 +3210,28 @@ def page_header_html(page):
 def brief_html(page):
     """Under the title: what the note answers and the three things a reader can explain after it (site/glance)."""
     glance = glance_of(page)
-    if not glance.get("answers"):
+    check = study_edition.checks().get(note_source(page), {}).get(page.lang)
+    if not glance.get("answers") and not check:
         return ""
     zh = page.lang == "zh"
     points = "".join(f"<li>{glance_text(point)}</li>" for point in glance.get("points", []))
-    if points and not is_retrieval_note(page):
+    example = ""
+    if check:
+        example = (f'<div class="brief-example"><p>{html.escape(check.prompt)}</p>{study_edition.solution(note_source(page), check, zh)}'
+                   f'<a href="#{html.escape(check.anchor, quote=True)}">{"跳到相关小节" if zh else "Go to the section"} →</a></div>')
+    review = f'<ol class="brief-points">{points}</ol>' if points else ""
+    lead = glance.get("answers") or check.question
+    if not is_retrieval_note(page):
         toc = toc_html(page)
-        label = "复习问题" if zh else "Review questions"
-        outline = ("提纲与复习问题" if zh else "Outline and review questions") if toc else label
+        label = ("例题与复习" if zh else "Worked example and review") if points else ("看例题" if zh else "Worked example")
+        outline = ("例题与提纲" if zh else "Example and outline") if toc else label
         links = f'<nav aria-label="{"小节" if zh else "Sections"}">{toc}</nav>' if toc else ""
-        return (f'<div class="note-brief"><p class="brief-answers">{glance_text(glance["answers"])}</p>'
+        return (f'<div class="note-brief"><p class="brief-answers">{glance_text(lead)}</p>'
                 f'<details class="mobile-toc note-outline"><summary><span class="outline-label">{outline}</span>'
                 f'<span class="review-label">{label}</span></summary>'
-                f'<ol class="brief-points">{points}</ol>{links}</details></div>')
-    then = (f'<p class="brief-label brief-then">{"读完能说清" if zh else "After it you can explain"}</p>'
-            f'<ol class="brief-points">{points}</ol>') if points else ""
+                f'{example}{review}{links}</details></div>')
     return (f'<div class="note-brief"><p class="brief-label">{"这篇回答" if zh else "This note answers"}</p>'
-            f'<p class="brief-answers">{glance_text(glance["answers"])}</p>{then}</div>')
+            f'<p class="brief-answers">{glance_text(lead)}</p>{example}{review}</div>')
 
 
 def shelf_index_html(page):
@@ -3212,7 +3246,7 @@ def reading_bar_html(page):
 
 def mobile_toc_html(page):
     glance = glance_of(page)
-    if is_retrieval_note(page) or (glance.get("answers") and glance.get("points")) or note_source(page) in {QUESTION_BANK, "topics/README.md"}:
+    if is_retrieval_note(page) or note_source(page) in study_edition.checks() or (glance.get("answers") and glance.get("points")) or note_source(page) in {QUESTION_BANK, "topics/README.md"}:
         return ""
     toc = toc_html(page)
     if not toc:
@@ -3560,11 +3594,11 @@ def assemble(page, sections, nav, built, template):
     rail_option = ""
     if is_retrieval_note(page):
         page_class += " page-retrieval-note"
-        if page.toc and glance_of(page).get("lines"):
-            rail_option = (f'<label class="rail-summary-option"><input type="checkbox" autocomplete="off"> '
-                           f'{"显示各节摘要" if zh else "Show section summaries"}</label>')
     elif note_source(page) == "topics/agents.md":
         page_class += " page-retrieval-topic"
+    if page.toc and glance_of(page).get("lines"):
+        rail_option = (f'<label class="rail-summary-option"><input type="checkbox" autocomplete="off"> '
+                       f'{"显示各节摘要" if zh else "Show section summaries"}</label>')
     output = (template
             .replace("{{lang}}", html_lang)
             .replace("{{dir_class}}", "lang-zh" if zh else "lang-en")

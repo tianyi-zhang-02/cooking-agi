@@ -6,107 +6,137 @@
   --shelf-accent:#afceb5; --shelf-wash:#222e28; --shelf-paper:#191e1b;
   --shelf-ink:#e2e8df; --shelf-soft:#bac4b9; --shelf-rule:#48554b;
 }
-:root:root .page-home {background:var(--shelf-paper)}
+.page-home {
+  --shelf-paper:var(--paper); --shelf-ink:var(--ink); --shelf-soft:var(--muted);
+  --shelf-rule:var(--rule); --shelf-accent:var(--link); --shelf-wash:var(--panel);
+  --book-cloth:var(--rule); --plate-line:var(--link);
+}
+:root[data-palette] .page-home {
+  --sheet:var(--paper); --surface:var(--panel); --tone:var(--ink); --body-tone:var(--ink-soft);
+  --blue:var(--link); --soft-tone:var(--muted); --small-tone:var(--muted); --hairline:var(--rule-soft);
+}
 :root:root .page-home .shell {display:block;max-width:none}
 @media(min-width:1081px){:root:root .page-home #side{display:none}}
-:root:root .page-home .shell>main {margin:0 auto;max-width:1090px;padding:38px 42px 60px}
-:root:root .page-home article.prose {width:100%;max-width:none;margin:0}
-.shelf-home {color:var(--shelf-ink)}
-.shelf-kicker,.shelf-heading small,.shelf-mark small{font:12px/1.5 ui-monospace,monospace;letter-spacing:.08em;color:var(--shelf-accent)}
-.shelf-kicker {display:flex;align-items:center;gap:10px}
-.shelf-kicker i {width:26px;height:1px;background:currentColor;opacity:.45}
-:root:root .shelf-intro h1 {font:600 clamp(44px,5vw,66px)/1.1 Georgia,"Songti SC",serif;letter-spacing:-.055em;margin:8px 0 12px;color:var(--shelf-ink)}
-:root:root .shelf-intro p {margin:0;color:var(--shelf-soft);font:16px/1.6 var(--body);max-width:700px}
-.shelf-actions {display:flex;align-items:center;gap:10px;margin:20px 0 28px;flex-wrap:wrap}
-:root:root .shelf-actions a {display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border:1px solid var(--shelf-rule);border-radius:5px;color:var(--shelf-ink);background:transparent;text-decoration:none;font:550 14px/1.4 var(--body)}
-:root:root .shelf-actions .shelf-primary {background:var(--shelf-accent);color:var(--shelf-paper);border-color:var(--shelf-accent)}
-.shelf-actions b {font-weight:400}
-.shelf-catalog {border-top:1px solid var(--shelf-soft);padding-top:15px}
-.shelf-heading,.shelf-mark {display:flex;align-items:center;justify-content:space-between}
-:root:root .prose .shelf-home .shelf-heading h2,:root:root .prose .shelf-home .shelf-example h2 {font:600 25px/1.4 Georgia,"Songti SC",serif;letter-spacing:-.025em;margin:0;color:var(--shelf-ink)}
-.shelf-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:18px 0 27px}
-.shelf-group {min-width:0}.shelf-mark {background:var(--shelf-wash);padding:4px 10px;color:var(--shelf-accent);height:30px}
-.shelf-mark svg {width:32px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-:root:root .shelf-group h3 {font:600 18px/1.4 var(--body);margin:12px 0 5px;color:var(--shelf-ink);padding:0}
-:root:root .shelf-group ul {padding:0;margin:0;list-style:none}
-:root:root .shelf-group li {margin:0;padding:0;border-bottom:1px solid var(--shelf-rule);list-style:none}
-:root:root .shelf-group li::before {content:none}
-:root:root .shelf-group a {display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:42px;line-height:1.4;font-size:15px;padding:6px 1px;text-decoration:none;color:var(--shelf-ink)}
-.shelf-group a span {font:14px ui-monospace,monospace;color:var(--shelf-accent)}
-:root:root .shelf-home a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
-.shelf-example {padding:19px 0;border-block:1px solid var(--shelf-rule);display:grid;grid-template-columns:3fr 2fr;align-items:center;gap:8%}
-:root:root .prose .shelf-home .shelf-example h2 {font-size:22px;margin:7px 0}
-:root:root .shelf-example a {color:var(--shelf-accent);font-size:14px}
-:root:root .shelf-example figure {margin:0;background:var(--shelf-wash);padding:12px 18px}
-.shelf-example figure div {display:flex;align-items:center;gap:4px;margin:3px 0}
-.shelf-example figure small {width:55px;font:12px ui-monospace,monospace}
-.shelf-example figure i {width:16px;height:11px;background:var(--shelf-accent)}
-.shelf-example figure .reuse {border:1px solid var(--shelf-accent);background:transparent}
-.shelf-example figure .fresh {background:#b66f4b}
-:root:root .shelf-example figcaption {font:12px/1.5 var(--body);color:var(--shelf-soft);margin:6px 0 0;text-align:left}
+.page-home #content {margin:0 auto;max-width:1120px;padding:34px 42px 60px}
+.page-home #content article.prose {width:100%;max-width:none;margin:0}
+.shelf-home {color:var(--ink)}
+#content .shelf-home :is(a,summary):focus-visible {outline:2px solid var(--link);outline-offset:3px}
+#content .shelf-home a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+#content .shelf-home h2 {font:600 23px/1.35 var(--body);letter-spacing:0;color:var(--ink);margin:0 0 14px;text-wrap:pretty}
+
+#content .shelf-intro {position:relative;padding:0 0 12px}
+#content .shelf-kicker,#content .shelf-home .home-ex-tag {
+  color:var(--link);font:600 12px/1.5 var(--body);letter-spacing:0;margin:0;
+}
+#content .shelf-intro .shelf-kicker::before {content:none}
+#content .shelf-intro h1 {
+  font:600 clamp(38px,4vw,48px)/1.15 var(--title-face,Georgia,"Songti SC",serif);
+  letter-spacing:-.025em;margin:5px 0 8px;color:var(--ink);
+}
+#content .shelf-intro p {margin:0;color:var(--muted);font:16px/1.6 var(--body);max-width:65%;text-wrap:pretty}
+.bookplate {pointer-events:none;position:absolute;right:0;top:10px;width:23%;stroke:var(--plate-line);stroke-width:1.25;stroke-linejoin:round}
+#content .shelf-intro .ranges {width:29%;top:45%}
+#content .shelf-intro .front-form {
+  width:64%;margin-top:14px;min-height:48px;padding:4px 6px 4px 13px;border-radius:9px;box-shadow:none;
+}
+#content .front-form .front-submit {background:var(--link);color:var(--paper);border-radius:6px}
+#content .shelf-actions {display:flex;align-items:center;gap:0 26px;margin:6px 0 0;max-width:68%;flex-wrap:wrap}
+#content .shelf-actions a {
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;border-radius:0;
+  color:var(--link);background:none;font:600 15px/1.4 var(--body);text-decoration:underline;text-underline-offset:4px;
+}
+#content .shelf-actions b {font-weight:400}
+#content .shelf-actions a:hover {color:var(--link-hover)}
+#content .shelf-actions .has-position {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;min-width:0;max-width:100%;text-decoration:none;
+}
+.has-position span {text-decoration:underline;text-underline-offset:4px}
+.has-position .resume-title {color:var(--muted);font:400 13px/1.4 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#content .shelf-catalog {margin:0;border-top:1px solid var(--rule);padding-top:22px}
+.shelf-heading {display:flex;align-items:baseline;justify-content:space-between}
+#content .shelf-heading h2 {margin:0}
+#content .shelf-heading small {font:400 13px/1.5 var(--body);color:var(--muted)}
+#content .shelf-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.5vw,44px);margin:12px 0 0}
+#content .shelf-group {margin:0;min-width:0;background:none;border:0;border-radius:0;overflow:visible}
+#content .shelf-group .shelf-mark {min-height:44px;padding:0 4px 0 0;border:0;background:none}
+#content .shelf-mark h3 {
+  display:flex;gap:10px;align-items:baseline;margin:0;padding:0;color:var(--section,var(--link));
+  font:600 18px/1.4 var(--body);letter-spacing:0;
+}
+#content .shelf-mark small {font-size:12px;font-variant-numeric:tabular-nums}
+#content .shelf-mark::after {border-color:var(--section,var(--link))}
+#content .shelf-group .group-caption {
+  margin:0 0 12px;padding:0;min-height:3em;color:var(--muted);font:400 14px/1.5 var(--body);text-wrap:pretty;
+}
+#content .shelf-group :is(ul,li) {padding:0;margin:0;list-style:none}
+#content .shelf-group ul {border-top:1px solid var(--rule)}
+#content .shelf-group li {border-bottom:1px solid var(--rule)}
+#content .shelf-group li::before {content:none}
+#content .shelf-group a {
+  display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;
+  padding:8px 0;color:var(--ink);font:500 15px/1.45 var(--body);text-decoration:none;
+}
+#content .shelf-group a span {font:18px/1 Georgia,serif;color:var(--muted)}
+#content .shelf-group a:is(:hover,:focus-visible,[data-matched]) {color:var(--section,var(--link))}
+
+.shelf-home :is(.home-start,.home-saved,.home-updates,.home-ex,.shelf-example) {margin-top:38px}
+#content .home-start ol {gap:0 18px;border-block:1px solid var(--rule)}
+#content .home-start a {
+  flex-direction:row;align-items:baseline;justify-content:flex-start;gap:9px;min-height:44px;
+  padding:13px 0;background:none;border-radius:0;font:500 15px/1.5 var(--body);
+}
+.shelf-home .home-start-n {font-size:13px}
+.shelf-example {display:grid;grid-template-columns:3fr 2fr;align-items:center;gap:6%}
+#content .shelf-home :is(.shelf-example,.home-ex) h2 {font-size:21px;margin:6px 0 8px}
+#content .shelf-example p,#content .home-ex-lead {color:var(--ink-soft);font:400 15px/1.65 var(--body);margin:0;max-width:42em}
+#content .shelf-example a,#content .home-ex-read {
+  display:inline-flex;align-items:center;min-height:44px;color:var(--link);font:550 14px/1.5 var(--body);
+  text-decoration:underline;text-underline-offset:3px;
+}
+#content .shelf-example figure {margin:0;background:none;border-radius:0;border-left:2px solid var(--rule);padding:0 0 0 18px}
+.shelf-example figure div {display:flex;align-items:center;gap:4px;margin:5px 0}
+.shelf-example figure small {width:60px;font:500 13px var(--body)}
+.shelf-example figure i {width:24px;height:15px;background:var(--link)}
+.shelf-example figure .reuse {border:1px solid var(--link);background:transparent}
+.shelf-example figure .fresh {background:var(--clay,var(--ember))}
+#content .shelf-example figcaption {font:13px/1.55 var(--body);color:var(--muted);margin:10px 0 0;text-align:left}
+.shelf-home .home-ex {padding:26px 0 0;border-top:1px solid var(--rule);border-radius:0;background:none}
+#content .shelf-home .ex1 {border-radius:0;border-top:1px solid var(--rule)}
+#content .ex1 figcaption {text-align:left;font-size:14px;color:var(--ink-soft);padding:0 0 0 14px;margin-top:18px;border:0;border-left:2px solid var(--link)}
+#content .shelf-home .home-foot {margin-top:36px}
+
+@media(max-width:930px){
+  #content .shelf-actions {max-width:100%}
+  #content .shelf-intro .ranges {width:27%;top:37%}
+  #content .shelf-group .group-caption {min-height:4.5em}
+}
 @media(max-width:720px){
   :root:root .page-home #side:not(.open) {box-shadow:none}
   .page-home>.study-buddy {position:relative;inset:auto;margin:0 19px 16px auto;width:fit-content}
-  :root:root .page-home .shell>main {padding:23px 19px 40px}
-  :root:root .shelf-intro h1 {font-size:41px;margin:5px 0 8px}
-  :root:root .shelf-intro p {font-size:14px}
-  .shelf-actions {margin:14px 0 20px;gap:6px}
-  :root:root .shelf-actions a {gap:5px;min-height:44px;padding:0 9px;font-size:13px}
-  .shelf-catalog {padding-top:10px}
-  .shelf-groups {grid-template-columns:1fr;gap:15px;margin:13px 0 18px}
-  .shelf-group {display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px}
-  .shelf-mark {gap:5px;padding:2px 6px;height:24px}
-  .shelf-mark svg {width:21px;height:18px}
-  .shelf-mark small {font-size:10px}
-  :root:root .shelf-group h3 {font-size:16px;margin:0}
-  :root:root .shelf-group ul {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 11px;margin-top:4px}
-  :root:root .shelf-group a {font-size:14px;min-height:44px;text-wrap:balance}
-  .shelf-example {grid-template-columns:1fr;gap:12px;padding:16px 0}
-  :root:root .shelf-example h2 {font-size:20px}
+  .page-home #content {padding:21px 18px 40px}
+  #content .shelf-home h2 {font-size:21px}
+  #content .shelf-intro {padding-bottom:8px}
+  #content .shelf-intro h1 {font-size:clamp(28px,8.2vw,36px);margin:4px 0 8px}
+  #content .shelf-intro p {max-width:none;font-size:14px}
+  #content .shelf-intro :is(.bookplate,.ranges) {top:0;transform:none;width:min(28%,105px)}
+  #content .shelf-intro .front-form {width:100%;margin-top:12px}
+  #content .shelf-actions {margin-top:4px;justify-content:space-between;gap:0 10px}
+  #content .shelf-actions a {font-size:14px;gap:4px}
+  #content .shelf-actions .has-position {flex-basis:100%;margin-top:-3px;border-top:1px solid var(--rule-soft)}
+  #content .shelf-catalog {padding-top:16px}
+  #content .shelf-groups {grid-template-columns:1fr;gap:14px;margin:6px 0 0}
+  #content .shelf-mark h3 {font-size:16px}
+  #content .shelf-group .group-caption {min-height:0;margin-bottom:9px}
+  .shelf-home :is(.home-start,.home-saved,.home-updates,.home-ex,.shelf-example) {margin-top:28px}
+  #content .home-start ol {grid-template-columns:minmax(0,1fr)}
+  #content .home-start li+li {border-top:1px solid var(--rule-soft)}
+  #content .home-start a {padding:11px 0;gap:14px}
+  .shelf-example {grid-template-columns:1fr;gap:8px}
+  .shelf-home .home-ex-head {flex-direction:column;align-items:flex-start;gap:0;margin-bottom:10px}
+  .shelf-home .ex1-panel,#content .ex1-controls,#content .ex1-status {padding-inline:10px}
 }
-
-:root {--book-cloth:#aec1a9;--plate-line:#465d4b;--column-gap:clamp(20px,3.3vw,44px)}
-:root[data-theme="dark"] {--book-cloth:#435b4a;--plate-line:#b5c6b5}
-:root:root .page-home .topbar-brand svg {background:var(--shelf-accent);color:var(--shelf-paper)}
-.shelf-intro {position:relative}
-.bookplate {pointer-events:none;position:absolute;right:2%;top:10px;width:min(18vw,176px);stroke:var(--plate-line);stroke-width:1.25;stroke-linejoin:round}
-:root:root .shelf-intro p {max-width:72%;text-wrap:pretty}
-:root:root .shelf-home a:focus-visible {outline:2px solid var(--shelf-accent);outline-offset:3px}
-:root:root .shelf-actions {min-width:0}
-:root:root .shelf-actions .has-position {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:1px;padding-block:5px;min-width:0;max-width:32ch;line-height:1.2}
-.has-position span,.has-position .resume-title {grid-column:1}
-.has-position b {grid-column:2;grid-row:1/3}
-.has-position .resume-title {color:var(--shelf-soft);font:400 12px/1.35 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.shelf-groups {gap:var(--column-gap);margin-block:22px 30px}
-.shelf-group {position:relative}
-.shelf-mark {display:flex;justify-content:flex-start;gap:10px;height:auto;padding:0;background:none}
-.shelf-mark svg {padding:3px 5px;width:35px;height:26px;background:var(--shelf-wash);border-radius:3px}
-:root:root .prose .shelf-group h3 {font:600 20px/1.35 Georgia,"Songti SC",serif;letter-spacing:-.02em;margin:0}
-:root:root .prose .shelf-group .group-caption {color:var(--shelf-soft);font:400 13px/1.45 var(--body);margin:7px 0 14px}
-.shelf-group ul {border-top:1px solid var(--shelf-rule)}
-:root:root .shelf-group a {min-height:44px}
-.shelf-group a span {font:18px/1 Georgia,serif;color:var(--shelf-soft)}
-@media(hover:hover){:root:root .shelf-group a:hover {color:var(--shelf-accent);text-decoration:underline}}
-:root:root .prose .shelf-home .shelf-heading h2 {font-size:28px}
-.shelf-example figure {border-left:2px solid var(--shelf-accent)}
-@media(max-width:720px){
-  .bookplate {display:none}
-  :root:root .shelf-intro p {max-width:none}
-  .shelf-groups {gap:18px;margin:14px 0 20px}
-  .shelf-group {display:block}
-  .shelf-mark {height:auto;gap:7px;padding:0}
-  .shelf-mark svg {width:29px;height:21px;padding:2px 4px}
-  :root:root .prose .shelf-group h3 {font-size:18px}
-  :root:root .prose .shelf-group .group-caption {margin:4px 0 8px;font-size:12px}
-  :root:root .shelf-group ul {margin:0}
-  :root:root .prose .shelf-home .shelf-heading h2 {font-size:23px}
-  :root:root .shelf-actions .has-position {max-width:min(100%,32ch)}
-  :root:root .shelf-actions:has(.has-position) {display:grid;grid-template-columns:auto auto minmax(0,1fr)}
-  :root:root .shelf-actions:has(.has-position) a {padding-inline:8px}
+@media(max-width:370px){
+  #content .shelf-actions a {font-size:13px}
+  #content .shelf-actions a:not(.has-position) b {display:none}
 }
-@media(max-width:360px){
-  :root:root .shelf-actions:has(.has-position) {grid-template-columns:repeat(2,minmax(0,1fr))}
-  :root:root .shelf-actions .has-position {grid-column:1/-1;max-width:none}
-}
-
-.shelf-home > .home-topics {margin-top:0}

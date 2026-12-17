@@ -65,11 +65,102 @@ document.addEventListener("DOMContentLoaded", () => {
   backlink.className = "desk-back";
   backlink.textContent = words("回专题目录", "Back to topics");
   picker.querySelector(".practice-foot").append(backlink);
+  const root = picker.parentElement;
+  const warmup = root.querySelector(".mask-check");
+  if (warmup) {
+    const choices = [...warmup.querySelectorAll(".mask-choices button")];
+    const reason = warmup.querySelector(".mask-reason");
+    const result = warmup.querySelector(".mask-result");
+    const retry = warmup.querySelector(".mask-actions button");
+    warmup.querySelector(".mask-choices").hidden = false;
+    result.hidden = true;
+    function answer(selected) {
+      choices.forEach(button => button.setAttribute("aria-pressed", String(button === selected)));
+      reason.textContent = selected ? selected.dataset.reason : "";
+      retry.hidden = result.hidden = !selected;
+    }
+    choices.forEach(button => button.addEventListener("click", () => answer(button)));
+    retry.addEventListener("click", () => {
+      answer(null);
+      choices[0].focus();
+    });
+  }
+  function prepareExercise(row) {
+    const exercise = row.querySelector(".quick-exercise");
+    if (!exercise || exercise.querySelector(".quick-options")) return;
+    const options = JSON.parse(exercise.dataset.options);
+    const correct = options[0];
+    const position = parseInt(row.dataset.practiceNote.slice(-6), 16) % options.length;
+    options.shift();
+    options.splice(position, 0, correct);
+    const choices = document.createElement("div");
+    choices.className = "quick-options";
+    if (options.every(text => Array.from(text).length <= 6)) choices.classList.add("quick-short");
+    choices.setAttribute("role", "group");
+    choices.setAttribute("aria-label", row.querySelector(".qa-q").textContent);
+    const result = exercise.querySelector(".quick-solution");
+    const feedback = document.createElement("p");
+    feedback.className = "quick-feedback";
+    feedback.setAttribute("role", "status");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "quick-retry";
+    retry.textContent = words("再试一次", "Try again");
+    const more = document.createElement("a");
+    more.className = "quick-more";
+    more.href = "#practice-" + row.dataset.practiceTopic + "--quick";
+    more.textContent = words("同专题的随堂题 →", "More checks on this topic →");
+    function answer(selected) {
+      for (const button of choices.children) {
+        button.setAttribute("aria-pressed", String(button === selected));
+        button.classList.toggle("right-choice", !!selected && button.textContent === correct);
+      }
+      feedback.textContent = !selected ? "" : selected.textContent === correct
+        ? words("答对了。", "Correct.") : words("正确答案是 " + correct + "。", "The answer is " + correct + ".");
+      more.hidden = retry.hidden = result.hidden = !selected;
+    }
+    for (const text of options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      button.addEventListener("click", () => answer(button));
+      choices.append(button);
+    }
+    retry.addEventListener("click", () => {
+      answer(null);
+      choices.firstElementChild.focus();
+    });
+    result.before(choices, feedback);
+    result.after(retry);
+    exercise.append(more);
+    answer(null);
+  }
+  const quickSet = root.querySelector("#q-quick")?.closest(".practice-set");
+  const originalPlace = document.createTextNode("");
+  quickSet?.before(originalPlace);
+  let featured;
+  function featureNote(key) {
+    const active = key.startsWith("note-") && quickSet && quickSet.querySelector('[data-practice-note="' + key + '"]:not([hidden])');
+    if (active === featured) return;
+    if (featured) {
+      featured.open = false;
+      featured.classList.remove("quick-current");
+      originalPlace.after(quickSet);
+    }
+    featured = active;
+    root.classList.toggle("quick-only", !!active && root.querySelectorAll("[data-practice-note]:not([hidden])").length === 1);
+    if (!active) return;
+    picker.after(quickSet);
+    active.classList.add("quick-current");
+    active.open = true;
+    prepareExercise(active);
+  }
   function sync() {
     const key = select.value;
     const current = key && select.selectedOptions[0];
     const fromNote = key.startsWith("note-");
     const unit = key.startsWith("set-");
+    featureNote(key);
     title.textContent = !current ? original.title : fromNote ? (current.title || current.textContent) : current.textContent.replace(/\s*\(\d+\)$/, "");
     kicker.textContent = current ? original.title : original.kicker;
     picker.classList.toggle("desk-scoped", !!current);
@@ -100,7 +191,6 @@ document.addEventListener("DOMContentLoaded", () => {
   addEventListener("hashchange", sync);
   addEventListener("pageshow", sync);
   sync();
-  const root = picker.parentElement;
   function nextFor(row) {
     const visible = [...root.querySelectorAll("[data-practice-note]:not([hidden])")].filter(question => question.getClientRects().length);
     const index = visible.indexOf(row);
@@ -109,6 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
   root.addEventListener("toggle", event => {
     const row = event.target;
     if (!row.matches("details.qa[open]")) return;
+    if (row.dataset.tier === "quick") prepareExercise(row);
     const answer = row.querySelector(".qa-answer");
     if (!answer) return;
     let next = answer.querySelector(".desk-next");
