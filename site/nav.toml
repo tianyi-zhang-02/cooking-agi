@@ -778,7 +778,7 @@ dir = "learn"
 group = "study"
 zh = "开始"
 en = "Start here"
-order = ["README.md", "choose-your-path.md", "start-small.md", "self-check.md", "study-guide.md", "coverage.md"]
+order = ["README.md", "choose-your-path.md", "mle-interview.md", "llm-interview.md", "inference-serving.md", "start-small.md", "self-check.md", "study-guide.md", "coverage.md"]
 include = ["00-foundations/study-guide.md"]
 
 [[section]]

@@ -37,11 +37,48 @@ class GoalRoutesTests(unittest.TestCase):
         build.BY_SRC.update(cls.previous_sources)
 
     def test_new_notes_have_matching_structure_and_stable_anchors(self):
-        for source in ("learn/choose-your-path.md",):
+        for source in ("learn/choose-your-path.md", "learn/mle-interview.md",
+                       "learn/llm-interview.md", "learn/inference-serving.md"):
             pair = self.catalog[source]
             chinese, english = [pair[lang].src.read_text() for lang in ("zh", "en")]
             self.assertEqual(paritycheck.shape(chinese), paritycheck.shape(english))
             self.assertEqual(re.findall(r"\{#([^}]+)\}", chinese), re.findall(r"\{#([^}]+)\}", english))
+
+    def test_mle_guide_keeps_its_exercises_and_destinations(self):
+        notes = ("00-foundations/from-linear-to-neural.md", "00-foundations/hand-write-kit.md",
+                 "learn/system-design/feed.md", "14-production-ml-and-recs/README.md")
+        steps = ["labels", "loss", "top-k", "feed", "experiment", "project"]
+        self.check_guide("learn/mle-interview.md", notes, steps)
+
+    def test_llm_guide_keeps_its_exercises_and_destinations(self):
+        notes = ("learn/system-design/rag.md", "00-foundations/core/multi-head-attention.md",
+                 "05-post-training/sft-and-its-ceiling.md", "00-foundations/core/decoding.md",
+                 "05-post-training/deep-rl/llm-bridge.md", "07-evaluation/evaluation-stack.md")
+        steps = ["evidence", "attention", "loss", "sampling", "training", "evaluation"]
+        self.check_guide("learn/llm-interview.md", notes, steps)
+
+    def test_serving_guide_keeps_its_exercises_and_destinations(self):
+        notes = ("06-systems/runtime-reading/prefill-decode.md",
+                 "00-foundations/deep-dives/kv-cache-and-inference.md",
+                 "06-systems/llm-serving.md", "learn/inference/README.md")
+        steps = ["trace", "memory", "scheduling", "prefix", "latency", "benchmark"]
+        self.check_guide("learn/inference-serving.md", notes, steps)
+
+    def check_guide(self, name, notes, steps):
+        for language in ("zh", "en"):
+            guide = self.catalog[name][language]
+            source = guide.src.read_text()
+            self.assertEqual(re.findall(r"^## .*?\{#([^}]+)\}", source, re.M), steps)
+            self.assertEqual(source.count("<summary>"), len(steps))
+            questions = re.findall(r"\]\(self-check(?:\.en)?\.md#practice-([^)]+)\)", source)
+            self.assertEqual(questions, [build.prep_progress.identifier(note) for note in notes])
+            for note in notes:
+                self.assertIn(language, build.study_edition.checks()[note])
+            targets = re.findall(r"\]\(([^)]+\.md)(?:#[^)]*)?\)", source)
+            self.assertEqual((guide.src.parent / targets.pop(0)).resolve(), guide.sibling.src.resolve())
+            known = {page.src.resolve() for page in self.pages if page.lang == language}
+            for target in targets:
+                self.assertIn((guide.src.parent / target).resolve(), known)
 
     def test_goal_cards_work_without_scripts(self):
         expected = ["getting-started", "check", "research", "projects", "topics"]

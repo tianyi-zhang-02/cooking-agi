@@ -25,9 +25,33 @@ fine_en = "No sign-in. Where you are and what you saved stay in this browser."
 reading_zh = "正在读中文版"
 reading_en = "Reading in English"
 
-[example]   # 例 01 on the home page: one small model, drawn twice (the line and its errors, the loss curve), one step by hand
-zh = "例 01：一步训练，手算一遍"
-en = "Example 01: one training step, by hand"
+[[routes]]
+id = "prepare-mle"
+zh = "MLE 面试"
+en = "MLE"
+guide = "learn/mle-interview.md"
+intro_zh = ["从一次点击，到一页推荐", "先判断一篇帖子会不会被点开，再写代码选出 20 篇，最后验证推荐有没有变好。", "开始复习"]
+intro_en = ["From a click prediction to a ranked feed", "Predict which posts someone might open, write the code to pick 20, then check whether the new feed actually works better.", "Start the MLE guide"]
+
+[[routes]]
+id = "prepare-llm"
+zh = "大模型面试"
+en = "LLM interviews"
+guide = "learn/llm-interview.md"
+intro_zh = ["报名提前截止，模型怎么还答周五？", "查模型读了哪份通知，手写注意力掩码，再用一批问题验证改动。", "开始复习"]
+intro_en = ["Why does the model still say Friday?", "Trace a wrong answer, write a causal mask, and test whether the model saw the new deadline.", "Start the LLM guide"]
+
+[[routes]]
+id = "prepare-serving"
+zh = "推理部署"
+en = "Serving"
+guide = "learn/inference-serving.md"
+intro_zh = ["只回了几个字，怎么还这么慢？", "算一条请求占多少显存，再加一个人，看看谁要多等一轮。", "开始复习"]
+intro_en = ["Why is a three-token answer so slow?", "Follow one request through the GPU. Size its cache, schedule a second request, then find where the time went.", "Start the serving guide"]
+
+[example]
+zh = "调一下学习率，看看损失怎么变"
+en = "Change the learning rate and watch the loss"
 lead_zh = "输入 1 和 2，目标分别是 2 和 4。从 weight = 1 出发，学习率选 0.1 或 1，各走一步，哪一次会让损失变大？"
 lead_en = "The inputs are 1 and 2, and the targets are 2 and 4. Start at weight = 1 each time. Which learning rate makes the loss go up after one step: 0.1 or 1?"
 panels_zh = ["预测和误差", "loss 和梯度"]
@@ -102,10 +126,10 @@ en = "Recently updated"
 author_profile = "https://github.com/tianyi-zhang-02"
 
 [[updates.item]]
-date = 2026-12-16
+date = 2026-12-17
 href = "learn/self-check.md"
-note_zh = "先练注意力机制的核心题，再按岗位选题。"
-note_en = "Start with the essentials of attention, then choose a set for your role."
+note_zh = "每篇笔记都配了随堂题，答完可以回看对应小节。"
+note_en = "Each note now has a quick check with a link back to the relevant section."
 
 [[updates.item]]
 date = 2026-12-16
@@ -140,22 +164,16 @@ note_en = "Working notes, not an official curriculum. Free to read; notes are CC
 id = "models"
 zh = "模型与训练"
 en = "Models & training"
-caption_zh = "同一句话，两个注意力头为什么会算出不同的结果？"
-caption_en = "Why can two attention heads give different outputs for the same input?"
 topics = ["basics", "transformer", "pretraining", "post-training"]
 
 [[shelf]]
 id = "systems"
 zh = "推理与系统"
 en = "Serving & systems"
-caption_zh = "模型装得下，为什么一接请求就显存不足？"
-caption_en = "The model fits on the GPU. Why does the first request run out of memory?"
 topics = ["inference", "systems", "evaluation", "practice"]
 
 [[shelf]]
 id = "applications"
 zh = "应用与前沿"
 en = "Applications & frontiers"
-caption_zh = "RAG 找到了正确的文档，为什么还会答错？"
-caption_en = "Why can a RAG system find the right document and still get the answer wrong?"
 topics = ["agents", "multimodal", "frontier"]

@@ -1,20 +1,33 @@
 from html import escape
 
 
-def bookplate():
-    spines = [(8, 43, 15, 61), (24, 28, 12, 76), (37, 38, 16, 66), (54, 17, 13, 87),
-              (80, 32, 14, 72), (95, 19, 12, 85), (108, 10, 19, 94), (128, 36, 12, 68),
-              (153, 25, 15, 79), (169, 33, 11, 71), (181, 42, 19, 62)]
-    volumes = []
-    for number, (left, top, width, height) in enumerate(spines):
-        fill = ("var(--shelf-paper)", "var(--book-cloth)", "var(--shelf-wash)")[number % 3]
-        volumes.append(f'<g><rect x="{left}" y="{top}" width="{width}" height="{height}" rx="1.5" fill="{fill}"/>'
-                       f'<path d="M{left+2} {top+7}h{width-4}m0 3h-{width-4}M{left+3} 96h{width-6}"/></g>')
-    return ('<svg class="bookplate" viewBox="0 0 212 113" aria-hidden="true" focusable="false" fill="none">'
-            + ''.join(volumes) + '<path d="M2 106h206"/></svg>')
-
-def opening(lang, tree, groups, href, site_title):
+def study_paths(lang, routes, href, start):
     zh = lang == "zh"
+    tabs = []
+    panels = []
+    for route in routes:
+        key, name = escape(route["id"]), escape(route[lang])
+        tabs.append(f'<a href="#{key}">{name}</a>')
+        title, description, action = map(escape, route["intro_" + lang])
+        panels.append(f'<section class="home-route" aria-labelledby="{key}"><h2 id="{key}">{name}</h2>'
+                      f'<a class="route-guide" href="{href(route["guide"])}"><strong>{title}</strong>'
+                      f'<span>{description}</span><b>{action} <span aria-hidden="true">→</span></b></a></section>')
+    tabs.append(f'<a href="#start-here">{"从零学起" if zh else "Start here"}</a>')
+    return f"""
+<div class="home-paths">
+<h1 id="home-title">{"你想先复习什么？" if zh else "What are you preparing for?"}</h1>
+<nav class="route-choices" aria-label="{"学习方向" if zh else "Study paths"}">{"".join(tabs)}</nav>
+{"".join(panels)}
+<section class="home-start" aria-labelledby="home-start-title"><span id="_1"></span><span id="start-here"></span>
+<h2 id="home-start-title">{"入门路线" if zh else "Start here"}</h2>
+<p>{"第一次学机器学习？先用两个样本算一次预测，再看模型怎么改参数。" if zh else "New to machine learning? Make two predictions by hand, then update one weight."}
+<a href="{href("learn/start-small.md")}#prediction">{"跟着算一遍" if zh else "Try the example"} →</a></p>
+<ol>{"".join(start)}</ol></section></div>"""
+
+
+def opening(lang, tree, groups, href):
+    zh = lang == "zh"
+
     def label(chinese, english):
         return chinese if zh else english
 
@@ -23,33 +36,30 @@ def opening(lang, tree, groups, href, site_title):
     if len(set(listed)) != len(listed) or set(listed) != set(by_id):
         raise ValueError("The home shelves must list every topic exactly once.")
     shelves = []
-    for number, group in enumerate(groups, 1):
+    for group in groups:
         rows = []
         for key in group["topics"]:
             name = "Transformer 架构" if zh and key == "transformer" else by_id[key][lang]
-            rows.append(f'<li><a href="{href("topics/" + key + ".md")}">{escape(name)}<span aria-hidden="true">›</span></a></li>')
-        shelves.append(f'<details class="shelf-group" id="{escape(group["id"])}" open><summary class="shelf-mark">'
-                       f'<h3><small aria-hidden="true">{number:02d}</small>{escape(group[lang])}</h3></summary>'
-                       f'<p class="group-caption">{escape(group["caption_" + lang])}</p><ul>{"".join(rows)}</ul></details>')
+            rows.append(f'<li><a href="{href("topics/" + key + ".md")}">{escape(name)}</a></li>')
+        shelves.append(f'<details class="shelf-group" id="{escape(group["id"])}"><summary class="shelf-mark">'
+                       f'<h3>{escape(group[lang])}</h3></summary><ul>{"".join(rows)}</ul></details>')
     return f"""
-<header class="shelf-intro"><div class="shelf-kicker">{label("机器学习与大语言模型", "Machine learning and LLMs")}</div>
-<h1 id="home-title">{escape(site_title)}</h1>
-<p>{label("选个专题读笔记，或先做几道题，看看哪里还需要复习。", "Pick a topic or try a few questions to see what to review.")}</p>
+<div class="shelf-intro">
 <nav class="shelf-actions" aria-label="{label("阅读入口", "Reading options")}">
-<a class="shelf-primary" href="{href("topics/README.md")}">{label("笔记目录", "Browse notes")} <b aria-hidden="true">→</b></a>
-<a href="{href("learn/self-check.md")}">{label("做题复习", "Practice")} <b aria-hidden="true">→</b></a>
-<a id="shelf-resume" href="{href("my-reading.md")}"><span id="home-continue-title">{label("我的阅读", "My reading")}</span><small class="resume-title" hidden></small> <b aria-hidden="true">→</b></a>
-</nav>{bookplate()}</header>
+<a href="{href("topics/README.md")}">{label("笔记目录", "Notes")}</a>
+<a href="{href("learn/self-check.md")}">{label("自测题", "Self-check")}</a>
+<a id="shelf-resume" href="{href("my-reading.md")}"><span id="home-continue-title">{label("我的阅读", "My reading")}</span><small class="resume-title" hidden></small></a>
+</nav></div>
 <section class="home-topics shelf-catalog" aria-labelledby="home-topics-title"><span id="_2"></span><span id="whats-inside"></span>
-<div class="shelf-heading"><h2 id="home-topics-title">{label("按专题读","Browse by topic")}</h2><small>{len(tree)} {label("个专题","topics")}</small></div>
+<h2 id="home-topics-title">{label("全部专题", "All topics")}</h2>
 <div class="shelf-groups">{"".join(shelves)}</div></section>"""
 
 
 def cache_example(zh, href):
     return f"""
-<section class="shelf-example"><div><div class="shelf-kicker">{"推理 · KV cache" if zh else "Inference · KV cache"}</div>
-<h2>{"生成下一个 token，哪些计算不用重做？" if zh else "What can we reuse when predicting the next token?"}</h2>
+<details class="home-demo"><summary>{"KV cache 省掉了哪些计算？" if zh else "What work does the KV cache save?"}</summary>
+<div class="shelf-example"><div>
 <p>{"旧位置的键和值（K、V）可以直接复用。新位置的查询（Q）仍要和每个可见的键算一次分数。" if zh else "We can reuse the keys and values from earlier tokens. The new query still needs a score for every visible key."}</p>
 <a href="{href}">{"看 KV cache 的分步图解" if zh else "Walk through a decoding step"} →</a></div>
 <figure><div><small>Prefill</small><i></i><i></i><i></i></div><div><small>Decode</small><i class="reuse"></i><i class="reuse"></i><i class="reuse"></i><i class="fresh"></i></div>
-<figcaption>{"空心格是复用的 KV，实心格是这一步新算的 KV。" if zh else "Outlined blocks show cached KV pairs. Solid blocks show newly computed pairs."}</figcaption></figure></section>"""
+<figcaption>{"空心格是复用的 KV，实心格是这一步新算的 KV。" if zh else "Outlined blocks show cached KV pairs. Solid blocks show newly computed pairs."}</figcaption></figure></div></details>"""

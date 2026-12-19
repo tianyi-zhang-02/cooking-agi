@@ -8,6 +8,85 @@ async function checkPage(browser, base, language, width) {
     const page = await context.newPage();
     const home = new URL(language === 'zh' ? 'index.zh.html' : 'index.en.html', base);
     await page.goto(home.href);
+    const current = page.locator('.route-choices a[aria-current]');
+    assert.equal(await current.getAttribute('href'), '#prepare-mle');
+    const guide = page.locator('.home-route:visible .route-guide');
+    const suffix = language === 'zh' ? '.html' : '.en.html';
+    const paths = [
+      ['prepare-mle', 'mle-interview'],
+      ['prepare-llm', 'llm-interview'],
+      ['prepare-serving', 'inference-serving'],
+    ];
+    for (const [id, slug] of paths) {
+      const tab = page.locator('.route-choices a[href="#' + id + '"]');
+      if (phone) await tab.tap();
+      else await tab.click();
+      assert.equal(await current.getAttribute('href'), '#' + id);
+      assert.equal(await guide.count(), 1);
+      const target = 'learn/' + slug + suffix;
+      assert.equal(await guide.getAttribute('href'), target);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (phone) await guide.tap();
+      else await guide.click();
+      await page.waitForURL('**/' + target);
+      const body = page.locator('.article-body');
+      assert.match(await page.locator('.head-meta').innerText(), /6 (步练习|steps)/);
+      assert.equal(await body.locator('h2').count(), 6);
+      const steps = body.locator(':scope > details');
+      assert.equal(await steps.count(), 6);
+      assert.equal(await body.locator(':scope > details[open]').count(), 0);
+      if (phone && language === 'zh') {
+        const title = page.locator('.article-head h1');
+        assert.ok(await title.evaluate(node => node.clientHeight <= Math.ceil(parseFloat(getComputedStyle(node).lineHeight))));
+      }
+      await steps.nth(1).locator('summary').click();
+      await body.locator('details[open] pre').first().waitFor();
+      if (slug === 'inference-serving') {
+        for (const index of [0, 2]) {
+          const step = steps.nth(index);
+          await step.locator('summary').click();
+          const table = step.locator('.table-wrap');
+          await table.waitFor();
+          assert.ok(await table.evaluate(node => node.scrollWidth <= node.clientWidth));
+          if (language === 'en') {
+            const wordsFit = await table.locator('th').evaluateAll(headers => headers.every(header => {
+              const range = document.createRange();
+              for (const word of header.textContent.matchAll(/\S+/g)) {
+                range.setStart(header.firstChild, word.index);
+                range.setEnd(header.firstChild, word.index + word[0].length);
+                if (range.getClientRects().length > 1) return false;
+              }
+              return true;
+            }));
+            assert.ok(wordsFit, 'Keep short table headings readable on narrow screens');
+          }
+        }
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.goBack();
+      await guide.waitFor();
+      assert.equal(await current.getAttribute('href'), '#' + id);
+    }
+    await page.locator('.route-choices a[href="#start-here"]').click();
+    assert.ok(await page.locator('.home-start-link').first().isVisible());
+    const group = page.locator('.shelf-group').first();
+    await group.locator('summary').click();
+    assert.ok(await group.locator('a').first().isVisible());
+    await group.locator('summary').click();
+    const demos = page.locator('.home-demo');
+    assert.equal(await demos.count(), 2);
+    assert.equal(await page.locator('.home-demo[open]').count(), 0);
+    const toggle = demos.last().locator('summary');
+    await toggle.click();
+    assert.ok(await page.locator('.shelf-example figcaption').isVisible());
+    await toggle.click();
+    await page.goto(new URL('#first-calculation', page.url()).href);
+    const calculation = page.locator('#first-calculation');
+    await calculation.waitFor();
+    await calculation.locator('.ex1-go .is-primary').click();
+    await page.waitForFunction(() => document.querySelector('.ex1-status').textContent.includes('0.625'));
+    await demos.first().locator('summary').click();
+    assert.equal(await calculation.isVisible(), false);
     if (phone) {
       const start = page.locator('.home-start-link').first();
       const [number, title] = await start.locator('span').evaluateAll(spans => spans.map(span => span.getBoundingClientRect().toJSON()));

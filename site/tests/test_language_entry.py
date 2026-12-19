@@ -185,7 +185,7 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertNotIn('repository-only', page.body)
             self.assertNotIn('.github/media/', page.body)
             self.assertNotIn('static/readme-', page.body)  # the cards are for GitHub; the site has the real pages
-            intro = page.body.split('</header>', 1)[0]
+            intro = re.search(r'<nav class="shelf-actions".*?</nav>', page.body, re.S).group()
             self.assertEqual(intro.count('<a '), 3)
             self.assertNotIn('href="https://', intro)
             self.assertIn('Bilingual' if language == 'en' else '中英双语', repository_block)
@@ -211,18 +211,32 @@ class LanguageEntryTests(unittest.TestCase):
                 self.assertIn('<time datetime=', row)
 
     def test_home_blocks_come_from_home_toml_and_the_navigation(self):
-        # round 11, one column in reading order: continue reading (this browser's records), a short route to
-        # start from, every topic, 例 01, saved, then what changed lately (home.toml), newest first
         data = build.home_data()
         for language in ['en', 'zh']:
             with self.subTest(language=language):
                 page = self.home[language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
-                heads = [html.unescape(h) for h in re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                expected = (['按专题读', '从这里开始', '一步训练，手算一遍', '收藏', data['updates']['zh']] if language == 'zh'
-                            else ['Browse by topic', 'Start here', 'One training step, by hand', 'Saved',
-                                  data['updates']['en']])
+                heads = [html.unescape(re.sub(r'<[^>]+>', '', heading)) for heading in
+                         re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
+                expected = [route[language] for route in data['routes']]
+                expected += (['入门路线', '全部专题', '动手试试', '收藏'] if language == 'zh'
+                             else ['Start here', 'All topics', 'Worked examples', 'Saved'])
+                expected.append(data['updates'][language])
                 self.assertEqual(heads, expected)
+                self.assertNotIn('class="bookplate"', page.body)
+                self.assertEqual([route['id'] for route in data['routes']],
+                                 ['prepare-mle', 'prepare-llm', 'prepare-serving'])
+                self.assertEqual(page.body.count('class="route-guide"'), len(data['routes']))
+                for route in data['routes']:
+                    self.assertIn(f'href="#{route["id"]}"', page.body)
+                    guide = build.BY_SRC[route['guide']][language]
+                    self.assertIn(f'class="route-guide" href="{guide.url}"', page.body)
+                    self.assertNotIn('steps', route)
+                demos = re.findall(r'<details class="home-demo"><summary>(.*?)</summary>', page.body)
+                self.assertEqual(len(demos), 2)
+                self.assertEqual(demos[0], data['example'][language])
+                self.assertIn('KV cache', demos[1])
+                self.assertEqual(page.body.count('href="#recently-updated"'), 1)
                 self.assertNotIn('interview-coach" aria', page.body)
                 paths = re.findall(r'<li><a href="(topics/[^"]+\.html)">', page.body)
                 suffix = '.en.html' if language == 'en' else '.html'

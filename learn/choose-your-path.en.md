@@ -30,6 +30,10 @@ A little Python is enough to begin. If vectors and gradients are unfamiliar, sta
 
 ## Check yourself: find the part that needs practice {#check}
 
+Preparing for a machine learning engineer interview? The [MLE interview guide](mle-interview.en.md) follows one feed from prediction through coding, system design and experiments. The last step is a rehearsal with your own project.
+
+Two guides follow the same event assistant. [LLM interviews](llm-interview.en.md) asks why it gave the wrong deadline. [Inference and serving](inference-serving.en.md) asks why a three-token answer took so long.
+
 The [self-check questions](self-check.en.md) collect the questions in the notes, by track. Answer without the notes first, then open the reference answer; where there is none, the note itself is the answer.
 
 1. **Hard to explain the idea?** Take one track's questions and explain each with an example before opening the answer.

@@ -1447,13 +1447,11 @@ def example_html(page) -> str:
     keys = ("panels", "terms", "marks", "columns", "axis", "rate", "step", "reset", "better", "worse", "still", "slope")
     data = {"inputs": example["inputs"], "targets": example["targets"], "weight": example["weight"],
             "rates": example["rates"], **{key: text(key) for key in keys}}
-    tag, _, title = example[lang].partition("：" if zh else ": ")
-    title = title[:1].upper() + title[1:]
     more = "".join(f'<a href="{esc(md_link(page, example[key]))}">{esc(text(key + "_read"))} →</a>' for key in ("optimizer", "loop"))
     return (
-        f'<section class="home-ex" aria-labelledby="first-calculation">'
-        f'<div class="home-ex-head"><div><p class="home-ex-tag">{esc(tag)}</p><h2 id="first-calculation">{esc(title)}</h2>'
-        f'<p class="home-ex-lead">{esc(text("lead"))}</p></div>'
+        f'<details class="home-demo"><summary>{esc(example[lang])}</summary>'
+        f'<div class="home-ex" id="first-calculation"><div class="home-ex-head">'
+        f'<p class="home-ex-lead">{esc(text("lead"))}</p>'
         f'<a class="home-ex-read" href="{esc(md_link(page, example["lesson"]))}">{esc(text("read"))}</a></div>'
         f'<figure class="ex1" data-home-example="{esc(json.dumps(data, ensure_ascii=False))}">'
         f'<div class="ex1-static">'
@@ -1463,7 +1461,7 @@ def example_html(page) -> str:
         f'<p class="hx-line" data-part="update"><span class="hx-label">{esc(text("gradient"))}</span>{mean(n["terms"])} = <b>{number(n["gradient"])}</b></p>'
         f'<p class="hx-line hx-rule">{esc(text("step_rule"))}</p>{results}</div>'
         f'<figcaption>{inline_links(text("caption"))}</figcaption></figure>'
-        f'<p class="home-ex-more"><span>{esc(text("more"))}</span>{more}</p></section>')
+        f'<p class="home-ex-more"><span>{esc(text("more"))}</span>{more}</p></div></details>')
 
 
 @functools.cache
@@ -1555,20 +1553,27 @@ def home_html(page) -> str:
     readme = "README.zh.md" if zh else "README.md"
     foot_links = "".join(f'<a href="{esc(readme + "#" + link["readme"] if "readme" in link else link["href"])}">{esc(link[lang])}</a>'
                          for link in data["foot"]["links"])
-    opening = home_shelf.opening(lang, tree, data["shelf"], lambda note: esc(md_link(page, note)), NAV["site"]["title_" + lang])
+    def home_link(note):
+        return esc(md_link(page, note))
+
+    paths = home_shelf.study_paths(lang, data["routes"], home_link, start)
+    opening = home_shelf.opening(lang, tree, data["shelf"], home_link)
     repo_url = "https://github.com/" + NAV["site"]["repo"]
     return f"""
 <div class="home shelf-home">{legacy}
+{paths}
 {opening}
-<section class="home-start" aria-labelledby="home-start-title"><span id="_1"></span><span id="start-here"></span><h2 id="home-start-title">{"从这里开始" if zh else "Start here"}</h2><ol>{"".join(start)}</ol></section>
-{home_shelf.cache_example(zh, esc(md_link(page, "00-foundations/deep-dives/kv-cache-and-inference.md")))}
+<section class="home-demos" aria-labelledby="home-demos-title"><h2 id="home-demos-title">{"动手试试" if zh else "Worked examples"}</h2>
 {example_html(page)}
+{home_shelf.cache_example(zh, esc(md_link(page, "00-foundations/deep-dives/kv-cache-and-inference.md")))}
+</section>
 <section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
-<section class="home-updates" aria-labelledby="recently-updated"><h2 id="recently-updated">{esc(data["updates"][lang])}</h2><ol>{"".join(updates)}</ol></section>
+<section class="home-updates" aria-labelledby="recently-updated">
 <nav class="home-tools" aria-label="{"更新与关注" if zh else "Updates and GitHub"}">
-<a href="#recently-updated">{"最近更新" if zh else "What’s new"} <span aria-hidden="true">↓</span></a>
+<h2 id="recently-updated"><a href="#recently-updated">{esc(data["updates"][lang])}</a></h2>
 <span class="home-github"><span>GitHub</span><a href="{esc(repo_url)}" title="{"到仓库选择 Watch 通知" if zh else "Choose Watch on the repository"}">{"项目通知" if zh else "Watch project"}</a>
 <a href="{esc(data["updates"]["author_profile"])}" title="{"到作者主页选择 Follow" if zh else "Choose Follow on the author’s profile"}">{"关注作者" if zh else "Follow author"}</a></span></nav>
+<ol>{"".join(updates)}</ol></section>
 <footer class="home-foot"><nav aria-label="{"站点信息" if zh else "About the site"}">{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}{star_link(NAV["site"]["repo"], zh)}</p></footer>
 </div>
 """
@@ -2600,6 +2605,11 @@ def note_source(target) -> str:
     return "README.md" if note == "README.zh.md" else note
 
 
+def is_study_route(page):
+    source = note_source(page)
+    return any(route["guide"] == source for route in home_data()["routes"])
+
+
 def topic_tree():
     """The eleven topics with their groups (topics.py), worked out once per discover()."""
     sections = NAV.get("_sections", [])
@@ -3157,7 +3167,10 @@ def page_header_html(page):
                     f'<a href="{html.escape(page.rel(core.url), quote=True)}">{html.escape(name_of_core)}</a></span>')
         crumbs = f'<nav class="crumbs" aria-label="{"所在主题" if zh else "Topic"}">{link}{sub}</nav>'
     bits = []
-    if page.kind != "reader" and not note_source(page).startswith("topics/"):
+    if is_study_route(page):
+        count = sum(item["level"] == 2 for item in page.toc)
+        bits.append(f"{count} 步练习，可按需跳读" if zh else f"{count} steps · Start where you need practice")
+    elif page.kind != "reader" and not note_source(page).startswith("topics/"):
         bits.append(html.escape(bank_meta(page.lang) if bank else (f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min read")))
     if page.reviewed:
         bits.append(html.escape(("核对 " if zh else "Reviewed ") + page.reviewed))
@@ -3591,6 +3604,8 @@ def assemble(page, sections, nav, built, template):
         page_class += " page-technology-tree"
     elif is_reading_page(page):
         page_class += " page-reading"
+    if is_study_route(page):
+        page_class += " page-study-route"
     rail_option = ""
     if is_retrieval_note(page):
         page_class += " page-retrieval-note"

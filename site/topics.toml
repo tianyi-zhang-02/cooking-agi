@@ -9,7 +9,8 @@
 
 site_pages = [
   "README.md", "my-reading.md", "EDITORIAL.md", "CONTRIBUTING.md",
-  "learn/README.md", "learn/choose-your-path.md", "learn/coverage.md", "learn/self-check.md",
+  "learn/README.md", "learn/choose-your-path.md", "learn/mle-interview.md", "learn/llm-interview.md",
+  "learn/inference-serving.md", "learn/coverage.md", "learn/self-check.md",
   "learn/technology-timeline.md", "00-foundations/study-guide.md", "00-foundations/README.md",
 ]
 site_folders = ["community", "papers", "templates", "topics"]

@@ -861,8 +861,13 @@
   .note-outline .review-label { display:none; }
 }
 @media (max-width:640px) {
-  :root:root .page-article.page-reading .prose .article-head h1 { font-size:clamp(26px,7.4vw,32px); line-height:1.32; margin-top:10px; }
-  .page-article .head-meta { gap:4px 12px; margin-top:8px; }
+  :root:root :is(.page-article, .page-study-route).page-reading .prose .article-head h1 { font-size:clamp(26px,7.4vw,32px); line-height:1.32; margin-top:10px; }
+  :is(.page-article, .page-study-route) .head-meta { gap:4px 12px; margin-top:8px; }
+  :root:root .page-study-route .article-body .compact-table .table-wrap { padding-inline:10px; }
+  .page-study-route .prose .compact-table table { table-layout:auto; }
+  .page-study-route .prose .compact-table th { overflow-wrap:normal; word-break:normal; }
+  :root .page-study-route .prose .compact-table :is(th, td):not(:last-child) { padding-right:8px; }
+  .page-study-route .prose .compact-table :is(th, td):first-child { min-width:0; }
   .page-article .head-meta .note-tools { flex-wrap:wrap; }
   :root:root .page-reading .prose .note-brief:has(.note-outline) { margin-top:6px; }
   :root:root .page-reading .prose .note-brief:has(.note-outline) .brief-answers { font-size:17px; }
