@@ -1,4 +1,4 @@
-# 大模型面试复习路线
+# 大模型复习路线
 
 **中文** · [English](llm-interview.en.md)
 

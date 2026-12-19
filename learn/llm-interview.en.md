@@ -1,4 +1,4 @@
-# LLM interview prep
+# LLM study guide
 
 [中文](llm-interview.md) · **English**
 

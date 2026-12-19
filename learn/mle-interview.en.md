@@ -1,4 +1,4 @@
-# MLE interview prep
+# MLE study guide
 
 [中文](mle-interview.md) · **English**
 
