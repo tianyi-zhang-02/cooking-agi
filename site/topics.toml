@@ -15,7 +15,7 @@ site_pages = [
 ]
 site_folders = ["community", "papers", "templates", "topics"]
 
-# the home page's short route for a first visit, in order
+# Follow-up notes at the end of the starter guide, in order
 start = ["00-foundations/from-linear-to-neural.md", "00-foundations/core/tokenization.md", "00-foundations/core/multi-head-attention.md",
          "00-foundations/deep-dives/training-step.md", "00-foundations/deep-dives/kv-cache-and-inference.md"]
 

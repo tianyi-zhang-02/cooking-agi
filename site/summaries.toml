@@ -12,8 +12,8 @@
 # ---------------------------------------------------------------- 基础：数学与神经网络 / Foundations: math and neural networks
 
 ["learn/start-small.md"]
-zh = "先手算预测和 loss，再走一步梯度把 2.5 降到 0.625，最后接张量和模型"
-en = "Compute a loss by hand; one gradient step takes it from 2.5 to 0.625, then tensors"
+zh = "用两张咖啡店小票学会预测、算误差，再拿第三单检验"
+en = "Learn from two coffee orders, then predict the wait for a third"
 
 ["00-foundations/ml-math-interview.md"]
 zh = "CE 梯度为何是 p−y，L1 为何得到精确的零，BLUE 为何不要求误差正态"

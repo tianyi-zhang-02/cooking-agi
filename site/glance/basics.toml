@@ -1,26 +1,28 @@
 # Foundations: math and neural networks. Format and limits: see post-training.toml.
 
 ["learn/start-small.md".zh]
-answers = "刚学 ML 时，怎样用一个单参数的小模型，把预测、loss、梯度和参数更新串起来。"
-points = ["输入、参数、预测、目标和 loss 各是什么", "梯度怎样告诉你参数该往哪个方向改", "学习率太大时，loss 为什么反而变大"]
+answers = "拿两张咖啡店小票，试着训练一个模型。不用写代码。"
+points = ["分清下单时的输入和事后才知道的答案", "算两次损失，决定每杯用时怎么改", "用没见过的订单检验预测"]
 
 ["learn/start-small.md".zh.lines]
-"starting-point" = "Python 不熟，先写几个小函数跑一跑；会 Python 的，直接算预测例子，暂时用不到 PyTorch 和 GPU。"
-"first-two" = "`weight` 从 1 改到 1.5，loss 从 2.5 降到 0.625：模型更贴合训练数据了，但还不能说它对新数据更好。"
-"next-four" = "梯度是 loss 曲线在当前点的斜率，逆着它走一小步，loss 下降；学习率太大会跳过头，loss 反而升高。"
-"next-six" = "把小例子接到更大的模型和系统上：说清每层的 shape、一次预测经过哪些环节，不必手写整个网络。"
-"keep-going" = "下次把这一步更新循环十次，先猜每次的参数和 loss 再运行，哪里和预期不同就停下来查。"
+"starting-point" = "拿到旧小票，先想想下单的那一刻能看到哪些信息。"
+"first-two" = "杯数由顾客决定，每杯用时由模型估计。"
+"prediction" = "一次猜高了，一次猜低了，直接取平均可能会让误差互相抵消。"
+"next-four" = "先看看每杯多算一点，预测会离实际更近还是更远。"
+"update" = "梯度告诉我们往哪边调，学习率控制这一步走多远。"
+"next-six" = "先记下预测，再看新订单的实际用时。"
 
 ["learn/start-small.md".en]
-answers = "How one tiny one-parameter model ties together prediction, loss, gradient and a parameter update."
-points = ["What the input, parameter, prediction, target and loss each are", "How a gradient tells you which way to move a parameter", "Why too large a learning rate makes the loss worse"]
+answers = "Train a model with two coffee receipts. No coding required."
+points = ["Separate inputs from answers you only have after pickup", "Compare two losses and adjust the time per cup", "Test a prediction on an order the model hasn't seen"]
 
 ["learn/start-small.md".en.lines]
-"starting-point" = "If functions and dictionaries are new, write a few small ones first; if you know Python, start at the prediction example. No PyTorch or GPU yet."
-"first-two" = "Moving `weight` from 1 to 1.5 cuts the loss from 2.5 to 0.625: a better fit to the training data, not yet proof of doing better on new data."
-"next-four" = "The gradient is the slope of the loss at the current point. A small step against it lowers the loss; too large a learning rate overshoots and raises it."
-"next-six" = "Connect the example to bigger models and systems: explain each layer's shapes and where one prediction goes, without writing a whole network."
-"keep-going" = "Next time, loop the update ten times. Guess each parameter and loss before running, and stop wherever a value surprises you."
+"starting-point" = "Read a receipt as if the order had just come in. Which fields would you have?"
+"first-two" = "The customer chooses the cup count. The model estimates the time per cup."
+"prediction" = "When one estimate is high and another is low, the errors can cancel."
+"next-four" = "Try a tiny increase and see whether the estimates get closer to the actual waits."
+"update" = "We step against the gradient. A large learning rate can take us too far."
+"next-six" = "Write down the prediction before you look at the actual wait."
 
 ["00-foundations/from-linear-to-neural.md".zh]
 answers = "线性模型为什么分不开 XOR，神经网络加了非线性以后多做了什么。"

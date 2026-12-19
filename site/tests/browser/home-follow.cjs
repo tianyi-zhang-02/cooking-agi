@@ -16,7 +16,9 @@ async function checkPage(browser, base, language, width) {
       ['prepare-mle', 'mle-interview'],
       ['prepare-llm', 'llm-interview'],
       ['prepare-serving', 'inference-serving'],
+      ['start-here', 'start-small'],
     ];
+    let starterId;
     for (const [id, slug] of paths) {
       const tab = page.locator('.route-choices a[href="#' + id + '"]');
       if (phone) await tab.tap();
@@ -39,10 +41,30 @@ async function checkPage(browser, base, language, width) {
         const title = page.locator('.article-head h1');
         assert.ok(await title.evaluate(node => node.clientHeight <= Math.ceil(parseFloat(getComputedStyle(node).lineHeight))));
       }
-      await steps.nth(1).locator('summary').click();
-      await body.locator('details[open] pre').first().waitFor();
-      if (slug === 'inference-serving') {
-        for (const index of [0, 2]) {
+      if (slug === 'start-small') {
+        assert.equal(await body.locator('pre:visible').count(), 0);
+        await body.locator('details').filter({has: page.locator('pre')}).locator('summary').click();
+        assert.equal(await body.locator('pre:visible').count(), 2);
+        await body.locator('.practice-times summary').click();
+        const schedules = body.locator('.practice-times .table-wrap');
+        assert.equal(await schedules.count(), 3);
+        for (const schedule of await schedules.all()) {
+          assert.ok(await schedule.evaluate(node => node.scrollWidth <= node.clientWidth));
+          if (phone) assert.ok((await schedule.boundingBox()).width >= width - 64);
+        }
+        await body.locator('.home-start summary').click();
+        const start = body.locator('.home-start-link').first();
+        starterId = await start.getAttribute('data-progress-id');
+        assert.ok(starterId);
+        const [number, title] = await start.locator('span').evaluateAll(spans => spans.map(span => span.getBoundingClientRect().toJSON()));
+        assert.ok(number.right <= title.left && Math.abs(number.y - title.y) < 10);
+        assert.ok((await start.boundingBox()).height >= 44);
+      } else {
+        await steps.nth(1).locator('summary').click();
+        await body.locator('details[open] pre').first().waitFor();
+      }
+      if (slug === 'inference-serving' || slug === 'start-small') {
+        for (const index of slug === 'start-small' ? [2] : [0, 2]) {
           const step = steps.nth(index);
           await step.locator('summary').click();
           const table = step.locator('.table-wrap');
@@ -67,8 +89,7 @@ async function checkPage(browser, base, language, width) {
       await guide.waitFor();
       assert.equal(await current.getAttribute('href'), '#' + id);
     }
-    await page.locator('.route-choices a[href="#start-here"]').click();
-    assert.ok(await page.locator('.home-start-link').first().isVisible());
+    assert.equal(await page.locator('.home-start-link').count(), 0);
     const group = page.locator('.shelf-group').first();
     await group.locator('summary').click();
     assert.ok(await group.locator('a').first().isVisible());
@@ -87,18 +108,13 @@ async function checkPage(browser, base, language, width) {
     await page.waitForFunction(() => document.querySelector('.ex1-status').textContent.includes('0.625'));
     await demos.first().locator('summary').click();
     assert.equal(await calculation.isVisible(), false);
-    if (phone) {
-      const start = page.locator('.home-start-link').first();
-      const [number, title] = await start.locator('span').evaluateAll(spans => spans.map(span => span.getBoundingClientRect().toJSON()));
-      assert.ok(number.right <= title.left && Math.abs(number.y - title.y) < 10);
-      assert.ok((await start.boundingBox()).height >= 44);
-    }
-    for (const [anchor, section] of [['start-here', '.home-start'], ['whats-inside', '.home-topics']]) {
+    for (const [anchor, section] of [['start-here', '[aria-labelledby="start-here"]'], ['whats-inside', '.home-topics']]) {
       const target = page.locator(section + ' #' + anchor);
       await page.goto(new URL('#' + anchor, page.url()).href);
       await target.waitFor({state: 'attached'});
       await page.waitForFunction(selector => {
-        const heading = document.querySelector(selector + ' h2').getBoundingClientRect();
+        const panel = document.querySelector(selector);
+        const heading = (panel.querySelector('.route-guide') || panel.querySelector('h2')).getBoundingClientRect();
         return heading.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && heading.bottom < innerHeight;
       }, section);
     }
@@ -110,12 +126,12 @@ async function checkPage(browser, base, language, width) {
       const box = await link.boundingBox();
       assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1);
     }
-    const saved = await page.evaluate(() => {
-      const key = 'bookmark-' + document.querySelector('.home-start-link').dataset.progressId;
+    const saved = await page.evaluate(id => {
+      const key = 'bookmark-' + id;
       const record = {saved: true, updatedAt: '2026-11-30T12:00:00.000Z'};
       window.PreparationProgress.updateWorkspace({[key]: record});
       return {key, record};
-    });
+    }, starterId);
     if (phone) await links.first().tap();
     else {
       await links.first().focus();

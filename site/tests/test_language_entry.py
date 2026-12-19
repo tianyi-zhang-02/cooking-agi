@@ -66,7 +66,8 @@ class LanguageEntryTests(unittest.TestCase):
             switches = [attrs for tag, attrs in elements if tag == 'a' and attrs.get('class') == 'lang-btn']
             self.assertEqual([attrs['href'] for attrs in switches], [target])
             self.assertEqual(len(re.findall(r'<li><a href="topics/[^"]+\.html">', page.body)), len(build.topic_tree()))
-            self.assertIn('class="home-start"', output)
+            self.assertIn('aria-labelledby="start-here"', output)
+            self.assertNotIn('class="home-start-link"', output)
             self.assertNotIn('{{', output)
 
     def test_language_switch_only_advertises_named_anchors_in_both_editions(self):
@@ -148,17 +149,25 @@ class LanguageEntryTests(unittest.TestCase):
         return page, build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
 
     def test_home_cover_starts_one_way_and_names_the_language(self):
-        # round 10: the home opens beside the sidebar; the first visit starts from a five-note route,
-        # and the top bar names the other language
-        expected = {'en': ('00-foundations/from-linear-to-neural.en.html', 'index.zh.html', 'topics/basics.en.html'),
-                    'zh': ('00-foundations/from-linear-to-neural.html', 'index.html?lang=en', 'topics/basics.html')}
+        expected = {'en': ('learn/start-small.en.html', 'index.zh.html', 'topics/basics.en.html'),
+                    'zh': ('learn/start-small.html', 'index.html?lang=en', 'topics/basics.html')}
         for language, (first, other, topic) in expected.items():
             with self.subTest(language=language):
                 page, output = self.home_output(language)
                 self.assertEqual(build.page_nav_html(page), '')
-                start = re.search(r'<section class="home-start".*?</section>', output, re.S).group()
-                self.assertRegex(start, rf'<a class="home-start-link" href="{re.escape(first)}"')
-                self.assertEqual(start.count('class="home-start-link"'), len(build.topics.DATA['start']))
+                start = re.search(r'<section class="home-route" aria-labelledby="start-here".*?</section>', output, re.S).group()
+                self.assertEqual(re.findall(r'<a [^>]*href="([^"]+)"', start), [first])
+                self.assertIn('id="home-start-title"', start)
+                guide = build.BY_SRC["learn/start-small.md"][language]
+                build.build_page(guide, [], self.nav['site']['repo'], self.known)
+                self.assertNotIn('class="sec-line"', guide.body)
+                self.assertEqual(build.toc_html(guide).count('class=has-line'), 6)
+                links = [attrs for tag, attrs in Elements(guide.body).elements
+                         if tag == 'a' and attrs.get('class') == 'home-start-link']
+                self.assertEqual([item['href'] for item in links],
+                                 [guide.rel(build.BY_SRC[note][language].url) for note in build.topics.DATA['start']])
+                self.assertEqual([item['data-progress-id'] for item in links],
+                                 [build.prep_progress.identifier(note) for note in build.topics.DATA['start']])
                 self.assertIn(f'href="{topic}"', output)
                 self.assertRegex(output, rf'class="lang-btn" href="{re.escape(other)}"')
                 self.assertIn('id="shelf-resume" href="my-reading' + ('.en' if language == 'en' else '') + '.html"', output)
@@ -219,13 +228,13 @@ class LanguageEntryTests(unittest.TestCase):
                 heads = [html.unescape(re.sub(r'<[^>]+>', '', heading)) for heading in
                          re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
                 expected = [route[language] for route in data['routes']]
-                expected += (['入门路线', '全部专题', '动手试试', '收藏'] if language == 'zh'
-                             else ['Start here', 'All topics', 'Worked examples', 'Saved'])
+                expected += (['全部专题', '动手试试', '收藏'] if language == 'zh'
+                             else ['All topics', 'Worked examples', 'Saved'])
                 expected.append(data['updates'][language])
                 self.assertEqual(heads, expected)
                 self.assertNotIn('class="bookplate"', page.body)
                 self.assertEqual([route['id'] for route in data['routes']],
-                                 ['prepare-mle', 'prepare-llm', 'prepare-serving'])
+                                 ['prepare-mle', 'prepare-llm', 'prepare-serving', 'start-here'])
                 self.assertEqual(page.body.count('class="route-guide"'), len(data['routes']))
                 for route in data['routes']:
                     self.assertIn(f'href="#{route["id"]}"', page.body)

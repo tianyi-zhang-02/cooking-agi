@@ -1526,6 +1526,16 @@ def topic_catalog_html(page) -> str:
     return "".join(parts) + "</div>"
 
 
+def starter_notes_html(page) -> str:
+    label = "接着读：从小模型到语言模型" if page.lang == "zh" else "Next reads: from a tiny model to language models"
+    links = []
+    for number, note in enumerate(topics.DATA["start"], 1):
+        target = BY_SRC[note][page.lang]
+        links.append(f'<li><a class="home-start-link" href="{html.escape(md_link(page, note))}" data-progress-id="{prep_progress.identifier(note)}">'
+                     f'<span class="home-start-n">{number}</span><span>{html.escape(nav_label(target))}</span></a></li>')
+    return f'<details class="home-start"><summary>{label}</summary><ol>{"".join(links)}</ol></details>'
+
+
 def home_html(page) -> str:
     """Render the topic shelves and keep the existing examples, updates and bookmark targets."""
     lang = "zh" if page.lang == "zh" else "en"
@@ -1533,12 +1543,6 @@ def home_html(page) -> str:
     esc = lambda value: html.escape(value, quote=True)
     data = home_data()
     tree = topic_tree()
-    start = []
-    for number, note in enumerate(topics.DATA.get("start", []), 1):
-        target = BY_SRC.get(note, {}).get(page.lang)
-        if target:
-            start.append(f'<li><a class="home-start-link" href="{esc(md_link(page, note))}" data-progress-id="{prep_progress.identifier(note)}">'
-                         f'<span class="home-start-n">{number}</span><span>{esc(nav_label(target))}</span></a></li>')
     updates = []
     for item in data["updates"]["item"][:4]:
         target = BY_SRC.get(item["href"], {}).get(page.lang)
@@ -1556,7 +1560,7 @@ def home_html(page) -> str:
     def home_link(note):
         return esc(md_link(page, note))
 
-    paths = home_shelf.study_paths(lang, data["routes"], home_link, start)
+    paths = home_shelf.study_paths(lang, data["routes"], home_link)
     opening = home_shelf.opening(lang, tree, data["shelf"], home_link)
     repo_url = "https://github.com/" + NAV["site"]["repo"]
     return f"""
@@ -1642,7 +1646,7 @@ def shape_sections(body: str, page) -> tuple:
     """One line under each section heading (site/glance), reference lists marked so they are not numbered,
     and a closing reading list moved out of the body: it shows in the note's ending (page_nav_html)."""
     zh = page.lang == "zh"
-    lines = glance_of(page).get("lines", {})
+    lines = {} if is_study_route(page) else glance_of(page).get("lines", {})
     related, removed = "", None
     for match in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body):
         if not FURTHER_HEADING.match(strip_tags(match.group(2)).strip()):
@@ -1764,6 +1768,7 @@ def topic_index_html(page) -> str:
 
 
 DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index_html, "topic-catalog": topic_catalog_html,
+                   "starter-notes": starter_notes_html,
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
                    "area-index": lambda page: f'<div class="area-band">{area_index_html(page, "area-index-title")}</div>',

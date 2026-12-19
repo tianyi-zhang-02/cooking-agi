@@ -60,8 +60,8 @@
 README 只负责介绍项目和给出几条阅读入口，不再维护另一份完整目录。完整的文章顺序仍由 `nav.toml` 生成。读者可在 `learn/coverage.md` / `.en.md` 看本轮改动与待补项；维护者用 `CONTENT_RELEASE_CHECKLIST.md` 核对发布条件，两者都不能把“有正文”写成“已全部验收”。
 
 - 仓库首页使用英文 `README.md`，中文介绍在 `README.zh.md`。网站 `/` 与 `index.html` 默认英文；中文首页为 `index.zh.html`，原来的 `index.en.html` 保留跳转。其他笔记的中英文地址不改。
-- 网站首页封面下面的五块（从哪开始、先算一次、内容一览、这些笔记怎么写、练面试）由 `<!-- widget:home -->` 生成，文字在 `site/home.toml`；六步主线取自 `learn/README.md` 的阅读路线，内容一览取自 README 的同名列表。贡献者、加入我们、本地阅读、为什么整理和更新记录只在 GitHub 的 README 里显示，站内指向它们的链接直接去 GitHub。
-- 封面下三条入口：从一个小模型开始、选一条学习线、测测自己（随机抽一道自测题）；下面三扇门：学习线、自测题、编年史。改入口只改 `home.toml`。
+- 首页的四条路线（MLE 面试、大模型面试、推理部署、从零学起）由 `<!-- widget:home -->` 生成。入口文案和对应的指南在 `site/home.toml` 的 `[[routes]]` 里配置。旧书签 `#start-here`、`#_1` 和 `#home-start-title` 仍指向入门入口。
+- 「从零学起」末尾的五篇延伸笔记由 `<!-- widget:starter-notes -->` 生成，顺序来自 `site/topics.toml` 的 `start`。中英文链接沿用同一篇笔记的阅读记录。
 - 「先算一次」是起步路线里的第一个算例（预测 → loss → 更新参数）。数字由 `home.toml` 的 `[example]` 算出，测试会核对 `learn/start-small(.en).md` 里还是同一组输入和结果；改了那一课的算例，要一起改这里。没有 JavaScript 时整段算式照常显示，`static/home-example.js` 只负责分步和画 loss 曲线，不自动播放。
 - 字号和间距用一套刻度（`style.css` 顶部，取自 GOV.UK 的 type scale：48/36/24/19/16，行高落在 5px 网格上）。首页和文章页（`reading.css`）共用；正文 19px，「设置 → 字号」里的「小」是原来的 17px。
 - 顶部 **中文 / EN** 直接切换同一篇笔记；第一次进入有一个可关闭的小提示，不遮住整页、不自动抢焦点。选择只存在当前浏览器，回到根入口时沿用；直接打开某种语言的文章不被强制跳走。没有 JavaScript 时根入口仍是英文，语言链接仍可用。

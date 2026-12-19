@@ -1,7 +1,7 @@
 from html import escape
 
 
-def study_paths(lang, routes, href, start):
+def study_paths(lang, routes, href):
     zh = lang == "zh"
     tabs = []
     panels = []
@@ -9,20 +9,15 @@ def study_paths(lang, routes, href, start):
         key, name = escape(route["id"]), escape(route[lang])
         tabs.append(f'<a href="#{key}">{name}</a>')
         title, description, action = map(escape, route["intro_" + lang])
-        panels.append(f'<section class="home-route" aria-labelledby="{key}"><h2 id="{key}">{name}</h2>'
+        aliases = '<span id="_1"></span><span id="home-start-title"></span>' if key == "start-here" else ""
+        panels.append(f'<section class="home-route" aria-labelledby="{key}">{aliases}<h2 id="{key}">{name}</h2>'
                       f'<a class="route-guide" href="{href(route["guide"])}"><strong>{title}</strong>'
                       f'<span>{description}</span><b>{action} <span aria-hidden="true">→</span></b></a></section>')
-    tabs.append(f'<a href="#start-here">{"从零学起" if zh else "Start here"}</a>')
     return f"""
 <div class="home-paths">
-<h1 id="home-title">{"你想先复习什么？" if zh else "What are you preparing for?"}</h1>
+<h1 id="home-title">{"你想从哪儿开始？" if zh else "Where would you like to start?"}</h1>
 <nav class="route-choices" aria-label="{"学习方向" if zh else "Study paths"}">{"".join(tabs)}</nav>
-{"".join(panels)}
-<section class="home-start" aria-labelledby="home-start-title"><span id="_1"></span><span id="start-here"></span>
-<h2 id="home-start-title">{"入门路线" if zh else "Start here"}</h2>
-<p>{"第一次学机器学习？先用两个样本算一次预测，再看模型怎么改参数。" if zh else "New to machine learning? Make two predictions by hand, then update one weight."}
-<a href="{href("learn/start-small.md")}#prediction">{"跟着算一遍" if zh else "Try the example"} →</a></p>
-<ol>{"".join(start)}</ol></section></div>"""
+{"".join(panels)}</div>"""
 
 
 def opening(lang, tree, groups, href):

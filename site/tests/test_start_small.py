@@ -17,6 +17,19 @@ PAGE = ROOT / "learn/start-small"
 
 
 class StartSmallTests(unittest.TestCase):
+    def test_six_practice_steps_preserve_deep_links(self):
+        anchors = ["starting-point", "first-two", "prediction", "next-four", "update", "next-six"]
+        for suffix in ("", ".en"):
+            source = Path(f"{PAGE}{suffix}.md").read_text()
+            self.assertEqual(re.findall(r"^## .*?\{#([^}]+)\}", source, re.M), anchors)
+            lesson, extra = source.split("{#keep-going}")
+            self.assertEqual(lesson.count("<summary>"), 6)
+            self.assertNotIn("```python", lesson)
+            self.assertEqual(extra.count("```python"), 2)
+            key = build.prep_progress.identifier("learn/start-small.md")
+            self.assertIn(f"self-check{suffix}.md#practice-{key}", lesson)
+            self.assertIn("#first-calculation", lesson)
+
     def test_bilingual_structure_anchors_and_code_match(self):
         chinese, english = [Path(f"{PAGE}{suffix}.md").read_text() for suffix in ("", ".en")]
         self.assertEqual(paritycheck.shape(chinese), paritycheck.shape(english))
@@ -42,6 +55,13 @@ class StartSmallTests(unittest.TestCase):
         self.assertEqual(captured.getvalue().splitlines(), ["2.5", "1.5 0.625"])
         self.assertEqual(namespace["gradient"], -5.0)
         self.assertEqual(namespace["weight"], 1.5)
+        predict = namespace["predict"]
+        mse = namespace["mean_squared_error"]
+        self.assertAlmostEqual(mse(predict([1, 2], 1.01), [2, 4]), 2.45025)
+        self.assertEqual(mse(predict([1, 2], 2.5), [2, 4]), 0.625)
+        self.assertEqual(mse(predict([1, 2], 2), [2, 4]), 0)
+        self.assertEqual(predict([3], 1.5), [4.5])
+        self.assertLess(mse(predict([3], 1.5), [5]), mse(predict([3], 2), [5]))
         offset = 1e-5
         upper = namespace["mean_squared_error"](namespace["predict"]([1.0, 2.0], 1.0 + offset), [2.0, 4.0])
         lower = namespace["mean_squared_error"](namespace["predict"]([1.0, 2.0], 1.0 - offset), [2.0, 4.0])
@@ -61,7 +81,6 @@ class StartSmallTests(unittest.TestCase):
                              ['1', '2', '1', '1', '2', '4', '2', '4'])
 
     def test_suggested_time_blocks_add_up_in_both_languages(self):
-        # 1.5 hours, then 3 more, then 5 more: the headings and route labels say the same
         for suffix in ("", ".en"):
             source = Path(f"{PAGE}{suffix}.md").read_text()
             totals = []

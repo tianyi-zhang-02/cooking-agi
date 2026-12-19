@@ -49,6 +49,14 @@ guide = "learn/inference-serving.md"
 intro_zh = ["只回了几个字，怎么还这么慢？", "算一条请求占多少显存，再加一个人，看看谁要多等一轮。", "开始复习"]
 intro_en = ["Why is a three-token answer so slow?", "Follow one request through the GPU. Size its cache, schedule a second request, then find where the time went.", "Start the serving guide"]
 
+[[routes]]
+id = "start-here"
+zh = "从零学起"
+en = "Start here"
+guide = "learn/start-small.md"
+intro_zh = ["点三杯咖啡，要等多久？", "用前两单猜第三单。拿张纸、一支笔，就能训练你的第一个模型。", "从第一单开始"]
+intro_en = ["How long for three coffees?", "Use two orders to predict the wait for a third. A pencil and paper are all you need to train your first model.", "Try the first order"]
+
 [example]
 zh = "调一下学习率，看看损失怎么变"
 en = "Change the learning rate and watch the loss"

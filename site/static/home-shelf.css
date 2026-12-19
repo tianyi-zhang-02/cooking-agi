@@ -41,10 +41,8 @@
   #content .route-guide b {grid-column:1;grid-row:auto;display:flex;align-items:center;gap:6px;min-height:44px}
 }
 #content .home-paths.is-ready .home-route h2 {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-#content .home-route h2,#content #start-here {scroll-margin-top:240px}
+#content .home-route :is(h2,span[id]) {scroll-margin-top:240px}
 #content .home-paths a:is(:hover,:focus-visible) {color:var(--link);text-decoration:underline;text-underline-offset:4px}
-#content .home-start p {margin:0 0 10px;font:400 15px/1.6 var(--body);color:var(--muted)}
-#content .home-start p a {display:inline;white-space:nowrap;color:var(--link)}
 #content .shelf-intro {padding:26px 0 4px}
 #content .shelf-intro .front-form {
   width:100%;margin:0;min-height:48px;padding:4px 6px 4px 13px;border-radius:9px;box-shadow:none;
@@ -77,13 +75,7 @@
 #content .shelf-group a {display:flex;align-items:center;min-height:44px;padding:8px 0;color:var(--link);font:400 15px/1.4 var(--body);text-decoration:none}
 #content .shelf-group a:is(:hover,:focus-visible) {text-decoration:underline}
 #content .shelf-group:last-child {border-bottom:1px solid var(--rule-soft)}
-.shelf-home :is(.home-start,.home-saved,.home-updates,.home-demos) {margin-top:28px}
-#content .home-start ol {display:block}
-#content .home-start ol a {
-  flex-direction:row;align-items:baseline;justify-content:flex-start;gap:9px;min-height:44px;
-  padding:8px 0;background:none;border-radius:0;font:400 15px/1.5 var(--body);
-}
-.shelf-home .home-start-n {font-size:13px}
+.shelf-home :is(.home-saved,.home-updates,.home-demos) {margin-top:28px}
 #content .home-demo {border-top:1px solid var(--rule)}
 #content .home-demo:last-of-type {border-bottom:1px solid var(--rule)}
 #content .home-demo > summary {
@@ -131,7 +123,6 @@
   #content .shelf-actions .has-position {flex-basis:100%;margin-top:-3px;border-top:1px solid var(--rule-soft)}
   #content .shelf-catalog {margin-top:14px}
   #content .shelf-group a {font-size:14px}
-  #content .home-start {margin-top:20px}
   .shelf-example {grid-template-columns:1fr;gap:8px}
   .shelf-home .home-ex-head {flex-direction:column;align-items:flex-start;gap:0;margin-bottom:10px}
   .shelf-home .ex1-panel,#content .ex1-controls,#content .ex1-status {padding-inline:10px}

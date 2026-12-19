@@ -1,49 +1,151 @@
-# Starting out: make one small example clear
+# Your first ML model
 
 [中文](start-small.md) · **English**
 
-> Last reviewed: 2026-11 · Suggested focused learning time, split across as many sessions as you need. Not a promise of instant proficiency.
+A café just filled two orders. One coffee took 2 minutes. Two coffees took 4 minutes. You order three and there’s no line. **How long do you think you’ll wait?**
 
-When you are new to ML, terms such as parameters, loss, gradients, and training can arrive all at once. One small model lets you see how they fit together. Start with Python inputs and outputs, calculate a prediction and loss, then update a parameter. You can connect these steps to larger models later; there is no need to begin by implementing a Transformer.
+Write down your guess and leave it there. All you need for this exercise is basic arithmetic. At the end we’ll turn over the third receipt and see whose guess was closer, yours or the model’s.
 
-Skip familiar steps. If one example takes the evening, do not chase the schedule. Aim to understand a little more and know where to resume.
+## What do you know when the order comes in? {#starting-point}
 
-<nav class="study-route speedrun-route" aria-label="Stages of the starter route">
-<a href="#first-two"><small>Try 1.5 hours first</small><strong>A function and a prediction</strong><span>Inputs, outputs, and how to notice a wrong result</span></a>
-<a href="#next-four"><small>Add 3 hours</small><strong>How error changes a parameter</strong><span>One update, data, and evaluation</span></a>
-<a href="#next-six"><small>Add 5 hours</small><strong>Connect models and systems</strong><span>One manageable path, not an entire ML project at once</span></a>
-</nav>
+The café wants to show an estimated wait as soon as you order. A receipt lists the number of cups, the order time and the pickup time. **Which one is missing when you have to make the estimate?**
 
-## Start from something you can connect to {#starting-point}
+<details markdown="1">
+<summary>Turn a receipt into a question and an answer</summary>
 
-- **Functions, lists, and dictionaries are unfamiliar:** write and run a few small functions, change their inputs, and follow the program.
-- **You know Python but not ML:** start with the prediction below. No PyTorch installation or GPU is needed yet.
+You know how many cups were ordered and when. Only after pickup can you subtract the order time from the pickup time to find the actual wait.
 
-## Try an hour and a half: what does the program do, and what does a model add? {#first-two}
+For now, use only the cup count to make a guess. The first receipt asks, “How long for one coffee?” The answer is 2 minutes. In machine learning (ML), each receipt is a **sample**, the cup count is the **input**, and the actual wait in minutes is the **target**.
 
-| Suggested time | What to do | What to understand for now |
-| --- | --- | --- |
-| 15 minutes | Look at your learning goal and choose a starting point | Is the gap Python or model concepts? |
-| 25 minutes | Write a frequency-counting function using a dictionary | Input, loop, return value, and why empty input matters |
-| 40 minutes | Work through [prediction and loss](#prediction) | A parameter is not an output; see how loss is computed |
-| 10 minutes | Leave a place to resume | Even one loop you do not yet understand |
+Old receipts come with answers, so we can practice on them. For a new order we have to guess first. Giving the model the pickup time would make old orders easy, but we wouldn’t have that information when we needed it.
 
-Suggested total: 90 minutes, not necessarily in one sitting.
+</details>
 
-### One prediction and loss calculation is enough to begin {#prediction}
+**Your turn:** For a food delivery estimate, you have the distance from the restaurant and the time the courier actually arrived. Which could you use at checkout? Once you can explain why, move on.
 
-Take inputs `[1,2]` and targets `[2,4]`. The model has one parameter, `weight`, and predicts `weight × input`. With `weight = 1`, the predictions are `[1,2]`.
+## Give the machine a rule {#first-two}
+
+You may already be thinking “two minutes per cup.” Suppose the machine doesn’t know that number yet. Give it this rule:
+
+**Estimated wait = estimated minutes per cup × number of cups.**
+
+Start at 1 minute per cup. What will the machine predict for the first two orders? What about the third?
+
+<details markdown="1">
+<summary>Why are there two ones in the first calculation?</summary>
+
+For the first order, 1 minute per cup × 1 cup = 1 minute. We chose the first 1. The customer chose the second. For the next order, only the cup count changes, so the estimate is 2 minutes. The third order gets a 3-minute estimate.
+
+That rule is a tiny **model**. The number we can adjust, minutes per cup, is a **parameter**. Here we call it a **weight**. The estimated wait that comes out is the **prediction**.
+
+If the estimates are consistently low, we can allow more time per cup. We can’t change the customer’s order from two coffees to three.
+
+</details>
+
+**Try again:** At 1.5 minutes per cup, how long would two coffees take? Before comparing estimates, name the number you changed and the two actual waits that stayed the same.
+
+## Which guess was closer? {#prediction}
+
+At 1 minute per cup, we underestimated the first wait by 1 minute and the second by 2. How could we give those two predictions a single score? One way is to multiply each error by itself, then average the results.
+
+Try the same calculation at **1.5 minutes per cup. Do you expect a bigger or a smaller score?**
+
+<details markdown="1">
+<summary>Work through both receipts</summary>
+
+Our inputs are `[1,2]` and our targets are `[2,4]`. Start with `weight = 1`. The waits are in minutes. For the last column, subtract the actual wait from the prediction and square the difference.
 
 <div class="compact-table" markdown="1">
 
-| Input | Target | Prediction | Squared error |
+| Cups | Actual | Guess | Error² |
 | --- | --- | --- | --- |
 | 1 | 2 | 1 | 1 |
 | 2 | 4 | 2 | 4 |
 
 </div>
 
-Average the squared errors: loss is `(1+4)/2 = 2.5`. Squaring is a choice of objective here, not what every task does. Classification commonly uses a different objective, such as cross-entropy.
+The average is `(1+4)/2 = 2.5`. At 1.5 minutes per cup, we predict 1.5 and 3 minutes. We’re short by 0.5 and 1 minute. The new score is `(0.25+1)/2 = 0.625`, a quarter of the original.
+
+A score that measures how far off our predictions are is called a **loss**. We chose **mean squared error (MSE)**. Lower is better. Its units are minutes squared, so 0.625 doesn’t mean customers waited an extra 0.625 minutes on average.
+
+Why square the errors? If one estimate runs a minute high and another a minute low, the signed errors average to zero even though both guesses are wrong. Squaring prevents cancellation and gives big misses more weight. We could also average the absolute errors. For a different question, like whether someone will cancel, we might use cross-entropy instead.
+
+</details>
+
+**Before you check:** At 2.5 minutes per cup both estimates run high. Does the loss change compared with guessing too low at 1.5? [Try the question and come back](self-check.en.md#practice-note-54e36c13d925cb95).
+
+## Which way should the weight move? {#next-four}
+
+With two receipts, it’s easy to see that 2 minutes per cup fits both. With thousands of orders and varying wait times, the answer might be much less obvious.
+
+Go back to 1 minute per cup. **Nudge it up to 1.01.** Did both predictions get closer to the actual waits? You can tell which way to go without doing the decimal arithmetic.
+
+<details markdown="1">
+<summary>From a small nudge to a gradient</summary>
+
+Our estimates go from 1 and 2 to 1.01 and 2.02. Both are still too low, but a little closer. Square the new errors and average them. The loss drops from 2.5 to **2.45025**.
+
+Imagine a graph with minutes per cup on the horizontal axis and loss on the vertical axis. Near 1, the curve slopes down to the right. With one parameter, the **gradient** is the slope at the current point. A negative slope means a small increase in the weight will bring the loss down.
+
+Curious where that slope comes from? Call the weight `w`. The squared errors are `(w − 2)²` and `(2w − 4)²`. Differentiating each gives twice the signed error times the cup count. Why multiply by the count? Adding 0.01 minute per cup changes the estimate for two cups by 0.02 minute.
+
+- First order: 2 × (1 − 2) × 1 = −2.
+- Second order: 2 × (2 − 4) × 2 = −8.
+- Average them for a gradient of **−5**. Our small nudge gives a close estimate: (2.45025 − 2.5) ÷ 0.01 = −4.975.
+
+</details>
+
+**Reverse the problem:** Start at 2.5 minutes per cup. Both estimates are high. Which way should you move now? If you can explain it using the receipts, the calculus can wait.
+
+## How far should it move? {#update}
+
+At 1 minute per cup, the gradient is −5. Let the machine make one change. Compare **adding half a minute per cup with adding five minutes per cup**. Which would give customers a better estimate?
+
+<details markdown="1">
+<summary>How can a step in the right direction make things worse?</summary>
+
+The **learning rate** controls the size of the step. The rule is “new weight = old weight − learning rate × gradient.” Subtracting a negative number means adding.
+
+- Learning rate 0.1: `1 − 0.1 × (−5) = 1.5`. That’s the weight we tried earlier. The loss falls to 0.625.
+- Learning rate 1: starting from the same place gives `weight=6`. We predict 6 and 12 minutes, overshooting by 4 and 8. The loss jumps to (16 + 64) ÷ 2 = **40**.
+
+That’s one step of **gradient descent**. To keep training, use the new weight to make fresh predictions, find the errors and recompute the gradient. Don’t keep using −5. At 1.5, the gradient is already −2.5. With the learning rate still at 0.1, the next weight is 1.75.
+
+</details>
+
+**Check your intuition:** [Change the learning rate](../README.md#first-calculation) and watch the curve. Once you can explain why both steps go right but only one goes downhill, turn over the third receipt.
+
+## How close was the third prediction? {#next-six}
+
+Treat the first two orders as our **training set**. At 1.5 minutes per cup, three cups should take 4.5 minutes. At 2 minutes per cup, the estimate is 6 minutes and the loss on the first two receipts is zero.
+
+**Pick the estimate you trust more.** Keep your original guess handy.
+
+<details markdown="1">
+<summary>Turn over the third receipt</summary>
+
+Three coffees took **5 minutes**. The barista can make two at once, so three don’t necessarily take three times as long as one.
+
+At 1.5 minutes per cup we were half a minute short. At 2 we were a full minute over. The model that got both practice orders exactly right missed by more this time. How far was your guess from 5 minutes?
+
+Performance on new orders is called **generalization**. One new receipt isn’t enough to pick a winner. Set aside more orders for validation and compare errors on small and large orders separately. If you use those results to choose a weight, save an untouched set of orders for a final test.
+
+Maybe a latte takes longer than a drip coffee. To use that difference, record the drink type when the order comes in. Information like this that helps make a prediction is a **feature**. The actual wait is still the answer we want to predict.
+
+</details>
+
+**Close the answers and try this:** You’re estimating food delivery times. What information would you record, what result would tell you how close you were, and which orders would you test on? If you can explain all three, you’re ready to move on.
+
+### Where to pick up next time {#keep-going}
+
+Open the first section for code. If you’d rather keep reading, see [what happens when one weight isn’t enough](../00-foundations/from-linear-to-neural.en.md).
+
+<div markdown="1">
+
+<details markdown="1">
+<summary>Check the first two orders in Python</summary>
+
+Run these two blocks in order. No extra libraries needed. Find the cup counts (`inputs`), actual waits (`targets`), minutes per cup (`weight`) and predictions in the code. The first block prints 2.5.
 
 ```python
 def predict(values, weight):
@@ -63,28 +165,7 @@ targets = [2.0, 4.0]
 print(mean_squared_error(predict(inputs, 1.0), targets))
 ```
 
-Change the parameter to 1.5; calculate before running. Predictions become `[1.5,3]` and loss is `(0.25+1)/2 = 0.625`. This is a small example of fitting training data better. **It has not established better performance on unseen data.**
-
-After running it, point to where the inputs, parameter, predictions, targets, and loss appear in the code. The update example below uses each of them again.
-
-## Add three hours: why change the parameter in this direction? {#next-four}
-
-| Additional time | What to do | What to understand for now |
-| --- | --- | --- |
-| 60 minutes | Connect the gradient example below to [linear models](../00-foundations/from-linear-to-neural.en.md) | How a gradient describes a local direction of change |
-| 45 minutes | [Tensors and shapes](../00-foundations/pytorch/README.en.md): predict dimensions, then run | Which axis represents the batch, features, and outputs |
-| 45 minutes | Separate training and validation data, then change examples and inspect loss | Training results are not automatically results on new data |
-| 30 minutes | Redo the function that caused trouble earlier | What is clear now and what still needs another example |
-
-Suggested cumulative budget: four and a half hours. If tensors are new, use that block just to understand two-dimensional arrays. You do not need to squeeze a training loop into it too.
-
-### Begin with the gradient of one parameter {#update}
-
-Before differentiating, try a small change: move `weight` from 1 to 1.01. Loss falls from 2.5 to 2.45025. At this point, increasing the parameter a little reduces the error. A gradient describes that local change; with one parameter, it is the slope of the loss curve.
-
-For the same examples, the squared-error gradient with respect to `weight` is the mean of `2 × (prediction−target) × input`. At `weight=1`, the terms are −2 and −8, averaging to −5.
-
-The update is `new parameter = old parameter − learning rate × gradient`. A learning rate of 0.1 gives `1 − 0.1 × (−5) = 1.5`, the value we just tried; loss falls to 0.625.
+The second uses the same data and functions, updates the weight once from 1 and prints `1.5 0.625`.
 
 ```python
 weight = 1.0
@@ -94,20 +175,59 @@ weight -= 0.1 * gradient
 print(weight, mean_squared_error(predict(inputs, weight), targets))
 ```
 
-This does not mean every gradient step reduces loss. A learning rate of 1 jumps to `weight=6` and raises loss to 40. Understanding this one change gives you something concrete to use when reading about learning rates, optimizers, and larger networks.
+If functions, lists and dictionaries are new to you, count how many orders there were for each cup count. Try an empty list too. If you know loops, repeat the gradient calculation, update and print ten times. Recompute the gradient each time. What number do you expect the weight to approach?
 
-## Add five hours: connect the example to larger problems {#next-six}
+</details>
 
-| Additional time | What to do | A place to stop for now |
-| --- | --- | --- |
-| 90 minutes | Try a small MLP forward pass, or start with matrix multiplication | Explain each layer's shapes; backward can be another session |
-| 60 minutes | Read a little [tokenization](../00-foundations/core/tokenization.en.md) and the [attention walkthrough](../00-foundations/transformer-lab.en.md) | Explain text inputs and weighted mixing without implementing a whole network |
-| 60 minutes | Read code, tracing two calls | Find a reproducible bug and explain a fix |
-| 45 minutes | Follow one prediction through [an ML system](../14-production-ml-and-recs/ml-system/README.en.md) | Distinguish data, training, deployment, and evaluation without memorizing every component |
-| 45 minutes | Explain a familiar idea to a friend | Find one unclear step to revisit next time |
+<details class="practice-times" markdown="1">
+<summary>Want more practice? Split these exercises across a few sessions</summary>
 
-Suggested cumulative budget: nine and a half hours. It is a start on connecting code, objectives, models, and systems: keep working with one example, or pick a [track](README.en.md#tracks) and read it stop by stop.
+These estimates count hands-on time. Skip anything you already know.
 
-## How do separate sessions add up? {#keep-going}
+**Predictions and loss (90 minutes)**
 
-If this session covered one gradient step, next time loop the update ten times and print the parameter and loss each time. Guess the result before running it, and stop to check any value that differs from your guess. That makes problems easier to see than switching to a bigger model.
+<div class="compact-table" markdown="1">
+
+| Time | Exercise |
+| --- | --- |
+| 15 minutes | Identify inputs and targets on a receipt. |
+| 25 minutes | Write a function using a dictionary to count orders by cup count. Try empty input too. |
+| 40 minutes | Work through [predictions and loss](#prediction) by hand, then check with code. |
+| 10 minutes | Write down one question to return to next time. |
+
+</div>
+
+**Updating a weight (3 more hours)**
+
+<div class="compact-table" markdown="1">
+
+| Time | Exercise |
+| --- | --- |
+| 60 minutes | Connect [this update](#update) to [linear models](../00-foundations/from-linear-to-neural.en.md). Compare learning rates. |
+| 45 minutes | Explore [tensors and shapes](../00-foundations/pytorch/README.en.md). Which dimension counts orders? Which counts features per order? |
+| 45 minutes | Split orders into training and validation sets. Change one receipt and compare the losses. |
+| 30 minutes | Rewrite the first function you struggled with, without looking. |
+
+</div>
+
+**Larger models and systems (5 more hours)**
+
+<div class="compact-table" markdown="1">
+
+| Time | Exercise |
+| --- | --- |
+| 90 minutes | Multiply two matrices by hand or follow a small neural network (MLP) forward. Label the input and output shapes of each layer. |
+| 60 minutes | Follow a sentence through [tokenization](../00-foundations/core/tokenization.en.md) and [attention](../00-foundations/transformer-lab.en.md). |
+| 60 minutes | Trace two function calls, reproduce a bug and explain your fix. |
+| 45 minutes | Follow one prediction through [an ML system](../14-production-ml-and-recs/ml-system/README.en.md). Separate data, training, serving and evaluation. |
+| 45 minutes | Explain the café example to a friend and note what was hard to explain. |
+
+</div>
+
+</details>
+
+<!-- widget:starter-notes -->
+
+</div>
+
+Or [choose a learning track](README.en.md#tracks) that interests you.

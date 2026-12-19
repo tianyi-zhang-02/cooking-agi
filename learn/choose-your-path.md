@@ -16,7 +16,7 @@
 
 ## 刚开始学：先弄懂一次计算 {#getting-started}
 
-会一点 Python 就能开始。向量和梯度不熟，先读[从线性模型到神经网络](../00-foundations/from-linear-to-neural.md)，不用先学完全部数学。
+没学过机器学习？从[两张咖啡店小票](start-small.md)开始，用纸笔算出第三单要等多久。能说清模型改了哪个数、怎么知道改得好不好，就可以接着看[从线性模型到神经网络](../00-foundations/from-linear-to-neural.md)。
 
 1. [Tokenization](../00-foundations/core/tokenization.md)：一句话怎样变成模型的输入。
 2. [Transformer 图解](../00-foundations/transformer-lab.md)：沿着一小段输入，看 Attention、FFN 和残差怎样接起来。

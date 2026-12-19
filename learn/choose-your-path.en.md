@@ -16,7 +16,7 @@ Skip what you already know. These notes mainly cover ML / LLM and MLE / research
 
 ## Getting started: follow one computation {#getting-started}
 
-A little Python is enough to begin. If vectors and gradients are unfamiliar, start with [linear models and neural networks](../00-foundations/from-linear-to-neural.en.md). You don't need to finish all the math first.
+New to machine learning? Use [two coffee orders](start-small.en.md) to predict the wait for a third. No code needed. Once you can explain which number changed and how to tell if it helped, move on to [linear models and neural networks](../00-foundations/from-linear-to-neural.en.md).
 
 1. [Tokenization](../00-foundations/core/tokenization.en.md): how a sentence becomes model input.
 2. [Transformer walkthrough](../00-foundations/transformer-lab.en.md): follow a short input through attention, FFNs, and residual connections.
