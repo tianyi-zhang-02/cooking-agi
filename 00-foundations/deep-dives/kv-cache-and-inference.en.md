@@ -2,15 +2,41 @@
 
 [中文](kv-cache-and-inference.md) · **English**
 
-> Last reviewed: 2026-10 · Prerequisites: [Multi-head attention](../core/multi-head-attention.en.md), [Decoder-only](../core/decoder-only.en.md)
+During [training](training-step.en.md) we could uncover the receipt to check the next word. Now a customer is actually typing. They enter `two | iced | lattes` and the app suggests “to go.”
 
-The model has just generated a token. To predict the next one, it still needs the conversation so far. Does it have to run all those earlier tokens through the network again?
+## Is “to go” in the cache yet? {#coffee-order}
 
-Each layer can keep the keys and values it already computed. That store is the **KV cache**. It saves computation, but longer conversations leave more data to store and read. A three-token prompt is enough to see what goes into the cache and, eventually, how many requests can fit on one GPU.
+Freeze the screen. **Four pieces of text are visible. How many positions are in the cache?** Count each piece, including “to go,” as one token. We haven’t fed the suggestion back into the model yet.
+
+<!-- widget:coffee-receipt -->
+
+<details markdown="1">
+<summary>Separate what’s on the screen from what the model has read</summary>
+
+Just **3 positions**. Reading “lattes” gave the model enough information to suggest “to go.” Choosing a token and reading it are two different steps.
+
+Recall [multi-head attention](../core/multi-head-attention.en.md): a new position compares its query to keys and uses the resulting weights to mix values. Each layer can keep the keys and values it computed for the first three positions. Those saved keys and values are the **KV cache**.
+
+To continue, feed in just “to go.” Only now do we compute its keys and values, bringing the cache to 4 positions per layer. We still read the previous three positions, but we don’t have to compute them again.
+
+</details>
+
+**Try it:** Start with three input tokens and generate two more. Just after you pick the second one, before feeding it back, how many positions are cached?
+
+<details markdown="1">
+<summary>Count the positions, then count the work we saved</summary>
+
+There are **4 cached positions**. Without a cache, two forward passes process 3 positions and then 4, for a total of 7. With a cache it’s 3 plus 1, or 4. We skipped work such as projections and feed-forward layers for three old positions. The new position still reads the history, so the counts alone don’t tell us the speedup.
+
+</details>
+
+We started by estimating a wait from a cup count. Then we split an order into tokens, used attention to read the prefix, scored predictions against the receipt and reused past work to generate the next token. Try drawing that receipt and marking **which position makes a prediction, which token is the target and which positions are cached**. [Revisit any of the five lessons.](../../learn/start-small.en.md#keep-going)
+
+Below we’ll label the tokens with letters and work out how much memory we need. For a refresher on why positions can only see the past and themselves, see [Decoder-only](../core/decoder-only.en.md).
 
 ## Start with three input tokens
 
-Let `[A, B, C]` stand for three input tokens. During prefill, the model processes all three positions in parallel and uses the output at C to predict D. Each decode step then takes the token sampled in the previous step. Watch D in the table: when do we know its identity, and when do its keys and values enter the cache?
+Let `[A, B, C]` stand for “two,” “iced” and “lattes,” with D for “to go.” During prefill, the model processes all three positions in parallel and uses the output at C to predict D. Each decode step then takes the token sampled in the previous step. Watch D in the table: when do we know its identity, and when do its keys and values enter the cache?
 
 | Phase | Tokens supplied this time | Per-layer cache after processing | Prediction |
 | --- | --- | --- | --- |

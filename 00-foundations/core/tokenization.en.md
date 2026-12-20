@@ -4,11 +4,43 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-The same sentence can cost more at inference with a different tokenizer. One might keep `playing` whole while another splits it into `play` and `ing`. That's one extra position to process and, in a decoder with a KV cache, one more set of keys and values to store.
+The café’s wait-time model took a number: how many cups? Now we want to autocomplete an order. A customer types “two iced” and the app suggests “lattes.” **How does the model read those words?**
 
-## The model receives token IDs {#the-model-receives-token-ids}
+## Look up the words on the receipt {#coffee-order}
 
-The tokenizer hands the model a list of integers. Each integer points to a row in the embedding table. The network works with the vector in that row, not the numerical value of the ID.
+Imagine a very short menu. A **tokenizer** splits the text into pieces called **tokens**. Give each piece an integer, its **token ID**. Here’s a tiny vocabulary with a pair of numbers for each entry.
+
+<div class="compact-table" markdown="1">
+
+| Piece | ID | Two numbers |
+| --- | --- | --- |
+| two | 12 | [1, 0] |
+| iced | 7 | [0, 1] |
+| hot | 8 | [0, −1] |
+| lattes | 31 | [1, 1] |
+
+</div>
+
+Split the order into `two | iced | lattes`. The IDs are `[12, 7, 31]`. The ID for “two” is 12, but nobody ordered twelve coffees. **An ID is just a row number.** The model looks up that row in an **embedding table** and does arithmetic on the list of numbers it finds there, called a **vector**.
+
+**Make those lattes hot instead.** Which ID changes? Which of the three vectors do you have to look up again?
+
+<!-- widget:coffee-receipt -->
+
+<details markdown="1">
+<summary>Check the order for “two hot lattes”</summary>
+
+The IDs are now `[12, 8, 31]`. Only the middle row changes, from `[0, 1]` to `[0, −1]`. Three rows of two numbers give us a `3 × 2` matrix.
+
+We made up the split, IDs and numbers for this exercise, leaving spaces implicit. Real models learn their embeddings. You shouldn’t expect to find a single coordinate for temperature. At lookup time, “lattes” has the same vector in both orders. The model can distinguish the two uses once it takes the earlier words into account.
+
+</details>
+
+**Try a different split.** Suppose “lattes” becomes “lat” and “tes.” Each row still holds two numbers. How many rows do you need now? If you got four, [see what attention can read at “iced”](multi-head-attention.en.md). To find out why a tokenizer might split a word, keep reading.
+
+## Each token takes up a position {#the-model-receives-token-ids}
+
+Keep `playing` whole and you get one ID, so you look up one row. Split it into `play` and `ing` and you look up two. The word on the screen hasn’t changed, but the model has an extra position to process. A decoder with a KV cache also has another set of keys and values to store.
 
 ## Step 1: how text is split into tokens {#step-1-how-text-is-split-into-tokens}
 

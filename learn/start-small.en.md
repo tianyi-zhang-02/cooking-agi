@@ -138,7 +138,9 @@ Maybe a latte takes longer than a drip coffee. To use that difference, record th
 
 ### Where to pick up next time {#keep-going}
 
-Open the first section for code. If you’d rather keep reading, see [what happens when one weight isn’t enough](../00-foundations/from-linear-to-neural.en.md).
+Open the first section below to try the code, or start the next note to [find out why the third cup added just one minute](../00-foundations/from-linear-to-neural.en.md).
+
+You can also [follow one receipt through five short exercises](../00-foundations/from-linear-to-neural.en.md#coffee-receipt). Start by adjusting a wait time, then see how a model completes “two iced” with “lattes.” Use the link at the bottom right of the receipt to keep going, or scroll down for the math.
 
 <div markdown="1">
 

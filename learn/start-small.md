@@ -138,7 +138,9 @@
 
 ### 下次接着做什么 {#keep-going}
 
-想看代码就展开第一项。只想读懂原理，可以直接看[从线性模型到神经网络](../00-foundations/from-linear-to-neural.md)，看看一个参数不够用时怎么办。
+想写点代码，展开下面第一项就能试。想知道[第三杯为什么只多等了一分钟](../00-foundations/from-linear-to-neural.md)，可以从头读下一篇。
+
+也可以[拿这张小票做五个小练习](../00-foundations/from-linear-to-neural.md#coffee-receipt)。先调一次等待时间，再看模型怎么把「两杯冰」补成「两杯冰拿铁」。点小票右下角就能接着做下一步，往下读可以看完整推导。
 
 <div markdown="1">
 

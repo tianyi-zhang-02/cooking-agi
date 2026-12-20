@@ -20,8 +20,8 @@ zh = "CE 梯度为何是 p−y，L1 为何得到精确的零，BLUE 为何不要
 en = "Why the CE gradient is p − y, L1 gives exact zeros, and BLUE needs no normality"
 
 ["00-foundations/from-linear-to-neural.md"]
-zh = "XOR 上同样 33 个参数：不加激活准确率 50%，加一个 ReLU 就到 100%"
-en = "On XOR, the same 33 parameters score 50% without an activation and 100% with one ReLU"
+zh = "从三张咖啡小票看 ReLU 怎样让直线拐弯，再用 XOR 手算反向传播"
+en = "Fit three coffee orders with ReLU, then work through backpropagation on XOR"
 
 ["00-foundations/core/embeddings-and-similarity.md"]
 zh = "向量的意思来自训练时谁被拉近；同一查询，点积选 (2,2)，余弦却选 (1,0)"
@@ -48,8 +48,8 @@ zh = "更新 diag(6,2)：按范数缩放仍是 3:1，Muon 正交化后变成 1:1
 en = "Scaling the update diag(6,2) keeps 3:1; Muon's orthogonalization makes it 1:1"
 
 ["00-foundations/deep-dives/training-step.md"]
-zh = "SEP 处的输出预测“答案”：logits 错开一位对齐，三种 mask 各管一件事"
-en = "The output at SEP predicts the answer: shift by one, and what three masks each do"
+zh = "用两次点单补全算交叉熵，再把预测错开一位对齐，分清三种 mask"
+en = "Score two predictions, align the targets and distinguish the three training masks"
 
 ["00-foundations/core/recurrent-models.md"]
 zh = "隔 50 步，普通 RNN 的梯度剩约 2.9×10⁻⁹，forget 为 0.99 的 LSTM 剩 0.61"

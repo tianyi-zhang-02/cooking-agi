@@ -2,9 +2,38 @@
 
 [中文](multi-head-attention.md) · **English**
 
-Treat “Cats / love / naps” as three tokens. During training, all three are in the input. At “love,” the model has to predict the next token without peeking at “naps.”
+The customer has typed “two iced.” Maybe the next word is “lattes.” Maybe it’s “coffees.” What can the model use to make that guess?
 
-The causal mask hides “naps.” Here’s how two attention heads might split the weight between the other two words:
+## At “iced,” keep “lattes” out of sight {#coffee-order}
+
+Take the split from [the tokenizer example](tokenization.en.md): `two | iced | lattes`. Training gives the model the whole order, but at “iced” it has to hide “lattes.” **Two attention heads can read the same two positions and give them different weights.**
+
+<figure class="head-split">
+  <div><b>Head A</b><span>two 75%</span><span>iced 25%</span></div>
+  <div><b>Head B</b><span>two 25%</span><span>iced 75%</span></div>
+  <figcaption>Each row adds up to 100%. Neither head gives any weight to the hidden word “lattes.”</figcaption>
+</figure>
+
+Remember the two rows we looked up? We got `[1, 0]` for “two” and `[0, 1]` for “iced.” Turn each row into one number: multiply the first entry by 2 and the second by 4, then add. For “two” we get `1 × 2 + 0 × 4 = 2`. For “iced” we get `0 × 2 + 1 × 4 = 4`. These are the **values** the heads will mix.
+
+Using the weights in the diagram, head A gets `0.75 × 2 + 0.25 × 4 = 2.5`. **Will head B land closer to 2 or to 4?**
+
+<!-- widget:coffee-receipt -->
+
+<details markdown="1">
+<summary>Check both heads. What does that 75% mean?</summary>
+
+Head B gets `0.25 × 2 + 0.75 × 4 = 3.5`, closer to 4. Put the results side by side to get `[2.5, 3.5]`. The network can now use both.
+
+We used the vectors we looked up, not the IDs 12 and 7. Both heads used the same multipliers here so we could see the effect of changing just the percentages. In a trained model, each head can learn its own multipliers and produce different values.
+
+The 75% tells you how much weight one head gave one position. To get the probability of “lattes,” the model still has to score the whole vocabulary at the output.
+
+</details>
+
+Can you explain why “lattes” gets zero attention even though it’s the word we want to predict? [Next, score that prediction.](../deep-dives/training-step.en.md) Or stay here to work out where the 75% comes from. We’ll use two numbers per token instead of one.
+
+Take three tokens again: “Cats / love / naps.” Just like “iced,” “love” is in the second position. The causal mask hides the third. Keep the same proportions:
 
 <figure class="head-split">
   <div><b>Head A</b><span>Cats 75%</span><span>love 25%</span></div>

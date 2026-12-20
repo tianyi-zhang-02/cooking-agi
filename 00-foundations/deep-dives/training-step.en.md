@@ -4,11 +4,59 @@
 
 > Reading time: about 6 minutes · Last reviewed: 2026-10
 
-An architecture diagram may be clear while the roles of `labels`, `mask`, and `backward` in training code are still confusing. Follow one batch: **which tokens provide context, which get scored, and which parameters change?**
+The customer typed “two iced.” In the [attention example](../core/multi-head-attention.en.md), 75% was the weight one head gave “two.” Now we want a different number: the probability the model assigned to the word the customer actually typed next.
 
-Start with [Decoder-only](../core/decoder-only.en.md). The theory of training versus generation is covered in [language-model objectives](language-model-objective.en.md).
+## Which row predicts “lattes”? {#coffee-order}
+
+Take the full order, `two | iced | lattes | to go`. Each piece counts as one token in our toy vocabulary, including “to go.” The customer supplied “two iced,” so we’ll score only the last two predictions. Cover “lattes” and “to go” on the receipt before you make the first prediction.
+
+<!-- widget:coffee-receipt -->
+
+<details markdown="1">
+<summary>Uncover the receipt one piece at a time</summary>
+
+Stop at “iced” and predict “lattes.” Then show the model the actual word “lattes” and have it predict “to go.” Even if it guessed “coffees,” we still give it “lattes” for the next prediction. Training on the actual prefix this way is called **teacher forcing**.
+
+<div class="compact-table" markdown="1">
+
+| Read through | Predict | Probability of target |
+| --- | --- | --- |
+| iced | lattes | 0.50 |
+| lattes | to go | 0.25 |
+
+</div>
+
+The model gave the right answer less probability on the second row. That should cost more. **Cross-entropy** turns the probability $p$ of the correct token into $-\ln p$. If logarithms are new to you, start with this: a probability of 1 costs nothing, and lower probabilities cost more.
+
+The two losses are about 0.693 and 1.386. We divide by 2 because we scored two targets. Using the unrounded numbers, the average is **1.040**:
+
+$$
+\begin{aligned}
+L&=\frac{-\ln(0.5)-\ln(0.25)}{2}\\
+ &\approx 1.040.
+\end{aligned}
+$$
+
+</details>
+
+**What actually changes?** Take the prediction of “lattes.” The model gives each vocabulary entry a raw score, or **logit**. Softmax converts the scores into probabilities. Raising the score for the correct word, with the rest fixed, lowers the loss.
+
+<details markdown="1">
+<summary>Follow the 0.50 through one update</summary>
+
+The model gave “lattes” a probability of 0.50. Its target is 1. From [the earlier derivation](../from-linear-to-neural.en.md#connecting-to-the-transformer), the gradient of this prediction’s loss with respect to that score is $0.50-1=-0.50$. Averaging the two losses scales this contribution to $-0.25$.
+
+Imagine a bias that affects only this one score at this one position. With a learning rate of 0.1, plain gradient descent would increase it by $0.1\times0.25=0.025$. That changes the **score**. It doesn’t change the probability directly to 0.525. Real parameters are often shared, so we sum contributions from other positions too.
+
+</details>
+
+Cover “lattes” on the receipt. Can you explain why we check the row for “iced,” and why we still need the unscored prompt “two iced”? If so, [try completing an order without the receipt](kv-cache-and-inference.en.md).
+
+Below, follow those predictions into a training batch. On a first pass, match the `labels` and `mask` to the rows of the table. For the architecture, see [Decoder-only](../core/decoder-only.en.md). For training versus generation, see [language-model objectives](language-model-objective.en.md).
 
 ## Align each prediction with its target
+
+Replace “two iced” with a question and shorten the completion to a single answer token. Add a beginning marker (BOS), a separator (SEP), an end marker (EOS) and padding (PAD). This time we’ll score EOS too, so the model can practice when to stop.
 
 Use the invented sequence `[BOS, question, SEP, answer, EOS, PAD]`, with each word treated as one teaching token. The output at position 2, `SEP`, predicts the answer at position 3—not itself.
 
@@ -43,7 +91,7 @@ flowchart TD
     E --> F["Clear gradients for the next step"]
 ```
 
-Cross-entropy takes logits, not probabilities from a manually applied softmax. A common token-average objective with $M$ valid targets is:
+In the diagram, $B$ counts sequences, $T$ is the padded length and $V$ is the vocabulary size. Each position produces $V$ scores. Pass the logits straight to the cross-entropy loss function without applying softmax first. For $M$ scored targets, the two-term average from the receipt becomes:
 
 $$L=\frac{1}{M}\sum_{b,t}m_{b,t}\left[-\log p_\theta(x_{b,t}\mid x_{b,<t})\right],\qquad M=\sum_{b,t}m_{b,t}.$$
 

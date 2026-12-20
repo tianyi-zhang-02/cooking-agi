@@ -1536,6 +1536,33 @@ def starter_notes_html(page) -> str:
     return f'<details class="home-start"><summary>{label}</summary><ol>{"".join(links)}</ol></details>'
 
 
+def coffee_receipt_html(page) -> str:
+    route = topics.DATA["start"]
+    position = route.index(note_source(page))
+    labels = (("读懂小票", "Read the order"), ("看注意力", "Attention"), ("给预测打分", "Score it"),
+              ("看缓存", "KV cache"), ("回到清单", "Reading list"))
+    if position + 1 < len(route):
+        destination = md_link(page, route[position + 1]) + "#coffee-receipt"
+    else:
+        destination = md_link(page, "learn/start-small.md") + "#keep-going"
+    zh = page.lang == "zh"
+    name = "两杯冰拿铁" if zh else "Two iced lattes"
+    kind = "外带" if zh else "To go"
+    label = "咖啡店练习" if zh else "Café exercise"
+    action = labels[position][0 if zh else 1]
+    return (f'<div class="coffee-exercise"><span id="coffee-receipt"></span>'
+            f'<div class="coffee-slip" data-coffee="{Path(route[position]).stem}" role="group" aria-label="{label}" hidden>'
+            '<div class="coffee-head">'
+            f'<span class="coffee-cups" aria-hidden="true"></span><div>{name}<small>{kind}</small></div>'
+            f'<span class="coffee-number">{position + 1:02} / {len(route):02}</span></div>'
+            '<div class="coffee-work" aria-live="polite" aria-atomic="true">'
+            '<div class="coffee-title"></div><div class="coffee-parts"></div>'
+            '<div class="coffee-ratio" aria-hidden="true" hidden></div>'
+            '<div class="coffee-math"></div><div class="coffee-hint"></div></div>'
+            '<div class="coffee-foot"><button type="button"></button>'
+            f'<a href="{html.escape(destination)}">{action} →</a></div></div></div>')
+
+
 def home_html(page) -> str:
     """Render the topic shelves and keep the existing examples, updates and bookmark targets."""
     lang = "zh" if page.lang == "zh" else "en"
@@ -1646,7 +1673,8 @@ def shape_sections(body: str, page) -> tuple:
     """One line under each section heading (site/glance), reference lists marked so they are not numbered,
     and a closing reading list moved out of the body: it shows in the note's ending (page_nav_html)."""
     zh = page.lang == "zh"
-    lines = {} if is_study_route(page) else glance_of(page).get("lines", {})
+    outline_only = is_study_route(page) or note_source(page) in topics.DATA["start"]
+    lines = {} if outline_only else glance_of(page).get("lines", {})
     related, removed = "", None
     for match in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body):
         if not FURTHER_HEADING.match(strip_tags(match.group(2)).strip()):
@@ -1769,6 +1797,7 @@ def topic_index_html(page) -> str:
 
 DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index_html, "topic-catalog": topic_catalog_html,
                    "starter-notes": starter_notes_html,
+                   "coffee-receipt": coffee_receipt_html,
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
                    "area-index": lambda page: f'<div class="area-band">{area_index_html(page, "area-index-title")}</div>',
@@ -3565,6 +3594,8 @@ def assemble(page, sections, nav, built, template):
     description = share_description(page) or site["tagline_zh" if zh else "tagline_en"]
     has_learning_views = learning_views.supports(page, ROOT)
     content = figures.tag(learning_views.render(page.lang, page.body)) if has_learning_views else page.body
+    if 'class="coffee-slip"' in content:
+        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/coffee.css?v={built}">\n<script defer blocking="render" src="{prefix}static/coffee.js?v={built}"></script>\n</head>')
     if has_learning_views or 'class="concept-plot"' in content:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/concept-plots.css?v={built}">\n</head>')
     if 'class="concept-plot"' in content:

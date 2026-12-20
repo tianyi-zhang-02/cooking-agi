@@ -2,61 +2,159 @@
 
 [中文](from-linear-to-neural.md) · **English**
 
-Place four points at the corners of a square and give opposite corners the same label. No single line separates the classes. Stacking linear layers alone does not help: they still compose into one linear transform. We use this XOR example to see how nonlinear hidden layers change the representation.
+At [the café from the first lesson](../learn/start-small.en.md#next-six), one coffee took 2 minutes, two took 4 and three took **5**. At 2 minutes per cup, our model got the first two orders right and overestimated the third by a minute.
 
-## The structure first: hidden layers learn features, a linear head reads them out {#a-linear-models-decision-boundary-is-always-a-hyperplane}
+Try lowering the estimate to 1.8 minutes per cup. Three coffees now come out to 5.4 minutes. Closer! But the first two estimates just changed to 1.8 and 3.6. **Can we fix the third estimate without touching the first two?**
 
-Start with a common classification network: **hidden layers learn features, and a linear classification head reads them out**. With a sigmoid for binary classification, this resembles logistic regression on learned features. It is a useful view for this chapter, not a required output structure for every neural network.
+## Count the extra cups separately {#coffee-order}
 
-This page goes from least squares to backpropagation. Each main step comes with its formula; logistic regression and the two-layer network each get a NumPy-only Python implementation.
+Going from one cup to two added 2 minutes. Going from two to three added just 1. A straight line can only add the same amount for every extra cup. Even a fixed allowance for setup won’t change that.
 
-## Linear regression: the decision boundary can only be a hyperplane {#linear-regression-the-decision-boundary-can-only-be-a-hyperplane}
+Add a column to each receipt: how many cups are there **beyond the first two**? Write 0 for the first two orders and 1 for the third. Start at 2 minutes per cup, then subtract a minute for every cup in that new column.
+
+<div class="compact-table" markdown="1">
+
+| Cups | Before | Minus | After |
+| --- | --- | --- | --- |
+| 1 | 2 | 0 | 2 |
+| 2 | 4 | 0 | 4 |
+| 3 | 6 | 1 | 5 |
+
+</div>
+
+**What would you quote for four coffees?** Write out the fourth row before you look.
+
+<details markdown="1">
+<summary>Check the fourth row. Why doesn’t one cup get an extra minute?</summary>
+
+Four cups start at 8 minutes. Two are extra, so our estimate is **6 minutes**. We don’t have a fourth receipt yet to tell us whether that’s right.
+
+For one cup, subtracting 2 gives −1. But the fewest extra cups you can have is zero. Replace negative numbers with zero and keep positive numbers as they are. In symbols, $\operatorname{ReLU}(z)=\max(0,z)$.
+
+</details>
+
+The operation that clips negative numbers to zero is called **ReLU**. Call the cup count $x$. Halfway through the calculation we have two numbers: all the cups, $h_1$, and the extra cups, $h_2$. Together they form a **hidden layer** with two units. Cup counts can’t be negative, so ReLU leaves the first count alone.
+
+$$
+\begin{aligned}
+h_1 &= \operatorname{ReLU}(x), \\
+h_2 &= \operatorname{ReLU}(x-2), \\
+\hat t &= 2h_1-h_2.
+\end{aligned}
+$$
+
+The **output layer** on the last line turns the two counts into minutes. For three cups the hidden layer gives us $(3,1)$, so the estimate is $2\times3-1=5$. The last line is still a weighted sum. The bend at two cups comes from the second unit: only beyond that point does it start contributing.
+
+**Wait, didn’t we pick all those numbers ourselves?** We did. So far, the machine hasn’t learned anything. Let’s change the last line to $2h_1+w h_2$ and let the model adjust $w$. If we start at zero, which way should $w$ move after we see the third receipt?
+
+<!-- widget:coffee-receipt -->
+
+<details markdown="1">
+<summary>Take one gradient step, just as in the first lesson</summary>
+
+For three cups, $h_2=1$. We quoted 6 minutes and the customer waited 5, so we want a smaller $w$. Using just this order and squaring the error gives us
+
+$$
+\begin{aligned}
+L(w)&=(6+w-5)^2\\
+    &=(1+w)^2,\\
+L'(w)&=2(1+w).
+\end{aligned}
+$$
+
+At $w=0$ the gradient is 2. With a learning rate of 0.25, one step gives $w=0-0.25\times2=-0.5$. Our estimate drops from 6 to 5.5 minutes, and the loss from 1 to 0.25. For the first two orders $h_2$ is zero, so it contributes nothing no matter what $w$ is.
+
+We’ve learned a weight, but we still chose where the line bends. Write $h_2$ as $\operatorname{ReLU}(ax+b)$ and let training adjust $a$ and $b$ too. Now the bend can move. Where it ends up depends on the data and how we train.
+
+</details>
+
+We’ve just used the third order to change the model. **Try explaining two things:** Why didn’t changing $w$ affect the first two orders? Why do we need fresh receipts to test our new rule?
+
+Ready to move on? [Next, give the model the words “two iced lattes.”](core/tokenization.en.md) For a closer look at how a network learns where to bend, stay here. We’ll start with a line and work up to four points you can explore in an interactive plot.
+
+## What does each layer do? {#a-linear-models-decision-boundary-is-always-a-hyperplane}
+
+For the three-coffee order, the hidden layer reported “three cups total, one extra.” Feed those same two numbers into different output layers and you can answer different questions.
+
+- “How many minutes will it take?” calls for a number. That’s **regression**. Our weighted sum gave us 5 minutes.
+- “Will it take more than 5 minutes?” calls for a decision. That’s **classification**. A linear head followed by a sigmoid can estimate the probability. This amounts to logistic regression on the features the hidden layer learned.
+
+We’ll work out the regression fit first, then see why classification calls for a different loss. Both the logistic regression and the two-layer network have NumPy implementations below.
+
+## What can a straight line fit? {#linear-regression-the-decision-boundary-can-only-be-a-hyperplane}
+
+Allow $b$ minutes for setup and $w$ minutes per coffee. The estimate is $wx+b$, where $b$ is the **bias**. If you also know how many of the coffees are lattes, give that count its own weight. Collect the $n$ inputs in a column $\mathbf{x}$ and the matching weights in $\mathbf{w}$. Here $\hat y$ stands for the estimated wait:
 
 $$\hat{y} = \mathbf{w}^\top \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b, \qquad \mathbf{x}, \mathbf{w} \in \mathbb{R}^n$$
 
-With squared loss $\mathcal{L} = \frac{1}{2}\sum_k (y_k - \hat y_k)^2$, absorb the bias into $\mathbf{w}$ (append a constant 1 to $\mathbf{x}$). When $X$ has full column rank, setting the gradient to zero gives:
+Write one row per order and stack them into a matrix $X$. Add a column of ones so the bias $b$ can be the last weight. For our three receipts the first column holds cup counts, and $\mathbf y$ holds the actual waits:
 
-$$\nabla_{\mathbf{w}}\mathcal{L} = X^\top(X\mathbf{w} - \mathbf{y}) = 0 \;\Longrightarrow\; \hat{\mathbf{w}} = (X^\top X)^{-1} X^\top \mathbf{y}$$
+$$
+X=\begin{bmatrix}1&1\\2&1\\3&1\end{bmatrix},\quad
+\mathbf y=\begin{bmatrix}2\\4\\5\end{bmatrix}.
+$$
+
+<details markdown="1">
+<summary>Which straight line gives the smallest sum of squared errors?</summary>
+
+Take the squared loss $\mathcal{L} = \frac{1}{2}\sum_k (y_k - \hat y_k)^2$. This rescales the mean squared error from the first lesson by a constant, so the best fit is unchanged. Multiply each error by the corresponding features and sum over orders. Writing that sum as a matrix product and setting the gradient to zero gives the least-squares solution when $X$ has full column rank:
+
+$$
+\begin{gathered}
+\nabla_{\mathbf w}\mathcal L = X^\top(X\mathbf w-\mathbf y),\\
+X^\top(X\mathbf w-\mathbf y) = 0,\\
+X^\top X\mathbf w = X^\top\mathbf y,\\
+\hat{\mathbf w} = (X^\top X)^{-1}X^\top\mathbf y.
+\end{gathered}
+$$
+
+For these three receipts the equations are $14w+6b=25$ and $6w+3b=11$. Subtract twice the second equation from the first to get $2w=3$. That gives $w=1.5$ and $b=2/3$. Unlike the first lesson, we’re free to choose a nonzero bias.
+
+We’d quote about 2.17, 3.67 and 5.17 minutes. Even the best straight line has to compromise. It can’t pass through all three points.
 
 With linearly dependent features, $X^\top X$ is singular; a pseudoinverse gives the minimum-norm solution. In code, use a QR / SVD least-squares solver rather than explicitly computing the inverse.
 
-Used as a classifier, its decision surface is
+</details>
+
+Now suppose the till only needs to warn customers if the wait is likely to exceed 5 minutes. That’s a yes-or-no question, or **binary classification**. Subtract 5 from our estimate, absorbing the constant into the bias. Show the warning for a positive score. The boundary sits at zero:
 
 $$\{\mathbf{x} : \mathbf{w}^\top \mathbf{x} + b = 0\}$$
 
-a **hyperplane**: a line in two dimensions, a plane in three.
+With cup count alone, the boundary is a point on a number line. Add the number of orders in the queue and it becomes a straight line. With three inputs it’s a plane. The general term is **hyperplane**.
 
-The only shape a linear model can draw is a hyperplane.
+A line predicts the same change for every extra cup. Threshold a linear score and the boundary is flat in those features.
 {: .keypoint }
 
 ## Is it still linear once you add interaction terms? {#is-it-still-linear-once-you-add-interaction-terms}
 
-This is easy to get tangled in, because “linear” has two meanings.
+A barista might steam milk for several lattes at once. An extra cup might then take a different amount of time for lattes than for black coffee. Let $x_1$ be the cup count and let $x_2$ be 1 for an all-latte order and 0 for black coffee. Give the model a third input, $x_1x_2$:
 
 $$\hat{y} = w_1 x_1 + w_2 x_2 + w_3 \underbrace{x_1 x_2}_{\text{interaction term}} + b$$
 
-- **Linear in the parameters**: $\hat y$ is a linear function of $\mathbf{w}$, so a statistics course still calls it linear regression, and the closed form above still applies.
-- **Linear in the inputs**: no longer. Setting $\hat y = 0$ gives a hyperbola, not a line.
+For black coffee an extra cup adds $w_1$ minutes. For lattes it adds $w_1+w_3$. So what exactly do we mean by “linear”?
+
+- **In the parameters:** compute the three columns first and take a weighted sum. This is still linear regression. The same closed form applies if the design matrix has full column rank.
+- **In the original inputs:** when $w_3\ne0$, multiplying the inputs together takes us beyond an affine map. If both inputs are continuous, the zero contour is usually a hyperbola, though it can reduce to two intersecting lines.
 
 What happened? You have hand-built a feature map
 
 $$\phi(x_1, x_2) = (x_1,\; x_2,\; x_1 x_2)$$
 
-that sends two-dimensional points into three dimensions, separates them there with a **hyperplane**, and becomes a curve when projected back onto the original plane. An $x^2$ term gives you a parabola; $x_1^2 + x_2^2$ gives you a circle. Polynomial regression and kernel SVMs follow the same idea: **fix a $\phi$ first, then use a linear boundary.**
+In these three coordinates the boundary is a plane. Substitute the product back in and the boundary can curve in the original two coordinates. A squared term can give a parabola, and $x_1^2+x_2^2$ can give a circle. Polynomial regression and kernel SVMs share this idea: **choose a feature map, then take a linear combination**.
 
-The catch is that you have to guess $\phi$ yourself.
+We came up with both “extra cups” and “cup count times drink type” ourselves. Can a model learn useful combinations? First let’s see how far we get by changing only the output.
 
-## Sigmoid changes the form of the output, not the expressive power {#sigmoid-changes-the-form-of-the-output-not-the-expressive-power}
+## Does turning a score into a probability move the boundary? {#sigmoid-changes-the-form-of-the-output-not-the-expressive-power}
 
 Compute the same linear score first, then squash it into a probability:
 
 $$z = \mathbf{w}^\top \mathbf{x} + b, \qquad \sigma(z) = \frac{1}{1 + e^{-z}}$$
 
-**The decision boundary is still a hyperplane**: $\sigma(z) = 0.5 \iff z = 0 \iff \mathbf{w}^\top\mathbf{x} + b = 0$. The sigmoid is monotone, so it cannot change the shape of that surface; it only translates *distance from the surface* into a probability.
+For the five-minute warning, we can learn a classification score $z$ directly and use sigmoid to estimate the probability of a long wait. **At a threshold of 0.5 the boundary stays put**: $\sigma(z)=0.5\iff z=0$. Any other fixed threshold between 0 and 1 just picks a different level set. We still need fresh orders to check how well calibrated the estimates are.
 
 ### So what does the sigmoid actually fix? {#so-what-does-the-sigmoid-actually-fix}
 
-An **optimization** problem. Suppose we skip the sigmoid and fit 0/1 labels with MSE on the raw score. A point with $\mathbf{w}^\top\mathbf{x} = 100$ and label 1 is classified correctly, yet its residual is 99. The resulting large gradient moves the decision surface toward that point. **Already-correct points can still dominate training.**
+It depends on the loss. Suppose we skip sigmoid and fit 0/1 labels with mean squared error on the raw score. An example with $z=100$ and label 1 is classified correctly, yet its residual is 99. **Already-correct examples can still dominate training.**
 
 Switch to sigmoid + cross-entropy:
 
@@ -110,7 +208,7 @@ def fit_logistic(X, y, lr=0.1, steps=2000):
     return w, b
 ```
 
-## Four common functions: all of them “transform numbers”, but their roles are entirely different {#four-common-functions-all-of-them-transform-numbers-but-their-roles-are-entirely-different}
+## Where do the four functions belong? {#four-common-functions-all-of-them-transform-numbers-but-their-roles-are-entirely-different}
 
 $$
 \boxed{
@@ -129,7 +227,7 @@ $$
 | ReLU | elementwise | $[0,\infty)$ | no | $\mathbf 1[x>0]$ (a conventional subgradient at $x=0$) | hidden-layer nonlinearity |
 | Tanh | elementwise | $(-1,1)$ | no | $1-\tanh^2(x)$ | RNN state, LSTM candidate |
 
-The most important distinction is not what the output looks like but **whether entries compete**. Sigmoid, ReLU, and Tanh compute each entry independently. Every Softmax output depends on the whole input vector, so increasing one logit changes the relative probabilities of the other classes.
+A coffee can have both extra milk and less ice. Two sigmoids can give each option its own probability. A cup size is different: if we have to pick small, medium or large, softmax divides 100% among the three. Sigmoid, ReLU and tanh process entries individually. Softmax looks at the whole group of scores.
 
 <details class="interview" markdown="1">
 <summary>Sigmoid: when should one logit be read as a probability or a gate?</summary>
@@ -216,17 +314,21 @@ Vanilla Transformer FFN    → ReLU; modern models mostly use GELU / SiLU / SwiG
 Sigmoid compresses each input independently, Softmax normalizes a set of scores into probabilities, ReLU sets negative values to zero, and Tanh compresses signed states into $(-1,1)$.
 {: .keypoint }
 
-## What a neural network really adds: learning $\phi$ {#what-a-neural-network-really-adds-learning-phi}
+## How does a hidden layer learn features? {#what-a-neural-network-really-adds-learning-phi}
+
+In the classifier above we chose the input features ourselves. Now let the network transform those inputs before we fit a classifier:
 
 $$\mathbf{h} = \phi(W_1 \mathbf{x} + \mathbf{b}_1), \qquad \hat{y} = \sigma(\mathbf{w}_2^\top \mathbf{h} + b_2)$$
 
-Here $W_1 \in \mathbb{R}^{m \times n}$, $\mathbf{h} \in \mathbb{R}^m$, and $\phi$ is an elementwise activation function. The second expression is just logistic regression, with $\mathbf{h}$ in place of $\mathbf{x}$ as its input.
+In the café example, $W_1$ had two rows, each containing 1. The biases were 0 and −2, and the activation was ReLU. For a wait in minutes we stopped at a weighted sum. To predict a yes-or-no outcome we add a sigmoid.
+
+More generally, $W_1\in\mathbb R^{m\times n}$ maps $n$ inputs to $m$ units, whose outputs make up $\mathbf h\in\mathbb R^m$. Here $\phi$ is the elementwise activation. The entire hidden layer produces the learned features, and the final step is logistic regression on those features.
 
 **$\phi$ cannot be left out.** Remove it and:
 
 $$W_2(W_1\mathbf{x}) = (W_2 W_1)\mathbf{x} = W'\mathbf{x}$$
 
-A composition of linear maps is still a linear map. It makes no difference how many layers you stack: the whole network collapses back to logistic regression.
+With biases, the combined bias is $W_2\mathbf b_1+\mathbf b_2$. The stack still reduces to one affine map. Put a sigmoid at the end and we’re back to logistic regression.
 
 ### Backpropagation is the chain rule {#backpropagation-is-the-chain-rule}
 
@@ -236,7 +338,11 @@ $$\frac{\partial \mathcal{L}}{\partial \mathbf{w}_2} = \delta_2\, \mathbf{h}, \q
 
 $$\boldsymbol{\delta}_1 = \underbrace{(\delta_2\, \mathbf{w}_2)}_{\text{error sent back}} \odot \underbrace{\phi'(\mathbf{z}_1)}_{\text{gate of the activation}}, \qquad \frac{\partial \mathcal{L}}{\partial W_1} = \boldsymbol{\delta}_1 \mathbf{x}^\top$$
 
-$\odot$ is the elementwise product. For ReLU, $\phi'(z) = \mathbb{1}[z > 0]$ — the gradient either passes through unchanged or is cut off completely. That is all there is to it.
+$\odot$ multiplies matching entries. The ReLU derivative is 1 for positive inputs and 0 for negative inputs. At zero it’s undefined; the code uses 0. For a single coffee, the second unit saw $1-2=-1$, so that receipt contributes zero gradient to the unit’s incoming weight and bias.
+
+Now try the same calculation on a classification problem. Color opposite corners of a square alike and adjacent corners differently. No straight line can separate the colors: each diagonal would have to lie entirely on its own side, but both diagonals share a midpoint.
+
+This is the familiar XOR problem with the labels flipped. Our code calls matching signs 1, the reverse of exclusive OR (XOR). Swapping the labels doesn’t make the points any easier to separate.
 
 **One step by hand.** Take a small network that already separates XOR: 2 hidden units, $W_1$ with rows $(1,1)$ and $(-1,-1)$, $\mathbf b_1=\mathbf 0$, $\mathbf w_2=(1,1)$, $b_2=-1$. Then $z_2=|x_1+x_2|-1$. In [`why_nonlinear.py`](code/why_nonlinear.py) the four blob centres sit at $(\pm1.5,\pm1.5)$ and the same-sign diagonal is the positive class: $(1.5,1.5)$ and $(-1.5,-1.5)$ get $z_2=2$, while $(1.5,-1.5)$ and $(-1.5,1.5)$ get $-1$, so all four centres are classified correctly. Take the centre of the top-right blob, $\mathbf x=(1.5,1.5)$ with $y=1$, and walk it through:
 
@@ -282,7 +388,7 @@ The full runnable versions are in [`code/why_nonlinear.py`](code/why_nonlinear.p
 
 ## Testing expressive power with XOR {#testing-expressive-power-with-xor}
 
-Four Gaussian blobs, with diagonally opposite blobs sharing a class. No straight line can separate them — this is the example Minsky & Papert used in 1969 to show what a perceptron cannot do.
+We’ve worked with four centers. Now scatter points around each center with Gaussian noise, keeping the labels of opposite corners the same. A single perceptron can’t even separate the four centers.
 
 Three models, same data and same training configuration:
 
@@ -296,7 +402,10 @@ Three models, same data and same training configuration:
 
 **B and C have the same architecture and the same 33 parameters, except for one ReLU.** B's two weight matrices multiply out to $(1,8)\times(8,2) = (1,2)$, just a single row, identical in form to A. Its decision boundary therefore has the same representational limit as the 3-parameter logistic regression.
 
-50% is not undertraining. On symmetric XOR, the cross-entropy optimum is all-zero weights: every point is predicted at 0.5, the loss stays at $\ln 2 \approx 0.693$, and thresholding at 0.5 gives 50% accuracy. Even if you aimed for accuracy directly, the best a straight line can do is cut off one cluster on its own: 75%, with a whole cluster still wrong.
+The table reports training accuracy for this run. Why 50% when a line can cut off one corner? It depends on what you optimize.
+
+- For the four equally weighted, perfectly symmetric centers, set the logistic regression weights and bias to zero. Every probability is 0.5 and the gradients cancel. Cross-entropy is convex here, so this is a minimum: $\ln 2\approx0.693$. Break ties the same way every time and half the labels are right.
+- If we count correct guesses instead, cutting off one corner gets three out of four right, or 75%. No line gets all four. A finite sample with random noise needn’t be perfectly symmetric, so those percentages aren’t guaranteed for every run.
 
 ### What the hidden layer does geometrically {#what-the-hidden-layer-does-geometrically}
 
@@ -325,11 +434,27 @@ $$\mathbf{h} = \text{TransformerBlocks}\big(\text{Embed}(\mathbf{x})\big), \qqua
 
 $$p(\text{token}_i) = \text{softmax}(\text{logits})_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$$
 
-Softmax is the generalization of the sigmoid to many classes (with two classes the two are equivalent). And that neat property carries over intact: with cross-entropy,
+For an order suggestion, “lattes” and “coffees” each get a score, as does every other entry in the vocabulary. With two classes, softmax reduces to sigmoid applied to the difference between the scores. With a full vocabulary and cross-entropy, the derivative for each score is still the predicted probability minus its target:
 
 $$\frac{\partial \mathcal{L}}{\partial z_i} = p_i - y_i$$
 
-still **prediction minus target**. `lm_head` is that linear classifier, with the number of classes replaced by vocab_size. One way to see the dozens of layers beneath it: they bend the representation space, step by step, until “what is the next token” can be read out by a linear head.
+<details markdown="1">
+<summary>Why do we subtract 1 only for the correct word?</summary>
+
+Call the word on the receipt $c$. There’s just one correct answer here, so $y_c=1$ and every other target is zero. Substitute softmax into the cross-entropy for this one prediction:
+
+$$
+\begin{aligned}
+\mathcal L&=-\ln p_c\\
+          &=-z_c+\ln\sum_j e^{z_j}.
+\end{aligned}
+$$
+
+Changing any score $z_i$ affects the second term. By the chain rule, its derivative is $e^{z_i}/\sum_j e^{z_j}=p_i$. The first term, $-z_c$, changes only when we adjust the correct word’s score. Then its derivative is $-1$. Add the two contributions and we get $p_c-1$ for the correct word and $p_i$ for each alternative.
+
+</details>
+
+If the receipt says “lattes” and the model gave that word a probability of 0.50, the gradient for its score is $0.50-1=-0.50$. We’ll use that number in [one training step](deep-dives/training-step.en.md). The final `lm_head` scores each vocabulary item using the features the earlier layers built from the context.
 
 ## Are they all function approximators in the end? {#are-they-all-function-approximators-in-the-end}
 
@@ -343,7 +468,7 @@ What is most easily confused here: **“the whole model is an approximator” do
 
 | Name | Form | Where exactly is it linear? |
 | --- | --- | --- |
-| Linear approximator | $\hat f(x)=\mathbf{w}^\top\mathbf{x}+b$ | linear in both the input and the parameters |
+| Linear approximator | $\hat f(x)=\mathbf{w}^\top\mathbf{x}+b$ | affine in the input, linear in the weights and bias |
 | Linear approximator over a fixed basis | $\hat f(x)=\sum_j w_j\phi_j(x)$ | linear in $w_j$; may be nonlinear in the raw input |
 | Neural function approximator | $f_\theta(x)=W_L\phi(\cdots\phi(W_1x))$ | the last layer is often a linear readout, but the whole map is usually nonlinear |
 | Language model | $p_\theta(x_t\mid x_{<t})$ | approximates a next-token conditional distribution, not a function with one fixed answer |
@@ -381,6 +506,8 @@ $$
 this complete map contains attention, Softmax, MLP activations, and many composed layers, so the whole is a highly nonlinear conditional-distribution approximator. What really decides whether it is useful is not only “can it approximate”, but also **inductive bias, data, objective, optimization, and evaluation**.
 
 ## Representing, learning, and generalizing are different
+
+Our café model had one bend at two cups. If we add more of those units, how closely can we trace a curve?
 
 Approximate $f(x)=x^2$ with line segments. The endpoint interpolant on $[a,b]$ is $s(x)=(a+b)x-ab$, giving
 

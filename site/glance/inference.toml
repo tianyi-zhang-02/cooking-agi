@@ -61,6 +61,7 @@ answers = "生成下一个 token 时，哪些计算可以省下来？要为此�
 points = ["为什么刚生成的 token 还不在缓存里", "怎样估算一张卡能同时处理多少条请求", "打开缓存后结果变了，先查什么"]
 
 ["00-foundations/deep-dives/kv-cache-and-inference.md".zh.lines]
+"coffee-order" = "「外带」已经出现在屏幕上，要等它送回模型，缓存里才有它的键和值。"
 "3-token" = "prefill 一次算出 prompt 的 KV；刚采样的 token 要等下一步送回模型，才有自己的 KV。"
 "_1" = "因果 decoder 里，新 token 不改变旧位置能看到的内容，所以旧 K/V 可以复用。这是用存储换掉重复计算。"
 "_2" = "每步仍要和全部历史算分数，成本随长度增长。KV cache 省掉的是重复计算，不是读历史的代价。"
@@ -76,6 +77,7 @@ answers = "Which computations can we skip when generating the next token, and ho
 points = ["Why sampling a token and computing its KV are separate steps", "How to work out KV memory and how many requests a GPU holds", "What to check first when caching changes the results"]
 
 ["00-foundations/deep-dives/kv-cache-and-inference.md".en.lines]
+"coffee-order" = "The suggestion is on screen. Its keys and values appear only after the model reads it."
 "start-with-three-input-tokens" = "Prefill computes the prompt's KV at once; a sampled token gets its own KV only when it is fed back on the next step."
 "why-can-earlier-positions-stay-unchanged" = "In a causal decoder, new tokens do not change what earlier positions see, so their K/V can be reused. Storage replaces recomputation."
 "cheaper-steps-do-not-make-long-context-free" = "Each step still scores the new query against all history, so cost grows with length. The cache removes recomputation, not history reads."

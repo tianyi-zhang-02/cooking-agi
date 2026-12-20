@@ -72,6 +72,7 @@ answers = "同一句话，两个头为什么算出不同的结果？"
 points = ["75% 是注意力权重，还是预测概率？", "把分数设为 0，为什么还会泄露答案？", "两个头各算出一个向量，接下来怎么合并？"]
 
 ["00-foundations/core/multi-head-attention.md".zh.lines]
+"coffee-order" = "两个头读同一张小票，用不同的比例把值加起来。"
 "compare-heads" = "每个词都要存 K 和 V。8 个查询头共用 2 对 K/V，这一层每个词新增的缓存就降到原来的四分之一。"
 "_2" = "权重告诉我们每个词贡献多少，值向量决定它贡献什么。"
 "attention-matrix" = "先用查询和键打分，再遮住答案。剩下的分数决定每个值向量占多少。"
@@ -91,6 +92,7 @@ answers = "How can two heads read the same words and produce different vectors?"
 points = ["Is 75% an attention weight or a next-token probability?", "Why can a score of zero still leak the answer?", "Do we add the two heads’ outputs or concatenate them?"]
 
 ["00-foundations/core/multi-head-attention.md".en.lines]
+"coffee-order" = "Two heads can mix the same values in different proportions."
 "compare-heads" = "With eight queries sharing two K/V pairs, each token adds a quarter as many cache elements as in standard MHA."
 "the-core-computation-match-and-aggregate-information" = "A value vector tells us what a word contributes. Its weight tells us how much."
 "what-the-attention-matrix-represents" = "Score the keys, hide the answer, then turn the remaining scores into proportions for mixing the values."
@@ -106,11 +108,12 @@ points = ["Is 75% an attention weight or a next-token probability?", "Why can a 
 
 ["00-foundations/core/tokenization.md".zh]
 preview = "playing 算一个 token，还是两个？"
-answers = "一段文字或一轮对话，怎样变成 token ID，再查表成为模型开始计算的向量。"
+answers = "把「两杯冰拿铁」变成三行数字，分清编号和向量。"
 points = ["为什么用 subword，而不按单词或字符切", "BPE 怎样从语料里学出有顺序的合并规则", "chat template 为什么必须和 checkpoint 匹配"]
 
 ["00-foundations/core/tokenization.md".zh.lines]
-"token-id" = "神经网络不读字符串。Tokenizer 把文本换成整数 ID，ID 只用来查 embedding 表，之后都在向量上计算。"
+"coffee-order" = "用编号查一行向量。把「冰」换成「热」，看看哪一行会变。"
+"token-id" = "同一句话如果切成更多片段，就要处理更多位置。"
 "token" = "Tokenizer 决定序列有多长，embedding 表决定每个 ID 从哪个向量开始。"
 "_1" = "按单词切，词永远列不完；按字符切，序列变长。Subword 折中：高频片段整块保留，低频词拆成小单元。"
 "bpe" = "BPE 不懂词根，只反复合并最常相邻的两个符号。合并规则有先后，编码时按学到的顺序使用。"
@@ -123,11 +126,12 @@ points = ["为什么用 subword，而不按单词或字符切", "BPE 怎样从�
 
 ["00-foundations/core/tokenization.md".en]
 preview = "Why can “playing” count as one token or two?"
-answers = "How text or a conversation becomes token IDs, and then the vectors the model starts computing on."
+answers = "Turn “two iced lattes” into three rows of numbers. Which are IDs and which are vectors?"
 points = ["Why subwords, rather than words or characters", "How BPE learns an ordered list of merges from a corpus", "Why a chat template must match its checkpoint"]
 
 ["00-foundations/core/tokenization.md".en.lines]
-"the-model-receives-token-ids" = "The network never reads strings. The tokenizer turns text into integer IDs, which only select embeddings; all later computation is on vectors."
+"coffee-order" = "Look up one vector per ID. Which row changes if you order hot lattes instead?"
+"the-model-receives-token-ids" = "A finer split gives the model more positions to process, even for the same sentence."
 "step-1-how-text-is-split-into-tokens" = "The tokenizer decides how long the sequence is; the embedding table decides which vector each ID starts from."
 "step-2-why-not-just-split-on-words" = "A word list never ends, and characters make sequences long. Subwords split the difference: frequent pieces stay whole, rare words break up."
 "step-3-how-bpe-merges-common-fragments" = "BPE knows no roots or grammar; it keeps merging the most frequent adjacent pair. Merges are learned in order and applied in that order."

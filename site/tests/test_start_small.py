@@ -2,6 +2,7 @@
 example still runs and gives the numbers the text and the home page use, and its time blocks add up."""
 from contextlib import redirect_stdout
 from io import StringIO
+from math import log
 from pathlib import Path
 import re
 import sys
@@ -12,11 +13,45 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "site"))
 import build
 import paritycheck
+import topics
 
 PAGE = ROOT / "learn/start-small"
 
 
 class StartSmallTests(unittest.TestCase):
+    def test_follow_up_exercises_link_in_order_in_both_languages(self):
+        route = ["learn/start-small.md", *topics.DATA["start"], "learn/start-small.md"]
+        for suffix in (".md", ".en.md"):
+            pages = [ROOT / note.replace(".md", suffix) for note in route]
+            for current, following in zip(pages, pages[1:]):
+                with self.subTest(note=current.name):
+                    source = current.read_text()
+                    if current != pages[0]:
+                        self.assertRegex(source, r"(?m)^## .+ \{#coffee-order\}$")
+                        self.assertEqual(source.count("<!-- widget:coffee-receipt -->"), 1)
+                    else:
+                        self.assertIn("from-linear-to-neural" + suffix + "#coffee-receipt", source)
+                    targets = re.findall(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)", source)
+                    self.assertIn(following, [(current.parent / path).resolve() for path in targets])
+
+    def test_coffee_receipts_and_completion_loss(self):
+        first, _, _, training, _ = topics.DATA["start"]
+        for suffix in (".md", ".en.md"):
+            lesson = (ROOT / first.replace(".md", suffix)).read_text()
+            rows = re.findall(r"^\| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$", lesson, re.M)
+            self.assertEqual(len(rows), 3)
+            for count, initial, adjustment, wait in rows:
+                extra = max(0, int(count) - 2)
+                self.assertEqual(int(initial), 2 * int(count))
+                self.assertEqual(int(adjustment), extra)
+                self.assertEqual(int(wait), int(initial) - extra)
+            self.assertEqual([int(row[-1]) for row in rows], [2, 4, 5])
+            scoring = (ROOT / training.replace(".md", suffix)).read_text()
+            probabilities = re.findall(r"^\| [^|]+ \| [^|]+ \| (0\.\d+) \|$", scoring, re.M)
+            self.assertEqual(len(probabilities), 2)
+            loss = -sum(log(float(prob)) for prob in probabilities) / len(probabilities)
+            self.assertIn(f"**{loss:.3f}**", scoring)
+
     def test_six_practice_steps_preserve_deep_links(self):
         anchors = ["starting-point", "first-two", "prediction", "next-four", "update", "next-six"]
         for suffix in ("", ".en"):

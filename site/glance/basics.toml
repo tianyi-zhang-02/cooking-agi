@@ -25,17 +25,18 @@ points = ["Separate inputs from answers you only have after pickup", "Compare tw
 "next-six" = "Write down the prediction before you look at the actual wait."
 
 ["00-foundations/from-linear-to-neural.md".zh]
-answers = "线性模型为什么分不开 XOR，神经网络加了非线性以后多做了什么。"
-points = ["没有激活函数的多层网络为什么仍是线性的", "sigmoid 配交叉熵改善的是优化，不是表达能力", "能表示、能学到、能泛化为什么是三回事"]
+answers = "用三张小票搭一个小网络，算算四杯咖啡要等多久。"
+points = ["ReLU 怎么让直线拐弯", "隐藏层怎样把 XOR 的两类点分开", "能表示、能学到、能泛化有什么区别"]
 
 ["00-foundations/from-linear-to-neural.md".zh.lines]
-"_2" = "分类网络分两段：隐藏层学特征，线性头读出。二分类再接 sigmoid，就像在学到的特征上做逻辑回归。"
-"_3" = "最小二乘有闭式解；拿来分类时，判定面只能是一个超平面。"
+"coffee-order" = "改动每杯用时会影响所有订单。试试只数超过两杯的部分。"
+"_2" = "用相同的两个特征，既能估计要等几分钟，也能判断会不会超过五分钟。"
+"_3" = "多加一杯，直线预测的等待时间总是多出同样的分钟数。"
 "_4" = "加交互项后，模型对参数仍是线性的，对输入不再是。这相当于手选一个特征映射 φ 再画超平面，问题是 φ 得自己猜。"
 "sigmoid" = "sigmoid 不改边界，改善的是优化：配交叉熵后，logit 的梯度就是预测减标签，分对的远点不再主导训练。"
 "_5" = "sigmoid、ReLU、tanh 各算各的元素；softmax 让整组输出竞争、和为 1。多标签用 sigmoid，互斥的多选一用 softmax。"
 "phi" = "神经网络把 φ 也学出来；去掉激活函数，多少层都会合成一层线性。反向传播就是链式法则，ReLU 门关着的单元拿不到梯度。"
-"xor" = "XOR 上，两层线性网络只有 50%，中间加一个 ReLU 就到 100%：隐藏层把平面折过来，线性头就分得开了。"
+"xor" = "同样 33 个参数，这次实验里只加了一层 ReLU，训练准确率就从 50% 提到了 100%。"
 "transformer" = "从线性回归到 Transformer，最后一步都是线性读出；区别在特征映射 φ：没有、自己选，还是从数据里学。"
 "transformer_1" = "`lm_head` 是类别数等于词表大小的线性分类器，梯度仍是预测减真值；下面几十层把表示弯到能被它读出。"
 "function-approximator" = "模型都在逼近函数或条件分布，但最后一层线性不等于整个模型线性。万能逼近定理只保证合适的参数存在。"
@@ -45,17 +46,18 @@ points = ["没有激活函数的多层网络为什么仍是线性的", "sigmoid 
 "linear-readout-learned-feature-map" = "面试版的一句话：线性模型在给定特征里画超平面，神经网络学出新坐标，再用线性头读出。"
 
 ["00-foundations/from-linear-to-neural.md".en]
-answers = "Why a linear model cannot separate XOR, and what a neural network adds once it has a nonlinearity."
-points = ["Why stacked layers without activations are still linear", "Why sigmoid with cross-entropy helps training, not expressivity", "Why representing, learning and generalizing are different"]
+answers = "Build a tiny network by hand and use it to quote a wait for four coffees."
+points = ["How ReLU puts a bend in a line", "How a hidden layer separates the two classes in XOR", "Why fitting the examples doesn’t guarantee a good prediction"]
 
 ["00-foundations/from-linear-to-neural.md".en.lines]
-"a-linear-models-decision-boundary-is-always-a-hyperplane" = "Hidden layers learn features and a linear head reads them out; with a sigmoid for two classes, that resembles logistic regression on learned features."
-"linear-regression-the-decision-boundary-can-only-be-a-hyperplane" = "Least squares has a closed-form solution, but as a classifier its decision surface can only be a hyperplane."
+"coffee-order" = "Adjusting the time per cup changes every order. Try counting just the extra cups."
+"a-linear-models-decision-boundary-is-always-a-hyperplane" = "Use the same features to estimate a wait or decide whether to warn the customer."
+"linear-regression-the-decision-boundary-can-only-be-a-hyperplane" = "A straight line adds the same number of minutes for every extra cup."
 "is-it-still-linear-once-you-add-interaction-terms" = "An interaction term keeps the model linear in its parameters, not its inputs. It amounts to a hand-picked feature map φ, and you have to guess φ yourself."
 "sigmoid-changes-the-form-of-the-output-not-the-expressive-power" = "Sigmoid keeps the hyperplane but helps training: with cross-entropy the logit gradient is prediction minus label, so far-off correct points stop dominating."
 "four-common-functions-all-of-them-transform-numbers-but-their-roles-are-entirely-different" = "Sigmoid, ReLU and tanh act on each entry alone; softmax makes outputs compete and sum to 1. Multi-label takes sigmoid, one-of-many takes softmax."
 "what-a-neural-network-really-adds-learning-phi" = "A neural network learns φ too; without activations, stacked layers merge into one. Backprop is the chain rule, and a ReLU that is off passes no gradient."
-"testing-expressive-power-with-xor" = "On XOR, two stacked linear layers get 50%; add one ReLU and they get 100%. The hidden layer folds the plane so a linear head can split it."
+"testing-expressive-power-with-xor" = "In this run, adding ReLU took training accuracy from 50% to 100% with the same 33 parameters."
 "from-linear-models-all-the-way-to-the-transformer" = "From linear regression to the Transformer, the last step is a linear readout; only the feature map φ differs: none, hand-picked or learned."
 "connecting-to-the-transformer" = "`lm_head` is a linear classifier over the vocabulary, and its gradient is still prediction minus target. The layers below make the next token readable by it."
 "are-they-all-function-approximators-in-the-end" = "Each model approximates a function or distribution, but a linear last layer does not make it linear. Universal approximation only says good parameters exist."
@@ -101,10 +103,11 @@ points = ["How input embeddings, hidden states and retrieval vectors differ", "W
 "check-it-yourself" = "A pure-Python script with no model download: guess first, then change the numbers and see how dot product, cosine and softmax move."
 
 ["00-foundations/deep-dives/training-step.md".zh]
-answers = "语言模型训练一步时，哪些 token 当上下文、哪些被计分，最后什么参数变了。"
+answers = "模型读到「冰」时，怎么给它猜的下一个词打分？"
 points = ["logits 和标签为什么要错开一位", "causal、padding、loss 三种 mask 各管什么", "梯度累积为什么要按有效 token 总数平均"]
 
 ["00-foundations/deep-dives/training-step.md".zh.lines]
+"coffee-order" = "用「冰」这一行预测「拿铁」，再用「拿铁」预测「外带」。"
 "_1" = "每个位置的输出预测下一个 token，所以 logits 和标签要错开一位，loss mask 也一起移。模型内部已经移过的，别再移一次。"
 "mask" = "三种 mask 分别管：能看见哪些位置、哪些是补齐位、哪些目标计分。问题不计 loss，模型照样看得到它。"
 "batch-5" = "forward 出 logits，对有效目标算交叉熵，backward 累积梯度，optimizer step 才真正更新参数。"
@@ -113,10 +116,11 @@ points = ["logits 和标签为什么要错开一位", "causal、padding、loss �
 "_2" = "先用单元测试查 shift 和 padding，再让小模型记住一个小 batch。记住了只说明训练链通了，不说明能泛化。"
 
 ["00-foundations/deep-dives/training-step.md".en]
-answers = "In one language-model training batch, which tokens give context, which get scored, and what changes."
+answers = "After “two iced,” which prediction do we score against “lattes”?"
 points = ["Why logits and labels are offset by one position", "What the causal, padding and loss masks each do", "Why gradient accumulation must average over valid tokens"]
 
 ["00-foundations/deep-dives/training-step.md".en.lines]
+"coffee-order" = "The row for “iced” predicts “lattes.” The row for “lattes” predicts “to go.”"
 "align-each-prediction-with-its-target" = "Each position predicts the next token, so logits and labels sit one apart and the loss mask shifts too. If the model already shifts, do not shift twice."
 "three-masks-three-different-jobs" = "The three masks decide what each position can see, which positions are padding and which targets are scored. An unscored question is still visible."
 "five-operations-on-a-batch" = "Forward gives logits, cross-entropy scores only valid targets, backward accumulates gradients, and only the optimizer step changes parameters."
