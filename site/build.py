@@ -524,6 +524,8 @@ def rewrite_links(html_text: str, page, repo: str, known: set) -> str:
 # widgets
 # --------------------------------------------------------------------------- #
 WIDGETS = {
+    **{f"feed-{step}": f'<div class="feed-lab" data-feed-lab="{step}" hidden></div>'
+       for step in ("labels", "ctr")},
     "xor": """
 <figure class="widget" data-widget="xor">
   <figcaption class="widget-head">
@@ -3594,6 +3596,9 @@ def assemble(page, sections, nav, built, template):
     description = share_description(page) or site["tagline_zh" if zh else "tagline_en"]
     has_learning_views = learning_views.supports(page, ROOT)
     content = figures.tag(learning_views.render(page.lang, page.body)) if has_learning_views else page.body
+    has_feed_lab = 'data-feed-lab=' in content
+    if has_feed_lab:
+        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/mle-feed.css?v={built}">\n<script defer blocking="render" src="{prefix}static/mle-feed.js?v={built}"></script>\n</head>')
     if 'class="coffee-slip"' in content:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/coffee.css?v={built}">\n<script defer blocking="render" src="{prefix}static/coffee.js?v={built}"></script>\n</head>')
     if has_learning_views or 'class="concept-plot"' in content:
@@ -3642,6 +3647,8 @@ def assemble(page, sections, nav, built, template):
         page_class += " page-reading"
     if is_study_route(page):
         page_class += " page-study-route"
+    if has_feed_lab:
+        page_class += " page-route-focus"
     rail_option = ""
     if is_retrieval_note(page):
         page_class += " page-retrieval-note"
