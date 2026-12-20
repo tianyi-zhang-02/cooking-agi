@@ -74,25 +74,121 @@
     };
   }
 
-  for (const root of document.querySelectorAll('[data-feed-lab]')) {
-    const kind = root.dataset.feedLab;
+  const days = [say('周五', 'Fri'), say('周四', 'Thu'), say('周三', 'Wed')];
+  const answer = zh ? ['周四', '18', '点'] : ['Thu', '6', 'pm'];
+  const tokens = [say('通知', 'Doc'), ...answer, say('问', 'Q'), say('答', 'A'), ...answer];
+
+  function tokenStrip(panel, valueFor, stateFor) {
+    panel.frames.replaceChildren(
+      element('span', 'route-prompt', say('输入', 'Prompt') + ' · 1–6'),
+      element('span', 'route-answer', say('答案', 'Answer') + ' · 7–9'),
+      ...tokens.map((token, index) => {
+        const cell = element('span', 'route-token ' + stateFor(index));
+        cell.append(element('small', '', token), element('span', 'route-value', valueFor(index)));
+        return cell;
+      })
+    );
+  }
+
+  function mask(panel, step) {
+    const weights = [1, 3, 1, 1, 1, 1, step, step, step];
+    const total = weights.reduce((sum, weight) => sum + weight);
+    tokenStrip(panel, index => weights[index], index => {
+      if (index === 1) return 'is-key';
+      if (index >= 6) return step ? 'is-leak' : 'is-off';
+      return '';
+    });
+    panel.result.textContent = say(
+      '格内是取指数后的值。第 2 格占 3/' + total + '。' + (step ? '后三格各分走 1/11，模型能偷看答案。' : '后三格的权重都是 0。'),
+      'After exponentiation, position 2 gets 3/' + total + '. ' + (step ? 'Each future token gets 1/11. The answer leaks.' : 'All three future weights are zero.')
+    );
+  }
+
+  function decode(panel, step) {
+    const count = 6 + step;
+    tokenStrip(panel, index => index + 1, index => index < count ? 'is-key' : index === count ? 'is-new' : 'is-off');
+    const emitted = answer[step] || 'EOS';
+    const prefix = step === 0 ? say('读完输入', 'Prefill') : say('读入「' + answer[step - 1] + '」', 'Read “' + answer[step - 1] + '”');
+    panel.result.textContent = say(
+      prefix + '，缓存里有 ' + count + ' 格。刚输出的「' + emitted + '」还没写入缓存。',
+      prefix + ' → ' + count + ' positions cached. The new output “' + emitted + '” isn’t cached yet.'
+    );
+  }
+
+  function compareRows(panel, rows, highlight) {
+    panel.frames.replaceChildren(...rows.map((values, index) => {
+      const row = element('div', 'route-row');
+      row.append(...values.map(value => element('span', '', value)));
+      if (index === highlight) row.classList.add('is-key');
+      return row;
+    }));
+  }
+
+  const temperatures = [1, 0.5, 0.25];
+  function sampling(panel, step) {
+    const weights = [6, 3, 1].map(weight => weight ** (1 / temperatures[step]));
+    const total = weights.reduce((sum, weight) => sum + weight);
+    let kept = 0;
+    const selected = weights.map(weight => {
+      if (kept >= 0.8 * total) return 0;
+      kept += weight;
+      return weight;
+    });
+    const percent = ratio => Number((ratio * 100).toFixed(1)) + '%';
+    compareRows(panel, [
+      [say('候选', 'Token'), say('调温后', 'Before top-p'), say('截断后', 'After top-p')],
+      ...days.map((day, index) => [day, percent(weights[index] / total), percent(selected[index] / kept)])
+    ], 2);
+    panel.result.textContent = [
+      say('周五没到 80%，还要留下周四。周四占 3/9。', 'Friday alone falls short of 80%. Thursday stays in with 3/9.'),
+      say('周五差一点到 80%。周四还在，但只占 9/45。', 'Friday is just under 80%. Thursday stays in, but gets only 9/45.'),
+      say('周五已经超过 80%，周四被截掉了。', 'Friday clears 80% on its own. Thursday drops out.')
+    ][step];
+  }
+
+  const unread = [6, 4, 2];
+  function schedule(panel, step) {
+    const remaining = unread[step];
+    const round = number => say('第 ' + number + ' 轮', 'Round ' + number);
+    compareRows(panel, [
+      [say('排法', 'Policy'), say('A 看到「18」', 'A gets “6”'), say('B 出首词', 'B starts')],
+      [say('给 A 留一格', 'Save 1 for A'), round(1), round(Math.ceil(remaining / 3))],
+      [say('先读 B', 'B first'), round(Math.floor(remaining / 4) + 1), round(Math.ceil(remaining / 4))]
+    ]);
+    panel.result.textContent = [
+      say('3 + 3 或 4 + 2，B 都要两轮。让 A 等，B 也没快。', 'Both 3 + 3 and 4 + 2 take two rounds. Stalling A buys B nothing.'),
+      say('四格都给 B，B 早一轮，A 就晚一轮。', 'Give B all four slots and it starts one round earlier. A waits an extra round.'),
+      say('A 读一格，B 读两格。第一轮还空一格。', 'A reads one token and B reads two. One slot is still free in round 1.')
+    ][step];
+  }
+
+  const labs = {
+    labels: {title: say('展示后', 'Elapsed'), options: ['9 h', '20 h', '24 h'], layout: 'feed-totals', draw: labels},
+    ctr: {title: say('点击率', 'CTR'), options: [say('全部', 'All'), say('新用户', 'New'), say('老用户', 'Returning')], layout: 'feed-rates'},
+    mask: {title: say('后三格填什么？', 'Fill future scores with'), options: ['−∞', '0'], layout: 'route-strip', draw: mask},
+    sampling: {title: say('温度', 'Temperature'), options: temperatures.map(String), layout: 'route-rows', draw: sampling},
+    decode: {title: say('刚输出', 'Just emitted'), options: [...answer, 'EOS'], layout: 'route-strip', draw: decode},
+    schedule: {title: say('B 还要读几格？', 'Unread tokens in B'), options: unread.map(String), layout: 'route-rows', draw: schedule}
+  };
+
+  for (const root of document.querySelectorAll('[data-feed-lab], [data-route-lab]')) {
+    const kind = root.dataset.feedLab || root.dataset.routeLab;
+    const {title, layout, options, draw} = labs[kind];
     const bar = element('div', 'feed-bar');
     const panel = {
-      title: element('span', 'feed-name', kind === 'labels' ? say('展示后', 'Elapsed') : say('点击率', 'CTR')),
-      frames: element('div', kind === 'ctr' ? 'feed-rates' : 'feed-totals'),
+      title: element('span', 'feed-name', title),
+      frames: element('div', layout),
       result: element('div', 'feed-result')
     };
-    const update = kind === 'ctr' ? comparison(root, panel) : labels;
+    const update = kind === 'ctr' ? comparison(root, panel) : draw;
     if (!update) continue;
     const live = element('div', 'feed-live');
     live.setAttribute('aria-live', 'polite');
     live.setAttribute('aria-atomic', 'true');
     live.append(panel.frames, panel.result);
     bar.append(panel.title);
-    const options = kind === 'labels' ? ['9 h', '20 h', '24 h']
-      : [say('全部', 'All'), say('新用户', 'New'), say('老用户', 'Returning')];
     const controls = element('div', 'feed-options');
-    const key = 'feed-' + kind;
+    const key = (root.dataset.feedLab ? 'feed-' : 'route-') + kind;
     let step = 0;
     function show(next) {
       step = next;
@@ -104,7 +200,7 @@
       history.replaceState({...history.state, [key]: next}, '');
     }
     controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', kind === 'labels' ? say('查看时间', 'Time of observation') : say('用户分组', 'Audience'));
+    controls.setAttribute('aria-label', kind === 'ctr' ? say('用户分组', 'Audience') : title);
     options.forEach((label, index) => {
       const button = element('button', '', label);
       button.type = 'button';

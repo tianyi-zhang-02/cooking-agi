@@ -179,6 +179,57 @@
 .feed-lab[data-feed-lab="ctr"] .feed-result { margin-top: 20px; }
 .feed-lab[data-feed-lab="ctr"] [data-drop] .feed-gauge span { background: var(--rust); }
 
+[data-route-lab] .feed-options { flex-wrap: wrap; }
+[data-route-lab] .feed-options button { min-width: 44px; min-height: 44px; }
+@media screen {
+  .route-plain-tokens:has(~ [data-route-lab]:not([hidden]) .route-strip) { display: none; }
+}
+.route-strip {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(2px, 1cqi, 6px);
+  text-align: center;
+}
+.route-prompt, .route-answer {
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 5px;
+  margin-bottom: 3px;
+  font-size: min(.87em, 4cqi);
+  color: var(--muted);
+}
+.route-prompt { grid-column: span 6; }
+.route-answer { grid-column: span 3; }
+.route-token { display: grid; gap: 6px; }
+.route-token small { font-size: min(.94em, 4cqi); color: var(--muted); }
+.route-value {
+  padding-block: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  font: 500 1em/1.4 var(--mono);
+}
+.route-token.is-key .route-value { background: var(--pine); color: var(--tile); border-color: transparent; }
+.route-token.is-new .route-value { color: var(--pine); border: 2px solid currentColor; padding-block: 7px; }
+.route-token.is-off .route-value { border-style: dashed; background: var(--mist); color: var(--muted); }
+.route-token.is-leak .route-value { border-color: currentColor; color: var(--rust); }
+.route-rows { border-block: 1px solid var(--edge); }
+.route-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  text-align: end;
+}
+.route-row:first-child { font-size: .9em; color: var(--muted); }
+.route-row > :first-child { text-align: start; }
+.route-row + .route-row { border-top: 1px solid var(--edge); }
+.route-row.is-key { color: var(--pine); font-weight: 600; background: var(--mist); }
+@container (max-width: 350px) {
+  .route-rows { font-size: .9em; }
+  [data-route-lab] .feed-options { flex: 1 0 100%; }
+  [data-route-lab] .feed-options button { flex: 1; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .feed-gauge span { transition: transform 180ms ease-out; }
   .feed-lab button { transition: color 120ms, background-color 120ms; }
