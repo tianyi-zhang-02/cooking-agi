@@ -6,7 +6,7 @@
   --tear: color-mix(in srgb, var(--muted) 44%, transparent);
   position: relative;
   width: min(100%, 29rem);
-  margin: 1.6rem auto 2rem;
+  margin: 0 auto;
   padding: 16px clamp(13px, 4vw, 25px) 12px;
   box-sizing: border-box;
   background: var(--slip-paper);
@@ -26,7 +26,7 @@
   height: 5px;
   background: conic-gradient(from 135deg at 50% 0, var(--slip-paper) 90deg, transparent 0) 0 0 / 10px 5px;
 }
-.coffee-exercise { position: relative; }
+.coffee-exercise { position: relative; min-height: 1px; margin: 1.6rem auto 2rem; }
 #coffee-receipt { display: block; position: absolute; top: 0; }
 .coffee-head, .coffee-foot { display: flex; align-items: center; gap: 10px; }
 .coffee-head { border-bottom: 1px dashed var(--tear); padding-bottom: 12px; font-weight: 600; }
