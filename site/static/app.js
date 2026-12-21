@@ -85,13 +85,11 @@
   });
 
   /* ---------------------------------------------------------- the directory drawer */
-  // Small screens open it from the menu button in the top bar. Reading pages keep it in a drawer at
-  // every width too, opened from the "全部笔记 / All notes" button in the left margin.
+  // Small screens open it from the menu button in the top bar; wider screens show it beside the page.
   var side = $("#side"), scrim = $(".side-scrim"), menu = $(".icon-btn.menu"), opener = $("[data-side-open]");
   var drawerScreen = matchMedia("(max-width: 1080px)");
-  var drawerAlways = !!$("body.page-route-focus");
   var trigger = menu;
-  function drawerMode() { return drawerAlways || drawerScreen.matches; }
+  function drawerMode() { return drawerScreen.matches; }
   function drawer(open) {
     if (!side) return;
     open = open && drawerMode();
@@ -119,10 +117,6 @@
   drawer(false);
   drawerScreen.addEventListener("change", function () { drawer(false); });
   if (menu) menu.addEventListener("click", function () { toggle(menu); });
-  if (opener && drawerAlways) {
-    opener.hidden = false;
-    opener.addEventListener("click", function () { toggle(opener); });
-  }
   if (scrim) scrim.addEventListener("click", function () { drawer(false); });
   if (side) side.addEventListener("click", function (event) {
     if (event.target.closest("a[href]")) drawer(false);

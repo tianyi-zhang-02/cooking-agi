@@ -45,11 +45,13 @@
 :root .page-reading .article-body :is(p, li, dd):not(.widget *) { line-height: var(--body-lh); color: var(--ink-soft); }
 :root .page-reading .article-body > p { margin: 0 0 1em; text-wrap: pretty; }
 :root .page-reading .article-body :is(strong, b) { font-weight: 600; color: inherit; }
-:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]) {
+:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]),
+:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > :is(strong, b, em) > a:not([class]) {
   color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
 }
-:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]):hover { color: var(--ember); text-decoration-color: currentColor; }
+:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]):hover,
+:root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > :is(strong, b, em) > a:not([class]):hover { color: var(--ember); text-decoration-color: currentColor; }
 :root .page-reading .prose :not(pre) > code { background: none; padding: 0; font-size: .9em; color: inherit; }
 :root .page-reading .term-en {
   font-size: .84em; line-height: 1.4; color: var(--muted);
@@ -107,7 +109,7 @@
 :root .page-reading .article-body details:not(.atlas-chapter) > summary::-webkit-details-marker { display: none; }
 :root .page-reading .article-body details:not(.atlas-chapter) > summary::before { content: none; }
 :root .page-reading .article-body details:not(.atlas-chapter) > summary::after {
-  content: "+"; position: absolute; right: 2px; top: 12px; border: 0; transform: none;
+  content: "+"; position: absolute; right: 2px; top: 12px; width: auto; height: auto; border: 0; transform: none;
   color: var(--muted); font: 400 20px/1.3 var(--body);
 }
 :root .page-reading .article-body details[open]:not(.atlas-chapter) > summary::after { content: "−"; }
@@ -178,10 +180,7 @@
 :root .page-reading .curriculum-card b { grid-column: 2; grid-row: 2; align-self: start; color: var(--muted); font-size: 0; font-weight: 400; text-align: right; }
 :root .page-reading .curriculum-card b::after { content: "→"; font-size: 15px; line-height: 1.9; }
 :root .page-reading .curriculum-card:hover h3 { color: var(--ember); }
-:root .page-reading .curriculum-grid.is-numbered .curriculum-card { grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem; }
-:root .page-reading .curriculum-grid.is-numbered .card-step { grid-row: 1 / span 2; font: calc(15px * var(--text-scale, 1))/1.75 var(--mono); }
-:root .page-reading .prose .curriculum-grid.is-numbered :is(h3, p) { grid-column: 2; }
-:root .page-reading .curriculum-grid.is-numbered b { grid-column: 3; grid-row: 1; }
+:root .page-reading .curriculum-grid.is-numbered .card-step { margin: 0 0 4px; color: var(--faint); font: 600 13px var(--body); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   :root .page-reading :is(.lesson-recipe, .lab-matrix, .curriculum-hero) { grid-template-columns: 1fr; }
 }

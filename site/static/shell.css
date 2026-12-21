@@ -26,8 +26,6 @@
 :root:root body { background: var(--paper); }
 :root:root .reading-progress { display: none; }
 :root:has(.page-reading :is(h2, h3):target) { scroll-behavior: auto; }
-:root:not([data-palette]) { --reading-accent: #345d48; }
-:root:not([data-palette])[data-theme="dark"] { --reading-accent: #afceb5; }
 
 /* ---------------------------------------------------------------- top bar */
 :root:root .topbar {
@@ -801,11 +799,15 @@
 
 :root:root .page-reading .article-body { counter-reset: sec; }
 :root:root .page-reading .prose .article-body > h2 { padding-top: 26px; border-top: 1px solid var(--rule); }
+:root:root .page-reading .prose .article-body > h2:first-child { margin-top: 0; border-top: 0; }
+:root:root .page-reading .prose .article-body > p:first-child:has(> span[id]:only-child:empty):has(+ h2) { margin: 0; }
+:root:root .page-reading .prose .article-body > p:first-child:has(> span[id]:only-child:empty) + h2 { margin-top: 0; border-top: 0; }
 :root:root .page-reading .prose .article-body > h2:not(.sec-ref) { counter-increment: sec; }
 :root:root .page-reading .prose .article-body > h2:not(.sec-ref)::before {
   content: counter(sec, decimal-leading-zero); display: block; position: static; width: auto; height: auto; margin: 0 0 4px;
   border: 0; background: none; color: var(--faint); font: 600 13px var(--body); font-variant-numeric: tabular-nums; letter-spacing: .02em;
 }
+:root:root .page-reading .prose .article-body > h2:not(.sec-ref):only-of-type::before { content: none; }
 :root:root .page-reading .prose .article-body p.sec-line {
   margin: -4px 0 22px; padding: 14px 18px; border-left: 0; border-radius: 12px;
   background: var(--panel); color: var(--ink); font-size: 17px; line-height: 1.7;
@@ -856,8 +858,8 @@
   .note-outline .review-label { display:none; }
 }
 @media (max-width:640px) {
-  :root:root :is(.page-article, .page-study-route).page-reading .prose .article-head h1 { font-size:clamp(26px,7.4vw,32px); line-height:1.32; margin-top:10px; }
-  :is(.page-article, .page-study-route) .head-meta { gap:4px 12px; margin-top:8px; }
+  :root:root :is(.page-article, .page-guide, .page-index, .page-reader, .page-project, .page-workshop, .page-study-route).page-reading .prose .article-head h1 { font-size:clamp(26px,7.4vw,32px); line-height:1.32; margin-top:10px; }
+  :is(.page-article, .page-guide, .page-index, .page-reader, .page-project, .page-workshop, .page-study-route) .head-meta { gap:4px 12px; margin-top:8px; }
   :root:root .page-study-route .article-body .compact-table .table-wrap { padding-inline:10px; }
   .page-study-route .prose .compact-table table { table-layout:auto; }
   .page-study-route .prose .compact-table th { overflow-wrap:normal; word-break:normal; }
@@ -896,7 +898,7 @@
   color: var(--ink-soft); font-size: .95em; line-height: 1.6;
 }
 .page-retrieval-topic .article-body > ol:first-of-type > li::before {
-  content: counter(route-step, decimal-leading-zero); position: absolute; left: 0; top: 14px; color: var(--muted); font: 12px/1.5 var(--mono);
+  content: counter(route-step, decimal-leading-zero); position: absolute; left: 0; top: 14px; color: var(--faint); font: 600 13px/1.5 var(--body); letter-spacing: .02em; font-variant-numeric: tabular-nums;
 }
 .page-retrieval-topic .article-body > ol:first-of-type > li > a:first-child { display: block; width: fit-content; font-weight: 600; }
 .page-retrieval-topic #all-topic-notes { scroll-margin-top: 0; }

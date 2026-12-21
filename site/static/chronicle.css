@@ -6,6 +6,7 @@
   --ch-gutter: 3rem; --ch-dash: color-mix(in srgb, var(--ink) 20%, transparent);
   --ch-physical: #3987e5; --ch-software: #d95926; --ch-knowledge: #199e70; --ch-people: #c98500;
 }
+@media (min-width: 1081px) { .page-technology-tree { --ch-gutter: min(3rem, 3vw); } }
 :root[data-theme="light"] .page-technology-tree {
   --ch-physical: #2a78d6; --ch-software: #eb6834; --ch-knowledge: #1baf7a; --ch-people: #eda100;
 }
@@ -15,11 +16,7 @@
 .page-technology-tree [data-layer="people"] { --layer: var(--ch-people); }
 
 /* Page frame */
-.page-technology-tree .shell { display: block; max-width: 1240px; padding: 0 var(--ch-gutter); }
-.page-technology-tree .shell > .side, .page-technology-tree .rail, .page-technology-tree .mobile-toc { display: none; }
-.page-technology-tree .shell > .side.open { display: block; }
-.page-technology-tree .prose { max-width: none; }
-.page-technology-tree main { padding-top: 1rem; }
+.page-technology-tree .rail, .page-technology-tree .mobile-toc { display: none; }
 .page-technology-tree .article-head { margin: 2.6rem 0 0; padding: 0; border: 0; }
 /* a reference to browse, not a note to read through: no reading time; the field bar is a framed strip like the other grids */
 .page-technology-tree .article-head::before, .page-technology-tree .article-head .note-tools, .page-technology-tree .article-head .prep-note { display: none; }
@@ -35,7 +32,7 @@
 .prose .ch-year { position: absolute; left: 0; bottom: 3.2rem; margin: 0; color: #fff4dc; font: 200 clamp(2.6rem, 6vw, 4.6rem)/1 var(--sans); letter-spacing: -.045em;
   font-variant-numeric: tabular-nums; text-shadow: 0 0 34px rgba(255,190,110,.45); transition: font-size .6s ease, color .6s ease, opacity .6s ease; }
 :root[data-theme="light"] .prose .ch-year { color: #8a5a1a; text-shadow: none; }
-.prose .ch-year.is-done { color: var(--muted); font-size: var(--fs-16); font-weight: 500; letter-spacing: .02em; text-shadow: none; }
+.prose .ch-year.is-done, :root[data-theme="light"] .prose .ch-year.is-done { color: var(--muted); font-size: var(--fs-16); font-weight: 500; letter-spacing: .02em; text-shadow: none; }
 .prose .ch-hint { position: absolute; left: 0; bottom: 1.4rem; margin: 0; color: var(--muted); font-size: var(--fs-13); }
 
 /* Every period at a glance, on an opaque strip just above the filter bar. Spacing is padding, so
@@ -51,7 +48,7 @@
 .prose .ch-index a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
 /* Field filter: pinned right under the 52px top bar, on an opaque strip. */
-.ch-bar { position: sticky; top: 52px; z-index: 5; margin: 0 calc(-1 * var(--ch-gutter)); padding: .8rem var(--ch-gutter); background: var(--paper); border-top: 1px solid var(--rule);
+.ch-bar { position: sticky; top: var(--top-h); z-index: 5; margin: 0 calc(-1 * var(--ch-gutter)); padding: .8rem var(--ch-gutter); background: var(--paper); border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule); }
 .ch-fields { display: flex; flex-wrap: wrap; gap: .45rem; }
 /* the filters are the labs' toggles: 4px corners, the chosen one an ink edge on a light tint;
@@ -176,6 +173,7 @@ body:has(.technology-chronicle.is-starmap) .ch-tree { opacity: .12 !important; }
 .prose .ch-work-meta, .ch-work-meta { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin: 0 0 .85rem; color: var(--muted); font: 500 var(--fs-12)/1.4 var(--mono); }
 .ch-topic i { display: inline-block; width: .5rem; height: .5rem; margin-right: .4rem; border-radius: 50%; background: var(--layer); vertical-align: .02em; }
 .ch-unsettled { color: var(--warn); }
+:root:root:not([data-palette]) :is(.ch-era-live, .ch-unsettled) { color: var(--ink-soft); }
 .chronicle-work h3 { margin: 0; padding: 0; border: 0; font-size: var(--fs-24); font-weight: 620; letter-spacing: -.025em; line-height: 1.28; }
 .chronicle-work h3::before { display: none; }
 .chronicle-work h3:focus { outline: none; }

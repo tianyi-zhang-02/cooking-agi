@@ -12,9 +12,10 @@
   background: var(--panel);
   border-radius: var(--r-4) var(--r-4) var(--r-10) var(--r-10);
 }
-.atlas-subject > header { display: flex; align-items: baseline; gap: .7rem; }
-.atlas-number { font: 500 var(--fs-12)/1.5 var(--mono); color: var(--ember); flex-shrink: 0; }
+.atlas-subject > header { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .7rem; row-gap: 4px; }
+.atlas-number { flex: 0 0 100%; font: 600 13px var(--body); letter-spacing: .02em; font-variant-numeric: tabular-nums; color: var(--faint); }
 .prose .atlas-subject :is(h3,h4) { margin: 0; font: 600 var(--fs-16)/1.5 var(--body); border: 0; letter-spacing: normal; }
+:root:root .prose .atlas-subject :is(h3, h4) { margin: 0; }
 .atlas-subject :is(h3,h4) a { color: var(--ink); text-decoration: none; }
 .atlas-subject :is(h3,h4) a:hover { color: var(--ember); }
 .atlas-count { margin-left: auto; font: var(--fs-11)/1.5 var(--sans); color: var(--muted); white-space: nowrap; }
@@ -116,12 +117,13 @@
 .track { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); gap: .7rem 2rem; padding: 1.4rem 0; border-top: 1px solid var(--rule); scroll-margin-top: 5rem; }
 .track:last-child { border-bottom: 1px solid var(--rule); }
 .prose .track header h3 { margin: 0; font-size: var(--fs-19); line-height: 1.35; }
+:root:root .prose .track header h3 { margin: 0; }
 .prose .track header p { margin: .35rem 0 0; color: var(--muted); font-size: var(--fs-14); line-height: 1.6; }
 .track header small { display: block; margin-top: .4rem; color: var(--muted); font-size: var(--fs-12); }
 /* the stops: numbered names, as in the drawer. Opened ones read bright, the next one has an ember dot */
 .prose .track-stops { columns: 2 13rem; column-gap: 2rem; margin: 0; padding: 0; list-style: none; }
 .prose .track-stops li { display: flex; align-items: center; gap: .6rem; margin: 0; break-inside: avoid; }
-.track-stops .stop-n { flex: none; width: 1.3rem; color: var(--faint); font: var(--fs-13)/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.track-stops .stop-n { flex: none; width: 1.3rem; color: var(--faint); font: var(--fs-13)/1.5 var(--body); font-variant-numeric: tabular-nums; }
 :root .prose .track-stops a { display: block; padding: .3rem 0; color: var(--muted); font-size: var(--fs-15); line-height: 1.5; text-decoration: none; }
 :root .prose .track-stops a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 :root .prose .track-stops li.is-opened a { color: var(--ink); }
@@ -143,6 +145,6 @@
 .prose .area-band .area-index { margin-top: 0; }
 .prose .area-band .area-index .area-row:first-child { border-top: 0; }
 .track-area + .track-area { margin-top: 2.25rem; }
-.prose .track-area-head { margin: 0 0 .25rem; color: var(--ember); font: 13px/1.5 var(--mono); }
-.prose .track header .track-n { margin: 0 0 .2rem; color: var(--muted); font: 12px/1.5 var(--mono); }
+:root:root:root .prose .track-area-head { margin: 0 0 .25rem; color: var(--faint); font: 600 13px var(--body); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+:root:root .prose .track header .track-n { margin: 0 0 4px; color: var(--faint); font: 600 13px var(--body); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .prose .track header h3 { font-family: var(--display); font-weight: var(--display-weight); letter-spacing: -.02em; }

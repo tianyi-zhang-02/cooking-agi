@@ -60,7 +60,6 @@ html.figure-is-open { overflow: hidden; }
   .prose .tx-lab .ctl { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
   .prose .tx-lab .ctl input[type="range"] { grid-row: 2; grid-column: 1 / -1; min-height: 36px; }
   .prose .tx-lab .ctl-label { white-space: normal; }
-  body .ch-bar { top: 96px; }
   body .ch-field, body .ch-views button, body .ch-panel-step, body .ch-panel-close { min-height: 44px; min-width: 44px; }
   .figure-viewer { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
   .figure-viewer > header { padding-top: max(.5rem, env(safe-area-inset-top)); }

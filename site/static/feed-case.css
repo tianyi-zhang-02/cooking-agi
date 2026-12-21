@@ -1,6 +1,6 @@
 :root:has(#feed-case:target) { scroll-behavior: auto; }
 .feed-case {
-  --case-accent: var(--sea, var(--link));
+  --case-accent: var(--blue, var(--link));
   --case-line: var(--line, var(--rule));
   --case-paper: var(--surface, var(--panel));
   --case-wash: var(--wash, var(--paper));
