@@ -32,7 +32,7 @@
     const groups=heads?Number(heads[1]||heads[2]):!trio&&/\bmqa\b/i.test(query)?1:previous?.groups||8;
     if(tokens<1||requests<1||requests>65536||tokens>16777216||groups<1||groups>32||32%groups)return;
     const base=find('kv-cache-and-inference',/旧位置为什么|earlier positions/i,/旧位置|earlier|reus/i);
-    const reading=find('kv-cache-and-inference',/单步变便宜|cheaper steps/i,/每步仍|each step|every step/i);
+    const reading=find('kv-cache-and-inference',/单步变便宜|cheaper steps/i,/每步|each step|every step|per step/i);
     const estimate=find('llama',/gqa-cache/,/4 GiB.*1 GiB/);
     if(!base||!reading||!estimate||!['32','128','BF16','8192','8','3/4'].every(term=>estimate.section.text.includes(term)))return;
     const state={kind:'cache',tokens,requests,groups,trio:!!trio};
