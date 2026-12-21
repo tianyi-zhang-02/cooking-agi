@@ -194,9 +194,11 @@
         const blocks = section.text.split("\n");
         const prompts = [];
         for (const [position, block] of blocks.entries()) {
-          if (block.length > 360 || /^(?:一句话|in one line)\s/i.test(block)) continue;
-          if (!check && !/[？?]$/.test(block) && !(qa.test(section.heading) && /[？?]/.test(block))) continue;
-          const prompt = check && position <= 1 ? block.replace(/^[^:：？?]{1,95}[:：]\s+/, "") : block;
+          // a question's problem setup (" 题设：…", " Given: …", as agent_api.question_parts splits it) is not its wording
+          const stem = block.split(/ (?:Given: |题设：)/)[0];
+          if (stem.length > 360 || /^(?:一句话|in one line)\s/i.test(stem)) continue;
+          if (!check && !/[？?]$/.test(stem) && !(qa.test(section.heading) && /[？?]/.test(stem))) continue;
+          const prompt = check && position <= 1 ? stem.replace(/^[^:：？?]{1,95}[:：]\s+/, "") : stem;
           prompts.push(prompt);
           const key = promptKey(prompt);
           if (key.length < 6) continue;
