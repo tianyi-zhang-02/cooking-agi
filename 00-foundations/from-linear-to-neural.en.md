@@ -295,6 +295,27 @@ This step prevents $e^{z_i}$ from overflowing without changing the result. Softm
 
 ### Sigmoid versus Softmax: independent labels or a mutually exclusive choice {#sigmoid-versus-softmax-independent-labels-or-a-mutually-exclusive-choice}
 
+The same question we asked about coffee orders comes up in feed ranking: **can several choices be right, or just one?**
+
+At 11 pm a reader saw 20 posts. They opened post 2 first, post 7 the next morning and post 4 at 7 pm that evening. They didn’t open any of the others within 24 hours.
+
+<!-- widget:feed-case -->
+
+**Did the reader open each post?** Posts 2, 7 and 4 get a 1. The other 17 get a 0. At 8 am, post 4 was still pending. Predict a probability with a sigmoid for each post and score each prediction with binary cross-entropy (BCE). The clicks themselves need not be independent.
+
+If the model predicts 0.1 for every post, those probabilities add up to 2. That’s the expected number of posts opened. Seeing three clicks on this particular screen is perfectly possible.
+
+**Which post did they open first?** Given that the reader opened at least one, only post 2 is correct. A single softmax over the 20 posts divides up that one first click. To cover sessions with no clicks, add a “none” outcome or first predict whether a click happens at all.
+
+Can we still use softmax to predict a click on each post? Yes, if we apply it to **two outcomes for one post**. Let $a$ and $b$ be the scores for no click and click. Divide the numerator and denominator by $e^b$:
+
+$$
+P(\text{click})=\frac{e^b}{e^a+e^b}
+=\frac{1}{1+e^{-(b-a)}}=\sigma(b-a).
+$$
+
+Only the gap matters. Changing `[5, 0]` to `[505, 500]` should give the same probability. But in float32, both $e^{505}$ and $e^{500}$ overflow, leaving us with infinity divided by infinity. [Try the calculation for post 2](hand-write-kit.en.md#softmax-numerics).
+
 | Question | Output layer | Why |
 | --- | --- | --- |
 | “Which objects are in the image?” | an independent Sigmoid per class + BCE | person, car, and road can appear together; the probabilities need not sum to 1 |

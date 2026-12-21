@@ -2,9 +2,29 @@
 
 [中文](ablation-and-slices.md) · **English**
 
-Before asking whether a one-point gain is significant, check whether both systems used the same samples, candidates, and budget. Beautiful error bars cannot rescue a comparison answering the wrong question.
+The new feed filled three more pages. The ranking team credits the model. The reranking team says it helped to keep one extra candidate. Who’s right?
 
-This synthetic example builds a minimal experiment record. It contains no business results and makes no claim that offline changes imply online gains.
+Replay the same 100 requests from new readers. Each page needs 20 posts, with at most two per author. The old system passed 20 posts to the reranker. The new one kept 21 **and changed the ranking model**. These are practice numbers.
+
+<!-- widget:feed-case -->
+
+<div class="compact-table" markdown="1">
+
+| Full feeds | Keep 20 | Keep 21 |
+| --- | ---: | ---: |
+| Old ranker | 94 | 98 |
+| New ranker | 88 | 97 |
+
+</div>
+
+The diagonal goes from 94 to 97. There are two ways to get there:
+
+- **Switch rankers first:** 94 → 88 → 97. Lose six full pages, then gain nine by keeping an extra candidate.
+- **Keep one more first:** 94 → 98 → 97. Gain four full pages, then lose one by switching rankers.
+
+That’s what an ablation can reveal. Within either column, switching rankers actually fills fewer pages. Keeping an extra candidate helps by nine pages with one ranker and four with the other. The five-page difference is the interaction between the two changes. You can’t see it from the diagonal alone.
+
+Hold the candidate pool, permissions, author cap and request times fixed. Vary only the two factors in the table. Then check latency, relevance and what people actually clicked. **Three more full pages can’t explain [30 fewer clicks from new readers](../learn/mle-interview.en.md#experiment).** The replay and the online experiment don’t even have the same denominator.
 
 ## Write a falsifiable statement
 

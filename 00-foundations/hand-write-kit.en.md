@@ -30,6 +30,25 @@ One small sampling detail is easy to miss: which two tokens does top-k keep from
 
 ## Softmax: put the numbers in a workable range {#softmax-numerics}
 
+The reader opened post 2, but the model favored “no click.” Write the scores in the order [no click, click]. Try `[5, 0]`, then replace 5 with 1000. **The prediction got much worse. Should the loss really be infinite?**
+
+<!-- widget:feed-case -->
+
+Let $d$ be the lead of the no-click score over the click score. Subtract $d$ from both scores to get $[0,-d]$. For this positive example:
+
+$$
+\begin{aligned}
+p &= \frac{e^{-d}}{1+e^{-d}},\\
+-\ln p &= d + \ln(1+e^{-d}).
+\end{aligned}
+$$
+
+At a gap of 5, the click probability is about 0.00669 and the loss is about 5.007. At 1000, the probability is too small to store in ordinary floating point, but the second line still has the original 1000. Compute that line directly and the loss stays finite.
+
+Add post 1, which got no click. Its scores are both zero, so it contributes $\ln 2$. The mean is $(1000+\ln 2)/2\approx 500.347$. The gradient with respect to the click score for post 2 is about $(0-1)/2=-0.5$. The divisor is 2 because we have two examples. Even with three classes, we’d still divide by 2.
+
+The same trick works for three scores. First keep the exponentials small, then check whether you need a log probability in the first place.
+
 Take logits `[1000, 1001, 1002]`. Their exponentials overflow, but the probabilities depend on their relative values. Subtract 1002 from each to get `[-2, -1, 0]`. Exponentiating and normalizing now gives approximately `[0.0900, 0.2447, 0.6652]`.
 
 $$

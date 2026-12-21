@@ -4,7 +4,7 @@
 
 Online metrics can improve while offline scores stay flat. Suppose the same candidates appear in the same order, but the first screen loads in half a second instead of two. Replay sees no difference. More people might actually stay to see the results. The reverse can happen too: a better ranking won't help someone who leaves before it loads.
 
-A recommender's inputs are more than numbers. Each value carries assumptions about time, provenance, and sampling. Had the event happened? Could the service know about it yet? Did the user dislike an item, or never see it? A model can learn artifacts of data processing remarkably well without learning the intended task.
+One click can play two roles. If someone opens a post today that they saw last night, you can go back and label last night’s impression. To reconstruct this morning’s feed, though, you need to ask a different question: had the service received that click by then?
 
 This chapter continues the [recommendation request](ranking-system.en.md) with three worked examples: time, probabilities, and experiment results. All numbers are teaching examples, not production measurements.
 
@@ -28,15 +28,25 @@ Keeping join keys for debugging does not mean retaining complete personal profil
 
 ## An event can be old but unavailable {#time}
 
-Consider reconstructing an activity-count feature for a 10:00 request:
+A reader clicked at 09:58, but the feature snapshot reflecting that click wasn’t available until 10:04. Can you use it to replay a 10:00 feed request? Try moving the request forward a few minutes.
 
-| Snapshot | Event time | Available to serving at | Count |
+<!-- widget:feed-case -->
+
+Each snapshot gives the running count, so don’t add the three numbers together. First rule out any snapshots that weren’t ready for serving. Of the ones left, use the one with the latest event time.
+
+<div class="compact-table" markdown="1">
+
+| Version | Event | Ready | Count |
 | --- | --- | --- | --- |
 | A | 09:50 | 09:51 | 3 |
 | B | 09:58 | 10:04 | 7 |
 | C | 10:02 | 10:02 | 9 |
 
+</div>
+
 Taking the latest event timestamp no later than 10:00 chooses B: a value of 7. But B arrived at 10:04. At decision time, the service could only use A's 3. C is too late on both clocks.
+
+At 10:02, C arrives and the count becomes 9. At 10:04, B finally arrives. Why not switch to 7? B describes the state at 09:58, before C. **Latest arrival and latest event are two different orderings.** If production actually overwrites by arrival time, reproduce that behavior first so you can see where the replay diverges.
 
 Reconstructing what was knowable requires at least:
 
@@ -89,7 +99,13 @@ Multiplying negative weights by ten does not remove position bias. Estimating th
 
 ## Overall CTR rose. Who got worse results? {#experiment}
 
-Here are invented experiment counts. Each arm has 20,000 impressions, with new users accounting for one tenth:
+Return to the [feed experiment](../learn/mle-interview.en.md#experiment). Each arm has 10,000 impressions. The new feed gained 60 clicks overall, yet clicks from new readers fell from 80 to 50. How many more clicks came from returning readers?
+
+The old feed got $500-80=420$ clicks from returning readers and the new one got $560-50=510$. Those 90 extra clicks more than offset the 30 lost among new readers. New readers had 1,000 impressions in each arm, so their CTR fell from 8% to 5%. That three-point drop exceeds the one-point limit we set in advance. Hold off on the full rollout.
+
+Did new readers get fewer full pages? Join requests, responses and impressions by request ID. Compare how often each group got all 20 posts. If both groups received the same number of posts but saw different numbers, check loading and logging. Click-through rate (CTR) alone can’t separate these explanations.
+
+**Try the arithmetic on a second experiment.** These are different, invented counts. Each arm has 20,000 impressions, with new users accounting for one tenth:
 
 | Segment | Control: clicks / impressions | New model: clicks / impressions | CTR change |
 | --- | --- | --- | --- |

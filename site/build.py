@@ -1540,6 +1540,31 @@ def starter_notes_html(page) -> str:
     return f'<details class="home-start"><summary>{label}</summary><ol>{"".join(links)}</ol></details>'
 
 
+def feed_case_html(page) -> str:
+    cases = (
+        ("00-foundations/from-linear-to-neural.md", "labels", "点击标签", "Click labels"),
+        ("00-foundations/hand-write-kit.md", "loss", "算损失", "Calculate loss"),
+        ("learn/system-design/feed.md", "slots", "填满首页", "Fill the feed"),
+        ("14-production-ml-and-recs/data-and-experiments.md", "time", "回放请求", "Replay the request"),
+        ("07-evaluation/ablation-and-slices.md", "ablation", "拆开实验", "Isolate the changes"),
+    )
+    position = next(index for index, case in enumerate(cases) if case[0] == note_source(page))
+    zh = page.lang == "zh"
+    if position + 1 < len(cases):
+        following = cases[position + 1]
+        destination = md_link(page, following[0]) + "#feed-case"
+        action = following[2 if zh else 3]
+    else:
+        destination = md_link(page, "learn/mle-interview.md") + "#project"
+        action = "回到项目复盘" if zh else "Back to the project"
+    label = "推荐首页" if zh else "Feed ranking"
+    return (f'<div class="feed-case" data-feed-case="{cases[position][1]}">'
+            '<span id="feed-case" data-language-landmark></span>'
+            f'<div class="feed-case-head">{label}<span>{position + 1:02} / {len(cases):02}</span></div>'
+            '<div class="feed-case-work" hidden></div>'
+            f'<div class="feed-case-foot"><a href="{html.escape(destination)}">{action} →</a></div></div>')
+
+
 def coffee_receipt_html(page) -> str:
     route = topics.DATA["start"]
     position = route.index(note_source(page))
@@ -1802,6 +1827,7 @@ def topic_index_html(page) -> str:
 DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index_html, "topic-catalog": topic_catalog_html,
                    "starter-notes": starter_notes_html,
                    "coffee-receipt": coffee_receipt_html,
+                   "feed-case": feed_case_html,
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
                    "area-index": lambda page: f'<div class="area-band">{area_index_html(page, "area-index-title")}</div>',
@@ -3601,6 +3627,8 @@ def assemble(page, sections, nav, built, template):
     has_route_lab = 'data-feed-lab=' in content or 'data-route-lab=' in content
     if has_route_lab:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/mle-feed.css?v={built}">\n<script defer blocking="render" src="{prefix}static/mle-feed.js?v={built}"></script>\n</head>')
+    if 'data-feed-case=' in content:
+        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/feed-case.css?v={built}">\n<script defer blocking="render" src="{prefix}static/feed-case.js?v={built}"></script>\n</head>')
     if 'class="coffee-slip"' in content:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/coffee.css?v={built}">\n<script defer blocking="render" src="{prefix}static/coffee.js?v={built}"></script>\n</head>')
     if has_learning_views or 'class="concept-plot"' in content:

@@ -4,6 +4,8 @@
 
 A feed shows 20 posts out of a million. A new ranking model lifts the click-through rate from 5% to 5.6%. **Would you roll it out to everyone?**
 
+[Try five short experiments](../00-foundations/from-linear-to-neural.en.md#feed-case) with this feed, from the first click to the rollout decision.
+
 ## When is a non-click a negative? {#labels}
 
 Start with the prediction: **will a user open a post within 24 hours of seeing it?**
