@@ -4,6 +4,8 @@
 
 “When does registration close?” The event assistant answers **Thu 6 pm**. It takes a while to see “Thu,” then there’s another pause before “pm.” Do the two delays have the same cause?
 
+[Follow this request through six experiments](../06-systems/runtime-reading/prefill-decode.en.md#event-case), from the first token to what happens when a second person asks about the same event.
+
 ## Three tokens, how many decode passes? {#trace}
 
 Count six tokens for the prompt and three for the answer. A real tokenizer may split them differently.

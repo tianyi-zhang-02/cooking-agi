@@ -1565,6 +1565,47 @@ def feed_case_html(page) -> str:
             f'<div class="feed-case-foot"><a href="{html.escape(destination)}">{action} →</a></div></div>')
 
 
+def event_case_html(page) -> str:
+    guides = (
+        ("报名助手 · 大模型", "Event Q&A · LLM", "learn/llm-interview.md", "evaluation", (
+            ("learn/system-design/rag.md", "notice", "选通知", "Pick a notice"),
+            ("00-foundations/core/multi-head-attention.md", "values", "看注意力读了谁", "Trace attention"),
+            ("05-post-training/sft-and-its-ceiling.md", "targets", "对齐训练标签", "Align the labels"),
+            ("00-foundations/core/decoding.md", "cutoff", "试试采样", "Try sampling"),
+            ("05-post-training/deep-rl/methods-map.md", "preference", "比较两条回答", "Compare replies"),
+            ("07-evaluation/evaluation-stack.md", "replay", "回放 100 道题", "Replay 100 questions"),
+        )),
+        ("报名助手 · 推理", "Event Q&A · Serving", "learn/inference-serving.md", "benchmark", (
+            ("06-systems/runtime-reading/prefill-decode.md", "pairs", "算解码次数", "Count decode passes"),
+            ("00-foundations/deep-dives/kv-cache-and-inference.md", "blocks", "算缓存余量", "Budget KV space"),
+            ("06-systems/llm-serving.md", "queue", "给新请求排班", "Schedule a request"),
+            ("06-systems/inference-frameworks.md", "reuse", "复用通知前缀", "Reuse the prefix"),
+            ("15-ai-infrastructure-and-distributed-systems/serving-system.md", "clock", "对照两只钟", "Compare clocks"),
+            ("15-ai-infrastructure-and-distributed-systems/serving-bench.md", "goodput", "看压测结果", "Compare runs"),
+        )),
+    )
+    source = note_source(page)
+    zh = page.lang == "zh"
+    for title_zh, title_en, guide, anchor, steps in guides:
+        for number, (path, kind, _, _) in enumerate(steps, 1):
+            if source != path:
+                continue
+            if number < len(steps):
+                target, _, label_zh, label_en = steps[number]
+                destination = md_link(page, target) + "#event-case"
+                action = label_zh if zh else label_en
+            else:
+                destination = md_link(page, guide) + "#" + anchor
+                action = "回到路线复盘" if zh else "Back to the guide"
+            return (f'<div class="feed-case" data-event-case="{kind}">'
+                    '<span id="event-case" data-language-landmark></span>'
+                    f'<div class="feed-case-head">{title_zh if zh else title_en}'
+                    f'<span>{number:02} / {len(steps):02}</span></div>'
+                    '<div class="feed-case-work" hidden></div>'
+                    f'<div class="feed-case-foot"><a href="{html.escape(destination)}">{action} →</a></div></div>')
+    raise ValueError(f"No event exercise registered for {source}")
+
+
 def coffee_receipt_html(page) -> str:
     route = topics.DATA["start"]
     position = route.index(note_source(page))
@@ -1828,6 +1869,7 @@ DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index
                    "starter-notes": starter_notes_html,
                    "coffee-receipt": coffee_receipt_html,
                    "feed-case": feed_case_html,
+                   "event-case": event_case_html,
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
                    "area-index": lambda page: f'<div class="area-band">{area_index_html(page, "area-index-title")}</div>',
@@ -3627,8 +3669,12 @@ def assemble(page, sections, nav, built, template):
     has_route_lab = 'data-feed-lab=' in content or 'data-route-lab=' in content
     if has_route_lab:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/mle-feed.css?v={built}">\n<script defer blocking="render" src="{prefix}static/mle-feed.js?v={built}"></script>\n</head>')
-    if 'data-feed-case=' in content:
-        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/feed-case.css?v={built}">\n<script defer blocking="render" src="{prefix}static/feed-case.js?v={built}"></script>\n</head>')
+    if 'data-feed-case=' in content or 'data-event-case=' in content:
+        case_asset = "event-case" if 'data-event-case=' in content else "feed-case"
+        styles = f'<link rel="stylesheet" href="{prefix}static/feed-case.css?v={built}">\n'
+        if case_asset == "event-case":
+            styles += f'<link rel="stylesheet" href="{prefix}static/event-case.css?v={built}">\n'
+        template = template.replace('</head>', styles + f'<script defer blocking="render" src="{prefix}static/{case_asset}.js?v={built}"></script>\n</head>')
     if 'class="coffee-slip"' in content:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/coffee.css?v={built}">\n<script defer blocking="render" src="{prefix}static/coffee.js?v={built}"></script>\n</head>')
     if has_learning_views or 'class="concept-plot"' in content:

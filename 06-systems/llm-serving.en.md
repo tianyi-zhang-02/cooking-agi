@@ -92,6 +92,14 @@ This checks a budget with fixed decode demand. It does not simulate vLLM, reques
 
 The [vLLM tuning guide](https://docs.vllm.ai/en/latest/configuration/optimization/) discusses the tradeoff between time to first token (TTFT) and inter-token latency (ITL). The [V1 scheduler at our pinned revision](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/core/sched/scheduler.py) does not maintain two entirely separate prefill and decode phases: it tracks computed positions and assigns additional work. Our table explains the budget without pretending to reproduce that implementation.
 
+**How can one extra reader cost a whole round?** Go back to the short notice. B arrives with six unread tokens, a budget of four positions per round and no prefix reuse. A has seen “Thu” and needs two more decode passes. What if another reader, C, also needs two passes?
+
+<!-- widget:event-case -->
+
+Give each active stream one slot per round. With just A, B gets 3 + 3. Add C and B gets 2 + 2 + 2, so its first token arrives in round three. A and C are done by then. B needs only two of the four available slots; another request could use the rest.
+
+If both streams lasted throughout, $\lceil 6/(4-2)\rceil=3$ would also give the right answer. But they finish in round two. Try an eight-token B instead. The split is **2 + 2 + 4**, still three rounds. The fixed-budget formula predicts four. In continuous batching the scheduler checks who’s still active every round.
+
 ## Cancellation has to reach the engine {#request-lifecycle}
 
 Suppose R allows up to 50 tokens and the user closes the page after five. Should R still get a position in the next round? Left running, it could consume GPU time and KV capacity for up to 45 more tokens nobody will see.

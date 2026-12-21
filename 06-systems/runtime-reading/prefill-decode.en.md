@@ -50,6 +50,16 @@ flowchart TD
     D --> O[Sample F, then continue or stop]
 ```
 
+**Why do three output tokens add only two cache entries?** Take the event assistant’s six-token prompt and the answer “Thu / 6 / pm”. Starting with an empty cache, prefill processes all six positions and lets us pick “Thu”. Feed “Thu” back to get “6”, then feed “6” back to get “pm”.
+
+<!-- widget:event-case -->
+
+Stop after three tokens and the reader sees all three, yet the KV cache holds only $6+2=8$ positions. To let the model predict an end token (EOS), we have to feed “pm” back. Only then does the cache reach nine positions.
+
+Count the visible query–key pairs in one head. The first prompt position sees itself, the second sees two positions, and so on, for $1+\cdots+6=21$ pairs. With caching, the two decode passes add one row each: **21 + 7 + 8 = 36** pairs. Recomputing the full prefix each time means three triangles: **21 + 28 + 36 = 85** pairs.
+
+These counts describe what the causal mask allows. They’re neither GPU instruction counts nor a prediction of an $85/36$ speedup.
+
 ## Why is parallel prefill not looking into the future? {#causality}
 
 All four input tokens are already given. Each layer can compute their projections together while a causal mask restricts attention: A cannot attend to B, and B cannot attend to C. Parallel computation over known positions does not grant access to future positions.

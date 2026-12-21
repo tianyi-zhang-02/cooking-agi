@@ -244,6 +244,14 @@ See the pinned implementations and page-alignment example in [cache lifecycle](.
 
 </details>
 
+**How much does a one-token edit cost?** A’s prompt is “notice / Thu / 6 / pm / question A / answer:”. B asks a different question about the same event. Assume identical model, tokenizer, positions, adapters and cache permissions. A’s KV is still resident. Each block holds two tokens and only whole blocks can be reused.
+
+<!-- widget:event-case -->
+
+Change 6 to 5 and the first two tokens still match. Recompute the remaining four. Change Thu to Wed instead and even the first block breaks. “6 pm” still looks identical, but at deeper layers “6” can depend on the changed day. We can’t splice the old suffix back in.
+
+With $m$ matching tokens from the start and blocks of size $b$, this example saves $b\lfloor m/b\rfloor$ positions. B’s different question always leaves at least two to process. With four slots per round and one reserved for A, **only a hit on the whole notice** gets B its first token in round one.
+
 ## HiCache moves beyond GPU memory {#hicache}
 
 [SGLang HiCache](https://docs.sglang.io/docs/advanced_features/hicache_design) extends KV storage across GPU memory, host memory, and storage backends. GPU and host tiers belong to inference instances; cross-instance reuse depends on the storage backend and namespace configuration. Two machines' RAM is not automatically one shared cache. vLLM now offers the same kind of tiering: the [OffloadingConnector](https://docs.vllm.ai/en/v0.31.0/features/kv_offloading_usage/) copies finished full blocks into CPU memory and can add secondary tiers such as files or object storage, or you can plug in LMCache or Mooncake Store instead. Neither engine turns this on by default.

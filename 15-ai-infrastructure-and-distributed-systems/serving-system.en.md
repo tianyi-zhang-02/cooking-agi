@@ -73,6 +73,14 @@ Reducing computation from 60 to 40 ms brings TTFT from 156 to 136 ms; queueing s
 
 This is a single-request decomposition. **Adding per-layer p99s does not give end-to-end p99.** Trace complete requests and compare by input length, output length, cache behavior, and traffic period. Specify whether inter-token latency (ITL) is measured at the engine or client: buffering and transport affect the two differently.
 
+**Why does the engine report 140 ms while the phone shows 156 ms?** Replace the long answer with “Thu / 6 / pm”. The engine starts timing at queue entry. It waits 80 ms, then spends 60 ms on prefill and the first sample. The next two tokens take another 20 and 40 ms respectively.
+
+<!-- widget:event-case -->
+
+The engine emits tokens at 140, 160 and 200 ms. Allow 6 ms before queue entry and 10 ms to deliver each token, with immediate rendering. The reader sees them at **156, 176 and 216 ms**. The clocks start and stop at different points.
+
+If the client waits to paint the full sentence, the first visible text appears at 216 ms. The engine’s time to first token (TTFT) hasn’t changed at all. Before tuning batch size again, line up send, receive and render times for the same request ID.
+
 ## How does KV cache limit admission? {#memory}
 
 Assume an ordinary GQA Transformer with 32 layers, 8 KV heads, head dimension 128, and 2 bytes per K or V element. Initially ignore page waste, shared prefixes, sliding windows, and other cache compression. Logical KV per cached token per sequence is:

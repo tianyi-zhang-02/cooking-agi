@@ -179,6 +179,22 @@ Each entry in $A$ is a single number, but it multiplies a whole vector. Each out
 
 Now try “No mask.” Head A splits the weight in the ratio $3:1:4$. “Naps” alone contributes $0.5\times[4,4]=[2,2]$. Add the first two contributions and the output becomes `[2.75, 2.5]`. The model would be making its prediction from a vector that already contains information from the answer.
 
+**Can the two copies of “Thu” trade places?** Try the same weighted average on the registration question. Number the positions from 1 and treat each item as one token. Six prompt tokens are followed by the three target tokens used in training.
+
+`notice / Thu / 6 / pm / question / answer:` → `Thu / 6 / pm`
+
+Position 6 predicts position 7. In one head, position 2 scores $\ln 3$ and every other visible position scores 0. The six visible weights are $(1,3,1,1,1,1)/8$. Hold Q and K fixed and add 8 to one coordinate of a value vector.
+
+<!-- widget:event-case -->
+
+Change position 2 and the head output rises by $8\times 3/8=3$ in that coordinate. Change position 7 and it doesn’t move. Before the output projection, the change is just
+
+$$
+\Delta h_6=\sum_{j=1}^{9} A_{6j}\,\Delta v_j.
+$$
+
+That gives us a test for the causal mask. Even a huge change to the value at position 7 must leave row 6 alone. Set the three masked scores to zero instead of negative infinity and position 7 gets a weight of $1/11$. Now the answer leaks into its own prediction.
+
 ### 5. Change the query and join the heads {#5-every-head-computes-its-own-set-then-they-merge}
 
 Head B uses $q_2=(0,\sqrt 2)$ at “love,” so only the second coordinate of each key matters. We've deliberately given the two heads identical key and value numbers to isolate the effect of changing the query. In standard multi-head attention (MHA), each head has its own Q, K, and V projections.

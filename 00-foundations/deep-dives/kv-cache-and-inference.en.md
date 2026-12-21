@@ -134,6 +134,16 @@ If its KV configuration is the earlier 32-layer, eight-KV-head example, each ind
 
 The 2 GiB runtime value is an input to this example, not a constant for every model. Measure with the intended model, batch, prefill chunks, and graph settings. Weight quantization need not quantize KV, and scales, zero-points, and unquantized modules can add storage. The [vLLM memory configuration guide](https://docs.vllm.ai/en/latest/configuration/conserving_memory/) is a useful deployment checklist.
 
+**Twenty requests fit exactly. Can they keep generating?** Replace the event notice with a whole handbook. On this machine, 10 GiB remain for KV after all other costs. Each request already has 4,096 cached positions. No prefixes are shared.
+
+<!-- widget:event-case -->
+
+Use 32 layers, 32 query heads, eight KV heads, head dimension 128 and BF16 keys and values. Each position takes $32\times2\times8\times128\times2=131072$ bytes, or 128 KiB. Our eight-position reply used just 1 MiB. The handbook takes 512 MiB per request.
+
+Allocate in blocks of 16 positions. The pool has 5,120 blocks and each handbook fills exactly 256. Twenty requests use every block. **We can send the token we just sampled, but where will its KV go when we feed it back?**
+
+If every request must be able to write one more position without preemption, budget one extra block per request. Now $\lfloor5120/257\rfloor=19$ fit. This is a conservative admission rule, not a claim about when an engine allocates memory. With 32 KV heads instead, each block is four times larger. Even without headroom, just five requests fit.
+
 ### Unequal lengths, pages, and shared prefixes {#paged-budget}
 
 The equal-length formula is convenient, but real requests differ. Round each cache length up to its allocation block, then sum; for how blocks are mapped and why tail blocks have empty slots, see the [PagedAttention example](attention-kernels.en.md). With four-token blocks and lengths 5, 3, and 8, allocation needs 2 + 1 + 2 = 5 blocks: 20 slots for 16 computed positions, leaving four unused slots.

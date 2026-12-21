@@ -4,6 +4,8 @@
 
 Registration used to close on Friday. The organizers moved the deadline to **Thursday at 6 pm**, but the event assistant still says Friday. A teammate checked the search logs: “We found the update. Why did we get this wrong?”
 
+[Try six experiments with this question](system-design/rag.en.md#event-case). Start with the notice the assistant actually saw, then change a token or move a label and see what breaks.
+
 ## Which notice reached the model? {#evidence}
 
 Here are two records from the same request. Where did Thursday disappear?

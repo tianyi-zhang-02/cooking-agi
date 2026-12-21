@@ -65,6 +65,18 @@ With the same $p = 0.9$:
 
 The two can be combined. For example, apply top-k, renormalize the survivors, then apply top-p. That top-p threshold now refers to the remaining distribution, not the original one. Check the configuration for which filters are enabled and in what order.
 
+**Why does moving top-p from 0.78 to 0.80 bring the right answer back?** For the first token, the event assistant assigns 0.6 to Fri, 0.3 to Thu and 0.1 to Wed. Thursday is correct. Fix the temperature at $T=0.5$ and change only top-p.
+
+<!-- widget:event-case -->
+
+Halving the temperature gives weights in the ratio $0.6^2:0.3^2:0.1^2=36:9:1$. Friday alone accounts for $36/46\approx0.7826$, just between the two cutoffs.
+
+- At 0.78, Friday clears the threshold on its own. A hundred draws still won’t give you Thursday.
+- At 0.80, we need Thursday too. After renormalization its share is $9/(36+9)=20\%$.
+- At 0.99, the first two tokens cover only $45/46$, so Wednesday gets back in. Thursday’s share drops slightly to $9/46\approx19.6\%$.
+
+Ask two questions: **Can the sampler still pick Thursday? If so, how much probability does it have among the survivors?** At temperature 1 and top-p 0.8, Thursday would get one third. Lowering the temperature favors the token already in front, even when it’s wrong.
+
 ## The usual processing order {#the-usual-processing-order}
 
 Check the framework instead of treating one order as universal. This comparison explicitly chooses:

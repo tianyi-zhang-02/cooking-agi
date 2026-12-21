@@ -10,6 +10,16 @@ Build question answering over course material. Documents change and access diffe
 
 “Connect a vector database” isn't the goal. The evidence must be authorized for this user, current for the question, and sufficient to support the answer.
 
+**“When does registration close?”** A course event used to close on Friday. The organizers moved the deadline to Thursday at 6 pm. Search still ranks the old notice first, and the prompt has room for just one. That explains the Friday answer.
+
+What if we sort by version number instead? A third notice says Wednesday, but it takes effect at 2 pm today. All three notices concern the same event and the reader can access them all. It’s noon.
+
+<!-- widget:event-case -->
+
+At noon, cite version 2. Version 1 is still searchable but has expired. Version 3 is visible but not yet in force. Filter by event and permission, then check which version applied at the time of the request. If two versions claim to be current and contradict each other, flag the conflict rather than letting a similarity score decide.
+
+For one request, line up the retrieved version IDs, the exact prompt text, and the passage cited in the answer. If version 2 disappears between retrieval and the prompt, inspect reranking and truncation. If the prompt clearly says Thursday and the answer says Friday, investigate generation.
+
 ## Separate ingestion from answering
 
 ```mermaid

@@ -62,6 +62,16 @@ End-to-end success is $55/100$, not the final row’s $55/60$. Here $0.8\times(7
 
 Evaluating generation only where retrieval found evidence helps diagnose generation, but report excluded examples too. A worse retriever might leave only easy questions and make the conditional generation score look better.
 
+**Can we just change 55 to 67 after supplying the right notices?** On 20 of the 100 questions, retrieval missed the update. We inserted the right notice directly into those 20 prompts, kept the model and rubric fixed and recovered 12 answers. Leave the other 80 untouched and the total really is 67.
+
+<!-- widget:event-case -->
+
+Replacing the retriever affects all 100 questions. Suppose it fixes those same 12 but breaks 13 previously correct answers. The new total is **55 + 12 − 13 = 54**. Join the two runs by question ID, filter for passes that turned into failures and compare the notices and prompts for those 13 cases.
+
+Would “Thursday” alone pass? The notice supports the date, but the answer omits the time. It clears the next-to-last stage and fails the last one. A judge needs those two criteria spelled out separately.
+
+If the answer is right but “Thu” takes a long time to appear, [follow the same request through the serving system](../06-systems/runtime-reading/prefill-decode.en.md#event-case).
+
 ## 4. What should a judge receive and return?
 
 Separate “Is this key claim supported?” from “Does the answer address every requirement?” An answer can be grounded but incomplete, or apparently complete with fabricated details.

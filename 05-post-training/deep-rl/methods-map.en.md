@@ -71,6 +71,18 @@ One subtlety: **a lower loss does not guarantee a higher absolute probability fo
 
 If preference labels reward length or a pleasing tone, the model may learn those shortcuts. DPO removes some online RL machinery, not the need for clear labeling criteria, coverage, or independent evaluation. See [DPO, GRPO, and RLVR](../after-ppo.en.md) for the fuller derivation.
 
+**Give those probabilities actual answers.** A reviewer chose “Thursday at 6 pm” over “Friday”. Everything else goes into the third bucket, including “Thursday” without the time. Keep the reference fixed and use $\beta=1$ to compare three hypothetical policies.
+
+<!-- widget:event-case -->
+
+From the first policy to the second, the probability of the complete answer drops from 20% to 15%. But “Friday” falls even faster. The two answers used to be equally likely; now the right one is three times as likely as “Friday”. The pair looks better while a user is less likely to get the full answer. **Inspect the other answers** before choosing the next pairs to label.
+
+What if we sample fresh replies instead? Treat a whole reply as one action. Give a complete, correct reply 1 and everything else 0, ignoring KL for this example. Four draws earn 1, 0, 1 and 0.
+
+- For a one-step PPO example with a critic prediction of 0.25, a correct answer has advantage $1-0.25=0.75$.
+- With GRPO, subtracting the group mean before any scaling gives $1-0.5=0.5$. If all four replies are wrong, all four differences vanish.
+- Offline DPO can still use the existing pair. But that pair never compared “Thursday” with “Thursday at 6 pm”, so it says nothing directly about the cost of leaving out the time.
+
 ## Three kinds of “old model” {#model-roles}
 
 | Role | Why it exists | How it usually changes |

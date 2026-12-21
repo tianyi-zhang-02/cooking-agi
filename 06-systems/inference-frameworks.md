@@ -244,6 +244,14 @@ A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是�
 
 </details>
 
+**同一场活动，只改了一个字，还能省多少？** A 读过「通知 / 周四 / 18 / 点 / 问题甲 / 答：」。B 问的是另一个问题，先看通知的前四格。假设两次用的是同一个模型和分词器，位置、适配器和缓存权限一致，A 的 KV 还在，每两格组成一个块，只复用整块。
+
+<!-- widget:event-case -->
+
+把 18 改成 17，前两格还能用，后面四格得重算。把周四改成周三，虽然「18 点」原封不动，第一块却已经不同。后面各层算「18」时读到的上文变了，不能把后缀当成一段独立缓存拼回来。
+
+若连续相同的前缀长为 $m$，块长为 $b$，这个例子能省 $b\lfloor m/b\rfloor$ 格。B 的问题不同，总得算最后两格。按每轮四格、先留一格给 A 来算，**只有整段通知都命中时**，B 才能在第一轮拿到首词。
+
 ## HiCache：显存以外，也能存 KV {#hicache}
 
 [SGLang HiCache](https://docs.sglang.io/docs/advanced_features/hicache_design)把 KV 放在 GPU、主机内存及存储后端等层次。GPU / 主机层归推理实例使用；跨实例共享要看存储后端及 namespace 的实际配置，不能把两台机器的 RAM 当成天然共享池。vLLM 现在也能这样分层：[OffloadingConnector](https://docs.vllm.ai/en/v0.31.0/features/kv_offloading_usage/) 把算完的完整块先放进 CPU 内存，还可以再接文件、对象存储等二级层，也可以改接 LMCache 或 Mooncake Store。两边默认都不开。

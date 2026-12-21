@@ -103,6 +103,16 @@ Both defaults complete 3/4 requests; one is deliberately cancelled. Reported p95
 
 A real service also needs token-gap, client connection, and end-to-end error measurements. Compare boundaries with [vLLM's metrics design](https://docs.vllm.ai/en/latest/design/metrics/) and record where each clock starts and stops.
 
+**Four more completions. Why hold the release?** Use the event assistant’s millisecond logs here, not the simulator’s ticks. Replay the same 100 arrivals for each configuration over ten seconds. A request must finish in the window, answer correctly, emit its first token within 150 ms and keep every subsequent gap at or below 50 ms.
+
+<!-- widget:event-case -->
+
+The old configuration finished 94 requests and 88 passed. The new one finished 98 and 80 passed. Separate unfinished requests from completions that missed a target: 6 and 6 before, 2 and 18 after. **Four fewer unfinished requests came with twelve more misses among completed ones.**
+
+The new system finishes 9.8 requests per second, but its goodput is just 8.0. Holding everything else fixed, rescuing eight misses would only tie the original 8.8. It takes a ninth to pull ahead.
+
+Agree on where the clock starts, too. The correct “Thu 6 pm” took 140 ms from queue entry to emission but 156 ms from the phone’s request to its first paint. We use engine timings here. For a user-facing target, rescore both runs from client logs rather than adjusting just this reply.
+
 ## Predict before changing a parameter {#experiments}
 
 Copy the default `input.json`, edit it, and run with `--input` and a fresh output directory:

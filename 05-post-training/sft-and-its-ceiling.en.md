@@ -138,6 +138,16 @@ If the first sampled token is different, the next prediction sees a different pr
 
 </details>
 
+**If we don’t score the prompt, why keep the output for “answer:”?** Number the event example from 1. The six-token prompt ends in “answer:”. Positions 7, 8 and 9 contain “Thu / 6 / pm”. Leave out the end token for now.
+
+<!-- widget:event-case -->
+
+We don’t ask the model to predict “answer:”. But once it reads that token, it gets its first chance to predict “Thu”. Ignore the **label** at position 6, not the **output** there. Even if the model guessed “Fri”, the next training step reads the correct “Thu”. That’s teacher forcing.
+
+Suppose the three target probabilities are 0.5, 0.25 and 0.5 given their respective prefixes. The answer has probability $1/16$ and mean cross-entropy $\ln(16)/3\approx0.924$. Drop the first target and the mean becomes $\ln(8)/2\approx1.040$. Both the sum and the count changed, so the two losses aren’t directly comparable.
+
+Print the first pair of positions that contributes to the loss. Here it should be **6 → 7**. If the training API shifts labels internally and you shift them again, position 6 skips “Thu” and tries to predict “6”.
+
 ### If user targets are masked, how does the model learn to use the question?
 
 In assistant-only SFT, the goal is to answer a question, not reproduce the prompt. A loss mask excludes user tokens from scoring. The model can still see them.
