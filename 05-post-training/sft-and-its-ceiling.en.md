@@ -142,7 +142,7 @@ If the first sampled token is different, the next prediction sees a different pr
 
 <!-- widget:event-case -->
 
-We don’t ask the model to predict “answer:”. But once it reads that token, it gets its first chance to predict “Thu”. Ignore the **label** at position 6, not the **output** there. Even if the model guessed “Fri”, the next training step reads the correct “Thu”. That’s teacher forcing.
+We don’t ask the model to predict “answer:”. Once it reads that token, though, it’s time to predict “Thu”. Ignore the **label** at position 6, but keep the **output**. With teacher forcing, even if the model guesses “Fri”, position 7 still sees “Thu” from the example and uses it to predict “6”.
 
 Suppose the three target probabilities are 0.5, 0.25 and 0.5 given their respective prefixes. The answer has probability $1/16$ and mean cross-entropy $\ln(16)/3\approx0.924$. Drop the first target and the mean becomes $\ln(8)/2\approx1.040$. Both the sum and the count changed, so the two losses aren’t directly comparable.
 
