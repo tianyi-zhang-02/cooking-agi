@@ -34,7 +34,7 @@ async function check(browser, lang, mobile) {
     assert.equal(await preview.locator('.desk-question:visible').count(), 3);
     await capture('transformer');
     await preview.locator('.desk-peek a[href$="multi-head-attention' + suffix + '"]').click();
-    const comparison = page.locator('.head-split');
+    const comparison = page.locator('.head-split').first();
     await comparison.waitFor();
     assert.deepEqual(await comparison.locator('span').evaluateAll(labels =>
       labels.map(label => label.textContent.split(' ').pop())), ['75%', '25%', '25%', '75%']);
