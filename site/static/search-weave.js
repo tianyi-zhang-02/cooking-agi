@@ -151,9 +151,9 @@
     const diagnosis=/幻觉|答错|排查|生成|检索|错误|失败|hallucinat|generat|retriev|wrong|fail|debug/i.test(query);
     const recovery=/怎么查|如何判断|怎么判断|怎么分|怎么做|排查|直接给|怎么验证|怎么办|how|tell|diagnos|test|debug/i.test(query);
     if((/\brag\b/i.test(query)&&diagnosis||prior?.kind==='rag'&&recovery)&&!/embedding|BM25|向量|chunk|分块|vs\.?|对比|微调|fine.tun/i.test(query)){
-      const evidence=find('rag-evidence',/^4/,/排在第八|rank.*eighth/i);
-      const rerank=find('hybrid-and-reranking',/^4/,/排第八|rank.*eighth/i);
-      const control=find('rag-evidence',/^4/,/直接放进|put the right/i);
+      const evidence=find('rag-evidence',/^4/,/排在?第八|eighth/i);
+      const rerank=find('hybrid-and-reranking',/^4/,/排在?第八|eighth/i);
+      const control=find('rag-evidence',/^4/,/直接放[进入]|hand-picked|put the right/i);
       const origin=find('rag-evidence',/^content$/, /18/);
       if(!evidence||!rerank||!control||!origin)return;
       const follow=prior?.kind==='rag';
