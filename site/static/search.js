@@ -447,7 +447,13 @@
     if (!passages) return null;
     const {note} = part;
     const prompt = note.l === "zh" ? "能举个数字例子吗？" : "Can you give a numerical example?";
-    const example = passages.create([note], note.l)(prompt, pinnedContext(answer, part))?.parts[0];
+    let example = passages.create([note], note.l)(prompt, pinnedContext(answer, part))?.parts[0];
+    if (example?.note === note && example.anchor === "content" && part.anchor !== "content") {
+      // a section's worked example never comes from the intro, so an example there must not hide one further down
+      const body = {...note, sections: note.sections.filter(section => section.anchor)};
+      const retry = passages.create([body], note.l)(prompt, pinnedContext(answer, {...part, note: body}))?.parts[0];
+      example = retry?.note === body ? {...retry, note} : retry;
+    }
     if (!example || example.note !== note || (example.anchor === "content" && part.anchor !== "content") ||
         /\d+\.\d+\.\d+|20\d\d[-年]/.test(example.text) ||
         !/\d\s*[.×=→%,/]\s*\d|[≈=×]\s*\d|\d\s*(?:[KMGT]i?B\b|倍|%|ms\b)/i.test(example.text)) return null;
