@@ -41,7 +41,7 @@ If the tools don't appear, check the path with `claude mcp get cooking-agi` or `
 Run these from the repository root. We recommend Python 3.12. The tools require Node.js 22 or newer.
 
 ```sh
-python3 -m pip install markdown pygments numpy
+python3 -m pip install -r site/requirements.txt
 python3 site/build.py
 npm ci --prefix services/notes --ignore-scripts
 node services/notes/cli.mjs search "GQA" --lang en --limit 2

@@ -79,7 +79,7 @@
 不需要数据库。在仓库根目录运行，建议使用 Python 3.12：
 
 ```bash
-python3 -m pip install markdown pygments numpy
+python3 -m pip install -r site/requirements.txt
 python3 site/build.py --serve
 ```
 

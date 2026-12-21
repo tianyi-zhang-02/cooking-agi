@@ -41,9 +41,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Exact versions: the build output is deployed, so a new upstream release
-      # must not reach the site without a reviewed change here.
-      - run: pip install markdown==3.11 pygments==2.21.0 numpy==2.5.4
+      # Exact versions, in site/requirements.txt: the build output is deployed, so a
+      # new upstream release must not reach the site without a reviewed change there.
+      - run: pip install -r site/requirements.txt
 
       - name: Check collaboration configuration
         run: python site/collaboration.py
@@ -122,7 +122,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install markdown==3.11 pygments==2.21.0 numpy==2.5.4
+      - run: pip install -r site/requirements.txt
 
       - name: Build the preview
         env:

@@ -56,7 +56,12 @@ class ParityAcceptanceTests(unittest.TestCase):
         self.assertIn('run: python site/paritycheck.py --strict', workflow)
         self.assertNotIn('continue-on-error: true', workflow)
         # The deployed build installs exact versions of all three build dependencies.
-        self.assertRegex(workflow, r'pip install markdown==[\d.]+ pygments==[\d.]+ numpy==[\d.]+\n')
+        self.assertIn('run: pip install -r site/requirements.txt\n', workflow)
+        requirements = (ROOT / 'site/requirements.txt').read_text()
+        pinned = re.findall(r'(?m)^([a-z0-9-]+)==[\d.]+$', requirements)
+        listed = [line for line in requirements.splitlines() if line and not line.startswith('#')]
+        self.assertEqual(len(pinned), len(listed), 'every requirement is an exact version')
+        self.assertLessEqual({'markdown', 'pygments', 'numpy'}, set(pinned))
         self.assertIn('run: python site/htmlcheck.py', workflow)
 
     def test_published_moe_anchors_survive_rewording(self):
