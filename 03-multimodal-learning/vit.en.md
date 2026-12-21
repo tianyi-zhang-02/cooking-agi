@@ -22,6 +22,10 @@ $$N=\frac{224}{16}\frac{224}{16}=196,\qquad P^2C=16^2\times3=768.$$
 
 Suppose a stroke in **22:40** lands at row 112, column 160 in the resized photo. Starting at zero, divide both coordinates by 16 and round down: the stroke belongs to patch (7, 10). There are 14 patches across, so its patch index is **7 × 14 + 10 = 108**.
 
+<!-- widget:timetable-case -->
+
+Where does the 7 come from? Pixel row 112 starts patch row 7 because $112\div16=7$ and the rows start at zero. Count across the same way: patch column 10 runs from pixel column $10\times16=160$ through 175.
+
 Move one pixel down and right to (113, 161). Rounding down still gives patch (7, 10). But slide from column 175 to 176 on that row and the patch index changes from 108 to 109. That tells you *where* the pixel went, not what it says. A digit can straddle two patches; one patch can contain both a stroke and a grid line.
 
 | Step | Batched shape | What happens |

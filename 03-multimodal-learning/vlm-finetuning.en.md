@@ -158,4 +158,12 @@ This page supplies a checked mask example and an experiment protocol, **not a re
 
 Keep the original timetable, then make three versions: change only the last departure time, hide that field, and use a matching layout with different numbers. Expected behavior is to follow the new time, acknowledge missing evidence, and read the new values. The [multimodal overview's comparison table](README.en.md#modality-checks) explains the uses and limits of three further tests: removing the image, introducing an image–text conflict, and using an unseen template. With new templates, also test transfer across domains and time.
 
+**Two readers get three out of four. Which examples would you collect next?** The original last train leaves at 22:40. Photo two changes it to 23:10. Photo three swaps the rows of the revised timetable. For photo four, go back to photo two and cover just the last departure time. Show each photo in a fresh conversation and ask “When’s the last train?” Nothing else gives away the hidden time, so “I can’t tell” is correct on the fourth photo.
+
+<!-- widget:timetable-case -->
+
+A reader that always takes the bottom row misses photo three. It reads 06:10 perfectly, but that’s the **first** train. Give it pairs where the labels move with the times. A reader that guesses 22:40 when the digits are hidden misses photo four instead. More legible timetables won’t teach it when to say “I can’t tell.”
+
+With one point per photo, **both score 75%**. One gets only 2/3 of the legible cases right. The other gets all three but guesses without evidence. Keep all four variants together in the test split and train on other stations, or the model may have seen the unmasked photo. Repeat with new stations and layouts before drawing conclusions about real traffic.
+
 Track field accuracy, unanswerable detection, output format, latency, and memory. Report which settings help which slices. Without measurements, retain the experiment plan rather than claiming significant gains. This page validates teaching mask code, not end-to-end GPU fine-tuning; use the [official Qwen3-VL fine-tuning project](https://github.com/QwenLM/Qwen3-VL/tree/main/qwen-vl-finetune) for a real run and pin its commit.

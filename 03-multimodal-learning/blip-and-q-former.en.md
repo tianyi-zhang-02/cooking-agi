@@ -88,6 +88,14 @@ The paper uses 32 queries of width 768, not a universal connector requirement. W
 
 Now do a shape calculation: add 20 text tokens. Passing 257 visual tokens gives a 277-token prefix; passing 32 gives 52. One full prefill attention-score matrix has $277^2=76{,}729$ versus $52^2=2{,}704$ entries. **Their ratio is not whole-model speedup**: vision encoding and Q-Former work still occur, and decoding has different costs.
 
+**Back to the weekend timetable.** Use the [ViT example’s](vit.en.md#timetable-patches) 196 patches, without CLS, and keep the 20 text tokens. If the language model gets only 32 visual vectors, should we crop the last row before we send it?
+
+<!-- widget:timetable-case -->
+
+Passing every patch gives $196+20=216$ positions. With 32 queries we get $32+20=52$. Counting the same full square as above, that’s $46{,}656$ entries versus $2{,}704$. We didn’t throw away 164 patches. Each query can draw on many patches. **32 counts the vectors we pass on**, not the patches we keep.
+
+A shorter prefix doesn’t settle the cropping question. Hold the 32 queries and the wording fixed. Compare the full photo with a crop that keeps both “Last” and its time. A correct answer on the crop is a reason to check small print. It doesn’t prove we need more queries: cropping also changes the size of the digits and removes distractions.
+
 A summary might retain “person cycling” but lose small digits on the sign. To locate the bottleneck, separately vary resolution, query count, and local crops while holding the remaining model fixed. Changing all three at once cannot isolate the effect of query count.
 
 ## The same queries, three visibility rules

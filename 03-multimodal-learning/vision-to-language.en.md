@@ -74,6 +74,12 @@ $\mathcal A$ contains scored answer positions. This differs from the contrastive
 
 Make a second copy of the timetable and edit just the last departure, from **22:40** to **23:10**. Ask about the last train on both copies: the answer should change. Ask about the first train instead: both answers should still be **06:10**. A model that answers 23:10 to both questions on the new photo may have picked up the new digits without reading the row. This tells you more than a single correct answer, though not whether it can read other layouts.
 
+<!-- widget:timetable-case -->
+
+Now swap the two rows of the revised timetable, keeping each label with its time. **Last** moves to the top, but the train still leaves at 23:10. Reading the bottom row worked twice. Only the third photo exposes the shortcut. If the answers are 22:40, 23:10 and 06:10, check whether the model matched the time to the right label.
+
+Try a follow-up: “Which two times can you see?” If it can list both, matching each time to a row is a better lead than blurry digits.
+
 Try the same check with shapes. For “Is the red square left of the circle?”, swap only the shapes' positions; the answer should change. Hold the prompt and decoding settings fixed and compare.
 
 The [multimodal overview's comparison table](README.en.md#modality-checks) explains what four tests can and cannot show: removing the image, changing one piece of evidence, masking the key region, and introducing an image–text conflict. For spatial questions, add two more tests. Supply a mismatched image and check whether the model blindly follows the question's suggestion. Ask about an attribute that cannot be seen and check whether it acknowledges the missing information rather than giving a longer explanation.

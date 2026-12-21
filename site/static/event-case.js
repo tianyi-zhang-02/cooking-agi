@@ -230,11 +230,12 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = {eventCase};
   if (typeof document === 'undefined') return;
-  const root = document.querySelector('[data-event-case]');
+  const root = document.querySelector('[data-event-case], [data-timetable-case]');
   if (!root) return;
-  const kind = root.dataset.eventCase;
+  const timetable = root.dataset.timetableCase && window.TimetableCase;
+  const kind = root.dataset.timetableCase || root.dataset.eventCase;
   const chinese = document.documentElement.lang.startsWith('zh');
-  const describe = index => eventCase(kind, index, chinese);
+  const describe = index => (timetable ? timetable.describe : eventCase)(kind, index, chinese);
   const make = (tag, className, value) => {
     const node = document.createElement(tag);
     node.className = className;
@@ -242,7 +243,8 @@
     return node;
   };
   const work = root.querySelector('.feed-case-work');
-  const anchor = root.querySelector('#event-case');
+  const anchor = root.querySelector('[data-language-landmark]');
+  const fragment = '#' + anchor.id;
   const initial = describe(0);
   const controls = make('div', 'feed-case-options');
   controls.setAttribute('role', 'group');
@@ -256,6 +258,7 @@
     const state = describe(index);
     Array.from(controls.children).forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
     const chart = make('div', 'event-chart');
+    if (timetable) timetable.draw(chart, state, make);
     if (state.tiles) {
       const strip = make('div', 'event-tiles');
       if (kind === 'blocks') strip.setAttribute('aria-hidden', 'true');
@@ -301,10 +304,10 @@
   if (initial.caption) work.append(make('div', 'event-caption', initial.caption));
   work.append(live);
   const url = new URL(location.href);
-  const saved = url.hash === '#event-case' && url.searchParams.has('eventStep')
+  const saved = url.hash === fragment && url.searchParams.has('eventStep')
     ? Number(url.searchParams.get('eventStep')) : history.state?.eventStep;
   const step = Number.isInteger(saved) && saved >= 0 && saved < initial.options.length ? saved : 0;
-  if (url.hash === '#event-case' && url.searchParams.has('eventStep')) {
+  if (url.hash === fragment && url.searchParams.has('eventStep')) {
     url.searchParams.delete('eventStep');
     history.replaceState({...history.state, eventStep: step}, '', url);
   }
@@ -312,8 +315,11 @@
   work.hidden = false;
 
   document.addEventListener('click', event => {
+    if (timetable && event.target.closest('.feed-case-foot a') && location.hash === fragment && !event.defaultPrevented) {
+      history.replaceState({...history.state, eventTop: anchor.getBoundingClientRect().top}, '');
+    }
     const switcher = event.target.closest('.topbar .lang-btn');
-    if (!switcher || switcher.hash !== '#event-case' || event.defaultPrevented) return;
+    if (!switcher || switcher.hash !== fragment || event.defaultPrevented) return;
     const top = anchor.getBoundingClientRect().top;
     history.replaceState({...history.state, eventTop: top}, '');
     const target = new URL(switcher.href);
@@ -324,12 +330,28 @@
   });
   window.addEventListener('pageshow', async event => {
     const top = history.state?.eventTop;
-    if (!Number.isFinite(top) || top < 0 || top >= innerHeight || location.hash !== '#event-case') return;
+    if (!Number.isFinite(top) || top < 0 || top >= innerHeight || location.hash !== fragment) return;
     if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
-    await document.fonts.ready;
-    requestAnimationFrame(() => {
+    const align = () => {
+      if (location.hash !== fragment) return;
       const shift = anchor.getBoundingClientRect().top - top;
-      if (Math.abs(shift) > 1 && Math.abs(shift) < 120) window.scrollBy({top: shift, behavior: 'instant'});
-    });
+      if (Math.abs(shift) > 1 && (timetable || Math.abs(shift) < 120)) window.scrollBy({top: shift, behavior: 'instant'});
+    };
+    if (timetable && typeof ResizeObserver !== 'undefined') {
+      const changes = new ResizeObserver(align);
+      const listeners = new AbortController();
+      const stop = () => {
+        changes.disconnect();
+        listeners.abort();
+      };
+      changes.observe(root.closest('.article-body'));
+      for (const type of ['pointerdown', 'wheel', 'keydown', 'touchstart', 'pagehide']) {
+        window.addEventListener(type, stop, {signal: listeners.signal, passive: true});
+      }
+      setTimeout(stop, 1800);
+      return;
+    }
+    await document.fonts.ready;
+    requestAnimationFrame(align);
   });
 })();

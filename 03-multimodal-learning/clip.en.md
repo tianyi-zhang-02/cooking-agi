@@ -109,6 +109,10 @@ Back in your photo library, suppose “weekend train timetable” gives the time
 
 Reset the map's score to 0. Now add a weekday timetable that also scores 2. With `[2, 0, 2]` the weekend photo's share falls to about 0.468, even though neither original score changed. Adding another caption to a list of candidates for a bicycle photo changes the denominator in just the same way.
 
+<!-- widget:timetable-case -->
+
+The weekend photo scores 2 throughout. Its share goes from $\frac{e^2}{e^2+1}$ to $\frac{e^2}{2e^2+1}$ when another photo ties it for first. Before sending one full image to the reader, we could crop both headers and check which one actually says “Weekend.”
+
 That 0.881 is a share of a particular candidate list, not an 88% chance of getting the answer right. Softmax allocates 100% even when none of the candidates fits. To set a confidence threshold for rejecting all matches, keep the candidate selection and evaluation rules fixed during calibration.
 
 What if the query and candidates are all sentences? You can compute cosines between CLIP text vectors, but training compared text with images. To find out whether the cosines capture the similarity you need, compare CLIP with a dedicated text embedding model on your retrieval data.

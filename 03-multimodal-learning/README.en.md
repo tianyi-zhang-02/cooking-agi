@@ -6,7 +6,7 @@
 
 A station timetable has a caption saying only “Weekend service has changed.” To answer when the last train leaves, the caption is not enough. But finding the right image and reading the correct time are different tasks too.
 
-These notes start with turning images into vectors, then follow image–text matching, visual inputs to language models, and finally training and evaluation. Separating the tasks makes the architectures easier to understand.
+[Try six short experiments with the same timetable](vit.en.md#timetable-case). Turn the photo into vectors, find it in an album, then pass it to a language model. Once the assistant answers 22:40, swap the rows. Does it still know which train is the last one?
 
 <span id="alignment"></span>
 <span id="multimodality-is-not-just-attaching-one-more-encoder"></span>
@@ -83,6 +83,8 @@ Contrastive learning, caption generation, instruction tuning, and preference opt
 <span id="check-whether-the-new-modality-helps"></span>
 
 ## Check whether the new modality helps {#modality-checks}
+
+If the assistant gets the time wrong, open the photo it picked. A weekday timetable points back to [candidate ranking](clip.en.md#timetable-case). The right photo but the first train’s time? [Swap the rows](vision-to-language.en.md#timetable-case). If it gives a precise answer even when the time is hidden, [score those cases separately](vlm-finetuning.en.md#timetable-case).
 
 A correct “22:40” is not enough. Retain the original and create a few comparisons whose expected behavior can be checked:
 

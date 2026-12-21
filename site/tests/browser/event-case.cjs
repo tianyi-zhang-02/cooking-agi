@@ -3,7 +3,8 @@ const {chromium, devices} = require('playwright');
 const [base, dir, filter, onlyGuide] = process.argv.slice(2);
 const guides = [
   ['llm-interview', 'evaluation', ['notice', 'values', 'targets', 'cutoff', 'preference', 'replay']],
-  ['inference-serving', 'benchmark', ['pairs', 'blocks', 'queue', 'reuse', 'clock', 'goodput']]
+  ['inference-serving', 'benchmark', ['pairs', 'blocks', 'queue', 'reuse', 'clock', 'goodput']],
+  ['multimodal', 'modality-checks', ['pixel', 'album', 'rows', 'label', 'prefix', 'check']]
 ];
 
 async function check(browser, guide, width, english) {
@@ -27,16 +28,20 @@ async function check(browser, guide, width, english) {
     const capture = async name => {
       if (dir) await page.screenshot({path: dir + '/' + lang + width + '-' + name + '.png'});
     };
-    const position = async () => (await page.locator('#event-case').boundingBox()).y;
-    const route = new URL('learn/' + slug + (english ? '.en.html' : '.html'), base).href;
+    const timetable = slug === 'multimodal';
+    const widget = timetable ? 'timetable-case' : 'event-case';
+    const suffix = english ? '.en.html' : '.html';
+    const position = async () => (await page.locator('#' + widget).boundingBox()).y;
+    const route = new URL((timetable ? 'topics/' : 'learn/') + slug + suffix, base).href;
+    const recap = timetable ? new URL('03-multimodal-learning/index' + suffix, base).href : route;
     await page.goto(route);
-    let next = page.locator('.article-body a[href$="#event-case"]').first();
+    let next = page.locator('.article-body a[href$="#' + widget + '"]').first();
     for (const kind of steps) {
       const target = await next.evaluate(link => link.href);
-      assert.ok(target.endsWith('#event-case'));
+      assert.ok(target.endsWith('#' + widget));
       await use(next);
       await page.waitForURL(target);
-      const card = page.locator('[data-event-case="' + kind + '"]');
+      const card = page.locator('[data-' + widget + '="' + kind + '"]');
       await card.locator('.event-live').waitFor();
       await settle();
       const start = await position();
@@ -63,6 +68,19 @@ async function check(browser, guide, width, english) {
         assert.ok((await button.boundingBox()).height >= 44);
         const content = await card.locator('.event-live').innerText();
         results.add(content);
+        if (kind === 'pixel') {
+          const cells = card.locator('.rail-pixels span');
+          assert.equal(await cells.count(), 32);
+          assert.equal(await cells.evaluateAll(nodes => nodes.findIndex(node => node.classList.contains('marked'))),
+            [0, 15, 16][results.size - 1]);
+        }
+        if (kind === 'rows') {
+          assert.deepEqual(await card.locator('.rail-board b').allTextContents(),
+            [['06:10', '22:40'], ['06:10', '23:10'], ['23:10', '06:10']][results.size - 1]);
+        }
+        if (kind === 'check') {
+          assert.equal(await card.locator('.rail-miss').count(), results.size < 3 ? 1 : 0);
+        }
         if (english) assert.doesNotMatch(await card.innerText(), /\p{Script=Han}/u);
         assert.deepEqual(await card.locator('button, .event-tile, .event-row, .event-round, .event-chart')
           .evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent)), []);
@@ -97,7 +115,8 @@ async function check(browser, guide, width, english) {
       next = card.locator('a');
     }
     await use(next);
-    await page.waitForURL(route + '#' + end);
+    await page.waitForURL(recap + '#' + end);
+    await page.locator('#' + end).waitFor({state: 'attached'});
     assert.deepEqual(errors, []);
     console.log(width, lang, slug, 'all six exercises OK');
   } finally { await context.close(); }

@@ -96,6 +96,18 @@ To check the opening example, subtract `pair_loss(0.2, False)` from `pair_loss(0
 
 The code treats only diagonal pairs as positives. If two captions fit but one is labeled negative, the loss still pushes its score down. To reduce false negatives, mark all known matches as positives or exclude duplicate captions when sampling.
 
+**Two photos of the same weekend timetable.** This time the extra photo isn’t the weekday schedule. It’s a second shot of the weekend board from a different angle. Either photo answers the query “weekend train timetable,” but if the training set records only the first match, the other can become a false negative.
+
+<!-- widget:timetable-case -->
+
+Take just the second photo and the query. Suppose their logit is $z=2$. Write $t=1$ for a match and $t=0$ for a mismatch, so $t=(y+1)/2$ in the earlier notation. The loss and its derivative are
+
+$$\ell=\log(1+e^z)-tz,\qquad \frac{\partial\ell}{\partial z}=\sigma(z)-t.$$
+
+The incorrect negative label gives a derivative of about $+0.881$, pushing the score down under gradient descent. Correct the label and the derivative flips to $-0.119$. If the match is uncertain, skipping this pair gives it no gradient contribution. These are individual terms, before division by batch size or updates from other pairs through shared weights.
+
+Retrieving both photos still doesn’t tell us whether the reader can make out the 4 in “22:40.” If we compress the photo into 32 vectors, how could we check whether that detail survived?
+
 <details markdown="1">
 <summary>How can a bias update lower even the positive scores?</summary>
 
