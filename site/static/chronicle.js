@@ -470,10 +470,20 @@
     onScroll();
     addEventListener('scroll', onScroll, {passive: true});
     let resizing = 0;
-    addEventListener('resize', () => {
+    const refit = () => {
       clearTimeout(resizing);
       resizing = setTimeout(() => { build(); draw(grown ? 1 : 0, 0); onScroll(); }, 150);
-    });
+    };
+    addEventListener('resize', refit);
+    // The sidebar's width slider, or a saved width applied after this script runs, narrows the
+    // column without resizing the window: refit the opening space when the stage's width changes.
+    if (typeof ResizeObserver !== 'undefined') {
+      let width = stage.offsetWidth;
+      new ResizeObserver(() => {
+        const now = stage.offsetWidth;
+        if (now && now !== width) { width = now; refit(); }
+      }).observe(stage);
+    }
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => draw(grown ? 1 : 0, 0)).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     }

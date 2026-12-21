@@ -18,11 +18,19 @@ async function check(browser, base, width, english) {
     await page.evaluate(() => document.fonts.ready);
     const menu = page.locator('.topbar .menu');
     const sidebar = page.locator('#side');
-    assert.equal(await sidebar.evaluate(node => node.inert), true);
-    await activate(menu);
-    assert.equal(await sidebar.evaluate(node => node.inert), false);
-    await page.keyboard.press('Escape');
-    assert.ok(await menu.evaluate(node => document.activeElement === node));
+    if (width <= 1080) {
+      // narrow screens: the library is a drawer opened from the menu button
+      assert.equal(await sidebar.evaluate(node => node.inert), true);
+      await activate(menu);
+      assert.equal(await sidebar.evaluate(node => node.inert), false);
+      await page.keyboard.press('Escape');
+      assert.ok(await menu.evaluate(node => document.activeElement === node));
+    } else {
+      // wider screens: the library sits beside the page, as on every note
+      assert.equal(await sidebar.evaluate(node => node.inert), false);
+      assert.equal(await menu.isVisible(), false);
+      assert.ok(await sidebar.isVisible());
+    }
 
     const labels = page.locator('[data-feed-lab="labels"]');
     const counts = () => labels.locator('.feed-total b').allTextContents();

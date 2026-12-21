@@ -6,8 +6,7 @@
   padding-bottom: 0; border: 0; margin: 0 0 9px;
 }
 :root:root .page-reading:has(.notes-directory, .practice-picker) .article-head h1 {
-  font: 600 clamp(32px, 4vw, 48px)/1.15 Georgia, "Songti SC", serif;
-  color: var(--shelf-ink); letter-spacing: -.035em; margin: .2em 0;
+  color: var(--shelf-ink); margin: .2em 0;
 }
 :root:root .page-reading:has(.notes-directory, .practice-picker) .article-body > p:first-child {
   font: 16px/1.6 var(--body); color: var(--shelf-soft); margin: 0 0 18px;
@@ -17,8 +16,7 @@
 .directory-jumps a { display:inline-flex; align-items:center; min-height:44px; text-underline-offset:4px; }
 .directory-shelf { margin-top:28px; }
 .directory-shelf header { display:flex; align-items:baseline; gap:10px; border-bottom:1px solid var(--shelf-rule); padding-bottom:9px; }
-.directory-shelf header > span { font: 13px ui-monospace,monospace; color:var(--shelf-accent); }
-:root:root .prose .directory-shelf h2 { font:600 24px/1.35 Georgia,"Songti SC",serif; margin:0; padding:0; border:0; scroll-margin-top:calc(var(--top-h) + 20px); }
+:root:root .prose .directory-shelf h2 { font:600 24px/1.35 var(--body); margin:0; padding:0; border:0; scroll-margin-top:calc(var(--top-h) + 20px); }
 :root:root .prose .directory-shelf ul { margin:0; padding:0; list-style:none; }
 :root:root .prose .directory-shelf li { margin:0; padding:0; border-bottom:1px solid var(--shelf-rule); list-style:none; }
 :root:root .directory-shelf .home-topic {
@@ -53,7 +51,7 @@
 :root:root .prose details.practice-options > summary { min-height:44px; display:list-item; align-content:center; padding:7px 12px; font:14px/1.5 var(--body); color:var(--shelf-accent); cursor:pointer; }
 :root:root .practice-options .qb-show { margin:0; }
 .practice-one-note .practice-set { margin-top:16px; }
-:root:root .prose .practice-set > h2 { font-family:Georgia,"Songti SC",serif; margin:1em 0 .45em; }
+:root:root .prose .practice-set > h2 { margin:1em 0 .45em; }
 @media(max-width:720px) {
   .directory-shelf { margin-top:22px; }
   .directory-jumps { gap:0 12px; }

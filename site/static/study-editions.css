@@ -18,9 +18,8 @@
 .edition .edition-copy { align-self: end; }
 :root:root .edition .topbar-brand svg { background:var(--ink); color:var(--ground); }
 .check-edition:has(.practice-focused) .rail .rail-inner { display:none; }
-.edition-kicker { display: block; color: var(--tint-ink); font: 650 .76rem/1.4 var(--body); letter-spacing: .08em; }
+.edition-kicker { display: block; color: var(--muted); font: 400 13px/1.85 var(--body); letter-spacing: 0; }
 :root:root .edition.page-reading .article-head .edition-jacket h1 {
-  font: 600 clamp(32px,3.65vw,51px)/1.12 Georgia,"Songti SC",serif; letter-spacing: -.035em;
   margin: 6px 0 0; color: var(--ink);
 }
 .edition-art { width: 100%; max-width: 180px; justify-self: end; grid-column: 2; grid-row: 1 / 3; }
@@ -32,8 +31,9 @@
   background: var(--paper); border: 1px solid var(--rule); text-decoration: none; color: var(--ink);
 }
 .edition .directory-shelf { margin-top: 31px; }
-.edition .directory-shelf header { border:0; gap: 9px; padding:0 0 12px 2px; }
-.edition .directory-shelf header > span { font: 550 12px/1.4 ui-monospace,monospace; color: var(--tint-ink); }
+.edition .directory-shelf header { display:block; border:0; padding:0 0 12px; }
+/* muted, not faint: under a reader palette the edition keeps its own ground, where faint can fall below 4.5:1 */
+.edition .directory-shelf header > span { display:block; margin:0 0 4px; font: 600 13px var(--body); letter-spacing:.02em; font-variant-numeric:tabular-nums; color: var(--muted); }
 :root:root .edition .directory-shelf h2 { font: 600 22px/1.3 var(--body); color: var(--ink); }
 :root:root .edition .directory-shelf ul { background: var(--paper); border:1px solid var(--rule); border-radius:12px; padding-inline:18px; }
 :root:root .edition .directory-shelf li:last-child { border:0; }
@@ -60,7 +60,6 @@
   .edition .edition-copy { align-self:center; }
   .edition .edition-art { grid-row:1; align-self:center; }
   :root:root .edition .edition-intro { grid-column:1/-1; font-size:15px; line-height:1.5; margin-top:8px; }
-  .edition .edition-kicker { font-size:11px; }
   :root:root .edition .directory-jumps a { font-size:13px; padding:0 9px; }
   .edition .directory-shelf { margin-top:22px; }
   :root:root .edition .directory-shelf ul { padding-inline:12px; }

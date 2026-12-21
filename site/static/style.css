@@ -591,10 +591,6 @@ main { min-width: 0; padding: 2.1rem 0 4rem; }
 }
 .page-index .article-head h1 { max-width: 19ch; }
 .page-index .article-body > p:first-of-type { max-width: 48rem; }
-.page-workshop .article-body pre {
-  background: #201f1b; color: #f1eadf; border-color: #302d27;
-  box-shadow: 0 22px 60px -38px rgba(0,0,0,.8);
-}
 .page-guide .article-head h1 { max-width: 18ch; }
 .page-guide .article-body details.interview {
   border: 0; border-left: 3px solid var(--ember);
@@ -1021,7 +1017,7 @@ a.kb-card:hover strong, a.viz-card:hover strong, a.thread-card:hover strong { co
 .prose .qb-index li { margin: 0; border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); }
 .prose .qb-index li > :is(a, span) { box-sizing: border-box; display: flex; flex-direction: column; gap: .3rem; min-height: 4.5rem; padding: .6rem .75rem; color: var(--ink-soft); font-size: var(--fs-14); line-height: 1.35; text-decoration: none; }
 .prose .qb-index li > a:hover > span { color: var(--ember); }
-.qb-index small, .qa-from, .qa-source { font-family: var(--mono); font-size: var(--fs-12); color: var(--muted); }
+.qb-index small, .qa-from, .qa-source { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: var(--fs-12); color: var(--muted); }
 .prose .qb-index .qb-empty { color: var(--muted); text-decoration: none; }
 .prose .qb-index a.qb-empty:hover small { color: var(--ember); }
 .prose .q-meta { margin: .2rem 0 .9rem; color: var(--muted); font-size: var(--fs-13); }
@@ -1049,7 +1045,7 @@ a.kb-card:hover strong, a.viz-card:hover strong, a.thread-card:hover strong { co
 .prose .qa-answer > :first-child { margin-top: 0; }
 .prose .qa-answer-label { margin: 0 0 .4rem; color: var(--muted); font-size: var(--fs-12); font-weight: 600; }
 .prose .qa-source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.2rem; margin: 1rem 0 0; padding: .6rem 0 .75rem; border-top: 1px dashed var(--rule); line-height: 1.6; }
-.prose .qa-source a { color: var(--link); }
+.prose .qa-source a { color: inherit; text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); text-underline-offset: 3px; }
 .prose .qa-ask { margin: 1.25rem 0 0; }
 .prose .q-sub { margin: 0 0 .5rem; color: var(--muted); font-size: var(--fs-12); font-weight: 600; }
 .prose .qa-ask ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }

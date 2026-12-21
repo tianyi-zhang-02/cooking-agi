@@ -2,7 +2,7 @@
 
 .coffee-slip {
   --slip-paper: color-mix(in srgb, var(--surface, var(--panel)) 97%, #d6af70);
-  --stamp: var(--sea, var(--link));
+  --stamp: var(--blue, var(--link));
   --tear: color-mix(in srgb, var(--muted) 44%, transparent);
   position: relative;
   width: min(100%, 29rem);
@@ -47,7 +47,7 @@
 }
 .coffee-parts span { font-size: .9em; overflow-wrap: anywhere; }
 .coffee-parts span:first-child { font-size: 1em; font-weight: 550; }
-.coffee-parts .first { background: var(--tint-sea, var(--ember-bg)); color: var(--stamp); }
+.coffee-parts .first { background: var(--tint-blue, var(--ember-bg)); color: var(--stamp); }
 .coffee-parts :is(.second, .focus) { background: var(--tint-clay, var(--rule-soft)); color: var(--clay, var(--ink)); }
 .coffee-parts .muted { background: none; color: var(--muted); outline: 1px dashed var(--tear); outline-offset: -1px; }
 .coffee-ratio {

@@ -1,116 +1,12 @@
-@media (min-width: 1081px) {
-  :root:root .page-route-focus .shell {
-    max-width: 1100px;
-    margin-inline: auto;
-    grid-template-columns: 260px minmax(0, 1fr);
-    padding-inline: 32px;
-    gap: 54px;
-  }
-  :root:root .page-route-focus .topbar .icon-btn.menu { display: inline-flex; width: 40px; height: 40px; padding: 0; }
-  :root:root .page-route-focus .topbar .icon-btn.menu .menu-text { display: none; }
-  :root:root .page-route-focus .topbar-brand { min-width: 155px; }
-  :root:root .page-route-focus .shell > main { padding: 52px 0 0; }
-  :root:root .page-route-focus .side { position: fixed; z-index: 50; left: 0; transform: translateX(-102%); }
-  :root:root .page-route-focus .side.open { transform: none; }
-  :root:root .page-route-focus .side-scrim:not([hidden]) {
-    display: block !important;
-    position: fixed;
-    inset: var(--top-h) 0 0;
-    z-index: 45;
-    background: rgb(16 20 30 / .24);
-  }
-  :root:root .page-route-focus .prose .mobile-toc { display: none; }
-  :root:root .page-route-focus .shell > .rail {
-    display: block;
-    grid-column: 1;
-    padding: 64px 0 0;
-  }
-  :root:root .page-route-focus .rail-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 18px;
-  }
-  :root:root .page-route-focus .rail .toc ul { border: 0; counter-reset: step; }
-  :root:root .page-route-focus .rail .toc li a {
-    display: flex;
-    gap: 12px;
-    border: 0;
-    align-items: baseline;
-    font-size: 14px;
-    line-height: 1.6;
-    padding: 10px 0;
-    counter-increment: step;
-  }
-  :root:root .page-route-focus .rail .toc li a::before {
-    content: counter(step, decimal-leading-zero);
-    font: 500 13px var(--mono);
-  }
-  :root:root .page-route-focus .rail .toc li a.active { color: var(--sea, var(--link)); font-weight: 600; }
-}
-:root:root .page-reading.page-route-focus .prose .article-head {
-  border: 0;
-  margin: 0;
-  padding-bottom: 12px;
-}
-:root:root .page-reading.page-route-focus .prose .article-head h1 {
-  margin-top: 4px;
-  font: 600 clamp(26px, 3vw, 40px)/1.25 Georgia, 'Songti SC', serif;
-  letter-spacing: -.02em;
-  text-wrap: balance;
-}
-:root:root .page-route-focus .prose .article-head .head-meta > span:first-child,
-:root:root .page-route-focus .prose .article-head .head-meta:not(:has(.note-tools:not([hidden]))) { display: none; }
-:root:root .page-route-focus .prose .article-head + .mobile-toc {
-  border: 0;
-  margin: 0 0 10px;
-}
-:root:root .page-route-focus .prose .mobile-toc summary {
-  width: fit-content;
-  padding: 8px 24px 8px 0;
-  color: var(--link);
-  min-height: 44px;
-}
-:root:root .page-route-focus .prose .mobile-toc summary span { float: none; margin-left: 0; }
-:root:root .page-route-focus .mobile-toc summary span::before { content: " ("; }
-:root:root .page-route-focus .mobile-toc summary span::after { content: ")"; }
-:root:root .page-reading.page-route-focus .prose .article-body > h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-top: 22px;
-  margin: 42px 0 12px;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-:root:root .page-reading.page-route-focus .prose .article-body > h2:first-of-type {
-  margin-top: 24px;
-}
-:root:root .page-reading.page-route-focus .prose .article-body > h2:not(.sec-ref)::before {
-  flex: none;
-  white-space: nowrap;
-  font: 500 .72em/1 var(--mono);
-  color: var(--sea, var(--link));
-}
-:root:root .page-reading.page-route-focus .prose .article-body > p { line-height: 1.75; margin-bottom: .85em; }
 :root:root .page-reading.page-route-focus .prose .article-body > p:first-child { margin-top: 6px; }
 :root:root .page-reading.page-route-focus .prose .article-body > details + p:has(> a:first-child) {
   font-size: .87em;
 }
-:root:root .page-reading.page-route-focus .prose .article-body > details {
-  margin-block: 18px;
-}
-:root:root .page-reading.page-route-focus .prose .article-body > details > summary {
-  color: var(--sea, var(--link));
-  font-weight: 500;
-}
-:root:root .page-route-focus .prose .article-body > details > summary::after { width: auto; height: auto; }
 :root:root .page-reading.page-route-focus .prose .article-body > details > :not(summary) { margin-inline: 0; }
-:root:root .page-reading.page-route-focus .prose .article-body > details > p { line-height: 1.78; }
 :root:root .page-route-focus .prose details .compact-table :is(th, td):last-child { text-align: right; }
 :root:root .page-reading.page-route-focus .prose .article-body strong { padding: 0; background: none; }
 .feed-lab {
-  --pine: var(--sea, var(--link));
+  --pine: var(--blue, var(--link));
   --rust: var(--clay, var(--ink));
   --mist: var(--wash, var(--panel));
   --edge: var(--line, var(--rule));
@@ -163,8 +59,6 @@
   .feed-lab button { padding-inline: 7px; }
 }
 @media (max-width: 640px) {
-  :root:root .page-reading.page-route-focus .prose .article-head { padding-bottom: 0; }
-  :root:root .page-reading.page-route-focus .prose .article-body > h2:first-of-type { margin-top: 18px; padding-top: 18px; }
   .feed-lab { margin-block: 14px; }
 }
 

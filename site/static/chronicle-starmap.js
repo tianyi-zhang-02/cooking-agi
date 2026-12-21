@@ -199,6 +199,9 @@
   buttons.forEach((b) => { b.disabled = false; b.addEventListener('click', () => show(b.dataset.view)); });
   views.hidden = false;
   root.addEventListener('click', (event) => { if (event.target.closest('.ch-field')) setTimeout(draw, 0); });
-  addEventListener('resize', () => { if (shown) { size(); draw(); } });
+  const refit = () => { if (shown) { size(); draw(); } };
+  addEventListener('resize', refit);
+  // The sidebar's width slider narrows the map without resizing the window.
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(refit).observe(canvas);
   new MutationObserver(() => { if (shown) { readColours(); draw(); } }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 })();

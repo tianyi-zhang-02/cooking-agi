@@ -2,7 +2,7 @@ dialog.study {
   --page-bg:#f9fafb;--studio:#fff;--sidebar:#edf1f4;--panel-ink:#182c3e;--ink2:#32475a;--subtle:#5c6d7e;
   --stroke:#dfe5e9;--thin:#e9edef;--blue-ink:#215888;--blue-bg:#e0edf8;--select:#dce6ef;--muted:#f1f4f6;
   --aqua:#136968;--aqua-bg:#e0f0ec;--amber:#c38737;--ochre:#825217;--underline:#feebbc;
-  --sunset:#d2834c;--sp:clamp(24px,2.7vw,48px);--face:Georgia,"Songti SC","Noto Serif CJK SC",serif;
+  --sunset:#d2834c;--sp:clamp(24px,2.7vw,48px);
   --slow:cubic-bezier(.18,.76,.28,1);--tool-h:58px;
   box-sizing:border-box;inset:0;padding:0;border:0;border-radius:19px;margin:auto;max-width:none;max-height:none;
   width:min(1560px,calc(100vw - 64px));height:min(974px,calc(var(--desk-height,100dvh) - 68px));
@@ -214,7 +214,7 @@ dialog.study {
 .study .bar :is(.resume,.mode):hover{color:var(--blue-ink)}
 .study .compose-actions .small{font-size:12px;font-weight:440}
 .study .article h2{letter-spacing:-.01em}
-:root:root .topbar .search-toggle:not([hidden]) kbd{display:inline-flex;border:1px solid var(--rule);font-size:11px;font-weight:500;padding:4px 6px;border-radius:6px}
+:root:root .topbar .search-toggle:not([hidden]) kbd{display:inline-flex;border:1px solid var(--rule);font-size:11px;font-weight:500;padding:4px 6px;border-radius:6px;white-space:nowrap}
 @media(max-width:1160px){
   .study .library{position:absolute}
   .study .tree-row{min-height:44px}
@@ -442,13 +442,13 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
 :root:root:not([data-palette]){
   --sheet:#fafaf8;--surface:#fff;--wash:#f0f1ef;--tone:#222427;--body-tone:#353838;
   --soft-tone:#626767;--small-tone:#686b6c;--line:#dadcd9;--hairline:#e6e7e4;
-  --blue:#355f7b;--sea:#386c69;--gold:#be8250;--mark-tone:#edd1964a;
+  --blue:#355f7b;--sea:#386c69;
   --tint-blue:#e7edf1;--tint-sea:#e6eeec;--tint-clay:#f4ebe5;
 }
 :root:root:not([data-palette])[data-theme=dark]{
   --sheet:#171819;--surface:#1f2021;--wash:#222325;--tone:#f4f4f1;--body-tone:#d4d5d4;
   --soft-tone:#acafaf;--small-tone:#a6a8aa;--line:#383a3b;--hairline:#303133;
-  --blue:#b7cee0;--sea:#a8cdc5;--clay:#ddb597;--gold:#e1ae76;--mark-tone:#835b3052;
+  --blue:#b7cee0;--sea:#a8cdc5;--clay:#ddb597;
   --tint-blue:#26323b;--tint-sea:#233532;--tint-clay:#39302b;
 }
 :root:root .reading-desk .shelf-intro .ranges{width:34%;filter:saturate(.74)}
@@ -481,7 +481,7 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
 @media(min-width:1081px){
   :root:root .reading-desk .topbar .search-toggle:not([hidden]){justify-self:end;width:auto;background:none;border:0;color:var(--soft-tone);box-shadow:none}
   :root:root:root .reading-desk .topbar .search-toggle .search-label{display:none}
-  :root:root:root .reading-desk .topbar .search-toggle{flex:none;max-width:83px;gap:7px;margin-left:auto}
+  :root:root:root .reading-desk .topbar .search-toggle{flex:none;gap:7px;margin-left:auto}
   :root:root:root .reading-desk .topbar .search-toggle kbd{margin-left:0}
 }
 @media(max-width:930px){
