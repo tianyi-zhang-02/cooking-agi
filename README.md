@@ -87,7 +87,7 @@ See the [contributing guide](CONTRIBUTING.md#english), [editorial guide](EDITORI
 No database needed. From the repository root, with Python 3.12:
 
 ```bash
-python3 -m pip install markdown pygments numpy
+python3 -m pip install -r site/requirements.txt
 python3 site/build.py --serve
 ```
 

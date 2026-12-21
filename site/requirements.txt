@@ -1,0 +1,7 @@
+# Exact versions of the build dependencies, installed by CI and for local builds:
+#   pip install -r site/requirements.txt
+# Other versions can build different pages: markdown 3.4.1, for one, mis-nests
+# the self-check page's quick checks.
+markdown==3.11
+pygments==2.21.0
+numpy==2.5.4

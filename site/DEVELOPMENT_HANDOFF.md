@@ -136,10 +136,10 @@ world_tree.py           → 建木式世界树 SVG（宽屏 / 窄屏）
 
 ## 5. 本地运行与验收
 
-从仓库根目录运行；依赖沿用 `.github/workflows/site.yml`：
+从仓库根目录运行；依赖版本和 CI 相同，见 `site/requirements.txt`：
 
 ```sh
-python -m pip install markdown pygments numpy
+python -m pip install -r site/requirements.txt
 python site/collaboration.py
 python -m unittest discover -s site/tests
 python site/leakcheck.py

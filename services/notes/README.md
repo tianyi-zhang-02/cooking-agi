@@ -41,7 +41,7 @@ node services/notes/setup.mjs claude
 在仓库根目录运行。建议 Python 3.12，工具需要 Node.js 22 或更新版本。
 
 ```sh
-python3 -m pip install markdown pygments numpy
+python3 -m pip install -r site/requirements.txt
 python3 site/build.py
 npm ci --prefix services/notes --ignore-scripts
 node services/notes/cli.mjs search "GQA" --lang zh --limit 2

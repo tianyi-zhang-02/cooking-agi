@@ -1,0 +1,75 @@
+name: browser tests
+
+# The Playwright tests in site/tests/browser, run against a fresh build of the site.
+# Not a required check: merges and the deploy in site.yml wait only on `build`.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Actions are pinned to commit SHAs, as in site.yml.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          # full history, so the build matches site.yml's
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r site/requirements.txt
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python site/build.py
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+
+      # An exact version, like site/requirements.txt; it also fixes the Chromium build.
+      # The tests launch headless Chromium unless CHROME_CHANNEL is set, so the shell is enough.
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/playwright" playwright@1.66.1
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "NODE_PATH=$RUNNER_TEMP/playwright/node_modules" >> "$GITHUB_ENV"
+
+      # Serves _site at the root of a local port, runs every test, then lists the failures.
+      # home-resume runs twice: it saves a reading-progress backup, then restores it.
+      - name: Browser tests
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 --directory _site > "$RUNNER_TEMP/server.log" 2>&1 &
+          base=http://127.0.0.1:8000/
+          curl --silent --fail --retry 10 --retry-connrefused --retry-delay 1 --output /dev/null "$base"
+          run_test() {
+            if [ "$1" = site/tests/browser/home-resume.cjs ]; then
+              node "$1" "$base" "$RUNNER_TEMP/backup.json" capture &&
+                node "$1" "$base" "$RUNNER_TEMP/backup.json"
+            else
+              node "$1" "$base"
+            fi
+          }
+          failed=()
+          for test in site/tests/browser/*.cjs; do
+            echo "::group::$test"
+            run_test "$test" || failed+=("$test")
+            echo "::endgroup::"
+          done
+          for test in "${failed[@]}"; do echo "::error file=$test::$test failed"; done
+          [ ${#failed[@]} -eq 0 ]
