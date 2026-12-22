@@ -66,7 +66,7 @@ class LanguageEntryTests(unittest.TestCase):
             switches = [attrs for tag, attrs in elements if tag == 'a' and attrs.get('class') == 'lang-btn']
             self.assertEqual([attrs['href'] for attrs in switches], [target])
             self.assertEqual(len(re.findall(r'<li><a href="topics/[^"]+\.html">', page.body)), len(build.topic_tree()))
-            self.assertIn('aria-labelledby="start-here"', output)
+            self.assertIn('<span id="start-here"></span>', output)
             self.assertNotIn('class="home-start-link"', output)
             self.assertNotIn('{{', output)
 
@@ -155,7 +155,8 @@ class LanguageEntryTests(unittest.TestCase):
             with self.subTest(language=language):
                 page, output = self.home_output(language)
                 self.assertEqual(build.page_nav_html(page), '')
-                start = re.search(r'<section class="home-route" aria-labelledby="start-here".*?</section>', output, re.S).group()
+                start = re.search(r'<li><span id="_1"></span><span id="home-start-title"></span><span id="start-here"></span>.*?</li>',
+                                  output, re.S).group()
                 self.assertEqual(re.findall(r'<a [^>]*href="([^"]+)"', start), [first])
                 self.assertIn('id="home-start-title"', start)
                 guide = build.BY_SRC["learn/start-small.md"][language]
@@ -227,24 +228,29 @@ class LanguageEntryTests(unittest.TestCase):
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = [html.unescape(re.sub(r'<[^>]+>', '', heading)) for heading in
                          re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                expected = [route[language] for route in data['routes']]
-                expected += (['全部专题', '动手试试', '收藏'] if language == 'zh'
-                             else ['All topics', 'Worked examples', 'Saved'])
+                # one kind of row from top to bottom: study paths, saved notes, topics, examples, updates
+                expected = (['学习路线', '收藏', '全部专题', '动手试试'] if language == 'zh'
+                            else ['Study paths', 'Saved', 'All topics', 'Worked examples'])
                 expected.append(data['updates'][language])
                 self.assertEqual(heads, expected)
                 self.assertNotIn('class="bookplate"', page.body)
+                self.assertNotIn('route-choices', page.body)   # no tabs: every path is visible
+                self.assertNotIn('<details class="shelf-group"', page.body)   # no folded topics
                 self.assertEqual([route['id'] for route in data['routes']],
                                  ['prepare-mle', 'prepare-llm', 'prepare-serving', 'start-here'])
-                self.assertEqual(page.body.count('class="route-guide"'), len(data['routes']))
                 for route in data['routes']:
-                    self.assertIn(f'href="#{route["id"]}"', page.body)
                     guide = build.BY_SRC[route['guide']][language]
-                    self.assertIn(f'class="route-guide" href="{guide.url}"', page.body)
+                    self.assertIn(f'<span id="{route["id"]}"></span><a href="{guide.url}"><span class="row-name">'
+                                  f'{html.escape(route[language])}</span><span class="row-line">'
+                                  f'{html.escape(route["line_" + language])}</span>', page.body)
                     self.assertNotIn('steps', route)
                 demos = re.findall(r'<details class="home-demo"><summary>(.*?)</summary>', page.body)
-                self.assertEqual(len(demos), 2)
-                self.assertEqual(demos[0], data['example'][language])
-                self.assertIn('KV cache', demos[1])
+                self.assertEqual(demos, [data['example'][language]])   # the KV teaser lives in its own note
+                for topic in build.topic_tree():
+                    count = topic['count']
+                    meta = f'{count} 篇' if language == 'zh' else f'{count} note' + ('' if count == 1 else 's')
+                    self.assertIn(f'<span class="row-line">{html.escape(topic["summary_" + language])}</span>'
+                                  f'<span class="row-meta">{meta}</span>', page.body)
                 self.assertEqual(page.body.count('href="#recently-updated"'), 1)
                 self.assertNotIn('interview-coach" aria', page.body)
                 paths = re.findall(r'<li><a href="(topics/[^"]+\.html)">', page.body)

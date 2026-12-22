@@ -361,7 +361,7 @@
 .home-update-link strong { color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
 .home-update-link span { grid-column: 1; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .home-update-link time { grid-column: 2; grid-row: 1; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.home-route > span[id], .home-topics > span[id] { display: block; height: 0; }
+.home-topics > span[id] { display: block; height: 0; }
 .home-saved .lib-item { padding-inline: 0; margin-left: 0; }
 
 /* ---------------------------------------------------------------- search (round 11)

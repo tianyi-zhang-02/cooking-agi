@@ -6,11 +6,12 @@ async function checkPage(browser, base, language, width) {
   const context = await browser.newContext({viewport: {width, height: 844}, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce'});
   try {
     const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
     const home = new URL(language === 'zh' ? 'index.zh.html' : 'index.en.html', base);
     await page.goto(home.href);
-    const current = page.locator('.route-choices a[aria-current]');
-    assert.equal(await current.getAttribute('href'), '#prepare-mle');
-    const guide = page.locator('.home-route:visible .route-guide');
+    // every study path is a visible row: no tabs to pick first
+    assert.equal(await page.locator('.home-paths .home-list a:visible').count(), 4);
     const suffix = language === 'zh' ? '.html' : '.en.html';
     const paths = [
       ['prepare-mle', 'mle-interview'],
@@ -20,10 +21,7 @@ async function checkPage(browser, base, language, width) {
     ];
     let starterId;
     for (const [id, slug] of paths) {
-      const tab = page.locator('.route-choices a[href="#' + id + '"]');
-      if (phone) await tab.tap();
-      else await tab.click();
-      assert.equal(await current.getAttribute('href'), '#' + id);
+      const guide = page.locator('.home-paths li:has(#' + id + ') > a');
       assert.equal(await guide.count(), 1);
       const target = 'learn/' + slug + suffix;
       assert.equal(await guide.getAttribute('href'), target);
@@ -87,20 +85,16 @@ async function checkPage(browser, base, language, width) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.goBack();
       await guide.waitFor();
-      assert.equal(await current.getAttribute('href'), '#' + id);
     }
     assert.equal(await page.locator('.home-start-link').count(), 0);
-    const group = page.locator('.shelf-group').first();
-    await group.locator('summary').click();
-    assert.ok(await group.locator('a').first().isVisible());
-    await group.locator('summary').click();
+    // every topic is a visible row with its note count: nothing folded
+    const topics = page.locator('.home-topics .home-list a');
+    assert.equal(await topics.count(), 11);
+    assert.equal(await page.locator('.home-topics .home-list a:visible').count(), 11);
+    for (const meta of await topics.locator('.row-meta').allTextContents()) assert.match(meta, /^\d+ (篇|notes?)$/);
     const demos = page.locator('.home-demo');
-    assert.equal(await demos.count(), 2);
+    assert.equal(await demos.count(), 1);
     assert.equal(await page.locator('.home-demo[open]').count(), 0);
-    const toggle = demos.last().locator('summary');
-    await toggle.click();
-    assert.ok(await page.locator('.shelf-example figcaption').isVisible());
-    await toggle.click();
     await page.goto(new URL('#first-calculation', page.url()).href);
     const calculation = page.locator('#first-calculation');
     await calculation.waitFor();
@@ -108,15 +102,21 @@ async function checkPage(browser, base, language, width) {
     await page.waitForFunction(() => document.querySelector('.ex1-status').textContent.includes('0.625'));
     await demos.first().locator('summary').click();
     assert.equal(await calculation.isVisible(), false);
-    for (const [anchor, section] of [['start-here', '[aria-labelledby="start-here"]'], ['whats-inside', '.home-topics']]) {
-      const target = page.locator(section + ' #' + anchor);
+    // reading-motion.js opens the example for a same-page link too (a fragment jump alone would not reach it here)
+    await page.evaluate(() => {
+      history.replaceState(history.state, '', '#first-calculation');
+      dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    assert.equal(await page.locator('.home-demo[open]').count(), 1);
+    await demos.first().locator('summary').click();
+    // old links still land on their place: the start-here row, the topic list
+    for (const [anchor, shown] of [['start-here', '.home-paths li:has(#start-here) > a'], ['whats-inside', '#home-topics-title']]) {
       await page.goto(new URL('#' + anchor, page.url()).href);
-      await target.waitFor({state: 'attached'});
+      await page.locator('#' + anchor).waitFor({state: 'attached'});
       await page.waitForFunction(selector => {
-        const panel = document.querySelector(selector);
-        const heading = (panel.querySelector('.route-guide') || panel.querySelector('h2')).getBoundingClientRect();
-        return heading.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && heading.bottom < innerHeight;
-      }, section);
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return box.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && box.bottom < innerHeight;
+      }, shown);
     }
     const links = page.locator('.home-tools a');
     assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute('href'))), [
@@ -151,6 +151,7 @@ async function checkPage(browser, base, language, width) {
     const after = await page.evaluate(({key}) => JSON.parse(window.PreparationProgress.exportBackup()).workspace.records[key], saved);
     assert.deepEqual(after, saved.record);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(errors, []);
   } finally { await context.close(); }
 }
 

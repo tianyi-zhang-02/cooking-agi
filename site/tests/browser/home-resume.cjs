@@ -42,16 +42,16 @@ async function check(browser, backup, lang, mobile) {
     await page.goto(home);
     const resume = page.locator('#shelf-resume');
     assert.equal(await resume.evaluate(link => link.href), target('my-reading' + suffix(lang)));
-    assert.equal(await page.locator('.shelf-group a').count(), 11);
+    assert.equal(await page.locator('.home-topics .home-list a').count(), 11);
     assert.equal(await page.locator('.shelf-actions a').count(), 3);
     const navigation = page.locator(mobile ? '.shelf-actions a' : '.topbar .topbar-tabs a');
     assert.equal(await page.locator('.shelf-actions a:visible').count(), mobile ? 3 : 0);
     assert.deepEqual(await navigation.evaluateAll(links => links.map(link => link.href)),
       ['topics/index', 'learn/self-check', 'my-reading'].map(path => target(path + suffix(lang))));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-      document.querySelector('.home-route:not([hidden])').getBoundingClientRect().bottom <= innerHeight &&
+      document.querySelector('.home-paths .home-list').getBoundingClientRect().bottom <= innerHeight &&
       document.querySelector('.home-demos').getBoundingClientRect().top >= document.querySelector('.shelf-catalog').getBoundingClientRect().bottom &&
-      [...document.querySelectorAll('.route-choices a,.home-route:not([hidden]) a,.shelf-mark,.home-demo > summary')].every(link => link.offsetHeight >= 44)));
+      [...document.querySelectorAll('.home-list a,.home-demo > summary')].every(link => link.offsetHeight >= 44)));
     if (mobile) assert.ok(await navigation.evaluateAll(links => links.every(link => link.offsetHeight >= 44)));
     assert.equal(await page.evaluate(data => window.PreparationProgress.importBackup(data).persisted, backup), true);
     await page.reload();
