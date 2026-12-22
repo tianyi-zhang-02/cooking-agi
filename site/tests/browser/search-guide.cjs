@@ -227,14 +227,18 @@ async function check(browser, lang, width) {
     assert.doesNotMatch(await passages.innerText(), /GiB|GQA/);
     await input.fill(english ? 'Why can a RAG system give wrong answers despite high recall? How do I tell whether reranking or generation failed?' :
       'RAG 里召回率已经很高，为什么答案还是错的？怎么判断是重排还是生成出了问题？');
-    await thread.locator('a[href*="rag-evidence"]').first().waitFor();
-    assert.match(await passages.innerText(), /第八.*前三|eighth.*first three/s);
-    assert.match(await passages.innerText(), /直接放进上下文|directly in the context/);
-    assert.equal(await cite.count(), 1);
+    await follow.waitFor();
+    // both halves come from §4 (correct retrieval is not correct generation), not §3's metrics or the intro
+    const cited = await cite.evaluateAll(nodes => nodes.map(link => link.getAttribute('href')));
+    assert.equal(cited.length, 1, cited.join(' '));
+    assert.match(cited[0], /rag-evidence(\.en)?\.html#4(-|$)/);
+    assert.match(await passages.innerText(), /很高，答案[^。]*错|high recall[^.]*wrong/);
+    assert.match(await passages.innerText(), /问题出在生成|problem is in generation/);
     assert.ok(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
     await capture('two-questions');
     await ask(english ? 'Can a reranker rescue a document that never made the shortlist?' : '如果正确文档根本没进候选，重排有用吗？');
-    assert.match(await passages.innerText(), /只能重排|没进候选.*查检索|cannot recover|never makes the candidate list.*revisit retrieval/s);
+    assert.match(await cite.first().getAttribute('href'), /hybrid-and-reranking(\.en)?\.html#4(-|$)/);
+    assert.match(await passages.innerText(), /收到的候选[^。]*找不回|candidates it receives[^.]*cannot recover/);
     await ask(english ? 'How would I debug that?' : '那怎么排查？');
     assert.match(await cite.first().getAttribute('href'), /#failure-location$/);
     await input.fill(english ? 'Why does a KV cache speed up generation? How many requests will my Zorplex9000 handle tomorrow?' :

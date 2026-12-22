@@ -108,6 +108,8 @@ Real judgments are often incomplete: an unjudged document may be relevant. Score
 
 ## 4. Correct retrieval does not guarantee correct generation
 
+A system with high recall can give a wrong answer. Retrieval metrics only check which documents were found, not which passages were read.
+
 Even if the model gets only the first sentence of C, Hit@3 by document ID is still 1. In a larger collection, the rule might rank eighth among ten retrieved passages, with room for just three after reranking. Compare the lists before and after reranking, then look for the exception in the actual text sent to the model.
 
 Go back to the ordinary booking, before anyone mentioned a closure. “Yes” faithfully reports notice B but applies an obsolete policy. “No” with a citation to the cafeteria hours in D happens to be right, but the citation doesn't support it. A lucky answer tells us little about whether retrieval helped. [Ragas](https://arxiv.org/abs/2309.15217) evaluates retrieval and generation separately. Individual judgments still need human checks.
@@ -118,7 +120,7 @@ Check each claim twice. Does the cited passage support it? Is it true for this b
 Try three small experiments on the booking question:
 
 1. Hold the generator fixed and vary retrieval. Does B consistently outrank C? Do both sentences from C reach the model?
-2. Supply complete, hand-picked evidence and hold everything else fixed. If that fixes the answer, inspect retrieval, reranking, and truncation. If the model still misses the 24-hour rule or its exception, check how it uses the evidence before tuning embeddings.
+2. Supply complete, hand-picked evidence and hold everything else fixed. If complete evidence fixes the answer, inspect retrieval, reranking, and truncation. If the model still misses the 24-hour rule or its exception, the problem is in generation: check how it uses the evidence. Tuning embeddings alone won't fix it.
 3. Hide the exact times in the question and evidence, leaving only “tomorrow morning.” With no clock available either, does the model ask for the current time and the booking time or give a confident answer anyway?
 
 Also place valid evidence at different positions in a longer context. Include distracting passages, conflicting versions, and unanswerable questions. Be able to identify which stage improved when a metric rises.

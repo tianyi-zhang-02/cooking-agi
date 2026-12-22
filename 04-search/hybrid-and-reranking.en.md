@@ -108,7 +108,7 @@ Documents the user may access
 
 Enforce access controls before sending content to a model or service that is not allowed to see it. “Do not mention it in the answer” is not access control. If the index cannot filter, perform checks in a trusted retrieval layer and account for the smaller pool after filtering.
 
-Even a document in eighth place can move into the three passages the reader sees, provided the reranker gets it. But if only D would solve the problem, perfect scores for A and B won't help. Check whether D was indexed, which source returned it, and where the fused list was cut. An agent could search again, but count that query's time and cost separately.
+Even a document in eighth place can move into the three passages the reader sees, provided the reranker gets it. But a reranker can reorder only the candidates it receives; it cannot recover a document that never reached it. So if only D would solve the problem, perfect scores for A and B won't help. Check whether D was indexed, which source returned it, and where the fused list was cut. An agent could search again, but count that query's time and cost separately.
 
 ## 5. Compare under the same budget
 
