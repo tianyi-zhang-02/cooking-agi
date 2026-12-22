@@ -353,7 +353,9 @@
         return !explicit.some(function (fact) { return fact.terms.some(function (term) { return names(part, term); }); });
       })) return null;
     }
-    var prior = previous && previous.parts[0]?.family === focus.family ? previous.parts : [];
+    // a woven answer can follow a fact with plain passages, which have no place in the graph
+    var prior = previous && previous.parts[0]?.family === focus.family ?
+      previous.parts.filter(function (part) { return part.family; }) : [];
     if (explicit.some(function (fact) { return fact.family !== focus.family; })) {
       return comparison.test(query) && explicit.length <= 3 ? {parts: explicit, contrast: true} : null;
     }

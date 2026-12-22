@@ -75,6 +75,20 @@ async function test(browser,language,width,theme){
     await start(en?'Why can RAG still hallucinate?':'为什么有了 RAG 还会幻觉？');
     await follow(en?'How do I tell if retrieval or generation failed?':'怎么判断是检索还是生成的问题？');
     assert.match(await text('.story'),/24/);
+    await start(en?'Why can a RAG system give wrong answers despite high recall? How do I tell whether reranking or generation failed?':'RAG 里召回率已经很高，为什么答案还是错的？怎么判断是重排还是生成出了问题？');
+    await follow(en?'Can a reranker rescue a document that never made the shortlist?':'如果正确文档根本没进候选，重排有用吗？');
+    assert.match(await text('.story'),en?/only reorder the candidates it receives/:/只能调整收到的候选/);
+    await click('.story .cite');
+    assert.match(await text('.paper .matched'),en?/only reorders what it receives/:/只能重排收到的候选/);
+    assert.match(await loc('.paper-bottom a').getAttribute('href'),/hybrid-and-reranking(\.en)?\.html#4/);
+    await page.keyboard.press('Escape');
+    // the first answer mixes a curated fact with a plain passage
+    await start(en?'Why does LoRA save memory? With QLoRA, is inference always faster?':'LoRA 为什么能省显存？换成 QLoRA 后，推理一定更快吗？');
+    await follow(en?'Can the weights be merged before deployment?':'那部署前能合并权重吗？');
+    assert.match(await text('.answer .passage'),en?/LoRA merges/:/LoRA 可以合并/);
+    await click('.answer .passage .cite');
+    assert.match(await loc('.paper-bottom a').getAttribute('href'),/lora-and-qlora(\.en)?\.html#/);
+    await page.keyboard.press('Escape');
     await start(en?'How does BM25 differ from vector retrieval? Why rerank the results?':'BM25 和向量检索有什么区别？为什么还需要重排？');
     assert.match(await text('.story'),/3.283.*(cross-encoder|交叉编码器)/is);
     await shot('rerank');
