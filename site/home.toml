@@ -28,34 +28,34 @@ reading_en = "Reading in English"
 [[routes]]
 id = "prepare-mle"
 zh = "MLE 面试"
-en = "MLE"
+en = "MLE interviews"
 guide = "learn/mle-interview.md"
-intro_zh = ["从一次点击，到一页推荐", "先判断一篇帖子会不会被点开，再写代码选出 20 篇，最后验证推荐有没有变好。", "开始复习"]
-intro_en = ["From a click prediction to a ranked feed", "Predict which posts someone might open, write the code to pick 20, then check whether the new feed actually works better.", "Start the MLE guide"]
+line_zh = "先判断一篇帖子会不会被点开，再写代码选出 20 篇，最后验证推荐有没有变好。"
+line_en = "Predict which posts someone might open, write the code to pick 20, then check whether the new feed actually works better."
 
 [[routes]]
 id = "prepare-llm"
 zh = "大模型面试"
 en = "LLM interviews"
 guide = "learn/llm-interview.md"
-intro_zh = ["报名提前截止，模型怎么还答周五？", "查模型读了哪份通知，手写注意力掩码，再用一批问题验证改动。", "开始复习"]
-intro_en = ["Why does the model still say Friday?", "Trace a wrong answer, write a causal mask, and test whether the model saw the new deadline.", "Start the LLM guide"]
+line_zh = "查模型读了哪份通知，手写注意力掩码，再用一批问题验证改动。"
+line_en = "Trace a wrong answer, write a causal mask, and test whether the model saw the new deadline."
 
 [[routes]]
 id = "prepare-serving"
 zh = "推理部署"
 en = "Serving"
 guide = "learn/inference-serving.md"
-intro_zh = ["只回了几个字，怎么还这么慢？", "算一条请求占多少显存，再加一个人，看看谁要多等一轮。", "开始复习"]
-intro_en = ["Why is a three-token answer so slow?", "Follow one request through the GPU. Size its cache, schedule a second request, then find where the time went.", "Start the serving guide"]
+line_zh = "算一条请求占多少显存，再加一个人，看看谁要多等一轮。"
+line_en = "Follow one request through the GPU. Size its cache, schedule a second request, then find where the time went."
 
 [[routes]]
 id = "start-here"
 zh = "从零学起"
 en = "Start here"
 guide = "learn/start-small.md"
-intro_zh = ["点三杯咖啡，要等多久？", "用前两单猜第三单。拿张纸、一支笔，就能训练你的第一个模型。", "从第一单开始"]
-intro_en = ["How long for three coffees?", "Use two orders to predict the wait for a third. A pencil and paper are all you need to train your first model.", "Try the first order"]
+line_zh = "用前两单猜第三单。拿张纸、一支笔，就能训练你的第一个模型。"
+line_en = "Use two orders to predict the wait for a third. A pencil and paper are all you need to train your first model."
 
 [example]
 zh = "调一下学习率，看看损失怎么变"

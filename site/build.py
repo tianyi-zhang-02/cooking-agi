@@ -1667,18 +1667,19 @@ def home_html(page) -> str:
     def home_link(note):
         return esc(md_link(page, note))
 
-    paths = home_shelf.study_paths(lang, data["routes"], home_link)
-    opening = home_shelf.opening(lang, tree, data["shelf"], home_link)
     repo_url = "https://github.com/" + NAV["site"]["repo"]
+    # One kind of row from top to bottom: the search under the title, then the study paths, your saved
+    # notes, every topic and the latest changes, each a list of name · one line · a short note.
     return f"""
 <div class="home shelf-home">{legacy}
-{paths}
-{opening}
+{home_shelf.title(lang)}
+{home_shelf.intro(lang, home_link)}
+{home_shelf.study_paths(lang, data["routes"], home_link)}
+<section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
+{home_shelf.topics(lang, tree, data["shelf"], home_link)}
 <section class="home-demos" aria-labelledby="home-demos-title"><h2 id="home-demos-title">{"动手试试" if zh else "Worked examples"}</h2>
 {example_html(page)}
-{home_shelf.cache_example(zh, esc(md_link(page, "00-foundations/deep-dives/kv-cache-and-inference.md")))}
 </section>
-<section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
 <section class="home-updates" aria-labelledby="recently-updated">
 <nav class="home-tools" aria-label="{"更新与关注" if zh else "Updates and GitHub"}">
 <h2 id="recently-updated"><a href="#recently-updated">{esc(data["updates"][lang])}</a></h2>

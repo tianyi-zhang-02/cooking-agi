@@ -472,11 +472,6 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
 :root:root:root .reading-desk .shelf-actions a:hover{color:var(--blue)}
 :root:root:root .reading-desk .shelf-actions a.has-position{row-gap:1px}
 .reading-desk .shelf-actions b{opacity:.65}
-:root:root .reading-desk .shelf-group h3{font-family:var(--body);font-size:19px}
-:root:root:root .reading-desk .shelf-group li{border-color:var(--hairline)}
-:root:root:root .reading-desk .shelf-group a{font-weight:430;color:var(--body-tone)}
-:root:root:root .reading-desk .shelf-group a:is(:hover,:focus-visible,[data-matched]){color:var(--section)}
-:root:root .reading-desk .shelf-groups{gap:clamp(25px,3.6vw,48px)}
 :root:root:root .reading-desk .shelf-heading h2{font-size:25px}
 @media(min-width:1081px){
   :root:root .reading-desk .topbar .search-toggle:not([hidden]){justify-self:end;width:auto;background:none;border:0;color:var(--soft-tone);box-shadow:none}
@@ -501,7 +496,6 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
   :root:root:root .reading-desk .shelf-actions{margin:4px 0;gap:14px}
   :root:root:root .reading-desk .shelf-actions a:not(:disabled){font-size:13px;gap:4px}
   :root:root:root .reading-desk .shelf-heading h2{font-size:22px}
-  :root:root .reading-desk .shelf-group h3{font-size:18px}
   :root:root .reading-desk .shelf-actions:not(:has(.has-position)){display:flex;justify-content:space-between}
 }
 :root:root .page-reading .article-body{--body-lh:1.77}

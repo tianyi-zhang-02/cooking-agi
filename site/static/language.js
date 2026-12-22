@@ -80,8 +80,7 @@
         var edge = Math.max(0, header.bottom) + 72;
         var anchor = "";
         var linked = window.location.hash && window.location.hash.slice(1);
-        var path = document.querySelector(".home-paths .route-choices a[aria-current]");
-        if (linked && (linked.startsWith("practice-") || path?.hash === window.location.hash) && shared.has(linked)) {
+        if (linked && linked.startsWith("practice-") && shared.has(linked)) {
           var destination = new URL(original);
           destination.hash = linked;
           assigned = switcher.href = destination.href;
