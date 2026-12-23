@@ -2200,14 +2200,19 @@ def write_redirects(nav, known):
     A target may name a section (`index.html#contributors`); the old page's own
     anchors mean nothing there, so only a target without one keeps the reader's hash.
     An old English address (X.en.html) opens its target with ?lang=en: English for that visit,
-    even in a browser that saved 中文."""
+    even in a browser that saved 中文. The canonical is the target's own public address
+    (page_addresses: absolute, no ?lang=en, no #section), so search engines credit the page itself."""
     redirects = redirect_map(nav, known)
+    origin = nav.get("site", {}).get("origin", "").rstrip("/")
+    records = {page.url: page for pair in BY_SRC.values() for page in pair.values() if page}
     for old_url, target_url in redirects.items():
         target_page, _, fragment = target_url.partition("#")
         if target_page not in known:
             raise ValueError(f"redirect target is not a generated page: {target_url}")
         old_path = Path(old_url)
         relative_target = os.path.relpath(target_page, old_path.parent).replace(os.sep, "/")
+        canonical = (page_addresses(records[target_page], origin)[0] if origin and target_page in records
+                     else relative_target)
         if old_url.endswith(".en.html") and not target_page.endswith(".zh.html"):
             relative_target += "?lang=en"
         if fragment:
@@ -2217,7 +2222,7 @@ def write_redirects(nav, known):
         page = f"""<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url={escaped_target}">
-<link rel="canonical" href="{escaped_target}">
+<link rel="canonical" href="{html.escape(canonical, quote=True)}">
 <title>Moved</title>
 <script>location.replace({script_target})</script>
 <p>This page moved to <a href="{escaped_target}">{escaped_target}</a>.</p>

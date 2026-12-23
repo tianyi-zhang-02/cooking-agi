@@ -321,6 +321,17 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertIn('url=index.html?lang=en#contributors"', stub('contributors.en.html'))
             for page in self.pages:
                 self.assertFalse((Path(folder) / page.url).exists(), page.url)   # stubs never replace a page
+            # search engines are pointed at the page itself: its full public address, without ?lang=en or a section
+            origin = self.nav['site']['origin']
+            canonical = lambda old: re.search(r'<link rel="canonical" href="([^"]+)">', stub(old)).group(1)
+            self.assertEqual(canonical('04-search/rag-evidence.en.html'), origin + '/04-search/rag-evidence.html')
+            self.assertEqual(canonical('index.en.html'), origin + '/')
+            self.assertEqual(canonical('learn/index.en.html'), origin + '/learn/index.html')
+            self.assertEqual(canonical('contributors.en.html'), origin + '/')
+            self.assertEqual(canonical('interview/ai-roles-prep.html'), origin + '/learn/index.html')
+            by_url = {page.url: page for page in self.pages}
+            for old, target in build.redirect_map(self.nav, self.known).items():
+                self.assertEqual(canonical(old), build.page_addresses(by_url[target.partition('#')[0]], origin)[0], old)
         # a note with only a Chinese edition keeps its plain address too
         self.assertEqual(build.redirect_map({}, {'index.html', 'index.zh.html', 'a/b.zh.html'}),
                          {'index.en.html': 'index.html', 'a/b.html': 'a/b.zh.html'})
