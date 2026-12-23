@@ -53,6 +53,8 @@ async function checkMissing(browser, base, width) {
     await page.waitForSelector('#note-search[open]');
     assert.deepEqual(errors, []);
   } finally {
+    // a guess can still be fetching the page it moved to: drop those routes before closing
+    await context.unrouteAll({behavior: 'ignoreErrors'});
     await context.close();
   }
 }
@@ -103,6 +105,8 @@ async function checkGuesses(browser, base) {
       assert.equal(new URL(page.url()).searchParams.get('lang'), language === 'en' ? 'en' : null, guess);
     }
   } finally {
+    // a guess can still be fetching the page it moved to: drop those routes before closing
+    await context.unrouteAll({behavior: 'ignoreErrors'});
     await context.close();
   }
 }
