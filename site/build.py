@@ -2118,6 +2118,46 @@ def write_redirects(nav, known):
     return len(redirects)
 
 
+class NotFoundPage(Page):
+    """404.html. GitHub Pages serves it for every missing address, at any depth, so its links and
+    assets are absolute (/cooking-agi/...). English first with one Chinese line; the top bar's
+    中文 opens the Chinese home. static/not-found.js turns guessed file names into the real page."""
+
+    def __init__(self, nav):
+        self.src = ROOT / "404.md"     # no such file: write_not_found() writes the page
+        self.section = {"zh": "", "en": "", "dir": ".", "group": "", "home": "", "pages": []}
+        self.lang, self.kind, self.title = "en", "notfound", "Page not found"
+        self.out_rel = Path("404.html")
+        self.url = self.out_rel.as_posix()
+        self.depth = 0
+        # a pull-request preview deploys under pr-preview/pr-<N>/ (site.yml), so its copy points at itself
+        self.root = nav["site"]["base_url"].rstrip("/") + "/" + (f"pr-preview/pr-{PREVIEW}/" if PREVIEW else "")
+        self.toc, self.text, self.updated, self.reviewed = [], "", "", ""
+        self.position = self.section_count = self.read_minutes = 1
+        self.previous = self.next = None
+        self.sibling = BY_SRC["README.md"]["zh"]   # one way only: no hreflang pair
+
+        def link(source, label):
+            target = BY_SRC[source]["en"]
+            query = "?lang=en" if target.url == "index.html" else ""   # as rewrite_links: a saved 中文 choice must not bounce it
+            return f'<a href="{html.escape(self.rel(target.url) + query, quote=True)}">{label}</a>'
+
+        self.body = (
+            '<p>This page may have moved, or the address may have a typo.</p>\n'
+            f'<ul class="not-found-links"><li>{link("README.md", "Home")}</li>'
+            f'<li>{link("topics/README.md", "All notes")}</li>'
+            '<li><button type="button" data-search-open hidden>Search the notes</button></li></ul>\n'
+            f'<p lang="zh-Hans">找不到这个页面。<a href="{html.escape(self.rel(self.sibling.url), quote=True)}">返回中文首页</a></p>')
+
+    def rel(self, target: str) -> str:
+        return self.root + target
+
+
+def write_not_found(nav, sections, built, template):
+    page = NotFoundPage(nav)
+    (OUT / page.out_rel).write_text(assemble(page, sections, nav, built, template), encoding="utf-8")
+
+
 # --------------------------------------------------------------------------- #
 # rendering
 # --------------------------------------------------------------------------- #
@@ -2966,6 +3006,8 @@ def tabs_html(page):
     places = (("notes", "topics/README.md", "笔记", "Notes"), ("check", QUESTION_BANK, "自测题", "Self-check"),
               ("reading", "my-reading.md", "我的阅读", "My reading"))
     current = {QUESTION_BANK: "check", "my-reading.md": "reading", "README.md": None}.get(source, "notes")
+    if page.kind == "notfound":
+        current = None
     links = []
     for key, note, label_zh, label_en in places:
         target = BY_SRC.get(note, {}).get(page.lang)
@@ -3288,13 +3330,13 @@ def page_header_html(page):
     if is_study_route(page):
         count = sum(item["level"] == 2 for item in page.toc)
         bits.append(f"{count} 步练习，可按需跳读" if zh else f"{count} steps · Start where you need practice")
-    elif page.kind != "reader" and not note_source(page).startswith("topics/"):
+    elif page.kind not in {"reader", "notfound"} and not note_source(page).startswith("topics/"):
         bits.append(html.escape(bank_meta(page.lang) if bank else (f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min read")))
     if page.reviewed:
         bits.append(html.escape(("核对 " if zh else "Reviewed ") + page.reviewed))
     meta = "".join(f'<span>{bit}</span>' for bit in bits)
     tools = ""
-    if page.kind not in {"home", "index", "reader"}:
+    if page.kind not in {"home", "index", "reader", "notfound"}:
         note = html.escape(note_source(page), quote=True)
         tools = (f'<div class="note-tools" data-reading-note="{note}" data-progress-id="{prep_progress.identifier(note)}" hidden>'
                  f'<span class="read-state" data-read-state hidden></span>'
@@ -3471,7 +3513,7 @@ def star_link(repo: str, zh: bool) -> str:
 
 
 def footer_html(page, repo):
-    if page.kind == "home":   # the home page ends on its own footer (home.toml)
+    if page.kind in {"home", "notfound"}:   # the home page ends on its own footer (home.toml); the 404 page has no source
         return ""
     src = f"https://github.com/{repo}/blob/main/{page.src.relative_to(ROOT)}"
     zh = page.lang == "zh"
@@ -3638,6 +3680,21 @@ def preview_marks(template: str, nav, zh: bool) -> str:
             .replace('</body>', f'<a class="preview-pill" href="{pull}">{label}</a>\n</body>', 1))
 
 
+def page_addresses(page, origin):
+    """(canonical, editions): the page's public address, and for a page whose sibling in the other
+    language points back at it, both editions plus x-default (English) for hreflang links. The
+    English home's address is the site root. Addresses come from the page records (page.url), so a
+    change of address scheme changes only `address` below."""
+    def address(target):
+        path = "" if target.url == "index.html" else target.url
+        return f"{origin}/{path}" if origin else target.url
+    sibling = getattr(page, "sibling", None)
+    if sibling is None or getattr(sibling, "sibling", None) is not page:
+        return address(page), []
+    english, chinese = (page, sibling) if page.lang == "en" else (sibling, page)
+    return address(page), [("en", address(english)), ("zh-Hans", address(chinese)), ("x-default", address(english))]
+
+
 def assemble(page, sections, nav, built, template):
     site = nav["site"]
     template = preview_marks(template.replace("{{progress_key}}", progress_key()), nav, page.lang == "zh")
@@ -3648,15 +3705,21 @@ def assemble(page, sections, nav, built, template):
     html_lang = "zh-Hans" if zh else "en"
     site_title = site["title_zh" if zh else "title_en"]
     document_title = site_title if page.kind == "home" else f"{page.title} · {site_title}"
-    sib = getattr(page, "sibling", None)
-    lang_href = page.rel(sib.url) if sib else "#"
-    lang_cls = "" if sib else " disabled"
-    prefix = "../" * page.depth
+    prefix = page.rel("")
     origin = site.get("origin", "").rstrip("/")
-    canonical = f"{origin}/{page.url}" if origin else page.url
+    canonical, editions = page_addresses(page, origin)
+    if page.kind == "notfound":   # served at every missing address: it names no address of its own
+        canonical, page_links = f"{origin}/", '<meta name="robots" content="noindex">'
+    else:
+        page_links = "\n".join([f'<link rel="canonical" href="{html.escape(canonical, quote=True)}">']
+                               + [f'<link rel="alternate" hreflang="{code}" href="{html.escape(url, quote=True)}">'
+                                  for code, url in editions])
+    locale_alternate = f'\n<meta property="og:locale:alternate" content="{"en_US" if zh else "zh_CN"}">' if editions else ""
     og_type = "website" if page.kind in {"home", "index"} else "article"
-    # Every page gets a card image: the note's first picture when it has one, else the site card.
-    card = f"{origin}/static/og.png" if origin else f"{prefix}static/og.png"
+    # Every page gets a card image: the note's first picture when it has one, else the site card
+    # in the page's language (site/og_card.py).
+    card_file = "og.png" if zh else "og.en.png"
+    card = f"{origin}/static/{card_file}" if origin else f"{prefix}static/{card_file}"
     image_url, image_dims = card, '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
     if page.kind != "home":
         # a paper's figure is shared with its credit on the page, never as a bare card image
@@ -3724,6 +3787,8 @@ def assemble(page, sections, nav, built, template):
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/deep-rl-lab.css?v={built}">\n<script defer src="{prefix}static/deep-rl-lab.js?v={built}"></script>\n</head>')
     if page.section.get("dir") == "07-evaluation/llm-as-a-judge":
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/judge-lab.css?v={built}">\n<script defer src="{prefix}static/judge-lab.js?v={built}"></script>\n</head>')
+    if page.kind == "notfound":
+        template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/not-found.css?v={built}">\n<script src="{prefix}static/not-found.js?v={built}"></script>\n</head>')
     config = collaboration.load_config()
     content = content.replace('<div data-collaboration-areas></div>',
                               collaboration.areas_html(config, site['repo'], zh))
@@ -3757,10 +3822,12 @@ def assemble(page, sections, nav, built, template):
             .replace("{{site_title}}", html.escape(site_title))
             .replace("{{tagline}}", html.escape(site["tagline_zh" if zh else "tagline_en"]))
             .replace("{{description}}", html.escape(description, quote=True))
+            .replace("{{page_links}}", page_links)
             .replace("{{canonical}}", html.escape(canonical, quote=True))
             .replace("{{og_type}}", og_type)
             .replace("{{social_image}}", social_image)
             .replace("{{twitter_card}}", twitter_card)
+            .replace("{{og_locale_alternate}}", locale_alternate)
             .replace("{{og_locale}}", "zh_CN" if zh else "en_US")
             .replace("{{home}}", page.rel("index.zh.html" if zh else "index.html?lang=en"))
             .replace("{{prefix}}", prefix)
@@ -3786,9 +3853,6 @@ def assemble(page, sections, nav, built, template):
             .replace("{{search_current}}", "中文笔记" if zh else "English")
             .replace("{{search_all}}", "中英一起搜" if zh else "EN + ZH")
             .replace("{{search_hint}}", "↑ ↓ 选择 · Enter 打开 · Esc 关闭" if zh else "↑ ↓ navigate · Enter open · Esc close")
-            .replace("{{lang_href}}", lang_href)
-            .replace("{{lang_cls}}", lang_cls)
-            .replace("{{lang_label}}", "EN" if zh else "中文")
             .replace("{{reading_controls}}", reading_controls_html(page))
             .replace("{{repo}}", site["repo"])
             .replace("{{content}}", content)
@@ -3851,6 +3915,7 @@ def main():
     redirect_count = write_redirects(nav, known)
     if redirect_count:
         print(f"  {redirect_count} redirects")
+    write_not_found(nav, sections, built, template)
 
     # static assets + every section's figures
     shutil.copytree(SITE / "static", OUT / "static")

@@ -1,9 +1,11 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import copy
 import html
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -316,6 +318,81 @@ class LanguageEntryTests(unittest.TestCase):
                 target = urlsplit(urljoin('https://example.org/' + page.url, href))
                 if tag == 'a' and not href.startswith('#') and target.netloc == 'example.org' and target.path == '/index.html':
                     self.assertIn('lang=en', target.query, href)
+
+    def address(self, page):
+        """What search engines should index: the page's own address, the site root for the English home."""
+        return self.nav['site']['origin'] + '/' + ('' if page is self.home['en'] else page.url)
+
+    def test_english_home_canonical_is_the_site_root(self):
+        origin = self.nav['site']['origin']
+        self.assertEqual(build.page_addresses(self.home['en'], origin)[0], origin + '/')
+        self.assertEqual(build.page_addresses(self.home['zh'], origin)[0], origin + '/' + self.home['zh'].url)
+
+    def test_every_pair_names_both_editions_with_english_as_default(self):
+        origin, paired = self.nav['site']['origin'], 0
+        for page in self.pages:
+            with self.subTest(page=page.url):
+                canonical, editions = build.page_addresses(page, origin)
+                self.assertEqual(canonical, self.address(page))
+                if page.sibling is None:
+                    self.assertEqual(editions, [])
+                    continue
+                english, chinese = (page, page.sibling) if page.lang == 'en' else (page.sibling, page)
+                self.assertEqual(editions, [('en', self.address(english)), ('zh-Hans', self.address(chinese)),
+                                            ('x-default', self.address(english))])
+                self.assertEqual(build.page_addresses(page.sibling, origin)[1], editions)   # reciprocal
+                paired += 1
+        self.assertGreater(paired, len(self.pages) // 2)
+
+    def test_only_reciprocal_pairs_get_language_alternates(self):
+        origin = self.nav['site']['origin']
+        lone = copy.copy(build.BY_SRC['learn/README.md']['en'])
+        lone.sibling = None
+        self.assertEqual(build.page_addresses(lone, origin), (self.address(lone), []))
+        one_way = copy.copy(build.BY_SRC['learn/README.md']['zh'])   # its sibling points back at the original
+        self.assertEqual(build.page_addresses(one_way, origin), (self.address(one_way), []))
+
+    def test_head_links_and_share_card_follow_the_page_language(self):
+        origin = self.nav['site']['origin']
+        for source in ['README.md', 'learn/README.md', '04-search/rag-evidence.md']:
+            for language, page in build.BY_SRC[source].items():
+                with self.subTest(source=source, language=language):
+                    build.build_page(page, [], self.nav['site']['repo'], self.known)
+                    output = build.assemble(page, self.sections, self.nav, 'test',
+                                            (build.SITE / 'template.html').read_text())
+                    elements = Elements(output[:output.index('</head>')]).elements
+                    links = [attrs for tag, attrs in elements if tag == 'link']
+                    canonical, editions = build.page_addresses(page, origin)
+                    self.assertEqual([attrs['href'] for attrs in links if attrs.get('rel') == 'canonical'], [canonical])
+                    self.assertEqual([(attrs['hreflang'], attrs['href']) for attrs in links if attrs.get('rel') == 'alternate'],
+                                     editions)
+                    self.assertEqual(sorted(code for code, _ in editions), ['en', 'x-default', 'zh-Hans'])
+                    meta = {attrs.get('property') or attrs.get('name'): attrs['content']
+                            for tag, attrs in elements if tag == 'meta' and 'content' in attrs}
+                    self.assertEqual(meta['og:url'], canonical)
+                    self.assertEqual((meta['og:locale'], meta['og:locale:alternate']),
+                                     ('zh_CN', 'en_US') if language == 'zh' else ('en_US', 'zh_CN'))
+                    card = 'og.png' if language == 'zh' else 'og.en.png'
+                    self.assertEqual(meta['og:image'], f'{origin}/static/{card}')
+                    self.assertEqual(meta['twitter:image'], meta['og:image'])
+                    self.assertNotIn('{{', output)
+
+    def test_each_language_has_its_own_share_card(self):
+        cards = {}
+        for name in ('og.png', 'og.en.png'):
+            data = (build.SITE / 'static' / name).read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II', data[16:24]), (1200, 630))   # what og:image:width/height say
+            cards[name] = data
+        self.assertNotEqual(cards['og.png'], cards['og.en.png'])
+        generator = (build.SITE / 'og_card.py').read_text()
+        self.assertIn('"og.en.png"', generator)
+
+    def test_language_switch_line_in_a_source_is_not_shown(self):
+        for page in build.BY_SRC['learn/ml-exercises/projects.md'].values():
+            build.build_page(page, [], self.nav['site']['repo'], self.known)
+            first = re.search(r'<p>(.*?)</p>', page.body, re.S).group(1)
+            self.assertFalse('English' in first and '中文' in first, first)
 
     def test_github_source_fallback_keeps_section_and_line_anchors(self):
         page = build.BY_SRC['learn/README.md']['en']
