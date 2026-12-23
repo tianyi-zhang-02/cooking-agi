@@ -264,7 +264,8 @@ class LanguageEntryTests(unittest.TestCase):
                 # GitHub keeps the routes table and the contribution details
                 source = page.src.read_text()
                 table = re.search(r'^\| .+ \|\n\| --- \| --- \|\n((?:\|.+\|\n)+)', source, re.M).group(1)
-                self.assertEqual(len(table.strip().splitlines()), 4)
+                self.assertEqual(len(table.strip().splitlines()), 5)
+                self.assertIn('learn/plans/core-75', table.strip().splitlines()[0])
                 self.assertIn('CODEOWNER', source)
 
     def test_links_to_sections_that_moved_to_github_go_there(self):
@@ -592,6 +593,7 @@ class LanguageEntryTests(unittest.TestCase):
             suffix = '.html' if language == 'en' else '.zh.html'
             entry_links = re.findall(r'\]\(([^)]+)\)', route_section)
             self.assertEqual(set(entry_links), {site + path + suffix + fragment for path, fragment in [
+                ('learn/plans/core-75', ''), ('learn/plans/index', ''),
                 ('learn/start-small', ''), ('learn/self-check', ''), ('topics/transformer', ''),
                 ('learn/index', '#tracks'), ('learn/technology-timeline', '')]})
             online = [target.removeprefix(site) for target in re.findall(r'\]\(([^)]+)\)', text)

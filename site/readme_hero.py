@@ -36,6 +36,10 @@ PHONE = {"x": 784, "y": 196, "w": 150, "h": 314}
 SCENE = 4.0  # seconds per scene
 
 SCENES = [  # name, page path (en, zh), caption (label, title lines, subtitle lines) per language
+    ("plan", ("learn/plans/core-75.html", "learn/plans/core-75.zh.html"),
+     {"en": ("Study plans", ["Core 75: the whole", "field in 75 notes"],
+             ["Every topic once, in reading order;", "your progress stays in your browser."]),
+      "zh": ("学习计划", ["核心 75 篇，", "按顺序读完整个领域"], ["每个专题读一遍，从第一次预测到前沿；", "进度只存在你自己的浏览器里。"])}),
     ("figure", ("12-infra/performance.html", "12-infra/performance.zh.html"),
      {"en": ("Learn by example", ["Watch a worked", "example, step by step"],
              ["Every figure replays the note's own", "numbers and ends on its result."]),
@@ -135,6 +139,13 @@ ACTIONS = {
         t.querySelector('thead')?.textContent || '')); t.id = 'hero-target'; return 1 })()""",
 }
 RATIO = 540 / 372
+# the plan scene shows a reader five notes in: the first section read, the sixth note open
+SEED = """(async () => { const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+    const headings = await (await fetch(new URL(`static/note-headings.${lang}.json`, new URL(window.SITE.prefix, location.href)))).json();
+    const records = {}; [...document.querySelectorAll('[data-plan-row]')].slice(0, 6).forEach((row, i) => {
+      const anchors = Object.keys(headings[row.dataset.progressId] || {});
+      records[`position-${lang}-${row.dataset.progressId}`] = {anchor: i < 5 ? anchors.at(-1) : anchors[0], updatedAt: new Date().toISOString()}; });
+    window.PreparationProgress.updateWorkspace(records); return 1 })()"""
 
 
 def clip_around(chrome, pad, min_w, center):
@@ -158,9 +169,12 @@ def capture(base, shots):
                 chrome.viewport(1280, 800, 2)
                 for name, paths, _ in SCENES:
                     chrome.go(base + paths[li])
-                    chrome.js(HIDE % ("true" if name not in ("bilingual", "search", "chronicle") else "false", theme))
+                    if name == "plan":
+                        chrome.js(SEED, 0.4)
+                        chrome.go(base + paths[li])
+                    chrome.js(HIDE % ("true" if name not in ("plan", "bilingual", "search", "chronicle") else "false", theme))
                     full = {"x": 0, "y": 0, "width": 1280, "height": 1280 / RATIO}
-                    if name == "bilingual":
+                    if name in ("plan", "bilingual"):
                         clip = full
                     elif name == "chronicle":
                         # with the top bar hidden the tree and the field filters never drew, so the bar stays and the crop
@@ -179,7 +193,7 @@ def capture(base, shots):
                     chrome.shot(shots / f"{lang}-{name}-{theme}.png", clip)
                     print(theme, lang, name)
                 chrome.viewport(390, 844, 3, mobile=True)
-                other = SCENES[3][1][1 - li]
+                other = next(paths for scene, paths, _ in SCENES if scene == "bilingual")[1 - li]
                 chrome.go(base + other)
                 chrome.js(HIDE % ("false", theme))
                 chrome.shot(shots / f"{lang}-phone-{theme}.png", {"x": 0, "y": 0, "width": 390, "height": 844})
@@ -224,7 +238,7 @@ STAGE = {"light": {"stage": "#f5f5f7", "ink": "#1d1d1f", "muted": "#6e6e73", "tr
                    "field": "#f5f5f7", "dot": "#d2d2d7", "screen": "#ffffff", "shadow": ".16"},
          "dark": {"stage": "#161b22", "ink": "#f5f5f7", "muted": "#a1a1a6", "track": "#3a424d", "window": "#1c2128", "ring": "#3a424d",
                   "field": "#0d1117", "dot": "#3a424d", "screen": "#0e0e10", "shadow": ".5"}}
-BLUE = "#0071e3"   # the brand tile, as in the site's top bar
+BLUE = "#355f7b"   # the brand tile: the slate blue the site's top bar shows
 
 
 def compose(shots, lang, theme="light"):
@@ -274,7 +288,7 @@ def compose(shots, lang, theme="light"):
     # phone for the bilingual scene
     px, py, pw, ph = PHONE["x"], PHONE["y"], PHONE["w"], PHONE["h"]
     phone_uri = data_uri(shots / f"{lang}-phone-{theme}.png", round((pw - 12) * 2.2), round((ph - 12) * 2.2))
-    i = 3
+    i = next(n for n, (scene, _, _) in enumerate(SCENES) if scene == "bilingual")
     start, end = i * SCENE + 0.35, (i + 1) * SCENE + 0.2
     pct = lambda s: f"{100 * s / total:.3f}%"
     css.append(f"@keyframes ph{{0%{{opacity:0;transform:translateX(28px)}}{pct(start)}{{opacity:0;transform:translateX(28px)}}"
@@ -308,8 +322,8 @@ def compose(shots, lang, theme="light"):
     body.append(f'<text x="56" y="486" font-size="12.5" fill="{muted}">{esc(FOOTER[lang])}</text>')
     defs = '<defs><filter id="shadow" x="-40%" y="-20%" width="180%" height="160%"><feGaussianBlur stdDeviation="18"/></filter></defs>'
     font = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif"
-    label = {"en": "A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search",
-             "zh": "AGI 大锅烩一览：分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"}[lang]
+    label = {"en": "A tour of Cooking AGI: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search",
+             "zh": "AGI 大锅烩一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"}[lang]
     # without animation (reduced motion, or a renderer that ignores CSS) only the first scene shows
     base = (".scene,.cap,.ph{opacity:0}.s0,.c0{opacity:1}"
             ".pg{transform:scaleX(0);transform-box:fill-box;transform-origin:left center}.p0{transform:scaleX(1)}")

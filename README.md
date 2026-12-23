@@ -2,14 +2,14 @@
 
 <!-- repository-only -->
 
-**Bilingual notes on ML and language models.** Work out a gradient by hand or follow a token through a Transformer.
+**Bilingual notes on ML and language models.** Read the whole field once with [Core 75](https://tianyi-zhang-02.github.io/cooking-agi/learn/plans/core-75.html), or work out a gradient by hand and follow a token through a Transformer.
 
 <p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/?lang=en">Read in English →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">Read in Chinese →</a> &nbsp;·&nbsp; <a href="README.zh.md">中文 README</a></p>
 
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
 
 Free to read, no sign-up. Progress stays in your browser. Export a backup from [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html) before switching devices.
 
@@ -27,12 +27,13 @@ Free to read, no sign-up. Progress stays in your browser. Export a backup from [
 
 | Goal | Where to start |
 | --- | --- |
+| The whole field, in order | [Core 75](https://tianyi-zhang-02.github.io/cooking-agi/learn/plans/core-75.html): 75 notes in 15 sections, from a first prediction to the frontier. Your progress stays in the browser. |
 | Interview prep | [Self-check](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.html): explain Q, K and V, then pick a set for your role. |
 | First steps in ML | [Train a tiny model](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.html): change one weight and see what happens to the error. |
 | One topic in depth | [Transformer architecture](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.html): start with the core notes, then dig into the math. |
 | Historical context | [Tech timeline](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.html): follow a branch such as chips or networking. |
 
-[All learning routes](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.html#tracks) · <a href="#changelog">Recent updates</a>
+[All study plans](https://tianyi-zhang-02.github.io/cooking-agi/learn/plans/index.html) · [All learning routes](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.html#tracks) · <a href="#changelog">Recent updates</a>
 
 <span id="_2"></span>
 
