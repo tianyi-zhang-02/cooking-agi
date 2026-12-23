@@ -114,8 +114,10 @@ async function state(page) {
     await page.goto(urls.en);
     await page.locator('.topbar [data-language-switch]').click();
     await page.waitForURL(url => url.href.split('?')[0] === urls.zh);
+    await page.waitForFunction(() => !document.querySelector('.plan-tally').hidden);
     now = await state(page);
-    assert.ok(now.label.startsWith('继续：') || now.label.startsWith('开始：'), now.label);
+    assert.equal(now.tally, '读完 0 / 75 篇');
+    assert.equal(now.label, `继续：${now.labels[0]}`);
     await seed(page, 'zh', 5);
     await page.reload();
     await page.waitForFunction(() => /读完 5 \/ 75 篇/.test(document.querySelector('.plan-count')?.textContent || ''));
