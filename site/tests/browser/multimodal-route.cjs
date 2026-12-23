@@ -12,10 +12,12 @@ const url = path => new URL(path, base).href;
 async function readOnPhone(page, suffix, other, {topicName, folder, deep, steps:route}) {
   const topic = suffix => url('topics/' + topicName + suffix + '.html');
   const note = (slug, suffix) => url(folder + '/' + slug + suffix + '.html');
-  const slider = page.locator('#side-width');
   await page.goto(topic(suffix));
   await page.locator('button.menu').tap();
-  assert.equal(await slider.isVisible(), false);
+  // the drawer opens on the site's places in one row that fits it, and has no width control
+  assert.equal(await page.locator('#side-width, [data-side-measure]').count(), 0);
+  assert.ok(await page.locator('#side').evaluate(side => [...side.querySelectorAll('.side-primary .topbar-tabs a')].every(link =>
+    link.getBoundingClientRect().right <= side.getBoundingClientRect().right && link.scrollWidth <= link.clientWidth + 1)));
   await page.keyboard.press('Escape');
   const group = page.locator('.topic-group').first();
   const visible = group.locator('.topic-row:visible .topic-link');
@@ -56,12 +58,13 @@ async function readOnPhone(page, suffix, other, {topicName, folder, deep, steps:
   assert.ok(Math.abs((await child.boundingBox()).y - top) < 50);
 }
 
-async function resizeOnDesktop(page) {
+// The sidebar keeps one width: no slider or Reset, and a width an earlier version stored is ignored.
+async function oneWidthOnDesktop(page) {
   const topic = suffix => url('topics/multimodal' + suffix + '.html');
   await page.goto(topic(''));
-  const slider = page.locator('#side-width');
   const pixels = () => page.locator('#side').evaluate(el => Math.round(el.getBoundingClientRect().width));
   assert.equal(await pixels(), 268);
+  assert.equal(await page.locator('#side-width, [data-side-measure], [data-side-width-reset]').count(), 0);
   const noteId = await page.locator('.topic-row').first().getAttribute('data-progress-id');
   await page.evaluate(id => {
     window.PreparationProgress.updateWorkspace({['bookmark-' + id]: {saved:true, updatedAt:'2026-01-01T00:00:00.000Z'}});
@@ -72,31 +75,16 @@ async function resizeOnDesktop(page) {
     return value;
   });
   const before = await backup();
-  await slider.focus();
-  await slider.press('ArrowRight');
-  assert.equal(await pixels(), 272);
-  const box = await slider.boundingBox();
-  await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, {steps: 6});
-  await page.mouse.up();
-  assert.equal(await pixels(), 384);
-  assert.deepEqual(await backup(), before);
+  await page.evaluate(() => localStorage.setItem('cooking-agi:sidebar-width:v1', '384'));
   await page.reload();
-  assert.equal(await pixels(), 384);
+  assert.equal(await pixels(), 268);
+  assert.deepEqual(await backup(), before);
   await page.goto(topic('.en'));
-  assert.equal(await pixels(), 384);
+  assert.equal(await pixels(), 268);
   await page.setViewportSize({width: 390, height: 844});
   await page.locator('button.menu').click();
-  assert.equal(await slider.isVisible(), false);
-  assert.ok(await pixels() < 384);
+  assert.ok(await pixels() <= 320);
   await page.setViewportSize({width: 1280, height: 844});
-  assert.equal(await pixels(), 384);
-  await slider.press('Home');
-  assert.equal(await pixels(), 224);
-  await page.getByRole('button', {name:'Reset',exact:true}).click();
-  assert.equal(await pixels(), 268);
-  await page.reload();
   assert.equal(await pixels(), 268);
 }
 
@@ -116,7 +104,7 @@ async function resizeOnDesktop(page) {
       finally { await context.close(); }
     }
     const page = await browser.newPage({viewport:{width:1440,height:900}});
-    await resizeOnDesktop(page);
-    console.log('Sidebar drag, keyboard, reset, mobile drawer and independent reading records OK');
+    await oneWidthOnDesktop(page);
+    console.log('Sidebar keeps one width (an old stored width is ignored), mobile drawer and independent reading records OK');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

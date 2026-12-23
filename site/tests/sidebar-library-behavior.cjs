@@ -16,21 +16,22 @@ function mount(blocked = false, saved = null) {
   const active = Object.assign(element(), {dataset:{note:'learn/one.md'}, title:'First note',
     getAttribute:() => '../learn/one.html', getBoundingClientRect: () => ({top:0,bottom:100}),
     closest: selector => selector === '[data-grp]' ? {querySelector:() => ({textContent:'Basics'})} : {dataset:{category:'learn'}}});
-  const locate = element(), collapse = element();
-  const directoryActions = Object.assign(element(), {querySelector: selector => selector === '[data-side-current]' ? locate : collapse});
-  const currentGroup = Object.assign(element(), {tagName:'DETAILS', dataset:{grp:'basics'}, open:true, querySelector:() => active});
+  // the current note's group renders closed here: the tree opens on the current note by itself
+  const currentGroup = Object.assign(element(), {tagName:'DETAILS', dataset:{grp:'basics'}, open:false, querySelector:() => active});
   const otherGroup = Object.assign(element(), {tagName:'DETAILS', dataset:{grp:'other'}, open:true, querySelector:() => null});
   // another topic, closed as the page renders it: a topic opens only where the page puts the reader
   const otherTopic = Object.assign(element(), {tagName:'DETAILS', dataset:{grp:'topic-other'}, open:false, querySelector:() => null,
     classList:{contains: name => name === 'lib-topic-d'}});
+  const asked = [];
   const directory = {
     querySelectorAll: selector => selector === 'a[data-note]' ? [active] : selector === 'details' ? [currentGroup, otherGroup, otherTopic] : [],
-    querySelector: selector => selector === '.side-directory-actions' ? directoryActions : selector === 'a.active[data-note]' ? active : null
+    querySelector: selector => { asked.push(selector); return selector === 'a.active[data-note]' ? active : null; }
   };
   active.parentElement = currentGroup;
   currentGroup.parentElement = directory;
   const inlineSave = element(), inlineStatus = element(), noteTools = element();
-  const side = {querySelector: selector => selector === '#side-directory' ? directory : selectors[selector], querySelectorAll:() => []};
+  const side = {querySelector: selector => { asked.push(selector); return selector === '#side-directory' ? directory : selectors[selector]; },
+    querySelectorAll:() => []};
   const storage = new Map(), windowEvents = {}, dispatched = [];
   if (saved) storage.set('cooking-agi:navigation:v2', JSON.stringify(saved));
   selectors['.side-scroll'].getBoundingClientRect = () => ({top:0,bottom:200,height:200});
@@ -44,18 +45,15 @@ function mount(blocked = false, saved = null) {
     requestAnimationFrame:callback => callback(), Event:class {constructor(type) {this.type=type;}},
     CustomEvent:class {constructor(type, init) {this.type=type; this.detail=init && init.detail;}}});
   return {selectors, inlineSave, inlineStatus, noteTools, storage, windowEvents, dispatched,
-    locate, collapse, currentGroup, otherGroup, otherTopic, directoryActions};
+    currentGroup, otherGroup, otherTopic, asked};
 }
 
 (async function () {
   const page = mount();
-  assert.equal(page.directoryActions.hidden, false);
-  page.collapse.click();
+  // the current note's group opens without a button; nothing looks for the retired width slider or directory buttons
   assert.equal(page.currentGroup.open, true);
-  assert.equal(page.otherGroup.open, false);
-  page.currentGroup.open = false;
-  page.locate.click();
-  assert.equal(page.currentGroup.open, true);
+  assert.equal(page.otherGroup.open, true);
+  assert.deepEqual(page.asked.filter(selector => /measure|width|directory-actions|side-current|side-collapse/.test(selector)), []);
   assert.equal(page.inlineSave.textContent, 'Save');
   page.inlineSave.click();
   assert.equal(page.inlineSave.attributes['aria-pressed'], 'true');
@@ -79,5 +77,5 @@ function mount(blocked = false, saved = null) {
   const blocked = mount(true);
   blocked.inlineSave.click();
   assert.match(blocked.inlineStatus.textContent, /storage is unavailable/);
-  console.log('Sidebar: directory actions, topics open only where you are, both save buttons, cross-tab refresh, storage failure OK');
+  console.log('Sidebar: opens on the current note, topics open only where you are, both save buttons, cross-tab refresh, storage failure OK');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -25,7 +25,7 @@
   --rule:var(--line); --rule-soft:var(--hairline); --reading-accent:var(--blue);
   --ember:var(--blue); --link:var(--blue); --link-hover:var(--blue); --ember-soft:var(--blue);
   --on-ember:var(--sheet); --mark:var(--tint-blue); --key-mark:transparent; --ember-bg:var(--tint-blue);
-  --side-bg:color-mix(in srgb,var(--sheet),var(--wash) 60%); --side-hover:color-mix(in srgb,var(--blue) 7%,var(--sheet));
+  --side-hover:color-mix(in srgb,var(--blue) 7%,var(--sheet));
   --side-here:var(--tint-blue); --code-bg:var(--wash);
   --shelf-paper:var(--sheet); --shelf-ink:var(--tone); --shelf-accent:var(--blue); --shelf-soft:var(--soft-tone); --shelf-rule:var(--line);
   --shelf-wash:var(--tint-blue); --book-cloth:var(--cloth); --plate-line:var(--muted-icon);
