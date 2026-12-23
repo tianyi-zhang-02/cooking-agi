@@ -115,18 +115,14 @@ async function state(page) {
     assert.equal(await page.locator('.plan-card:not([data-plan-notes])').count(), 3);
     assert.deepEqual((await page.locator('.plan-card:not([data-plan-notes]) .plan-card-meta').allTextContents()), ['6 steps', '6 steps', '6 steps']);
 
-    // the Chinese page: its own words, and the reader's English places do not count as read in Chinese
+    // the Chinese page: its own words, and notes read in English count as read in Chinese too
     await page.goto(urls.en);
     await page.locator('.topbar [data-language-switch]').click();
     await page.waitForURL(url => url.href.split('?')[0] === urls.zh);
-    await page.waitForFunction(() => !document.querySelector('.plan-tally').hidden);
+    await page.waitForFunction(() => /读完 5 \/ 75 篇/.test(document.querySelector('.plan-count')?.textContent || '') &&
+      !document.querySelector('.plan-tally').hidden);
     now = await state(page);
-    assert.equal(now.tally, '读完 0 / 75 篇');
-    assert.equal(now.label, `继续：${now.labels[0]}`);
-    await seed(page, 'zh', 5);
-    await page.reload();
-    await page.waitForFunction(() => /读完 5 \/ 75 篇/.test(document.querySelector('.plan-count')?.textContent || ''));
-    now = await state(page);
+    assert.equal(now.tally, '读完 5 / 75 篇');
     assert.equal(now.label, `继续：${now.labels[5]}`);
 
     // a phone: no rail, the count under the head, rows on two lines, nothing wider than the screen
