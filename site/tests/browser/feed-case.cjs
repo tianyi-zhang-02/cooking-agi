@@ -21,7 +21,7 @@ async function check(browser, width, english) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(270);
   };
-  const destination = (slug, en, hash = '#feed-case') => new URL(slug + (en ? '.en' : '') + '.html' + hash, base).href;
+  const destination = (slug, en, hash = '#feed-case') => new URL(slug + (en ? '' : '.zh') + '.html' + hash, base).href;
   const position = async () => (await page.locator('#feed-case').boundingBox()).y;
   const capture = async name => {
     if (dir) await page.screenshot({path: dir + '/' + language + width + '-' + name + '.png'});
@@ -69,7 +69,9 @@ async function check(browser, width, english) {
       const point = [switcher.x + switcher.width / 2, switcher.y + switcher.height / 2];
       if (mobile) await page.touchscreen.tap(...point);
       else await page.mouse.click(...point);
-      await page.waitForURL(destination(paths[index], !english));
+      // the Chinese page's switch says ?lang=en, so a browser that saved 中文 still gets English
+      await page.waitForURL(english ? destination(paths[index], false)
+        : new URL(paths[index] + '.html?lang=en#feed-case', base).href);
       await render();
       const translated = await position();
       assert.ok(translated > 45 && translated < 155, 'switch to ' + translated);
@@ -80,6 +82,9 @@ async function check(browser, width, english) {
       assert.equal(await card.locator('.feed-case-live').innerText(), result);
       assert.equal(await buttons.last().getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('.katex-error').count(), 0);
+      // the switch saved 中文, and plain addresses follow the saved choice: this reader goes on in English
+      if (english) await page.evaluate(() => localStorage.setItem('cooking-agi:' +
+        new URL(document.querySelector('script[data-site-root]').dataset.siteRoot || './', location.href).pathname + ':language:v1', 'en'));
       await activate(card.locator('a'));
     }
     await page.waitForURL(destination('learn/mle-interview', english, '#project'));

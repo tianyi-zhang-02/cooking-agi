@@ -135,7 +135,7 @@ class TechnologyTreeTests(unittest.TestCase):
                     self.assertEqual("page-technology-tree" in output, source == CHAPTERS[0])
                     if source == CHAPTERS[0]:
                         self.assertNotIn('href="rl-timeline.md', output)
-                        self.assertIn(f'rl-timeline{".en" if language == "en" else ""}.html', output)
+                        self.assertIn(f'rl-timeline{"" if language == "en" else ".zh"}.html', output)
                         self.assertNotIn('.html#robot-control', output)
 
     def test_timeline_lists_every_milestone_once_and_folds_to_three(self):

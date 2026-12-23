@@ -6,7 +6,7 @@
   }
 
   function safePath(value) {
-    return value === "index.zh.html" || (typeof value === "string" && /^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+(?:\.en)?\.html$/.test(value));
+    return typeof value === "string" && /^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+(?:\.zh)?\.html$/.test(value);
   }
 
   // the form a query and the notes are compared in: hyphens, slashes and underscores read as
@@ -294,7 +294,7 @@
       if (worked) result.steps.push({u: note.u, l: note.l, anchor: worked.anchor, t: worked.heading, example: true});
     }
     if (note.practice && !result.partial) {
-      var test = {u: note.l === "zh" ? "learn/self-check.html" : "learn/self-check.en.html",
+      var test = {u: note.l === "zh" ? "learn/self-check.zh.html" : "learn/self-check.html",
         l: note.l, anchor: "practice-" + note.practice, quiz: note.practice.startsWith("note-") ? "note" : "topic",
         t: note.practice.startsWith("note-") ? note.t : note.s.split(" · ")[0] || note.t };
       if (plan.quiz) {
@@ -711,7 +711,9 @@
 
   function noteLink(item) {
     var link = element("a", "note-search-result");
-    var explicitLanguage = item.u === "index.html" && item.l === "en" ? "?lang=en" : "";
+    // an English result opened from a Chinese page (or the English home) says so, so a browser that
+    // saved 中文 does not send it on to the Chinese edition
+    var explicitLanguage = item.l === "en" && (item.u === "index.html" || language === "zh") ? "?lang=en" : "";
     link.href = (window.SITE.prefix || "") + item.u + explicitLanguage + (item.anchor ? "#" + encodeURIComponent(item.anchor) : "");
     link.lang = item.l;
     return link;

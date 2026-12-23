@@ -20,8 +20,8 @@ class ReadingElements(HTMLParser):
 
 class ReadingModesTests(unittest.TestCase):
     def setUp(self):
-        self.chinese = SimpleNamespace(lang="zh", url="learn/example.html", rel=lambda url: "../" + url)
-        self.english = SimpleNamespace(lang="en", url="learn/example.en.html", rel=lambda url: "../" + url)
+        self.chinese = SimpleNamespace(lang="zh", url="learn/example.zh.html", rel=lambda url: "../" + url)
+        self.english = SimpleNamespace(lang="en", url="learn/example.html", rel=lambda url: "../" + url)
         self.chinese.sibling = self.english
         self.english.sibling = self.chinese
 
@@ -33,7 +33,8 @@ class ReadingModesTests(unittest.TestCase):
                 self.assertEqual(len(elements), 1)
                 tag, attributes = elements[0]
                 self.assertEqual(tag, "a")
-                self.assertEqual(attributes["href"], "../" + page.sibling.url)
+                # the Chinese page's link says ?lang=en, so a browser that saved 中文 still gets English
+                self.assertEqual(attributes["href"], "../" + page.sibling.url + ("?lang=en" if page.sibling.lang == "en" else ""))
                 self.assertEqual(attributes["hreflang"], target_language)
                 self.assertEqual(attributes["lang"], target_language)
                 self.assertIn("Read in", attributes["aria-label"])
@@ -52,7 +53,7 @@ class ReadingModesTests(unittest.TestCase):
             self.assertNotIn("href", attributes)
 
     def test_link_target_is_escaped(self):
-        self.english.url = 'learn/example.en.html?view="reading"&source=note'
+        self.english.url = 'learn/example.html?view="reading"&source=note'
         markup = build.reading_controls_html(self.chinese)
         self.assertIn('&quot;reading&quot;&amp;source=note', markup)
 

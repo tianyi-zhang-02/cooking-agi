@@ -87,7 +87,7 @@ class PlainWordingTest(unittest.TestCase):
                 self.assertEqual(len(re.findall(r'<button type="button" class="lab-btn" data-qb-show=', page.body)), 3)
                 self.assertEqual(len(re.findall(r'class="qb-all"', page.body)), 2)
                 # a track with stops but no questions yet sends the reader to the track
-                empty = re.findall(r'<a class="qb-empty" href="[^"]*index(?:\.en)?\.html#track-([\w-]+)"', page.body)
+                empty = re.findall(r'<a class="qb-empty" href="[^"]*index(?:\.zh)?\.html#track-([\w-]+)"', page.body)
                 stopped = {zone["id"] for zone in self.nav["zone"] if zone.get("stops")}
                 expected = [b["id"] for b in build.bank_buckets(language) if not b["rows"] and b["id"] in stopped]
                 self.assertEqual(empty, expected)

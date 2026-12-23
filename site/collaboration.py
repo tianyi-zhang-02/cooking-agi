@@ -138,7 +138,7 @@ def page_panel(page, config, repo, root=ROOT):
     label = area["zh" if zh else "en"]
     reviewer_label = ("审核联系" if area["reviewers"] else "临时接审") if zh else (
         "Review contact" if area["reviewers"] else "Interim review contact")
-    home = page.rel("community/index.html" if zh else "community/index.en.html")
+    home = page.rel("community/index.zh.html" if zh else "community/index.html")
     edit = html.escape(f"https://github.com/{repo}/edit/main/{page.src.relative_to(root).as_posix()}", quote=True)
     propose = github_link(repo, "issues/new", {"template": "proposal.yml", "area": f"Area: {area['id']}"})
     kinds = []

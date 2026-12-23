@@ -9,7 +9,7 @@ async function check(browser, base, english, mobile) {
   });
   try {
     const page = await context.newPage();
-    const suffix = english ? '.en.html' : '.html';
+    const suffix = english ? '.html' : '.zh.html';
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     async function choose(name) {

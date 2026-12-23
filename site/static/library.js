@@ -66,14 +66,21 @@
   /* the mark a note gets: 'done' | 'half' | '' (never opened) */
   function markOf(p) { return p === null ? '' : p >= 1 ? 'done' : 'half'; }
 
+  /* the two editions of one page: X.html (English) and X.zh.html (Chinese); an X.en.html remembered
+     from before English took the plain address counts too */
+  function bothEditions(one, other) {
+    const plain = path => typeof path === 'string' ? path.replace(/\.(?:zh|en)\.html$/, '.html') : null;
+    return plain(one) !== null && plain(one) === plain(other);
+  }
+
   function topicReturn(last, path, siblingPath, from, row, height) {
     if (last?.viaSearch && (last.path === path || last.path === siblingPath) &&
-        last.to?.replace(/\.en\.html$/, '.html') === from.replace(/\.en\.html$/, '.html')) return last;
+        bothEditions(last.to, from)) return last;
     if (!row) return null;
     if (last?.path === path && (!last.to || last.to === from)) return last;
     if (!row.deepOf) return null;
     const sameNote = siblingPath && last?.path === siblingPath && typeof last.to === 'string' &&
-      last.to.replace(/\.en\.html$/, '.html') === from.replace(/\.en\.html$/, '.html');
+      bothEditions(last.to, from);
     const view = sameNote ? last : {};
     const open = Array.isArray(view.open) ? view.open : [];
     return {...view, id: row.progressId, open: [...new Set([...open, row.deepOf])],
@@ -532,8 +539,7 @@
       const last = JSON.parse(sessionStorage.getItem(topicReturnKey));
       const from = new URL(doc.referrer);
       if (!last?.viaSearch || from.origin !== location.origin || last.to !== location.pathname || last.path !== from.pathname) return;
-      const localPath = path => path.replace(/\.en\.html$/, '.html');
-      const topic = [...doc.querySelectorAll('.lib-topic-link')].find(link => localPath(new URL(link.href).pathname) === localPath(last.path));
+      const topic = [...doc.querySelectorAll('.lib-topic-link')].find(link => bothEditions(new URL(link.href).pathname, last.path));
       if (!topic) return;
       // the sidebar row shows the topic's short name; its title holds the full one
       const link = el('a', 'topic-return-link', say('← 回到刚才的目录：', '← Back to your place in ') + (topic.title || topic.textContent).trim());

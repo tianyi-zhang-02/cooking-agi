@@ -85,7 +85,7 @@ class MLSystemRuntimeNotesTests(unittest.TestCase):
                     matches = [page for page in pages if page.src == expected]
                     self.assertEqual(len(matches), 1)
                     self.assertEqual(matches[0].section["group"], "runtime")
-                    self.assertEqual(entry["pages"][language]["url"], f"06-systems/{chapter}{suffix}.html")
+                    self.assertEqual(entry["pages"][language]["url"], f"06-systems/{chapter}{'.zh' if language == 'zh' else ''}.html")
 
     def test_local_links_keep_language_and_existing_fragments(self):
         for chapter in CHAPTERS:

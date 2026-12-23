@@ -3,8 +3,11 @@ const assert = require('node:assert/strict');
 const base = process.argv[2].replace(/\/$/, '');
 
 async function walkthrough(browser, en, width) {
-  const suffix = en ? '.en.html' : '.html';
-  const other = en ? '.html' : '.en.html';
+  const suffix = en ? '.html' : '.zh.html';
+  const other = en ? '.zh.html' : '.html';
+  // a switch to English says ?lang=en (a browser that saved 中文 still gets English); each click saves the language
+  const switched = en ? other : other + '?lang=en';
+  const returned = en ? suffix + '?lang=en' : suffix;
   const tag = (en ? 'en' : 'zh') + '-' + width;
   const ctx = await browser.newContext({
     ...(width < 600 ? devices['Pixel 7'] : {}),
@@ -39,10 +42,10 @@ async function walkthrough(browser, en, width) {
   await panel.waitFor();
   assert.equal(await entry.getByRole('button').getAttribute('aria-expanded'),'true');
   await page.locator('.topbar .lang-btn').click();
-  await page.waitForURL(base+'/topics/index'+other+hash);
+  await page.waitForURL(base+'/topics/index'+switched+hash);
   await panel.waitFor();
   await page.locator('.topbar .lang-btn').click();
-  await page.waitForURL(base+url+hash);
+  await page.waitForURL(base+'/topics/index'+returned+hash);
   await panel.locator('.desk-practise').click();
   await page.waitForURL(base+'/learn/self-check'+suffix+'#practice-transformer');
   await page.locator('.desk-scoped-page').waitFor();
@@ -103,7 +106,7 @@ async function walkthrough(browser, en, width) {
   await page.locator('.desk-scoped-page').waitFor();
   assert.deepEqual(await rows.evaluateAll(items=>[...new Set(items.map(item=>item.dataset.unit))]),['serving']);
   await page.locator('.topbar .lang-btn').click();
-  await page.waitForURL(base+'/learn/self-check'+other+'#practice-set-serving');
+  await page.waitForURL(base+'/learn/self-check'+switched+'#practice-set-serving');
   await page.locator('.desk-back').click();
   assert.equal(await checkTier('focus'),focus);
   await page.locator('[data-review=quick]').click();
@@ -126,17 +129,17 @@ async function walkthrough(browser, en, width) {
   await page.locator('.desk-scoped-page').waitFor();
   const topicCount = await rows.count();
   await page.locator('[data-review=core]').click();
-  await page.waitForURL(base+'/learn/self-check'+other+'#practice-transformer--core');
+  await page.waitForURL(base+'/learn/self-check'+switched+'#practice-transformer--core');
   const subset = await checkTier('core');
   assert.ok(subset > 0 && subset < topicCount);
   const topicOption = select.locator('option[value=transformer]');
   assert.ok((await topicOption.textContent()).endsWith('('+subset+')'));
   await page.locator('.topbar .lang-btn').click();
-  await page.waitForURL(base+'/learn/self-check'+suffix+'#practice-transformer--core');
+  await page.waitForURL(base+'/learn/self-check'+returned+'#practice-transformer--core');
   assert.equal(await checkTier('core'),subset);
   assert.equal(await select.inputValue(),'transformer');
   await page.locator('[data-review=all]').click();
-  await page.waitForURL(base+'/learn/self-check'+suffix+'#practice-transformer');
+  await page.waitForURL(base+'/learn/self-check'+returned+'#practice-transformer');
   await page.locator('[data-review=all][aria-current]').waitFor();
   assert.equal(await rows.count(), topicCount);
   assert.ok((await topicOption.textContent()).endsWith('('+topicCount+')'));
@@ -179,9 +182,9 @@ async function walkthrough(browser, en, width) {
   try {
     for (const width of [390,1360,320]) await Promise.all([false,true].map(en=>walkthrough(browser,en,width)));
     const page = await browser.newPage({javaScriptEnabled:false});
-    await page.goto(base+'/topics/index.html');
+    await page.goto(base+'/topics/index.zh.html');
     assert.equal(await page.locator('.home-topic:visible').count(),11);
-    await page.goto(base+'/learn/self-check.en.html');
+    await page.goto(base+'/learn/self-check.html');
     assert.ok(await page.locator('.qa summary:visible').count()>100);
     console.log('No JS: catalogue and existing answers available');
   } finally {await browser.close();}

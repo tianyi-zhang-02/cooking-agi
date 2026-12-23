@@ -5,12 +5,13 @@ const base = process.argv[2];
 const url = (path, suffix) => new URL(path + suffix + '.html', base).href;
 
 async function checkInferenceGuides(page, suffix) {
+  const english = !suffix;
   await page.goto(url('00-foundations/deep-dives/kv-cache-and-inference', suffix) + '?view=quick');
   const preview = page.locator('#kv-quick .cache-preview');
   const cached = preview.locator('.mini-tokens span');
   const feed = preview.locator('#kv-feed-token');
   await feed.waitFor();
-  assert.ok(await preview.getByRole('img', {name: suffix ? 'Sea otter' : '藏贝海獭'}).isVisible());
+  assert.ok(await preview.getByRole('img', {name: english ? 'Sea otter' : '藏贝海獭'}).isVisible());
   assert.deepEqual(await cached.allTextContents(), ['A', 'B', 'C']);
   assert.equal(await preview.locator('.mini-new').textContent(), 'D');
   await feed.click();
@@ -29,7 +30,7 @@ async function checkInferenceGuides(page, suffix) {
   const shares = flash.locator('.plot-share .plot-number');
   const result = flash.locator('.plot-mix-result .plot-number');
   await result.waitFor();
-  assert.ok(await flash.getByRole('img', {name: suffix ? 'Lightning ray' : '闪电鳐'}).isVisible());
+  assert.ok(await flash.getByRole('img', {name: english ? 'Lightning ray' : '闪电鳐'}).isVisible());
   assert.equal(await result.textContent(), '25 ÷ 1.5 ≈ 16.67');
   await stages.nth(1).click();
   assert.equal(await result.textContent(), '(50/3) ÷ 1 ≈ 16.67');
@@ -41,32 +42,33 @@ async function checkInferenceGuides(page, suffix) {
 }
 
 async function checkHeads(page, suffix) {
+  const english = !suffix;
   await page.goto(url('00-foundations/core/multi-head-attention', suffix) + '#sketch-heads');
   const row = page.locator('#sketch-row');
   await row.waitFor();
   const weights = row.locator('.plot-share .plot-number');
   const result = row.locator('.plot-mix-result .plot-number');
-  assert.ok(await row.getByRole('img', {name: suffix ? 'Puff' : '泡芙'}).isVisible());
+  assert.ok(await row.getByRole('img', {name: english ? 'Puff' : '泡芙'}).isVisible());
   assert.deepEqual(await weights.allTextContents(), ['75%', '25%', '0%']);
   assert.equal(await result.innerText(), '[1.5, 1]');
-  await row.getByRole('button', {name: suffix ? 'Head B' : '头 B', exact: true}).click();
+  await row.getByRole('button', {name: english ? 'Head B' : '头 B', exact: true}).click();
   assert.deepEqual(await weights.allTextContents(), ['25%', '75%', '0%']);
   assert.equal(await result.innerText(), '[0.5, 3]');
-  await row.getByRole('button', {name: suffix ? /No mask/ : /不遮住/}).click();
+  await row.getByRole('button', {name: english ? /No mask/ : /不遮住/}).click();
   assert.deepEqual(await weights.allTextContents(), ['37.5%', '12.5%', '50%']);
   assert.equal(await result.innerText(), '[2.75, 2.5]');
   assert.ok(await row.evaluate(node => node.scrollWidth <= node.clientWidth));
-  await row.getByRole('button', {name: suffix ? /Score 0/ : /设为 0/}).click();
+  await row.getByRole('button', {name: english ? /Score 0/ : /设为 0/}).click();
   assert.deepEqual(await weights.allTextContents(), ['60%', '20%', '20%']);
   assert.equal(await result.innerText(), '[2, 1.6]');
-  assert.ok(await row.getByRole('img', {name: suffix ? 'Pufferfish' : '蒙眼河豚'}).isVisible());
+  assert.ok(await row.getByRole('img', {name: english ? 'Pufferfish' : '蒙眼河豚'}).isVisible());
   assert.match(await row.locator('.plot-guide').innerText(), /e⁰ = 1.*20%.*−∞/);
   assert.ok(await row.evaluate(node => node.scrollWidth <= node.clientWidth));
-  await row.getByRole('button', {name: suffix ? 'Head A' : '头 A', exact: true}).click();
+  await row.getByRole('button', {name: english ? 'Head A' : '头 A', exact: true}).click();
   assert.equal(await result.innerText(), '[1.5, 1]');
   const figure = page.locator('#sketch-heads');
   await figure.waitFor();
-  assert.ok(await figure.getByRole('img', {name: suffix ? 'Octopus' : '八爪领航员'}).isVisible());
+  assert.ok(await figure.getByRole('img', {name: english ? 'Octopus' : '八爪领航员'}).isVisible());
   assert.equal(await figure.locator('.plot-wires path').count(), 8);
   for (const [method, count] of [['MHA', 8], ['GQA', 2], ['MQA', 1]]) {
     await figure.getByRole('button', {name: method, exact: true}).click();
@@ -83,7 +85,7 @@ async function checkHeads(page, suffix) {
   if (!base) throw Error('Pass the served site root with its trailing slash');
   const browser = await chromium.launch(process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {});
   try {
-    for (const suffix of ['', '.en']) {
+    for (const suffix of ['.zh', '']) {
       for (const width of [320, 390, 1380]) {
         const phone = width < 1000;
         const context = await browser.newContext({
@@ -96,7 +98,7 @@ async function checkHeads(page, suffix) {
           await checkHeads(page, suffix);
           await checkInferenceGuides(page, suffix);
           assert.deepEqual(errors, []);
-          console.log(width, suffix || 'zh', 'attention guides OK');
+          console.log(width, suffix ? 'zh' : 'en', 'attention guides OK');
         } finally { await context.close(); }
       }
     }

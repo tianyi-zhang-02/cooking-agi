@@ -45,7 +45,7 @@ python3 -m pip install -r site/requirements.txt
 python3 site/build.py
 npm ci --prefix services/notes --ignore-scripts
 node services/notes/cli.mjs search "GQA" --lang en --limit 2
-node services/notes/cli.mjs read "00-foundations/model-families/llama.en.html#gqa-cache"
+node services/notes/cli.mjs read "00-foundations/model-families/llama.html#gqa-cache"
 ```
 
 `search` returns excerpts, section IDs and links. Pass an ID to `read` for the indexed prose and code. Open the link for diagrams, interactive labs and formatted equations. Use `--json` in scripts. The JSON for `read` includes adjacent sections and related notes.

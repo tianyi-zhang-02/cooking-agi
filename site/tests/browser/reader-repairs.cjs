@@ -4,7 +4,7 @@ const base = process.argv[2];
 const url = route => new URL(route, base).href;
 
 async function check(browser, english, width) {
-  const suffix = english ? '.en.html' : '.html';
+  const suffix = english ? '.html' : '.zh.html';
   const context = await browser.newContext({
     ...(width < 600 ? devices['Pixel 7'] : {}), deviceScaleFactor:1,
     viewport:{width,height:844}, reducedMotion:'reduce'
@@ -12,8 +12,11 @@ async function check(browser, english, width) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  // old bookmarks: X.html was the Chinese address and X.en.html the English one. English owns X.html
+  // now; an old English address stays English, and a reader who chose 中文 still lands on Chinese.
   async function bookmark(from, to, anchor) {
-    const bookmarkUrl = url(from + suffix + '#' + anchor);
+    const oldAddress = english ? from + '.en.html' : from + '.html';
+    const bookmarkUrl = url(oldAddress + '#' + anchor);
     await page.goto('about:blank');
     await page.evaluate(href => {
       const link = document.createElement('a');
@@ -22,13 +25,18 @@ async function check(browser, english, width) {
       document.body.append(link);
     }, bookmarkUrl);
     await page.getByRole('link', {name:'Saved bookmark'}).click();
-    await page.waitForURL(url(to + suffix + '#' + anchor));
+    await page.waitForURL(url(to + (english ? '.html?lang=en' : '.zh.html') + '#' + anchor));
     const heading = page.locator('h2#' + anchor);
     assert.equal(await heading.count(), 1);
     const top = await heading.evaluate(node=>node.getBoundingClientRect().top);
     assert.ok(top >= 0 && top < 844, 'bookmark scrolls to the section');
   }
   try {
+    if (!english) {   // this reader chose 中文 once, with the switch on the English home
+      await page.goto(url('index.html'));
+      await page.locator('.topbar [data-language-switch]').click();
+      await page.waitForURL(address => address.pathname.endsWith('/index.zh.html'));
+    }
     await bookmark('practice/model-labs/index','learn/ml-exercises/projects','projects');
     await bookmark('practice/model-labs/serving-bench','15-ai-infrastructure-and-distributed-systems/serving-bench','run');
     await bookmark('practice/model-labs/serving-bench','15-ai-infrastructure-and-distributed-systems/serving-bench','trace');

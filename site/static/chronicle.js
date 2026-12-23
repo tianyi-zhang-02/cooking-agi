@@ -32,7 +32,10 @@
   function syncLanguageLinks() {
     languageLinks.forEach(link => {
       const target = new URL(link.href, location.href);
+      const language = target.searchParams.get('lang');   // the switch's own ?lang=en, not this page's
       target.search = location.search;
+      target.searchParams.delete('lang');
+      if (language) target.searchParams.set('lang', language);
       if (field) target.searchParams.set('field', field); else target.searchParams.delete('field');
       target.hash = location.hash;
       link.href = target.href;

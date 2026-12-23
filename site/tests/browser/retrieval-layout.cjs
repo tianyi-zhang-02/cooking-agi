@@ -13,10 +13,11 @@ async function catalogIsVisible(page) {
 }
 
 async function checkTopic(page, suffix, phone) {
+  const english = !suffix;
   const home = url('topics/agents', suffix);
   await page.goto(home);
   const jump = page.locator('.retrieval-route-bar a');
-  assert.equal(await jump.textContent(), suffix ? 'All notes ↓' : '完整目录 ↓');
+  assert.equal(await jump.textContent(), english ? 'All notes ↓' : '完整目录 ↓');
   const links = page.locator('.article-body > ol').first().locator('li > a:first-child');
   assert.deepEqual(await links.evaluateAll(items => items.map(link => link.hash)),
     ['#mask-keywords', '#mask-vectors', '#mask-shortlist']);
@@ -28,8 +29,14 @@ async function checkTopic(page, suffix, phone) {
   const switcher = page.locator('.topbar [data-language-switch]');
   if (phone) await switcher.tap();
   else await switcher.click();
-  await page.waitForURL(url('topics/agents', suffix ? '' : '.en') + '#all-topic-notes');
+  // the Chinese page's switch says ?lang=en, so a browser that saved 中文 still gets English
+  await page.waitForURL(english ? url('topics/agents', '.zh') + '#all-topic-notes'
+    : new URL('topics/agents.html?lang=en#all-topic-notes', base).href);
   await catalogIsVisible(page);
+  // and back: the switch saved the other language, so switch again before opening plain addresses
+  if (phone) await switcher.tap();
+  else await switcher.click();
+  await page.waitForURL(destination => destination.pathname.endsWith('/topics/agents' + suffix + '.html'));
   for (const [index, example] of ['mask-keywords', 'mask-vectors', 'mask-shortlist'].entries()) {
     await page.goto(home);
     await links.nth(index).click();
@@ -44,6 +51,7 @@ async function checkTopic(page, suffix, phone) {
 }
 
 async function checkArticle(page, suffix, phone) {
+  const english = !suffix;
   const article = url('04-search/tfidf-and-bm25', suffix);
   await page.goto(article);
   const outline = page.locator('.retrieval-outline');
@@ -55,10 +63,10 @@ async function checkArticle(page, suffix, phone) {
     const box = await score.boundingBox();
     assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height, 'first score below fold: ' + JSON.stringify(box));
     assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
-    console.log(page.viewportSize().width + 'px ' + (suffix || 'zh') + ': first BM25 score at ' + Math.round(box.y) + 'px');
+    console.log(page.viewportSize().width + 'px ' + (english ? 'en' : 'zh') + ': first BM25 score at ' + Math.round(box.y) + 'px');
   } else {
     // the rail is "On this page": section headings only; the one-line summaries stay in the outline below the title
-    assert.equal(await page.locator('.rail .rail-title').textContent(), suffix ? 'On this page' : '本页内容');
+    assert.equal(await page.locator('.rail .rail-title').textContent(), english ? 'On this page' : '本页内容');
     assert.equal(await page.locator('.rail-summary-option, .rail .toc li.has-line').count(), 0);
     assert.ok(await page.locator('.rail .toc a[href="#bm25-score"]').isVisible());
     assert.ok(await outline.locator('li.has-line a[href="#bm25-score"] > span').count() > 0);
@@ -81,7 +89,7 @@ async function checkArticle(page, suffix, phone) {
   if (!base) throw Error('Pass the served site root with its trailing slash');
   const browser = await chromium.launch(process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {});
   try {
-    for (const suffix of ['', '.en']) {
+    for (const suffix of ['.zh', '']) {
       for (const width of [320, 390, 1380]) {
         const phone = width < 1000;
         const context = await browser.newContext({

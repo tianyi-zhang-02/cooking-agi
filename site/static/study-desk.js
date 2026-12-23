@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const opening = button.getAttribute("aria-expanded") !== "true";
         const hash = opening ? entry.id : entry.closest(".directory-shelf").querySelector("h2").id;
         history.replaceState(history.state, "", "#" + hash);
-        lang.href = languagePath.pathname + "#" + hash;
+        lang.href = languagePath.pathname + languagePath.search + "#" + hash;
         paint();
       });
     }
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     backlink.hidden = !(hasTopic || unit);
     backlink.textContent = unit ? words("返回题组", "All sets") : words("回专题目录", "Back to topics");
     if (unit) backlink.href = "#practice-" + current.dataset.tier;
-    else if (hasTopic) backlink.href = "../topics/index" + (english ? ".en.html" : ".html") + "#topic-" + key;
+    else if (hasTopic) backlink.href = "../topics/index" + (english ? ".html" : ".zh.html") + "#topic-" + key;
     else backlink.removeAttribute("href");
     document.body.classList.toggle("desk-scoped-page", !!current);
   }

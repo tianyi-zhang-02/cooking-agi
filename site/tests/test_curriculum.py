@@ -44,9 +44,13 @@ class CurriculumTests(unittest.TestCase):
         build.BY_SRC.update(cls.old_catalog)
 
     def test_no_preexisting_published_url_is_removed_or_duplicated(self):
+        # every published address is still a page or a redirect: nav.toml's moved pages, plus the old
+        # English addresses (X.en.html) that forward since English took the plain address
         expected = json.loads((build.SITE / 'catalog-baseline.json').read_text())
         urls = [page.url for page in self.pages]
-        redirects = self.navigation.get('redirects', {})
+        listed = self.navigation.get('redirects', {})
+        redirects = build.redirect_map(self.navigation, set(urls))
+        self.assertTrue(set(listed) <= set(redirects))
         self.assertFalse(set(expected) - set(urls) - set(redirects))
         self.assertFalse({target.partition('#')[0] for target in redirects.values()} - set(urls))
         self.assertFalse(set(redirects) & set(urls))
@@ -177,7 +181,7 @@ class CurriculumTests(unittest.TestCase):
         english = curriculum.track_context(kv['en'], self.navigation, self.catalog)
         self.assertIn('>Decoding</a>', english)
         self.assertIn('>Attention</a>', english)
-        self.assertIn('Next stop <a href="../../06-systems/runtime-reading/prefill-decode.en.html">Prefill &amp; decode</a>', english)
+        self.assertIn('Next stop <a href="../../06-systems/runtime-reading/prefill-decode.html">Prefill &amp; decode</a>', english)
         first = self.catalog['00-foundations/from-linear-to-neural.md']['en']
         self.assertEqual(curriculum.track_position(first, self.navigation, self.catalog)[1], 'Stop 1 of 9')
         self.assertNotIn('Needs', curriculum.track_context(first, self.navigation, self.catalog))
@@ -239,7 +243,7 @@ class CurriculumTests(unittest.TestCase):
             rendered = build.rewrite_links(markup, page, 'tianyi-zhang-02/cooking-agi', {note.url for note in self.pages})
             for destination in Links(rendered).links:
                 if not destination.startswith('https:'):
-                    self.assertTrue(destination.endswith('.en.html' if language == 'en' else '.html'))
+                    self.assertEqual(destination.endswith('.zh.html'), language == 'zh', destination)
                 else:
                     self.assertTrue(destination.startswith('https://arxiv.org/abs/'))
 
@@ -336,7 +340,7 @@ topics = [{zh="一个主题", en="A topic", state="pending", notes=[]}]
             for link in Links(rendered).links:
                 target = os.path.normpath(str(page.out_rel.parent / link))
                 self.assertIn(target, {note.url for note in self.pages})
-                self.assertEqual('.en.html' in target, language == 'en')
+                self.assertEqual(target.endswith('.zh.html'), language == 'zh')
 
     def test_navigation_guide_uses_current_coverage_states(self):
         guide = (Path(__file__).resolve().parents[1] / 'NAVIGATION.md').read_text()

@@ -171,12 +171,12 @@ def note_questions(text: str):
 
 
 def site_path(rel: str) -> str:
-    """The page a note becomes on the site (mirrors build.Page): x/y.en.md -> x/y.en.html,
-    x/README.md -> x/index.html."""
+    """The page a note becomes on the site (mirrors build.Page): x/y.en.md -> x/y.html (English owns
+    the plain address), x/y.md -> x/y.zh.html, x/README.en.md -> x/index.html."""
     path = Path(rel)
     en = path.name.endswith(".en.md")
     name = path.name[:-6] if en else path.name[:-3]
-    return (path.parent / (("index" if name == "README" else name) + (".en.html" if en else ".html"))).as_posix()
+    return (path.parent / (("index" if name == "README" else name) + (".html" if en else ".zh.html"))).as_posix()
 
 
 def build(out: Path) -> dict:

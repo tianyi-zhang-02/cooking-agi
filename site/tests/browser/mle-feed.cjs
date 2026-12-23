@@ -12,7 +12,7 @@ async function check(browser, base, width, english) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(5000);
-    const url = new URL('learn/mle-interview' + (english ? '.en.html' : '.html'), base);
+    const url = new URL('learn/mle-interview' + (english ? '.html' : '.zh.html'), base);
     const activate = locator => mobile ? locator.tap() : locator.click();
     await page.goto(url.href);
     await page.evaluate(() => document.fonts.ready);
@@ -79,7 +79,7 @@ async function check(browser, base, width, english) {
     for (const english of [false, true]) {
       for (const width of [320, 390, 1380]) await check(browser, process.argv[2], width, english);
       const fallback = await browser.newPage({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
-      await fallback.goto(new URL('learn/mle-interview' + (english ? '.en.html' : '.html'), process.argv[2]).href);
+      await fallback.goto(new URL('learn/mle-interview' + (english ? '.html' : '.zh.html'), process.argv[2]).href);
       assert.ok(await fallback.locator('.feed-counts table').isVisible());
       assert.equal(await fallback.locator('.article-body > details summary').count(), 6);
       await fallback.close();

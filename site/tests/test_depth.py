@@ -137,7 +137,7 @@ class DepthTests(unittest.TestCase):
         self.assertNotIn('class="note-deep"', build.page_nav_html(build.BY_SRC["05-post-training/rloo.md"]["zh"]))
         head = build.page_header_html(build.BY_SRC["05-post-training/rloo.md"]["en"])
         self.assertIn('class="crumb-deep"', head)
-        self.assertIn("after-ppo.en.html", head)
+        self.assertIn('href="../05-post-training/after-ppo.html"', head)
 
 
 if __name__ == "__main__":

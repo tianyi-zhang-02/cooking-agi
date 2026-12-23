@@ -62,8 +62,8 @@ class RuntimeSourceReadingTests(unittest.TestCase):
                 source = f"06-systems/runtime-reading/{chapter}.md"
                 note = catalog[prep_progress.identifier(source)]
                 stem = "index" if chapter == "README" else chapter
-                self.assertEqual(note["pages"]["zh"]["url"], f"06-systems/runtime-reading/{stem}.html")
-                self.assertEqual(note["pages"]["en"]["url"], f"06-systems/runtime-reading/{stem}.en.html")
+                self.assertEqual(note["pages"]["zh"]["url"], f"06-systems/runtime-reading/{stem}.zh.html")
+                self.assertEqual(note["pages"]["en"]["url"], f"06-systems/runtime-reading/{stem}.html")
                 self.assertEqual(sum(page.src == DIRECTORY / f"{chapter}.md" for page in pages), 1)
 
     def test_source_links_are_pinned_not_floating_main(self):

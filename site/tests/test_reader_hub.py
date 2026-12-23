@@ -33,7 +33,7 @@ class ReaderHubTests(unittest.TestCase):
         script = (ROOT / "site/static/reader-hub.js").read_text()
         self.assertIn("document.querySelector('.note-tools[data-progress-id]')?.dataset.progressId", script)
         self.assertNotIn("[data-prep-note]", script)
-        built = ROOT / "_site/00-foundations/deep-dives/kv-cache-and-inference.en.html"
+        built = ROOT / "_site/00-foundations/deep-dives/kv-cache-and-inference.html"
         if built.exists():
             self.assertRegex(built.read_text(), r'<div class="note-tools"[^>]*data-progress-id="note-[a-f0-9]{16}"')
 
@@ -41,7 +41,7 @@ class ReaderHubTests(unittest.TestCase):
         nav = build.load_nav()
         pages, sections = build.discover(nav)
         known = {page.url for page in pages}
-        for language, url, title in (("zh", "my-reading.html", "我的阅读"), ("en", "my-reading.en.html", "My reading")):
+        for language, url, title in (("zh", "my-reading.zh.html", "我的阅读"), ("en", "my-reading.html", "My reading")):
             with self.subTest(language=language):
                 page = build.BY_SRC["my-reading.md"][language]
                 self.assertEqual((page.url, page.title, page.kind), (url, title, "reader"))

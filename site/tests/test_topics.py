@@ -176,7 +176,7 @@ class TopicTests(unittest.TestCase):
         page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]
         head = build.page_header_html(page)
         self.assertIn("Transformer 与模型结构", head)
-        self.assertIn('href="../../topics/transformer.html"', head)
+        self.assertIn('href="../../topics/transformer.zh.html"', head)
         self.assertIn("data-side-save", head)
         self.assertNotIn("article-kicker", head)
         english = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["en"]
@@ -187,7 +187,7 @@ class TopicTests(unittest.TestCase):
         end = build.page_nav_html(page)
         self.assertIn("page-turn-prev", end)
         self.assertIn("page-turn-next", end)
-        self.assertIn("topics/transformer.html", end)
+        self.assertIn("topics/transformer.zh.html", end)
 
     def test_search_results_say_the_topic(self):
         page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]

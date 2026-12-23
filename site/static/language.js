@@ -10,23 +10,48 @@
     return {choice: prefix + ":language:v1"};
   }
 
-  function entryDecision(href, baseHref, saved) {
+  // A plain address (X.html) shows English and follows the reader's own saved choice. On an English
+  // page that has a Chinese edition (the build names it: data-zh-edition), a saved 中文 choice or
+  // ?lang=zh opens that edition before the page paints, with the query and the section kept.
+  // ?lang=en shows English for this visit and saves nothing; a .zh.html address never moves.
+  // An old link to a section only the Chinese edition has (X.html#<Chinese heading>, from when the
+  // plain address was Chinese; data-zh-anchors) opens the Chinese edition at that section.
+  // Going back or forward to a page, or reloading it, shows it as the reader left it.
+  function entryDecision(href, baseHref, saved, edition, referrer, navigation) {
     var current = new URL(href);
     var base = new URL(baseHref);
-    var decision = {redirect: null, choice: null};
-    if (current.origin !== base.origin ||
-        ![base.pathname, base.pathname + "index.html"].includes(current.pathname)) return decision;
+    var decision = {redirect: null};
+    if (!edition || !edition.url || current.origin !== base.origin ||
+        navigation === "back_forward" || navigation === "reload") return decision;
+    var target = new URL(edition.url, current);
+    if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname) ||
+        target.pathname === current.pathname) return decision;
+    try {   // never straight back to the page that sent the reader here
+      if (referrer && new URL(referrer).pathname === target.pathname) return decision;
+    } catch (error) {}
     var requested = current.searchParams.get("lang");
-    if (validLanguage(requested)) decision.choice = requested;
-    var language = decision.choice || (validLanguage(saved) ? saved : "en");
-    if (language === "zh") {
-      var target = new URL("index.zh.html", base);
-      target.search = current.search;
-      target.searchParams.delete("lang");
-      target.hash = current.hash;
-      decision.redirect = target.href;
-    }
+    var language = validLanguage(requested) ? requested : validLanguage(saved) ? saved : "en";
+    var section = current.hash.slice(1);
+    try { section = decodeURIComponent(section); } catch (error) {}
+    var chineseSection = !validLanguage(requested) && section !== "" &&
+      String(edition.anchors || "").split(" ").indexOf(section) >= 0;
+    if (language !== "zh" && !chineseSection) return decision;
+    target.search = current.search;
+    target.searchParams.delete("lang");
+    target.hash = current.hash;
+    decision.redirect = target.href;
     return decision;
+  }
+
+  // The switch opens this page in the other language. It keeps this page's query (a view, a step)
+  // but not its ?lang, and its own ?lang=en stays.
+  function carryQuery(href, currentHref) {
+    var target = new URL(href);
+    var own = new Set(Array.from(target.searchParams.keys()));
+    new URL(currentHref).searchParams.forEach(function (value, key) {
+      if (key !== "lang" && !own.has(key)) target.searchParams.append(key, value);
+    });
+    return target.href;
   }
 
   function linkLanguage(href, declared, baseHref) {
@@ -40,7 +65,8 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = {entryDecision: entryDecision, storageKeys: storageKeys, linkLanguage: linkLanguage};
+    module.exports = {entryDecision: entryDecision, storageKeys: storageKeys, linkLanguage: linkLanguage,
+      carryQuery: carryQuery};
   }
   if (typeof document === "undefined") return;
 
@@ -59,16 +85,20 @@
     try { window.sessionStorage.setItem(key, value); } catch (error) {}
   }
 
-  var decision = entryDecision(window.location.href, base.href, load(keys.choice));
-  if (decision.choice) save(keys.choice, decision.choice);
+  var edition = script.dataset.zhEdition ? {url: script.dataset.zhEdition, anchors: script.dataset.zhAnchors} : null;
+  var navigation = "";
+  try { navigation = window.performance.getEntriesByType("navigation")[0].type; } catch (error) {}
+  var decision = entryDecision(window.location.href, base.href, load(keys.choice), edition, document.referrer, navigation);
   if (decision.redirect) {
     window.location.replace(decision.redirect);
     return;
   }
 
   // A click on a link into the other language (the switch in the top bar, the line on the home
-  // cover) remembers that language for the next visit to the home page.
+  // cover, the logo) remembers that language: plain addresses open in it from then on.
   function ready() {
+    var languageSwitch = document.querySelector(".topbar a[data-language-switch]");
+    if (languageSwitch) languageSwitch.href = carryQuery(languageSwitch.href, window.location.href);
     var switcher = document.querySelector(".topbar [data-shared-anchors]");
     if (switcher) {
       var shared = new Set(switcher.dataset.sharedAnchors.split(" "));

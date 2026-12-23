@@ -28,7 +28,8 @@ async function readOnPhone(page, suffix, other, {topicName, folder, deep, steps:
     await page.waitForURL(href);
     const button = await page.locator('.topbar [data-language-switch]').boundingBox();
     await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
-    await page.waitForURL(note(slug, other) + '#' + anchor);
+    // the Chinese page's switch says ?lang=en, so a browser that saved 中文 still gets English
+    await page.waitForURL(note(slug, other) + (other ? '' : '?lang=en') + '#' + anchor);
     const marker = await page.locator('#' + anchor).boundingBox();
     assert.ok(marker.y >= 0 && marker.y < 185);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -36,6 +37,10 @@ async function readOnPhone(page, suffix, other, {topicName, folder, deep, steps:
       const score = await page.locator('.article-body li strong').filter({hasText:'3.283'}).boundingBox();
       assert.ok(score && score.x >= 0 && score.x + score.width <= page.viewportSize().width);
     }
+    // switch back: the tap saved the other language, and plain addresses follow the saved choice
+    const back = await page.locator('.topbar [data-language-switch]').boundingBox();
+    await page.touchscreen.tap(back.x + back.width / 2, back.y + back.height / 2);
+    await page.waitForURL(destination => destination.pathname.endsWith('/' + slug + suffix + '.html'));
     await page.goto(topic(suffix));
   }
   await visible.first().tap();
@@ -61,7 +66,7 @@ async function readOnPhone(page, suffix, other, {topicName, folder, deep, steps:
 // The sidebar keeps one width: no slider or Reset, and a width an earlier version stored is ignored.
 async function oneWidthOnDesktop(page) {
   const topic = suffix => url('topics/multimodal' + suffix + '.html');
-  await page.goto(topic(''));
+  await page.goto(topic('.zh'));
   const pixels = () => page.locator('#side').evaluate(el => Math.round(el.getBoundingClientRect().width));
   assert.equal(await pixels(), 268);
   assert.equal(await page.locator('#side-width, [data-side-measure], [data-side-width-reset]').count(), 0);
@@ -79,7 +84,7 @@ async function oneWidthOnDesktop(page) {
   await page.reload();
   assert.equal(await pixels(), 268);
   assert.deepEqual(await backup(), before);
-  await page.goto(topic('.en'));
+  await page.goto(topic(''));
   assert.equal(await pixels(), 268);
   await page.setViewportSize({width: 390, height: 844});
   await page.locator('button.menu').click();
@@ -92,13 +97,13 @@ async function oneWidthOnDesktop(page) {
   if (!base) throw Error('Pass the served site root, including its trailing slash');
   const browser = await chromium.launch(process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {});
   try {
-    for (const [suffix, other, width] of [['', '.en', 320], ['.en', '', 390]]) {
+    for (const [suffix, other, width] of [['.zh', '', 320], ['', '.zh', 390]]) {
       const context = await browser.newContext({...devices['Pixel 7'], viewport:{width,height:844}, reducedMotion:'reduce'});
       try {
         const page = await context.newPage();
         for (const route of routes) {
           await readOnPhone(page, suffix, other, route);
-          console.log(width + 'px ' + (suffix || 'zh') + ' ' + route.topicName + ': route, examples and deep return OK');
+          console.log(width + 'px ' + (suffix ? 'zh' : 'en') + ' ' + route.topicName + ': route, examples and deep return OK');
         }
       }
       finally { await context.close(); }

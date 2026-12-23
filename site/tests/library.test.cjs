@@ -66,7 +66,10 @@ assert.equal(fraction(readState({[`position-en-${A}`]: {anchor: 'one', updatedAt
   [`position-zh-${A}`]: {anchor: '三', updatedAt: at}}, 'en')[A], headings, zhHeadings), 0.75);
 // a Chinese anchor never matches an English section by accident
 assert.equal(fraction({when: 1, anchor: '', furthestOther: 'four'}, headings, zhHeadings), 0.08);
-for (const [first, second] of [['', '.en'], ['.en', '']]) {
+// a search return remembered before English took the plain address (X.en.html) still matches X.html
+const remembered = {path: '/topics/pretraining.html', to: '/notes/mtp.en.html', viaSearch: true, id: C};
+assert.equal(topicReturn(remembered, '/topics/pretraining.html', '/topics/pretraining.zh.html', '/notes/mtp.html', null, 800), remembered);
+for (const [first, second] of [['', '.zh'], ['.zh', '']]) {
   const directory = '/topics/pretraining' + first + '.html';
   const sibling = '/topics/pretraining' + second + '.html';
   const from = '/notes/mtp' + second + '.html';

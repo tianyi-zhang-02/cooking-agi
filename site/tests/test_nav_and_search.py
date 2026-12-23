@@ -37,7 +37,7 @@ class NavAndSearchTests(unittest.TestCase):
         tabs = build.tabs_html(page)
         plans = ["学习计划"] if build.STUDY_PLANS in build.BY_SRC else []
         self.assertEqual(re.findall(r"<span>([^<]+)</span>", tabs), plans + ["笔记", "自测题"])
-        self.assertNotIn("learn/index.html", tabs)
+        self.assertNotIn("learn/index.zh.html", tabs)
         self.assertNotIn("my-reading", tabs)          # My reading left the tabs for its own button
         css = (STATIC / "shell.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.topbar \.topbar-tabs \{[^}]*align-self: center; align-items: center")

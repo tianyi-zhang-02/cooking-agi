@@ -87,6 +87,8 @@ class NotFoundPageTests(unittest.TestCase):
         self.assertNotIn('hreflang', head)
         self.assertIn('<meta name="robots" content="noindex">', head)
         self.assertEqual(build.page_addresses(self.page, self.nav['site']['origin'])[1], [])
+        # nor a Chinese edition: a browser that saved 中文 stays on the 404 page (and its guesses)
+        self.assertNotIn('data-zh-edition', head)
 
     def test_no_tab_note_tools_or_note_footer(self):
         tabs = re.search(r'<nav class="topbar-tabs".*?</nav>', self.output, re.S).group()
@@ -114,11 +116,22 @@ class NotFoundPageTests(unittest.TestCase):
             guesses[self.root + source] = self.root + page.url
             if Path(source).name.startswith('README.'):
                 guesses[self.root + source[:-len('.md')] + '.html'] = self.root + page.url
-        stays = [self.root + 'missing/page.html', self.root + 'static/app.js', self.root, self.root + '404.html']
+        # the same, spelled out: X.en.md is English at X.html and X.md Chinese at X.zh.html; a folder's
+        # README.md is Chinese, the repository's own README.md (and README.en.md) the English home
+        spelled = {'README.md': 'index.html', 'README.en.md': 'index.html', 'README.en.html': 'index.html',
+                   'README.zh.md': 'index.zh.html', 'learn/README.md': 'learn/index.zh.html',
+                   'learn/README.html': 'learn/index.zh.html', 'learn/README.en.md': 'learn/index.html',
+                   'learn/README.en.html': 'learn/index.html', '04-search/rag-evidence.md': '04-search/rag-evidence.zh.html',
+                   '04-search/rag-evidence.en.md': '04-search/rag-evidence.html'}
+        for guess, address in spelled.items():
+            self.assertEqual(guesses.setdefault(self.root + guess, self.root + address), self.root + address, guess)
+        # an old English address (X.en.html) is a redirect page, never a 404, so it is no guess
+        stays = [self.root + 'missing/page.html', self.root + 'static/app.js', self.root, self.root + '404.html',
+                 self.root + '04-search/rag-evidence.en.html']
         script = ("const {candidate} = require(process.argv[1]); let input = '';"
                   "process.stdin.on('data', chunk => input += chunk).on('end', () =>"
-                  " process.stdout.write(JSON.stringify(JSON.parse(input).map(candidate))));")
-        result = subprocess.run([shutil.which('node'), '-e', script, str(build.SITE / 'static/not-found.js')],
+                  " process.stdout.write(JSON.stringify(JSON.parse(input).map(path => candidate(path, process.argv[2])))));")
+        result = subprocess.run([shutil.which('node'), '-e', script, str(build.SITE / 'static/not-found.js'), self.root],
                                 input=json.dumps(list(guesses) + stays), text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         answers = json.loads(result.stdout)
@@ -129,7 +142,24 @@ class NotFoundPageTests(unittest.TestCase):
         script = (build.SITE / 'static/not-found.js').read_text()
         self.assertEqual(script.count('var GUESSES'), 1)
         self.assertIn('method: "HEAD"', script)   # it checks the page exists before it moves
-        self.assertIn('location.search + window.location.hash', script)
+        self.assertIn('address(found, window.location.search, window.location.hash)', script)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the guessed-address table')
+    def test_a_guess_keeps_the_query_and_section_and_an_english_name_opens_english(self):
+        """X.en.md opens X.html?lang=en, so a browser that saved 中文 still gets the English page it named
+        (as an old X.en.html address does); X.md and the repository's README.md are plain addresses."""
+        cases = [('04-search/rag-evidence.en.md', '?view=lab&step=2', '#s', '04-search/rag-evidence.html?view=lab&step=2&lang=en#s'),
+                 ('04-search/rag-evidence.en.md', '?lang=zh', '', '04-search/rag-evidence.html?lang=en'),
+                 ('learn/README.en.html', '', '#start', 'learn/index.html?lang=en#start'),
+                 ('04-search/rag-evidence.md', '?view=lab', '#s', '04-search/rag-evidence.zh.html?view=lab#s'),
+                 ('README.md', '', '#start', 'index.html#start')]
+        script = ("const {guess, address} = require(process.argv[1]); const root = process.argv[2];"
+                  "process.stdout.write(JSON.stringify(JSON.parse(process.argv[3]).map(([path, search, hash]) =>"
+                  " address(guess(root + path, root), search, hash))));")
+        result = subprocess.run([shutil.which('node'), '-e', script, str(build.SITE / 'static/not-found.js'), self.root,
+                                 json.dumps([case[:3] for case in cases])], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [self.root + case[3] for case in cases])
 
 
 if __name__ == '__main__':

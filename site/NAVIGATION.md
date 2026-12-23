@@ -59,7 +59,7 @@
 
 README 只负责介绍项目和给出几条阅读入口，不再维护另一份完整目录。完整的文章顺序仍由 `nav.toml` 生成。读者可在 `learn/coverage.md` / `.en.md` 看本轮改动与待补项；维护者用 `CONTENT_RELEASE_CHECKLIST.md` 核对发布条件，两者都不能把“有正文”写成“已全部验收”。
 
-- 仓库首页使用英文 `README.md`，中文介绍在 `README.zh.md`。网站 `/` 与 `index.html` 默认英文；中文首页为 `index.zh.html`，原来的 `index.en.html` 保留跳转。其他笔记的中英文地址不改。
+- 仓库首页使用英文 `README.md`，中文介绍在 `README.zh.md`。网站的普通地址都是英文版：`/`、`X.html` 和文件夹地址（如 `learn/`）；中文版是 `X.zh.html`，中文首页是 `index.zh.html`。原来的英文地址 `X.en.html` 都保留为跳转，打开英文版。源文件不变：`X.md` 是中文，`X.en.md` 是英文。
 - 每页 `<head>` 写明自己的规范地址（canonical）；有另一种语言版本的页面再列出中英两版和 x-default（指向英文版），都由 `build.py` 的 `page_addresses()` 按页面记录算出，英文首页的规范地址是站点根 `/`。英文页的分享卡片是 `static/og.en.png`，中文页是 `static/og.png`，都由 `site/og_card.py` 生成后提交。
 - 地址不存在时，GitHub Pages 显示站内的 `404.html`：英文在前，附一行中文，链接都写绝对路径（`/cooking-agi/…`）。照 GitHub 文件名猜的地址（`README.en.html`、`X.md`、`X/README.md`）由 `static/not-found.js` 先确认目标页存在，再带过去；对应表只在这个文件里。
 - 首页的四条路线（MLE 面试、大模型面试、推理部署、从零学起）由 `<!-- widget:home -->` 生成。入口文案和对应的指南在 `site/home.toml` 的 `[[routes]]` 里配置。旧书签 `#start-here`、`#_1` 和 `#home-start-title` 仍指向入门入口。
@@ -67,7 +67,7 @@ README 只负责介绍项目和给出几条阅读入口，不再维护另一份�
 - 学习计划在 `learn/plans/`：目录页列出各个计划，再列首页 `[[routes]]` 里的 6 步练习；每个计划一页（如「核心 75 篇」）。`site/plans.toml` 只写笔记路径和文案，标题、时长、专题和篇数都从笔记算出（`site/study_plans.py`）。路径缺了某种语言、不属于任何专题、重复出现，或者名字里的数字和篇数对不上，构建就会停下。「读完」和主题页同一个标准；读过其中一篇之后，页面才显示进度，按钮也从「开始」变成「继续」。宽屏下学习计划的页面不显示左侧主题栏，内容居中；窄屏下主题栏仍在菜单里。
 - 「先算一次」是起步路线里的第一个算例（预测 → loss → 更新参数）。数字由 `home.toml` 的 `[example]` 算出，测试会核对 `learn/start-small(.en).md` 里还是同一组输入和结果；改了那一课的算例，要一起改这里。没有 JavaScript 时整段算式照常显示，`static/home-example.js` 只负责分步和画 loss 曲线，不自动播放。
 - 字号和间距用一套刻度（`style.css` 顶部，取自 GOV.UK 的 type scale：48/36/24/19/16，行高落在 5px 网格上）。首页和文章页（`reading.css`）共用；正文 19px，「设置 → 字号」里的「小」是原来的 17px。
-- 顶部 **中文 / EN** 直接切换同一篇笔记，任何页面都不弹语言提示。选择只存在当前浏览器，回到根入口时沿用；直接打开某种语言的文章不被强制跳走。没有 JavaScript 时根入口仍是英文，语言链接仍可用。
+- 顶部 **中文 / EN** 直接切换同一篇笔记，并记住这次选择（只存在当前浏览器）；在中文页点站名也会记住中文。普通地址显示英文，并跟随读者自己保存的选择：选过中文的读者打开 `X.html`，页面显示前就转到 `X.zh.html`，查询参数和小节都保留。`X.zh.html` 不会被转走；带 `?lang=en` 的链接只让这一次显示英文，不改已保存的选择。旧的中文小节链接（`X.html#中文小节`）在英文版找不到这一节时，打开中文版的这一节。不根据浏览器语言或读者身份猜语言。没有 JavaScript 时普通地址都是英文，语言链接照常可用。
 
 - **目录**只展开当前大板块，切板块用顶部导航，不再另放一排重复入口。主题和章节都能折叠，打开文章时自动展开当前路径。
 - 桌面端阅读时侧栏仍列出本板块的全部主题，其余主题和章节折叠，只展开当前路径；手机抽屉同样是完整目录。
@@ -101,4 +101,4 @@ python site/build.py
 
 ## Maintenance summary
 
-Keep existing note URLs. Use `nav.toml` for the chapter inventory, `topics.toml` for the visible reading order, and `depth.toml` for optional branches. Give both editions of a worked example the same fragment. Verify the route on narrow screens as well as with the keyboard. The sidebar has one width: a long name ends in an ellipsis and stays whole in its row's title.
+Keep every published address working, as a page or a redirect. A plain address shows English and follows the reader's own saved language choice; Chinese is at `X.zh.html`. Use `nav.toml` for the chapter inventory, `topics.toml` for the visible reading order, and `depth.toml` for optional branches. Give both editions of a worked example the same fragment. Verify the route on narrow screens as well as with the keyboard. The sidebar has one width: a long name ends in an ellipsis and stays whole in its row's title.
