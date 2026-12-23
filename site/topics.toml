@@ -13,7 +13,7 @@ site_pages = [
   "learn/inference-serving.md", "learn/coverage.md", "learn/self-check.md",
   "learn/technology-timeline.md", "00-foundations/study-guide.md", "00-foundations/README.md",
 ]
-site_folders = ["community", "papers", "templates", "topics"]
+site_folders = ["community", "papers", "templates", "topics", "learn/plans"]
 
 # Follow-up notes at the end of the starter guide, in order
 start = ["00-foundations/from-linear-to-neural.md", "00-foundations/core/tokenization.md", "00-foundations/core/multi-head-attention.md",

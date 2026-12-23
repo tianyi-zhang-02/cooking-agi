@@ -45,6 +45,7 @@ import agent_api
 import collaboration
 import curriculum
 import topics
+import study_plans
 import figures
 import track_art
 import learning_views
@@ -1934,6 +1935,55 @@ def coverage_rows():
     return topic_coverage.rows(NAV, NAV.get("_sections", []), ROOT, reviewed)
 
 
+# --------------------------------------------------------------------------- #
+# study plans (site/plans.toml, drawn by site/study_plans.py): the catalog at learn/plans/ and a page per plan
+# --------------------------------------------------------------------------- #
+def plan_row(page, note: str) -> dict:
+    """One note of a plan in the page's language: its title (and the part before a colon, for the button), its
+    minutes as the topic pages count them, its topic's short name and its progress ID (the key of this browser's
+    reading records)."""
+    target = BY_SRC[note][page.lang]
+    topic, _, _ = topic_place(target)
+    return {"href": md_link(page, note), "title": target.title, "short": toc_label(target.title),
+            "minutes": estimate_minutes(target.src), "topic": toc_label(topic[page.lang]),
+            "id": prep_progress.identifier(note)}
+
+
+def checked_plans() -> list:
+    """site/plans.toml once it passes the checks the build stops on, each plan with its own page."""
+    plans = study_plans.PLANS
+    found = study_plans.problems(plans, lambda note: all(BY_SRC.get(note, {}).get(lang) for lang in ("zh", "en")),
+                                 topics.topic_of)
+    for plan in plans:
+        pair = BY_SRC.get(study_plans.page_of(plan), {})
+        for lang in ("zh", "en"):
+            if not pair.get(lang) or pair[lang].title != plan[lang]:
+                found.append(f"{study_plans.page_of(plan)}: the {lang} page must exist and be titled {plan[lang]!r}")
+    if found:
+        raise ValueError("site/plans.toml: " + "; ".join(found))
+    return plans
+
+
+def study_plan_html(page) -> str:
+    plan = study_plans.plan_at(note_source(page), checked_plans())
+    if plan is None:
+        raise ValueError(f"{note_source(page)}: no plan in site/plans.toml has this page")
+    return study_plans.plan_html(page.lang, plan, lambda note: plan_row(page, note), lambda source: md_link(page, source))
+
+
+def plan_catalog_html(page) -> str:
+    """learn/plans/: the plans, then the 6-step worked guides of the home page's routes (site pages, not notes)."""
+    lang = page.lang
+    guides = [(route[lang], route["line_" + lang], study_plans.steps(BY_SRC[route["guide"]][lang].src), route["guide"])
+              for route in home_data()["routes"] if topics.topic_of(route["guide"]) is None]
+    return study_plans.catalog_html(lang, checked_plans(), guides, lambda note: plan_row(page, note),
+                                    lambda source: md_link(page, source))
+
+
+DYNAMIC_WIDGETS.update({"study-plan": study_plan_html, "plan-catalog": plan_catalog_html})
+NOGLOSS_CLASSES |= {"study-plan", "plan-catalog"}
+
+
 def localize_shell(shell: str, page) -> str:
     """Widget shells carry their labels as data-zh / data-en pairs for app.js to fill in. Fill them
     at build time in the page's language instead, so the page reads right without JavaScript, and
@@ -2590,6 +2640,7 @@ def search_sections(prose, title_only=False):
 # repeats every title and summary, so search finds them by name and headings only
 SEARCH_HUBS = {"README.md", "learn/README.md", "learn/self-check.md", "my-reading.md",
                "learn/choose-your-path.md", "00-foundations/README.md"}
+SEARCH_HUBS |= study_plans.SOURCES      # the study plans and their catalog
 
 # each language's index version, set once the indexes are written and stamped into every page
 SEARCH_VERSIONS = {"zh": "", "en": ""}
@@ -3341,6 +3392,8 @@ def page_header_html(page):
     zh = page.lang == "zh"
     if page.kind == "home":
         return ""
+    if note_source(page) in study_plans.SOURCES:     # the plan pages draw their own head (study_plans.py)
+        return ""
     bank = note_source(page) == QUESTION_BANK
     topic, group, _ = topic_place(page)
     crumbs = ""
@@ -3466,6 +3519,8 @@ def mobile_toc_html(page):
 def page_nav_html(page):
     """The end of a note: the previous and next note of its topic, and the topic page."""
     if page.kind == "home" or note_source(page) in {QUESTION_BANK, "topics/README.md"}:
+        return ""
+    if note_source(page) in study_plans.SOURCES:     # a plan ends with its last section, not a turn to the next page
         return ""
     zh = page.lang == "zh"
     label = "继续阅读" if zh else "Continue reading"
