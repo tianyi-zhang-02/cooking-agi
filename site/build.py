@@ -3638,6 +3638,21 @@ def preview_marks(template: str, nav, zh: bool) -> str:
             .replace('</body>', f'<a class="preview-pill" href="{pull}">{label}</a>\n</body>', 1))
 
 
+def page_addresses(page, origin):
+    """(canonical, editions): the page's public address, and for a page whose sibling in the other
+    language points back at it, both editions plus x-default (English) for hreflang links. The
+    English home's address is the site root. Addresses come from the page records (page.url), so a
+    change of address scheme changes only `address` below."""
+    def address(target):
+        path = "" if target.url == "index.html" else target.url
+        return f"{origin}/{path}" if origin else target.url
+    sibling = getattr(page, "sibling", None)
+    if sibling is None or getattr(sibling, "sibling", None) is not page:
+        return address(page), []
+    english, chinese = (page, sibling) if page.lang == "en" else (sibling, page)
+    return address(page), [("en", address(english)), ("zh-Hans", address(chinese)), ("x-default", address(english))]
+
+
 def assemble(page, sections, nav, built, template):
     site = nav["site"]
     template = preview_marks(template.replace("{{progress_key}}", progress_key()), nav, page.lang == "zh")
@@ -3650,10 +3665,16 @@ def assemble(page, sections, nav, built, template):
     document_title = site_title if page.kind == "home" else f"{page.title} · {site_title}"
     prefix = "../" * page.depth
     origin = site.get("origin", "").rstrip("/")
-    canonical = f"{origin}/{page.url}" if origin else page.url
+    canonical, editions = page_addresses(page, origin)
+    page_links = "\n".join([f'<link rel="canonical" href="{html.escape(canonical, quote=True)}">']
+                           + [f'<link rel="alternate" hreflang="{code}" href="{html.escape(url, quote=True)}">'
+                              for code, url in editions])
+    locale_alternate = f'\n<meta property="og:locale:alternate" content="{"en_US" if zh else "zh_CN"}">' if editions else ""
     og_type = "website" if page.kind in {"home", "index"} else "article"
-    # Every page gets a card image: the note's first picture when it has one, else the site card.
-    card = f"{origin}/static/og.png" if origin else f"{prefix}static/og.png"
+    # Every page gets a card image: the note's first picture when it has one, else the site card
+    # in the page's language (site/og_card.py).
+    card_file = "og.png" if zh else "og.en.png"
+    card = f"{origin}/static/{card_file}" if origin else f"{prefix}static/{card_file}"
     image_url, image_dims = card, '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
     if page.kind != "home":
         # a paper's figure is shared with its credit on the page, never as a bare card image
@@ -3754,10 +3775,12 @@ def assemble(page, sections, nav, built, template):
             .replace("{{site_title}}", html.escape(site_title))
             .replace("{{tagline}}", html.escape(site["tagline_zh" if zh else "tagline_en"]))
             .replace("{{description}}", html.escape(description, quote=True))
+            .replace("{{page_links}}", page_links)
             .replace("{{canonical}}", html.escape(canonical, quote=True))
             .replace("{{og_type}}", og_type)
             .replace("{{social_image}}", social_image)
             .replace("{{twitter_card}}", twitter_card)
+            .replace("{{og_locale_alternate}}", locale_alternate)
             .replace("{{og_locale}}", "zh_CN" if zh else "en_US")
             .replace("{{home}}", page.rel("index.zh.html" if zh else "index.html?lang=en"))
             .replace("{{prefix}}", prefix)
