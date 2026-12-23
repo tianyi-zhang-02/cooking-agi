@@ -15,6 +15,16 @@ async function check(browser, guide, width, english) {
     ...(mobile ? devices['Pixel 7'] : {}),
     viewport: {width, height: mobile ? 844 : 930}, deviceScaleFactor: 1, reducedMotion: 'reduce'
   });
+  // Back can put back the old scroll offset before the page above the exercise has its final height (on
+  // phones, mobile-reading.js widens tables after load). Chromium does that only now and then, so do it on
+  // every Back here: the page itself has to bring the exercise back to where the reader left it.
+  await context.addInitScript(() => {
+    const left = sessionStorage.getItem('event-case-left');
+    if (left === null || performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+    sessionStorage.removeItem('event-case-left');
+    history.scrollRestoration = 'manual';
+    addEventListener('DOMContentLoaded', () => scrollTo(0, Number(left)));
+  });
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
@@ -92,6 +102,7 @@ async function check(browser, guide, width, english) {
       await capture(kind);
       const before = await position();
       const answer = await card.locator('.event-live').innerText();
+      await page.evaluate(() => sessionStorage.setItem('event-case-left', String(scrollY)));
       // the Chinese page's switch says ?lang=en, so a browser that saved 中文 still gets English
       const translated = english ? target.replace('.html#', '.zh.html#') : target.replace('.zh.html#', '.html?lang=en#');
       const bounds = await page.locator('.topbar .lang-btn').boundingBox();
