@@ -68,7 +68,7 @@ async function state(page) {
     assert.equal(now.href, now.rows[0]);
     assert.equal(now.tally, '');
     assert.equal(now.next, -1);
-    assert.match(now.section, /^4 notes · \d+ min$/);
+    assert.match(now.section, /^5 notes · \d+ min$/);
     assert.ok(await page.locator('.plan-index').isVisible(), 'the section index sits in the rail');
     assert.equal(await page.locator('.shell > .rail').isVisible(), false);
 
@@ -83,14 +83,19 @@ async function state(page) {
     assert.equal(now.href, now.rows[5]);
     assert.deepEqual(now.done.slice(0, 7), [true, true, true, true, true, false, false]);
     assert.equal(now.next, 5);
-    assert.match(now.section, /4 of 4 read$/);
+    assert.match(now.section, /5 of 5 read$/);
     assert.deepEqual(now.stops.map(name => name.includes('is-done') ? 'done' : name.includes('is-current') ? 'current' : ''),
       ['done', 'current', '']);
     assert.ok(await page.locator('[data-plan-index].is-current').isVisible());
 
-    // beside the rail at 1280px the list is narrow, so each row's topic and minutes go under its title
+    // wide screens have no sidebar here, so the row keeps title, topic and minutes on one line
     await page.setViewportSize({width: 1280, height: 900});
+    assert.equal(await page.locator('.shell > .side').isVisible(), false);
     assert.ok(await page.locator('.plan-index').isVisible());
+    assert.ok(await page.locator('[data-plan-row]').first().evaluate(link =>
+      link.querySelector('.plan-min').getBoundingClientRect().top < link.querySelector('.plan-title').getBoundingClientRect().bottom));
+    // where the list is narrow (700px), each row's topic and minutes go under its title
+    await page.setViewportSize({width: 700, height: 900});
     assert.ok(await page.locator('[data-plan-row]').first().evaluate(link =>
       link.querySelector('.plan-facts').getBoundingClientRect().top >= link.querySelector('.plan-title').getBoundingClientRect().bottom - 1));
     await page.setViewportSize({width: 1360, height: 900});

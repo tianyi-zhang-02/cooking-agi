@@ -178,3 +178,15 @@
   :root:root .prose .article-body .plan-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "line" "meta"; padding: 15px; }
   :root:root .prose .article-body .plan-card-meta { margin-top: 5px; text-align: left; }
 }
+
+/* ---------------------------------------------------------------- desktop: no sidebar
+   A plan is read top to bottom like the home, so on wide screens its pages drop the topic sidebar and
+   centre; below 1081px the sidebar is the menu drawer, as on every page. */
+@media (min-width: 1081px) {
+  :root:root .shell:has(.study-plan, .plan-catalog) { grid-template-columns: minmax(0, 1fr); }
+  :root:root .shell:has(.study-plan, .plan-catalog) > .side { display: none; }
+  :root:root .shell:has(.study-plan, .plan-catalog) > :is(main, .rail) { grid-column: 1; }
+  :root:root .shell:has(.study-plan, .plan-catalog) > .rail { display: none; }
+  :root:root .shell:has(.study-plan, .plan-catalog) > main { padding-inline: 40px; }
+  :root:root .shell:has(.study-plan) article.prose { max-width: 1120px; }
+}
