@@ -88,6 +88,13 @@ async function state(page) {
       ['done', 'current', '']);
     assert.ok(await page.locator('[data-plan-index].is-current').isVisible());
 
+    // beside the rail at 1280px the list is narrow, so each row's topic and minutes go under its title
+    await page.setViewportSize({width: 1280, height: 900});
+    assert.ok(await page.locator('.plan-index').isVisible());
+    assert.ok(await page.locator('[data-plan-row]').first().evaluate(link =>
+      link.querySelector('.plan-facts').getBoundingClientRect().top >= link.querySelector('.plan-title').getBoundingClientRect().bottom - 1));
+    await page.setViewportSize({width: 1360, height: 900});
+
     // the button opens note 6
     await page.locator('[data-plan-go]').click();
     await page.waitForURL(now.rows[5]);

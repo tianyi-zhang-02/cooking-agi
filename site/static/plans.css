@@ -100,6 +100,16 @@
 :root:root .prose .article-body :is(.plan-topic, .plan-min) { color: var(--muted); font-size: 13px; line-height: 20px; }
 :root:root .prose .article-body .plan-min { text-align: right; white-space: nowrap; }
 
+/* where the list is narrow (phones, beside the rail at 1280-1359px, 641-700px) the topic and minutes go
+   under the title, so a fixed topic column never squeezes the titles onto three or four lines */
+:root:root .prose .article-body .plan-sections { container: plan-list / inline-size; }
+@container plan-list (max-width: 679px) {
+  :root:root .prose .article-body .plan-row { grid-template-columns: 18px 22px minmax(0, 1fr); align-items: start; }
+  :root:root .prose .article-body .plan-row > .lib-mark { margin-top: 1px; }
+  :root:root .prose .article-body .plan-facts { display: block; grid-column: 3; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 20px; }
+  :root:root .prose .article-body .plan-min::before { content: " · "; }
+}
+
 /* the mark: nothing until this browser has opened one of the plan's notes; then a ring, a slice, a tick */
 :root:root .prose .article-body .plan-row > .lib-mark { box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; }
 :root:root .prose .article-body .has-history .plan-row > .lib-mark { box-shadow: inset 0 0 0 1.5px var(--rule); }
@@ -153,7 +163,7 @@
   :root:root .prose .article-body .plan-index a.is-done .plan-index-count { color: var(--ember); }
 }
 
-/* ---------------------------------------------------------------- phones: rows on two lines */
+/* ---------------------------------------------------------------- phones (rows go on two lines in the container query above) */
 @media (max-width: 640px) {
   :root:root .prose .article-body .plan-head h1 { font-size: 30px; line-height: 35px; }
   :root:root:lang(zh) .prose .article-body .plan-head h1 { line-height: 40px; }
@@ -164,10 +174,7 @@
   :root:root .prose .article-body .plan-section { margin-top: 30px; }
   :root:root .prose .article-body .plan-section-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "line" "meta"; }
   :root:root .prose .article-body .plan-section-meta { margin-top: 5px; white-space: normal; }
-  :root:root .prose .article-body .plan-row { grid-template-columns: 18px 22px minmax(0, 1fr); align-items: start; padding: 12px 15px; }
-  :root:root .prose .article-body .plan-row > .lib-mark { margin-top: 1px; }
-  :root:root .prose .article-body .plan-facts { display: block; grid-column: 3; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 20px; }
-  :root:root .prose .article-body .plan-min::before { content: " · "; }
+  :root:root .prose .article-body .plan-row { padding: 12px 15px; }
   :root:root .prose .article-body .plan-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "line" "meta"; padding: 15px; }
   :root:root .prose .article-body .plan-card-meta { margin-top: 5px; text-align: left; }
 }
