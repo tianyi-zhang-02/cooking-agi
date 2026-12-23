@@ -20,7 +20,11 @@ async function test(browser,language,width,theme){
     page.on('pageerror',error=>issues.push([id,error.message]));
     const shot=async name=>{
       await page.waitForTimeout(160);
-      const bad=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.study,.desk,.answer,.story,.estimate,.article,.composer,.passage,.front-form,.shelf-intro,.step-title,.study .box,.flow')].filter(node=>node.clientWidth>1&&node.scrollWidth-node.clientWidth>1).map(node=>[node.className,node.clientWidth,node.scrollWidth]));
+      const bad=await page.evaluate(async()=>{
+        // Measure once the motion has finished: a new answer or source slides in from 6px to the right (page-in), so it pokes out of its column until it lands.
+        for(let round=0,running;round<50&&(running=document.getAnimations().filter(animation=>animation.playState==='running'&&animation.effect?.getComputedTiming().endTime<Infinity)).length;round++)await Promise.allSettled(running.map(animation=>animation.finished));
+        return [document.documentElement,...document.querySelectorAll('.study,.desk,.answer,.story,.estimate,.article,.composer,.passage,.front-form,.shelf-intro,.step-title,.study .box,.flow')].filter(node=>node.clientWidth>1&&node.scrollWidth-node.clientWidth>1).map(node=>[node.className,node.clientWidth,node.scrollWidth]);
+      });
       if(bad.length)issues.push([id,name,bad]);
       if(process.env.SCREENSHOT_DIR&&[390,1360].includes(width))await page.screenshot({path:process.env.SCREENSHOT_DIR+'/weave-'+id+'-'+name+'.png',animations:'disabled'});
     };
