@@ -66,9 +66,10 @@ class StudyNavigationTests(unittest.TestCase):
         self.assertIn('class="side-search" data-search-open hidden', template)
         self.assertNotIn("{{subtabs}}", template)
         self.assertNotIn("search-launch", template)
-        # the top bar's three places since 2026-12-02 (the track map left it), the self-check page marked current
+        # the top bar's places since 2026-12-02 (the track map left it; My reading became its own button, Study plans
+        # joins once its page exists), the self-check page marked current
         tabs = build.tabs_html(self.chinese["learn/self-check.md"])
-        self.assertEqual(tabs.count("<a "), 3)
+        self.assertEqual(tabs.count("<a "), 3 if build.STUDY_PLANS in build.BY_SRC else 2)
         self.assertIn("class=active aria-current=page><span>自测题</span>", tabs)
         self.assertNotIn("学习路线", tabs)
 

@@ -44,7 +44,8 @@ async function check(browser, backup, lang, mobile) {
     assert.equal(await resume.evaluate(link => link.href), target('my-reading' + suffix(lang)));
     assert.equal(await page.locator('.home-topics .home-list a').count(), 11);
     assert.equal(await page.locator('.shelf-actions a').count(), 3);
-    const navigation = page.locator(mobile ? '.shelf-actions a' : '.topbar .topbar-tabs a');
+    // on wide screens the bar holds Notes and Self-check (Study plans too, once its page exists) and My reading at its end
+    const navigation = page.locator(mobile ? '.shelf-actions a' : '.topbar .topbar-tabs a:not([href*="learn/plans/"]), .topbar .topbar-reading');
     assert.equal(await page.locator('.shelf-actions a:visible').count(), mobile ? 3 : 0);
     assert.deepEqual(await navigation.evaluateAll(links => links.map(link => link.href)),
       ['topics/index', 'learn/self-check', 'my-reading'].map(path => target(path + suffix(lang))));

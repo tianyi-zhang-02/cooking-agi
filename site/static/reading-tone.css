@@ -39,9 +39,6 @@
 :root:root:not([data-palette]) :is(.edition,.page-home,.page-reading,.page-technology-tree) .topbar[data-material]{
   --nav-surface:var(--sheet); --nav-rim:var(--line); box-shadow:none;
 }
-:root:root:not([data-palette]) .topbar .search-toggle:not([hidden]){
-  border:1px solid var(--hairline); background:color-mix(in srgb,var(--wash),transparent 25%);
-}
 :root:root:not([data-palette]) .topbar .topbar-tabs a.active, :root:root:not([data-palette]) .lib-notes a.active{
   color:var(--blue);background:var(--tint-blue)
 }

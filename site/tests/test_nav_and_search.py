@@ -1,11 +1,14 @@
-"""The top bar, the sidebar and what search indexes (12-02): three places in the bar, centred; the
-sidebar opens only where the page puts you; pages that list other notes are found by their name and
-headings, not by everything they list; a deep dive says so in its search result."""
+"""The top bar, the sidebar and what search indexes (12-02): the places in the bar (Study plans once its page
+exists, Notes, Self-check) and My reading as the bar's own button at its end; the sidebar opens only where
+the page puts you; pages that list other notes are found by their name and headings, not by everything
+they list; a deep dive says so in its search result."""
 from pathlib import Path
 import json
 import re
 import sys
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from urllib.parse import urljoin
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -29,12 +32,54 @@ class NavAndSearchTests(unittest.TestCase):
                 cls.by_note[build.note_source(page)] = page
         cls.index = json.loads(build.search_index(list(cls.by_note.values()), "zh")[0])
 
-    def test_the_top_bar_has_three_places_and_no_track_map(self):
-        tabs = build.tabs_html(build.BY_SRC["05-post-training/rloo.md"]["zh"])
-        self.assertEqual(re.findall(r"<span>([^<]+)</span>", tabs), ["笔记", "自测题", "我的阅读"])
+    def test_the_top_bar_has_its_places_and_no_track_map(self):
+        page = build.BY_SRC["05-post-training/rloo.md"]["zh"]
+        tabs = build.tabs_html(page)
+        plans = ["学习计划"] if build.STUDY_PLANS in build.BY_SRC else []
+        self.assertEqual(re.findall(r"<span>([^<]+)</span>", tabs), plans + ["笔记", "自测题"])
         self.assertNotIn("learn/index.html", tabs)
+        self.assertNotIn("my-reading", tabs)          # My reading left the tabs for its own button
         css = (STATIC / "shell.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.topbar \.topbar-tabs \{[^}]*align-self: center; align-items: center")
+
+    def test_study_plans_shows_only_once_its_page_exists(self):
+        for lang, label in (("zh", "学习计划"), ("en", "Study plans")):
+            with self.subTest(lang=lang):
+                page = build.BY_SRC["05-post-training/rloo.md"][lang]
+                with patch.dict(build.BY_SRC):
+                    build.BY_SRC.pop(build.STUDY_PLANS, None)
+                    self.assertNotIn(label, build.tabs_html(page))
+                    # the page arrives (any address the build gives it): the tab links there, first in the bar
+                    catalog = SimpleNamespace(url="learn/plans/somewhere.html", src=build.ROOT / build.STUDY_PLANS, lang=lang)
+                    build.BY_SRC[build.STUDY_PLANS] = {lang: catalog}
+                    tabs = build.tabs_html(page)
+                    self.assertEqual(re.findall(r"<span>([^<]+)</span>", tabs)[0], label)
+                    self.assertIn(f'href="{page.rel(catalog.url)}"', tabs)
+                    self.assertNotIn("aria-current", tabs.split("</a>")[0])
+                    # on a plan's own page the tab is the current place
+                    plan = SimpleNamespace(url="learn/plans/core.html", src=build.ROOT / "learn/plans/core.md", lang=lang,
+                                           rel=lambda value: value, section={})
+                    self.assertIn(f'class=active aria-current=page><span>{label}</span>', build.tabs_html(plan))
+
+    def test_my_reading_is_the_bars_own_button(self):
+        for lang, label in (("zh", "我的阅读"), ("en", "My reading")):
+            with self.subTest(lang=lang):
+                note = build.BY_SRC["05-post-training/rloo.md"][lang]
+                reading = build.BY_SRC["my-reading.md"][lang]
+                button = build.reading_button_html(note)
+                self.assertIn(f'href="{note.rel(reading.url)}"', button)
+                self.assertIn(f"<span>{label}</span>", button)
+                self.assertNotIn("aria-current", button)
+                self.assertIn("aria-current=page", build.reading_button_html(reading))
+                self.assertNotIn("aria-current", build.tabs_html(reading))   # no tab is current on My reading
+        template = (build.SITE / "template.html").read_text(encoding="utf-8")
+        right = template[template.index('<div class="topbar-right">'):template.index("</header>")]
+        # search, language, GitHub, theme, then My reading at the end of the bar
+        order = [right.index(mark) for mark in ("search-toggle", "{{reading_controls}}", "topbar-github", "icon-btn theme", "{{reading_button}}")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('href="https://github.com/{{repo}}" aria-label="{{repo_link_label}}"', right)
+        css = (STATIC / "shell.css").read_text(encoding="utf-8")
+        self.assertIn(":root:root .topbar :is(.topbar-reading, .topbar-github) { display: none; }", css)   # narrow screens
 
     def test_notes_and_self_check_have_distinct_destinations_and_directories(self):
         for lang in ("zh", "en"):

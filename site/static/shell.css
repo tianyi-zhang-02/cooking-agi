@@ -1,11 +1,12 @@
-/* Round 10 · 白底图解, made quieter in round 11: the shell around every page.
-   A top bar with the four places and search in the middle; a sidebar that is always there on wide screens,
-   with three views of the same notes (Topics, Recent, Saved) and four marks on each note; the note in the
-   middle; its contents on the right. Loaded last, so these rules win over the older layers they replace.
-   One colour: the tokens in style.css and the blue accent. No card shadows: hairlines separate things. */
+/* Round 10 · 白底图解, made quieter in round 11 and again in round 14: the shell around every page.
+   A top bar with the places (Study plans, Notes, Self-check) on the left and a compact search, GitHub, the
+   theme and My reading on the right; a sidebar on the page's own paper behind one hairline, always there on
+   wide screens, with three views of the same notes (Topics, Recent, Saved) and four marks on each note; the
+   note in the middle; its contents on the right. Loaded last, so these rules win over the older layers they
+   replace. One colour: the tokens in style.css and the blue accent. No card shadows: hairlines separate things. */
 
 :root {
-  --top-h: 60px;
+  --top-h: 56px;
   --side-w: 268px;
   --rail-w: 232px;
   --side-hover: #EFEFF2;
@@ -27,34 +28,48 @@
 
 /* ---------------------------------------------------------------- top bar */
 :root:root .topbar {
-  display: flex; align-items: center;          /* the search field takes the free middle (the older layers made this a grid) */
-  height: var(--top-h); gap: 20px; padding: 0 20px 0 22px;
+  display: flex; align-items: center;          /* the older layers made this a grid */
+  height: var(--top-h); gap: 28px; padding: 0 16px 0 20px;
   background: var(--paper);
   border-bottom: 1px solid var(--rule-soft);
 }
-:root:root .topbar-brand { display: inline-flex; align-items: center; gap: 10px; min-width: calc(var(--side-w) - 42px); color: var(--ink); font-size: 15.5px; font-weight: 600; }
+:root:root .topbar-brand { display: inline-flex; align-items: center; gap: 10px; min-width: calc(var(--side-w) - 42px); color: var(--ink); font-size: 15px; font-weight: 600; }
 :root:root .topbar-brand svg { width: 26px; height: 26px; padding: 4px; border-radius: 8px; background: var(--reading-accent, var(--ember)); color: var(--paper); }
 :root:root .topbar-brand .brand-short { display: none; }
 :root:root .topbar .topbar-tabs { display: flex; flex: none; align-self: center; align-items: center; height: auto; gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
 :root:root .topbar .topbar-tabs a {
-  display: inline-flex; align-items: center; height: 34px; padding: 0 11px; border-radius: 8px;
-  color: var(--muted); font: 400 14px/1 var(--body); text-decoration: none; border: 0; background: none;
+  display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px;
+  color: var(--muted); font: 500 14px/1 var(--body); text-decoration: none; border: 0; background: none;
 }
 :root:root .topbar .topbar-tabs a:hover { color: var(--ink); background: var(--side-hover); }
-:root:root .topbar .topbar-tabs a.active { color: var(--ink); background: var(--side-hover); font-weight: 500; }
+:root:root .topbar .topbar-tabs a.active { color: var(--ink); background: var(--side-hover); }
 :root:root .topbar .topbar-tabs a::after, :root:root .topbar .topbar-tabs a::before { display: none; }
-:root:root .topbar-right { flex: 1; min-width: 0; gap: 6px; }
+:root:root .topbar-right { flex: 1; min-width: 0; justify-content: flex-end; gap: 4px; }
+/* search: a compact field at the start of the right-hand group, its shortcut in a key cap */
 :root:root .topbar .search-toggle:not([hidden]) {
-  display: flex; align-items: center; gap: 10px; flex: 0 1 440px; width: auto; min-width: 0; height: 38px; padding: 0 12px; margin: 0 auto;
-  border: 1px solid transparent; border-radius: 10px; background: var(--panel); color: var(--muted);
-  font: 400 14px/1 var(--body); cursor: text;
+  display: flex; align-items: center; gap: 8px; flex: 0 1 260px; width: auto; min-width: 0; height: 34px; padding: 0 8px 0 10px; margin: 0 8px 0 0;
+  border: 1px solid var(--rule-soft); border-radius: 8px; background: var(--surface, var(--paper)); color: var(--muted);
+  font: 400 13.5px/1 var(--body); cursor: text;
 }
-:root:root .topbar .search-toggle:hover { border-color: transparent; background: var(--tile-hover); color: var(--ink-soft); }
-:root:root .topbar .search-toggle .search-label { display: inline; flex: 1; text-align: left; }
-:root:root .topbar .search-toggle kbd { font: 12px var(--body); padding: 0; border: 0; color: var(--faint); background: none; }
-:root:root .topbar .icon-btn { width: 36px; height: 36px; border-radius: 9px; color: var(--muted); }
+:root:root .topbar .search-toggle:hover { border-color: var(--rule); color: var(--ink-soft); }
+:root:root .topbar .search-toggle svg { flex: none; width: 15px; height: 15px; color: var(--faint); }
+:root:root .topbar .search-toggle .search-label { display: inline; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+:root:root .topbar .search-toggle kbd {
+  flex: none; height: 20px; padding: 0 6px; border: 1px solid var(--rule-soft); border-radius: 5px;
+  background: var(--paper); color: var(--muted); font: 500 11px/18px var(--body);
+}
+:root:root .topbar .icon-btn { width: 34px; height: 34px; border-radius: 8px; color: var(--muted); }
 :root:root .topbar .icon-btn:hover { color: var(--ink); background: var(--side-hover); }
 :root:root .topbar .icon-btn.menu { display: none; }
+/* My reading: the last thing in the bar, a quiet bordered button (the reading drawer's icon takes its place on narrow screens) */
+:root:root .topbar .topbar-reading {
+  display: inline-flex; flex: none; align-items: center; gap: 7px; height: 32px; margin-left: 6px; padding: 0 12px;
+  border: 1px solid var(--rule-soft); border-radius: 8px; background: var(--surface, var(--paper));
+  color: var(--ink-soft); font: 500 13.5px/1 var(--body); text-decoration: none; white-space: nowrap;
+}
+:root:root .topbar .topbar-reading:hover { border-color: var(--rule); color: var(--ink); }
+:root:root .topbar .topbar-reading[aria-current] { border-color: var(--rule); color: var(--ink); }
+:root:root .topbar :is(.topbar-reading, .topbar-github):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- the three columns */
 :root:root .topbar[data-material] {
@@ -92,7 +107,7 @@
   gap: 0; max-width: none; margin: 0; padding: 0; align-items: start;
 }
 :root:root .shell > .side { grid-column: 1; grid-row: 1; }
-:root:root .shell > main { grid-column: 2; grid-row: 1; min-width: 0; padding: 30px 56px 0 64px; }
+:root:root .shell > main { grid-column: 2; grid-row: 1; min-width: 0; padding: 8px 56px 0 64px; }
 :root:root .shell > .rail { grid-column: 3; grid-row: 1; display: block; position: sticky; top: var(--top-h); width: auto; padding: 34px 20px 24px 8px; }
 :root:root .shell > .side-open { display: none !important; }
 :root:root .page-reading article.prose, :root:root article.prose { max-width: 720px; margin-inline: auto; }
@@ -564,13 +579,15 @@
   :root:root .page-reading .mobile-toc { display: block; }
   /* the head ends on its own rule; reading.css pulled this row 28px up, which ran that rule through the label */
   :root:root .page-reading .prose .article-head + .mobile-toc { margin-top: 0; }
-  :root:root .topbar .search-toggle:not([hidden]) { flex-basis: 320px; }
 }
 @media (max-width: 1080px) {
   :root:root .shell { grid-template-columns: minmax(0, 1fr); }
-  :root:root .shell > main { grid-column: 1; padding: 28px 40px 0; }
+  :root:root .shell > main { grid-column: 1; padding: 8px 40px 0; }
   :root:root .page-home .shell > main { padding: 0 32px 48px; }
   .home-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root:root .topbar { gap: 20px; }
+  /* GitHub and My reading leave the bar; the reading drawer's icon stays, the repository is in each page's footer */
+  :root:root .topbar :is(.topbar-reading, .topbar-github) { display: none; }
   :root:root .topbar .icon-btn.menu {
     display: inline-flex; width: auto; gap: 7px; padding: 0 11px; height: 34px; border: 1px solid var(--rule); border-radius: 9px; color: var(--ink);
   }
@@ -583,16 +600,25 @@
   }
   :root:root .side.open { transform: none; box-shadow: 12px 0 40px rgba(16, 24, 40, .18); }
   :root:root .side-scrim:not([hidden]) { display: block !important; position: fixed; inset: var(--top-h) 0 0; z-index: 45; background: rgba(16, 20, 30, .28); }
-  :root:root .side .side-primary { display: block; flex: none; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--rule); }
-  :root:root .side-primary .topbar-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
-  :root:root .side-primary .topbar-tabs a { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; border: 0; background: none; color: var(--muted); font: 400 14px/1 var(--body); text-decoration: none; }
-  :root:root .side-primary .topbar-tabs a.active { background: var(--side-hover); color: var(--ink); font-weight: 500; }
+  /* the drawer opens on the site's places as one segmented row, like the sidebar's views under it */
+  :root:root .side .side-primary { display: block; flex: none; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--rule-soft); }
+  :root:root .side-primary .topbar-tabs {
+    display: flex; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 2px; border: 0; border-radius: 9px;
+    background: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  }
+  :root:root .side-primary .topbar-tabs a {
+    display: inline-flex; flex: 1 1 auto; min-width: 0; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px;
+    border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 14px/1.2 var(--body); white-space: nowrap; text-decoration: none;
+  }
+  :root:root .side-primary .topbar-tabs a.active {
+    background: var(--surface, var(--paper)); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .05);
+  }
   :root:root .side-primary .topbar-tabs a::before, :root:root .side-primary .topbar-tabs a::after { display: none; }
   :root:root .side-primary .side-search { display: none !important; }
 }
 @media (max-width: 640px) {
-  :root:root .shell > main { padding: 20px 18px 0; }
-  :root:root .topbar .search-toggle:not([hidden]) { width: auto; }
+  :root:root .shell > main { padding: 8px 18px 0; }
+  :root:root .topbar .search-toggle:not([hidden]) { flex: 0 0 40px; justify-content: center; margin: 0; padding: 0; border-color: transparent; background: none; }
   :root:root .topbar .search-toggle .search-label, :root:root .topbar .search-toggle kbd { display: none; }
   .home-continue-list, .home-topic-grid { grid-template-columns: minmax(0, 1fr); }
   .home-topic:first-child { grid-column: auto; }
@@ -646,7 +672,7 @@
 :root:root .prose .topic-row > a:hover strong { color: var(--ember); }
 :root:root .prose .topic-row > a span { color: var(--muted); }
 :root:root .prose .home-updates a { color: var(--ink); text-decoration: none; }
-/* the top bar's "My reading" tab and the sidebar's Recent and Saved cover the reading drawer's button on wide screens */
+/* the top bar's My reading button and the sidebar's Recent and Saved cover the reading drawer's button on wide screens */
 @media (min-width: 1081px) {
   :root:root .topbar .reader-hub-toggle { display: none; }
 }

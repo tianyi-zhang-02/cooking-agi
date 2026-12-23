@@ -3082,13 +3082,20 @@ def page_category(page):
     return groups.get(page.section.get("group"), {}).get("category")
 
 
+STUDY_PLANS = "learn/plans/README.md"
+
+
 def tabs_html(page):
-    """Notes opens the topic catalogue; the brand, not a section tab, opens home."""
+    """Study plans, Notes and Self-check. Study plans shows once the build has its page; Notes opens the
+    topic catalogue; the brand, not a section tab, opens home. My reading is the bar's own button
+    (reading_button_html)."""
     zh = page.lang == "zh"
     source = note_source(page)
-    places = (("notes", "topics/README.md", "笔记", "Notes"), ("check", QUESTION_BANK, "自测题", "Self-check"),
-              ("reading", "my-reading.md", "我的阅读", "My reading"))
-    current = {QUESTION_BANK: "check", "my-reading.md": "reading", "README.md": None}.get(source, "notes")
+    places = (("plans", STUDY_PLANS, "学习计划", "Study plans"), ("notes", "topics/README.md", "笔记", "Notes"),
+              ("check", QUESTION_BANK, "自测题", "Self-check"))
+    current = {QUESTION_BANK: "check", "my-reading.md": None, "README.md": None}.get(source, "notes")
+    if source.startswith(STUDY_PLANS.rsplit("/", 1)[0] + "/"):
+        current = "plans"
     if page.kind == "notfound":
         current = None
     links = []
@@ -3104,11 +3111,24 @@ def tabs_html(page):
     return f'<nav class="topbar-tabs" aria-label="{"站点" if zh else "Site"}">{"".join(links)}</nav>'
 
 
+def reading_button_html(page):
+    """My reading at the end of the top bar: the page of this browser's reading records. On narrow screens
+    the reading drawer's own button (reader-hub.js) stands in for it."""
+    zh = page.lang == "zh"
+    target = BY_SRC.get("my-reading.md", {}).get(page.lang)
+    if not target:
+        return ""
+    current = " aria-current=page" if target.url == page.url else ""
+    return (f'<a class="topbar-reading" href="{html.escape(page.rel(target.url), quote=True)}"{current}>'
+            f'{icon("bookmark", 16)}<span>{"我的阅读" if zh else "My reading"}</span></a>')
+
+
 # --------------------------------------------------------------------------- #
 # interface icons: Lucide 0.469.0 (ISC, site/static/LUCIDE-LICENSE.txt), one 24-unit grid and stroke
 # --------------------------------------------------------------------------- #
 LUCIDE = {
     "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+    "bookmark": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
     "search": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     "grid": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -3963,6 +3983,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{search_all}}", "中英一起搜" if zh else "EN + ZH")
             .replace("{{search_hint}}", "↑ ↓ 选择 · Enter 打开 · Esc 关闭" if zh else "↑ ↓ navigate · Enter open · Esc close")
             .replace("{{reading_controls}}", reading_controls_html(page))
+            .replace("{{reading_button}}", reading_button_html(page))
             .replace("{{repo}}", site["repo"])
             .replace("{{content}}", content)
             .replace("{{page_header}}", page_header_html(page))
