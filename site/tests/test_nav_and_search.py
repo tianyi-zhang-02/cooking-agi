@@ -58,7 +58,7 @@ class NavAndSearchTests(unittest.TestCase):
                     self.assertNotIn("aria-current", tabs.split("</a>")[0])
                     # on a plan's own page the tab is the current place
                     plan = SimpleNamespace(url="learn/plans/core.html", src=build.ROOT / "learn/plans/core.md", lang=lang,
-                                           rel=lambda value: value, section={})
+                                           rel=lambda value: value, section={}, kind="article")
                     self.assertIn(f'class=active aria-current=page><span>{label}</span>', build.tabs_html(plan))
 
     def test_my_reading_is_the_bars_own_button(self):
