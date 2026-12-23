@@ -702,8 +702,8 @@ READING_LINE = re.compile(r"^>\s*(?:阅读时间|Reading time)[:：]?\s*(.+)$", 
 
 def reading_minutes(markdown: str) -> int:
     """Minutes to read a note, counted from its markdown: Chinese characters at 420 a minute plus
-    other words at 220, rounded up. Code blocks, HTML tags and comments, images and link addresses
-    are not counted; maths is, as text (protect_math hides it first, so the "<" in $0<\\eta<2$ is
+    other words at 220, and code at half that speed (names and numbers in fenced blocks at 110),
+    rounded up. HTML tags and comments, images and link addresses are not counted; maths is, as text (protect_math hides it first, so the "<" in $0<\\eta<2$ is
     not taken for the start of a tag that runs on to the next ">").
 
     The note rows, topic totals and the note head all show this count. A note's own Reading time
@@ -711,7 +711,10 @@ def reading_minutes(markdown: str) -> int:
     after later edits, and many notes have none, so one list would mix two measures. Only a line
     that gives no number is honoured (self_paced)."""
     text = READING_LINE.sub(" ", markdown, count=1)
-    text = re.sub(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", " ", text, flags=re.S | re.M)
+    code = []
+    text = re.sub(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", lambda m: code.append(m.group(0)) or " ",
+                  text, flags=re.S | re.M)
+    code_words = sum(len(re.findall(r"[A-Za-z_]\w*|\d+|[\u3400-\u9fff]", block)) for block in code)
     text, maths = protect_math(text)
     text = re.sub(r"<!--.*?-->|</?[A-Za-z][^<>]*>", " ", text, flags=re.S)
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)|(?<=\])\([^)\s]*\)|https?://\S+", " ", text)
@@ -720,7 +723,7 @@ def reading_minutes(markdown: str) -> int:
     text = re.sub(r"[#>*_`|$-]", " ", text)
     cjk = len(re.findall(r"[\u3400-\u9fff]", text))
     latin = len(re.findall(r"\b[\w'-]+\b", re.sub(r"[\u3400-\u9fff]", " ", text)))
-    return max(1, math.ceil(cjk / 420 + latin / 220))
+    return max(1, math.ceil(cjk / 420 + latin / 220 + code_words / 110))
 
 
 def self_paced(markdown: str) -> bool:

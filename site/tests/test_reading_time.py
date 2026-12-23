@@ -37,15 +37,19 @@ class CountTests(unittest.TestCase):
         self.assertEqual(build.reading_minutes(WORDS), 2)
         self.assertEqual(build.reading_minutes(WORDS + formula), 3)
 
-    def test_markup_code_and_addresses_are_not_read(self):
+    def test_markup_and_addresses_are_not_read(self):
         markup = ("<!-- widget:step-adamw-l2 -->\n"
                   '<div class="technology-tree" data-technology-tree markdown="1">\n<p class="lead">\n'
-                  "```python\n" + "code " * 300 + "\n```\n"
-                  "~~~json\n" + '{"key": 1} ' * 300 + "\n~~~\n"
                   "![a figure](figures/loss-curve-with-a-long-name.svg)\n"
                   "[Muon](muon.en.md) https://example.com/a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p\n"
                   "</p></div>\n")
         self.assertEqual(build.reading_minutes(WORDS + markup), 2)
+
+    def test_code_is_read_at_half_speed(self):
+        backticks = "\n\n```python\n" + "step = lr * grad + w\n" * 55 + "```\n"   # 220 names
+        tildes = "\n\n~~~json\n" + '{"key": 1} ' * 110 + "\n~~~\n"           # 220 names and numbers
+        self.assertEqual(build.reading_minutes(WORDS + backticks), 4)
+        self.assertEqual(build.reading_minutes(WORDS + tildes), 4)
 
     def test_the_reading_time_line_does_not_set_the_number(self):
         for line in ("> Reading time: ~45 min · Last reviewed: 2026-10", "> 阅读时间：约 45 分钟 · 最近审阅：2026-10",
