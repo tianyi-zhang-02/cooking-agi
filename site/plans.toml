@@ -8,7 +8,8 @@
 #
 # Core 75 keeps to each topic's main route (site/depth.toml), plus one deep dive readers are already sent
 # to (RAG evidence). Every topic gets about its share of the main-route notes, the notes the topic pages
-# tell newcomers to start with are all in, and the sections follow the topics' reading order.
+# tell newcomers to start with are all in, and the sections follow the topics' reading order. Notes for
+# one application domain (robots, driving, recommendation feeds) stay on their topic pages.
 
 [[plan]]
 id = "core-75"
@@ -25,11 +26,12 @@ after_en = "pick a topic and read its deep dives."
 id = "prediction"
 zh = "预测与梯度"
 en = "Prediction & gradients"
-line_zh = "用前两单猜第三单，再看反向传播、优化器和过拟合"
-line_en = "Predict a third order from two, then backpropagation, optimizers and overfitting"
+line_zh = "用前两单猜第三单，再看反向传播、激活与初始化、优化器和过拟合"
+line_en = "Predict a third order from two, then backpropagation, activations, optimizers and overfitting"
 notes = [
   "learn/start-small.md",
   "00-foundations/from-linear-to-neural.md",
+  "00-foundations/deep-dives/activation-and-initialization.md",
   "00-foundations/deep-dives/optimizers.md",
   "00-foundations/deep-dives/generalization.md",
 ]
@@ -111,13 +113,14 @@ notes = [
 id = "after-ppo"
 zh = "PPO 之后"
 en = "After PPO"
-line_zh = "同一道题比较 GRPO 和 DPO，再看可验证奖励、DAPO，以及训练后还要回头查什么"
-line_en = "GRPO and DPO on one problem, verifiable rewards, DAPO, and what to recheck afterwards"
+line_zh = "同一道题比较 GRPO 和 DPO，再看可验证奖励、DAPO、训练后还要回头查什么，最后读 DeepSeek"
+line_en = "GRPO and DPO on one problem, verifiable rewards, DAPO, what to recheck afterwards, then DeepSeek"
 notes = [
   "05-post-training/after-ppo.md",
   "05-post-training/verifiable-rewards.md",
   "05-post-training/dapo.md",
   "05-post-training/alignment-tax.md",
+  "00-foundations/model-families/deepseek.md",
 ]
 
 [[plan.section]]
@@ -177,43 +180,41 @@ notes = [
 id = "retrieval-agents"
 zh = "检索与 Agent"
 en = "Retrieval & agents"
-line_zh = "按词找、按意思找，RAG 找对了文档为什么还会答错，再看 agent 怎样用工具"
-line_en = "Search by wording and by meaning, why RAG can still answer wrong, then agents and tools"
+line_zh = "按词找、按意思找，RAG 找对了文档为什么还会答错，再看提示词、agent 和工具"
+line_en = "Search by wording and by meaning, why RAG can still answer wrong, then prompting, agents and tools"
 notes = [
   "04-search/tfidf-and-bm25.md",
   "04-search/dual-encoder.md",
   "04-search/hybrid-and-reranking.md",
   "04-search/rag-evidence.md",
+  "10-agents/prompting.md",
   "10-agents/README.md",
   "10-agents/tools-and-skills.md",
 ]
 
 [[plan.section]]
-id = "vision-robots"
-zh = "视觉与机器人"
-en = "Vision & robots"
-line_zh = "图片怎样变成 token、怎样和文字配对、怎样进入 LLM，再到相机几何和机器人"
-line_en = "Images as tokens, image–text matching, images in an LLM, then cameras and robots"
+id = "multimodal"
+zh = "多模态"
+en = "Multimodal"
+line_zh = "图片怎样变成 token、怎样和文字配对、怎样进入 LLM，以及视觉细节该留在哪里"
+line_en = "Images as tokens, image–text matching, images in an LLM, and where visual detail survives"
 notes = [
   "03-multimodal-learning/vit.md",
   "03-multimodal-learning/clip.md",
   "03-multimodal-learning/vision-to-language.md",
   "03-multimodal-learning/vlm-designs.md",
-  "13-embodied/perception/camera-geometry.md",
-  "13-embodied/robot-learning/README.md",
 ]
 
 [[plan.section]]
 id = "production"
 zh = "上线的 ML 系统"
 en = "ML in production"
-line_zh = "一个 ML 系统从数据到用户：一次推荐请求、线上实验，再做一道 Feed 设计题"
-line_en = "One ML system from data to users, a recommendation request, experiments, a feed design"
+line_zh = "一个 ML 系统从数据到用户，离线分数为什么没变成线上收益，再做一道 RAG 设计题"
+line_en = "One ML system from data to users, why offline gains did not reach users, then a RAG design"
 notes = [
   "14-production-ml-and-recs/ml-system/README.md",
-  "14-production-ml-and-recs/ranking-system.md",
   "14-production-ml-and-recs/data-and-experiments.md",
-  "learn/system-design/feed.md",
+  "learn/system-design/rag.md",
 ]
 
 [[plan.section]]
