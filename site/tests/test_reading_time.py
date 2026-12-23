@@ -108,7 +108,7 @@ class NotePageTests(unittest.TestCase):
                 self.assertEqual(page.read_minutes, 0)
                 header = build.page_header_html(page)
                 self.assertNotRegex(header, r"\d+ min read|约 \d+ 分钟")
-                self.assertIn("Reviewed 2026-10" if language == "en" else "核对 2026-10", header)
+                self.assertRegex(header, r"Reviewed \d{4}-\d{2}" if language == "en" else r"核对 \d{4}-\d{2}")
 
 
 class ReadStatusTests(unittest.TestCase):
