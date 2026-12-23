@@ -29,10 +29,10 @@ const MILESTONES = [
   ['perceptron', 'models', 'origins', false], ['grpo', 'rl', 'recent', true]
 ];
 
-function environment(href = 'https://example.com/cooking-agi/learn/technology-timeline.en.html') {
+function environment(href = 'https://example.com/cooking-agi/learn/technology-timeline.html') {
   const location = new URL(href);
-  const english = location.pathname.endsWith('.en.html');
-  const switcher = {href: new URL(english ? 'technology-timeline.html' : 'technology-timeline.en.html', location).href};
+  const english = !location.pathname.endsWith('.zh.html');
+  const switcher = {href: new URL(english ? 'technology-timeline.zh.html' : 'technology-timeline.html?lang=en', location).href};
   const links = MILESTONES.map(([id]) => element({dataset: {node: id}}));
   const items = MILESTONES.map(([, topic, , key], index) => element({
     dataset: Object.assign({workTopic: topic}, key ? {key: ''} : {}),
@@ -82,13 +82,13 @@ function environment(href = 'https://example.com/cooking-agi/learn/technology-ti
 }
 
 test('legacy branch links open their previously hidden article', () => {
-  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.html#branch-rl');
+  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.zh.html#branch-rl');
   assert.equal(context.panel.hidden, false);
   assert.equal(new URL(context.switcher.href).hash, '#branch-rl');
 });
 
 test('changing fields closes the old milestone and produces a reproducible URL', () => {
-  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.en.html?field=rl#event-grpo');
+  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.html?field=rl#event-grpo');
   context.chips[0].events.click();
   assert.equal(context.panel.hidden, true);
   assert.equal(context.location.hash, '');
@@ -97,7 +97,7 @@ test('changing fields closes the old milestone and produces a reproducible URL',
 });
 
 test('printing restores the article library and reopening restores the panel', () => {
-  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.en.html#event-grpo');
+  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.html#event-grpo');
   context.events.beforeprint();
   assert.equal(context.panel.hidden, true);
   assert.equal(context.location.hash, '#event-grpo');
@@ -106,7 +106,7 @@ test('printing restores the article library and reopening restores the panel', (
 });
 
 test('malformed fragments do not stop chronicle initialization', () => {
-  assert.doesNotThrow(() => environment('https://example.com/cooking-agi/learn/technology-timeline.en.html#%E0%A4'));
+  assert.doesNotThrow(() => environment('https://example.com/cooking-agi/learn/technology-timeline.html#%E0%A4'));
 });
 
 const hidden = context => context.items.map(item => item.hidden);
@@ -128,11 +128,12 @@ test('each period shows its key milestones first and opens on request', () => {
 });
 
 test('field selection and reset keep the opposite-language link in sync', () => {
-  for (const suffix of ['.en', '']) {
-    const context = environment(`https://example.com/cooking-agi/learn/technology-timeline${suffix}.html?view=compact`);
+  for (const suffix of ['', '.zh']) {
+    const context = environment(`https://example.com/cooking-agi/learn/technology-timeline${suffix}.html?view=compact&lang=zh`);
     context.chips[3].events.click();
     const target = new URL(context.switcher.href);
-    assert.equal(target.pathname, `/cooking-agi/learn/technology-timeline${suffix ? '' : '.en'}.html`);
+    assert.equal(target.pathname, `/cooking-agi/learn/technology-timeline${suffix ? '' : '.zh'}.html`);
+    assert.equal(target.searchParams.get('lang'), suffix ? 'en' : null);   // the switch's own ?lang=en, never the page's
     assert.equal(target.searchParams.get('field'), 'models');
     assert.equal(target.searchParams.get('view'), 'compact');
     assert.equal(context.chips[3].attributes['aria-pressed'], 'true');
@@ -148,7 +149,7 @@ test('field selection and reset keep the opposite-language link in sync', () => 
 });
 
 test('shared event anchors survive language switching and open their period', () => {
-  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.en.html?field=rl#event-grpo');
+  const context = environment('https://example.com/cooking-agi/learn/technology-timeline.html?field=rl#event-grpo');
   assert.equal(new URL(context.switcher.href).hash, '#event-grpo');
   assert.equal(new URL(context.switcher.href).searchParams.get('field'), 'rl');
   context.location.hash = '#event-perceptron';
@@ -160,10 +161,10 @@ test('shared event anchors survive language switching and open their period', ()
 });
 
 test('legacy field and milestone links have usable translated destinations', () => {
-  const field = environment('https://example.com/cooking-agi/learn/technology-timeline.html#field-energy');
+  const field = environment('https://example.com/cooking-agi/learn/technology-timeline.zh.html#field-energy');
   assert.equal(new URL(field.switcher.href).searchParams.get('field'), 'energy');
   assert.equal(new URL(field.switcher.href).hash, '#field-energy');
-  const event = environment('https://example.com/cooking-agi/learn/technology-timeline.html?milestone=grpo&field=energy');
+  const event = environment('https://example.com/cooking-agi/learn/technology-timeline.zh.html?milestone=grpo&field=energy');
   const target = new URL(event.switcher.href);
   assert.equal(target.hash, '#event-grpo');
   assert.equal(target.searchParams.has('milestone'), false);
@@ -173,7 +174,7 @@ test('legacy field and milestone links have usable translated destinations', () 
 test('browser history restores the field and language destination together', () => {
   const context = environment();
   context.chips[0].events.click();
-  context.location.href = 'https://example.com/cooking-agi/learn/technology-timeline.en.html?field=rl#event-grpo';
+  context.location.href = 'https://example.com/cooking-agi/learn/technology-timeline.html?field=rl#event-grpo';
   context.events.popstate();
   assert.deepEqual(hidden(context), [true, true, true, true, false]);
   assert.equal(new URL(context.switcher.href).searchParams.get('field'), 'rl');

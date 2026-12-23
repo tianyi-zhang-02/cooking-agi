@@ -45,8 +45,8 @@ class InferenceGlossaryTests(unittest.TestCase):
             pages, _ = build.discover(nav)
             known = {page.url for page in pages}
             selected = [page for page in pages if page.url in {
-                '06-systems/inference-frameworks.html', '06-systems/inference-frameworks.en.html',
-                '06-systems/mlsys-llmsys-map.html', '06-systems/mlsys-llmsys-map.en.html',
+                '06-systems/inference-frameworks.zh.html', '06-systems/inference-frameworks.html',
+                '06-systems/mlsys-llmsys-map.zh.html', '06-systems/mlsys-llmsys-map.html',
             }]
             self.assertEqual(len(selected), 4)
             for page in selected:

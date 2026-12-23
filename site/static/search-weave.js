@@ -22,7 +22,7 @@
     }
     function find(name,key,match){
       for(const note of notes.values()){
-        if(!note.u.endsWith('/'+name+(lang==='en'?'.en':'')+'.html'))continue;
+        if(!note.u.endsWith('/'+name+(lang==='zh'?'.zh':'')+'.html'))continue;
         for(const entry of note.connections){
           if(entry.anchorText&&key.test(entry.anchor)&&match.test(entry.text))return {...entry,note};
         }

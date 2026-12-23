@@ -53,6 +53,8 @@ async function checkMissing(browser, base, width) {
     await page.waitForSelector('#note-search[open]');
     assert.deepEqual(errors, []);
   } finally {
+    // a guess can still be fetching the page it moved to: drop those routes before closing
+    await context.unrouteAll({behavior: 'ignoreErrors'});
     await context.close();
   }
 }
@@ -62,24 +64,49 @@ async function checkGuesses(browser, base) {
   try {
     await servedLikePages(context, base);
     const page = await context.newPage();
-    // GitHub file names lead to their page in that file's language, keeping the #section
-    for (const [guess, language] of [['topics/README.en.html', 'en'], ['topics/README.en.md', 'en'],
-                                     ['topics/README.md', 'zh-Hans'], ['README.zh.md', 'zh-Hans']]) {
+    // GitHub file names lead to their page in that file's language, keeping the #section: X.en.md is
+    // English at X.html, X.md Chinese at X.zh.html, a folder's README.md Chinese, the repository's English
+    const guesses = [['topics/README.en.html', 'en', 'topics/index.html'], ['topics/README.en.md', 'en', 'topics/index.html'],
+      ['topics/README.md', 'zh-Hans', 'topics/index.zh.html'], ['README.zh.md', 'zh-Hans', 'index.zh.html'],
+      ['README.md', 'en', 'index.html'], ['04-search/rag-evidence.md', 'zh-Hans', '04-search/rag-evidence.zh.html'],
+      ['04-search/rag-evidence.en.md', 'en', '04-search/rag-evidence.html']];
+    const follow = async (guess, language, address) => {
       const from = new URL(basePath + guess, base);
       await page.goto(from.href + '#start');
       await page.waitForURL(url => url.pathname !== from.pathname);
       const landed = new URL(page.url());
+      assert.equal(landed.pathname, basePath + address, guess);
       assert.equal(landed.hash, '#start', guess);
       assert.equal(await page.evaluate(() => document.documentElement.lang), language, guess);
       assert.notEqual(await page.locator('h1').first().innerText(), 'Page not found', guess);
-    }
+    };
+    for (const [guess, language, address] of guesses) await follow(guess, language, address);
     // a file name with no page behind it stays on the 404 page
     const nothing = new URL(basePath + 'topics/no-such-note.md', base).href;
     await page.goto(nothing);
     await page.waitForTimeout(800);
     assert.equal(page.url(), nothing);
     assert.equal(await page.locator('h1').innerText(), 'Page not found');
+
+    // with 中文 saved (the 404 page's own switch): a missing address still shows the 404 page, an
+    // English file name still opens English, and the rest follow the saved choice
+    await page.locator('.topbar [data-language-switch]').click();
+    await page.waitForURL(url => url.pathname === basePath + 'index.zh.html');
+    const deep = new URL(basePath + 'learn/no/such/page.html#part', base).href;
+    const response = await page.goto(deep);
+    assert.equal(response.status(), 404);
+    await page.waitForTimeout(800);
+    assert.equal(page.url(), deep);
+    assert.equal(await page.locator('h1').innerText(), 'Page not found');
+    for (const [guess, language, address] of [['04-search/rag-evidence.en.md', 'en', '04-search/rag-evidence.html'],
+      ['topics/README.en.md', 'en', 'topics/index.html'], ['README.md', 'zh-Hans', 'index.zh.html'],
+      ['04-search/rag-evidence.md', 'zh-Hans', '04-search/rag-evidence.zh.html']]) {
+      await follow(guess, language, address);
+      assert.equal(new URL(page.url()).searchParams.get('lang'), language === 'en' ? 'en' : null, guess);
+    }
   } finally {
+    // a guess can still be fetching the page it moved to: drop those routes before closing
+    await context.unrouteAll({behavior: 'ignoreErrors'});
     await context.close();
   }
 }

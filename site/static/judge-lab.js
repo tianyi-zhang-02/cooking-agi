@@ -235,7 +235,7 @@
       '</li><li>' + copy('意思不变，写得更长、更客气：内容判断不该跟着上涨。', 'Keep meaning fixed but add polish: content judgments should not rise.') +
       '</li><li>' + copy('拿掉政策：缺依据就说 unknown，不能继续装作确定。', 'Remove the policy: missing evidence calls for unknown, not invented certainty.') +
       '</li><li>' + copy('逐条对照人工，分别数误放、误拦、弃权和错误调用。', 'Compare with people case by case; count false approvals, rejections, abstentions, and call errors separately.') +
-      '</li></ol><a class="jl-next-link" href="calibration' + (english ? '.en' : '') + '.html">' +
+      '</li></ol><a class="jl-next-link" href="calibration' + (english ? '' : '.zh') + '.html">' +
       copy('下一步：亲手调整阈值，看错在哪里 →', 'Next: adjust a threshold and inspect the mistakes →') + '</a></section>' +
       '<p class="jl-walk-status" data-walk-status aria-live="polite"></p>';
     let activeStep = 0;

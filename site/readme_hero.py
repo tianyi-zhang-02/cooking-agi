@@ -36,27 +36,27 @@ PHONE = {"x": 784, "y": 196, "w": 150, "h": 314}
 SCENE = 4.0  # seconds per scene
 
 SCENES = [  # name, page path (en, zh), caption (label, title lines, subtitle lines) per language
-    ("figure", ("12-infra/performance.en.html", "12-infra/performance.html"),
+    ("figure", ("12-infra/performance.html", "12-infra/performance.zh.html"),
      {"en": ("Learn by example", ["Watch a worked", "example, step by step"],
              ["Every figure replays the note's own", "numbers and ends on its result."]),
       "zh": ("跟着例子学", ["一步一步，", "看完一个算例"], ["每张动画都用笔记自己的数字，", "停在笔记算出的结果上。"])}),
-    ("paper", ("13-embodied/driving/bev-occupancy.en.html", "13-embodied/driving/bev-occupancy.html"),
+    ("paper", ("13-embodied/driving/bev-occupancy.html", "13-embodied/driving/bev-occupancy.zh.html"),
      {"en": ("From the papers", ["The original figure,", "where it's explained"],
              ["Openly licensed figures are embedded", "with credit; others link to the paper."]),
       "zh": ("原文图", ["论文原图，", "就放在讲它的地方"], ["开放许可的图直接嵌入并注明出处，", "其余链接到论文原处。"])}),
-    ("frontier", ("11-frontier/self-improvement/index.en.html", "11-frontier/self-improvement/index.html"),
+    ("frontier", ("11-frontier/self-improvement/index.html", "11-frontier/self-improvement/index.zh.html"),
      {"en": ("Frontier watch", ["Settled, still moving,", "and what to watch"],
              ["World models, self-improvement, test-time", "compute and more, with dates and sources."]),
       "zh": ("前沿观察", ["哪些已经定了，", "哪些还在变"], ["世界模型、递归自我改进（RSI）、测试时计算……", "每条都有日期和出处。"])}),
-    ("bilingual", ("00-foundations/transformer-lab.en.html", "00-foundations/transformer-lab.html"),
+    ("bilingual", ("00-foundations/transformer-lab.html", "00-foundations/transformer-lab.zh.html"),
      {"en": ("Two languages", ["Every note in", "English and Chinese"],
              ["Written for each language,", "not translated line by line."]),
       "zh": ("中英双语", ["每一篇，", "中文和英文都有"], ["两种语言分别写，", "不是逐句翻译。"])}),
-    ("chronicle", ("learn/technology-timeline.en.html", "learn/technology-timeline.html"),
+    ("chronicle", ("learn/technology-timeline.html", "learn/technology-timeline.zh.html"),
      {"en": ("Tech history", ["From the power station", "to today's models"],
              ["203 milestones in power, chips, software,", "data and models, each with its source."]),
       "zh": ("技术编年史", ["从发电站，", "到今天的大模型"], ["电力、芯片、软件、数据和模型，", "203 个节点，每个都有出处。"])}),
-    ("search", ("00-foundations/core/decoder-only.en.html", "00-foundations/core/decoder-only.html"),
+    ("search", ("00-foundations/core/decoder-only.html", "00-foundations/core/decoder-only.zh.html"),
      {"en": ("Find it fast", ["Search opens the", "section that answers"],
              ["Both languages, searched in your browser;", "your reading history stays there too."]),
       "zh": ("全文搜索", ["搜索结果，", "直接跳到那一小节"], ["中英文都能搜，搜索在浏览器里完成，", "阅读记录也只存在你自己的浏览器。"])}),
@@ -268,7 +268,7 @@ def compose(shots, lang, theme="light"):
     body.append(f'<rect x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{bar + sh - 1}" rx="13.5" fill="none" stroke="{c["ring"]}"/>')
     # url text per scene
     for i, (name, paths, _) in enumerate(SCENES):
-        path = paths[li].replace("index.en.html", "").replace("index.zh.html", "")
+        path = paths[li][: -len("index.html")] if paths[li].endswith("/index.html") else paths[li]   # a plain folder is English
         url = "…/cooking-agi/" + (path if len(path) <= 44 else path[:43] + "…")
         body.append(f'<text class="scene s{i}" x="{x + w / 2}" y="{y + bar / 2 + 4}" text-anchor="middle" font-size="10.5" fill="{muted}">{esc(url)}</text>')
     # phone for the bilingual scene

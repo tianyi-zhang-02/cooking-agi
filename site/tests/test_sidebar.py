@@ -108,7 +108,8 @@ class TopicSidebarTests(unittest.TestCase):
         self.assertEqual(self.notes(zh), self.notes(en))
         ids = lambda markup: [attrs["data-progress-id"] for tag, attrs in Elements(markup).elements if "data-progress-id" in attrs]
         self.assertEqual(ids(zh), ids(en))
-        self.assertIn("multi-head-attention.en.html", en)
+        self.assertIn('multi-head-attention.html"', en)
+        self.assertIn('multi-head-attention.zh.html"', zh)
         for word in ("Topics", "Recent", "Saved"):
             self.assertIn(word, en)
         self.assertNotIn("最近", en)

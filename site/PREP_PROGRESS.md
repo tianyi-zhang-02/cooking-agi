@@ -4,7 +4,7 @@ Saved notes, reading history and reading positions are user data, not content in
 
 Readers see two things: a **Save this page** button under each note's title, and the **My reading** drawer at the top right (recently read notes, saved notes, settings and directly accessible backup controls). There is no separate dashboard; `interview/dashboard.html` and its English page redirect to the interview-prep page.
 
-The Cooking AGI rebrand changes display names only. Keep the `cooking-agi` URL path, storage keys, backup format and site identifiers, export filename prefix, and note IDs unchanged. Existing bookmarks, language preferences and backups must keep working without a migration.
+The Cooking AGI rebrand changes display names only. Keep the `cooking-agi` URL path, storage keys, backup format and site identifiers, export filename prefix, and note IDs unchanged. Existing bookmarks, language preferences and backups must keep working without a migration. The same holds for the address change of 2026-12: plain addresses (`X.html`) now show English and Chinese moved to `X.zh.html`, but records are keyed by note id, not by address, so nothing was migrated; a saved 中文 choice keeps opening Chinese. Reading positions stay per language, so a note read in Chinese shows its Chinese position only on the Chinese edition.
 
 ## Files
 

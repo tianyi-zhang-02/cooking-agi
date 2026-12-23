@@ -30,7 +30,7 @@ async function check(browser, guide, width, english) {
     };
     const timetable = slug === 'multimodal';
     const widget = timetable ? 'timetable-case' : 'event-case';
-    const suffix = english ? '.en.html' : '.html';
+    const suffix = english ? '.html' : '.zh.html';
     const position = async () => (await page.locator('#' + widget).boundingBox()).y;
     const route = new URL((timetable ? 'topics/' : 'learn/') + slug + suffix, base).href;
     const recap = timetable ? new URL('03-multimodal-learning/index' + suffix, base).href : route;
@@ -92,7 +92,8 @@ async function check(browser, guide, width, english) {
       await capture(kind);
       const before = await position();
       const answer = await card.locator('.event-live').innerText();
-      const translated = english ? target.replace('.en.html#', '.html#') : target.replace('.html#', '.en.html#');
+      // the Chinese page's switch says ?lang=en, so a browser that saved 中文 still gets English
+      const translated = english ? target.replace('.html#', '.zh.html#') : target.replace('.zh.html#', '.html?lang=en#');
       const bounds = await page.locator('.topbar .lang-btn').boundingBox();
       const point = [bounds.x + bounds.width / 2, bounds.y + bounds.height / 2];
       if (mobile) await page.touchscreen.tap(...point);
@@ -112,6 +113,9 @@ async function check(browser, guide, width, english) {
       assert.ok(Math.abs(await position() - before) < 36, 'back to ' + await position() + ' from ' + before);
       assert.equal(await card.locator('.event-live').innerText(), answer);
       assert.equal(await page.locator('.katex-error').count(), 0);
+      // the switch saved 中文, and plain addresses follow the saved choice: this reader goes on in English
+      if (english) await page.evaluate(() => localStorage.setItem('cooking-agi:' +
+        new URL(document.querySelector('script[data-site-root]').dataset.siteRoot || './', location.href).pathname + ':language:v1', 'en'));
       next = card.locator('a');
     }
     await use(next);

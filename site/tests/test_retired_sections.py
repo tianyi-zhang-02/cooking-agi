@@ -38,8 +38,10 @@ class RetiredSectionsTests(unittest.TestCase):
         published = json.loads((build.SITE / "catalog-baseline.json").read_text())
         redirects = {old: target for old, target in nav["redirects"].items() if old.startswith("career/")}
         self.assertEqual(set(redirects), {url for url in published if url.startswith("career/")})
+        # an old address goes to the home's plain address, which follows the reader's saved language
+        # choice; an old English one (career/x.en.html) opens it with ?lang=en
         for old, target in redirects.items():
-            self.assertEqual(target, "index.html" if old.endswith(".en.html") else "index.zh.html", old)
+            self.assertEqual(target, "index.html", old)
 
     def test_bilingual_navigation_keeps_learning_and_collaboration(self):
         nav = build.load_nav()
@@ -49,9 +51,9 @@ class RetiredSectionsTests(unittest.TestCase):
             known = {page.url for page in pages}
             self.assertFalse(any(url.startswith("discussions/") for url in known))
             template = (build.SITE / "template.html").read_text()
-            selected = {"learn/index.html", "learn/index.en.html",
-                        "05-post-training/rlhf/ppo-clipping.html",
-                        "05-post-training/rlhf/ppo-clipping.en.html"}
+            selected = {"learn/index.zh.html", "learn/index.html",
+                        "05-post-training/rlhf/ppo-clipping.zh.html",
+                        "05-post-training/rlhf/ppo-clipping.html"}
             self.assertTrue(selected.issubset(known))
             self.assertFalse(any(url.startswith("quant/") for url in known))
             self.assertFalse(any(url.startswith("career/") for url in known))

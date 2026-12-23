@@ -72,11 +72,11 @@ class TopicCoverageTests(unittest.TestCase):
     def test_site_figure_scales_bars_and_english_has_no_chinese(self):
         data = self.data()
         for language in ("zh", "en"):
-            markup = topic_coverage.figure(data, language, "learn/coverage.html")
+            markup = topic_coverage.figure(data, language, "learn/coverage.zh.html")
             widths = [float(value) for value in re.findall(r'width:([0-9.]+)%', markup)]
             self.assertAlmostEqual(max(widths), 100.0)
             self.assertTrue(all(0 <= width <= 100 for width in widths))
-            self.assertIn('href="learn/coverage.html"', markup)
+            self.assertIn('href="learn/coverage.zh.html"', markup)
             if language == "en":
                 self.assertIsNone(CJK.search(markup))
 

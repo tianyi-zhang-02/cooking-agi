@@ -36,25 +36,25 @@ test('invalid model states cannot silently become extra tokens', () => {
 
 test('existing fragments always open the full note', () => {
   for (const view of ['quick', 'lab', 'full', 'invalid']) {
-    assert.equal(locationState(`https://example.org/note.html?view=${view}#_3`).mode, 'full');
-    assert.equal(locationState(`https://example.org/note.html?view=${view}#%E6%98%BE%E5%AD%98`).mode, 'full');
+    assert.equal(locationState(`https://example.org/note.zh.html?view=${view}#_3`).mode, 'full');
+    assert.equal(locationState(`https://example.org/note.zh.html?view=${view}#%E6%98%BE%E5%AD%98`).mode, 'full');
   }
-  assert.equal(locationState('https://example.org/note.html#%').mode, 'full');
+  assert.equal(locationState('https://example.org/note.zh.html#%').mode, 'full');
 });
 
 test('view and step defaults are bounded and do not depend on storage', () => {
-  assert.deepEqual(locationState('https://example.org/note.html'), {mode: 'quick', step: 1});
-  assert.deepEqual(locationState('https://example.org/note.html?view=lab&step=0'), {mode: 'lab', step: 0});
+  assert.deepEqual(locationState('https://example.org/note.zh.html'), {mode: 'quick', step: 1});
+  assert.deepEqual(locationState('https://example.org/note.zh.html?view=lab&step=0'), {mode: 'lab', step: 0});
   for (const step of ['-1', '4', '0.5', '', 'infinity']) {
-    assert.equal(locationState(`https://example.org/note.html?step=${step}`).step, 1);
+    assert.equal(locationState(`https://example.org/note.zh.html?step=${step}`).step, 1);
   }
-  assert.equal(locationState('https://example.org/note.html?view=invalid').mode, 'quick');
+  assert.equal(locationState('https://example.org/note.zh.html?view=invalid').mode, 'quick');
 });
 
 test('view links preserve paths and unrelated parameters, not obsolete fragments', () => {
-  const href = 'https://example.org/cooking-agi/00-foundations/note.en.html?ref=bookmark#old-section';
+  const href = 'https://example.org/cooking-agi/00-foundations/note.html?ref=bookmark#old-section';
   const lab = new URL(viewURL(href, 'lab', 2));
-  assert.equal(lab.pathname, '/cooking-agi/00-foundations/note.en.html');
+  assert.equal(lab.pathname, '/cooking-agi/00-foundations/note.html');
   assert.equal(lab.searchParams.get('ref'), 'bookmark');
   assert.equal(lab.searchParams.get('view'), 'lab');
   assert.equal(lab.searchParams.get('step'), '2');

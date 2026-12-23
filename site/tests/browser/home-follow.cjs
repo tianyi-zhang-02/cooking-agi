@@ -8,11 +8,11 @@ async function checkPage(browser, base, language, width) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const home = new URL(language === 'zh' ? 'index.zh.html' : 'index.en.html', base);
+    const home = new URL(language === 'zh' ? 'index.zh.html' : 'index.html', base);
     await page.goto(home.href);
     // every study path is a visible row: no tabs to pick first
     assert.equal(await page.locator('.home-paths .home-list a:visible').count(), 4);
-    const suffix = language === 'zh' ? '.html' : '.en.html';
+    const suffix = language === 'zh' ? '.zh.html' : '.html';
     const paths = [
       ['prepare-mle', 'mle-interview'],
       ['prepare-llm', 'llm-interview'],

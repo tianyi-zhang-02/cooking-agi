@@ -97,7 +97,7 @@ Preferred reading language and familiar terminology are separate choices. Some r
 - **Bilingual readers choose freely.** Switch directly between the Chinese and English versions of the same article. Show English alongside every occurrence of key terms in Chinese prose, without requiring a hover or a return to the first mention. Keep the explanations natural; a list of terms is not an explanation.
 - **English is not an appendix.** Preserve the derivations, examples, code, diagrams, interaction instructions, review questions, and caveats. Navigation, controls, and accessibility labels must also work in English. No essential material should require a trip to the Chinese page.
 - **Compare concepts in place.** Both faces of a bilingual card must be complete, with equivalent formulas, tensor shapes, examples, and assumptions. Open on the page's language and allow switching without losing the reading position.
-- **No forced redirects.** Respect the language of the URL the reader opened. Do not choose the page language from their identity or browser settings.
+- **Follow only the reader's own choice.** A plain address shows English; it follows the reader's own saved language choice, so a reader who chose 中文 gets the Chinese edition. A link that names a language (`X.zh.html`, or one with `?lang=en`) opens as written. Do not choose the page language from the reader's identity or browser settings.
 
 Review each note three ways: can someone understand the Chinese without relying on English? Can an English-trained reader recognize the concepts? Can someone complete the examples and exercises using only the English page? `site/paritycheck.py` checks structural parity, not translation quality; it cannot replace this review.
 

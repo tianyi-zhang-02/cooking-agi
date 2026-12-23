@@ -80,14 +80,14 @@ async function test(browser,language,width,theme){
     assert.match(await text('.story'),en?/only reorder the candidates it receives/:/只能调整收到的候选/);
     await click('.story .cite');
     assert.match(await text('.paper .matched'),en?/only reorders what it receives/:/只能重排收到的候选/);
-    assert.match(await loc('.paper-bottom a').getAttribute('href'),/hybrid-and-reranking(\.en)?\.html#4/);
+    assert.match(await loc('.paper-bottom a').getAttribute('href'),/hybrid-and-reranking(\.zh)?\.html#4/);
     await page.keyboard.press('Escape');
     // the first answer mixes a curated fact with a plain passage
     await start(en?'Why does LoRA save memory? With QLoRA, is inference always faster?':'LoRA 为什么能省显存？换成 QLoRA 后，推理一定更快吗？');
     await follow(en?'Can the weights be merged before deployment?':'那部署前能合并权重吗？');
     assert.match(await text('.answer .passage'),en?/LoRA merges/:/LoRA 可以合并/);
     await click('.answer .passage .cite');
-    assert.match(await loc('.paper-bottom a').getAttribute('href'),/lora-and-qlora(\.en)?\.html#/);
+    assert.match(await loc('.paper-bottom a').getAttribute('href'),/lora-and-qlora(\.zh)?\.html#/);
     await page.keyboard.press('Escape');
     await start(en?'How does BM25 differ from vector retrieval? Why rerank the results?':'BM25 和向量检索有什么区别？为什么还需要重排？');
     assert.match(await text('.story'),/3.283.*(cross-encoder|交叉编码器)/is);
@@ -149,7 +149,7 @@ async function test(browser,language,width,theme){
     }
     await page.keyboard.press('Escape');
     assert.equal(await store(),prior);
-    await page.goto(base+'00-foundations/deep-dives/kv-cache-and-inference'+(en?'.en':'')+'.html#'+(en?'cheaper-steps-do-not-make-long-context-free':'_2'));
+    await page.goto(base+'00-foundations/deep-dives/kv-cache-and-inference'+(en? '' : '.zh')+'.html#'+(en?'cheaper-steps-do-not-make-long-context-free':'_2'));
     await page.waitForTimeout(480);
     await shot('article');
     await page.goto(home);

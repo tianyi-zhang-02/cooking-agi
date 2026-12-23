@@ -82,7 +82,7 @@ class SystemExperienceNotesTests(unittest.TestCase):
                 note = catalog[prep_progress.identifier(chapter + ".md")]
                 for language, suffix in (("zh", ""), ("en", ".en")):
                     path = chapter.removesuffix("README") + "index" if chapter.endswith("README") else chapter
-                    self.assertEqual(note["pages"][language]["url"], path + suffix + ".html")
+                    self.assertEqual(note["pages"][language]["url"], path + (".zh" if language == "zh" else "") + ".html")
                     self.assertEqual(sum(page.src == ROOT / f"{chapter}{suffix}.md" for page in pages), 1)
 
     def test_task_success_and_error_budget(self):

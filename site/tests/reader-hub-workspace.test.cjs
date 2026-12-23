@@ -13,8 +13,8 @@ const UNKNOWN = 'note-1111111111111111';
 const AT = '2026-10-12T08:00:00.000Z';
 const LATER = '2026-10-13T08:00:00.000Z';
 const catalog = {notes: {
-  [NOTE]: {source: 'chapter.md', pages: {en: {title: 'A real note', url: 'chapter.en.html'}, zh: {title: '一篇笔记', url: 'chapter.html'}}},
-  [OTHER]: {source: 'other.md', pages: {en: {title: 'Another note', url: 'other.en.html'}}}
+  [NOTE]: {source: 'chapter.md', pages: {en: {title: 'A real note', url: 'chapter.html'}, zh: {title: '一篇笔记', url: 'chapter.zh.html'}}},
+  [OTHER]: {source: 'other.md', pages: {en: {title: 'Another note', url: 'other.html'}}}
 }};
 
 class Element {
@@ -141,7 +141,7 @@ test('both languages prioritize actual notes, keep activity collapsed and expose
     assert.equal(context.drawer.querySelector('.reader-hub-quick-backup').hidden, false);
     assert.equal(context.drawer.querySelector('.reader-hub-quick-backup').querySelectorAll('button').length, 2);
     const resume = panel.querySelector('.reader-hub-continue');
-    assert.equal(resume?.attributes.href || null, language === 'en' ? 'https://example.com/chapter.en.html#stored-section' : null);
+    assert.equal(resume?.attributes.href || null, language === 'en' ? 'https://example.com/chapter.html#stored-section' : null);
     context.select('saved');
     assert.equal(context.drawer.querySelector('.reader-hub-quick-backup').hidden, false);
     context.select('settings');

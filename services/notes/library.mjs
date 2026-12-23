@@ -64,8 +64,10 @@ function segmentedHits(notes, query) {
 }
 
 export function readSection(input) {
-  const {id} = readInput.parse(input);
-  const {sections, byPath} = indexFor(id.split('#')[0].endsWith('.en.html') ? 'en' : 'zh');
+  const asked = readInput.parse(input).id;
+  // X.html is English and X.zh.html Chinese; an X.en.html id from before English took the plain address still reads
+  const id = asked.replace(/^([^#]*)\.en\.html(?=#|$)/, '$1.html');
+  const {sections, byPath} = indexFor(id.split('#')[0].endsWith('.zh.html') ? 'zh' : 'en');
   const source = sections.get(id);
   if (!source) throw new Error('Unknown section. Use an exact id from search_notes.');
   const {ref, note, text, code} = source;

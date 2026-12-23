@@ -460,7 +460,7 @@ def rewrite_links(html_text: str, page, repo: str, known: set) -> str:
     `known` is the set of every page this build produces, so a link can never
     silently point at a file that was not generated.
     """
-    suffix = ".en.html" if page.lang == "en" else ".html"
+    suffix = ".html" if page.lang == "en" else ".zh.html"   # English owns the plain address
     here = page.out_rel.parent  # directory of this page, repo-relative
 
     def gh(path, kind):
@@ -487,7 +487,7 @@ def rewrite_links(html_text: str, page, repo: str, known: set) -> str:
             home = "index.zh.html" if source_path == "README.zh.md" else "index.html"
             path = os.path.relpath(home, str(here)).replace(os.sep, "/")
         elif path.endswith(".en.md"):
-            path = path[:-6] + ".en.html"
+            path = path[:-6] + ".html"
         elif path.endswith(".md"):
             path = path[:-3] + suffix
         elif path.endswith("/") or (path and "." not in Path(path).name):
@@ -503,19 +503,22 @@ def rewrite_links(html_text: str, page, repo: str, known: set) -> str:
             return f'{attr}="{path}{frag}"'          # copied verbatim into _site
         else:
             return f'{attr}="{gh(raw, "blob")}{frag}"'
-        for readme_suffix in (".en.html", ".html"):
+        for readme_suffix in (".zh.html", ".html"):
             if path.endswith("README" + readme_suffix):
                 path = path[: -len("README" + readme_suffix)] + "index" + readme_suffix
                 break
 
         resolved = os.path.normpath(str(here / path)).replace(os.sep, "/")
-        if resolved not in known and path.endswith(".en.html"):
-            zh_path = path[:-8] + ".html"   # no English version yet: the Chinese page beats a GitHub blob
+        if resolved not in known and not path.endswith(".zh.html"):
+            zh_path = path[:-5] + ".zh.html"   # no English version yet: the Chinese page beats a GitHub blob
             if os.path.normpath(str(here / zh_path)).replace(os.sep, "/") in known:
                 return f'{attr}="{zh_path}{frag}"'
         if resolved not in known:
             return f'{attr}="{gh(raw, "tree" if raw.endswith("/") else "blob")}{frag}"'
-        query = "?lang=en" if resolved == "index.html" else ""
+        # an explicit English link (the English home, or English from a Chinese page) carries ?lang=en,
+        # so a browser that saved 中文 does not send it on to the Chinese edition
+        english = not resolved.endswith(".zh.html")
+        query = "?lang=en" if resolved == "index.html" or (page.lang == "zh" and english) else ""
         return f'{attr}="{path}{query}{frag}"'
 
     return re.sub(r'\b(href|src)="([^"]+)"', fix, html_text)
@@ -1926,7 +1929,7 @@ DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index
                    "threads": threads_html, "categories": categories_html,
                    "about-head": about_head_html, "home": home_html, "my-reading": my_reading_html,
                    "topic-coverage": lambda page: topic_coverage.figure(coverage_rows(), page.lang,
-                                                                        page.rel("learn/coverage.html" if page.lang == "zh" else "learn/coverage.en.html"))}
+                                                                        page.rel("learn/coverage.zh.html" if page.lang == "zh" else "learn/coverage.html"))}
 
 
 def coverage_rows():
@@ -2077,7 +2080,8 @@ class Page:
         home = rel.as_posix() in {"README.md", "README.zh.md"}
         name = rel.name[:-6] if lang == "en" else rel.name[:-3]  # strip .en.md / .md
         stem = "index" if name == "README" else name
-        self.out_rel = rel.parent / (stem + (".en.html" if lang == "en" else ".html"))
+        # English owns the plain address (X.html); Chinese is X.zh.html. Old X.en.html addresses redirect.
+        self.out_rel = rel.parent / (stem + (".html" if lang == "en" else ".zh.html"))
         if home:
             self.out_rel = Path("index.html" if lang == "en" else "index.zh.html")
         self.url = str(self.out_rel).replace(os.sep, "/")
@@ -2170,30 +2174,60 @@ def discover(nav):
     return pages, sections
 
 
+def redirect_map(nav, known):
+    """Every old address the build keeps alive: old address -> target page, maybe with a #section.
+
+    nav.toml's [redirects] lists pages that moved. English took the plain address (X.html) and
+    Chinese moved to X.zh.html, so each English page's old X.en.html address forwards to it too, and
+    a note with only a Chinese edition keeps its plain address as a redirect to X.zh.html."""
+    redirects = dict(nav.get("redirects", {}))
+    for url in sorted(known):
+        if url.endswith(".zh.html"):
+            plain = url[: -len(".zh.html")] + ".html"
+            if plain not in known:
+                redirects.setdefault(plain, url)
+        else:
+            redirects.setdefault(url[: -len(".html")] + ".en.html", url)
+    overlap = sorted(set(redirects) & known)
+    if overlap:
+        raise ValueError(f"a redirect would replace a page: {overlap[:5]}")
+    return redirects
+
+
 def write_redirects(nav, known):
-    """Generate small redirect pages for published URLs moved into topic folders.
+    """Generate small redirect pages for published URLs that moved (see redirect_map).
 
     A target may name a section (`index.html#contributors`); the old page's own
-    anchors mean nothing there, so only a target without one keeps the reader's hash."""
-    redirects = nav.get("redirects", {})
+    anchors mean nothing there, so only a target without one keeps the reader's hash.
+    An old English address (X.en.html) opens its target with ?lang=en: English for that visit,
+    even in a browser that saved 中文. static/moved.js also carries the reader's own query
+    (?view=lab&step=2), the target's own keys first; without JavaScript the meta refresh opens
+    the target as written. The canonical is the target's own public address (page_addresses:
+    absolute, no ?lang=en, no #section), so search engines credit the page itself."""
+    redirects = redirect_map(nav, known)
+    origin = nav.get("site", {}).get("origin", "").rstrip("/")
+    records = {page.url: page for pair in BY_SRC.values() for page in pair.values() if page}
+    moved = f"static/moved.js?v={asset_version('moved.js')}"
     for old_url, target_url in redirects.items():
         target_page, _, fragment = target_url.partition("#")
         if target_page not in known:
             raise ValueError(f"redirect target is not a generated page: {target_url}")
         old_path = Path(old_url)
         relative_target = os.path.relpath(target_page, old_path.parent).replace(os.sep, "/")
-        if old_url.endswith(".en.html") and target_page == "index.html":
+        canonical = (page_addresses(records[target_page], origin)[0] if origin and target_page in records
+                     else relative_target)
+        if old_url.endswith(".en.html") and not target_page.endswith(".zh.html"):
             relative_target += "?lang=en"
         if fragment:
             relative_target += f"#{fragment}"
         escaped_target = html.escape(relative_target, quote=True)
-        script_target = json.dumps(relative_target) + ("" if fragment else " + location.hash")
+        script = html.escape(os.path.relpath(moved, old_path.parent).replace(os.sep, "/"), quote=True)
         page = f"""<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url={escaped_target}">
-<link rel="canonical" href="{escaped_target}">
+<link rel="canonical" href="{html.escape(canonical, quote=True)}">
 <title>Moved</title>
-<script>location.replace({script_target})</script>
+<script src="{script}" data-moved-to="{escaped_target}"></script>
 <p>This page moved to <a href="{escaped_target}">{escaped_target}</a>.</p>
 """
         dest = OUT / old_path
@@ -3694,6 +3728,22 @@ def share_description(page) -> str:
     return text
 
 
+def chinese_edition_attributes(page, output):
+    """What static/language.js needs on an English page that has a Chinese edition: where that
+    edition is (a reader who saved 中文 goes there), and the section ids only it has, so an old
+    X.html#<Chinese heading> link, from when the plain address was Chinese, still opens that section.
+    Only a pair counts (as in page_addresses): the 404 page's one-way link to the Chinese home is
+    not its Chinese edition, so a saved 中文 choice never moves a missing address."""
+    sibling = getattr(page, "sibling", None)
+    if page.lang != "en" or not sibling or getattr(sibling, "sibling", None) is not page:
+        return ""
+    ids = lambda markup: {html.unescape(value) for value in re.findall(r'\sid="([^"]+)"', markup)
+                          if not re.search(r"\s", html.unescape(value))}
+    chinese_only = " ".join(sorted(ids(sibling.body) - ids(output)))
+    anchors = f' data-zh-anchors="{html.escape(chinese_only, quote=True)}"' if chinese_only else ""
+    return f' data-zh-edition="{html.escape(page.rel(sibling.url), quote=True)}"{anchors}'
+
+
 def reading_controls_html(page):
     chinese = page.lang == "zh"
     sibling = getattr(page, "sibling", None)
@@ -3705,7 +3755,7 @@ def reading_controls_html(page):
     language = "en" if chinese else "zh-Hans"
     description = "切换到英文 / Read in English" if chinese else "切换到中文 / Read in Chinese"
     target = sibling.url
-    if sibling.url == "index.html":
+    if sibling.lang == "en":   # an explicit English link: a browser that saved 中文 still gets English
         target += "?lang=en"
     href = html.escape(page.rel(target), quote=True)
 
@@ -3988,6 +4038,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{glossary}}", glossary_html(page))
             .replace("{{footer}}", footer_html(page, site["repo"]))
             .replace("{{built}}", built))
+    output = output.replace("{{chinese_edition}}", chinese_edition_attributes(page, output))
     output = TEMPLATE_IF.sub(lambda m: m.group(2) + m.group(3) if page_needs(m.group(1), page, output) else "", output)
     output = re.sub(r"(static/([\w./-]+\.(?:css|js)))\?v=" + re.escape(built),
                     lambda m: f"{m.group(1)}?v={asset_version(m.group(2)) or built}", output)

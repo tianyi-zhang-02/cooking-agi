@@ -54,7 +54,7 @@ class NoteReadingTests(unittest.TestCase):
     def test_missing_overview_does_not_create_broken_link(self):
         page = self.page('zh')
         page.section['pages'] = []
-        self.assertNotIn('href="../../00-foundations/core/index.html"', build.page_header_html(page))
+        self.assertNotIn('href="../../00-foundations/core/index.zh.html"', build.page_header_html(page))
         self.assertNotIn('page-turn-context', build.page_nav_html(page))
 
     def test_template_loads_reading_script(self):
@@ -80,7 +80,7 @@ class NoteReadingTests(unittest.TestCase):
             selected = ('06-systems/runtime-reading/training-stability', '14-production-ml-and-recs/ml-system/index', 'learn/index')
             checked = set()
             for page in pages:
-                canonical = page.url.replace('.en.html', '.html').removesuffix('.html')
+                canonical = page.url.replace('.zh.html', '.html').removesuffix('.html')
                 if canonical not in selected:
                     continue
                 build.build_page(page, [], nav['site']['repo'], known)

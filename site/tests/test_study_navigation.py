@@ -47,17 +47,17 @@ class StudyNavigationTests(unittest.TestCase):
             'interview/leetcode.html': 'learn/index.html',
             'interview/system-design.html': 'learn/system-design/reading.html',
             'interview/python.html': '00-foundations/pytorch/python-objects.html',
-            'interview/speedrun-start.en.html': 'learn/start-small.en.html',
+            'interview/speedrun-start.en.html': 'learn/start-small.html',
             'interview/questions.html': 'learn/self-check.html',
             'practice/index.html': 'learn/index.html',
             'practice/ml-system/index.html': '14-production-ml-and-recs/ml-system/index.html',
-            'practice/runtime-reading/nemo-rl.en.html': '06-systems/runtime-reading/nemo-rl.en.html',
+            'practice/runtime-reading/nemo-rl.en.html': '06-systems/runtime-reading/nemo-rl.html',
             'practice/rag/index.html': '04-search/rag-evidence.html',
         }.items():
             self.assertEqual(redirects[old], new, old)
         urls = {page.url for page in self.pages}
         self.assertFalse(set(redirects) & urls)
-        self.assertEqual(self.chinese['00-foundations/hand-write-kit.md'].url, '00-foundations/hand-write-kit.html')
+        self.assertEqual(self.chinese['00-foundations/hand-write-kit.md'].url, '00-foundations/hand-write-kit.zh.html')
 
     def test_header_and_mobile_menu_share_one_search_dialog(self):
         template = (ROOT / "site/template.html").read_text()
@@ -78,7 +78,7 @@ class StudyNavigationTests(unittest.TestCase):
             page = self.chinese[source]
             self.assertIsNone(build.page_category(page))
             self.assertIsNotNone(page.sibling)
-        self.assertEqual(self.chinese['papers/README.md'].url, 'papers/index.html')
+        self.assertEqual(self.chinese['papers/README.md'].url, 'papers/index.zh.html')
         for page in (self.chinese['learn/README.md'], self.chinese['learn/README.md'].sibling):
             sidebar = build.sidebar_html(page, self.sections, self.nav['group'])
             self.assertNotIn('data-grp="reference"', sidebar)

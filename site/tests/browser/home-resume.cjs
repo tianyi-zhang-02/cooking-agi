@@ -4,7 +4,7 @@ const {chromium, devices} = require('playwright');
 
 const [base, fixtureFile, mode] = process.argv.slice(2);
 const article = '00-foundations/from-linear-to-neural';
-const suffix = lang => lang === 'en' ? '.en.html' : '.html';
+const suffix = lang => lang === 'en' ? '.html' : '.zh.html';
 const target = path => new URL(path, base).href;
 
 async function capture(browser) {

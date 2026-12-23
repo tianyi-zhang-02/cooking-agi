@@ -89,16 +89,19 @@ async function check(page, base, path) {
   await pressInPlace(page, switcher);
   await page.waitForURL(url => url.pathname === translatedNote);
   await page.locator('.page-turn-context a').click();
-  await page.waitForURL(translatedTopic);
+  // the same topic page and section; only the switch's own ?lang=en may be missing from a plain link
+  await page.waitForURL(url => url.pathname + url.hash === new URL(translatedTopic).pathname + new URL(translatedTopic).hash);
   const translatedRow = page.locator(`[data-topic-row][data-progress-id="${id}"]`);
   await translatedRow.waitFor();
   assert.ok(Math.abs(await translatedRow.evaluate(node => node.getBoundingClientRect().top) - beforeSwitch) < 55);
 
-  const suffix = path.endsWith('.en.html') ? '.en' : '';
+  // the switch above saved the other language; an explicit address (X.zh.html, or ?lang=en) opens as written,
+  // and the Chinese page's switch says ?lang=en
+  const chinese = path.endsWith('.zh.html');
   const article = '00-foundations/deep-dives/pretraining-pipeline';
-  await page.goto(new URL(article + suffix + '.html#weather-pack', base).href);
+  await page.goto(new URL(article + (chinese ? '.zh.html' : '.html?lang=en') + '#weather-pack', base).href);
   await pressInPlace(page, switcher);
-  await page.waitForURL(new URL(article + (suffix ? '' : '.en') + '.html#weather-pack', base).href);
+  await page.waitForURL(new URL(article + (chinese ? '.html?lang=en' : '.zh.html') + '#weather-pack', base).href);
   const example = await page.locator('#weather-pack').boundingBox();
   assert.ok(example.y >= 0 && example.y < 185);
 
@@ -130,7 +133,7 @@ async function check(page, base, path) {
   const browser = await chromium.launch(process.env.CHROME_CHANNEL ? {channel: process.env.CHROME_CHANNEL} : {});
   try {
     for (const profile of [{viewport: {width: 1440, height: 900}}, {...devices['Pixel 7'], viewport: {width: 390, height: 844}}]) {
-      for (const path of ['topics/transformer.en.html', 'topics/post-training.html']) {
+      for (const path of ['topics/transformer.html', 'topics/post-training.zh.html']) {
         const context = await browser.newContext({...profile, reducedMotion: 'reduce'});
         try {
           await check(await context.newPage(), base, path);

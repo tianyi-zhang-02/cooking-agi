@@ -13,7 +13,7 @@ async function check(browser, base, english, width, serving) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const slug = serving ? 'inference-serving' : 'llm-interview';
-    const url = new URL('learn/' + slug + (english ? '.en.html' : '.html'), base);
+    const url = new URL('learn/' + slug + (english ? '.html' : '.zh.html'), base);
     await page.goto(url.href);
     await page.evaluate(() => document.fonts.ready);
     const lab = name => page.locator('[data-route-lab="' + name + '"]');

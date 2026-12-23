@@ -226,7 +226,7 @@
   const returning = document.querySelector('[data-reader-return]');
   const pageRoot = document.querySelector('[data-reader-page]');
   const readTracks = node => { try { return JSON.parse(node?.dataset.tracks || '[]'); } catch { return []; } };
-  const readingPage = new URL(zh ? 'my-reading.html' : 'my-reading.en.html', base).href;
+  const readingPage = new URL(zh ? 'my-reading.zh.html' : 'my-reading.html', base).href;
 
   function write(changes, action) {
     if (!Object.keys(changes).length && !action) return true;
@@ -262,7 +262,7 @@
   }
   function pageOf(id) {
     const note = catalog?.notes?.[id];
-    const page = note?.pages?.[lang] || note?.pages?.zh || note?.pages?.en;
+    const page = note?.pages?.[lang] || note?.pages?.en || note?.pages?.zh;
     return page ? {title: page.title, href: new URL(page.url, base).href} : null;
   }
   const el = (tag, attributes = {}, children = []) => {

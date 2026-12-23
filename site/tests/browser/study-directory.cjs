@@ -15,8 +15,8 @@ async function check(browser, lang, mobile) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const suffix = lang === 'en' ? '.en.html' : '.html';
-    const other = lang === 'en' ? '.html' : '.en.html';
+    const suffix = lang === 'en' ? '.html' : '.zh.html';
+    const other = lang === 'en' ? '.zh.html' : '.html';
     const checkWidth = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal page scroll');
     const capture = async view => {
       if (output) await page.screenshot({path:path.join(output, [view, lang, mobile ? 'phone' : 'desktop'].join('-') + '.png')});
@@ -123,7 +123,8 @@ async function check(browser, lang, mobile) {
     await page.goBack();
     await warmup.waitFor();
     await page.locator('.topbar .lang-btn').click();
-    await page.waitForURL(target('learn/self-check' + other + '#practice-' + note));
+    // a switch to English says ?lang=en, so a browser that saved 中文 still gets English
+    await page.waitForURL(target('learn/self-check' + other + (lang === 'en' ? '' : '?lang=en') + '#practice-' + note));
     assert.equal(await select.inputValue(), note);
     if (mobile) await menu.tap();
     assert.ok(await active.isVisible());
@@ -157,7 +158,8 @@ async function check(browser, lang, mobile) {
     }
     await page.goBack();
     assert.equal(await select.inputValue(), note);
-    await page.goto(target('learn/self-check' + suffix + '#q-agents'));
+    // the switch saved the other language; an explicit English address still opens English
+    await page.goto(target('learn/self-check' + suffix + (lang === 'en' ? '?lang=en' : '') + '#q-agents'));
     assert.equal(await select.inputValue(), '');
     const givens = page.locator('.qa-given');
     assert.ok(await givens.count() > 0);

@@ -47,7 +47,7 @@ class ReleaseRoadmapTests(unittest.TestCase):
 
     def test_public_entry_points_link_to_the_version_and_plan(self):
         origin = build.load_nav()['site']['origin'].rstrip('/')
-        for filename, suffix in (('README.md', '.en'), ('README.zh.md', '')):
+        for filename, suffix in (('README.md', ''), ('README.zh.md', '.zh')):
             source = (build.ROOT / filename).read_text()
             body, _ = build.render_markdown(source)
             links = {attrs.get('href') for tag, attrs in Markup(body).elements if tag == 'a'}

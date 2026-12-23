@@ -84,7 +84,7 @@ class AgentApiTests(unittest.TestCase):
         for path, note in self.notes.items():
             page = build.Page(ROOT / path, None, "en")
             self.assertEqual(note["url"], f"https://tianyi-zhang-02.github.io/cooking-agi/{page.url}")
-            self.assertEqual(note["zh_url"], note["url"].replace(".en.html", ".html"))
+            self.assertEqual(note["zh_url"], note["url"].removesuffix(".html") + ".zh.html")
         self.assertTrue(all(q["note_url"] == self.notes[q["note"]]["url"] for q in self.bank))
 
     def test_card_fields_do_not_run_together(self):

@@ -7,11 +7,11 @@
 <span id="si-学习笔记"></span>
 <span id="agi-学习笔记"></span>
 
-<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">中文阅读 →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a> &nbsp;·&nbsp; <a href="README.md">English README</a></p>
+<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">中文阅读 →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/?lang=en">Read in English →</a> &nbsp;·&nbsp; <a href="README.md">English README</a></p>
 
 <p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.zh.dark.svg"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></picture></a></p>
 
-免费阅读，无需登录。进度保存在浏览器里，换设备前可在[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html)导出备份。
+免费阅读，无需登录。进度保存在浏览器里，换设备前可在[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.zh.html)导出备份。
 
 **Watch** 订阅项目更新 · [关注作者](https://github.com/tianyi-zhang-02) · <a href="#contributors">贡献者</a> · <a href="CONTRIBUTING.md">参与共建</a>
 
@@ -25,29 +25,29 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
-| 准备面试 | [做自测](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.html)：先讲清 Q、K、V，再按岗位选题。 |
-| 第一次学 ML | [手算一步训练](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.html)：只改一个权重，看看误差怎么变。 |
-| 弄懂一个模型 | [Transformer 架构](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.html)：先读核心篇，再按需看推导。 |
-| 了解技术演进 | [技术编年史](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.html)：沿着芯片或网络的分支读下去。 |
+| 准备面试 | [做自测](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.zh.html)：先讲清 Q、K、V，再按岗位选题。 |
+| 第一次学 ML | [手算一步训练](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.zh.html)：只改一个权重，看看误差怎么变。 |
+| 弄懂一个模型 | [Transformer 架构](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.zh.html)：先读核心篇，再按需看推导。 |
+| 了解技术演进 | [技术编年史](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.zh.html)：沿着芯片或网络的分支读下去。 |
 
-[查看全部学习路线](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.html#tracks) · <a href="#changelog">最近更新</a>
+[查看全部学习路线](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.zh.html#tracks) · <a href="#changelog">最近更新</a>
 
 ## 内容一览
 
 <details markdown="1">
 <summary>展开专题地图和笔记链接</summary>
 
-<a href="https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.html"><picture><source media="(prefers-color-scheme: dark)" srcset="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-zh-dark.svg"><img src="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-zh-light.svg" width="100%" alt="笔记的复核与图解数量、按板块列出的主题，以及现在和接下来在做的事；随网站每次部署更新"></picture></a>
+<a href="https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.zh.html"><picture><source media="(prefers-color-scheme: dark)" srcset="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-zh-dark.svg"><img src="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-zh-light.svg" width="100%" alt="笔记的复核与图解数量、按板块列出的主题，以及现在和接下来在做的事；随网站每次部署更新"></picture></a>
 
-- **模型怎么工作**：[Transformer 交互图解](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/transformer-lab.html) · [BERT](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/bert.html) · [CLIP 与多模态](https://tianyi-zhang-02.github.io/cooking-agi/03-multimodal-learning/clip.html)
-- **模型怎么学**：[训练基础](https://tianyi-zhang-02.github.io/cooking-agi/learn/pretraining/index.html) · [Deep RL](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/deep-rl/index.html) · [Post-training](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/index.html) · [LLM-as-a-Judge](https://tianyi-zhang-02.github.io/cooking-agi/07-evaluation/llm-as-a-judge/index.html)
-- **模型怎么用起来**：[推理](https://tianyi-zhang-02.github.io/cooking-agi/learn/inference/index.html) · [搜索与检索](https://tianyi-zhang-02.github.io/cooking-agi/04-search/index.html) · [Agents 与工具](https://tianyi-zhang-02.github.io/cooking-agi/10-agents/index.html)
-- **正在变化的方向**：[前沿观察](https://tianyi-zhang-02.github.io/cooking-agi/11-frontier/index.html) · [AI 基础设施](https://tianyi-zhang-02.github.io/cooking-agi/12-infra/index.html) · [感知、机器人与自动驾驶](https://tianyi-zhang-02.github.io/cooking-agi/13-embodied/index.html)
-- **搭起来、跑起来**：[从公式到代码](https://tianyi-zhang-02.github.io/cooking-agi/learn/ml-exercises/index.html) · [一个上线的 ML 系统](https://tianyi-zhang-02.github.io/cooking-agi/14-production-ml-and-recs/ml-system/index.html) · [运行时与源码](https://tianyi-zhang-02.github.io/cooking-agi/06-systems/mlsys-llmsys-map.html) · [系统设计](https://tianyi-zhang-02.github.io/cooking-agi/learn/system-design/index.html)
+- **模型怎么工作**：[Transformer 交互图解](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/transformer-lab.zh.html) · [BERT](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/bert.zh.html) · [CLIP 与多模态](https://tianyi-zhang-02.github.io/cooking-agi/03-multimodal-learning/clip.zh.html)
+- **模型怎么学**：[训练基础](https://tianyi-zhang-02.github.io/cooking-agi/learn/pretraining/index.zh.html) · [Deep RL](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/deep-rl/index.zh.html) · [Post-training](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/index.zh.html) · [LLM-as-a-Judge](https://tianyi-zhang-02.github.io/cooking-agi/07-evaluation/llm-as-a-judge/index.zh.html)
+- **模型怎么用起来**：[推理](https://tianyi-zhang-02.github.io/cooking-agi/learn/inference/index.zh.html) · [搜索与检索](https://tianyi-zhang-02.github.io/cooking-agi/04-search/index.zh.html) · [Agents 与工具](https://tianyi-zhang-02.github.io/cooking-agi/10-agents/index.zh.html)
+- **正在变化的方向**：[前沿观察](https://tianyi-zhang-02.github.io/cooking-agi/11-frontier/index.zh.html) · [AI 基础设施](https://tianyi-zhang-02.github.io/cooking-agi/12-infra/index.zh.html) · [感知、机器人与自动驾驶](https://tianyi-zhang-02.github.io/cooking-agi/13-embodied/index.zh.html)
+- **搭起来、跑起来**：[从公式到代码](https://tianyi-zhang-02.github.io/cooking-agi/learn/ml-exercises/index.zh.html) · [一个上线的 ML 系统](https://tianyi-zhang-02.github.io/cooking-agi/14-production-ml-and-recs/ml-system/index.zh.html) · [运行时与源码](https://tianyi-zhang-02.github.io/cooking-agi/06-systems/mlsys-llmsys-map.zh.html) · [系统设计](https://tianyi-zhang-02.github.io/cooking-agi/learn/system-design/index.zh.html)
 
 </details>
 
-[内容覆盖](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.html) · [后续计划](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.html) · [更新与阅读记录](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.html)
+[内容覆盖](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.zh.html) · [后续计划](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.zh.html) · [更新与阅读记录](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.zh.html)
 
 <span id="contributors"></span>
 
@@ -110,7 +110,7 @@ python3 site/build.py
 
 ## 更新记录
 
-[面试核心](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.html#practice-core)和[岗位专项](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.html#practice-focus)可以分开练了。想看动图，可以试试[归一化对比](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/normalization.html#sketch-norm)。
+[面试核心](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.zh.html#practice-core)和[岗位专项](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.zh.html#practice-focus)可以分开练了。想看动图，可以试试[归一化对比](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/normalization.zh.html#sketch-norm)。
 
 <details markdown="1">
 <summary>近期和以往的主要更新</summary>

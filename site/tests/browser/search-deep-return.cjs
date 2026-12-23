@@ -5,7 +5,7 @@ async function check(browser, base, language, mobile) {
   const context = await browser.newContext({...(mobile ? devices['Pixel 7'] : {}), viewport: {width: mobile ? 390 : 1380, height: 844}, reducedMotion: 'reduce'});
   try {
     const page = await context.newPage();
-    const suffix = language === 'en' ? '.en.html' : '.html';
+    const suffix = language === 'en' ? '.html' : '.zh.html';
     const home = new URL('topics/agents' + suffix + '#all-topic-notes', base);
     await page.goto(home.href);
     const button = page.locator('[data-topic-index] [data-deep-toggle]').first();
@@ -27,7 +27,7 @@ async function check(browser, base, language, mobile) {
       const hit = dialog.locator('a[href*="nope-and-order"][lang="' + targetLanguage + '"]').first();
       assert.equal(await hit.locator('.note-search-depth').innerText(), language === 'en' ? 'Deep dive' : '深读');
       await hit.click();
-      await page.waitForURL(url => url.pathname.endsWith('nope-and-order' + (targetLanguage === 'en' ? '.en.html' : '.html')));
+      await page.waitForURL(url => url.pathname.endsWith('nope-and-order' + (targetLanguage === 'en' ? '.html' : '.zh.html')));
       if (back.endsWith('browser')) await page.goBack();
       else await page.locator('.topic-return-link').click({timeout:4000});
       await page.waitForURL(url => url.pathname === home.pathname);

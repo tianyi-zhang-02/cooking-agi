@@ -42,7 +42,7 @@ async function withoutGuides(lang) {
 async function check(browser, lang, width) {
   const mobile = width < 600;
   const english = lang === 'en';
-  const suffix = english ? '.en.html' : '.html';
+  const suffix = english ? '.html' : '.zh.html';
   const context = await browser.newContext({
     ...(mobile ? devices['Pixel 7'] : {}), deviceScaleFactor: 1,
     viewport: {width, height: mobile ? 844 : 900}, reducedMotion: width === 320 ? 'reduce' : 'no-preference'
@@ -120,7 +120,7 @@ async function check(browser, lang, width) {
     assert.match(await reader.locator('.search-reader-title').innerText(), /SigLIP/);
     await capture('sources');
     await reader.locator('.search-reader-example').click();
-    assert.match(await reader.locator('a').getAttribute('href'), /siglip(\.en)?\.html#two-pairs$/);
+    assert.match(await reader.locator('a').getAttribute('href'), /siglip(\.zh)?\.html#two-pairs$/);
     assert.match(await reader.locator('.search-reader-match').innerText(), /0\.982.*0\.495.*0\.881/s);
     assert.ok(await reader.evaluate(node => [node, ...node.children].every(child => child.scrollWidth <= child.clientWidth)));
     await capture('example');
@@ -138,7 +138,7 @@ async function check(browser, lang, width) {
     assert.match(await selected.innerText(), /两张图片|two pictures/i);
     await ask(draft);
     assert.equal(await cite.count(), 1);
-    assert.match(await cite.first().getAttribute('href'), /\/siglip(\.en)?\.html#/);
+    assert.match(await cite.first().getAttribute('href'), /\/siglip(\.zh)?\.html#/);
     assert.match(await thread.locator('.search-thread-text').innerText(), /负例|负样本|negative/i);
     await thread.locator('.search-thread-head button').click();
     await follow.fill(draft);
@@ -157,7 +157,7 @@ async function check(browser, lang, width) {
     await pins.last().click();
     await ask(english ? 'What about negative samples?' : '那负样本呢？');
     assert.equal(await cite.count(), 1);
-    assert.match(await cite.first().getAttribute('href'), /\/siglip(\.en)?\.html#/);
+    assert.match(await cite.first().getAttribute('href'), /\/siglip(\.zh)?\.html#/);
     await thread.locator('.search-thread-head button').click();
     await pins.first().waitFor();
     await ask(english ? 'What about negative samples?' : '那负样本呢？');
@@ -231,13 +231,13 @@ async function check(browser, lang, width) {
     // both halves come from §4 (correct retrieval is not correct generation), not §3's metrics or the intro
     const cited = await cite.evaluateAll(nodes => nodes.map(link => link.getAttribute('href')));
     assert.equal(cited.length, 1, cited.join(' '));
-    assert.match(cited[0], /rag-evidence(\.en)?\.html#4(-|$)/);
+    assert.match(cited[0], /rag-evidence(\.zh)?\.html#4(-|$)/);
     assert.match(await passages.innerText(), /很高，答案[^。]*错|high recall[^.]*wrong/);
     assert.match(await passages.innerText(), /问题出在生成|problem is in generation/);
     assert.ok(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
     await capture('two-questions');
     await ask(english ? 'Can a reranker rescue a document that never made the shortlist?' : '如果正确文档根本没进候选，重排有用吗？');
-    assert.match(await cite.first().getAttribute('href'), /hybrid-and-reranking(\.en)?\.html#4(-|$)/);
+    assert.match(await cite.first().getAttribute('href'), /hybrid-and-reranking(\.zh)?\.html#4(-|$)/);
     assert.match(await passages.innerText(), /收到的候选[^。]*找不回|candidates it receives[^.]*cannot recover/);
     await ask(english ? 'How would I debug that?' : '那怎么排查？');
     assert.match(await cite.first().getAttribute('href'), /#failure-location$/);
@@ -354,7 +354,7 @@ async function check(browser, lang, width) {
     await open();
     await input.fill(english ? 'How much memory does KV cache use?' : 'KV 缓存怎么算显存？');
     await lead.waitFor();
-    assert.match(await lead.getAttribute('href'), /kv-cache-and-inference(?:\.en)?\.html#(?:_3|calculate-the-memory-yourself)$/);
+    assert.match(await lead.getAttribute('href'), /kv-cache-and-inference(?:\.zh)?\.html#(?:_3|calculate-the-memory-yourself)$/);
     await capture('memory');
     await lead.click();
     await page.waitForURL(url => url.pathname.endsWith('kv-cache-and-inference' + suffix));

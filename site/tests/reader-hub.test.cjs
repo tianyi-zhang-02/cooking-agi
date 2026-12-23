@@ -255,9 +255,9 @@ test('opened notes are the reads still on record plus saved positions, nothing e
 
 test('track progress marks opened stops, counts them and names the next stop', () => {
   const tracks = [
-    {id: 'reads', name: 'How a model reads', href: 'learn/index.en.html#track-reads',
+    {id: 'reads', name: 'How a model reads', href: 'learn/index.html#track-reads',
       stops: [{id: NOTE_A, title: 'Tokens', href: 'a.html'}, {id: NOTE_B, title: 'Attention', href: 'b.html'}]},
-    {id: 'runs', name: 'How a model runs', href: 'learn/index.en.html#track-runs', stops: [{id: 'note-3333333333333333', title: 'KV cache', href: 'c.html'}]},
+    {id: 'runs', name: 'How a model runs', href: 'learn/index.html#track-runs', stops: [{id: 'note-3333333333333333', title: 'KV cache', href: 'c.html'}]},
     {id: 'broken'}
   ];
   const progress = hub.trackProgress(tracks, new Set([NOTE_A]));

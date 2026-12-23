@@ -68,7 +68,7 @@ class CollaborationTests(unittest.TestCase):
             panels.append(collaboration.page_panel(page, self.config, self.repo))
         url = collaboration.discussion_url(self.repo, "evaluation", "07-evaluation/README.md")
         self.assertTrue(all(url in panel for panel in panels))
-        self.assertIn("community/index.en.html", panels[1])
+        self.assertIn("community/index.html", panels[1])
         self.assertIn("data-page-feedback", panels[0])
         self.assertIn('<p class="pf-heading">这页有问题？</p>', panels[0])
         self.assertIn('<p class="pf-heading">Something off on this page?</p>', panels[1])

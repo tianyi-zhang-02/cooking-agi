@@ -45,7 +45,7 @@ python3 -m pip install -r site/requirements.txt
 python3 site/build.py
 npm ci --prefix services/notes --ignore-scripts
 node services/notes/cli.mjs search "GQA" --lang zh --limit 2
-node services/notes/cli.mjs read "00-foundations/model-families/llama.html#gqa-cache"
+node services/notes/cli.mjs read "00-foundations/model-families/llama.zh.html#gqa-cache"
 ```
 
 `search` 返回摘录、小节 ID 和原文链接。把 ID 传给 `read`，可以查看索引里的段落和代码。图、交互实验和原始公式排版请点原文。加 `--json` 方便脚本读取；`read --json` 还会给出前后小节和相关笔记。

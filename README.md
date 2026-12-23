@@ -4,14 +4,14 @@
 
 **Bilingual notes on ML and language models.** Work out a gradient by hand or follow a token through a Transformer.
 
-<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">Read in Chinese →</a> &nbsp;·&nbsp; <a href="README.zh.md">中文 README</a></p>
+<p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/?lang=en">Read in English →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">Read in Chinese →</a> &nbsp;·&nbsp; <a href="README.zh.md">中文 README</a></p>
 
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
 
-Free to read, no sign-up. Progress stays in your browser. Export a backup from [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.en.html) before switching devices.
+Free to read, no sign-up. Progress stays in your browser. Export a backup from [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html) before switching devices.
 
 **Watch** for updates · [Follow the author](https://github.com/tianyi-zhang-02) · <a href="#contributors">Contributors</a> · <a href="CONTRIBUTING.md#english">Contribute</a>
 
@@ -27,12 +27,12 @@ Free to read, no sign-up. Progress stays in your browser. Export a backup from [
 
 | Goal | Where to start |
 | --- | --- |
-| Interview prep | [Self-check](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.en.html): explain Q, K and V, then pick a set for your role. |
-| First steps in ML | [Train a tiny model](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.en.html): change one weight and see what happens to the error. |
-| One topic in depth | [Transformer architecture](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.en.html): start with the core notes, then dig into the math. |
-| Historical context | [Tech timeline](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.en.html): follow a branch such as chips or networking. |
+| Interview prep | [Self-check](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.html): explain Q, K and V, then pick a set for your role. |
+| First steps in ML | [Train a tiny model](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.html): change one weight and see what happens to the error. |
+| One topic in depth | [Transformer architecture](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.html): start with the core notes, then dig into the math. |
+| Historical context | [Tech timeline](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.html): follow a branch such as chips or networking. |
 
-[All learning routes](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.en.html#tracks) · <a href="#changelog">Recent updates</a>
+[All learning routes](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.html#tracks) · <a href="#changelog">Recent updates</a>
 
 <span id="_2"></span>
 
@@ -41,17 +41,17 @@ Free to read, no sign-up. Progress stays in your browser. Export a backup from [
 <details markdown="1">
 <summary>Browse topics and individual notes</summary>
 
-<a href="https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.en.html"><picture><source media="(prefers-color-scheme: dark)" srcset="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-en-dark.svg"><img src="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-en-light.svg" width="100%" alt="What the notes are checked and illustrated with, topics by area, and what is being worked on now and next; updated on every deploy"></picture></a>
+<a href="https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.html"><picture><source media="(prefers-color-scheme: dark)" srcset="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-en-dark.svg"><img src="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-overview-en-light.svg" width="100%" alt="What the notes are checked and illustrated with, topics by area, and what is being worked on now and next; updated on every deploy"></picture></a>
 
-- **How models work:** [Transformer walkthrough](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/transformer-lab.en.html) · [BERT](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/bert.en.html) · [CLIP and multimodal learning](https://tianyi-zhang-02.github.io/cooking-agi/03-multimodal-learning/clip.en.html)
-- **How models learn:** [Training basics](https://tianyi-zhang-02.github.io/cooking-agi/learn/pretraining/index.en.html) · [Deep RL](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/deep-rl/index.en.html) · [Post-training](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/index.en.html) · [LLM-as-a-Judge](https://tianyi-zhang-02.github.io/cooking-agi/07-evaluation/llm-as-a-judge/index.en.html)
-- **How models get used:** [Inference](https://tianyi-zhang-02.github.io/cooking-agi/learn/inference/index.en.html) · [Search and retrieval](https://tianyi-zhang-02.github.io/cooking-agi/04-search/index.en.html) · [Agents and tools](https://tianyi-zhang-02.github.io/cooking-agi/10-agents/index.en.html)
-- **What's moving:** [Frontier watch](https://tianyi-zhang-02.github.io/cooking-agi/11-frontier/index.en.html) · [AI infrastructure](https://tianyi-zhang-02.github.io/cooking-agi/12-infra/index.en.html) · [Perception, robots and driving](https://tianyi-zhang-02.github.io/cooking-agi/13-embodied/index.en.html)
-- **Building and running models:** [From formulas to code](https://tianyi-zhang-02.github.io/cooking-agi/learn/ml-exercises/index.en.html) · [An ML system in production](https://tianyi-zhang-02.github.io/cooking-agi/14-production-ml-and-recs/ml-system/index.en.html) · [Inside the runtime](https://tianyi-zhang-02.github.io/cooking-agi/06-systems/mlsys-llmsys-map.en.html) · [System design](https://tianyi-zhang-02.github.io/cooking-agi/learn/system-design/index.en.html)
+- **How models work:** [Transformer walkthrough](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/transformer-lab.html) · [BERT](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/bert.html) · [CLIP and multimodal learning](https://tianyi-zhang-02.github.io/cooking-agi/03-multimodal-learning/clip.html)
+- **How models learn:** [Training basics](https://tianyi-zhang-02.github.io/cooking-agi/learn/pretraining/index.html) · [Deep RL](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/deep-rl/index.html) · [Post-training](https://tianyi-zhang-02.github.io/cooking-agi/05-post-training/index.html) · [LLM-as-a-Judge](https://tianyi-zhang-02.github.io/cooking-agi/07-evaluation/llm-as-a-judge/index.html)
+- **How models get used:** [Inference](https://tianyi-zhang-02.github.io/cooking-agi/learn/inference/index.html) · [Search and retrieval](https://tianyi-zhang-02.github.io/cooking-agi/04-search/index.html) · [Agents and tools](https://tianyi-zhang-02.github.io/cooking-agi/10-agents/index.html)
+- **What's moving:** [Frontier watch](https://tianyi-zhang-02.github.io/cooking-agi/11-frontier/index.html) · [AI infrastructure](https://tianyi-zhang-02.github.io/cooking-agi/12-infra/index.html) · [Perception, robots and driving](https://tianyi-zhang-02.github.io/cooking-agi/13-embodied/index.html)
+- **Building and running models:** [From formulas to code](https://tianyi-zhang-02.github.io/cooking-agi/learn/ml-exercises/index.html) · [An ML system in production](https://tianyi-zhang-02.github.io/cooking-agi/14-production-ml-and-recs/ml-system/index.html) · [Inside the runtime](https://tianyi-zhang-02.github.io/cooking-agi/06-systems/mlsys-llmsys-map.html) · [System design](https://tianyi-zhang-02.github.io/cooking-agi/learn/system-design/index.html)
 
 </details>
 
-[Coverage](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.en.html) · [Roadmap](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.en.html) · [Updates and reading history](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.en.html)
+[Coverage](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.html) · [Roadmap](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.html) · [Updates and reading history](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.html)
 
 <span id="contributors"></span>
 
@@ -120,7 +120,7 @@ It takes time to piece together a lecture, a paper and a working example. We put
 
 ## Changelog
 
-Practice the [interview essentials](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.en.html#practice-core) or [choose a role](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.en.html#practice-focus). Try the [interactive normalization example](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/normalization.en.html#sketch-norm) to compare what changes across axes.
+Practice the [interview essentials](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.html#practice-core) or [choose a role](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.html#practice-focus). Try the [interactive normalization example](https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/core/normalization.html#sketch-norm) to compare what changes across axes.
 
 <details markdown="1">
 <summary>Selected updates, newest first</summary>

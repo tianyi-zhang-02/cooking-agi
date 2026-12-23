@@ -59,9 +59,9 @@ function mount(language = 'zh', prefix = '../') {
 }
 
 const index = [
-  {u: 'attention.html', t: '注意力', s: '基础', l: 'zh', h: [['', '', 'attention', '']]},
-  {u: 'attention.en.html', t: 'Attention', s: 'Core', l: 'en', h: [['', '', 'attention', '']]},
-  {u: 'clip.html', t: '<CLIP>', s: '多模态', l: 'zh', h: [['', '', 'images', ''], ['zero-shot', '零样本', 'zero shot images', '']]}
+  {u: 'attention.zh.html', t: '注意力', s: '基础', l: 'zh', h: [['', '', 'attention', '']]},
+  {u: 'attention.html', t: 'Attention', s: 'Core', l: 'en', h: [['', '', 'attention', '']]},
+  {u: 'clip.zh.html', t: '<CLIP>', s: '多模态', l: 'zh', h: [['', '', 'images', ''], ['zero-shot', '零样本', 'zero shot images', '']]}
 ];
 const tick = () => new Promise(resolve => setImmediate(resolve));
 // each language is its own file; answer a request with that language's notes
@@ -82,7 +82,7 @@ function answer(request, items = index) {
   answer(page.requests[0]);
   await tick();
   assert.equal(page.status.textContent, '1 篇笔记');
-  assert.equal(page.results.querySelectorAll('a')[0].href, '../clip.html');
+  assert.equal(page.results.querySelectorAll('a')[0].href, '../clip.zh.html');
   page.type('attention');
   await tick();
   page.scopes[1].click();
@@ -136,7 +136,7 @@ function answer(request, items = index) {
   answer(section.requests[0]);
   await tick();
   const sectionLink = section.results.querySelectorAll('a')[0];
-  assert.equal(sectionLink.href, '../clip.html#zero-shot');
+  assert.equal(sectionLink.href, '../clip.zh.html#zero-shot');
   assert.ok(sectionLink.children.some(child => child.className === 'note-search-section'));
   sectionLink.click();
   assert.equal(section.dialog.open, false);
@@ -171,7 +171,7 @@ function answer(request, items = index) {
       const links = homeSearch.results.querySelectorAll('a').map(link => link.href);
       assert.equal(links.length, 2);
       const base = 'https://example.org/cooking-agi/';
-      const current = new URL('chapter/'.repeat(prefix.split('../').length - 1) + 'note.html', base);
+      const current = new URL('chapter/'.repeat(prefix.split('../').length - 1) + 'note.zh.html', base);
       for (const href of links) {
         const target = new URL(href, current).href;
         assert.equal(entryDecision(target, base, 'zh').redirect, null, href);

@@ -151,8 +151,8 @@ class LanguageEntryTests(unittest.TestCase):
         return page, build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
 
     def test_home_cover_starts_one_way_and_names_the_language(self):
-        expected = {'en': ('learn/start-small.en.html', 'index.zh.html', 'topics/basics.en.html'),
-                    'zh': ('learn/start-small.html', 'index.html?lang=en', 'topics/basics.html')}
+        expected = {'en': ('learn/start-small.html', 'index.zh.html', 'topics/basics.html'),
+                    'zh': ('learn/start-small.zh.html', 'index.html?lang=en', 'topics/basics.zh.html')}
         for language, (first, other, topic) in expected.items():
             with self.subTest(language=language):
                 page, output = self.home_output(language)
@@ -173,7 +173,7 @@ class LanguageEntryTests(unittest.TestCase):
                                  [build.prep_progress.identifier(note) for note in build.topics.DATA['start']])
                 self.assertIn(f'href="{topic}"', output)
                 self.assertRegex(output, rf'class="lang-btn" href="{re.escape(other)}"')
-                self.assertIn('id="shelf-resume" href="my-reading' + ('.en' if language == 'en' else '') + '.html"', output)
+                self.assertIn('id="shelf-resume" href="my-reading' + ('' if language == 'en' else '.zh') + '.html"', output)
 
     def test_home_navigation_stays_in_its_language(self):
         for language in ['en', 'zh']:
@@ -256,7 +256,7 @@ class LanguageEntryTests(unittest.TestCase):
                 self.assertEqual(page.body.count('href="#recently-updated"'), 1)
                 self.assertNotIn('interview-coach" aria', page.body)
                 paths = re.findall(r'<li><a href="(topics/[^"]+\.html)">', page.body)
-                suffix = '.en.html' if language == 'en' else '.html'
+                suffix = '.html' if language == 'en' else '.zh.html'
                 self.assertEqual(paths, ['topics/' + topic + suffix for group in data['shelf'] for topic in group['topics']])
                 self.assertEqual(len(set(paths)), len(build.topic_tree()))
                 items = data['updates']['item']
@@ -278,16 +278,124 @@ class LanguageEntryTests(unittest.TestCase):
             ids = {attrs['id'] for tag, attrs in Elements(home.body).elements if 'id' in attrs}
             self.assertTrue(set(build.HOME_LEGACY_IDS) <= ids)
 
-    def test_existing_articles_keep_their_urls(self):
-        for language, suffix in [('zh', ''), ('en', '.en')]:
+    def test_every_published_address_still_opens(self):
+        # English owns the plain address and Chinese is X.zh.html; sources stay X.md (zh) and X.en.md (en)
+        for language, suffix in [('zh', '.zh'), ('en', '')]:
             self.assertEqual(build.BY_SRC['14-production-ml-and-recs/ranking-system.md'][language].url,
                              f'14-production-ml-and-recs/ranking-system{suffix}.html')
-            # the removed areas' pages forward to the closest note
-            self.assertEqual(self.nav['redirects'][f'interview/ai-roles-prep{suffix}.html'], f'learn/index{suffix}.html')
             self.assertEqual(build.BY_SRC['learn/README.md'][language].url, f'learn/index{suffix}.html')
+        for page in self.pages:
+            if page.kind != 'home':
+                self.assertTrue(page.url.endswith('.zh.html') == (page.lang == 'zh'), page.url)
+                self.assertFalse(page.url.endswith('.en.html'), page.url)
+        # every address the old scheme published is still a page or a redirect: X.html (Chinese
+        # then) is now the English page, and X.en.html (English then) redirects to it
+        redirects = build.redirect_map(self.nav, self.known)
+        for page in self.pages:
+            if page.kind == 'home':
+                continue
+            old = page.url.removesuffix('.zh.html') + '.html' if page.lang == 'zh' else page.url.removesuffix('.html') + '.en.html'
+            self.assertTrue(old in self.known or redirects.get(old) == page.url, old)
+        self.assertEqual(redirects['learn/index.en.html'], 'learn/index.html')
+        # the removed areas' pages forward to the closest note; an old plain address goes to the
+        # plain address, which follows the reader's saved choice, and an old English one to English
+        self.assertEqual(self.nav['redirects']['interview/ai-roles-prep.html'], 'learn/index.html')
+        self.assertEqual(self.nav['redirects']['interview/ai-roles-prep.en.html'], 'learn/index.html')
+        self.assertFalse(any(target.partition('#')[0].endswith('.en.html') for target in self.nav['redirects'].values()))
+
+    def test_old_addresses_redirect_to_the_right_edition(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(build, 'OUT', Path(folder)):
+            count = build.write_redirects(self.nav, self.known)
+            self.assertEqual(count, len(build.redirect_map(self.nav, self.known)))
+            stub = lambda old: (Path(folder) / old).read_text()
+            # an old English note: English for this visit, section kept, even in a browser that saved 中文
+            note = stub('04-search/rag-evidence.en.html')
+            self.assertIn('url=rag-evidence.html?lang=en"', note)
+            self.assertRegex(note, r'<script src="\.\./static/moved\.js\?v=[0-9a-f]{12}" data-moved-to="rag-evidence\.html\?lang=en"></script>')
+            self.assertNotIn('location.', note)        # no inline script: static/moved.js does the move
+            self.assertIn('data-moved-to="index.html#contributors"', stub('contributors.html'))
+            self.assertIn('url=index.html?lang=en"', stub('learn/index.en.html'))
+            self.assertIn('url=index.html?lang=en"', stub('index.en.html'))
+            # an old plain address that moved goes to the plain address, which follows a saved choice
+            self.assertIn('url=../learn/index.html"', stub('interview/ai-roles-prep.html'))
+            self.assertIn('url=../learn/index.html?lang=en"', stub('interview/ai-roles-prep.en.html'))
+            self.assertIn('url=index.html#contributors"', stub('contributors.html'))
+            self.assertIn('url=index.html?lang=en#contributors"', stub('contributors.en.html'))
+            for page in self.pages:
+                self.assertFalse((Path(folder) / page.url).exists(), page.url)   # stubs never replace a page
+            # search engines are pointed at the page itself: its full public address, without ?lang=en or a section
+            origin = self.nav['site']['origin']
+            canonical = lambda old: re.search(r'<link rel="canonical" href="([^"]+)">', stub(old)).group(1)
+            self.assertEqual(canonical('04-search/rag-evidence.en.html'), origin + '/04-search/rag-evidence.html')
+            self.assertEqual(canonical('index.en.html'), origin + '/')
+            self.assertEqual(canonical('learn/index.en.html'), origin + '/learn/index.html')
+            self.assertEqual(canonical('contributors.en.html'), origin + '/')
+            self.assertEqual(canonical('interview/ai-roles-prep.html'), origin + '/learn/index.html')
+            by_url = {page.url: page for page in self.pages}
+            for old, target in build.redirect_map(self.nav, self.known).items():
+                self.assertEqual(canonical(old), build.page_addresses(by_url[target.partition('#')[0]], origin)[0], old)
+        # a note with only a Chinese edition keeps its plain address too
+        self.assertEqual(build.redirect_map({}, {'index.html', 'index.zh.html', 'a/b.zh.html'}),
+                         {'index.en.html': 'index.html', 'a/b.html': 'a/b.zh.html'})
+        with self.assertRaises(ValueError):
+            build.redirect_map({'redirects': {'learn/index.html': 'index.html'}}, self.known)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the redirect script')
+    def test_an_old_address_keeps_the_readers_query_and_section(self):
+        """static/moved.js: the reader's query and #section come along, the target's own keys (?lang=en)
+        and its own section win, and it never leaves the site."""
+        site = 'https://example.org/cooking-agi/'
+        cases = [('rag-evidence.html?lang=en', '04-search/rag-evidence.en.html?view=lab&step=2#s',
+                  '04-search/rag-evidence.html?lang=en&view=lab&step=2#s'),
+                 ('rag-evidence.html?lang=en', '04-search/rag-evidence.en.html?lang=zh', '04-search/rag-evidence.html?lang=en'),
+                 ('index.html#contributors', 'contributors.html?from=share#old', 'index.html?from=share#contributors'),
+                 ('../learn/index.html', 'interview/ai-roles-prep.html?lang=zh#x', 'learn/index.html?lang=zh#x'),
+                 ('https://elsewhere.example/', 'index.en.html', None), ('//elsewhere.example/', 'index.en.html', None)]
+        script = ("const {movedTo} = require(process.argv[1]); const site = process.argv[2];"
+                  "process.stdout.write(JSON.stringify(JSON.parse(process.argv[3]).map(([target, old]) =>"
+                  " movedTo(target, new URL(old, site).href))));")
+        result = subprocess.run([shutil.which('node'), '-e', script, str(build.SITE / 'static/moved.js'), site,
+                                 json.dumps([case[:2] for case in cases])], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [case[2] and site + case[2] for case in cases])
+
+    def test_english_pages_name_their_chinese_edition_for_the_language_script(self):
+        editions = build.BY_SRC['04-search/rag-evidence.md']
+        for page in editions.values():
+            build.build_page(page, [], self.nav['site']['repo'], self.known)
+        outputs = {language: build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
+                   for language, page in editions.items()}
+        scripts = {language: next(attrs for tag, attrs in Elements(output).elements
+                                  if tag == 'script' and 'data-site-root' in attrs) for language, output in outputs.items()}
+        self.assertEqual(scripts['en']['data-zh-edition'], '../04-search/rag-evidence.zh.html')
+        chinese_only = scripts['en']['data-zh-anchors'].split()
+        english_ids = {attrs['id'] for tag, attrs in Elements(outputs['en']).elements if 'id' in attrs}
+        chinese_ids = {attrs['id'] for tag, attrs in Elements(editions['zh'].body).elements if 'id' in attrs}
+        self.assertIn('3-5', chinese_only)   # a Chinese heading slug the English page does not have
+        self.assertEqual(set(chinese_only), chinese_ids - english_ids)
+        self.assertNotIn('data-zh-edition', outputs['zh'])   # a .zh.html page never moves
+        self.assertNotIn('data-zh-anchors', outputs['zh'])
+        page, output = self.home_output('en')
+        home = next(attrs for tag, attrs in Elements(output).elements if tag == 'script' and 'data-site-root' in attrs)
+        self.assertEqual(home['data-zh-edition'], 'index.zh.html')
+
+    def test_links_from_chinese_pages_into_english_are_explicit(self):
+        page = build.BY_SRC['04-search/rag-evidence.md']['zh']
+        repo = self.nav['site']['repo']
+        self.assertEqual(build.rewrite_links('<a href="rag-evidence.en.md#x">EN</a>', page, repo, self.known),
+                         '<a href="rag-evidence.html?lang=en#x">EN</a>')
+        self.assertEqual(build.rewrite_links('<a href="index.md">目录</a>', page, repo, self.known),
+                         '<a href="index.zh.html">目录</a>')
+        english = build.BY_SRC['04-search/rag-evidence.md']['en']
+        self.assertEqual(build.rewrite_links('<a href="index.md">Index</a> <a href="../learn/">Learn</a>', english, repo, self.known),
+                         '<a href="index.html">Index</a> <a href="../learn/index.html">Learn</a>')
+        switch = dict(Elements(build.reading_controls_html(page)).elements[0][1])
+        self.assertEqual(switch['href'], '../04-search/rag-evidence.html?lang=en')
+        switch = dict(Elements(build.reading_controls_html(english)).elements[0][1])
+        self.assertEqual(switch['href'], '../04-search/rag-evidence.zh.html')
 
     def test_question_bank_links_to_foundations_in_its_language(self):
-        for language, suffix, label in [('zh', '', '基础与原理'), ('en', '.en', 'Foundations')]:
+        for language, suffix, label in [('zh', '.zh', '基础与原理'), ('en', '', 'Foundations')]:
             with self.subTest(language=language):
                 page = build.BY_SRC['learn/self-check.md'][language]
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
@@ -327,6 +435,29 @@ class LanguageEntryTests(unittest.TestCase):
         origin = self.nav['site']['origin']
         self.assertEqual(build.page_addresses(self.home['en'], origin)[0], origin + '/')
         self.assertEqual(build.page_addresses(self.home['zh'], origin)[0], origin + '/' + self.home['zh'].url)
+
+    def test_search_engines_see_english_at_the_plain_address_and_chinese_at_zh_html(self):
+        origin = self.nav['site']['origin']
+        for source, english, chinese in [('README.md', '', 'index.zh.html'),
+                                         ('learn/README.md', 'learn/index.html', 'learn/index.zh.html'),
+                                         ('04-search/rag-evidence.md', '04-search/rag-evidence.html', '04-search/rag-evidence.zh.html'),
+                                         ('learn/plans/core-75.md', 'learn/plans/core-75.html', 'learn/plans/core-75.zh.html')]:
+            with self.subTest(source=source):
+                editions = [('en', f'{origin}/{english}'), ('zh-Hans', f'{origin}/{chinese}'), ('x-default', f'{origin}/{english}')]
+                self.assertEqual(build.page_addresses(build.BY_SRC[source]['en'], origin), (f'{origin}/{english}', editions))
+                self.assertEqual(build.page_addresses(build.BY_SRC[source]['zh'], origin), (f'{origin}/{chinese}', editions))
+
+    def test_top_bar_places_open_the_page_language_edition(self):
+        for language, ending in (('en', r'(?<!\.zh)\.html'), ('zh', r'\.zh\.html')):
+            page = build.BY_SRC['04-search/rag-evidence.md'][language]
+            places = re.findall(r'href="([^"#?]+)', build.tabs_html(page) + build.reading_button_html(page))
+            self.assertEqual([re.sub(r'^\.\./', '', href) for href in places],
+                             [f'learn/plans/index{"" if language == "en" else ".zh"}.html',
+                              f'topics/index{"" if language == "en" else ".zh"}.html',
+                              f'learn/self-check{"" if language == "en" else ".zh"}.html',
+                              f'my-reading{"" if language == "en" else ".zh"}.html'])
+            for href in places:
+                self.assertRegex(href, ending + '$')
 
     def test_every_pair_names_both_editions_with_english_as_default(self):
         origin, paired = self.nav['site']['origin'], 0
@@ -411,7 +542,8 @@ class LanguageEntryTests(unittest.TestCase):
             build.write_redirects({'redirects': {'index.en.html': 'index.html'}}, self.known)
             output = (Path(folder) / 'index.en.html').read_text()
             self.assertIn('url=index.html?lang=en', output)
-            self.assertIn('location.hash', output)
+            # a target without a section: static/moved.js keeps the reader's #section (and query)
+            self.assertIn('data-moved-to="index.html?lang=en"', output)
             self.assertIn('href="index.html?lang=en"', output)
 
     def test_redirect_to_a_home_section_keeps_language_and_drops_old_anchor(self):
@@ -424,8 +556,11 @@ class LanguageEntryTests(unittest.TestCase):
             chinese = (Path(folder) / 'community/old.html').read_text()
             self.assertIn('url=../index.html?lang=en#contributors', english)
             self.assertIn('url=../index.zh.html#contributors', chinese)
+            # the target names its section, which static/moved.js keeps over the old page's anchor
+            self.assertIn('data-moved-to="../index.html?lang=en#contributors"', english)
+            self.assertIn('data-moved-to="../index.zh.html#contributors"', chinese)
             for output in (english, chinese):
-                self.assertNotIn('location.hash', output)
+                self.assertNotIn('location.', output)
             with self.assertRaises(ValueError):
                 build.write_redirects({'redirects': {'old.html': 'missing.html#contributors'}}, self.known)
 
@@ -436,13 +571,25 @@ class LanguageEntryTests(unittest.TestCase):
         self.assertGreater(paritycheck.shape(chinese)['h2'], 3)
         self.assertIn('main README', (build.ROOT / 'README.en.md').read_text())
 
+    def test_readmes_link_the_plain_english_and_marked_chinese_addresses(self):
+        site = 'https://tianyi-zhang-02.github.io/cooking-agi/'
+        for filename in ['README.md', 'README.zh.md', 'README.en.md', 'LICENSE.md']:
+            self.assertNotIn('.en.html', (build.ROOT / filename).read_text(), filename)
+        # a link that names a language opens that language, even in a browser that saved the other one
+        for filename in ['README.md', 'README.zh.md']:
+            self.assertIn(f'<a href="{site}?lang=en">Read in English →</a>', (build.ROOT / filename).read_text())
+        chinese = re.findall(re.escape(site) + r'([\w./-]+\.html)', (build.ROOT / 'README.zh.md').read_text())
+        self.assertGreater(len(chinese), 20)
+        self.assertTrue(all(path.endswith('.zh.html') for path in chinese), chinese)
+        self.assertIn(f'[Read the notes]({site})', (build.ROOT / 'README.en.md').read_text())
+
     def test_readmes_offer_the_same_routes(self):
         routes = {}
         site = 'https://tianyi-zhang-02.github.io/cooking-agi/'
         for language, filename in [('en', 'README.md'), ('zh', 'README.zh.md')]:
             text = (build.ROOT / filename).read_text()
             route_section = re.split(r'(?m)^## ', text)[1]
-            suffix = '.en.html' if language == 'en' else '.html'
+            suffix = '.html' if language == 'en' else '.zh.html'
             entry_links = re.findall(r'\]\(([^)]+)\)', route_section)
             self.assertEqual(set(entry_links), {site + path + suffix + fragment for path, fragment in [
                 ('learn/start-small', ''), ('learn/self-check', ''), ('topics/transformer', ''),
@@ -455,7 +602,7 @@ class LanguageEntryTests(unittest.TestCase):
                      if not target.startswith(('https:', 'http:', '#'))}
             for target in local:
                 self.assertTrue((build.ROOT / target).is_file(), target)
-            site_routes = {target.replace('.en.html', '.html') for target in online}
+            site_routes = {target.replace('.zh.html', '.html') for target in online}
             self.assertIn('learn/coverage.html', site_routes)
             source_links = {target.replace('.en.md', '.md') for target in local
                             if target not in {'README.md', 'README.zh.md'}}
@@ -468,7 +615,7 @@ class LanguageEntryTests(unittest.TestCase):
             build.build_page(page, [], self.nav['site']['repo'], self.known)
             links = {attrs['href'] for tag, attrs in Elements(page.body).elements
                      if tag == 'a' and 'href' in attrs}
-            suffix = '.en.html' if language == 'en' else '.html'
+            suffix = '.html' if language == 'en' else '.zh.html'
             output = build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
             links |= {attrs['href'] for tag, attrs in Elements(output).elements if tag == 'a' and 'href' in attrs}
             # the track map left the top bar on 2026-12-02 (topics, core notes first, are the reading order)

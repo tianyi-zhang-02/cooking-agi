@@ -12,7 +12,8 @@ const examples = [
 async function compare(page, suffix, mobile) {
   for (const [note, kind, results] of examples) {
     const selector = '#sketch-' + kind;
-    await page.goto(new URL('00-foundations/' + note + suffix + '.html' + selector, base).href);
+    // each comparison ends on the language switch, which saves the other language; ?lang=en opens English regardless
+    await page.goto(new URL('00-foundations/' + note + (suffix ? '.zh.html' : '.html?lang=en') + selector, base).href);
     const figure = page.locator(selector);
     await figure.waitFor();
     const buttons = figure.getByRole('button');
@@ -24,7 +25,7 @@ async function compare(page, suffix, mobile) {
       assert.equal(await button.getAttribute('aria-pressed'), 'true');
       assert.equal(await figure.locator('[aria-pressed=true]').count(), 1);
       assert.ok((await figure.locator('.plot-body').innerText()).includes(results[index]), kind);
-      assert.equal(/[\u4e00-\u9fff]/.test(await figure.innerText()), !suffix);
+      assert.equal(/[\u4e00-\u9fff]/.test(await figure.innerText()), Boolean(suffix));
       assert.ok(await figure.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
       if (kind === 'slots') {
         assert.equal(await figure.locator('.plot-slot-row .plot-negative').count(), [2, 0, 0][index]);
@@ -42,7 +43,8 @@ async function compare(page, suffix, mobile) {
     const centerY = switcher.y + switcher.height / 2;
     if (mobile) await page.touchscreen.tap(centerX, centerY);
     else await page.mouse.click(centerX, centerY);
-    const translated = '00-foundations/' + note + (suffix ? '' : '.en') + '.html' + selector;
+    // the Chinese page's switch says ?lang=en, so a browser that saved 中文 still gets English
+    const translated = '00-foundations/' + note + (suffix ? '.html?lang=en' : '.zh.html') + selector;
     await page.waitForURL(new URL(translated, base).href, {timeout: 5000});
     await page.waitForFunction(id => {
       const plot = document.querySelector(id);
@@ -64,7 +66,7 @@ async function compare(page, suffix, mobile) {
       try {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
-        for (const suffix of ['', '.en']) await compare(page, suffix, mobile);
+        for (const suffix of ['.zh', '']) await compare(page, suffix, mobile);
         assert.deepEqual(errors, []);
         console.log(width, 'bilingual comparisons OK');
       } finally { await page.close(); }

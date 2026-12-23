@@ -153,7 +153,7 @@ class LocalizedFigureTests(unittest.TestCase):
                         self.assertEqual("static/method-map.css" in output, expected)
 
     def test_local_diagram_versions_follow_content_not_build_time(self):
-        page = SimpleNamespace(lang="zh", out_rel=Path("00-foundations/core/normalization.html"))
+        page = SimpleNamespace(lang="zh", out_rel=Path("00-foundations/core/normalization.zh.html"))
         image = '<img src="../assets/norm-axes.svg?size=large&amp;v=old#figure-title">'
         digest = hashlib.sha256((ROOT / "00-foundations/assets/norm-axes.svg").read_bytes()).hexdigest()[:12]
         expected = f'<img src="../assets/norm-axes.svg?size=large&amp;v={digest}#figure-title">'

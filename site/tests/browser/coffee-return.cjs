@@ -5,7 +5,7 @@ async function check(browser, base, mobile, english) {
   const context = await browser.newContext(mobile ? devices['Pixel 7'] : {viewport: {width: 1390, height: 900}});
   try {
     const page = await context.newPage();
-    const suffix = english ? '.en.html' : '.html';
+    const suffix = english ? '.html' : '.zh.html';
     const url = new URL('00-foundations/core/multi-head-attention' + suffix + '#coffee-receipt', base);
     const receipt = page.locator('.coffee-slip');
     const anchor = page.locator('#coffee-receipt');

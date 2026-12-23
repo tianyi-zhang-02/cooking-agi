@@ -53,10 +53,10 @@ async function checkQuantization(page, suffix) {
     for (const width of [320, 390]) {
       const page = await browser.newPage({...devices['Pixel 7'], viewport:{width,height:844}, reducedMotion:'reduce'});
       try {
-        for (const suffix of ['', '.en']) {
+        for (const suffix of ['.zh', '']) {
           await checkBlip(page, suffix);
           await checkQuantization(page, suffix);
-          console.log(width + 'px ' + (suffix || 'zh') + ': BLIP diagrams, quantization formulas and tables OK');
+          console.log(width + 'px ' + (suffix ? 'zh' : 'en') + ': BLIP diagrams, quantization formulas and tables OK');
         }
       } finally { await page.close(); }
     }

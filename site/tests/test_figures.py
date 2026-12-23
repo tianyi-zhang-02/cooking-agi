@@ -74,10 +74,10 @@ class FigureRegistryTests(unittest.TestCase):
         if not site.exists():
             self.skipTest("build the site first")
         counts = {}
-        def language_of(path):   # the English home is index.html, the Chinese one index.zh.html
-            if path == site / "index.html":
-                return "en"
-            return "en" if path.name.endswith(".en.html") else "zh"
+        def language_of(path):   # X.html is English, X.zh.html Chinese; old X.en.html addresses are redirects
+            if path.name.endswith(".en.html"):
+                return None
+            return "zh" if path.name.endswith(".zh.html") else "en"
 
         for language in ("zh", "en"):
             kinds = []

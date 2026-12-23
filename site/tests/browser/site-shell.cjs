@@ -19,7 +19,7 @@ const light = color => {           // relative brightness of an rgb()/rgba() col
 };
 
 async function desktop(browser, lang) {
-  const suffix = lang === 'en' ? '.en' : '';
+  const suffix = lang === 'en' ? '' : '.zh';
   const say = words[lang];
   const page = await browser.newPage({viewport: {width: 1360, height: 900}, reducedMotion: 'reduce'});
   const errors = [];
@@ -132,7 +132,7 @@ async function desktop(browser, lang) {
 }
 
 async function phone(browser, lang) {
-  const suffix = lang === 'en' ? '.en' : '';
+  const suffix = lang === 'en' ? '' : '.zh';
   const say = words[lang];
   const context = await browser.newContext({...devices['Pixel 7'], viewport: {width: 390, height: 844}, reducedMotion: 'reduce'});
   try {
@@ -172,7 +172,7 @@ async function dark(browser) {
   await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
   try {
     const page = await context.newPage();
-    await page.goto(note('.en'));
+    await page.goto(note(''));
     const colors = await page.evaluate(() => {
       const style = selector => getComputedStyle(document.querySelector(selector));
       return {page: style('body').backgroundColor, side: style('#side').backgroundColor, mine: style('.topbar .topbar-reading').color,
