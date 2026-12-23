@@ -59,7 +59,7 @@
 
 README 只负责介绍项目和给出几条阅读入口，不再维护另一份完整目录。完整的文章顺序仍由 `nav.toml` 生成。读者可在 `learn/coverage.md` / `.en.md` 看本轮改动与待补项；维护者用 `CONTENT_RELEASE_CHECKLIST.md` 核对发布条件，两者都不能把“有正文”写成“已全部验收”。
 
-- 仓库首页使用英文 `README.md`，中文介绍在 `README.zh.md`。网站的普通地址都是英文版：`/`、`X.html` 和文件夹地址（如 `learn/`）；中文版是 `X.zh.html`，中文首页是 `index.zh.html`。原来的英文地址 `X.en.html` 都保留为跳转，打开英文版。源文件不变：`X.md` 是中文，`X.en.md` 是英文。
+- 仓库首页使用英文 `README.md`，中文介绍在 `README.zh.md`。网站的普通地址都是英文版：`/`、`X.html` 和文件夹地址（如 `learn/`）；中文版是 `X.zh.html`，中文首页是 `index.zh.html`。原来的英文地址 `X.en.html` 都保留为跳转，打开英文版，地址里的参数和小节都带过去（`static/moved.js`；没有 JavaScript 时只带英文版地址）；跳转页的 canonical 是目标页的完整地址，不带 `?lang=en`。源文件不变：`X.md` 是中文，`X.en.md` 是英文。
 - 每页 `<head>` 写明自己的规范地址（canonical）；有另一种语言版本的页面再列出中英两版和 x-default（指向英文版），都由 `build.py` 的 `page_addresses()` 按页面记录算出，英文首页的规范地址是站点根 `/`。英文页的分享卡片是 `static/og.en.png`，中文页是 `static/og.png`，都由 `site/og_card.py` 生成后提交。
 - 地址不存在时，GitHub Pages 显示站内的 `404.html`：英文在前，附一行中文，链接都写绝对路径（`/cooking-agi/…`）。照 GitHub 文件名猜的地址（`README.en.html`、`X.md`、`X/README.md`）由 `static/not-found.js` 先确认目标页存在，再带过去；对应表只在这个文件里。
 - 首页的四条路线（MLE 面试、大模型面试、推理部署、从零学起）由 `<!-- widget:home -->` 生成。入口文案和对应的指南在 `site/home.toml` 的 `[[routes]]` 里配置。旧书签 `#start-here`、`#_1` 和 `#home-start-title` 仍指向入门入口。

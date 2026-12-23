@@ -43,6 +43,11 @@ async function check(browser, english, width) {
     const zip = await page.request.get(await page.locator('a[href$="model-labs.zip"]').first().evaluate(node=>node.href));
     assert.equal(zip.status(),200);
     assert.ok((await zip.body()).subarray(0,2).equals(Buffer.from('PK')));
+    // an old English address keeps the view it named: its query comes along with ?lang=en, for either reader
+    await page.goto(url('00-foundations/deep-dives/kv-cache-and-inference.en.html?view=lab&step=2&lang=zh'));
+    await page.waitForURL(address => address.pathname.endsWith('/kv-cache-and-inference.html'));
+    assert.equal(new URL(page.url()).search, '?lang=en&view=lab&step=2');
+    assert.equal(await page.evaluate(()=>document.documentElement.lang),'en');
     await page.goto(url('learn/index' + suffix + '#subject-system-design'));
     assert.equal(await page.locator('#subject-system-design').count(),1);
     assert.equal(await page.locator('#subject-system-design').evaluate(node=>node.tagName),'SECTION');

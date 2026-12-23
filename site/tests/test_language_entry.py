@@ -311,7 +311,9 @@ class LanguageEntryTests(unittest.TestCase):
             # an old English note: English for this visit, section kept, even in a browser that saved 中文
             note = stub('04-search/rag-evidence.en.html')
             self.assertIn('url=rag-evidence.html?lang=en"', note)
-            self.assertIn('location.replace("rag-evidence.html?lang=en" + location.hash)', note)
+            self.assertRegex(note, r'<script src="\.\./static/moved\.js\?v=[0-9a-f]{12}" data-moved-to="rag-evidence\.html\?lang=en"></script>')
+            self.assertNotIn('location.', note)        # no inline script: static/moved.js does the move
+            self.assertIn('data-moved-to="index.html#contributors"', stub('contributors.html'))
             self.assertIn('url=index.html?lang=en"', stub('learn/index.en.html'))
             self.assertIn('url=index.html?lang=en"', stub('index.en.html'))
             # an old plain address that moved goes to the plain address, which follows a saved choice
@@ -337,6 +339,25 @@ class LanguageEntryTests(unittest.TestCase):
                          {'index.en.html': 'index.html', 'a/b.html': 'a/b.zh.html'})
         with self.assertRaises(ValueError):
             build.redirect_map({'redirects': {'learn/index.html': 'index.html'}}, self.known)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the redirect script')
+    def test_an_old_address_keeps_the_readers_query_and_section(self):
+        """static/moved.js: the reader's query and #section come along, the target's own keys (?lang=en)
+        and its own section win, and it never leaves the site."""
+        site = 'https://example.org/cooking-agi/'
+        cases = [('rag-evidence.html?lang=en', '04-search/rag-evidence.en.html?view=lab&step=2#s',
+                  '04-search/rag-evidence.html?lang=en&view=lab&step=2#s'),
+                 ('rag-evidence.html?lang=en', '04-search/rag-evidence.en.html?lang=zh', '04-search/rag-evidence.html?lang=en'),
+                 ('index.html#contributors', 'contributors.html?from=share#old', 'index.html?from=share#contributors'),
+                 ('../learn/index.html', 'interview/ai-roles-prep.html?lang=zh#x', 'learn/index.html?lang=zh#x'),
+                 ('https://elsewhere.example/', 'index.en.html', None), ('//elsewhere.example/', 'index.en.html', None)]
+        script = ("const {movedTo} = require(process.argv[1]); const site = process.argv[2];"
+                  "process.stdout.write(JSON.stringify(JSON.parse(process.argv[3]).map(([target, old]) =>"
+                  " movedTo(target, new URL(old, site).href))));")
+        result = subprocess.run([shutil.which('node'), '-e', script, str(build.SITE / 'static/moved.js'), site,
+                                 json.dumps([case[:2] for case in cases])], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [case[2] and site + case[2] for case in cases])
 
     def test_english_pages_name_their_chinese_edition_for_the_language_script(self):
         editions = build.BY_SRC['04-search/rag-evidence.md']
@@ -521,7 +542,8 @@ class LanguageEntryTests(unittest.TestCase):
             build.write_redirects({'redirects': {'index.en.html': 'index.html'}}, self.known)
             output = (Path(folder) / 'index.en.html').read_text()
             self.assertIn('url=index.html?lang=en', output)
-            self.assertIn('location.hash', output)
+            # a target without a section: static/moved.js keeps the reader's #section (and query)
+            self.assertIn('data-moved-to="index.html?lang=en"', output)
             self.assertIn('href="index.html?lang=en"', output)
 
     def test_redirect_to_a_home_section_keeps_language_and_drops_old_anchor(self):
@@ -534,8 +556,11 @@ class LanguageEntryTests(unittest.TestCase):
             chinese = (Path(folder) / 'community/old.html').read_text()
             self.assertIn('url=../index.html?lang=en#contributors', english)
             self.assertIn('url=../index.zh.html#contributors', chinese)
+            # the target names its section, which static/moved.js keeps over the old page's anchor
+            self.assertIn('data-moved-to="../index.html?lang=en#contributors"', english)
+            self.assertIn('data-moved-to="../index.zh.html#contributors"', chinese)
             for output in (english, chinese):
-                self.assertNotIn('location.hash', output)
+                self.assertNotIn('location.', output)
             with self.assertRaises(ValueError):
                 build.write_redirects({'redirects': {'old.html': 'missing.html#contributors'}}, self.known)
 

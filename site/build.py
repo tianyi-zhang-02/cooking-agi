@@ -2200,11 +2200,14 @@ def write_redirects(nav, known):
     A target may name a section (`index.html#contributors`); the old page's own
     anchors mean nothing there, so only a target without one keeps the reader's hash.
     An old English address (X.en.html) opens its target with ?lang=en: English for that visit,
-    even in a browser that saved 中文. The canonical is the target's own public address
-    (page_addresses: absolute, no ?lang=en, no #section), so search engines credit the page itself."""
+    even in a browser that saved 中文. static/moved.js also carries the reader's own query
+    (?view=lab&step=2), the target's own keys first; without JavaScript the meta refresh opens
+    the target as written. The canonical is the target's own public address (page_addresses:
+    absolute, no ?lang=en, no #section), so search engines credit the page itself."""
     redirects = redirect_map(nav, known)
     origin = nav.get("site", {}).get("origin", "").rstrip("/")
     records = {page.url: page for pair in BY_SRC.values() for page in pair.values() if page}
+    moved = f"static/moved.js?v={asset_version('moved.js')}"
     for old_url, target_url in redirects.items():
         target_page, _, fragment = target_url.partition("#")
         if target_page not in known:
@@ -2218,13 +2221,13 @@ def write_redirects(nav, known):
         if fragment:
             relative_target += f"#{fragment}"
         escaped_target = html.escape(relative_target, quote=True)
-        script_target = json.dumps(relative_target) + ("" if fragment else " + location.hash")
+        script = html.escape(os.path.relpath(moved, old_path.parent).replace(os.sep, "/"), quote=True)
         page = f"""<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url={escaped_target}">
 <link rel="canonical" href="{html.escape(canonical, quote=True)}">
 <title>Moved</title>
-<script>location.replace({script_target})</script>
+<script src="{script}" data-moved-to="{escaped_target}"></script>
 <p>This page moved to <a href="{escaped_target}">{escaped_target}</a>.</p>
 """
         dest = OUT / old_path
