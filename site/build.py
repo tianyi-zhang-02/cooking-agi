@@ -3648,9 +3648,6 @@ def assemble(page, sections, nav, built, template):
     html_lang = "zh-Hans" if zh else "en"
     site_title = site["title_zh" if zh else "title_en"]
     document_title = site_title if page.kind == "home" else f"{page.title} · {site_title}"
-    sib = getattr(page, "sibling", None)
-    lang_href = page.rel(sib.url) if sib else "#"
-    lang_cls = "" if sib else " disabled"
     prefix = "../" * page.depth
     origin = site.get("origin", "").rstrip("/")
     canonical = f"{origin}/{page.url}" if origin else page.url
@@ -3786,9 +3783,6 @@ def assemble(page, sections, nav, built, template):
             .replace("{{search_current}}", "中文笔记" if zh else "English")
             .replace("{{search_all}}", "中英一起搜" if zh else "EN + ZH")
             .replace("{{search_hint}}", "↑ ↓ 选择 · Enter 打开 · Esc 关闭" if zh else "↑ ↓ navigate · Enter open · Esc close")
-            .replace("{{lang_href}}", lang_href)
-            .replace("{{lang_cls}}", lang_cls)
-            .replace("{{lang_label}}", "EN" if zh else "中文")
             .replace("{{reading_controls}}", reading_controls_html(page))
             .replace("{{repo}}", site["repo"])
             .replace("{{content}}", content)

@@ -317,6 +317,12 @@ class LanguageEntryTests(unittest.TestCase):
                 if tag == 'a' and not href.startswith('#') and target.netloc == 'example.org' and target.path == '/index.html':
                     self.assertIn('lang=en', target.query, href)
 
+    def test_language_switch_line_in_a_source_is_not_shown(self):
+        for page in build.BY_SRC['learn/ml-exercises/projects.md'].values():
+            build.build_page(page, [], self.nav['site']['repo'], self.known)
+            first = re.search(r'<p>(.*?)</p>', page.body, re.S).group(1)
+            self.assertFalse('English' in first and '中文' in first, first)
+
     def test_github_source_fallback_keeps_section_and_line_anchors(self):
         page = build.BY_SRC['learn/README.md']['en']
         for source, target in [
