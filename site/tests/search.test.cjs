@@ -405,6 +405,9 @@ test('a follow-up uses the previous sources, not the first global keyword hit', 
   assert.deepEqual(initial.parts.map(part => part.note.u), ['cache.en.html', 'decode.en.html']);
   assert.equal(initial.suggestion.id, 'cache_size');
   assert.equal(ask('How much memory?', initial).parts[0].anchor, 'cache_size');
+  // the study desk can follow a fact with a plain passage, which has no links in the graph
+  const woven = {...initial, parts: [initial.parts[0], {note: items[1], anchor: 'content', label: 'KV cache', text: 'Cached values'}]};
+  assert.equal(ask('How much memory?', woven).parts[0].anchor, 'cache_size');
   assert.equal(ask('unmatched-12345?', initial), null);
   assert.equal(ask('KV cache'), null);
   assert.equal(ask('KV cache vs unknown?'), null);

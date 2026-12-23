@@ -139,8 +139,19 @@
     for(let index=0;index+4<=shorter.length;index++)if(longer.includes(shorter.slice(index,index+4)))total++;
     return total>=shorter.length*.38;
   }
+  // a follow-up about a document that never reached the candidates
+  const missed=/漏|没进|没被(?:检索|召回|搜|找)到|没(?:检索|召回|搜|找)到|找不到|找不回|missing|left out|missed|never (?:made|reached|got|returned|retrieved)|not (?:retrieved|returned)|rescue|recover|bring (?:it |them )?back/i;
   function explainSearch({query,prior,find,say,put,line,finish}){
-    if(prior?.kind==='retrieval'&&/漏|没进|找不到|没找到|missing|left out|missed/i.test(query)){
+    if(prior?.kind==='rag'&&missed.test(query)&&/重排|候选|检索|召回|rerank|shortlist|candidate|retriev/i.test(query)){
+      const limit=find('hybrid-and-reranking',/^4/,/只能重排收到|only reorders/i);
+      const trace=find('hybrid-and-reranking',/^4/,/只有 D|only useful|only relevant|only D|if D/i);
+      if(!limit||!trace)return;
+      line(say('重排只能调整收到的候选。','A reranker can only reorder the candidates it receives.'),
+        say('新规要是一开始就没进候选，给其他文档打分再准也找不回它。先查新规有没有入库、哪一路检索能找到它、融合后在哪一步被截掉；哪一路都找不到，就要改查询或召回方式。','If the current rule never made the candidate list, perfect scores for the other documents cannot bring it back. Check whether the rule was indexed, which source returns it, and where the fused list was cut. If no source finds it, change the query or how candidates are retrieved.'),[put(limit),put(trace)]);
+      // no state: with it, any later "how" question would get the walkthrough's control experiment
+      return finish();
+    }
+    if(prior?.kind==='retrieval'&&missed.test(query)){
       const trace=find('hybrid-and-reranking',/^4/,/只有 D|only useful|only relevant|only D|if D/i);
       const merge=find('hybrid-and-reranking',/^3/,/融合器|Fusion/i);
       if(!trace||!merge)return;
