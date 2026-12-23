@@ -2,14 +2,14 @@
 
 <!-- repository-only -->
 
-**中英双语的机器学习与大模型笔记。** 从算一次梯度，到看懂一个 token 怎么生成。
+**中英双语的机器学习与大模型笔记。** 想把整个领域按顺序读一遍，就从[核心 75 篇](https://tianyi-zhang-02.github.io/cooking-agi/learn/plans/core-75.zh.html)开始；也可以从算一次梯度，读到看懂一个 token 怎么生成。
 
 <span id="si-学习笔记"></span>
 <span id="agi-学习笔记"></span>
 
 <p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">中文阅读 →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/?lang=en">Read in English →</a> &nbsp;·&nbsp; <a href="README.md">English README</a></p>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.zh.dark.svg"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></picture></a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.zh.dark.svg"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></picture></a></p>
 
 免费阅读，无需登录。进度保存在浏览器里，换设备前可在[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.zh.html)导出备份。
 
@@ -25,12 +25,13 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
+| 按顺序读完整个领域 | [核心 75 篇](https://tianyi-zhang-02.github.io/cooking-agi/learn/plans/core-75.zh.html)：15 节 75 篇，从第一次预测读到前沿，进度保存在浏览器里。 |
 | 准备面试 | [做自测](https://tianyi-zhang-02.github.io/cooking-agi/learn/self-check.zh.html)：先讲清 Q、K、V，再按岗位选题。 |
 | 第一次学 ML | [手算一步训练](https://tianyi-zhang-02.github.io/cooking-agi/learn/start-small.zh.html)：只改一个权重，看看误差怎么变。 |
 | 弄懂一个模型 | [Transformer 架构](https://tianyi-zhang-02.github.io/cooking-agi/topics/transformer.zh.html)：先读核心篇，再按需看推导。 |
 | 了解技术演进 | [技术编年史](https://tianyi-zhang-02.github.io/cooking-agi/learn/technology-timeline.zh.html)：沿着芯片或网络的分支读下去。 |
 
-[查看全部学习路线](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.zh.html#tracks) · <a href="#changelog">最近更新</a>
+[全部学习计划](https://tianyi-zhang-02.github.io/cooking-agi/learn/plans/index.zh.html) · [查看全部学习路线](https://tianyi-zhang-02.github.io/cooking-agi/learn/index.zh.html#tracks) · <a href="#changelog">最近更新</a>
 
 ## 内容一览
 
