@@ -244,7 +244,7 @@
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: var(--ember); }
 .crumb-sep { color: var(--faint); }
-:root:root .page-reading .prose .article-head h1 { margin: 14px 0 0; font-size: 40px; line-height: 1.15; font-weight: 600; letter-spacing: -.012em; }
+:root:root .page-reading .prose .article-head h1 { margin: 14px 0 0; font-size: 38px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
 :root:root .page-reading:lang(zh) .prose .article-head h1 { line-height: 1.3; letter-spacing: 0; }
 .head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 16px; color: var(--muted); font-size: 13.5px; }
 .head-meta .note-tools { display: flex; align-items: center; gap: 12px; margin: 0 0 0 auto; padding: 0; border: 0; }
@@ -268,12 +268,12 @@
 :root:root .page-turn-context a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); text-decoration: none; }
 :root:root .page-turn-context a span { color: var(--muted); }
 
-/* ---------------------------------------------------------------- the contents rail */
-:root:root .rail .rail-title { display: block; margin: 0 0 10px; color: var(--faint); font: 400 12px/1.5 var(--body); text-transform: none; letter-spacing: 0; }
-:root:root .rail .toc ul { border-left: 1px solid var(--rule); margin: 0; padding: 0; }
-:root:root .rail .toc li a { display: block; margin-left: -1px; padding: 5px 0 5px 12px; border-left: 2px solid transparent; color: var(--muted); font-size: 13px; line-height: 1.5; font-weight: 400; text-decoration: none; }
+/* ---------------------------------------------------------------- the contents rail: "On this page", headings only */
+:root:root .rail .rail-title { display: block; margin: 0 0 10px; color: var(--ink); font: 600 12.5px/1.5 var(--body); text-transform: none; letter-spacing: 0; }
+:root:root .rail .toc ul { border-left: 1px solid var(--rule-soft); margin: 0; padding: 0; }
+:root:root .rail .toc li a { display: block; margin-left: -1px; padding: 4px 0 4px 12px; border-left: 1.5px solid transparent; color: var(--muted); font-size: 13px; line-height: 1.5; font-weight: 400; text-decoration: none; }
 :root:root .rail .toc li a:hover { color: var(--ink); }
-:root:root .rail .toc li a.active { color: var(--ink); border-left-color: var(--reading-accent, var(--ember)); font-weight: 500; }
+:root:root .rail .toc li a.active { color: var(--ember); border-left-color: var(--ember); font-weight: 500; }
 
 /* ---------------------------------------------------------------- topic pages */
 .topic-index { margin-top: 18px; }
@@ -820,17 +820,10 @@
 :root:root .page-reading .article-body strong { padding: 0 1px; background: linear-gradient(transparent 60%, var(--key-mark) 60%); color: var(--ink); }
 :root:root .page-reading .article-body :is(th, td, summary, h2, h3, h4, a, figure, .method-map, .widget-body, .sec-line) strong { padding: 0; background: none; }
 
-:root:root .page-reading .article-body { counter-reset: sec; }
 :root:root .page-reading .prose .article-body > h2 { padding-top: 26px; border-top: 1px solid var(--rule); }
 :root:root .page-reading .prose .article-body > h2:first-child { margin-top: 0; border-top: 0; }
 :root:root .page-reading .prose .article-body > p:first-child:has(> span[id]:only-child:empty):has(+ h2) { margin: 0; }
 :root:root .page-reading .prose .article-body > p:first-child:has(> span[id]:only-child:empty) + h2 { margin-top: 0; border-top: 0; }
-:root:root .page-reading .prose .article-body > h2:not(.sec-ref) { counter-increment: sec; }
-:root:root .page-reading .prose .article-body > h2:not(.sec-ref)::before {
-  content: counter(sec, decimal-leading-zero); display: block; position: static; width: auto; height: auto; margin: 0 0 4px;
-  border: 0; background: none; color: var(--faint); font: 600 13px var(--body); font-variant-numeric: tabular-nums; letter-spacing: .02em;
-}
-:root:root .page-reading .prose .article-body > h2:not(.sec-ref):only-of-type::before { content: none; }
 :root:root .page-reading .prose .article-body p.sec-line {
   margin: -4px 0 22px; padding: 14px 18px; border-left: 0; border-radius: 12px;
   background: var(--panel); color: var(--ink); font-size: 17px; line-height: 1.7;
@@ -895,11 +888,11 @@
   :root:root .page-reading .prose .note-brief:has(.note-outline) .brief-answers { font-size:17px; }
 }
 
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a { display: block; padding-top: 6px; padding-bottom: 6px; }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line b { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a > span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a.active b { color: var(--ember); }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a.active > span { color: var(--ink-soft); }
+:root:root .mobile-toc li.has-line a { display: block; padding-top: 6px; padding-bottom: 6px; }
+:root:root .mobile-toc li.has-line b { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+:root:root .mobile-toc li.has-line a > span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+:root:root .mobile-toc li.has-line a.active b { color: var(--ember); }
+:root:root .mobile-toc li.has-line a.active > span { color: var(--ink-soft); }
 
 :root:root .page-retrieval-note .prose .article-head { padding-bottom: 0; }
 :root:root .page-retrieval-note .prose .retrieval-outline {
@@ -909,9 +902,6 @@
   min-height: 44px; align-content: center; padding-block: 8px;
 }
 :root:root .page-retrieval-note .retrieval-outline .note-brief { margin: 0 0 12px; }
-.rail-summary-option { display: flex; align-items: center; gap: 6px; min-height: 36px; margin-bottom: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
-.rail-summary-option input { margin: 0; accent-color: var(--ember); }
-:root:root .rail-inner:has(.rail-summary-option input:not(:checked)) .toc li.has-line a > span { display: none; }
 .retrieval-route-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .retrieval-route-bar a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; }
 :root:root .prose .retrieval-route-bar strong { background: none; font-size: 16px; }

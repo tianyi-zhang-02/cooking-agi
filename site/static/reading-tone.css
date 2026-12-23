@@ -44,7 +44,6 @@
 }
 :root:root:not([data-palette]) .lib-topic > details[open] > summary{color:var(--blue)}
 :root:root:not([data-palette]) .page-reading .mobile-toc summary{color:var(--blue)}
-:root:root:not([data-palette]) :is(.side-measure input,.rail input){accent-color:var(--blue)}
 :root:root:not([data-palette]) .page-reading .prose .article-head h1{color:var(--tone);text-wrap:balance}
 :root:root:not([data-palette]) .page-reading .prose .term-en{color:var(--soft-tone)}
 :root:root:not([data-palette]) .page-reading .prose .term{border-bottom-color:color-mix(in srgb,var(--soft-tone) 50%,transparent)}

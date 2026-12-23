@@ -41,12 +41,10 @@ async function check(browser, lang, mobile) {
     await checkWidth();
     await capture('attention');
     if (!mobile) {
-      const toggle = page.locator('.rail-summary-option input');
-      const line = page.locator('.rail .toc li.has-line a > span').first();
-      assert.equal(await line.isVisible(), false);
-      await toggle.check();
-      assert.ok(await line.isVisible());
-      await toggle.uncheck();
+      // the rail lists the section headings only, under "On this page"
+      assert.equal(await page.locator('.rail .rail-title').textContent(), lang === 'zh' ? '本页内容' : 'On this page');
+      assert.equal(await page.locator('.rail-summary-option, .rail .toc li.has-line').count(), 0);
+      assert.ok(await page.locator('.rail .toc a').count() > 3);
     }
     await page.goBack();
     await preview.locator('.desk-peek').waitFor();

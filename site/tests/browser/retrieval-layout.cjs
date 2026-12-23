@@ -57,17 +57,11 @@ async function checkArticle(page, suffix, phone) {
     assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
     console.log(page.viewportSize().width + 'px ' + (suffix || 'zh') + ': first BM25 score at ' + Math.round(box.y) + 'px');
   } else {
-    const toggle = page.getByRole('checkbox', {name:suffix ? 'Show section summaries' : '显示各节摘要'});
-    const heads = page.locator('.rail .toc li.has-line b');
-    const summaries = page.locator('.rail .toc li.has-line a > span');
-    assert.ok(await heads.first().isVisible());
-    assert.equal(await page.locator('.rail .toc li.has-line a > span:visible').count(), 0);
-    await toggle.focus();
-    await toggle.press('Space');
-    assert.ok(await summaries.first().isVisible());
-    await toggle.press('Space');
-    assert.equal(await summaries.first().isVisible(), false);
-    assert.ok(await heads.first().isVisible());
+    // the rail is "On this page": section headings only; the one-line summaries stay in the outline below the title
+    assert.equal(await page.locator('.rail .rail-title').textContent(), suffix ? 'On this page' : '本页内容');
+    assert.equal(await page.locator('.rail-summary-option, .rail .toc li.has-line').count(), 0);
+    assert.ok(await page.locator('.rail .toc a[href="#bm25-score"]').isVisible());
+    assert.ok(await outline.locator('li.has-line a[href="#bm25-score"] > span').count() > 0);
   }
   const summary = outline.locator('summary');
   await summary.focus();
@@ -99,7 +93,7 @@ async function checkArticle(page, suffix, phone) {
           await checkArticle(page, suffix, phone);
           await page.goto(url('03-multimodal-learning/clip', suffix));
           assert.equal(await page.locator('.retrieval-outline').count(), 0);
-          assert.equal(await page.locator('.rail-summary-option input').isChecked(), false);
+          assert.equal(await page.locator('.rail-summary-option').count(), 0);
           assert.equal(await page.locator('.rail .toc li.has-line a > span:visible').count(), 0);
         } finally { await context.close(); }
       }

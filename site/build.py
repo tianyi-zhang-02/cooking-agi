@@ -3359,11 +3359,12 @@ def toc_label(name):
     return head if len(head) >= 2 and head != name.strip() else name.strip()
 
 
-def toc_html(page):
-    """The page's contents: one line per section, by its short name (the full title on hover)."""
+def toc_html(page, lines=True):
+    """The page's contents: one line per section, by its short name (the full title on hover); with
+    `lines`, each section's one-line summary under it (the outlines). The right rail lists headings only."""
     if not page.toc:
         return ""
-    lines = glance_of(page).get("lines", {})
+    lines = glance_of(page).get("lines", {}) if lines else {}
     li = []
     for t in page.toc:
         short = toc_label(t["name"])
@@ -3936,14 +3937,10 @@ def assemble(page, sections, nav, built, template):
         page_class += " page-study-route"
     if has_route_lab:
         page_class += " page-route-focus"
-    rail_option = ""
     if is_retrieval_note(page):
         page_class += " page-retrieval-note"
     elif note_source(page) == "topics/agents.md":
         page_class += " page-retrieval-topic"
-    if page.toc and glance_of(page).get("lines"):
-        rail_option = (f'<label class="rail-summary-option"><input type="checkbox" autocomplete="off"> '
-                       f'{"显示各节摘要" if zh else "Show section summaries"}</label>')
     output = (template
             .replace("{{lang}}", html_lang)
             .replace("{{dir_class}}", "lang-zh" if zh else "lang-en")
@@ -3967,10 +3964,9 @@ def assemble(page, sections, nav, built, template):
             .replace("{{repo_link_label}}", "GitHub 仓库" if zh else "GitHub repository")
             .replace("{{hero}}", hero_html(page))
             .replace("{{tabs}}", tabs_html(page))
-            .replace("{{toc}}", toc_html(page))
-            .replace("{{rail_option}}", rail_option)
+            .replace("{{toc}}", toc_html(page, lines=False))
             .replace("{{mobile_toc}}", mobile_toc_html(page))
-            .replace("{{toc_label}}", ("本页要点" if zh else "Key points") if glance_of(page).get("lines") else ("本页目录" if zh else "On this page"))
+            .replace("{{toc_label}}", "本页内容" if zh else "On this page")
             .replace("{{skip_label}}", "跳到正文" if zh else "Skip to content")
             .replace("{{menu_label}}", "菜单" if zh else "Menu")
             .replace("{{menu_text}}", "菜单" if zh else "Menu")
