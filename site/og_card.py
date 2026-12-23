@@ -6,8 +6,8 @@ Run it by hand after changing the site title or tagline:
     python3 site/og_card.py
 
 The PNGs are committed, so the CI build needs neither Pillow nor a CJK font. Each
-card repeats the site's own look: a white page, the blue brand tile from the top
-bar, the title in near-black and the tagline in grey. The Chinese card leads with
+card repeats the site's own look: a white page, the slate-blue brand tile from the
+top bar, the title in near-black and the tagline in grey. The Chinese card leads with
 the Chinese title; the English card with the English one.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ W, H = 1200, 630
 PAPER = (255, 255, 255)      # --paper
 INK = (29, 29, 31)           # --ink
 MUTED = (110, 110, 115)      # --faint
-BLUE = (0, 113, 227)         # the brand tile
+BLUE = (53, 95, 123)         # the brand tile: the slate blue the top bar renders (#355F7B)
 
 FONT_PATHS = (
     glob.glob("/System/Library/AssetsV2/**/PingFang.ttc", recursive=True)
@@ -57,7 +57,7 @@ def font(size: int, families: tuple[str, ...], styles: tuple[str, ...]) -> Image
 
 
 def brand(draw, x, y, size):
-    """The top bar's mark: an open book in white on a blue rounded tile."""
+    """The top bar's mark: an open book in white on a slate-blue rounded tile."""
     draw.rounded_rectangle([x, y, x + size, y + size], radius=size * .28, fill=BLUE)
     k = size / 28 * .8
     ox, oy = x + size * .1, y + size * .1
