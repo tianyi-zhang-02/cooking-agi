@@ -695,13 +695,44 @@ BY_SRC = {}
 NAV = {}
 
 
-def estimate_minutes(src: Path) -> int:
-    """Reading time straight from the markdown, so a widget can show it before the note is rendered."""
-    text = re.sub(r"```.*?```", " ", src.read_text(encoding="utf-8"), flags=re.S)
-    text = re.sub(r"<[^>]+>|[#>*_`|$-]", " ", text)
+# the line under a note's title: "> 阅读时间：约 12 分钟 · 最近审阅：2026-10" / "> Reading time: ~12 min · …";
+# build_page takes the review date from it and leaves it off the page
+READING_LINE = re.compile(r"^>\s*(?:阅读时间|Reading time)[:：]?\s*(.+)$", re.M)
+
+
+def reading_minutes(markdown: str) -> int:
+    """Minutes to read a note, counted from its markdown: Chinese characters at 420 a minute plus
+    other words at 220, rounded up. Code blocks, HTML tags and comments, images and link addresses
+    are not counted; maths is, as text (protect_math hides it first, so the "<" in $0<\\eta<2$ is
+    not taken for the start of a tag that runs on to the next ">").
+
+    The note rows, topic totals and the note head all show this count. A note's own Reading time
+    line does not set the number: the lines are written by hand, many no longer match the text
+    after later edits, and many notes have none, so one list would mix two measures. Only a line
+    that gives no number is honoured (self_paced)."""
+    text = READING_LINE.sub(" ", markdown, count=1)
+    text = re.sub(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", " ", text, flags=re.S | re.M)
+    text, maths = protect_math(text)
+    text = re.sub(r"<!--.*?-->|</?[A-Za-z][^<>]*>", " ", text, flags=re.S)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)|(?<=\])\([^)\s]*\)|https?://\S+", " ", text)
+    for token, tex in maths:
+        text = text.replace(token, f" {tex} ")
+    text = re.sub(r"[#>*_`|$-]", " ", text)
     cjk = len(re.findall(r"[\u3400-\u9fff]", text))
     latin = len(re.findall(r"\b[\w'-]+\b", re.sub(r"[\u3400-\u9fff]", " ", text)))
     return max(1, math.ceil(cjk / 420 + latin / 220))
+
+
+def self_paced(markdown: str) -> bool:
+    """True when the note's Reading time line gives no number ("按需探索", "explore at your own
+    pace", as on the technology timeline): its head then shows no minutes."""
+    line = READING_LINE.search(markdown)
+    return bool(line) and not re.search(r"\d", line.group(1).split("·")[0])
+
+
+def estimate_minutes(src: Path) -> int:
+    """Reading time straight from the markdown, so a widget can show it before the note is rendered."""
+    return reading_minutes(src.read_text(encoding="utf-8"))
 
 
 def note_link(page, note: str):
@@ -2683,7 +2714,7 @@ def build_page(page: Page, terms, repo: str, known: set):
         )
         # Chinese headings get numbered ids (_1 … _6) that old links still use: a section added to the
         # Chinese home needs an English id of its own ({#id}) so those numbers don't shift.
-    meta = re.search(r"^>\s*(?:阅读时间|Reading time)[:：]?\s*(.+)$", raw, re.M)
+    meta = READING_LINE.search(raw)
     if meta:
         parts = [p.strip() for p in meta.group(1).split("·")]
         for part in parts:
@@ -2732,10 +2763,9 @@ def build_page(page: Page, terms, repo: str, known: set):
         page.search_sections.extend(
             ["practice-" + prep_progress.identifier(row["note"]), row["q"], "", ""]
             for bucket in bank_buckets(page.lang) if bucket["id"] == "quick" for row in bucket["rows"])
-    plain = strip_tags(prose_only)
-    cjk = len(re.findall(r"[\u3400-\u9fff]", plain))
-    latin = len(re.findall(r"\b[\w'-]+\b", re.sub(r"[\u3400-\u9fff]", " ", plain)))
-    page.read_minutes = max(1, math.ceil(cjk / 420 + latin / 220))
+    # the same count as the note's row on its topic page (0: the note says it has no fixed length)
+    source = page.src.read_text(encoding="utf-8")
+    page.read_minutes = 0 if self_paced(source) else reading_minutes(source)
     page.glossary = used
     return page
 
@@ -3330,7 +3360,7 @@ def page_header_html(page):
     if is_study_route(page):
         count = sum(item["level"] == 2 for item in page.toc)
         bits.append(f"{count} 步练习，可按需跳读" if zh else f"{count} steps · Start where you need practice")
-    elif page.kind not in {"reader", "notfound"} and not note_source(page).startswith("topics/"):
+    elif page.kind not in {"reader", "notfound"} and not note_source(page).startswith("topics/") and (bank or page.read_minutes):
         bits.append(html.escape(bank_meta(page.lang) if bank else (f"约 {page.read_minutes} 分钟" if zh else f"{page.read_minutes} min read")))
     if page.reviewed:
         bits.append(html.escape(("核对 " if zh else "Reviewed ") + page.reviewed))
