@@ -58,7 +58,8 @@
       const index = anchor ? anchors.indexOf(anchor) : -1;
       return index < 0 ? 0 : Math.min(1, (index + 1) / anchors.length);
     };
-    return Math.max(share(state.furthest || state.anchor, headings), share(state.furthestOther, otherHeadings)) || 0.08;
+    // the last section counts too, in case the furthest one has since been renamed or removed
+    return Math.max(share(state.furthest, headings), share(state.anchor, headings), share(state.furthestOther, otherHeadings)) || 0.08;
   }
 
   /* the mark a note gets: 'done' | 'half' | '' (never opened) */

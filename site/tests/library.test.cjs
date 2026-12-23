@@ -44,6 +44,8 @@ assert.equal(back[A].anchor, 'one');          // where "pick up" goes is still t
 assert.equal(markOf(fraction(back[A], headings)), 'done');
 // a record from before furthest was kept: its last section is all there is
 assert.equal(fraction(readState({[`position-zh-${A}`]: {anchor: 'three', updatedAt: at}}, 'zh')[A], headings), 0.75);
+// the furthest section was renamed since: the last section still counts
+assert.equal(fraction(readState({[`position-zh-${A}`]: {anchor: 'three', furthest: 'renamed', updatedAt: at}}, 'zh')[A], headings), 0.75);
 // a cleared position: opened, nothing reached
 assert.equal(fraction(readState({[`position-zh-${A}`]: {anchor: '', furthest: '', updatedAt: at}}, 'zh')[A], headings), 0.08);
 

@@ -84,7 +84,9 @@
     if (!heading || heading.id === lastAnchor) return;
     try {
       var saved = load().find(function (entry) { return entry.note === note && entry.lang === lang; });
-      var furthest = furthestOf(headings.map(function (item) { return item.id; }), heading.id, saved && (saved.furthest || saved.anchor));
+      var order = headings.map(function (item) { return item.id; });
+      // the saved last section counts too, in case the saved furthest one has since been renamed or removed
+      var furthest = furthestOf(order, furthestOf(order, heading.id, saved && saved.anchor), saved && saved.furthest);
       if (library && identifier) library.remember(identifier, lang, heading.id, furthest);
       else localStorage.setItem(storageKey, JSON.stringify(rememberPosition(load(), {note: note, lang: lang, anchor: heading.id, furthest: furthest})));
       lastAnchor = heading.id;

@@ -98,6 +98,11 @@ const older = mount([entry]);
 older.headings[0].top = 120;
 older.scroll();
 assert.deepEqual(older.writes[0][0], {...entry, anchor: 'intro', furthest: 'attention-matrix'});
+// a saved furthest section that no longer exists does not hide the saved last section
+const renamed = mount([{...entry, furthest: 'removed-section'}]);
+renamed.headings[0].top = 120;
+renamed.scroll();
+assert.deepEqual(renamed.writes[0][0], {...entry, anchor: 'intro', furthest: 'attention-matrix'});
 // the shared progress store gets the same two sections (static/prep-library-state.js)
 const remembered = [];
 let stored = [{...entry, furthest: 'attention-matrix'}];
