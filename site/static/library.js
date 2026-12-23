@@ -3,18 +3,20 @@
    a note's title that says how far this browser got.
 
    Everything comes from the reading records this browser already keeps (PreparationProgress):
-     position-<lang>-note-<id>  {anchor, updatedAt}  the last section reached in a note
+     position-<lang>-note-<id>  {anchor, furthest, updatedAt}  the last section reached in a note, and
+                                the one furthest down (records written before furthest have anchor only)
      reads-YYYYMMDD             {notes: {id: count}}  which notes were opened that day
      bookmark-note-<id>         {saved, updatedAt}    saved notes
-   How far a note is read is the reached section's place among its h2 sections
-   (static/note-headings.<lang>.json). Nothing leaves the browser. */
+   How far a note is read is the furthest section's place among its h2 sections
+   (static/note-headings.<lang>.json), in whichever language got further. Nothing leaves the browser. */
 (function (scope) {
   'use strict';
   const DAY = /^reads-(\d{4})(\d{2})(\d{2})$/;
   const POSITION = /^position-(zh|en)-(note-[a-f0-9]{16})$/;
   const BOOKMARK = /^bookmark-(note-[a-f0-9]{16})$/;
 
-  /* id -> {when (ms, last opened), anchor, saved, savedAt} from the records; pure, for tests */
+  /* id -> {when (ms, last opened), anchor, furthest, furthestOther, saved, savedAt} from the records; pure, for tests.
+     anchor and furthest are this language's; furthestOther is how far the other language got */
   function readState(records, lang) {
     const out = {};
     const of = id => (out[id] = out[id] || {when: 0, anchor: '', saved: false, savedAt: 0});
@@ -32,6 +34,9 @@
         const s = of(match[2]);
         const at = Date.parse(record.updatedAt) || 0;
         if (match[1] === lang && (!s.anchorAt || at > s.anchorAt)) { s.anchor = record.anchor; s.anchorAt = at; }
+        // how far each language got; the other one counts too (a note read in Chinese is read in English)
+        const reached = typeof record.furthest === 'string' && record.furthest ? record.furthest : record.anchor;
+        if (reached) s[match[1] === lang ? 'furthest' : 'furthestOther'] = reached;
         s.when = Math.max(s.when, at);
         continue;
       }
@@ -45,13 +50,17 @@
     return out;
   }
 
-  /* how far: 0 (opened) .. 1 (reached the last section); null if never opened */
-  function fraction(state, headings) {
+  /* how far: 0 (opened) .. 1 (reached the last section); null if never opened. otherHeadings are the
+     note's sections in the other language, for a position recorded there. */
+  function fraction(state, headings, otherHeadings) {
     if (!state || !state.when) return null;
-    const anchors = headings ? Object.keys(headings) : [];
-    const index = state.anchor ? anchors.indexOf(state.anchor) : -1;
-    if (index < 0 || !anchors.length) return 0.08;
-    return Math.min(1, (index + 1) / anchors.length);
+    const share = (anchor, sections) => {
+      const anchors = sections ? Object.keys(sections) : [];
+      const index = anchor ? anchors.indexOf(anchor) : -1;
+      return index < 0 ? 0 : Math.min(1, (index + 1) / anchors.length);
+    };
+    // the last section counts too, in case the furthest one has since been renamed or removed
+    return Math.max(share(state.furthest, headings), share(state.anchor, headings), share(state.furthestOther, otherHeadings)) || 0.08;
   }
 
   /* the mark a note gets: 'done' | 'half' | '' (never opened) */
@@ -92,16 +101,22 @@
   const lang = zh ? 'zh' : 'en';
   const say = (chinese, english) => (zh ? chinese : english);
   const base = new URL((scope.SITE && scope.SITE.prefix) || './', location.href);
-  let headings = null, headingsLoading = null;
+  let headings = null, headingsLoading = null, otherHeadings = null, otherLoading = null;
 
   function records() {
     try { return (progress && progress.getState && progress.getState()?.workspace?.records) || {}; } catch (error) { return {}; }
   }
+  const headingsOf = language => fetch(new URL(`static/note-headings.${language}.json`, base)).then(r => (r.ok ? r.json() : {}))
+    .catch(() => ({})).then(data => data || {});
   function loadHeadings() {
     if (headings || headingsLoading) return headingsLoading || Promise.resolve(headings);
-    headingsLoading = fetch(new URL(`static/note-headings.${lang}.json`, base)).then(r => (r.ok ? r.json() : {}))
-      .catch(() => ({})).then(data => { headings = data || {}; headingsLoading = null; return headings; });
+    headingsLoading = headingsOf(lang).then(data => { headings = data; headingsLoading = null; return headings; });
     return headingsLoading;
+  }
+  /* the other language's sections, fetched once, and only when a position was recorded in that language */
+  function loadOtherHeadings(states) {
+    if (otherHeadings || otherLoading || !Object.values(states).some(s => s.furthestOther)) return;
+    otherLoading = headingsOf(zh ? 'en' : 'zh').then(data => { otherHeadings = data; otherLoading = null; render(); });
   }
 
   /* every note this page links to with an id: title, href, topic (from the sidebar's tree) */
@@ -180,7 +195,8 @@
     const notes = catalog();
     const entries = records();
     const states = readState(entries, lang);
-    const pOf = id => fraction(states[id], headings && headings[id]);
+    const pOf = id => fraction(states[id], headings && headings[id], otherHeadings && otherHeadings[id]);
+    loadOtherHeadings(states);
 
     // the marks on every note link in the sidebar, the home route and the topic page
     doc.querySelectorAll('.lib-tree a[data-progress-id], .home-start a[data-progress-id], [data-topic-row]').forEach(node => {

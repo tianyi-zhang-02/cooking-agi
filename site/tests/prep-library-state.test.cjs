@@ -113,6 +113,26 @@ test('library records survive export, merge and renamed content in another brows
   assert.equal(secondBrowser.library.positions({'new.md': first})[0].anchor, 'worked-example');
   assert.equal(secondBrowser.current.read().entries[first], undefined);
 });
+test('a position keeps the furthest section beside the last one, through export and clearing', () => {
+  const data = new Map();
+  const storage = {getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value)};
+  const current = store.createStore(storage);
+  const library = libraryState.create(current, storage);
+  library.remember(first, 'en', 'intro', 'summary');
+  assert.deepEqual(library.positions({'a.md': first}), [{note: 'a.md', lang: 'en', anchor: 'intro', furthest: 'summary'}]);
+  assert.equal(store.parse(current.serialize()).workspace.records['position-en-' + first].furthest, 'summary');
+  // an older caller that sends only the last section leaves the furthest one alone
+  library.remember(first, 'en', 'middle');
+  assert.equal(library.positions({'a.md': first})[0].furthest, 'summary');
+  library.clearPositions();
+  assert.deepEqual(library.positions({'a.md': first}), []);
+  assert.equal(current.read().workspace.records['position-en-' + first].furthest, '');
+  const bad = {...store.empty(), workspace: {version: 1, history: [],
+    records: {['position-en-' + first]: {anchor: 'intro', furthest: 'javascript:alert(1)', updatedAt: later}}}};
+  assert.throws(() => store.validate(bad), /invalid/);
+  bad.workspace.records['position-en-' + first].furthest = 'summary';
+  assert.equal(store.validate(bad).workspace.records['position-en-' + first].furthest, 'summary');
+});
 test('legacy migration never overwrites a future primary schema', () => {
   const original = JSON.stringify({...store.empty(), version: 42});
   const data = new Map([[store.KEY, original], ['cooking-agi:reading:v1', JSON.stringify({saved: ['a.md']})]]);

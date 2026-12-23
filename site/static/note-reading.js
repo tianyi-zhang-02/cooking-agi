@@ -12,7 +12,11 @@
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    }).slice(0, 100).map(function (entry) { return {note: entry.note, lang: entry.lang, anchor: entry.anchor}; });
+    }).slice(0, 100).map(function (entry) {
+      var clean = {note: entry.note, lang: entry.lang, anchor: entry.anchor};
+      if (typeof entry.furthest === "string" && /^[\p{L}\p{N}_:.-]{1,180}$/u.test(entry.furthest)) clean.furthest = entry.furthest;
+      return clean;
+    });
   }
 
   function rememberPosition(value, entry) {
@@ -21,8 +25,14 @@
     })));
   }
 
+  /* the section further down the page: "Read" stays once the last section was reached, even after
+     the reader scrolls back up (a record from before this field has only its last section) */
+  function furthestOf(order, anchor, before) {
+    return order.indexOf(before) > order.indexOf(anchor) ? before : anchor;
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = {cleanPositions: cleanPositions, rememberPosition: rememberPosition};
+    module.exports = {cleanPositions: cleanPositions, rememberPosition: rememberPosition, furthestOf: furthestOf};
   }
   if (typeof document === "undefined") return;
   var tools = document.querySelector("[data-reading-note]");
@@ -73,8 +83,12 @@
     var heading = passed[passed.length - 1];
     if (!heading || heading.id === lastAnchor) return;
     try {
-      if (library && identifier) library.remember(identifier, lang, heading.id);
-      else localStorage.setItem(storageKey, JSON.stringify(rememberPosition(load(), {note: note, lang: lang, anchor: heading.id})));
+      var saved = load().find(function (entry) { return entry.note === note && entry.lang === lang; });
+      var order = headings.map(function (item) { return item.id; });
+      // the saved last section counts too, in case the saved furthest one has since been renamed or removed
+      var furthest = furthestOf(order, furthestOf(order, heading.id, saved && saved.anchor), saved && saved.furthest);
+      if (library && identifier) library.remember(identifier, lang, heading.id, furthest);
+      else localStorage.setItem(storageKey, JSON.stringify(rememberPosition(load(), {note: note, lang: lang, anchor: heading.id, furthest: furthest})));
       lastAnchor = heading.id;
     } catch (error) {}
   }

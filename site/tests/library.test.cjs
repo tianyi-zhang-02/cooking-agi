@@ -36,6 +36,36 @@ assert.ok(fraction(state[B], headings) > 0 && fraction(state[B], headings) < 0.2
 // saved but never opened: no reading mark
 assert.equal(fraction(state[C], headings), null);
 assert.equal(markOf(null), '');
+
+// "Read" stays read: the furthest section counts, not the last one, so scrolling back up keeps it
+const at = '2026-12-02T10:00:00Z';
+const back = readState({[`position-zh-${A}`]: {anchor: 'one', furthest: 'four', updatedAt: at}}, 'zh');
+assert.equal(back[A].anchor, 'one');          // where "pick up" goes is still the last section
+assert.equal(markOf(fraction(back[A], headings)), 'done');
+// a record from before furthest was kept: its last section is all there is
+assert.equal(fraction(readState({[`position-zh-${A}`]: {anchor: 'three', updatedAt: at}}, 'zh')[A], headings), 0.75);
+// the furthest section was renamed since: the last section still counts
+assert.equal(fraction(readState({[`position-zh-${A}`]: {anchor: 'three', furthest: 'renamed', updatedAt: at}}, 'zh')[A], headings), 0.75);
+// a cleared position: opened, nothing reached
+assert.equal(fraction(readState({[`position-zh-${A}`]: {anchor: '', furthest: '', updatedAt: at}}, 'zh')[A], headings), 0.08);
+
+// across languages: the anchors differ, so each record is placed among its own language's sections
+const zhHeadings = {'一': 1, '二': 2, '三': 3, '四': 4};
+const readInChinese = {[`position-zh-${A}`]: {anchor: '一', furthest: '四', updatedAt: at}};
+const onEnglish = readState(readInChinese, 'en');
+assert.equal(onEnglish[A].anchor, '');         // no English place to pick up from
+assert.equal(onEnglish[A].furthestOther, '四');
+assert.equal(markOf(fraction(onEnglish[A], headings, zhHeadings)), 'done');
+// before the other language's sections arrive, the note is opened, not read
+assert.equal(fraction(onEnglish[A], headings), 0.08);
+// both languages on record: whichever got further
+const both = readState({[`position-en-${A}`]: {anchor: 'three', furthest: 'three', updatedAt: at},
+  [`position-zh-${A}`]: {anchor: '二', furthest: '二', updatedAt: at}}, 'en');
+assert.equal(fraction(both[A], headings, zhHeadings), 0.75);
+assert.equal(fraction(readState({[`position-en-${A}`]: {anchor: 'one', updatedAt: at},
+  [`position-zh-${A}`]: {anchor: '三', updatedAt: at}}, 'en')[A], headings, zhHeadings), 0.75);
+// a Chinese anchor never matches an English section by accident
+assert.equal(fraction({when: 1, anchor: '', furthestOther: 'four'}, headings, zhHeadings), 0.08);
 for (const [first, second] of [['', '.en'], ['.en', '']]) {
   const directory = '/topics/pretraining' + first + '.html';
   const sibling = '/topics/pretraining' + second + '.html';
