@@ -4,15 +4,23 @@ const path = require('node:path');
 const vm = require('node:vm');
 const script = path.join(__dirname, '../static/note-reading.js');
 const source = fs.readFileSync(script, 'utf8');
-const {cleanPositions, rememberPosition} = require(script);
+const {cleanPositions, rememberPosition, furthestOf} = require(script);
 const entry = {note: 'core/attention.md', lang: 'zh', anchor: 'attention-matrix'};
 assert.deepEqual(cleanPositions(null), []);
 assert.deepEqual(cleanPositions([null, {...entry, anchor: 'javascript:alert(1)'}, entry, entry]), [entry]);
 assert.equal(cleanPositions(Array.from({length:120}, (_, index) => ({...entry, note:`core/note-${index}.md`}))).length, 100);
 assert.deepEqual(rememberPosition([entry], {...entry, anchor:'next'}), [{...entry, anchor:'next'}]);
 assert.equal(rememberPosition([entry], {...entry, lang:'en'}).length, 2);
+// the furthest section is kept beside the last one, and checked like it
+assert.deepEqual(cleanPositions([{...entry, furthest: 'summary'}]), [{...entry, furthest: 'summary'}]);
+assert.deepEqual(cleanPositions([{...entry, furthest: 'javascript:alert(1)'}]), [entry]);
+const order = ['intro', 'middle', 'summary'];
+assert.equal(furthestOf(order, 'intro', 'summary'), 'summary');
+assert.equal(furthestOf(order, 'summary', 'intro'), 'summary');
+assert.equal(furthestOf(order, 'middle', undefined), 'middle');
+assert.equal(furthestOf(order, 'middle', 'removed-section'), 'middle');
 
-function mount(saved, blocked = false) {
+function mount(saved, blocked = false, library = null) {
   const events = {}, documentEvents = {}, timers = new Map(), writes = [];
   let value = JSON.stringify(saved), nextTimer = 0;
   const resume = {hidden: true, listeners: {}, removeAttribute(name) { delete this[name]; },
@@ -21,13 +29,15 @@ function mount(saved, blocked = false) {
     {id: 'intro', textContent: '开始', top: 700},
     {id: 'attention-matrix', textContent: 'Attention Matrix <test>', top: 1400}
   ].map(heading => Object.assign(heading, {getClientRects: () => [1], getBoundingClientRect: () => ({top: heading.top})}));
-  const tools = {dataset:{readingNote:entry.note}, querySelector: () => resume};
+  const tools = {dataset:{readingNote:entry.note, ...(library ? {progressId: 'note-0123456789abcdef'} : {})}, querySelector: () => resume};
   const document = {documentElement:{lang:'zh-Hans'}, hidden:false,
     querySelector: selector => selector === '[data-reading-note]' ? tools : {querySelectorAll: () => headings},
+    querySelectorAll: () => [],
     addEventListener: (name, callback) => { documentEvents[name] = callback; }};
   const storage = {getItem: () => { if (blocked) throw Error('blocked'); return value; },
     setItem: (key, data) => { if (blocked) throw Error('blocked'); value = data; writes.push(JSON.parse(data)); }};
-  vm.runInNewContext(source, {document, window:{addEventListener:(name, callback) => { events[name] = callback; }},
+  vm.runInNewContext(source, {document, window:{addEventListener:(name, callback) => { events[name] = callback; },
+    ...(library ? {PreparationProgress: {library}} : {})},
     localStorage:storage, setTimeout: callback => { const id = ++nextTimer; timers.set(id, callback); return id; },
     clearTimeout: id => timers.delete(id)});
   function scroll() { events.scroll(); Array.from(timers.values()).forEach(callback => callback()); timers.clear(); }
@@ -78,4 +88,23 @@ closing.headings[0].top = 20;
 closing.events.scroll();
 closing.events.pagehide();
 assert.equal(closing.writes[0][0].anchor, 'intro');
-console.log('Reading positions: persistence, explicit resume, language isolation, clearing, safe fallback OK');
+// scrolling back to the top moves the place to pick up from, not how far the note was read
+const reread = mount(fresh.writes[0]);
+reread.headings[0].top = 120;
+reread.scroll();
+assert.deepEqual(reread.writes[0][0], {...entry, anchor: 'intro', furthest: 'attention-matrix'});
+// a record from before furthest was kept: its last section is the furthest known
+const older = mount([entry]);
+older.headings[0].top = 120;
+older.scroll();
+assert.deepEqual(older.writes[0][0], {...entry, anchor: 'intro', furthest: 'attention-matrix'});
+// the shared progress store gets the same two sections (static/prep-library-state.js)
+const remembered = [];
+let stored = [{...entry, furthest: 'attention-matrix'}];
+const shared = mount([], false, {positions: () => stored,
+  remember: (...args) => { remembered.push(args); stored = [{...entry, anchor: args[2], furthest: args[3]}]; return true; }});
+shared.headings[0].top = 120;
+shared.scroll();
+assert.deepEqual(remembered, [['note-0123456789abcdef', 'zh', 'intro', 'attention-matrix']]);
+assert.equal(shared.writes.length, 0);
+console.log('Reading positions: persistence, explicit resume, language isolation, clearing, safe fallback, furthest section OK');

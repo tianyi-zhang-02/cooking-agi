@@ -49,7 +49,8 @@
         if (key === 'preferences' && typeof record.autoAdd !== 'boolean') throw Error('invalid');
         if (key.startsWith('bookmark-') && typeof record.saved !== 'boolean') throw Error('invalid');
         if (key.startsWith('visit-') && record.visitedAt !== null && !timestamp(record.visitedAt)) throw Error('invalid');
-        if (key.startsWith('position-') && (typeof record.anchor !== 'string' || !/^[\p{L}\p{N}_:.-]{0,180}$/u.test(record.anchor))) throw Error('invalid');
+        if (key.startsWith('position-') && (typeof record.anchor !== 'string' || !/^[\p{L}\p{N}_:.-]{0,180}$/u.test(record.anchor) ||
+            (record.furthest !== undefined && (typeof record.furthest !== 'string' || !/^[\p{L}\p{N}_:.-]{0,180}$/u.test(record.furthest))))) throw Error('invalid');
         if ((key === 'baseline' || key.startsWith('follow-')) && (!Number.isSafeInteger(record.edition) || record.edition < 1)) throw Error('invalid');
         if (key.startsWith('follow-') && typeof record.enabled !== 'boolean') throw Error('invalid');
         if (key.startsWith('notice-') && (!['new', 'updated'].includes(record.kind) ||

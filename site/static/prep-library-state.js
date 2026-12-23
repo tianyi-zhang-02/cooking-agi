@@ -66,16 +66,19 @@
       const records = store.read().workspace?.records || {};
       return Object.entries(mapping).flatMap(([source, identifier]) => ['zh', 'en'].flatMap(lang => {
         const record = records['position-' + lang + '-' + identifier];
-        return record?.anchor ? [{note: source, lang, anchor: record.anchor}] : [];
+        if (!record?.anchor) return [];
+        return [record.furthest ? {note: source, lang, anchor: record.anchor, furthest: record.furthest} : {note: source, lang, anchor: record.anchor}];
       }));
     }
-    function remember(identifier, language, anchor) {
-      return store.updateWorkspace({['position-' + language + '-' + identifier]: {anchor, updatedAt: now()}}).persisted;
+    // anchor: the last section reached; furthest: the section furthest down the note so far
+    function remember(identifier, language, anchor, furthest) {
+      const record = furthest ? {anchor, furthest, updatedAt: now()} : {anchor, updatedAt: now()};
+      return store.updateWorkspace({['position-' + language + '-' + identifier]: record}).persisted;
     }
     function clearPositions() {
       const records = store.read().workspace?.records || {};
       const changes = Object.fromEntries(Object.keys(records).filter(key => key.startsWith('position-'))
-        .map(key => [key, {anchor: '', updatedAt: now()}]));
+        .map(key => [key, {anchor: '', furthest: '', updatedAt: now()}]));
       if (Object.keys(changes).length) return store.updateWorkspace(changes).persisted;
       return true;
     }

@@ -24,7 +24,7 @@ The version-1 JSON envelope has `format: "cooking-agi-prep-progress"`, `version:
 | Record key | Written by | Meaning |
 | --- | --- | --- |
 | `bookmark-<note ID>` | save button, drawer, legacy import | `saved: true/false`. Unsaving keeps the record with `saved: false` so a merge cannot resurrect it by default. |
-| `position-<lang>-<note ID>` | note pages | Last section read, so a note reopens where the reader stopped. |
+| `position-<lang>-<note ID>` | note pages | `anchor`: the last section read, so a note reopens where the reader stopped. `furthest`: the section furthest down so far, so a note read to the end stays read after the reader scrolls back up (older records have only `anchor`). Read status takes the further of the two languages. |
 | `reads-YYYYMMDD`, `reading-total`, `reader-settings` | drawer | See below. |
 | `legacy-library` | migration | The old sidebar lists, kept so paths not in today's catalog are not lost. |
 

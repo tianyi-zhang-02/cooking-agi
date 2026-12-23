@@ -1,8 +1,11 @@
-"""Reading times. One count (build.reading_minutes) gives a note's minutes on its topic page row and in
-its head; it skips markup but not the words after a "<" in maths. The note's own Reading time line does
-not set the number, except that a line with no number keeps the head free of minutes."""
+"""Reading times and read status. One count (build.reading_minutes) gives a note's minutes on its topic
+page row and in its head; it skips markup but not the words after a "<" in maths. The note's own
+Reading time line does not set the number, except that a line with no number keeps the head free of
+minutes. Read status (static/library.js) keeps the furthest section reached, in either language."""
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 
@@ -106,6 +109,14 @@ class NotePageTests(unittest.TestCase):
                 header = build.page_header_html(page)
                 self.assertNotRegex(header, r"\d+ min read|约 \d+ 分钟")
                 self.assertIn("Reviewed 2026-10" if language == "en" else "核对 2026-10", header)
+
+
+class ReadStatusTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node is required for the read-status tests")
+    def test_read_status_is_kept_and_shared_across_languages(self):
+        result = subprocess.run([shutil.which("node"), str(Path(__file__).with_name("library.test.cjs"))],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
