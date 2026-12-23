@@ -89,7 +89,8 @@ async function check(page, base, path) {
   await pressInPlace(page, switcher);
   await page.waitForURL(url => url.pathname === translatedNote);
   await page.locator('.page-turn-context a').click();
-  await page.waitForURL(url => url.pathname === new URL(translatedTopic).pathname);
+  // the same topic page and section; only the switch's own ?lang=en may be missing from a plain link
+  await page.waitForURL(url => url.pathname + url.hash === new URL(translatedTopic).pathname + new URL(translatedTopic).hash);
   const translatedRow = page.locator(`[data-topic-row][data-progress-id="${id}"]`);
   await translatedRow.waitFor();
   assert.ok(Math.abs(await translatedRow.evaluate(node => node.getBoundingClientRect().top) - beforeSwitch) < 55);
