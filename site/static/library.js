@@ -15,7 +15,8 @@
   const POSITION = /^position-(zh|en)-(note-[a-f0-9]{16})$/;
   const BOOKMARK = /^bookmark-(note-[a-f0-9]{16})$/;
 
-  /* id -> {when (ms, last opened), anchor, saved, savedAt} from the records; pure, for tests */
+  /* id -> {when (ms, last opened), anchor, furthest, furthestOther, saved, savedAt} from the records; pure, for tests.
+     anchor and furthest are this language's; furthestOther is how far the other language got */
   function readState(records, lang) {
     const out = {};
     const of = id => (out[id] = out[id] || {when: 0, anchor: '', saved: false, savedAt: 0});
