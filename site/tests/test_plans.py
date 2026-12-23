@@ -7,6 +7,8 @@ import html
 import io
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -225,6 +227,19 @@ class StudyPlanTests(unittest.TestCase):
         styles = (build.SITE / "static/plans.css").read_text(encoding="utf-8")
         for height in re.findall(r"line-height: (\d+)px", styles):
             self.assertEqual(int(height) % 5, 0, height)
+
+    # ------------------------------------------------------------------ library.js
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_the_button_continues_at_the_first_note_not_read(self):
+        script = """
+const assert = require('node:assert/strict');
+const {planState} = require(process.argv[1]);
+assert.deepEqual(planState(['', '', '']), {opened: false, done: 0, next: 0});
+assert.deepEqual(planState(['done', 'done', 'half', '']), {opened: true, done: 2, next: 2});
+assert.deepEqual(planState(['', 'done', '']), {opened: true, done: 1, next: 0});
+assert.deepEqual(planState(['done', 'done']), {opened: true, done: 2, next: -1});
+"""
+        subprocess.run([shutil.which("node"), "-e", script, str(build.SITE / "static/library.js")], check=True)
 
 
 if __name__ == "__main__":
