@@ -18,7 +18,7 @@ summary_zh = "按顺序把每个专题读一遍：从第一次预测到前沿，
 summary_en = "Every topic once, in reading order: {notes} notes from a first prediction to the frontier."
 for_zh = "想先按顺序把整个领域读一遍，再挑一个专题往深处读的人。"
 for_en = "readers who want the whole field once, in order, before going deep on one topic."
-after_zh = "挑一个感兴趣的专题，接着读它的深读。"
+after_zh = "挑一个感兴趣的专题，接着看它的深读。"
 after_en = "pick a topic and read its deep dives."
 
 [[plan.section]]
