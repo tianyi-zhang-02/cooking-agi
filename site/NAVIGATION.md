@@ -61,6 +61,7 @@ README 只负责介绍项目和给出几条阅读入口，不再维护另一份�
 
 - 仓库首页使用英文 `README.md`，中文介绍在 `README.zh.md`。网站 `/` 与 `index.html` 默认英文；中文首页为 `index.zh.html`，原来的 `index.en.html` 保留跳转。其他笔记的中英文地址不改。
 - 每页 `<head>` 写明自己的规范地址（canonical）；有另一种语言版本的页面再列出中英两版和 x-default（指向英文版），都由 `build.py` 的 `page_addresses()` 按页面记录算出，英文首页的规范地址是站点根 `/`。英文页的分享卡片是 `static/og.en.png`，中文页是 `static/og.png`，都由 `site/og_card.py` 生成后提交。
+- 地址不存在时，GitHub Pages 显示站内的 `404.html`：英文在前，附一行中文，链接都写绝对路径（`/cooking-agi/…`）。照 GitHub 文件名猜的地址（`README.en.html`、`X.md`、`X/README.md`）由 `static/not-found.js` 先确认目标页存在，再带过去；对应表只在这个文件里。
 - 首页的四条路线（MLE 面试、大模型面试、推理部署、从零学起）由 `<!-- widget:home -->` 生成。入口文案和对应的指南在 `site/home.toml` 的 `[[routes]]` 里配置。旧书签 `#start-here`、`#_1` 和 `#home-start-title` 仍指向入门入口。
 - 「从零学起」末尾的五篇延伸笔记由 `<!-- widget:starter-notes -->` 生成，顺序来自 `site/topics.toml` 的 `start`。中英文链接沿用同一篇笔记的阅读记录。
 - 「先算一次」是起步路线里的第一个算例（预测 → loss → 更新参数）。数字由 `home.toml` 的 `[example]` 算出，测试会核对 `learn/start-small(.en).md` 里还是同一组输入和结果；改了那一课的算例，要一起改这里。没有 JavaScript 时整段算式照常显示，`static/home-example.js` 只负责分步和画 loss 曲线，不自动播放。

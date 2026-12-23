@@ -1,0 +1,9 @@
+/* The 404 page (site/build.py NotFoundPage). Its search entry reads as one more link, like the
+   links beside it (reading.css), and leaves with its row when search cannot run (no JavaScript). */
+.not-found-links li:has(> [hidden]) { display: none; }
+:root .not-found-links button {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+:root .not-found-links button:hover { color: var(--ember); text-decoration-color: currentColor; }
