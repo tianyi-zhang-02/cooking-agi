@@ -1,14 +1,14 @@
-/* Round 10 · 白底图解, made quieter in round 11: the shell around every page.
-   A top bar with the four places and search in the middle; a sidebar that is always there on wide screens,
-   with three views of the same notes (Topics, Recent, Saved) and four marks on each note; the note in the
-   middle; its contents on the right. Loaded last, so these rules win over the older layers they replace.
-   One colour: the tokens in style.css and the blue accent. No card shadows: hairlines separate things. */
+/* Round 10 · 白底图解, made quieter in round 11 and again in round 14: the shell around every page.
+   A top bar with the places (Study plans, Notes, Self-check) on the left and a compact search, GitHub, the
+   theme and My reading on the right; a sidebar on the page's own paper behind one hairline, always there on
+   wide screens, with three views of the same notes (Topics, Recent, Saved) and four marks on each note; the
+   note in the middle; its contents on the right. Loaded last, so these rules win over the older layers they
+   replace. One colour: the tokens in style.css and the blue accent. No card shadows: hairlines separate things. */
 
 :root {
-  --top-h: 60px;
+  --top-h: 56px;
   --side-w: 268px;
   --rail-w: 232px;
-  --side-bg: #FBFBFD;
   --side-hover: #EFEFF2;
   --side-here: #E6E6EB;
   --star: #E2A100;
@@ -17,7 +17,6 @@
   --site-header-height: var(--top-h);
 }
 :root[data-theme="dark"] {
-  --side-bg: #121214;
   --side-hover: rgba(255, 255, 255, .07);
   --side-here: rgba(255, 255, 255, .12);
   --star: #F4C553;
@@ -29,34 +28,48 @@
 
 /* ---------------------------------------------------------------- top bar */
 :root:root .topbar {
-  display: flex; align-items: center;          /* the search field takes the free middle (the older layers made this a grid) */
-  height: var(--top-h); gap: 20px; padding: 0 20px 0 22px;
+  display: flex; align-items: center;          /* the older layers made this a grid */
+  height: var(--top-h); gap: 28px; padding: 0 16px 0 20px;
   background: var(--paper);
   border-bottom: 1px solid var(--rule-soft);
 }
-:root:root .topbar-brand { display: inline-flex; align-items: center; gap: 10px; min-width: calc(var(--side-w) - 42px); color: var(--ink); font-size: 15.5px; font-weight: 600; }
+:root:root .topbar-brand { display: inline-flex; align-items: center; gap: 10px; min-width: calc(var(--side-w) - 42px); color: var(--ink); font-size: 15px; font-weight: 600; }
 :root:root .topbar-brand svg { width: 26px; height: 26px; padding: 4px; border-radius: 8px; background: var(--reading-accent, var(--ember)); color: var(--paper); }
 :root:root .topbar-brand .brand-short { display: none; }
 :root:root .topbar .topbar-tabs { display: flex; flex: none; align-self: center; align-items: center; height: auto; gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
 :root:root .topbar .topbar-tabs a {
-  display: inline-flex; align-items: center; height: 34px; padding: 0 11px; border-radius: 8px;
-  color: var(--muted); font: 400 14px/1 var(--body); text-decoration: none; border: 0; background: none;
+  display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px;
+  color: var(--muted); font: 500 14px/1 var(--body); text-decoration: none; border: 0; background: none;
 }
 :root:root .topbar .topbar-tabs a:hover { color: var(--ink); background: var(--side-hover); }
-:root:root .topbar .topbar-tabs a.active { color: var(--ink); background: var(--side-hover); font-weight: 500; }
+:root:root .topbar .topbar-tabs a.active { color: var(--ink); background: var(--side-hover); }
 :root:root .topbar .topbar-tabs a::after, :root:root .topbar .topbar-tabs a::before { display: none; }
-:root:root .topbar-right { flex: 1; min-width: 0; gap: 6px; }
+:root:root .topbar-right { flex: 1; min-width: 0; justify-content: flex-end; gap: 4px; }
+/* search: a compact field at the start of the right-hand group, its shortcut in a key cap */
 :root:root .topbar .search-toggle:not([hidden]) {
-  display: flex; align-items: center; gap: 10px; flex: 0 1 440px; width: auto; min-width: 0; height: 38px; padding: 0 12px; margin: 0 auto;
-  border: 1px solid transparent; border-radius: 10px; background: var(--panel); color: var(--muted);
-  font: 400 14px/1 var(--body); cursor: text;
+  display: flex; align-items: center; gap: 8px; flex: 0 1 260px; width: auto; min-width: 0; height: 34px; padding: 0 8px 0 10px; margin: 0 8px 0 0;
+  border: 1px solid var(--rule-soft); border-radius: 8px; background: var(--surface, var(--paper)); color: var(--muted);
+  font: 400 13.5px/1 var(--body); cursor: text;
 }
-:root:root .topbar .search-toggle:hover { border-color: transparent; background: var(--tile-hover); color: var(--ink-soft); }
-:root:root .topbar .search-toggle .search-label { display: inline; flex: 1; text-align: left; }
-:root:root .topbar .search-toggle kbd { font: 12px var(--body); padding: 0; border: 0; color: var(--faint); background: none; }
-:root:root .topbar .icon-btn { width: 36px; height: 36px; border-radius: 9px; color: var(--muted); }
+:root:root .topbar .search-toggle:hover { border-color: var(--rule); color: var(--ink-soft); }
+:root:root .topbar .search-toggle svg { flex: none; width: 15px; height: 15px; color: var(--faint); }
+:root:root .topbar .search-toggle .search-label { display: inline; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+:root:root .topbar .search-toggle kbd {
+  flex: none; height: 20px; padding: 0 6px; border: 1px solid var(--rule-soft); border-radius: 5px;
+  background: var(--paper); color: var(--muted); font: 500 11px/18px var(--body);
+}
+:root:root .topbar .icon-btn { width: 34px; height: 34px; border-radius: 8px; color: var(--muted); }
 :root:root .topbar .icon-btn:hover { color: var(--ink); background: var(--side-hover); }
 :root:root .topbar .icon-btn.menu { display: none; }
+/* My reading: the last thing in the bar, a quiet bordered button (the reading drawer's icon takes its place on narrow screens) */
+:root:root .topbar .topbar-reading {
+  display: inline-flex; flex: none; align-items: center; gap: 7px; height: 32px; margin-left: 6px; padding: 0 12px;
+  border: 1px solid var(--rule-soft); border-radius: 8px; background: var(--surface, var(--paper));
+  color: var(--ink-soft); font: 500 13.5px/1 var(--body); text-decoration: none; white-space: nowrap;
+}
+:root:root .topbar .topbar-reading:hover { border-color: var(--rule); color: var(--ink); }
+:root:root .topbar .topbar-reading[aria-current] { border-color: var(--rule); color: var(--ink); }
+:root:root .topbar :is(.topbar-reading, .topbar-github):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- the three columns */
 :root:root .topbar[data-material] {
@@ -94,7 +107,7 @@
   gap: 0; max-width: none; margin: 0; padding: 0; align-items: start;
 }
 :root:root .shell > .side { grid-column: 1; grid-row: 1; }
-:root:root .shell > main { grid-column: 2; grid-row: 1; min-width: 0; padding: 30px 56px 0 64px; }
+:root:root .shell > main { grid-column: 2; grid-row: 1; min-width: 0; padding: 8px 56px 0 64px; }
 :root:root .shell > .rail { grid-column: 3; grid-row: 1; display: block; position: sticky; top: var(--top-h); width: auto; padding: 34px 20px 24px 8px; }
 :root:root .shell > .side-open { display: none !important; }
 :root:root .page-reading article.prose, :root:root article.prose { max-width: 720px; margin-inline: auto; }
@@ -105,7 +118,7 @@
   position: sticky; top: var(--top-h); z-index: 30; display: flex; flex-direction: column;
   width: var(--side-w); height: calc(100dvh - var(--top-h)); padding: 14px 12px 10px;
   overflow: hidden; transform: none; mask-image: none;
-  background: var(--side-bg); border-right: 1px solid var(--rule-soft);
+  background: var(--paper); border-right: 1px solid var(--rule-soft);
   --ink: var(--ink); --link: var(--ink-soft);
 }
 :root:root .side .side-primary { display: none; }
@@ -122,6 +135,11 @@
 .check-nav a:is(:focus-visible, :hover) { background: var(--side-hover); color: var(--ink); }
 .check-nav .lib-tree { border-top: 1px solid var(--rule-soft); margin-top: 6px; padding-top: 6px; }
 .check-topic > summary { position: relative; padding-left: 24px; border-radius: 7px; }
+.check-topic > summary::before {
+  content: ""; position: absolute; left: 9px; top: 50%; width: 6px; height: 6px; margin-top: -4px;
+  border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: rotate(-45deg); transition: transform .12s ease;
+}
+.check-topic[open] > summary::before { transform: rotate(45deg); margin-top: -5px; }
 .check-topic[open] > summary a { color: var(--ink); }
 .check-nav .check-topic > ul { border-left: 1px solid var(--rule); margin: 2px 0 6px 33px; padding-left: 6px; }
 .check-topic li a, .check-tracks a { font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -132,69 +150,67 @@
 .check-tracks { margin-top: 8px; border-top: 1px solid var(--rule-soft); }
 .check-tracks summary { cursor: pointer; padding: 13px 8px; font-size: 13px; color: var(--muted); }
 
-.lib-views { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--side-hover); flex: none; }
-.lib-views button {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0;
-  border: 0; border-radius: 7px; background: none; color: var(--muted); font: 400 13px/1 var(--body); cursor: pointer;
+/* one segmented control for picking a view: the sidebar's Topics / Recent / Saved, a topic page's filters and,
+   in the phone drawer, the site's places. A grey track; the chosen one sits on a raised thumb. */
+.lib-views, :root:root .prose .topic-filters { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 5.5%, transparent); }
+.lib-views button, :root:root .prose .topic-filters button {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px;
+  border: 0; border-radius: 7px; background: none; box-shadow: none; color: var(--muted); font: 500 13px/1 var(--body); white-space: nowrap; cursor: pointer;
 }
-.lib-views button svg { flex: none; }
-.lib-views button:hover { color: var(--ink); }
-.lib-views button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 .5px rgba(0, 0, 0, .04); }
-.lib-views button:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+.lib-views button svg { flex: none; width: 13px; height: 13px; }
+:is(.lib-views, .topic-filters) button:hover { color: var(--ink); }
+:root:root :is(.lib-views button[aria-selected="true"], .prose .topic-filters button[aria-pressed="true"]) {
+  background: var(--surface, var(--paper)); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .05);
+}
+:is(.lib-views, .topic-filters) button:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+.lib-views { margin-bottom: 10px; }
 .lib-panel[hidden] { display: none; }
-.lib-panel { padding-top: 10px; }
+.lib-panel { padding-top: 2px; }
 
+/* Topics: one line a row. A topic row: its icon, short name, count and a chevron that turns when open;
+   an open topic's groups and notes hang on a hairline under the icon. A cut name stays whole in the title. */
 .lib-tree, .lib-tree ul { list-style: none; margin: 0; padding: 0; }
 .lib-tree summary { list-style: none; cursor: pointer; }
 .lib-tree summary::-webkit-details-marker { display: none; }
 .lib-topic > details > summary {
-  display: flex; align-items: center; gap: 9px; min-height: 32px; padding: 4px 10px 4px 24px; border-radius: 8px;
-  position: relative; color: var(--ink-soft); font-size: 14px;
+  display: flex; align-items: center; gap: 10px; min-height: 32px; margin: 1px 0; padding: 0 8px; border-radius: 7px;
+  color: var(--ink-soft); font-size: 14px;
 }
 .lib-topic > details[open] > summary { color: var(--ink); font-weight: 500; }
-.lib-tree summary::before {
-  content: ""; position: absolute; left: 9px; top: 50%; width: 6px; height: 6px; margin-top: -4px;
-  border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: rotate(-45deg); transition: transform .12s ease;
+.lib-glyph { flex: none; color: var(--faint); }
+.lib-topic > details[open] > summary .lib-glyph { color: var(--ember); }
+.lib-topic > details > summary::after {
+  content: ""; flex: none; width: 5px; height: 5px; margin: -2px 2px 0 0;
+  border-right: 1.4px solid var(--faint); border-bottom: 1.4px solid var(--faint); transform: rotate(-45deg); transition: transform .15s ease;
 }
-.lib-tree details[open] > summary::before { transform: rotate(45deg); margin-top: -5px; }
+.lib-topic > details[open] > summary::after { margin-top: -4px; transform: rotate(45deg); }
 .lib-tree summary:hover { background: var(--side-hover); }
 .lib-tree summary:focus-visible, .lib-tree a:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; }
-.lib-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-.lib-topic-link { display: block; color: inherit; text-decoration: none; }
+.lib-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lib-name > * { display: block; overflow: hidden; text-overflow: ellipsis; }
+.lib-topic-link { color: inherit; text-decoration: none; }
 .lib-topic-link:hover { color: var(--ember); }
 .lib-topic-link[aria-current] { color: var(--ember); }
-.lib-count { flex: none; color: var(--faint); font: 12px var(--mono); }
-.lib-groups { margin: 2px 0 6px !important; }
+.lib-count { flex: none; color: var(--faint); font: 500 11.5px/1 var(--body); font-variant-numeric: tabular-nums; }
+.lib-groups { margin: 2px 0 8px 15px !important; padding-left: 10px !important; border-left: 1px solid var(--rule-soft); }
 .lib-group > summary {
-  display: flex; align-items: center; gap: 8px; min-height: 30px; margin-left: 14px; padding: 4px 10px 4px 24px; border-radius: 8px;
-  position: relative; color: var(--muted); font-size: 13px;
+  display: flex; align-items: center; min-height: 28px; padding: 0 8px 0 11px; border-radius: 6px;
+  color: var(--muted); font-size: 12.5px; font-weight: 500;
 }
 .lib-group[open] > summary { color: var(--ink-soft); }
-.lib-group > summary::before { left: 10px; }
 .lib-notes { margin: 0 0 4px !important; }
 .lib-notes a, .lib-item {
-  display: flex; align-items: center; gap: 9px; min-height: 30px; margin-left: 28px; padding: 5px 10px; border-radius: 8px;
+  display: flex; align-items: center; gap: 8px; min-height: 30px; margin: 0 0 1px; padding: 0 8px; border-radius: 6px;
   color: var(--ink-soft); font-size: 13.5px; line-height: 1.35; text-decoration: none;
 }
 .lib-notes a:hover, .lib-item:hover { background: var(--side-hover); color: var(--ink); }
-.lib-notes a.active, .lib-item.is-here { background: var(--side-here); color: var(--ink); font-weight: 600; }
+.lib-notes a.active, .lib-item.is-here { background: var(--side-here); color: var(--ember); font-weight: 500; }
 .lib-notes a.active:not(.is-half,.is-done) > .lib-mark::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor;
 }
-.lib-notes .drawer-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.lib-notes .drawer-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lib-notes .stop-n { display: none; }
-.side-measure { display: none; }
-.side-repo { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 10px; border-top: 1px solid var(--rule-soft); color: var(--ink-soft); font-size: 13px; text-decoration: none; }
-.side-repo:hover, .side-repo:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 1081px) {
-  .side-measure:not([hidden]) {
-    display: grid; flex: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
-    margin: 6px 4px 0; padding: 8px 0 0; border-top: 1px solid var(--rule);
-    color: var(--muted); font-size: 12px;
-  }
-  .side-measure input { grid-column: 1 / -1; grid-row: 2; width: min(180px, 100%); height: 24px; margin: 0; accent-color: var(--ink-soft); }
-  .side-measure button { grid-column: 2; grid-row: 1; min-height: 24px; padding: 0 4px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
-  .side-measure :is(input, button):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
   :root:root .shell > main { padding-inline: clamp(28px, 3.5vw, 64px) clamp(24px, 3vw, 56px); }
 }
 .lib-notes a.is-done:not(.active) { color: var(--muted); }
@@ -228,7 +244,7 @@
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: var(--ember); }
 .crumb-sep { color: var(--faint); }
-:root:root .page-reading .prose .article-head h1 { margin: 14px 0 0; font-size: 40px; line-height: 1.15; font-weight: 600; letter-spacing: -.012em; }
+:root:root .page-reading .prose .article-head h1 { margin: 14px 0 0; font-size: 38px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
 :root:root .page-reading:lang(zh) .prose .article-head h1 { line-height: 1.3; letter-spacing: 0; }
 .head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 16px; color: var(--muted); font-size: 13.5px; }
 .head-meta .note-tools { display: flex; align-items: center; gap: 12px; margin: 0 0 0 auto; padding: 0; border: 0; }
@@ -252,12 +268,12 @@
 :root:root .page-turn-context a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); text-decoration: none; }
 :root:root .page-turn-context a span { color: var(--muted); }
 
-/* ---------------------------------------------------------------- the contents rail */
-:root:root .rail .rail-title { display: block; margin: 0 0 10px; color: var(--faint); font: 400 12px/1.5 var(--body); text-transform: none; letter-spacing: 0; }
-:root:root .rail .toc ul { border-left: 1px solid var(--rule); margin: 0; padding: 0; }
-:root:root .rail .toc li a { display: block; margin-left: -1px; padding: 5px 0 5px 12px; border-left: 2px solid transparent; color: var(--muted); font-size: 13px; line-height: 1.5; font-weight: 400; text-decoration: none; }
+/* ---------------------------------------------------------------- the contents rail: "On this page", headings only */
+:root:root .rail .rail-title { display: block; margin: 0 0 10px; color: var(--ink); font: 600 12.5px/1.5 var(--body); text-transform: none; letter-spacing: 0; }
+:root:root .rail .toc ul { border-left: 1px solid var(--rule-soft); margin: 0; padding: 0; }
+:root:root .rail .toc li a { display: block; margin-left: -1px; padding: 4px 0 4px 12px; border-left: 1.5px solid transparent; color: var(--muted); font-size: 13px; line-height: 1.5; font-weight: 400; text-decoration: none; }
 :root:root .rail .toc li a:hover { color: var(--ink); }
-:root:root .rail .toc li a.active { color: var(--ink); border-left-color: var(--reading-accent, var(--ember)); font-weight: 500; }
+:root:root .rail .toc li a.active { color: var(--ember); border-left-color: var(--ember); font-weight: 500; }
 
 /* ---------------------------------------------------------------- topic pages */
 .topic-index { margin-top: 18px; }
@@ -266,15 +282,12 @@
 .topic-bar { width: 240px; height: 6px; border-radius: 3px; background: var(--side-hover); overflow: hidden; }
 .topic-bar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--ember); border-radius: 3px; }
 .topic-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
-.topic-filters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-.topic-filters button {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px;
-  border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); font: 400 13px/1 var(--body); cursor: pointer;
-}
-.topic-filters button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+/* the filters are the segmented control above (.lib-views); the sort and "Expand all" are quiet 8px controls */
+:root:root .prose .topic-filters { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+:root:root .prose .topic-filters button { flex: none; height: 30px; padding: 0 12px; font-size: 13.5px; }
 .topic-sort select {
-  height: 32px; padding: 0 30px 0 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper);
-  color: var(--ink-soft); font: 400 13px/1 var(--body); cursor: pointer;
+  height: 34px; padding: 0 30px 0 12px; border-radius: 8px; border: 1px solid var(--rule-soft); background: var(--surface, var(--paper));
+  color: var(--ink-soft); font: 400 13.5px/1 var(--body); cursor: pointer;
 }
 :root:root .page-reading .prose .topic-group h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 30px 0 4px; font-size: 18px; }
 .topic-group h2 span { color: var(--faint); font-size: 13px; font-weight: 400; }
@@ -566,13 +579,15 @@
   :root:root .page-reading .mobile-toc { display: block; }
   /* the head ends on its own rule; reading.css pulled this row 28px up, which ran that rule through the label */
   :root:root .page-reading .prose .article-head + .mobile-toc { margin-top: 0; }
-  :root:root .topbar .search-toggle:not([hidden]) { flex-basis: 320px; }
 }
 @media (max-width: 1080px) {
   :root:root .shell { grid-template-columns: minmax(0, 1fr); }
-  :root:root .shell > main { grid-column: 1; padding: 28px 40px 0; }
+  :root:root .shell > main { grid-column: 1; padding: 8px 40px 0; }
   :root:root .page-home .shell > main { padding: 0 32px 48px; }
   .home-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root:root .topbar { gap: 20px; }
+  /* GitHub and My reading leave the bar; the reading drawer's icon stays, the repository is in each page's footer */
+  :root:root .topbar :is(.topbar-reading, .topbar-github) { display: none; }
   :root:root .topbar .icon-btn.menu {
     display: inline-flex; width: auto; gap: 7px; padding: 0 11px; height: 34px; border: 1px solid var(--rule); border-radius: 9px; color: var(--ink);
   }
@@ -585,16 +600,25 @@
   }
   :root:root .side.open { transform: none; box-shadow: 12px 0 40px rgba(16, 24, 40, .18); }
   :root:root .side-scrim:not([hidden]) { display: block !important; position: fixed; inset: var(--top-h) 0 0; z-index: 45; background: rgba(16, 20, 30, .28); }
-  :root:root .side .side-primary { display: block; flex: none; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--rule); }
-  :root:root .side-primary .topbar-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
-  :root:root .side-primary .topbar-tabs a { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; border: 0; background: none; color: var(--muted); font: 400 14px/1 var(--body); text-decoration: none; }
-  :root:root .side-primary .topbar-tabs a.active { background: var(--side-hover); color: var(--ink); font-weight: 500; }
+  /* the drawer opens on the site's places as one segmented row, like the sidebar's views under it */
+  :root:root .side .side-primary { display: block; flex: none; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--rule-soft); }
+  :root:root .side-primary .topbar-tabs {
+    display: flex; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 2px; border: 0; border-radius: 9px;
+    background: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  }
+  :root:root .side-primary .topbar-tabs a {
+    display: inline-flex; flex: 1 1 auto; min-width: 0; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px;
+    border: 0; border-radius: 7px; background: none; color: var(--muted); font: 500 14px/1.2 var(--body); white-space: nowrap; text-decoration: none;
+  }
+  :root:root .side-primary .topbar-tabs a.active {
+    background: var(--surface, var(--paper)); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .05);
+  }
   :root:root .side-primary .topbar-tabs a::before, :root:root .side-primary .topbar-tabs a::after { display: none; }
   :root:root .side-primary .side-search { display: none !important; }
 }
 @media (max-width: 640px) {
-  :root:root .shell > main { padding: 20px 18px 0; }
-  :root:root .topbar .search-toggle:not([hidden]) { width: auto; }
+  :root:root .shell > main { padding: 8px 18px 0; }
+  :root:root .topbar .search-toggle:not([hidden]) { flex: 0 0 40px; justify-content: center; margin: 0; padding: 0; border-color: transparent; background: none; }
   :root:root .topbar .search-toggle .search-label, :root:root .topbar .search-toggle kbd { display: none; }
   .home-continue-list, .home-topic-grid { grid-template-columns: minmax(0, 1fr); }
   .home-topic:first-child { grid-column: auto; }
@@ -627,7 +651,7 @@
   :root:root .topbar[data-material] .menu .menu-text { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:root .side, .lib-tree summary::before { transition: none; }
+  :root:root .side, .lib-topic > details > summary::after, .check-topic > summary::before { transition: none; }
 }
 
 /* ---------------------------------------------------------------- older layers this shell retires */
@@ -648,7 +672,7 @@
 :root:root .prose .topic-row > a:hover strong { color: var(--ember); }
 :root:root .prose .topic-row > a span { color: var(--muted); }
 :root:root .prose .home-updates a { color: var(--ink); text-decoration: none; }
-/* the top bar's "My reading" tab and the sidebar's Recent and Saved cover the reading drawer's button on wide screens */
+/* the top bar's My reading button and the sidebar's Recent and Saved cover the reading drawer's button on wide screens */
 @media (min-width: 1081px) {
   :root:root .topbar .reader-hub-toggle { display: none; }
 }
@@ -750,9 +774,11 @@
 }
 .topic-depth span { flex: 1 1 24em; }
 .topic-depth button, .topic-deep-toggle {
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px;
-  border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); font: 400 12.5px/1 var(--body); cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--paper);
+  color: var(--ink-soft); font: 400 12.5px/1 var(--body); cursor: pointer; white-space: nowrap;
 }
+.topic-depth button { height: 30px; padding: 0 12px; border-color: var(--rule-soft); border-radius: 8px; background: var(--surface, var(--paper)); font-size: 13px; }
+.topic-deep-toggle { height: 28px; padding: 0 11px; border-radius: 999px; }
 .topic-deep-toggle::after {
   content: ""; width: 5px; height: 5px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg); transition: transform .12s ease;
@@ -769,8 +795,6 @@
 :root:root .prose .topic-row--deep > a:hover strong { color: var(--ember); }
 /* the sidebar fold: a small "深入 N" tag at the end of the core note's row; deep dives hang under it on a dashed line */
 :root:root .lib-notes li.lib-has-deep { position: relative; }
-:root:root .lib-group > .lib-notes > li > a { color: var(--ink); font-weight: 500; }
-:root:root .lib-group > .lib-notes > li > a.active { font-weight: 600; }
 :root:root .lib-notes li.lib-has-deep > a { padding-right: 60px; }
 :root:root .lib-notes li.lib-has-deep > .lib-deep > summary {
   position: absolute; top: 5px; right: 6px; display: flex; align-items: center; height: 21px; margin: 0; padding: 0 8px;
@@ -778,7 +802,6 @@
   font-size: 11.5px; font-weight: 500; cursor: pointer; list-style: none;
 }
 :root:root .lib-notes li.lib-has-deep > .lib-deep > summary::-webkit-details-marker { display: none; }
-:root:root .lib-notes li.lib-has-deep > .lib-deep > summary::before { display: none; }
 :root:root .lib-notes li.lib-has-deep > .lib-deep > summary:hover { border-color: var(--ember); color: var(--ember); }
 :root:root .lib-notes li.lib-has-deep > .lib-deep[open] > summary { border-color: transparent; background: var(--ember-bg); color: var(--ember); }
 :root:root .lib-deep > .lib-notes { margin: 0 0 4px 42px !important; border-left: 1px dashed var(--rule); }
@@ -790,24 +813,17 @@
 /* ---------------------------------------------------------------- round 12 · reading
    Warm paper (the light tokens in style.css). Under the title, what the note answers; under each section
    heading, its conclusion in one line, also listed in the right rail (site/glance). Bold sentences are
-   marked like a highlighter, so skimming the marks gives the argument. Sections are numbered; tables sit on
-   lighter cards. A note ends in one block: its deep dives, its own reading list, and the next note. */
+   marked like a highlighter, so skimming the marks gives the argument. Tables sit on lighter cards. A note
+   ends under a small label: its deep dives, its own reading list, and the previous and next note as two cards. */
 :root { --key-mark: rgba(41, 151, 255, .24); }
 :root[data-theme="light"] { --key-mark: rgba(0, 113, 227, .14); }
 :root:root .page-reading .article-body strong { padding: 0 1px; background: linear-gradient(transparent 60%, var(--key-mark) 60%); color: var(--ink); }
 :root:root .page-reading .article-body :is(th, td, summary, h2, h3, h4, a, figure, .method-map, .widget-body, .sec-line) strong { padding: 0; background: none; }
 
-:root:root .page-reading .article-body { counter-reset: sec; }
 :root:root .page-reading .prose .article-body > h2 { padding-top: 26px; border-top: 1px solid var(--rule); }
 :root:root .page-reading .prose .article-body > h2:first-child { margin-top: 0; border-top: 0; }
 :root:root .page-reading .prose .article-body > p:first-child:has(> span[id]:only-child:empty):has(+ h2) { margin: 0; }
 :root:root .page-reading .prose .article-body > p:first-child:has(> span[id]:only-child:empty) + h2 { margin-top: 0; border-top: 0; }
-:root:root .page-reading .prose .article-body > h2:not(.sec-ref) { counter-increment: sec; }
-:root:root .page-reading .prose .article-body > h2:not(.sec-ref)::before {
-  content: counter(sec, decimal-leading-zero); display: block; position: static; width: auto; height: auto; margin: 0 0 4px;
-  border: 0; background: none; color: var(--faint); font: 600 13px var(--body); font-variant-numeric: tabular-nums; letter-spacing: .02em;
-}
-:root:root .page-reading .prose .article-body > h2:not(.sec-ref):only-of-type::before { content: none; }
 :root:root .page-reading .prose .article-body p.sec-line {
   margin: -4px 0 22px; padding: 14px 18px; border-left: 0; border-radius: 12px;
   background: var(--panel); color: var(--ink); font-size: 17px; line-height: 1.7;
@@ -872,11 +888,11 @@
   :root:root .page-reading .prose .note-brief:has(.note-outline) .brief-answers { font-size:17px; }
 }
 
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a { display: block; padding-top: 6px; padding-bottom: 6px; }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line b { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a > span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a.active b { color: var(--ember); }
-:root:root :is(.rail .toc, .mobile-toc) li.has-line a.active > span { color: var(--ink-soft); }
+:root:root .mobile-toc li.has-line a { display: block; padding-top: 6px; padding-bottom: 6px; }
+:root:root .mobile-toc li.has-line b { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+:root:root .mobile-toc li.has-line a > span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+:root:root .mobile-toc li.has-line a.active b { color: var(--ember); }
+:root:root .mobile-toc li.has-line a.active > span { color: var(--ink-soft); }
 
 :root:root .page-retrieval-note .prose .article-head { padding-bottom: 0; }
 :root:root .page-retrieval-note .prose .retrieval-outline {
@@ -886,9 +902,6 @@
   min-height: 44px; align-content: center; padding-block: 8px;
 }
 :root:root .page-retrieval-note .retrieval-outline .note-brief { margin: 0 0 12px; }
-.rail-summary-option { display: flex; align-items: center; gap: 6px; min-height: 36px; margin-bottom: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
-.rail-summary-option input { margin: 0; accent-color: var(--ember); }
-:root:root .rail-inner:has(.rail-summary-option input:not(:checked)) .toc li.has-line a > span { display: none; }
 .retrieval-route-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .retrieval-route-bar a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; }
 :root:root .prose .retrieval-route-bar strong { background: none; font-size: 16px; }
@@ -906,8 +919,8 @@
   :root:root .page-retrieval-note .prose .article-head h1 { font-size: clamp(1.6rem, 7vw, 1.88rem); }
 }
 
-:root:root .prose .note-end { margin: 56px 0 8px; padding: 28px 28px 22px; border: 0; border-radius: var(--radius-tile); background: var(--panel); }
-:root:root .prose .note-end h2.note-end-title { margin: 0 0 12px; padding: 0; border: 0; font-size: 18px; }
+:root:root .prose .note-end { margin: 56px 0 8px; padding: 0; border: 0; border-radius: 0; background: none; }
+:root:root .prose .note-end h2.note-end-title { margin: 0 0 8px; padding: 0; border: 0; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.5; letter-spacing: 0; }
 :root:root .prose .note-end h2::before, :root:root .prose .note-end h2::after { content: none; display: none; }
 :root:root .prose .note-end-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 28px; margin-bottom: 14px; }
 :root:root .prose .note-end-label { margin: 0 0 4px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
@@ -918,18 +931,18 @@
 :root:root .prose .note-end .note-deep a span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 :root:root .prose .note-end :is(.note-deep a:hover strong, .note-related a:hover) { color: var(--ember); }
 :root:root .prose .note-end .note-related a { color: var(--ink); font-weight: 600; text-decoration: none; }
-:root:root .prose .note-end .page-turn { max-width: none; gap: 6px 12px; margin: 0; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
+:root:root .prose .note-end .page-turn { max-width: none; gap: 8px 12px; margin: 0; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
 :root:root .prose .note-end .page-turn-context { grid-column: 1 / -1; font-size: 13px; }
-:root:root .prose .note-end .page-turn a { min-height: 0; gap: 2px; padding: 10px 14px; border-radius: 10px !important; background: none; box-shadow: none !important; }
-:root:root .prose .note-end .page-turn a:hover { transform: none; background: var(--tile-hover); }
-:root:root .prose .note-end .page-turn .page-turn-next { background: var(--paper); }
-:root:root .prose .note-end .page-turn strong { max-width: none; font-size: 15px; }
+:root:root .prose .note-end .page-turn :is(.page-turn-prev, .page-turn-next) {
+  min-height: 0; gap: 2px; padding: 16px 18px; border: 1px solid var(--rule-soft); border-radius: 10px !important;
+  background: var(--surface, var(--paper)); box-shadow: none !important; transition: border-color .15s ease;
+}
+:root:root .prose .note-end .page-turn :is(.page-turn-prev, .page-turn-next):hover { transform: none; border-color: var(--ember); background: var(--surface, var(--paper)); }
+:root:root .prose .note-end .page-turn small { color: var(--muted); font-size: 12.5px; }
+:root:root .prose .note-end .page-turn strong { max-width: none; font-size: 15.5px; font-weight: 600; }
 :root:root .prose .note-end .page-turn-context a { display: inline; }
 
 .article-head .topic-return-link { display: inline-block; margin-bottom: 8px; padding: 6px 0; color: var(--ember); font-size: 14px; text-underline-offset: 3px; }
-.lib-topic-d[open] > summary { background: var(--side-hover); }
-.lib-topic-d[open] > .lib-groups { border-inline-start: 1px solid var(--rule); margin-inline-start: 10px !important; }
-.lib-topic-d[open] > .lib-groups .lib-group > summary { margin-inline-start: 3px; }
 .note-search-depth { flex: none; color: var(--ink-soft); font-weight: 600; }
 .note-search-close > span { display: none; }
 @media (max-width: 1080px), (pointer: coarse) {
@@ -939,8 +952,7 @@
   .check-nav .check-topic > ul { margin-left: 48px; }
 }
 @media (max-width: 640px) {
-  .lib-topic > details > summary { min-height: 44px; padding-inline-start: 42px; }
-  .lib-topic > details > summary::before { left: 17px; }
+  .lib-topic > details > summary { min-height: 44px; }
   .lib-topic-link { padding-block: 6px; }
   :root:root .lib-notes li.lib-has-deep > .lib-deep > summary { top: 2px; min-height: 36px; }
   :root:root .note-search-close kbd, :root:root .note-search-footer { display: none; }

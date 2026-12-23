@@ -2981,9 +2981,10 @@ def practice_sidebar(lang):
 
 def sidebar_html(page, sections, groups):
     """The sidebar: three views of the same notes. Topics is the catalogue, every note under its topic
-    and group (the topic's name opens its page, the chevron folds it); Recent and Saved are drawn by
-    library.js from this browser's reading records, using the links here for titles and places. The same
-    four marks show in every view; each says what it means when pointed at (library.js)."""
+    and group (a topic's row shows its icon and short name; the name opens its page, the rest of the row
+    folds it); Recent and Saved are drawn by library.js from this browser's reading records, using the
+    links here for titles and places. The same four marks show in every view; each says what it means
+    when pointed at (library.js). Rows keep to one line: a cut name stays whole in the row's title."""
     zh = page.lang == "zh"
     lang = "zh" if zh else "en"
     here = note_source(page)
@@ -3014,15 +3015,16 @@ def sidebar_html(page, sections, groups):
                 items.append(link)
                 active = active or on or inner
             groups_html.append(f'<li><details class="lib-group" data-grp="{topic["id"]}-{number}"{" open" if active else ""}>'
-                               f'<summary><span class="lib-name">{html.escape(group[lang])}</span></summary>'
+                               f'<summary><span class="lib-name" title="{html.escape(group[lang], quote=True)}">{html.escape(group[lang])}</span></summary>'
                                f'<ul class="lib-notes">{"".join(items)}</ul></details></li>')
-        name = html.escape(topic[lang])
+        full = html.escape(topic[lang], quote=True)
+        name = f'<span title="{full}">{html.escape(topic["short_" + lang])}</span>'
         if topic_page is not None:      # a link inside the summary opens the page; the rest of the row folds
-            name = (f'<a class="lib-topic-link" href="{html.escape(page.rel(topic_page.url), quote=True)}"'
-                    f'{" aria-current=page" if on_topic_page else ""}>{name}</a>')
-        rows.append(f'<li class="lib-topic" data-topic="{topic["id"]}" data-topic-name="{html.escape(topic[lang], quote=True)}">'
+            name = (f'<a class="lib-topic-link" href="{html.escape(page.rel(topic_page.url), quote=True)}" title="{full}"'
+                    f'{" aria-current=page" if on_topic_page else ""}>{html.escape(topic["short_" + lang])}</a>')
+        rows.append(f'<li class="lib-topic" data-topic="{topic["id"]}" data-topic-name="{full}">'
                     f'<details class="lib-topic-d" data-grp="topic-{topic["id"]}"{" open" if holds or on_topic_page else ""}>'
-                    f'<summary><span class="lib-name">{name}</span>'
+                    f'<summary>{topic_glyph(topic["id"])}<span class="lib-name">{name}</span>'
                     f'<span class="lib-count">{topic["count"]}</span></summary><ul class="lib-groups">{"".join(groups_html)}</ul></details></li>')
     views = (("topics", "主题" if zh else "Topics", "grid"), ("recent", "最近" if zh else "Recent", "clock"),
              ("saved", "收藏" if zh else "Saved", "star"))
@@ -3037,9 +3039,6 @@ def sidebar_html(page, sections, groups):
         f'<div class="lib-views" role="tablist" aria-label="{"侧栏怎么排" if zh else "Sidebar view"}">{tabs}</div>'
         f'<div class="side-scroll"><div id="side-directory">'
         f'<section class="lib-panel" id="lib-panel-topics" role="tabpanel" aria-labelledby="lib-tab-topics" data-lib-panel="topics">'
-        f'<div class="side-directory-actions" hidden>'
-        f'<button type="button" data-side-current>{"定位当前" if zh else "Current note"}</button>'
-        f'<button type="button" data-side-collapse>{"收起其他" if zh else "Collapse others"}</button></div>'
         f'<ul class="lib-tree">{"".join(rows)}</ul></section>'
         f'<section class="lib-panel" id="lib-panel-recent" role="tabpanel" aria-labelledby="lib-tab-recent" data-lib-panel="recent" hidden>'
         f'<div data-lib-list="recent"></div><p class="lib-empty" data-lib-empty="recent">{empty_recent}</p></section>'
@@ -3083,13 +3082,20 @@ def page_category(page):
     return groups.get(page.section.get("group"), {}).get("category")
 
 
+STUDY_PLANS = "learn/plans/README.md"
+
+
 def tabs_html(page):
-    """Notes opens the topic catalogue; the brand, not a section tab, opens home."""
+    """Study plans, Notes and Self-check. Study plans shows once the build has its page; Notes opens the
+    topic catalogue; the brand, not a section tab, opens home. My reading is the bar's own button
+    (reading_button_html)."""
     zh = page.lang == "zh"
     source = note_source(page)
-    places = (("notes", "topics/README.md", "笔记", "Notes"), ("check", QUESTION_BANK, "自测题", "Self-check"),
-              ("reading", "my-reading.md", "我的阅读", "My reading"))
-    current = {QUESTION_BANK: "check", "my-reading.md": "reading", "README.md": None}.get(source, "notes")
+    places = (("plans", STUDY_PLANS, "学习计划", "Study plans"), ("notes", "topics/README.md", "笔记", "Notes"),
+              ("check", QUESTION_BANK, "自测题", "Self-check"))
+    current = {QUESTION_BANK: "check", "my-reading.md": None, "README.md": None}.get(source, "notes")
+    if source.startswith(STUDY_PLANS.rsplit("/", 1)[0] + "/"):
+        current = "plans"
     if page.kind == "notfound":
         current = None
     links = []
@@ -3105,16 +3111,53 @@ def tabs_html(page):
     return f'<nav class="topbar-tabs" aria-label="{"站点" if zh else "Site"}">{"".join(links)}</nav>'
 
 
+def reading_button_html(page):
+    """My reading at the end of the top bar: the page of this browser's reading records. On narrow screens
+    the reading drawer's own button (reader-hub.js) stands in for it."""
+    zh = page.lang == "zh"
+    target = BY_SRC.get("my-reading.md", {}).get(page.lang)
+    if not target:
+        return ""
+    current = " aria-current=page" if target.url == page.url else ""
+    return (f'<a class="topbar-reading" href="{html.escape(page.rel(target.url), quote=True)}"{current}>'
+            f'{icon("bookmark", 16)}<span>{"我的阅读" if zh else "My reading"}</span></a>')
+
+
 # --------------------------------------------------------------------------- #
 # interface icons: Lucide 0.469.0 (ISC, site/static/LUCIDE-LICENSE.txt), one 24-unit grid and stroke
 # --------------------------------------------------------------------------- #
 LUCIDE = {
     "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+    "bookmark": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
     "search": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     "grid": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     "star": '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
 }
+
+
+# the topics' own line drawings on their sidebar rows, keyed by topic id (site/topics.toml): drawn for this
+# site on the same 24-unit grid as the Lucide icons, in the text colour, at a lighter stroke
+TOPIC_GLYPHS = {
+    "basics": '<circle cx="17" cy="12" r="3.2"/><path d="M4 6l9.8 5M4 12h9.8M4 18l9.8-5"/>',
+    "transformer": '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 12h16M12 4v16"/>',
+    "pretraining": '<path d="M4 6h10M4 10h13M4 14h8M4 18h11"/><path d="M18 13l2.5 2.5L18 18"/>',
+    "post-training": '<path d="M5 15a7 7 0 1 1 2.6 4.4"/><path d="M5 20v-5h5"/>',
+    "inference": '<rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/>',
+    "systems": '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+    "evaluation": '<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="8"/><rect x="10.5" y="7" width="3" height="13"/><rect x="15.5" y="10" width="3" height="10"/>',
+    "agents": '<rect x="4" y="3.5" width="11" height="15" rx="1.5"/><path d="M7 8h5M7 11.5h3"/><circle cx="16" cy="16" r="3.5"/><path d="m18.5 18.5 2.5 2.5"/>',
+    "multimodal": '<rect x="3" y="5" width="12" height="10" rx="1.5"/><path d="m3 13 3.5-3.5 3 3 2-2L15 14"/><path d="M18 8h3M18 12h3M18 16h2"/>',
+    "practice": '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',
+    "frontier": '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+}
+
+
+def topic_glyph(topic_id: str) -> str:
+    if topic_id not in TOPIC_GLYPHS:
+        raise ValueError(f"site/build.py TOPIC_GLYPHS: no sidebar icon for topic {topic_id!r}")
+    return (f'<svg class="lib-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{TOPIC_GLYPHS[topic_id]}</svg>')
 
 
 def icon(name: str, size: int, cls: str = "") -> str:
@@ -3316,11 +3359,12 @@ def toc_label(name):
     return head if len(head) >= 2 and head != name.strip() else name.strip()
 
 
-def toc_html(page):
-    """The page's contents: one line per section, by its short name (the full title on hover)."""
+def toc_html(page, lines=True):
+    """The page's contents: one line per section, by its short name (the full title on hover); with
+    `lines`, each section's one-line summary under it (the outlines). The right rail lists headings only."""
     if not page.toc:
         return ""
-    lines = glance_of(page).get("lines", {})
+    lines = glance_of(page).get("lines", {}) if lines else {}
     li = []
     for t in page.toc:
         short = toc_label(t["name"])
@@ -3893,14 +3937,10 @@ def assemble(page, sections, nav, built, template):
         page_class += " page-study-route"
     if has_route_lab:
         page_class += " page-route-focus"
-    rail_option = ""
     if is_retrieval_note(page):
         page_class += " page-retrieval-note"
     elif note_source(page) == "topics/agents.md":
         page_class += " page-retrieval-topic"
-    if page.toc and glance_of(page).get("lines"):
-        rail_option = (f'<label class="rail-summary-option"><input type="checkbox" autocomplete="off"> '
-                       f'{"显示各节摘要" if zh else "Show section summaries"}</label>')
     output = (template
             .replace("{{lang}}", html_lang)
             .replace("{{dir_class}}", "lang-zh" if zh else "lang-en")
@@ -3921,15 +3961,12 @@ def assemble(page, sections, nav, built, template):
             .replace("{{prefix}}", prefix)
             .replace("{{sidebar}}", sidebar_html(page, sections, nav.get("group", [])))
             .replace("{{sidebar_label}}", ("自测题导航" if zh else "Self-check navigation") if note_source(page) == QUESTION_BANK else ("笔记导航" if zh else "Note navigation"))
-            .replace("{{side_width_label}}", "目录宽度" if zh else "Sidebar width")
             .replace("{{repo_link_label}}", "GitHub 仓库" if zh else "GitHub repository")
-            .replace("{{side_width_reset}}", "还原" if zh else "Reset")
             .replace("{{hero}}", hero_html(page))
             .replace("{{tabs}}", tabs_html(page))
-            .replace("{{toc}}", toc_html(page))
-            .replace("{{rail_option}}", rail_option)
+            .replace("{{toc}}", toc_html(page, lines=False))
             .replace("{{mobile_toc}}", mobile_toc_html(page))
-            .replace("{{toc_label}}", ("本页要点" if zh else "Key points") if glance_of(page).get("lines") else ("本页目录" if zh else "On this page"))
+            .replace("{{toc_label}}", "本页内容" if zh else "On this page")
             .replace("{{skip_label}}", "跳到正文" if zh else "Skip to content")
             .replace("{{menu_label}}", "菜单" if zh else "Menu")
             .replace("{{menu_text}}", "菜单" if zh else "Menu")
@@ -3942,6 +3979,7 @@ def assemble(page, sections, nav, built, template):
             .replace("{{search_all}}", "中英一起搜" if zh else "EN + ZH")
             .replace("{{search_hint}}", "↑ ↓ 选择 · Enter 打开 · Esc 关闭" if zh else "↑ ↓ navigate · Enter open · Esc close")
             .replace("{{reading_controls}}", reading_controls_html(page))
+            .replace("{{reading_button}}", reading_button_html(page))
             .replace("{{repo}}", site["repo"])
             .replace("{{content}}", content)
             .replace("{{page_header}}", page_header_html(page))

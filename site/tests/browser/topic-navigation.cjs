@@ -105,21 +105,23 @@ async function check(page, base, path) {
   if (await page.locator('button.menu').isVisible()) await page.locator('button.menu').click();
   const sidebar = page.locator('.side');
   await sidebar.locator('[data-lib-view="topics"]').click();
+  // one line a row: a name too long for the sidebar ends in an ellipsis; its row's title names the note, group or topic in full
   const layout = await sidebar.evaluate(panel => {
     panel.querySelectorAll('.lib-tree details').forEach(section => { section.open = true; });
     const labels = [...panel.querySelectorAll('.drawer-name, .lib-name')].filter(label => label.clientWidth);
-    const notes = labels.filter(label => label.matches('.drawer-name'));
-    const longest = notes.sort((left, right) => right.clientHeight - left.clientHeight)[0];
+    const lineHeight = label => parseFloat(getComputedStyle(label).lineHeight) || label.clientHeight;
+    const cut = labels.filter(label => label.scrollWidth > label.clientWidth + 1);
+    const whole = label => (label.closest('[title]')?.getAttribute('title') || label.querySelector('[title]')?.getAttribute('title') || '').trim();
+    const longest = cut.find(label => label.matches('.drawer-name')) || labels.find(label => label.matches('.drawer-name'));
     longest.scrollIntoView({block: 'center', behavior: 'instant'});
-    const range = document.createRange();
-    range.selectNodeContents(longest);
-    const end = [...range.getClientRects()].at(-1);
+    const box = longest.getBoundingClientRect();
     return {
-      clipped: labels.filter(label => label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1).length,
-      lastLineClickable: document.elementFromPoint(end.left + 2, end.top + end.height / 2)?.closest('a') === longest.closest('a')
+      wrapped: labels.filter(label => label.getClientRects().length !== 1 || label.clientHeight > lineHeight(label) * 1.5).length,
+      cutWithoutTitle: cut.filter(label => !whole(label)).length,
+      rowClickable: document.elementFromPoint(box.right - 4, box.top + box.height / 2)?.closest('a') === longest.closest('a')
     };
   });
-  assert.deepEqual(layout, {clipped: 0, lastLineClickable: true});
+  assert.deepEqual(layout, {wrapped: 0, cutWithoutTitle: 0, rowClickable: true});
 }
 
 (async () => {

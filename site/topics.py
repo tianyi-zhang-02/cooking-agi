@@ -15,6 +15,16 @@ BY_ID = {topic["id"]: topic for topic in TOPICS}
 SITE_PAGES = set(DATA.get("site_pages", []))
 SITE_FOLDERS = tuple(folder.rstrip("/") + "/" for folder in DATA.get("site_folders", []))
 
+
+def missing_short_names(topics: list) -> list:
+    """Every topic's sidebar row shows its short name, so each language needs one: what is missing."""
+    return [f'{topic.get("id", "?")}: {key}' for topic in topics for key in ("short_zh", "short_en")
+            if not isinstance(topic.get(key), str) or not topic[key].strip()]
+
+
+if missing_short_names(TOPICS):
+    raise ValueError("site/topics.toml: each topic needs a short name: " + ", ".join(missing_short_names(TOPICS)))
+
 # depth.toml: each deep dive (深入) under the core note (基础) it extends; every other note in a topic is core
 DEPTH = tomllib.loads((HERE / "depth.toml").read_text(encoding="utf-8")) if (HERE / "depth.toml").exists() else {}
 _PARENT = {child: parent for parent, entry in DEPTH.items() for child in entry.get("deep", [])}

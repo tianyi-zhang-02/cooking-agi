@@ -28,7 +28,7 @@
 
 1. 在 `topics/<专题>.md` 和英文版各用三条链接引出同一个例子。给两种语言的算例留同名锚点，不替换原来的小节 ID。
 2. 在 `site/topics.toml` 的首组排好三篇核心，把选读篇放在同组；在 `site/depth.toml` 指明每篇选读接在哪一篇下面。目录、侧栏和文末的「下一篇」都从这套关系生成，不另写一份排序。
-3. 在手机上检查实际显示的顺序、切换语言后的锚点，以及深读展开和返回。桌面可在目录底部拖动「目录宽度」，也可用方向键调整或点「还原」。这个排版偏好只存本机，不进入学习备份；手机仍用抽屉。
+3. 在手机上检查实际显示的顺序、切换语言后的锚点，以及深读展开和返回。侧栏宽度固定，一行只放一个名字，放不下就以省略号结尾，完整名字在这一行的提示（title）里；手机仍用抽屉。
 
 ## 四层就够了
 
@@ -39,7 +39,7 @@
 | `section` | 能一起学习和复习的一章 | 核心机制、模型家族、LeetCode 方法 |
 | page | 一个具体问题 | 怎样判断该用 DFS 还是 BFS？ |
 
-读者看到的分类是 11 个主题（第十轮，`site/topics.toml`，由 `site/topics.py` 读取）：基础、Transformer 与模型结构、预训练与扩展、后训练与强化学习、推理与部署、GPU 与系统、评测、检索记忆与 Agent、多模态与具身、工程实践、前沿。每篇笔记只属于一个主题：先看 `notes` 点名，再看最长匹配的 `folders`；主题里按 `[[topic.group]]` 分组，没点名的笔记按它所在 section 的名字分组。首页、学习路线、自测题、指南这类站点页面列在 `site_pages` / `site_folders`，不进主题。侧栏（主题 / 最近 / 收藏三种看法）、`topics/<id>.md` 主题页、标题上方的面包屑、页尾的上一篇和下一篇、搜索结果都读这一份。测试要求每篇都有主题、规则里点名的笔记和文件夹都存在。
+读者看到的分类是 11 个主题（第十轮，`site/topics.toml`，由 `site/topics.py` 读取）：基础、Transformer 与模型结构、预训练与扩展、后训练与强化学习、推理与部署、GPU 与系统、评测、检索记忆与 Agent、多模态与具身、工程实践、前沿。每篇笔记只属于一个主题：先看 `notes` 点名，再看最长匹配的 `folders`；主题里按 `[[topic.group]]` 分组，没点名的笔记按它所在 section 的名字分组。首页、学习路线、自测题、指南这类站点页面列在 `site_pages` / `site_folders`，不进主题。侧栏每个主题占一行：图标、短名（`short_zh` / `short_en`，两种语言都要有，构建会检查）和篇数，完整名字是链接的提示；图标按主题 id 集中放在 `site/build.py` 的 `TOPIC_GLYPHS`。侧栏（主题 / 最近 / 收藏三种看法）、`topics/<id>.md` 主题页、标题上方的面包屑、页尾的上一篇和下一篇、搜索结果都读这一份。测试要求每篇都有主题、规则里点名的笔记和文件夹都存在。
 
 原来的 14 条学习线（`[[zone]]` 带 `stops`）保留为“学习路线”页上的可选阅读顺序，不再是侧栏的骨架。
 
@@ -71,7 +71,8 @@ README 只负责介绍项目和给出几条阅读入口，不再维护另一份�
 
 - **目录**只展开当前大板块，切板块用顶部导航，不再另放一排重复入口。主题和章节都能折叠，打开文章时自动展开当前路径。
 - 桌面端阅读时侧栏仍列出本板块的全部主题，其余主题和章节折叠，只展开当前路径；手机抽屉同样是完整目录。
-- 学习区标出当前分区，主题旁显示篇数。抽屉里“定位本章”展开并定位当前文章，“收起其他”只保留当前路径。导航状态使用 v2；旧版展开状态不会重新展开整棵目录，收藏和阅读记录不受影响。
+- 学习区标出当前分区，主题旁显示篇数。打开文章时侧栏自动展开并滚到当前文章，不另设按钮。导航状态使用 v2；旧版展开状态不会重新展开整棵目录，收藏和阅读记录不受影响。
+- 顶栏左边是「学习计划」（构建里有 `learn/plans/README.md` 时才出现）、「笔记」「自测题」；右边是搜索、语言、GitHub、明暗和「我的阅读」。窄屏只留搜索、语言和阅读抽屉的书签图标。
 - 搜索统一从顶部进入，也可以按 `/`；搜索框内可选当前板块或全站，用方向键选择，Enter 打开。
 - 文章标题上方的章节名可以点回导读，文末也有本章目录和上一篇、下一篇。顺序来自 `nav.toml`，不额外维护一份推荐列表。
 - **我的阅读**放收藏和最近打开的笔记。收藏上限 100 篇，最近记录保留 8 篇；“打开”不代表“读完”。正文标题下也能直接收藏，不必先打开侧栏。
@@ -100,4 +101,4 @@ python site/build.py
 
 ## Maintenance summary
 
-Keep existing note URLs. Use `nav.toml` for the chapter inventory, `topics.toml` for the visible reading order, and `depth.toml` for optional branches. Give both editions of a worked example the same fragment. Verify the route on narrow screens as well as with the keyboard. Sidebar width is a display preference, not a reading record.
+Keep existing note URLs. Use `nav.toml` for the chapter inventory, `topics.toml` for the visible reading order, and `depth.toml` for optional branches. Give both editions of a worked example the same fragment. Verify the route on narrow screens as well as with the keyboard. The sidebar has one width: a long name ends in an ellipsis and stays whole in its row's title.

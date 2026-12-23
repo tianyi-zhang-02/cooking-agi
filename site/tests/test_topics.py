@@ -2,6 +2,7 @@
 in both languages, the rules in topics.toml point at notes that exist, and the sidebar, the note head
 and the home page all read the same topics."""
 from pathlib import Path
+import html
 import re
 import sys
 import unittest
@@ -83,8 +84,29 @@ class TopicTests(unittest.TestCase):
         self.assertIn('aria-current="page"', side)
         for view in ("topics", "recent", "saved"):
             self.assertIn(f'data-lib-view="{view}"', side)
-        self.assertIn("data-side-current", side)
-        self.assertIn("data-side-collapse", side)
+        # no "Current note / Collapse others" row: the tree opens on the current note by itself (sidebar.js)
+        self.assertNotIn("data-side-current", side)
+        self.assertNotIn("data-side-collapse", side)
+
+    def test_topic_rows_show_an_icon_and_a_short_name_with_the_full_one_as_title(self):
+        page = build.BY_SRC["00-foundations/core/multi-head-attention.md"]["zh"]
+        for language in ("zh", "en"):
+            with self.subTest(language=language):
+                side = build.sidebar_html(build.BY_SRC["00-foundations/core/multi-head-attention.md"][language], self.sections, [])
+                rows = re.findall(r'<li class="lib-topic" data-topic="([^"]+)".*?<summary>(.*?)</summary>', side)
+                self.assertEqual([key for key, _ in rows], [topic["id"] for topic in topics.TOPICS])
+                for key, summary in rows:
+                    topic = topics.BY_ID[key]
+                    self.assertTrue(summary.startswith('<svg class="lib-glyph"'), key)
+                    self.assertIn(build.TOPIC_GLYPHS[key], summary)
+                    link = re.search(r'<a class="lib-topic-link" href="[^"]+" title="([^"]+)"[^>]*>([^<]+)</a>', summary)
+                    self.assertEqual(html.unescape(link.group(1)), topic[language], key)
+                    self.assertEqual(html.unescape(link.group(2)), topic["short_" + language], key)
+                    self.assertLessEqual(len(topic["short_" + language]), len(topic[language]))
+        self.assertEqual(set(build.TOPIC_GLYPHS), set(topics.BY_ID))    # one icon per topic, kept in one place
+        self.assertEqual(topics.missing_short_names(topics.TOPICS), [])
+        self.assertEqual(topics.missing_short_names([{"id": "new", "short_zh": "新", "short_en": " "}]), ["new: short_en"])
+        self.assertIn('title="一层里的部件"', build.sidebar_html(page, self.sections, []))   # a group's name stays whole in its title
 
     def test_self_check_sidebar_matches_the_bank_in_both_languages(self):
         for lang in ("zh", "en"):

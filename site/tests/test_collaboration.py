@@ -70,8 +70,34 @@ class CollaborationTests(unittest.TestCase):
         self.assertTrue(all(url in panel for panel in panels))
         self.assertIn("community/index.en.html", panels[1])
         self.assertIn("data-page-feedback", panels[0])
-        self.assertIn("这一页哪里可以更好", panels[0])
-        self.assertIn("How could this page be better", panels[1])
+        self.assertIn('<p class="pf-heading">这页有问题？</p>', panels[0])
+        self.assertIn('<p class="pf-heading">Something off on this page?</p>', panels[1])
+
+    def test_feedback_is_one_row_whose_menu_keeps_every_kind(self):
+        for lang, filename, words in (("zh", "README.md", ("反馈问题", "在 GitHub 上编辑 ↗", "写一篇新笔记 ↗", "本页讨论", "怎么参与")),
+                                      ("en", "README.en.md", ("Report a problem", "Edit on GitHub ↗", "Write a new note ↗",
+                                                              "Page discussions", "How to contribute"))):
+            with self.subTest(lang=lang):
+                page = SimpleNamespace(src=collaboration.ROOT / "07-evaluation" / filename, title="Evaluation",
+                                       section={"group": "eval"}, lang=lang, rel=lambda value: "../" + value)
+                panel = collaboration.page_panel(page, self.config, self.repo)
+                row = panel.split('<div class="pf-row">')[1].split('<form class="pf-form"')[0]
+                menu = row.split('<details class="pf-menu">')[1].split("</details>")[0]
+                report, edit, propose, discuss, join = words
+                self.assertIn(f"<summary>{report}<svg", menu)
+                # every kind, each with its own prefilled issue link and the hint page-feedback.js puts in the form
+                kinds = re.findall(r'<a class="pf-kind" href="([^"]+)"[^>]*data-kind="([^"]+)"[^>]*data-hint="([^"]+)"', menu)
+                self.assertEqual([key for _, key, _ in kinds], [kind[0] for kind in collaboration.FEEDBACK_KINDS])
+                self.assertTrue(all("template=note-feedback.yml" in html.unescape(url) and hint for url, _, hint in kinds))
+                # under them, the ways to contribute and who reviews this area
+                more = menu.split('<nav class="pf-more"')[1]
+                self.assertLess(menu.index('class="pf-kinds"'), menu.index('class="pf-more"'))
+                for label in (propose, discuss, join):
+                    self.assertIn(f">{label}</a>", more)
+                self.assertIn('class="pf-review"', more)
+                # Edit sits outside the menu, at the end of the row
+                self.assertIn(f'<a class="pf-edit" href="https://github.com/{self.repo}/edit/main/07-evaluation/{filename}">{edit}</a>',
+                              row.split("</details>")[1])
 
     def test_feedback_kinds_prefill_title_and_question(self):
         page = SimpleNamespace(src=collaboration.ROOT / "07-evaluation" / "README.en.md", title="Evaluation <basics>",

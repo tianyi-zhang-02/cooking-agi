@@ -25,7 +25,7 @@
   --rule:var(--line); --rule-soft:var(--hairline); --reading-accent:var(--blue);
   --ember:var(--blue); --link:var(--blue); --link-hover:var(--blue); --ember-soft:var(--blue);
   --on-ember:var(--sheet); --mark:var(--tint-blue); --key-mark:transparent; --ember-bg:var(--tint-blue);
-  --side-bg:color-mix(in srgb,var(--sheet),var(--wash) 60%); --side-hover:color-mix(in srgb,var(--blue) 7%,var(--sheet));
+  --side-hover:color-mix(in srgb,var(--blue) 7%,var(--sheet));
   --side-here:var(--tint-blue); --code-bg:var(--wash);
   --shelf-paper:var(--sheet); --shelf-ink:var(--tone); --shelf-accent:var(--blue); --shelf-soft:var(--soft-tone); --shelf-rule:var(--line);
   --shelf-wash:var(--tint-blue); --book-cloth:var(--cloth); --plate-line:var(--muted-icon);
@@ -39,15 +39,11 @@
 :root:root:not([data-palette]) :is(.edition,.page-home,.page-reading,.page-technology-tree) .topbar[data-material]{
   --nav-surface:var(--sheet); --nav-rim:var(--line); box-shadow:none;
 }
-:root:root:not([data-palette]) .topbar .search-toggle:not([hidden]){
-  border:1px solid var(--hairline); background:color-mix(in srgb,var(--wash),transparent 25%);
-}
 :root:root:not([data-palette]) .topbar .topbar-tabs a.active, :root:root:not([data-palette]) .lib-notes a.active{
   color:var(--blue);background:var(--tint-blue)
 }
 :root:root:not([data-palette]) .lib-topic > details[open] > summary{color:var(--blue)}
 :root:root:not([data-palette]) .page-reading .mobile-toc summary{color:var(--blue)}
-:root:root:not([data-palette]) :is(.side-measure input,.rail input){accent-color:var(--blue)}
 :root:root:not([data-palette]) .page-reading .prose .article-head h1{color:var(--tone);text-wrap:balance}
 :root:root:not([data-palette]) .page-reading .prose .term-en{color:var(--soft-tone)}
 :root:root:not([data-palette]) .page-reading .prose .term{border-bottom-color:color-mix(in srgb,var(--soft-tone) 50%,transparent)}

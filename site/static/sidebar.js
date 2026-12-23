@@ -25,40 +25,6 @@
   var side = document.querySelector("#side");
   if (!side) return;
   var zh = document.documentElement.lang.startsWith("zh");
-  var measure = side.querySelector("[data-side-measure]");
-  if (measure) {
-    var slider = measure.querySelector("input");
-    var reset = measure.querySelector("button");
-    var shell = side.closest(".shell");
-    var widthKey = "cooking-agi:sidebar-width:v1";
-    function applyWidth(value) {
-      var custom = Number.isInteger(value) && value >= Number(slider.min) && value <= Number(slider.max)
-        && value !== Number(slider.defaultValue);
-      slider.value = custom ? String(value) : slider.defaultValue;
-      if (custom) shell.style.setProperty("--side-w", slider.value + "px");
-      else shell.style.removeProperty("--side-w");
-      slider.setAttribute("aria-valuetext", slider.value + (zh ? " 像素" : " pixels"));
-      return custom;
-    }
-    function saveWidth() {
-      var custom = applyWidth(Number(slider.value));
-      try {
-        if (custom) localStorage.setItem(widthKey, slider.value);
-        else localStorage.removeItem(widthKey);
-      } catch (error) {}
-    }
-    function loadWidth() {
-      var value = null;
-      try { value = localStorage.getItem(widthKey); } catch (error) {}
-      applyWidth(Number(value));
-    }
-    loadWidth();
-    measure.hidden = false;
-    slider.addEventListener("input", function () { applyWidth(Number(slider.value)); });
-    slider.addEventListener("change", saveWidth);
-    reset.addEventListener("click", function () { slider.value = slider.defaultValue; saveWidth(); });
-    window.addEventListener("pageshow", function (event) { if (event.persisted) loadWidth(); });
-  }
   var directory = side.querySelector("#side-directory");
   var scroll = side.querySelector(".side-scroll");
   if (!directory || !scroll) return;
@@ -117,25 +83,9 @@
     requestAnimationFrame(function () {
       var bounds = scroll.getBoundingClientRect();
       var item = active.getBoundingClientRect();
-      var actionsHeight = directoryActions && !directoryActions.hidden ? directoryActions.offsetHeight || 0 : 0;
-      if (item.top < bounds.top + actionsHeight || item.bottom > bounds.bottom) {
+      if (item.top < bounds.top || item.bottom > bounds.bottom) {
         scroll.scrollTop += item.top - bounds.top - bounds.height / 3;
       }
-    });
-  }
-
-  var directoryActions = directory.querySelector('.side-directory-actions');
-  if (directoryActions && active) {
-    directoryActions.hidden = false;
-    directoryActions.querySelector('[data-side-current]').addEventListener('click', function () {
-      revealCurrent();
-      active.focus({ preventScroll: true });
-    });
-    directoryActions.querySelector('[data-side-collapse]').addEventListener('click', function () {
-      details.forEach(function (detail) {
-        detail.open = Boolean(detail.querySelector('a.active'));
-      });
-      revealCurrent();
     });
   }
 

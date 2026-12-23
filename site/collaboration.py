@@ -149,7 +149,9 @@ def page_panel(page, config, repo, root=ROOT):
                      f'data-label="{html.escape(kind, quote=True)}" '
                      f'data-hint="{html.escape(hint_zh if zh else hint_en, quote=True)}">{kind}</a>')
     words = {
-        "heading": "这一页哪里可以更好？" if zh else "How could this page be better?",
+        "heading": "这页有问题？" if zh else "Something off on this page?",
+        "report": "反馈问题" if zh else "Report a problem",
+        "edit": "在 GitHub 上编辑 ↗" if zh else "Edit on GitHub ↗",
         "kinds": "反馈类型" if zh else "Feedback type",
         "details": "具体说说（可选）" if zh else "Details (optional)",
         "quote": "引用" if zh else "Quoting",
@@ -164,11 +166,26 @@ def page_panel(page, config, repo, root=ROOT):
                   "GitHub opened in a new tab. Confirm there to send it. Thank you!",
         "more": "参与" if zh else "Contribute",
     }
+    # one quiet row: the question, a menu with every kind of feedback and the ways to contribute, and Edit
     return f'''<section class="page-feedback" data-page-feedback data-repo="{html.escape(repo, quote=True)}" \
 data-area="Area: {area['id']}" data-source="{html.escape(source, quote=True)}" \
 data-title="{html.escape(title, quote=True)}" aria-label="{words["heading"]}">
+<div class="pf-row">
 <p class="pf-heading">{words["heading"]}</p>
+<details class="pf-menu">
+<summary>{words["report"]}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="pf-menu-list">
 <div class="pf-kinds" role="group" aria-label="{words["kinds"]}">{"".join(kinds)}</div>
+<nav class="pf-more" aria-label="{words["more"]}">
+<a href="{propose}">{"写一篇新笔记 ↗" if zh else "Write a new note ↗"}</a>
+<a href="{discussion_url(repo, area['id'], source)}">{"本页讨论" if zh else "Page discussions"}</a>
+<a href="{home}">{"怎么参与" if zh else "How to contribute"}</a>
+</nav>
+<p class="pf-review">{html.escape(label)} · {reviewer_label}: {profile_links(owners_for(config, area))}</p>
+</div>
+</details>
+<a class="pf-edit" href="{edit}">{words["edit"]}</a>
+</div>
 <form class="pf-form" hidden>
 <p class="pf-quote" hidden><span class="pf-quote-label">{words["quote"]}</span><q data-pf-quote></q>\
 <button type="button" class="pf-unquote" data-pf-unquote aria-label="{words["unquote"]}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></p>
@@ -181,13 +198,6 @@ data-title="{html.escape(title, quote=True)}" aria-label="{words["heading"]}">
 <p class="pf-note">{words["note"]}</p>
 </form>
 <p class="pf-thanks" data-pf-thanks role="status" hidden>{words["thanks"]}</p>
-<nav class="pf-more" aria-label="{words["more"]}">
-<a href="{edit}">{"改这一页 ↗" if zh else "Edit this page ↗"}</a>
-<a href="{propose}">{"写一篇新笔记 ↗" if zh else "Write a new note ↗"}</a>
-<a href="{discussion_url(repo, area['id'], source)}">{"本页讨论" if zh else "Page discussions"}</a>
-<a href="{home}">{"怎么参与" if zh else "How to contribute"}</a>
-</nav>
-<p class="pf-review">{html.escape(label)} · {reviewer_label}: {profile_links(owners_for(config, area))}</p>
 </section>'''
 
 

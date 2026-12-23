@@ -41,12 +41,10 @@ async function check(browser, lang, mobile) {
     await checkWidth();
     await capture('attention');
     if (!mobile) {
-      const toggle = page.locator('.rail-summary-option input');
-      const line = page.locator('.rail .toc li.has-line a > span').first();
-      assert.equal(await line.isVisible(), false);
-      await toggle.check();
-      assert.ok(await line.isVisible());
-      await toggle.uncheck();
+      // the rail lists the section headings only, under "On this page"
+      assert.equal(await page.locator('.rail .rail-title').textContent(), lang === 'zh' ? '本页内容' : 'On this page');
+      assert.equal(await page.locator('.rail-summary-option, .rail .toc li.has-line').count(), 0);
+      assert.ok(await page.locator('.rail .toc a').count() > 3);
     }
     await page.goBack();
     await preview.locator('.desk-peek').waitFor();
@@ -56,12 +54,14 @@ async function check(browser, lang, mobile) {
     if (mobile) await menu.tap();
     const tree = page.locator('#side-directory');
     const current = tree.locator('a.active[data-note]');
+    // the tree opens on the current note, in view; another topic folds open from its row (no Current note / Collapse others row)
+    assert.equal(await page.locator('[data-side-current], [data-side-collapse]').count(), 0);
+    assert.ok(await current.evaluate(link => {
+      const box = link.getBoundingClientRect(), view = link.closest('.side-scroll').getBoundingClientRect();
+      return box.top >= view.top && box.bottom <= view.bottom;
+    }));
     await tree.locator('details.lib-topic-d:not([open]) > summary').first().click({position:{x:12,y:15}});
     assert.equal(await tree.locator('details.lib-topic-d[open]').count(), 2);
-    await tree.locator('[data-side-collapse]').click();
-    assert.equal(await tree.locator('details.lib-topic-d[open]').count(), 1);
-    await tree.locator('[data-side-current]').click();
-    assert.ok(await current.evaluate(link => document.activeElement === link));
     if (mobile) await menu.tap();
     const outline = page.locator('.note-outline');
     assert.equal(await page.locator('.mobile-toc').count(), 1);

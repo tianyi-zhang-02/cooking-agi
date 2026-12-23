@@ -535,7 +535,8 @@
       const localPath = path => path.replace(/\.en\.html$/, '.html');
       const topic = [...doc.querySelectorAll('.lib-topic-link')].find(link => localPath(new URL(link.href).pathname) === localPath(last.path));
       if (!topic) return;
-      const link = el('a', 'topic-return-link', say('← 回到刚才的目录：', '← Back to your place in ') + topic.textContent.trim());
+      // the sidebar row shows the topic's short name; its title holds the full one
+      const link = el('a', 'topic-return-link', say('← 回到刚才的目录：', '← Back to your place in ') + (topic.title || topic.textContent).trim());
       link.href = from.origin + from.pathname;
       head.before(link);
     } catch {}
