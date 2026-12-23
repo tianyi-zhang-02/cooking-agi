@@ -47,6 +47,9 @@
   if (!/^[\w.-]+\/[\w.-]+$/.test(data.repo || '')) return;
 
   const kinds = Array.from(root.querySelectorAll('.pf-kind'));
+  // the kinds sit in the "Report a problem" menu; choosing one closes it and opens the form under the row
+  const menu = root.querySelector('.pf-menu');
+  const menuButton = menu && menu.querySelector('summary');
   const form = root.querySelector('.pf-form');
   const field = root.querySelector('[data-pf-text]');
   const quoteRow = root.querySelector('.pf-quote');
@@ -81,6 +84,7 @@
   }
 
   function open(kind) {
+    if (menu) menu.open = false;
     active = kind;
     kinds.forEach(item => item.setAttribute('aria-pressed', String(item === kind)));
     field.placeholder = kind.dataset.hint || '';
@@ -96,7 +100,16 @@
     active = null;
     kinds.forEach(item => item.setAttribute('aria-pressed', 'false'));
     form.hidden = true;
-    if (returnFocus && previous) previous.focus();
+    if (returnFocus && previous) (menuButton || previous).focus();
+  }
+
+  if (menu) {
+    document.addEventListener('click', event => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
+    menu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menuButton.focus();
+    });
   }
 
   kinds.forEach(kind => {
