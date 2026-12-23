@@ -781,6 +781,14 @@ en = "Start here"
 order = ["README.md", "choose-your-path.md", "mle-interview.md", "llm-interview.md", "inference-serving.md", "start-small.md", "self-check.md", "study-guide.md", "coverage.md"]
 include = ["00-foundations/study-guide.md"]
 
+# the study plans (site/plans.toml): the catalog, then one page per plan
+[[section]]
+dir = "learn/plans"
+group = "study"
+zh = "学习计划"
+en = "Study plans"
+order = ["README.md"]
+
 [[section]]
 dir = "learn/history"
 group = "history"

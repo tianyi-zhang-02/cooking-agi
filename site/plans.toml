@@ -1,0 +1,233 @@
+# Study plans: notes to read in a set order, listed at learn/plans/ (site/study_plans.py builds the pages).
+#
+# Notes are named by their Chinese source path, as in site/nav.toml and site/topics.toml; each also needs
+# its English page (.en.md). Write only paths here. Titles, reading times, topics and every count come from
+# the notes themselves; the summary's {notes} is the plan's length. The build stops if a path is missing in
+# either language, belongs to no topic or is listed twice, or if the number in a plan's name ("Core 75")
+# no longer matches how many notes it lists.
+#
+# Core 75 keeps to each topic's main route (site/depth.toml), plus one deep dive readers are already sent
+# to (RAG evidence). Every topic gets about its share of the main-route notes, the notes the topic pages
+# tell newcomers to start with are all in, and the sections follow the topics' reading order. Notes for
+# one application domain (robots, driving, recommendation feeds) stay on their topic pages.
+
+[[plan]]
+id = "core-75"
+zh = "核心 75 篇"
+en = "Core 75"
+summary_zh = "按顺序把每个专题读一遍：从第一次预测到前沿，共 {notes} 篇。"
+summary_en = "Every topic once, in reading order: {notes} notes from a first prediction to the frontier."
+for_zh = "想先按顺序把整个领域读一遍，再挑一个专题往深处读的人。"
+for_en = "readers who want the whole field once, in order, before going deep on one topic."
+after_zh = "挑一个感兴趣的专题，接着看它的深读。"
+after_en = "pick a topic and read its deep dives."
+
+[[plan.section]]
+id = "prediction"
+zh = "预测与梯度"
+en = "Prediction & gradients"
+line_zh = "用前两单猜第三单，再看反向传播、激活与初始化、优化器和过拟合"
+line_en = "Predict a third order from two, then backpropagation, activations, optimizers and overfitting"
+notes = [
+  "learn/start-small.md",
+  "00-foundations/from-linear-to-neural.md",
+  "00-foundations/deep-dives/activation-and-initialization.md",
+  "00-foundations/deep-dives/optimizers.md",
+  "00-foundations/deep-dives/generalization.md",
+]
+
+[[plan.section]]
+id = "tokens-attention"
+zh = "Token 与注意力"
+en = "Tokens & attention"
+line_zh = "文本怎样变成 token 和向量，再看注意力，以及残差、归一化和 FFN"
+line_en = "Text to token IDs and vectors, then attention, residuals, normalization and the FFN"
+notes = [
+  "00-foundations/core/tokenization.md",
+  "00-foundations/core/embeddings-and-similarity.md",
+  "00-foundations/core/multi-head-attention.md",
+  "00-foundations/core/residual-connections.md",
+  "00-foundations/core/normalization.md",
+  "00-foundations/core/ffn-and-gates.md",
+]
+
+[[plan.section]]
+id = "transformer"
+zh = "Transformer 全貌"
+en = "The whole Transformer"
+line_zh = "把部件接成完整模型，再看 RoPE 和 MoE，最后读 Llama"
+line_en = "Wire the parts into whole models, add RoPE and MoE, then read Llama"
+notes = [
+  "00-foundations/core/vanilla-transformer.md",
+  "00-foundations/core/decoder-only.md",
+  "00-foundations/deep-dives/position-and-context.md",
+  "00-foundations/moe/README.md",
+  "00-foundations/model-families/llama.md",
+]
+
+[[plan.section]]
+id = "pretraining"
+zh = "预训练与扩展"
+en = "Pretraining & scaling"
+line_zh = "下一个 token 的目标、一次训练和训练循环，再看给定算力怎样分给参数和数据"
+line_en = "Next-token targets, one training step and the loop, then how to split a compute budget"
+notes = [
+  "00-foundations/deep-dives/language-model-objective.md",
+  "00-foundations/deep-dives/training-step.md",
+  "00-foundations/deep-dives/pretraining-pipeline.md",
+  "learn/pretraining/README.md",
+  "00-foundations/pytorch/training-loop.md",
+  "00-foundations/scaling/compute-optimal.md",
+]
+
+[[plan.section]]
+id = "fine-tuning"
+zh = "微调与蒸馏"
+en = "Fine-tuning & distillation"
+line_zh = "用示范来教：SFT、LoRA 与 QLoRA，以及学生向老师学什么"
+line_en = "Teaching by example: SFT, LoRA and QLoRA, and what a student learns from a teacher"
+notes = [
+  "05-post-training/README.md",
+  "05-post-training/sft-and-its-ceiling.md",
+  "05-post-training/lora-and-qlora.md",
+  "05-post-training/distillation.md",
+]
+
+[[plan.section]]
+id = "rlhf"
+zh = "奖励与 RLHF"
+en = "Rewards & RLHF"
+line_zh = "偏好与奖励模型，再从 policy gradient、GAE 走到一次带 clipping 的 PPO 更新"
+line_en = "Preferences and reward models, then policy gradients, GAE and one clipped PPO update"
+notes = [
+  "05-post-training/where-preferences-come-from.md",
+  "05-post-training/rlhf/rl-for-language-models.md",
+  "05-post-training/deep-rl/policy-gradients.md",
+  "05-post-training/deep-rl/actor-critic-gae.md",
+  "05-post-training/rlhf/three-stages.md",
+  "05-post-training/rlhf/reference-and-critic.md",
+  "05-post-training/rlhf/ppo-clipping.md",
+]
+
+[[plan.section]]
+id = "after-ppo"
+zh = "PPO 之后"
+en = "After PPO"
+line_zh = "同一道题比较 GRPO 和 DPO，再看可验证奖励、DAPO、训练后还要回头查什么，最后读 DeepSeek"
+line_en = "GRPO and DPO on one problem, verifiable rewards, DAPO, what to recheck afterwards, then DeepSeek"
+notes = [
+  "05-post-training/after-ppo.md",
+  "05-post-training/verifiable-rewards.md",
+  "05-post-training/dapo.md",
+  "05-post-training/alignment-tax.md",
+  "00-foundations/model-families/deepseek.md",
+]
+
+[[plan.section]]
+id = "evaluation"
+zh = "评测"
+en = "Evaluation"
+line_zh = "先定什么算做对，看清指标在数什么，公平地比两个模型，再让模型当裁判"
+line_en = "Define success, see what each metric counts, compare two models fairly, then use judges"
+notes = [
+  "07-evaluation/README.md",
+  "07-evaluation/text-metrics.md",
+  "07-evaluation/benchmark-protocols.md",
+  "07-evaluation/llm-as-a-judge/README.md",
+]
+
+[[plan.section]]
+id = "gpus"
+zh = "GPU 与多卡"
+en = "GPUs & parallelism"
+line_zh = "一次请求的时间花在哪，GPU 和 CUDA 怎样计算，roofline，以及多卡训练怎么分"
+line_en = "Where one request's time goes, how GPUs and CUDA compute, the roofline, multi-GPU training"
+notes = [
+  "12-infra/README.md",
+  "12-infra/gpu-architecture.md",
+  "12-infra/cuda.md",
+  "12-infra/performance.md",
+  "06-systems/distributed-training.md",
+]
+
+[[plan.section]]
+id = "generation"
+zh = "生成"
+en = "Generation"
+line_zh = "采样、KV cache、prefill 与 decode，再手写七个模块"
+line_en = "Sampling, the KV cache, prefill and decode, then seven modules written by hand"
+notes = [
+  "00-foundations/core/decoding.md",
+  "00-foundations/deep-dives/kv-cache-and-inference.md",
+  "06-systems/runtime-reading/prefill-decode.md",
+  "00-foundations/hand-write-kit.md",
+]
+
+[[plan.section]]
+id = "serving"
+zh = "服务与部署"
+en = "Serving"
+line_zh = "很多请求共用一张卡：调度、FlashAttention 与分页、量化，以及整个服务栈"
+line_en = "Many requests on one GPU: scheduling, FlashAttention and paging, quantization, the stack"
+notes = [
+  "06-systems/llm-serving.md",
+  "00-foundations/deep-dives/attention-kernels.md",
+  "12-infra/quantization/README.md",
+  "15-ai-infrastructure-and-distributed-systems/serving-system.md",
+]
+
+[[plan.section]]
+id = "retrieval-agents"
+zh = "检索与 Agent"
+en = "Retrieval & agents"
+line_zh = "按词找、按意思找，RAG 找对了文档为什么还会答错，再看提示词、agent 和工具"
+line_en = "Search by wording and by meaning, why RAG can still answer wrong, then prompting, agents and tools"
+notes = [
+  "04-search/tfidf-and-bm25.md",
+  "04-search/dual-encoder.md",
+  "04-search/hybrid-and-reranking.md",
+  "04-search/rag-evidence.md",
+  "10-agents/prompting.md",
+  "10-agents/README.md",
+  "10-agents/tools-and-skills.md",
+]
+
+[[plan.section]]
+id = "multimodal"
+zh = "多模态"
+en = "Multimodal"
+line_zh = "图片怎样变成 token、怎样和文字配对、怎样进入 LLM，以及视觉细节该留在哪里"
+line_en = "Images as tokens, image–text matching, images in an LLM, and where visual detail survives"
+notes = [
+  "03-multimodal-learning/vit.md",
+  "03-multimodal-learning/clip.md",
+  "03-multimodal-learning/vision-to-language.md",
+  "03-multimodal-learning/vlm-designs.md",
+]
+
+[[plan.section]]
+id = "production"
+zh = "上线的 ML 系统"
+en = "ML in production"
+line_zh = "一个 ML 系统从数据到用户，离线分数为什么没变成线上收益，再做一道 RAG 设计题"
+line_en = "One ML system from data to users, why offline gains did not reach users, then a RAG design"
+notes = [
+  "14-production-ml-and-recs/ml-system/README.md",
+  "14-production-ml-and-recs/data-and-experiments.md",
+  "learn/system-design/rag.md",
+]
+
+[[plan.section]]
+id = "frontier"
+zh = "前沿"
+en = "Frontier"
+line_zh = "六个还在变的方向：先问清指的是什么，再看证据走到了哪一步"
+line_en = "Six directions still moving: what each term means, and how far the evidence goes"
+notes = [
+  "11-frontier/test-time-compute/README.md",
+  "11-frontier/agentic-rl/README.md",
+  "11-frontier/self-improvement/README.md",
+  "11-frontier/interpretability/README.md",
+  "11-frontier/diffusion-lm/README.md",
+  "11-frontier/world-models/README.md",
+]

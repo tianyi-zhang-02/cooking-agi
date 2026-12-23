@@ -93,7 +93,14 @@
     return opened.length === 1 ? {note: notes.get(opened[0][0]), anchor: ''} : null;
   }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = {readState, fraction, markOf, topicReturn, resumeTarget}; return; }
+  /* a study plan from its notes' marks in plan order: whether any was opened, how many are read, and the
+     place of the first one not read yet (-1 once all are; 0 before any was opened) */
+  function planState(marks) {
+    const opened = marks.some(Boolean);
+    return {opened, done: marks.filter(kind => kind === 'done').length, next: opened ? marks.findIndex(kind => kind !== 'done') : 0};
+  }
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = {readState, fraction, markOf, topicReturn, resumeTarget, planState}; return; }
 
   const doc = scope.document;
   const progress = scope.PreparationProgress;
@@ -199,7 +206,7 @@
     loadOtherHeadings(states);
 
     // the marks on every note link in the sidebar, the home route and the topic page
-    doc.querySelectorAll('.lib-tree a[data-progress-id], .home-start a[data-progress-id], [data-topic-row]').forEach(node => {
+    doc.querySelectorAll('.lib-tree a[data-progress-id], .home-start a[data-progress-id], [data-topic-row], [data-plan-row]').forEach(node => {
       const id = node.dataset.progressId;
       mark(node, states[id], pOf(id), Date.parse(node.dataset.updated || '') || 0);
     });
@@ -278,6 +285,63 @@
     }
 
     topicPage(states, pOf);
+    planPages(pOf);
+  }
+
+  /* ---------------------------------------------------------------- study plans (learn/plans/, study_plans.py)
+     Read and half read mean what they mean on the topic pages. The counts, the route and the Continue button
+     appear once one of the plan's notes has been opened in this browser; until then the page is the same for
+     everyone and the button starts at the first note. */
+  function planPages(pOf) {
+    if (!headings) return;     // until each note's sections are known, a note read to the end looks half read
+    const showProgress = (holder, opened) => holder.querySelectorAll('[data-plan-progress]').forEach(node => { node.hidden = !opened; });
+    // the catalog: one count per plan
+    doc.querySelectorAll('[data-plan-notes]').forEach(card => {
+      const plan = planState(card.dataset.planNotes.split(' ').map(id => markOf(pOf(id))));
+      showProgress(card, plan.opened);
+      card.querySelectorAll('[data-plan-done]').forEach(node => { node.textContent = String(plan.done); });
+    });
+    doc.querySelectorAll('[data-study-plan]').forEach(root => {
+      const rows = [...root.querySelectorAll('[data-plan-row]')];
+      const marks = rows.map(row => markOf(pOf(row.dataset.progressId)));
+      const plan = planState(marks);
+      const next = plan.opened && plan.next >= 0 ? rows[plan.next] : null;
+      const sectionOf = row => row.closest('[data-plan-section]').dataset.planSection;
+      const done = {'': plan.done}, size = {};
+      rows.forEach((row, index) => {
+        const key = sectionOf(row);
+        size[key] = (size[key] || 0) + 1;
+        done[key] = (done[key] || 0) + (marks[index] === 'done' ? 1 : 0);
+        row.classList.toggle('is-next', row === next);
+      });
+      root.classList.toggle('has-history', plan.opened);
+      showProgress(root, plan.opened);
+      root.querySelectorAll('[data-plan-done]').forEach(node => { node.textContent = String(done[node.dataset.planDone] || 0); });
+      root.querySelectorAll('[data-plan-bar]').forEach(bar => bar.style.setProperty('--p', (plan.done / Math.max(1, rows.length)).toFixed(3)));
+      // the route and the rail: finished sections, and the one the next note is in
+      const current = next ? sectionOf(next) : '';
+      const stops = [...root.querySelectorAll('[data-plan-stop]')];
+      stops.forEach(stop => {
+        const key = stop.dataset.planStop;
+        stop.classList.toggle('is-done', plan.opened && done[key] === size[key]);
+        stop.classList.toggle('is-current', key === current);
+      });
+      const reached = !plan.opened ? 0 : next ? stops.findIndex(stop => stop.dataset.planStop === current) : stops.length - 1;
+      root.querySelector('[data-plan-route]')?.style.setProperty('--p', (reached / Math.max(1, stops.length - 1)).toFixed(4));
+      root.querySelectorAll('[data-plan-index]').forEach(link => {
+        const key = link.dataset.planIndex;
+        link.classList.toggle('is-done', plan.opened && done[key] === size[key]);
+        link.classList.toggle('is-current', key === current);
+      });
+      // one button: the first note, the first one not read yet, or the first again once all are read
+      const go = root.querySelector('[data-plan-go]');
+      if (go && rows.length) {
+        const target = next || rows[0];
+        go.href = target.href;
+        go.querySelector('[data-plan-go-label]').textContent =
+          (!plan.opened ? go.dataset.start : next ? go.dataset.continue : go.dataset.again) + target.dataset.planLabel;
+      }
+    });
   }
 
   /* ---------------------------------------------------------------- topic pages */

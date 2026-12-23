@@ -95,6 +95,9 @@ def main():
         targets.append(ROOT / "crew.toml")
     if (ROOT / "site/collaboration.toml").exists():
         targets.append(ROOT / "site/collaboration.toml")
+    # the study plans' names and lines are published on the plan pages
+    if (ROOT / "site/plans.toml").exists():
+        targets.append(ROOT / "site/plans.toml")
 
     hits = personal_record_hits(ROOT)
     for f in targets:
