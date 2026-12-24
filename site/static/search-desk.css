@@ -451,52 +451,12 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
   --blue:#b7cee0;--sea:#a8cdc5;--clay:#ddb597;
   --tint-blue:#26323b;--tint-sea:#233532;--tint-clay:#39302b;
 }
-:root:root .reading-desk .shelf-intro .ranges{width:34%;filter:saturate(.74)}
-:root:root .reading-desk .shelf-intro{padding-bottom:25px}
-:root:root .reading-desk .shelf-intro h1{font-size:clamp(44px,4.45vw,59px);margin:11px 0 12px}
-:root:root .reading-desk .shelf-intro p{font-size:15px;max-width:56%;line-height:1.7}
-.reading-desk .front-form{
-  display:flex;align-items:center;gap:12px;width:56%;padding:7px 10px 7px 16px;margin:21px 0 0;
-  min-height:54px;background:var(--surface);color:var(--soft-tone);border:1px solid color-mix(in srgb,var(--tone) 20%,var(--sheet));
-  box-shadow:0 2px 5px #10182006;border-radius:13px;cursor:text;
-}
-.reading-desk .front-form:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 12%,transparent)}
-.reading-desk .front-form .glyph{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.reading-desk input.front-query{flex:1;min-width:0;font:400 16px/1.5 var(--body);outline:none;box-shadow:none;background:none;color:var(--tone);padding:4px 0;border:0}
-.reading-desk .front-query::placeholder{color:var(--small-tone)}
-.reading-desk .front-query::-webkit-search-cancel-button{filter:grayscale(1)}
-.reading-desk .front-submit{display:grid;place-items:center;width:34px;height:34px;border:0;cursor:pointer;border-radius:9px;color:var(--sheet);background:var(--tone)}
-.reading-desk .front-submit:hover{background:var(--body-tone)}
-:root:root:root .reading-desk .shelf-actions{gap:24px;margin:8px 0 0;max-width:62%}
-:root:root:root .reading-desk .shelf-actions a:not(:disabled){padding:0;background:none;border:0;color:var(--body-tone);font:500 14px/1.4 var(--body);gap:7px}
-:root:root:root .reading-desk .shelf-actions a:hover{color:var(--blue)}
-:root:root:root .reading-desk .shelf-actions a.has-position{row-gap:1px}
-.reading-desk .shelf-actions b{opacity:.65}
-:root:root:root .reading-desk .shelf-heading h2{font-size:25px}
 @media(min-width:1081px){
   :root:root .reading-desk .topbar .search-toggle:not([hidden]){justify-self:end;width:auto;background:none;border:0;color:var(--soft-tone);box-shadow:none}
   :root:root:root .reading-desk .topbar .search-toggle .search-label{display:none}
   :root:root:root .reading-desk .topbar .search-toggle{flex:none;gap:7px;margin-left:auto}
   :root:root:root .reading-desk .topbar .search-toggle kbd{margin-left:0}
 }
-@media(max-width:930px){
-  .reading-desk .front-form{width:62%}
-  :root:root .reading-desk .shelf-intro p{max-width:62%}
-  :root:root:root .reading-desk .shelf-actions{max-width:100%;gap:16px}
-  :root:root .reading-desk .shelf-intro .ranges{width:31%;top:39%}
-}
-@media(max-width:720px){
-  :root:root .reading-desk .shelf-intro{padding-bottom:12px}
-  :root:root .reading-desk .shelf-intro .ranges{top:28px;transform:translateY(-50%);width:min(32%,148px)}
-  :root:root .reading-desk .shelf-intro h1{font-size:clamp(28px,8.8vw,41px);margin:7px 0 18px}
-  :root:root .reading-desk .shelf-intro p{font-size:14px;max-width:100%;line-height:1.65}
-  .reading-desk .front-form{width:100%;padding:5px 6px 5px 12px;gap:9px;margin-top:15px;min-height:51px}
-  .reading-desk .front-submit{width:39px;height:39px}
-  .reading-desk .front-query::placeholder{font-size:14px}
-  :root:root:root .reading-desk .shelf-actions{margin:4px 0;gap:14px}
-  :root:root:root .reading-desk .shelf-actions a:not(:disabled){font-size:13px;gap:4px}
-  :root:root:root .reading-desk .shelf-heading h2{font-size:22px}
-  :root:root .reading-desk .shelf-actions:not(:has(.has-position)){display:flex;justify-content:space-between}
 }
 :root:root .page-reading .article-body{--body-lh:1.77}
 :root:root .page-reading .article-body:lang(zh){--body-lh:1.9}
@@ -560,7 +520,6 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
 @media(prefers-reduced-motion:no-preference){
   @keyframes measure-in{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
   .study .measure i{transform-origin:left;animation:measure-in 260ms cubic-bezier(.2,.7,.3,1)}
-  .reading-desk .front-form{transition:border-color .16s,box-shadow .16s}
 }
 
 .study .hit .note-search-depth{display:inline-block;font:500 12px/1.5 var(--body);margin-right:8px;color:var(--link)}

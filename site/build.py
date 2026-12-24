@@ -1442,7 +1442,7 @@ def number(value: float) -> str:
 
 def example_numbers(example: dict) -> dict:
     """The first calculation of Starting out, worked through: prediction = weight × input, mean squared
-    error, one gradient step per learning rate. static/home-example.js computes the same steps."""
+    error, one gradient step per learning rate. The card beside the home title draws these steps."""
     inputs, targets, weight = example["inputs"], example["targets"], example["weight"]
 
     def at(w):
@@ -1460,50 +1460,6 @@ def example_numbers(example: dict) -> dict:
         steps.append({"rate": rate, "weight": new_weight, "predictions": new_predictions, "loss": new_loss})
     return {"predictions": predictions, "errors": errors, "loss": loss, "terms": terms,
             "gradient": gradient, "steps": steps}
-
-
-def example_html(page) -> str:
-    """例 01 below the home sections: one training step of the smallest model. Without JavaScript the
-    whole calculation is written out (the table and four lines); static/home-example.js replaces it with
-    two linked drawings, the line with its errors drawn as squares and the loss curve with its slope,
-    that the reader drags and steps, and the arithmetic for the current numbers under each."""
-    lang = "zh" if page.lang == "zh" else "en"
-    zh = lang == "zh"
-    example = home_data()["example"]
-    esc = lambda value: html.escape(str(value), quote=True)
-    text = lambda key: example[f"{key}_{lang}"]
-    n = example_numbers(example)
-    weight = number(example["weight"])
-    columns = text("columns")
-    head = "".join(f'<th scope="col">{esc(name)}</th>' for name in columns)
-    rows = "".join(f'<tr><td>{number(x)}</td><td>{number(y)}</td><td>{number(p)}</td><td>{number(e)}</td></tr>'
-                   for x, y, p, e in zip(example["inputs"], example["targets"], n["predictions"], n["errors"]))
-    mean = lambda values: f'({" + ".join(number(v) for v in values)}) / {len(values)}'.replace("+ −", "− ")
-    results = "".join(
-        f'<p class="hx-line" data-part="update" data-rate="{esc(number(step["rate"]))}">'
-        f'<span class="hx-label">{esc(text("rate"))} {number(step["rate"])}</span>'
-        f'{weight} − {number(step["rate"])} × ({number(n["gradient"])}) = <b>{number(step["weight"])}</b>, '
-        f'loss {number(n["loss"])} → <b>{number(step["loss"])}</b>. '
-        f'{esc(text("better" if step["loss"] < n["loss"] else "worse"))}</p>'
-        for step in n["steps"])
-    keys = ("panels", "terms", "marks", "columns", "axis", "rate", "step", "reset", "better", "worse", "still", "slope")
-    data = {"inputs": example["inputs"], "targets": example["targets"], "weight": example["weight"],
-            "rates": example["rates"], **{key: text(key) for key in keys}}
-    more = "".join(f'<a href="{esc(md_link(page, example[key]))}">{esc(text(key + "_read"))} →</a>' for key in ("optimizer", "loop"))
-    return (
-        f'<details class="home-demo"><summary>{esc(example[lang])}</summary>'
-        f'<div class="home-ex" id="first-calculation"><div class="home-ex-head">'
-        f'<p class="home-ex-lead">{esc(text("lead"))}</p>'
-        f'<a class="home-ex-read" href="{esc(md_link(page, example["lesson"]))}">{esc(text("read"))}</a></div>'
-        f'<figure class="ex1" data-home-example="{esc(json.dumps(data, ensure_ascii=False))}">'
-        f'<div class="ex1-static">'
-        f'<p class="hx-line" data-part="predict"><span class="hx-label">{esc(text("rule"))}</span>weight = <b>{weight}</b></p>'
-        f'<div class="hx-table compact-table"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
-        f'<p class="hx-line" data-part="loss"><span class="hx-label">{esc(text("loss"))}</span>{mean(n["errors"])} = <b>{number(n["loss"])}</b></p>'
-        f'<p class="hx-line" data-part="update"><span class="hx-label">{esc(text("gradient"))}</span>{mean(n["terms"])} = <b>{number(n["gradient"])}</b></p>'
-        f'<p class="hx-line hx-rule">{esc(text("step_rule"))}</p>{results}</div>'
-        f'<figcaption>{inline_links(text("caption"))}</figcaption></figure>'
-        f'<p class="home-ex-more"><span>{esc(text("more"))}</span>{more}</p></div></details>')
 
 
 @functools.cache
@@ -1682,49 +1638,54 @@ def coffee_receipt_html(page) -> str:
 
 
 def home_html(page) -> str:
-    """Render the topic shelves and keep the existing examples, updates and bookmark targets."""
+    """The home page (site/home_shelf.py draws each block): the first screen with its card, the study plans, the
+    reader's saved notes, every topic, the latest changes and the footer. Old links into the home still land."""
     lang = "zh" if page.lang == "zh" else "en"
     zh = lang == "zh"
     esc = lambda value: html.escape(value, quote=True)
     data = home_data()
     tree = topic_tree()
+
+    def home_link(note):
+        return esc(md_link(page, note))
+
     updates = []
     for item in data["updates"]["item"][:4]:
         target = BY_SRC.get(item["href"], {}).get(page.lang)
         if not target:
             raise ValueError(f"site/home.toml: update {item['href']} is not a page in {page.lang}")
         note = item.get("note_" + lang)
-        updates.append(f'<li><a class="home-update-link" href="{esc(md_link(page, item["href"]))}"><strong>{esc(nav_label(target))}</strong>'
+        updates.append(f'<li><a class="home-update-link" href="{home_link(item["href"])}"><strong>{esc(nav_label(target))}</strong>'
                        + (f'<span>{esc(note)}</span>' if note else "")
                        + f'<time datetime="{item["date"].isoformat()}">{update_date(item["date"], lang)}</time></a></li>')
-    # old links into the home page still land: #_1 #start-here (the start), #_2 #whats-inside (the contents), ...
-    legacy = "".join(f'<span id="{name}"></span>' for name in ("home-study-route", "how-the-notes-are-written") + HOME_LEGACY_IDS)
+    # old links into the home page still land: #_1 #start-here (the first plan), #_2 #whats-inside (the topics), ...
+    legacy = "".join(f'<span id="{name}"></span>' for name in ("home-study-route", "how-the-notes-are-written", "home-paths-title",
+                                                               "home-demos-title") + HOME_LEGACY_IDS)
     readme = "README.zh.md" if zh else "README.md"
+    repo_url = "https://github.com/" + NAV["site"]["repo"]
     foot_links = "".join(f'<a href="{esc(readme + "#" + link["readme"] if "readme" in link else link["href"])}">{esc(link[lang])}</a>'
                          for link in data["foot"]["links"])
-    def home_link(note):
-        return esc(md_link(page, note))
+    github = (f'<a href="{esc(repo_url)}" title="{"到仓库选择 Watch 通知" if zh else "Choose Watch on the repository"}">{"项目通知" if zh else "Watch project"}</a>'
+              f'<a href="{esc(data["updates"]["author_profile"])}" title="{"到作者主页选择 Follow" if zh else "Choose Follow on the author’s profile"}">'
+              f'{"关注作者" if zh else "Follow author"}</a>')
 
-    repo_url = "https://github.com/" + NAV["site"]["repo"]
-    # One kind of row from top to bottom: the search under the title, then the study paths, your saved
-    # notes, every topic and the latest changes, each a list of name · one line · a short note.
+    plan = checked_plans()[0]
+    rows = {note: plan_row(page, note) for note in study_plans.notes(plan)}
+    guides = [(route, study_plans.steps(BY_SRC[route["guide"]][page.lang].src)) for route in data["routes"]
+              if topics.topic_of(route["guide"]) is None]
+    notes = sum(topic["count"] for topic in tree)
+    hook = home_shelf.hook(lang, data["example"], example_numbers(data["example"]), home_link)
     return f"""
 <div class="home shelf-home">{legacy}
-{home_shelf.title(lang)}
-{home_shelf.intro(lang, home_link)}
-{home_shelf.study_paths(lang, data["routes"], home_link)}
+{home_shelf.hero(lang, data["cover"], notes, plan, home_link, hook)}
+{home_shelf.plans(lang, home_shelf.plan_card(lang, plan, rows, home_link), home_shelf.practice_cards(lang, guides, home_link), home_link)}
 <section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
-{home_shelf.topics(lang, tree, data["shelf"], home_link)}
-<section class="home-demos" aria-labelledby="home-demos-title"><h2 id="home-demos-title">{"动手试试" if zh else "Worked examples"}</h2>
-{example_html(page)}
-</section>
+{home_shelf.topics(lang, tree, data["shelf"], home_link, TOPIC_GLYPHS)}
 <section class="home-updates" aria-labelledby="recently-updated">
-<nav class="home-tools" aria-label="{"更新与关注" if zh else "Updates and GitHub"}">
 <h2 id="recently-updated"><a href="#recently-updated">{esc(data["updates"][lang])}</a></h2>
-<span class="home-github"><span>GitHub</span><a href="{esc(repo_url)}" title="{"到仓库选择 Watch 通知" if zh else "Choose Watch on the repository"}">{"项目通知" if zh else "Watch project"}</a>
-<a href="{esc(data["updates"]["author_profile"])}" title="{"到作者主页选择 Follow" if zh else "Choose Follow on the author’s profile"}">{"关注作者" if zh else "Follow author"}</a></span></nav>
 <ol>{"".join(updates)}</ol></section>
-<footer class="home-foot"><nav aria-label="{"站点信息" if zh else "About the site"}">{foot_links}</nav><p>{inline_links(data["foot"]["note_" + lang])}{star_link(NAV["site"]["repo"], zh)}</p></footer>
+<footer class="home-foot"><nav aria-label="{"站点信息" if zh else "About the site"}">{foot_links}{github}{star_link(NAV["site"]["repo"], zh)}</nav>
+<p>{inline_links(data["foot"]["note_" + lang])}</p></footer>
 </div>
 """
 
@@ -3945,7 +3906,7 @@ def assemble(page, sections, nav, built, template):
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/learning-views.css?v={built}">\n<script defer src="{prefix}static/learning-views.js?v={built}"></script>\n</head>')
     # the reader's own records (saved notes, reading history, positions) and the reading drawer
     template = template.replace('</head>', f'<script defer src="{prefix}static/prep-progress-store.js?v={built}"></script>\n<script defer src="{prefix}static/prep-library-state.js?v={built}"></script>\n<script defer src="{prefix}static/prep-progress.js?v={built}"></script>\n<link rel="stylesheet" href="{prefix}static/reader-hub.css?v={built}">\n<script defer src="{prefix}static/reader-hub.js?v={built}"></script>\n</head>')
-    if not is_reading_page(page):   # the study buddy stays off the notes, where it sat over the text
+    if not is_reading_page(page) and page.kind != "home":   # the study buddy stays off the notes, where it sat over the text, and off the home
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/study-buddy.css?v={built}">\n<script defer src="{prefix}static/study-buddy.js?v={built}"></script>\n</head>')
     if 'class="topic-coverage"' in page.body:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/topic-coverage.css?v={built}">\n</head>')

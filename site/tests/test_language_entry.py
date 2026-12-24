@@ -157,10 +157,13 @@ class LanguageEntryTests(unittest.TestCase):
             with self.subTest(language=language):
                 page, output = self.home_output(language)
                 self.assertEqual(build.page_nav_html(page), '')
-                start = re.search(r'<li><span id="_1"></span><span id="home-start-title"></span><span id="start-here"></span>.*?</li>',
-                                  output, re.S).group()
-                self.assertEqual(re.findall(r'<a [^>]*href="([^"]+)"', start), [first])
-                self.assertIn('id="home-start-title"', start)
+                # the first screen starts the first plan; the plan card (with the old start anchors) starts its first note
+                actions = re.search(r'<nav class="shelf-actions".*?</nav>', output, re.S).group()
+                self.assertEqual(re.findall(r'<a [^>]*href="([^"]+)"', actions)[0],
+                                 'learn/plans/core-75' + ('.html' if language == 'en' else '.zh.html'))
+                start = re.search(r'<div class="home-plan" data-study-plan="core-75"><span id="_1"></span><span id="home-start-title">'
+                                  r'</span><span id="start-here"></span>.*?<div class="home-plan-rows" hidden>', output, re.S).group()
+                self.assertEqual(re.findall(r'<a class="home-button" href="([^"]+)" data-plan-go', start), [first])
                 guide = build.BY_SRC["learn/start-small.md"][language]
                 build.build_page(guide, [], self.nav['site']['repo'], self.known)
                 self.assertNotIn('class="sec-line"', guide.body)
@@ -209,11 +212,13 @@ class LanguageEntryTests(unittest.TestCase):
     def test_home_update_shortcut_and_github_destinations(self):
         for language in ['en', 'zh']:
             page, output = self.home_output(language)
-            tools = re.search(r'<nav class="home-tools".*?</nav>', output, re.S).group()
-            links = [attrs['href'] for tag, attrs in Elements(tools).elements if tag == 'a']
+            # the heading links to itself; Watch project and Follow author sit in the footer with the site links
+            self.assertEqual(output.count('href="#recently-updated"'), 1)
+            foot = re.search(r'<footer class="home-foot"><nav.*?</nav>', output, re.S).group()
+            links = [attrs['href'] for tag, attrs in Elements(foot).elements if tag == 'a']
             repo = 'https://github.com/' + self.nav['site']['repo']
             author = build.home_data()['updates']['author_profile']
-            self.assertEqual(links, ['#recently-updated', repo, author])
+            self.assertEqual(links[-3:], [repo, author, repo])     # Watch project, Follow author, the Star link
             self.assertIn('id="recently-updated"', output)
             self.assertIn(author, page.src.read_text())
             self.assertIn('**Watch**', page.src.read_text())
@@ -230,9 +235,9 @@ class LanguageEntryTests(unittest.TestCase):
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = [html.unescape(re.sub(r'<[^>]+>', '', heading)) for heading in
                          re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                # one kind of row from top to bottom: study paths, saved notes, topics, examples, updates
-                expected = (['学习路线', '收藏', '全部专题', '动手试试'] if language == 'zh'
-                            else ['Study paths', 'Saved', 'All topics', 'Worked examples'])
+                # the card beside the title, then the study plans, saved notes, every topic and the latest changes
+                expected = [data['example']['label_' + language]] + (['学习计划', '收藏', '全部专题'] if language == 'zh'
+                                                                    else ['Study plans', 'Saved', 'All topics'])
                 expected.append(data['updates'][language])
                 self.assertEqual(heads, expected)
                 self.assertNotIn('class="bookplate"', page.body)
@@ -242,12 +247,15 @@ class LanguageEntryTests(unittest.TestCase):
                                  ['prepare-mle', 'prepare-llm', 'prepare-serving', 'start-here'])
                 for route in data['routes']:
                     guide = build.BY_SRC[route['guide']][language]
-                    self.assertIn(f'<span id="{route["id"]}"></span><a href="{guide.url}"><span class="row-name">'
-                                  f'{html.escape(route[language])}</span><span class="row-line">'
+                    if route['id'] == 'start-here':     # Starting out opens Core 75; its anchor sits on the plan card
+                        self.assertIn('<span id="start-here"></span>', page.body)
+                        continue
+                    self.assertIn(f'<span id="{route["id"]}"></span><a href="{guide.url}"><span class="practice-text">'
+                                  f'<span class="practice-name">{html.escape(route[language])}</span><span class="practice-line">'
                                   f'{html.escape(route["line_" + language])}</span>', page.body)
                     self.assertNotIn('steps', route)
-                demos = re.findall(r'<details class="home-demo"><summary>(.*?)</summary>', page.body)
-                self.assertEqual(demos, [data['example'][language]])   # the KV teaser lives in its own note
+                self.assertNotIn('class="home-demo"', page.body)       # the first calculation is the card beside the title
+                self.assertEqual(page.body.count('id="first-calculation"'), 1)
                 for topic in build.topic_tree():
                     count = topic['count']
                     meta = f'{count} 篇' if language == 'zh' else f'{count} note' + ('' if count == 1 else 's')

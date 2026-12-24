@@ -10,8 +10,8 @@ async function checkPage(browser, base, language, width) {
     page.on('pageerror', error => errors.push(error.message));
     const home = new URL(language === 'zh' ? 'index.zh.html' : 'index.html', base);
     await page.goto(home.href);
-    // every study path is a visible row: no tabs to pick first
-    assert.equal(await page.locator('.home-paths .home-list a:visible').count(), 4);
+    // every worked guide is a visible card beside the first plan: no tabs to pick first
+    assert.equal(await page.locator('.home-practice a:visible').count(), 3);
     const suffix = language === 'zh' ? '.zh.html' : '.html';
     const paths = [
       ['prepare-mle', 'mle-interview'],
@@ -21,10 +21,12 @@ async function checkPage(browser, base, language, width) {
     ];
     let starterId;
     for (const [id, slug] of paths) {
-      const guide = page.locator('.home-paths li:has(#' + id + ') > a');
+      // Starting out is the first note of Core 75: the plan card's button opens it
+      const guide = page.locator(id === 'start-here' ? '.home-plan:has(#start-here) [data-plan-go]' : '.home-practice li:has(#' + id + ') > a');
       assert.equal(await guide.count(), 1);
       const target = 'learn/' + slug + suffix;
-      assert.equal(await guide.getAttribute('href'), target);
+      // compared as addresses: library.js points the plan button at the note's full URL
+      assert.equal(new URL(await guide.getAttribute('href'), home).href, new URL(target, home).href);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (phone) await guide.tap();
       else await guide.click();
@@ -92,25 +94,23 @@ async function checkPage(browser, base, language, width) {
     assert.equal(await topics.count(), 11);
     assert.equal(await page.locator('.home-topics .home-list a:visible').count(), 11);
     for (const meta of await topics.locator('.row-meta').allTextContents()) assert.match(meta, /^\d+ (篇|notes?)$/);
-    const demos = page.locator('.home-demo');
-    assert.equal(await demos.count(), 1);
-    assert.equal(await page.locator('.home-demo[open]').count(), 0);
-    await page.goto(new URL('#first-calculation', page.url()).href);
+    // the card beside the title: the uphill step shows first, the other rate is one tap away, no script needed
     const calculation = page.locator('#first-calculation');
-    await calculation.waitFor();
-    await calculation.locator('.ex1-go .is-primary').click();
-    await page.waitForFunction(() => document.querySelector('.ex1-status').textContent.includes('0.625'));
-    await demos.first().locator('summary').click();
-    assert.equal(await calculation.isVisible(), false);
-    // reading-motion.js opens the example for a same-page link too (a fragment jump alone would not reach it here)
-    await page.evaluate(() => {
-      history.replaceState(history.state, '', '#first-calculation');
-      dispatchEvent(new HashChangeEvent('hashchange'));
-    });
-    assert.equal(await page.locator('.home-demo[open]').count(), 1);
-    await demos.first().locator('summary').click();
-    // old links still land on their place: the start-here row, the topic list
-    for (const [anchor, shown] of [['start-here', '.home-paths li:has(#start-here) > a'], ['whats-inside', '#home-topics-title']]) {
+    const shown = () => calculation.locator('.hook-answer:visible').allTextContents();
+    assert.equal(await page.locator('.home-demo').count(), 0);
+    assert.deepEqual((await shown()).map(text => text.includes('40')), [true]);
+    const rates = calculation.locator('.hook-seg label');
+    for (const [index, value] of [[0, '0.625'], [1, '40']]) {
+      if (phone) await rates.nth(index).tap();
+      else await rates.nth(index).click();
+      const answers = await shown();
+      assert.equal(answers.length, 1);
+      assert.ok(answers[0].includes(value), answers[0]);
+      assert.equal(await calculation.locator('g[data-step]:visible').count(), 1);
+    }
+    assert.ok((await calculation.boundingBox()).width <= width);
+    // old links still land on their place: the first plan (Starting out), the card, the topic list
+    for (const [anchor, shown] of [['start-here', '.home-plan-kicker'], ['first-calculation', '.hook-top'], ['whats-inside', '#home-topics-title']]) {
       await page.goto(new URL('#' + anchor, page.url()).href);
       await page.locator('#' + anchor).waitFor({state: 'attached'});
       await page.waitForFunction(selector => {
@@ -118,11 +118,14 @@ async function checkPage(browser, base, language, width) {
         return box.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && box.bottom < innerHeight;
       }, shown);
     }
-    const links = page.locator('.home-tools a');
-    assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute('href'))), [
-      '#recently-updated', 'https://github.com/tianyi-zhang-02/cooking-agi', 'https://github.com/tianyi-zhang-02'
+    // Watch project and Follow author sit in the footer row; the Recently updated heading links to itself
+    const github = page.locator('.home-foot nav a[href="https://github.com/tianyi-zhang-02/cooking-agi"], .home-foot nav a[href="https://github.com/tianyi-zhang-02"]');
+    assert.deepEqual(await github.evaluateAll(items => items.map(item => item.getAttribute('href'))), [
+      'https://github.com/tianyi-zhang-02/cooking-agi', 'https://github.com/tianyi-zhang-02', 'https://github.com/tianyi-zhang-02/cooking-agi'
     ]);
-    for (const link of await links.all()) {
+    const links = page.locator('#recently-updated a');
+    assert.equal(await links.getAttribute('href'), '#recently-updated');
+    for (const link of [...await links.all(), ...await github.all()]) {
       const box = await link.boundingBox();
       assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1);
     }

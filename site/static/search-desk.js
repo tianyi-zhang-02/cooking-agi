@@ -1044,8 +1044,10 @@ window.StudyDesk=function(engine){
     field.autocomplete='off';
     field.maxLength=256;
     field.enterKeyHint='search';
-    const enter=action('front-submit',copy.ask,()=>launch(field.value),icon('send'));
-    const form=make('form','front-form',icon('search'),field,enter);
+    // Enter (or the keyboard's search key) sends the question; the key on the right names the shortcut that opens search anywhere
+    const key=make('kbd','front-key',shortcut);
+    key.setAttribute('aria-hidden','true');
+    const form=make('form','front-form',icon('search'),field,key);
     form.setAttribute('role','search');
     const launch=value=>{
       open(field);

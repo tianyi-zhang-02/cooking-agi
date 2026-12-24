@@ -57,59 +57,10 @@
 :root:root:not([data-palette]) .search-thread-form:focus-within{box-shadow:0 0 0 2px var(--tint-blue)}
 :root:root:not([data-palette]) .search-thread-form button{border-radius:7px;margin:4px 5px 4px 0;min-height:34px;background:var(--blue);color:var(--sheet)}
 :root:root:not([data-palette]) .search-thread-form:has(textarea:placeholder-shown) button{background:var(--wash);color:var(--soft-tone)}
-:root:root:not([data-palette]) .page-home .shell>main {max-width:1152px;padding-top:46px}
-:root:root:not([data-palette]) .shelf-intro {padding-block:0 34px;isolation:isolate}
-:root:root:not([data-palette]) .shelf-kicker {color:var(--soft-tone);letter-spacing:.045em;font:500 13px/1.5 var(--body)}
-:root:root:not([data-palette]) .shelf-intro p{max-width:57%;font-size:16px;color:var(--body-tone);line-height:1.75;text-wrap:pretty}
-:root:root:not([data-palette]) .shelf-actions{margin:24px 0 0;max-width:63%}
-:root:root:not([data-palette]) .shelf-actions a{border-radius:9px;gap:15px;padding-inline:16px;font-weight:550}
-:root:root:not([data-palette]) .shelf-actions a:not(.shelf-primary){background:var(--surface)}
-:root:root:not([data-palette]) .shelf-home a:is(:hover,:focus-visible){text-decoration:none}
-:root:root:not([data-palette]) .shelf-actions a:not(.shelf-primary):is(:hover,:focus-visible){color:var(--blue);border-color:var(--blue)}
-:root:root:not([data-palette]) .shelf-actions .shelf-primary:is(:hover,:focus-visible){background:color-mix(in srgb,var(--blue) 88%,var(--tone))}
-.shelf-intro .ranges{position:absolute;display:block;right:0;top:calc(50% - 16px);transform:translateY(-50%);width:37%;overflow:visible}
-:root:not([data-palette]) .shelf-intro .bookplate:has(+ .ranges), :root[data-palette] .shelf-intro .ranges{display:none}
-.ranges{--night:0}
-:root[data-theme="dark"] .ranges{--night:1}
-.ranges .spine{transform-box:fill-box;transform-origin:center bottom}
-:root:root:not([data-palette]) .shelf-heading small{font:500 13px/1.5 var(--body);color:var(--soft-tone);letter-spacing:.015em}
-@media(max-width:930px){
-  :root:root:not([data-palette]) .shelf-intro p{max-width:62%}
-  :root:root:not([data-palette]) .shelf-actions a{gap:8px;padding-inline:12px}
-  :root:root:not([data-palette]) .shelf-actions {max-width:100%}
-  .shelf-intro .ranges{width:33%;top:38%}
-}
-@media(max-width:720px){
-  :root:root:not([data-palette]) .page-home .shell>main{padding:26px 20px 36px}
-  :root:root:not([data-palette]) .shelf-intro{padding-bottom:22px}
-  :root:root:not([data-palette]) .shelf-intro p{max-width:none;font-size:14px;line-height:1.65}
-  .shelf-intro .ranges{width:35%;max-width:153px;top:0;transform:none;pointer-events:none}
-  :root:root:not([data-palette]) .shelf-intro .shelf-kicker{font-size:11px;gap:6px;letter-spacing:0}
-  :root:root:not([data-palette]) .shelf-intro .shelf-kicker i{width:14px}
-  :root:root:not([data-palette]) .shelf-actions{margin-top:16px;gap:7px}
-  :root:root:not([data-palette]) .shelf-actions a{gap:8px;padding-inline:10px;font-size:13px}
-  :root:root:not([data-palette]) .shelf-heading small{font-size:12px}
-  :root:root:not([data-palette]) .shelf-actions:has(.has-position) a{padding-inline:6px}
-}
 @media(max-width:419px){
-  :root:root:not([data-palette]) .shelf-actions:not(:has(.has-position)){display:grid;grid-template-columns:auto auto auto}
-  :root:root:not([data-palette]) .shelf-actions a{justify-content:center}
-  :root:root:not([data-palette]) .shelf-actions:not(:has(.has-position)) a b{display:none}
   :root:root:not([data-palette]) .topbar .icon-btn.menu .menu-text{display:none}
   :root:root:not([data-palette]) .topbar .icon-btn.menu{width:44px;border-color:transparent}
-  :root:root:not([data-palette]) .shelf-actions{gap:5px}
-  :root:root:not([data-palette]) .shelf-actions a{padding-inline:8px;gap:5px}
 }
-@media(max-width:365px){
-  :root:root:not([data-palette]) .page-home .shell>main{padding-inline:16px}
-  :root:root:not([data-palette]) .shelf-actions a{padding:0 6px;font-size:12px;gap:3px}
-  :root:root:not([data-palette]) .shelf-intro .shelf-kicker i{width:8px}
-  :root:root:not([data-palette]) .shelf-intro .shelf-kicker{font-size:10px}
-  .shelf-intro .ranges{width:32%}
-}
-@property --night {syntax:"<number>";initial-value:0;inherits:true}
-.ranges .book-link[href]{cursor:pointer}
-.ranges[aria-hidden=true],.ranges .book-link:not([href]){pointer-events:none}
 :root:root:not([data-palette]) .edition details.qa[open] .qa-answer{background:var(--wash);border:0;border-left:2px solid var(--tint-ink);padding:14px 18px;line-height:1.75}
 :root:root:not([data-palette]) .qa-answer > :last-child{margin-bottom:0}
 :root:root:not([data-palette]) .edition .desk-row:has([aria-expanded=true]) strong{color:var(--tint-ink)}
@@ -128,7 +79,6 @@
   :root:root:not([data-palette]) .note-search .search-reader-bar button{min-width:44px;min-height:44px}
 }
 @media(prefers-reduced-motion:no-preference){
-  @keyframes settle-volume{from{translate:0 -6px}to{translate:0 0}}
   @keyframes reveal-page{from{opacity:.35;transform:translateY(-4px)}to{opacity:1;transform:none}}
   @keyframes turn-source{from{opacity:.45;transform:translateX(9px)}to{opacity:1;transform:none}}
   @keyframes change-passage{from{opacity:.6}to{opacity:1}}
@@ -136,21 +86,14 @@
   :root:root:not([data-palette]) :is(body,.shell>main,.side-scroll,.topbar[data-material],.edition .practice-picker,.edition .qa-list,.directory-shelf ul){
     transition:background-color .2s ease,border-color .2s,color .16s
   }
-  :root:root:not([data-palette]) :is(.topbar .search-toggle,.topbar-tabs a,.shelf-actions a,.search-reader-modes button,.search-thread-form button,.directory-jumps a,.desk-row button,.lib-notes a){
+  :root:root:not([data-palette]) :is(.topbar .search-toggle,.topbar-tabs a,.search-reader-modes button,.search-thread-form button,.directory-jumps a,.desk-row button,.lib-notes a){
     transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s
   }
-  .ranges{transition:--night .38s var(--ease-out)}
-  .ranges :is(path,rect,circle){transition:fill .26s ease,stroke .26s ease}
-  .ranges stop{transition:stop-color .32s}
-  .ranges .spine{animation:settle-volume .36s var(--ease-out) calc(var(--order)*17ms) backwards;transition:transform .2s var(--ease-out)}
-  .ranges .spine[data-raised]{transform:translateY(-11px)}
-  :root:root:not([data-palette]) :is(.shelf-actions a b,.desk-row button i) {transition:transform .19s var(--ease-out)}
-  :root:root:not([data-palette]) .shelf-actions a:is(:hover,:focus-visible) b{transform:translateX(3px)}
+  :root:root:not([data-palette]) .desk-row button i {transition:transform .19s var(--ease-out)}
   :root:root:not([data-palette]) :is(.desk-peek:not([hidden]),.qa[open]>.qa-answer,.lib-topic>details[open]>.lib-notes){
     animation:reveal-page .18s var(--ease-out)
   }
   :root:root:not([data-palette]) .note-search[open] .note-search-shell{animation:reveal-page .15s var(--ease-out)}
   :root:root:not([data-palette]) .note-search[open].has-source .search-reader{animation:turn-source .18s var(--ease-out)}
   :root:root:not([data-palette]) .note-search[open] .search-reader-body > *{animation:change-passage .14s ease-out}
-  :root:root:not([data-palette]) .shelf-actions a:active{transform:translateY(1px)}
 }
