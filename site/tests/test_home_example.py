@@ -13,7 +13,8 @@ class FirstCalculationTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        build.discover(build.load_nav())
+        cls.pages, _ = build.discover(build.load_nav())
+        cls.known = {page.url for page in cls.pages}
         cls.example = build.home_data()["example"]
         cls.numbers = build.example_numbers(cls.example)
         cls.home = {language: build.BY_SRC["README.md"][language] for language in ("en", "zh")}
@@ -40,53 +41,40 @@ class FirstCalculationTests(unittest.TestCase):
                 with self.subTest(path=path, anchor=anchor):
                     self.assertRegex((build.ROOT / path).read_text(encoding="utf-8"), r"\{#" + anchor + r"\}")
 
-    def test_without_javascript_the_whole_calculation_is_on_the_page(self):
-        for language in ("en", "zh"):
+    def test_the_card_draws_both_steps_and_works_without_javascript(self):
+        for language, page in self.home.items():
             with self.subTest(language=language):
-                markup = build.example_html(self.home[language])
-                for part in ("predict", "loss", "update"):
-                    self.assertIn(f'data-part="{part}"', markup)
-                self.assertIn("(1 + 4) / 2 = <b>2.5</b>", markup)
-                self.assertIn("(−2 − 8) / 2 = <b>−5</b>", markup)
-                self.assertIn('data-rate="0.1"', markup)
-                self.assertIn('data-rate="1"', markup)
-                self.assertIn("= <b>1.5</b>", markup)
-                self.assertIn("→ <b>40</b>", markup)
-                self.assertIn('class="ex1-static"', markup)
-                self.assertNotIn("<svg", markup)        # the two drawings are the script's; the page carries the arithmetic
-                self.assertIn('id="first-calculation"', markup)
-                self.assertIn(f'href="{self.example["lesson"]}"', markup)
+                build.build_page(page, [], build.NAV["site"]["repo"], self.known)
+                card = re.search(r'<figure class="home-hook".*?</figure>', page.body, re.S).group()
+                self.assertIn('id="first-calculation"', card)            # the lesson's "change the learning rate" link lands here
+                self.assertEqual(card.count('type="radio"'), 2)
+                self.assertEqual(card.count(' checked'), 1)
+                self.assertRegex(card, r'value="1" data-pick="1" checked')    # the step that goes uphill shows first
+                self.assertEqual(len(re.findall(r'<g data-step="\d"', card)), 2)
+                self.assertEqual(len(re.findall(r'<p class="hook-answer" data-step="\d"', card)), 2)
+                self.assertIn('aria-live="polite"', card)
+                self.assertNotIn("<script", card)
+                for value in ("0.625", "40", "1.5", "2.5"):          # both results, computed from [example]
+                    self.assertIn(value, card)
+                lesson = build.BY_SRC["learn/start-small.md"][language].url
+                self.assertIn(f'href="{lesson}#update"', card)
 
-    def test_on_a_phone_the_table_scrolls_in_its_own_box_never_the_page(self):
-        styles = (build.SITE / "static/style.css").read_text(encoding="utf-8")
-        box = re.search(r"\.prose \.hx-table \.table-wrap \{([^}]*)\}", styles)[1]
-        self.assertIn("max-width: 100%", box)
-        self.assertIn("overflow-x: auto", box)
-        # headers wrap between words before anything scrolls; all four columns stay
-        self.assertIn(".prose .hx-table .table-wrap th { color: var(--muted); white-space: normal; overflow-wrap: normal; word-break: normal; }", styles)
-        self.assertIn(".prose .hx-table .table-wrap :is(th, td):first-child { min-width: 0; }", styles)
-        self.assertEqual(build.example_html(self.home["en"]).count('<th scope="col"'), 4)
-
-    def test_the_script_loads_only_where_the_example_is(self):
+    def test_the_card_picks_a_rate_with_css_only(self):
+        styles = (build.SITE / "static/home-shelf.css").read_text(encoding="utf-8")
+        for index in range(len(self.example["rates"])):
+            self.assertIn(f'.home-hook:has([data-pick="{index}"]:checked) [data-step="{index}"]', styles)
+        self.assertIn("@supports not selector(:has(*))", styles)     # without :has() the first-picked step stays
         template = (build.SITE / "template.html").read_text(encoding="utf-8")
-        self.assertIn('<!-- if:data-home-example --><script defer src="{{prefix}}static/home-example.js', template)
-        script = (build.SITE / "static/home-example.js").read_text(encoding="utf-8")
-        self.assertNotIn("innerHTML", script)
-        self.assertNotIn("setInterval", script)        # nothing moves on its own
-        self.assertIn("aria-pressed", script)
-        self.assertIn("aria-live", script)
-        self.assertIn("prefers-reduced-motion: reduce", script)   # a step jumps instead of gliding
-        self.assertIn('type: \'range\'', script)                 # the weight can be set from the keyboard too
+        self.assertNotIn("home-example.js", template)
+        self.assertFalse((build.SITE / "static/home-example.js").exists())
 
-    def test_the_example_sits_on_the_home_page_below_the_topics(self):
+    def test_the_card_sits_beside_the_title_above_the_plans(self):
         for language, page in self.home.items():
             with self.subTest(language=language):
                 home = build.home_html(page)
-                self.assertLess(home.index('id="home-topics-title"'), home.index('class="home-ex"'))
-                self.assertLess(home.index('class="home-ex"'), home.index('class="home-foot"'))
+                self.assertLess(home.index('id="home-title"'), home.index('class="home-hook"'))
+                self.assertLess(home.index('class="home-hook"'), home.index('id="home-plans-title"'))
                 self.assertEqual(home.count('id="first-calculation"'), 1)
-                for key in ("optimizer", "loop"):
-                    self.assertIn(f'href="{self.example[key]}"', home)
 
 
 class TypeScaleTests(unittest.TestCase):

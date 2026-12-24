@@ -43,17 +43,21 @@ async function check(browser, backup, lang, mobile) {
     const resume = page.locator('#shelf-resume');
     assert.equal(await resume.evaluate(link => link.href), target('my-reading' + suffix(lang)));
     assert.equal(await page.locator('.home-topics .home-list a').count(), 11);
-    assert.equal(await page.locator('.shelf-actions a').count(), 3);
-    // on wide screens the bar holds Notes and Self-check (Study plans too, once its page exists) and My reading at its end
-    const navigation = page.locator(mobile ? '.shelf-actions a' : '.topbar .topbar-tabs a:not([href*="learn/plans/"]), .topbar .topbar-reading');
-    assert.equal(await page.locator('.shelf-actions a:visible').count(), mobile ? 3 : 0);
-    assert.deepEqual(await navigation.evaluateAll(links => links.map(link => link.href)),
+    // under the search box: Start Core 75, Browse all notes (wide screens) and, once there is a place to return to, Resume
+    const actions = page.locator('.shelf-actions a');
+    assert.deepEqual(await actions.evaluateAll(links => links.map(link => link.href)),
+      ['learn/plans/core-75', 'topics/index', 'my-reading'].map(path => target(path + suffix(lang))));
+    assert.equal(await page.locator('.shelf-actions a:visible').count(), mobile ? 1 : 2);
+    // the bar holds Notes and Self-check (beside Study plans) and My reading at its end
+    const navigation = page.locator('.topbar .topbar-tabs a:not([href*="learn/plans/"]), .topbar .topbar-reading');
+    if (!mobile) assert.deepEqual(await navigation.evaluateAll(links => links.map(link => link.href)),
       ['topics/index', 'learn/self-check', 'my-reading'].map(path => target(path + suffix(lang))));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-      document.querySelector('.home-paths .home-list').getBoundingClientRect().bottom <= innerHeight &&
-      document.querySelector('.home-demos').getBoundingClientRect().top >= document.querySelector('.shelf-catalog').getBoundingClientRect().bottom &&
-      [...document.querySelectorAll('.home-list a,.home-demo > summary')].every(link => link.offsetHeight >= 44)));
-    if (mobile) assert.ok(await navigation.evaluateAll(links => links.every(link => link.offsetHeight >= 44)));
+      document.querySelector('.shelf-actions .home-button').getBoundingClientRect().bottom <= innerHeight &&
+      document.querySelector('.home-plans').getBoundingClientRect().top >= document.querySelector('.home-hook').getBoundingClientRect().bottom &&
+      document.querySelector('.home-topics').getBoundingClientRect().top >= document.querySelector('.home-plans').getBoundingClientRect().bottom &&
+      [...document.querySelectorAll('.home-list a,.home-practice a,.shelf-home .home-button')].every(link => link.offsetHeight >= 44)));
+    if (mobile) assert.ok(await page.locator('.shelf-actions a:visible').evaluateAll(links => links.every(link => link.offsetHeight >= 44)));
     assert.equal(await page.evaluate(data => window.PreparationProgress.importBackup(data).persisted, backup), true);
     await page.reload();
     const restored = await page.evaluate(() => JSON.parse(window.PreparationProgress.exportBackup()).workspace.records);

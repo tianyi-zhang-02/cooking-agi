@@ -65,7 +65,7 @@ WIDGET = re.compile(r'data-widget="([a-z0-9-]+)"(?! data-figure-kind)')
 # the closing quote and not inside the attribute
 LAB = re.compile(r'data-(drl|judge|encoder|clip)-lab(?:="[^"]*")?(?![="\w-])(?! data-figure-kind)')
 VIEWS = re.compile(r'data-learning-views="([a-z0-9-]+)"(?! data-figure-kind)')     # the lab with steps, code and a check
-HOME = re.compile(r'data-home-example="[^"]*"(?! data-figure-kind)')
+HOME = re.compile(r'data-home-hook(?![="\w-])(?! data-figure-kind)')     # the card beside the home title
 
 
 def tag(body: str) -> str:

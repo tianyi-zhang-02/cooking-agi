@@ -1,29 +1,25 @@
-# The home page: the cover (build.py hero_html) and the blocks below it (home_html). README.md and
-# README.zh.md expand <!-- widget:home --> into the blocks; GitHub shows the README sections instead
-# (they are marked repository-only for the site).
+# The home page (build.py home_html, drawn by site/home_shelf.py): the first screen and its card, the study
+# plans, every topic, the latest changes and the footer. README.md and README.zh.md expand <!-- widget:home -->
+# into these blocks; GitHub shows the README sections instead (they are marked repository-only for the site).
 #
 # Links are source paths, as in the notes (`learn/start-small.md`); the build points them at
-# the page in the reader's language. Counts are never written here: the number of tracks and stops
-# comes from site/nav.toml, the questions from the self-check page, the moments from the Tech history
-# data. The numbers of the first calculation are computed from [example] below, and a test checks
-# that learn/start-small(.en).md still works through the same inputs, targets and steps.
+# the page in the reader's language. Counts are never written here: notes and topics are counted from
+# site/topics.toml, the plans' lengths and minutes from site/plans.toml and the notes themselves. The numbers of
+# the card's calculation are computed from [example] below, and a test checks that learn/start-small(.en).md still
+# works through the same inputs, targets and steps.
 
-[cover]   # the cover: title, the stop strip (build.py hero_html), one red button and one plain one
-eyebrow_zh = "Cooking AGI · 中英双语学习笔记"
-eyebrow_en = "Cooking AGI · Notes in English and Chinese"
+[cover]   # the first screen (home_shelf.hero): what the site is, then the way into the first study plan
+# {notes} is counted from the topics; {plan} is the first plan's name in site/plans.toml
+kicker_zh = "{notes} 篇笔记 · 中英双语 · 免费，不用登录"
+kicker_en = "{notes} notes · English and Chinese · free, no sign-in"
 title_zh = ["从模型原理，", "到完整的 AI 系统。"]
 title_en = ["Understand the model.", "See the whole system."]
-# {notes}, {tracks} and {stops} are counted from site/nav.toml
-lead_zh = "一次讲清一个概念，把推导和细节走完。{notes} 篇笔记，中英两版。"
-lead_en = "One idea at a time, worked through in full. {notes} notes, in English and Chinese."
-start_zh = "从一个小模型开始 →"
-start_en = "Start with one small model →"
-tracks_zh = "选一条学习线"
-tracks_en = "Pick a track"
-fine_zh = "不用登录。读到哪、收藏了什么，只存在你的浏览器里。"
-fine_en = "No sign-in. Where you are and what you saved stay in this browser."
-reading_zh = "正在读中文版"
-reading_en = "Reading in English"
+lead_zh = "一次讲清一个概念，把推导和细节走完：有数字、有代码，还有能动手改的图。"
+lead_en = "One idea at a time, worked through in full — with the numbers, the code and a figure you can change."
+start_zh = "开始{plan}"
+start_en = "Start {plan}"
+browse_zh = "浏览全部笔记"
+browse_en = "Browse all notes"
 
 [[routes]]
 id = "prepare-mle"
@@ -57,61 +53,31 @@ guide = "learn/start-small.md"
 line_zh = "用前两单猜第三单。拿张纸、一支笔，就能训练你的第一个模型。"
 line_en = "Use two orders to predict the wait for a third. A pencil and paper are all you need to train your first model."
 
-[example]
-zh = "调一下学习率，看看损失怎么变"
-en = "Change the learning rate and watch the loss"
-lead_zh = "输入 1 和 2，目标分别是 2 和 4。从 weight = 1 出发，学习率选 0.1 或 1，各走一步，哪一次会让损失变大？"
-lead_en = "The inputs are 1 and 2, and the targets are 2 and 4. Start at weight = 1 each time. Which learning rate makes the loss go up after one step: 0.1 or 1?"
-panels_zh = ["预测和误差", "loss 和梯度"]
-panels_en = ["Predictions and errors", "Loss and gradient"]
-terms_zh = ["预测", "loss", "梯度", "走一步后"]
-terms_en = ["Prediction", "Loss", "Gradient", "After a step"]
-marks_zh = ["现在", "走一步后", "走过的点"]
-marks_en = ["Now", "After a step", "Earlier steps"]
-step_zh = "走一步"
-step_en = "Take a step"
-reset_zh = "重来"
-reset_en = "Reset"
-optimizer = "00-foundations/deep-dives/optimizers.md"
-loop = "00-foundations/pytorch/training-loop.md"
-more_zh = "接着读"
-more_en = "Read next"
-optimizer_read_zh = "比较 SGD 和 Adam 的第一步"
-optimizer_read_en = "Compare the first step of SGD and Adam"
-loop_read_zh = "用 PyTorch 写训练循环"
-loop_read_en = "Write a training loop in PyTorch"
+[example]   # the card beside the title (home_shelf.hook): one step of the first calculation of Starting out
+label_zh = "先动手试一步"
+label_en = "Try one step"
+# {inputs}, {targets} and {weight} come from the numbers below
+question_zh = "输入 {inputs}，目标 {targets}，weight 从 {weight} 出发。走一步，损失会变小吗？"
+question_en = "Inputs {inputs}, targets {targets}, and the weight starts at {weight}. After one step, does the loss go down?"
+rate_zh = "学习率"
+rate_en = "Learning rate"
+# {weight} is where the step lands; {before} and {after} are the loss before and after it
+better_zh = "会：weight 走到 {weight}，损失从 {before} 降到 {after}。"
+better_en = "Yes: the weight moves to {weight} and the loss falls from {before} to {after}."
+worse_zh = "不会：这一步跨过了最低点，损失从 {before} 涨到 {after}。"
+worse_en = "No: the step overshoots the minimum and the loss jumps from {before} to {after}."
+start_zh = "起点 · 损失 {loss}"
+start_en = "start · loss {loss}"
+axis_zh = ["weight", "损失"]
+axis_en = ["weight", "loss"]
+read_zh = "读这一课"
+read_en = "Read the lesson"
 inputs = [1, 2]
 targets = [2, 4]
 weight = 1
 rates = [0.1, 1]          # the lesson's step, then the one it warns about
 lesson = "learn/start-small.md#prediction"
 update = "learn/start-small.md#update"
-columns_zh = ["输入", "目标", "预测", "误差的平方"]
-columns_en = ["Input", "Target", "Prediction", "Squared error"]
-rule_zh = "预测 = weight × 输入"
-rule_en = "prediction = weight × input"
-loss_zh = "loss = 误差平方的平均"
-loss_en = "loss = mean of the squared errors"
-gradient_zh = "梯度 = 每个样本 2 × (预测 − 目标) × 输入 的平均"
-gradient_en = "gradient = mean of 2 × (prediction − target) × input"
-step_rule_zh = "新参数 = 旧参数 − 学习率 × 梯度"
-step_rule_en = "new weight = old weight − learning rate × gradient"
-rate_zh = "学习率"
-rate_en = "Learning rate"
-better_zh = "这一步更接近曲线的最低点，损失减小了。"
-better_en = "This step brought the weight closer to the minimum, so the loss fell."
-worse_zh = "这一步跨过了最低点，落在了更高的位置。试试降低学习率。"
-worse_en = "The step overshot the minimum and landed higher on the curve. Try a smaller learning rate."
-still_zh = "已经到了最低点，梯度为 0，权重不再变化。"
-still_en = "At the minimum the gradient is zero, so the weight stays put."
-slope_zh = "斜率"
-slope_en = "slope"
-axis_zh = ["weight", "loss"]
-axis_en = ["weight", "loss"]
-caption_zh = "负梯度指向局部下降的方向，步子太大却可能让损失上升。[看这一步的推导](learn/start-small.md#update)"
-caption_en = "The negative gradient points downhill, but a large step can still increase the loss. [See the calculation](learn/start-small.md#update)."
-read_zh = "读这一课 →"
-read_en = "Read the lesson →"
 
 # The red band: every note in its area (build.py area_index_html counts them from site/nav.toml)
 [areas]
