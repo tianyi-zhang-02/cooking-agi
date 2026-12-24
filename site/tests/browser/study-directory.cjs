@@ -23,17 +23,20 @@ async function check(browser, lang, mobile) {
     };
     await page.goto(target('topics/index' + suffix));
     await checkWidth();
-    assert.equal(await page.locator('.directory-shelf').count(), 3);
-    assert.equal(await page.locator('.directory-shelf .home-topic').count(), 11);
+    assert.equal(await page.locator('[data-notes-group]').count(), 4);
+    assert.equal(await page.locator('[data-notes-section]').count(), 11);
     await capture('notes');
-    await page.locator('.directory-jumps a').last().click();
+    await page.locator('[data-notes-group="applications"]').click();
     await page.waitForURL(url => url.hash === '#shelf-applications');
-    await page.locator('.directory-jumps a').first().click();
+    assert.equal(await page.locator('[data-notes-section]:visible').count(), 3);
+    await page.locator('[data-notes-group="all"]').click();
+    await page.locator('[data-notes-topic="transformer"]').click();
+    await page.waitForURL(url => url.hash === '#topic-transformer');
     const preview = page.locator('#topic-transformer');
-    await preview.locator('[data-desk-peek]').click();
-    assert.equal(await preview.locator('.desk-question:visible').count(), 3);
+    assert.equal(await page.locator('[data-notes-section]:visible').count(), 1);
+    assert.ok(await preview.locator('.nl-q:visible').count() > 3);
     await capture('transformer');
-    await preview.locator('.desk-peek a[href$="multi-head-attention' + suffix + '"]').click();
+    await preview.locator('a.nl-link[href$="multi-head-attention' + suffix + '"]').click();
     const comparison = page.locator('.head-split').first();
     await comparison.waitFor();
     assert.deepEqual(await comparison.locator('span').evaluateAll(labels =>
@@ -47,8 +50,9 @@ async function check(browser, lang, mobile) {
       assert.ok(await page.locator('.rail .toc a').count() > 3);
     }
     await page.goBack();
-    await preview.locator('.desk-peek').waitFor();
-    await page.locator('.directory-shelf a[href="transformer' + suffix + '"]').click();
+    // back on the list, the topic is still chosen
+    await page.waitForFunction(() => document.querySelector('[data-notes-topic="transformer"]')?.getAttribute('aria-pressed') === 'true');
+    await preview.locator('a.nl-open').click();
     await page.locator('.article-body a[href$="multi-head-attention' + suffix + '"]').first().click();
     const menu = page.locator('.topbar .menu');
     if (mobile) await menu.tap();

@@ -1,6 +1,6 @@
 /* The reader's library (round 10): the sidebar's three views, the four marks on every note link, the
-   home page's "continue reading" and saved list, the topic pages' filters and sort, and the line under
-   a note's title that says how far this browser got.
+   home page's "continue reading" and saved list, the topic pages' filters and sort, the All notes list, and the
+   line under a note's title that says how far this browser got.
 
    Everything comes from the reading records this browser already keeps (PreparationProgress):
      position-<lang>-note-<id>  {anchor, furthest, updatedAt}  the last section reached in a note, and
@@ -293,6 +293,7 @@
 
     topicPage(states, pOf);
     planPages(pOf);
+    notesList(pOf);
   }
 
   /* ---------------------------------------------------------------- study plans (learn/plans/, study_plans.py)
@@ -532,6 +533,154 @@
     });
   }
 
+  /* ---------------------------------------------------------------- the All notes list (topics/, notes_list.py)
+     The group cards, topic chips, reading status, deep-dive switch and filter box narrow one list of every note.
+     The counts, the bars, one square per note and each note's mark come from this browser's records (once each
+     note's sections are known, as for the plans). The view is kept in the history entry, so coming back to the list
+     keeps it, and the group or topic is written into the address (#shelf-<group>, #topic-<id>). */
+  const listState = {group: 'all', topic: 'all', status: 'all', query: ''};
+  const listText = new Map();
+  let listRows = [];
+  function notesList(pOf) {
+    const root = doc.querySelector('[data-notes-list]');
+    if (!root) return;
+    const markOfRow = new Map(listRows.map(row => [row, headings ? markOf(pOf(row.dataset.progressId)) : '']));
+    const done = {}, size = {};
+    let reading = 0;
+    const squares = root.querySelector('[data-notes-waffle]').children;
+    listRows.forEach((row, index) => {
+      const m = markOfRow.get(row);
+      for (const key of ['total', 'group-all', `group-${row.dataset.group}`, `topic-${row.dataset.topic}`]) {
+        size[key] = (size[key] || 0) + 1;
+        if (m === 'done') done[key] = (done[key] || 0) + 1;
+      }
+      if (m === 'half') reading += 1;
+      if (!headings) return;
+      const p = pOf(row.dataset.progressId);
+      row.classList.toggle('is-done', m === 'done');
+      row.classList.toggle('is-half', m === 'half');
+      if (m === 'half') row.style.setProperty('--p', Math.max(.12, p).toFixed(2));
+      else row.style.removeProperty('--p');
+      row.querySelector('.nl-said').textContent = m === 'done' ? say('已读', 'Read')
+        : m === 'half' ? say(`读到 ${Math.round(p * 100)}%`, `${Math.round(p * 100)}% read`) : '';
+      squares[index]?.classList.toggle('is-done', m === 'done');
+      squares[index]?.classList.toggle('is-half', m === 'half');
+    });
+    root.querySelectorAll('[data-notes-read]').forEach(node => { node.textContent = String(done[node.dataset.notesRead] || 0); });
+    root.querySelectorAll('[data-notes-bar]').forEach(bar => {
+      const key = bar.dataset.notesBar;
+      bar.style.setProperty('--p', ((done[key] || 0) / Math.max(1, size[key] || 0)).toFixed(4));
+    });
+    const sub = root.querySelector('[data-notes-sub]');
+    sub.hidden = Boolean(done.total) && !reading;
+    sub.textContent = reading ? say(`${reading} 篇在读`, `${reading} in progress`) : sub.dataset.first;
+
+    // the view: which notes the group and topic hold, then the switch, the status and the words typed
+    const deep = root.querySelector('[data-notes-deep]').checked;
+    const held = listRows.filter(row => (listState.group === 'all' || row.dataset.group === listState.group)
+      && (listState.topic === 'all' || row.dataset.topic === listState.topic));
+    const listed = held.filter(row => deep || !row.dataset.deepOf);
+    const counts = {all: listed.length, unread: 0, half: 0, done: 0};
+    listed.forEach(row => { counts[markOfRow.get(row) || 'unread'] += 1; });
+    root.querySelectorAll('[data-notes-count]').forEach(node => { node.textContent = String(counts[node.dataset.notesCount]); });
+    const words = listState.query.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = new Set(listed.filter(row => {
+      const m = markOfRow.get(row);
+      const status = listState.status === 'all' || (listState.status === 'unread' ? !m : m === listState.status);
+      return status && words.every(word => listText.get(row).includes(word));
+    }));
+    listRows.forEach(row => { row.hidden = !shown.has(row); });
+    root.querySelectorAll('[data-notes-section]').forEach(section => {
+      section.hidden = ![...section.querySelectorAll('[data-note-row]')].some(row => !row.hidden);
+    });
+    root.querySelector('[data-notes-shown]').textContent = say(`显示 ${shown.size} / ${held.length} 篇`, `${shown.size} of ${held.length} notes`);
+    root.querySelector('[data-notes-none]').hidden = shown.size > 0;
+    root.querySelectorAll('[data-notes-group]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.notesGroup === listState.group));
+    });
+    root.querySelectorAll('[data-notes-topic]').forEach(chip => {
+      chip.hidden = listState.group !== 'all' && chip.dataset.group !== undefined && chip.dataset.group !== listState.group;
+      chip.setAttribute('aria-pressed', String(chip.dataset.notesTopic === listState.topic));
+    });
+    root.querySelectorAll('[data-notes-status]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.notesStatus === listState.status));
+    });
+  }
+  function setupNotesList() {
+    const root = doc.querySelector('[data-notes-list]');
+    if (!root) return;
+    listRows = [...root.querySelectorAll('[data-note-row]')];
+    listRows.forEach(row => listText.set(row, `${row.querySelector('.nl-name').textContent} ${row.querySelector('.nl-q').textContent}`.toLowerCase()));
+    // one square per note, in list order (the topics stand in group order, so each group is one block of colour)
+    root.querySelector('[data-notes-waffle]').replaceChildren(...listRows.map(row => {
+      const square = doc.createElement('i');
+      square.dataset.group = row.dataset.group;
+      return square;
+    }));
+    const sub = root.querySelector('[data-notes-sub]');
+    sub.dataset.first = sub.textContent;
+    const deep = root.querySelector('[data-notes-deep]');
+    const query = root.querySelector('[data-notes-query]');
+    const groups = [...root.querySelectorAll('[data-notes-group]')].map(button => button.dataset.notesGroup);
+    const topics = [...root.querySelectorAll('[data-notes-topic]')].map(chip => chip.dataset.notesTopic);
+    const statuses = [...root.querySelectorAll('[data-notes-status]')].map(button => button.dataset.notesStatus);
+    function fromAddress() {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      if (hash.startsWith('shelf-') && groups.includes(hash.slice(6))) Object.assign(listState, {group: hash.slice(6), topic: 'all'});
+      else if (hash.startsWith('topic-') && topics.includes(hash.slice(6))) Object.assign(listState, {group: 'all', topic: hash.slice(6)});
+    }
+    const hashOf = () => (listState.topic !== 'all' ? `#topic-${listState.topic}` : listState.group !== 'all' ? `#shelf-${listState.group}` : '');
+    // the language switch opens the other edition on the same group or topic
+    const language = doc.querySelector('.topbar [data-language-switch]');
+    const carry = () => {
+      if (!language) return;
+      const url = new URL(language.href);
+      url.hash = hashOf();
+      language.href = url.href;
+    };
+    // after language.js has aimed it at a heading (its own click listener), before the browser follows it
+    doc.addEventListener('click', event => { if (language && event.target.closest?.('[data-language-switch]') === language) carry(); });
+    function keep(address) {
+      try {
+        history.replaceState({...history.state, notesView: {...listState, deep: deep.checked}}, '',
+          address ? location.pathname + location.search + hashOf() : undefined);
+      } catch {}
+      carry();
+      render();
+    }
+    const saved = history.state?.notesView;
+    if (saved) {
+      if (groups.includes(saved.group)) listState.group = saved.group;
+      if (topics.includes(saved.topic)) listState.topic = saved.topic;
+      if (statuses.includes(saved.status)) listState.status = saved.status;
+      if (typeof saved.query === 'string') listState.query = saved.query;
+      deep.checked = saved.deep === true;
+    } else fromAddress();
+    query.value = listState.query;
+    carry();
+    root.querySelectorAll('[data-notes-group]').forEach(button => button.addEventListener('click', () => {
+      Object.assign(listState, {group: button.dataset.notesGroup, topic: 'all'});
+      keep(true);
+    }));
+    root.querySelectorAll('[data-notes-topic]').forEach(chip => chip.addEventListener('click', () => {
+      listState.topic = chip.dataset.notesTopic;
+      keep(true);
+    }));
+    root.querySelectorAll('[data-notes-status]').forEach(button => button.addEventListener('click', () => {
+      listState.status = button.dataset.notesStatus;
+      keep(false);
+    }));
+    deep.addEventListener('change', () => keep(false));
+    query.addEventListener('input', () => { listState.query = query.value; keep(false); });
+    root.querySelector('[data-notes-clear]').addEventListener('click', () => {
+      Object.assign(listState, {group: 'all', topic: 'all', status: 'all', query: ''});
+      query.value = '';
+      deep.checked = false;
+      keep(true);
+    });
+    scope.addEventListener('hashchange', () => { fromAddress(); keep(false); });
+  }
+
   function searchReturnLink() {
     const head = doc.querySelector('.article-head .crumbs');
     if (!head || !doc.referrer) return;
@@ -579,6 +728,7 @@
 
   setupViews();
   setupTopicPage();
+  setupNotesList();
   searchReturnLink();
   render();
   loadHeadings().then(render);

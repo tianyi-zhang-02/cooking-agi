@@ -1,54 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const english = document.documentElement.lang.startsWith("en");
   const words = (zh, en) => english ? en : zh;
-  const directory = document.querySelector(".notes-directory");
-  if (directory) {
-    const entries = [...directory.querySelectorAll(".desk-entry")];
-    const lang = document.querySelector(".topbar .lang-btn");
-    const languagePath = new URL(lang.href);
-    const links = [...directory.querySelectorAll(".directory-jumps a")];
-    const headings = links.map(link => document.getElementById(link.hash.slice(1)));
-    const paint = () => {
-      const hash = location.hash;
-      const current = entries.find(entry => "#" + entry.id === hash);
-      for (const entry of entries) {
-        entry.querySelector(".desk-peek").hidden = entry !== current;
-        entry.querySelector("button").setAttribute("aria-expanded", String(entry === current));
-      }
-      if (current) lang.hash = hash;
-    };
-    function syncIndicator() {
-      const edge = document.querySelector(".topbar").getBoundingClientRect().bottom + 60;
-      const index = headings.reduce((last, heading, number) => heading.getBoundingClientRect().top <= edge ? number : last, 0);
-      links.forEach((link, number) => number === index ? link.setAttribute("aria-current","location") : link.removeAttribute("aria-current"));
-    }
-    for (const entry of entries) {
-      const button = entry.querySelector("button");
-      button.hidden = false;
-      button.addEventListener("click", () => {
-        const opening = button.getAttribute("aria-expanded") !== "true";
-        const hash = opening ? entry.id : entry.closest(".directory-shelf").querySelector("h2").id;
-        history.replaceState(history.state, "", "#" + hash);
-        lang.href = languagePath.pathname + languagePath.search + "#" + hash;
-        paint();
-      });
-    }
-    const preserveTopic = () => {
-      if (entries.some(entry => "#" + entry.id === location.hash)) lang.hash = location.hash;
-      else if (lang.hash.startsWith("#topic-")) lang.hash = links.some(link => link.hash === location.hash) ? location.hash : "";
-    };
-    ["focus","pointerenter","click"].forEach(event => lang.addEventListener(event, preserveTopic));
-    addEventListener("hashchange", () => { paint(); preserveTopic(); syncIndicator(); });
-    addEventListener("pageshow", paint);
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(syncIndicator, {rootMargin:"-12% 0px -65%"});
-      headings.forEach(heading => observer.observe(heading));
-    }
-    paint();
-    syncIndicator();
-    return;
-  }
-
   const picker = document.querySelector(".practice-picker");
   if (!picker || picker.hidden) return;
   const select = picker.querySelector("select");

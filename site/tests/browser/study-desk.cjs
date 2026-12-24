@@ -20,38 +20,34 @@ async function walkthrough(browser, en, width) {
   const clearWidth = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),tag+' overflow');
   const url = '/topics/index'+suffix;
   const hash = '#topic-transformer';
-  const entry = page.locator(hash);
-  const panel = entry.locator('.desk-peek');
-  await page.goto(base+url);
-  const buttons = page.locator('[data-desk-peek]');
-  assert.equal(await buttons.count(),11);
-  assert.equal(await page.locator('.desk-question').count(),33);
-  assert.equal(await page.locator('.desk-peek:not([hidden])').count(),0);
-  await entry.getByRole('button').click();
-  assert.equal(new URL(page.url()).hash,hash);
-  assert.equal(await panel.locator('ol li a').count(),3);
-  const trigger = await entry.getByRole('button').boundingBox();
-  const primary = await entry.locator('.home-topic').boundingBox();
-  assert.ok(trigger.y < primary.y + primary.height && trigger.x >= primary.x + primary.width - 1, 'preview stays beside the topic title');
+  const topicCard = page.locator(hash);
+  const chosen = () => page.waitForFunction(() => document.querySelector('[data-notes-topic="transformer"]').getAttribute('aria-pressed') === 'true');
+  // an old topic anchor opens the list on that topic
+  await page.goto(base+url+hash);
+  await chosen();
+  assert.equal(await page.locator('[data-notes-section]:visible').count(),1);
+  assert.ok(await topicCard.locator('[data-note-row]:visible').count() > 3);
   await clearWidth();
-  const quick = panel.locator('ol a').first();
+  const quick = topicCard.locator('a.nl-link').first();
   const expected = await quick.evaluate(link=>link.href);
   await quick.click();
   assert.equal(page.url(),expected);
   await page.goBack();
-  await panel.waitFor();
-  assert.equal(await entry.getByRole('button').getAttribute('aria-expanded'),'true');
+  await chosen();
+  // the other language opens on the same topic
   await page.locator('.topbar .lang-btn').click();
   await page.waitForURL(base+'/topics/index'+switched+hash);
-  await panel.waitFor();
+  await chosen();
   await page.locator('.topbar .lang-btn').click();
   await page.waitForURL(base+'/topics/index'+returned+hash);
-  await panel.locator('.desk-practise').click();
-  await page.waitForURL(base+'/learn/self-check'+suffix+'#practice-transformer');
+  await chosen();
+  // the self-check page's way back lands on the topic in the list
+  await page.goto(base+'/learn/self-check'+suffix+'#practice-transformer');
   await page.locator('.desk-scoped-page').waitFor();
   assert.equal(await page.locator('#practice-scope').inputValue(),'transformer');
   await page.locator('.desk-back').click();
-  await panel.waitFor();
+  await page.waitForURL(link => link.pathname.endsWith('/topics/index'+suffix) && link.hash === hash);
+  await chosen();
   await page.goto(base+'/learn/self-check'+suffix+'#practice-note-0b4d171a9eb6f957');
   const h1 = page.locator('.article-head h1');
   await page.locator('.desk-scoped-page').waitFor();
@@ -173,7 +169,7 @@ async function walkthrough(browser, en, width) {
   await exercise.locator('a:not(.quick-more)').click();
   await page.waitForURL(section);
   assert.deepEqual(errors,[]);
-  console.log(tag,'catalogue, preview, note, Back, languages, practice scope, next/focus, filters and old anchors OK');
+  console.log(tag,'list on a topic, note, Back, languages, practice scope and old anchors OK');
   await ctx.close();
 }
 
@@ -183,7 +179,8 @@ async function walkthrough(browser, en, width) {
     for (const width of [390,1360,320]) await Promise.all([false,true].map(en=>walkthrough(browser,en,width)));
     const page = await browser.newPage({javaScriptEnabled:false});
     await page.goto(base+'/topics/index.zh.html');
-    assert.equal(await page.locator('.home-topic:visible').count(),11);
+    assert.equal(await page.locator('.nl-topic:visible').count(),11);
+    assert.equal(await page.locator('[data-note-row]:visible').count(),await page.locator('[data-note-row]:not([data-deep-of])').count());
     await page.goto(base+'/learn/self-check.html');
     assert.ok(await page.locator('.qa summary:visible').count()>100);
     console.log('No JS: catalogue and existing answers available');
