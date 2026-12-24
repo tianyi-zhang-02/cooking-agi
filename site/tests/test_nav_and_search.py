@@ -91,7 +91,7 @@ class NavAndSearchTests(unittest.TestCase):
                 self.assertNotIn("aria-current", build.tabs_html(home))
                 self.assertIn('class=active aria-current=page><span>' + ("笔记" if lang == "zh" else "Notes"), build.tabs_html(catalog))
                 links = build.rewrite_links(build.topic_catalog_html(catalog), catalog, "owner/repo", {p.url for p in self.pages})
-                self.assertEqual([urljoin(catalog.url, href) for href in re.findall('class="home-topic" href="([^"]+)"', links)],
+                self.assertEqual([urljoin(catalog.url, href) for href in re.findall('class="nl-open" href="([^"]+)"', links)],
                                  [build.topic_page_of(catalog, key).url for shelf in build.home_data()["shelf"] for key in shelf["topics"]])
                 sidebar = build.sidebar_html(bank, self.sections, [])
                 self.assertNotIn("data-lib-view", sidebar)

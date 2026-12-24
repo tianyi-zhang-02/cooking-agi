@@ -1,0 +1,191 @@
+/* The All notes list at topics/ (site/notes_list.py; library.js fills in the reading records and runs the filters).
+   Colours are the site's tokens plus one per topic group (models, systems, applications), checked for colour-blind
+   readers on #fff and on #1f2021; every colour also has its words beside it. Line heights stay on the 5px grid;
+   radii are 6 (fields, buttons), 8 (icon tiles, segmented control) and 12 (cards). */
+:root:root .page-notes-list .shell {display:block;max-width:none}
+@media(min-width:1081px){:root:root .page-notes-list #side{display:none}}
+:root:root .page-notes-list .shell > .rail {display:none}
+:root:root .page-notes-list #content {margin:0 auto;max-width:1220px;padding:40px 40px 60px}
+:root:root .page-notes-list #content article.prose {width:100%;max-width:none;margin:0}
+:root:root .page-notes-list .article-body {font-size:16px}
+.page-notes-list {--nl-surface:#fff;--g-models:#2C6BA6;--g-systems:#23784E;--g-applications:#C2801A;--g:var(--link)}
+:root[data-theme="dark"] .page-notes-list {--nl-surface:#1f2021;--g-models:#5D94D6;--g-systems:#2B8C5C;--g-applications:#CF8E2E}
+.page-notes-list [data-group="models"] {--g:var(--g-models)}
+.page-notes-list [data-group="systems"] {--g:var(--g-systems)}
+.page-notes-list [data-group="applications"] {--g:var(--g-applications)}
+.page-notes-list [data-group="all"] {--g:var(--link)}
+
+:root:root .page-notes-list .prose .notes-list {max-width:none;margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+:root:root .page-notes-list .prose .notes-list :where(h1,h2,p,ul,ol,li) {margin:0;padding:0;border:0}
+:root:root .page-notes-list .prose .notes-list :is(ul,ol) {list-style:none}
+:root:root .page-notes-list .prose .notes-list li::before {content:none}
+:root:root .page-notes-list .prose .notes-list li::marker {content:none}
+:root:root .page-notes-list .prose .notes-list [hidden] {display:none}
+:root:root .page-notes-list .prose .notes-list a {text-decoration:none;color:inherit}
+:root:root .page-notes-list .prose .notes-list h1::before, :root:root .page-notes-list .prose .notes-list h2::before,
+:root:root .page-notes-list .prose .notes-list h1::after, :root:root .page-notes-list .prose .notes-list h2::after {content:none;display:none}
+:root:root .page-notes-list .prose .notes-list button {font:inherit;color:inherit;cursor:pointer}
+:root:root .page-notes-list .prose .notes-list :is(a,button,input):focus-visible {outline:2px solid var(--link);outline-offset:2px}
+:root:root .page-notes-list .prose .notes-list .nl-bar {
+  display:block;height:5px;border-radius:999px;
+  background:linear-gradient(var(--g),var(--g)) 0 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--g) 16%,var(--nl-surface));
+}
+
+/* ---------------------------------------------------------------- the top: title, groups, topics, progress */
+:root:root .page-notes-list .prose .nl-top {display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start;padding-top:10px}
+:root:root .page-notes-list .prose .nl-head h1 {font-size:40px;line-height:50px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+:root:root .page-notes-list .prose .nl-lede {margin-top:10px;max-width:600px;font-size:17px;line-height:25px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-groups {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+:root:root .page-notes-list .prose .nl-group {
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:120px;padding:15px 15px 14px;
+  border:1px solid var(--rule);border-radius:12px;background:var(--nl-surface);text-align:left;overflow:hidden;
+  transition:border-color .15s,box-shadow .15s,background .15s;scroll-margin-top:calc(var(--top-h,56px) + 20px);
+}
+:root:root .page-notes-list .prose .nl-group::before {content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--g)}
+:root:root .page-notes-list .prose .nl-group[data-group="all"]::before {background:linear-gradient(90deg,var(--g-models) 0 47%,var(--g-systems) 47% 71%,var(--g-applications) 71%)}
+:root:root .page-notes-list .prose .nl-group:hover {border-color:color-mix(in srgb,var(--g) 40%,var(--rule))}
+:root:root .page-notes-list .prose .nl-group[aria-pressed="true"] {border-color:var(--g);box-shadow:0 0 0 1px var(--g);background:color-mix(in srgb,var(--g) 5%,var(--nl-surface))}
+:root:root .page-notes-list .prose .nl-group-name {margin-top:4px;font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+:root:root .page-notes-list .prose .nl-group-meta {font-size:13px;line-height:20px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-group .nl-bar {width:100%;margin-top:auto}
+:root:root .page-notes-list .prose .nl-group-read {font-size:13px;line-height:15px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-chips {display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+:root:root .page-notes-list .prose .nl-chip {display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px 0 11px;border:1px solid var(--rule);border-radius:999px;background:var(--nl-surface);font-size:14px;line-height:20px;color:var(--ink-soft);white-space:nowrap}
+:root:root .page-notes-list .prose .nl-chip[data-notes-topic="all"] {padding-left:14px}
+:root:root .page-notes-list .prose .nl-chip svg {flex:none;color:var(--g)}
+:root:root .page-notes-list .prose .nl-chip span {color:var(--faint);font-size:13px}
+:root:root .page-notes-list .prose .nl-chip:hover {border-color:color-mix(in srgb,var(--g) 45%,var(--rule))}
+:root:root .page-notes-list .prose .nl-chip[aria-pressed="true"] {border-color:var(--g);background:color-mix(in srgb,var(--g) 9%,var(--nl-surface));color:var(--ink);font-weight:500}
+
+:root:root .page-notes-list .prose .nl-progress {display:grid;gap:15px;padding:20px;border:1px solid var(--rule);border-radius:12px;background:var(--nl-surface)}
+:root:root .page-notes-list .prose .nl-progress h2 {font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+:root:root .page-notes-list .prose .nl-big {display:flex;align-items:baseline;gap:8px;margin-top:5px;font-size:15px;line-height:20px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-big strong {font-size:40px;line-height:45px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+:root:root .page-notes-list .prose .nl-sub {margin-top:2px;font-size:14px;line-height:20px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-waffle {display:grid;grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;aspect-ratio:var(--columns) / var(--rows)}
+:root:root .page-notes-list .prose .nl-waffle i {display:block;aspect-ratio:1;border-radius:1.5px;background:color-mix(in srgb,var(--g) 20%,var(--nl-surface))}
+:root:root[data-theme="dark"] .page-notes-list .prose .nl-waffle i {background:color-mix(in srgb,var(--g) 28%,var(--nl-surface))}
+:root:root .page-notes-list .prose .nl-waffle i.is-half {background:color-mix(in srgb,var(--g) 55%,var(--nl-surface))}
+:root:root .page-notes-list .prose .nl-waffle i.is-done {background:var(--g)}
+:root:root .page-notes-list .prose .nl-legend {display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;line-height:20px;color:var(--ink-soft)}
+:root:root .page-notes-list .prose .nl-legend li {display:inline-flex;align-items:center;gap:6px}
+:root:root .page-notes-list .prose .nl-legend i {width:9px;height:9px;border-radius:2px;background:var(--g)}
+:root:root .page-notes-list .prose .nl-legend li > span {color:var(--muted)}
+:root:root .page-notes-list .prose .nl-plan {display:grid;gap:8px;margin:0 -20px -20px;padding:15px 20px 20px;border-top:1px solid var(--rule-soft)}
+:root:root .page-notes-list .prose .nl-plan-name {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:15px;line-height:20px}
+:root:root .page-notes-list .prose .nl-plan-name a {font-weight:600;color:var(--ink)}
+:root:root .page-notes-list .prose .nl-plan-name a:hover {color:var(--link)}
+:root:root .page-notes-list .prose .nl-plan-meta, :root:root .page-notes-list .prose .nl-plan-done {font-size:14px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-plan.has-history .nl-plan-meta {display:none}
+:root:root .page-notes-list .prose .nl-plan .nl-bar {--g:var(--link)}
+:root:root .page-notes-list .prose .notes-list a.nl-plan-go {
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:4px;padding:10px 14px;border-radius:6px;
+  background:var(--link);color:var(--nl-surface);font-size:15px;line-height:20px;font-weight:600;text-align:center;
+}
+:root:root .page-notes-list .prose .notes-list a.nl-plan-go:hover {background:color-mix(in srgb,var(--link) 88%,var(--ink))}
+:root:root[data-theme="dark"] .page-notes-list .prose .notes-list a.nl-plan-go {color:#17181a}
+
+/* ---------------------------------------------------------------- the tool row */
+:root:root .page-notes-list .prose .nl-tools {display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:30px 0 20px}
+:root:root .page-notes-list .prose .nl-filter {display:flex;align-items:center;gap:8px;flex:0 1 300px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--nl-surface);color:var(--muted)}
+:root:root .page-notes-list .prose .nl-filter:focus-within {border-color:var(--link);box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 14%,transparent)}
+:root:root .page-notes-list .prose .nl-filter input {flex:1;min-width:0;margin:0;padding:0;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);outline:none}
+:root:root .page-notes-list .prose .nl-filter input:focus-visible {outline:none}
+:root:root .page-notes-list .prose .nl-icon {flex:none}
+:root:root .page-notes-list .prose .nl-seg {display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:var(--panel);border:1px solid var(--rule-soft)}
+:root:root .page-notes-list .prose .nl-seg button {display:inline-flex;align-items:baseline;gap:6px;min-height:32px;padding:6px 12px;border:0;border-radius:6px;background:none;font-size:14px;line-height:20px;color:var(--ink-soft);white-space:nowrap}
+:root:root .page-notes-list .prose .nl-seg button span {font-size:13px;color:var(--faint)}
+:root:root .page-notes-list .prose .nl-seg button[aria-pressed="true"] {background:var(--nl-surface);color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--rule-soft)}
+:root:root[data-theme="dark"] .page-notes-list .prose .nl-seg button[aria-pressed="true"] {background:color-mix(in srgb,var(--ink) 13%,var(--panel))}
+:root:root .page-notes-list .prose .nl-switch {display:inline-flex;align-items:center;gap:9px;min-height:40px;font-size:14px;color:var(--ink-soft);white-space:nowrap;cursor:pointer}
+:root:root .page-notes-list .prose .nl-switch input {position:absolute;width:1px;height:1px;opacity:0}
+:root:root .page-notes-list .prose .nl-track {position:relative;flex:none;width:34px;height:20px;border-radius:999px;background:var(--rule);transition:background .15s}
+:root:root .page-notes-list .prose .nl-track::after {content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+:root:root .page-notes-list .prose .nl-switch input:checked + .nl-track {background:var(--link)}
+:root:root .page-notes-list .prose .nl-switch input:checked + .nl-track::after {transform:translateX(14px)}
+:root:root .page-notes-list .prose .nl-switch input:focus-visible + .nl-track {outline:2px solid var(--link);outline-offset:2px}
+:root:root .page-notes-list .prose .nl-count {margin-left:auto;font-size:14px;line-height:20px;color:var(--muted);white-space:nowrap}
+
+/* ---------------------------------------------------------------- the list: one card per topic */
+:root:root .page-notes-list .prose .nl-sections {display:grid;gap:20px}
+:root:root .page-notes-list .prose .nl-topic {border:1px solid var(--rule);border-radius:12px;background:var(--nl-surface);overflow:hidden;scroll-margin-top:calc(var(--top-h,56px) + 20px)}
+:root:root .page-notes-list .prose .nl-topic-head {display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 20px;border-bottom:1px solid var(--rule-soft);background:color-mix(in srgb,var(--g) 4%,var(--nl-surface))}
+:root:root .page-notes-list .prose .nl-tile {flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--g) 14%,var(--nl-surface));color:var(--g)}
+:root:root .page-notes-list .prose .nl-topic-head h2 {font-size:17px;line-height:25px;font-weight:650;color:var(--ink)}
+:root:root .page-notes-list .prose .nl-topic-meta {font-size:14px;line-height:20px;color:var(--muted);white-space:nowrap}
+:root:root .page-notes-list .prose .nl-topic-read {display:inline-flex;align-items:center;gap:10px;margin-left:auto;font-size:13px;line-height:20px;color:var(--muted);white-space:nowrap}
+:root:root .page-notes-list .prose .nl-topic-read .nl-bar {width:80px}
+:root:root .page-notes-list .prose .notes-list a.nl-open {display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-12px 0;padding-left:14px;border-left:1px solid var(--rule-soft);font-size:14px;line-height:20px;color:var(--link);white-space:nowrap}
+:root:root .page-notes-list .prose .nl-topic ol > li + li {border-top:1px solid var(--rule-soft)}
+:root:root .page-notes-list .prose .nl-row a {display:grid;grid-template-columns:32px minmax(0,1fr) 64px 16px;column-gap:12px;align-items:center;min-height:60px;padding:10px 20px}
+:root:root .page-notes-list .prose .nl-row a:hover {background:color-mix(in srgb,var(--panel) 55%,var(--nl-surface))}
+:root:root .page-notes-list .prose .nl-row a:hover .nl-name {color:var(--link)}
+:root:root .page-notes-list .prose .nl-go {color:var(--faint);opacity:0;transform:translateX(-4px);transition:opacity .15s,transform .15s}
+:root:root .page-notes-list .prose .nl-row a:is(:hover,:focus-visible) .nl-go {opacity:1;transform:none}
+/* the mark: a quiet ring (not opened), a pie of how far (reading), a check (read); library.js sets --p */
+:root:root .page-notes-list .prose .nl-state {display:grid;place-items:center}
+:root:root .page-notes-list .prose .nl-state i {position:relative;display:grid;place-items:center;width:8px;height:8px;border:1.5px solid var(--rule);border-radius:50%}
+:root:root .page-notes-list .prose .nl-row.is-half .nl-state i {width:19px;height:19px;border:1.6px solid var(--g);background:conic-gradient(var(--g) calc(var(--p,.5)*360deg),transparent 0)}
+:root:root .page-notes-list .prose .nl-row.is-done .nl-state i {width:19px;height:19px;border:0;background:var(--g)}
+:root:root .page-notes-list .prose .nl-row.is-done .nl-state i::after {content:"";width:5px;height:9px;margin-top:-2px;border:solid var(--nl-surface);border-width:0 2px 2px 0;transform:rotate(45deg)}
+:root:root .page-notes-list .prose .nl-said {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root:root .page-notes-list .prose .nl-text {display:grid;min-width:0}
+:root:root .page-notes-list .prose .nl-title {display:flex;align-items:baseline;gap:8px;min-width:0}
+:root:root .page-notes-list .prose .nl-name {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+:root:root .page-notes-list .prose .nl-deep {flex:none;font-size:13px;line-height:20px;color:var(--faint);white-space:nowrap}
+:root:root .page-notes-list .prose .nl-tag {flex:none;padding:0 6px;border-radius:4px;background:var(--panel);font-size:12px;line-height:20px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-q {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-q:empty {display:none}
+:root:root .page-notes-list .prose .nl-min {font-size:14px;line-height:20px;color:var(--muted);text-align:right;white-space:nowrap}
+/* deep dives stay folded under their core note until the switch is on */
+:root:root .page-notes-list .prose .notes-list:not(:has([data-notes-deep]:checked)) .nl-row[data-deep-of] {display:none}
+:root:root .page-notes-list .prose .notes-list:has([data-notes-deep]:checked) .nl-deep {display:none}
+:root:root .page-notes-list .prose .nl-row[data-deep-of] .nl-text {padding-left:20px}
+:root:root .page-notes-list .prose .nl-none {padding:30px 20px;border:1px dashed var(--rule);border-radius:12px;text-align:center;font-size:15px;line-height:25px;color:var(--muted)}
+:root:root .page-notes-list .prose .nl-none button {margin-left:6px;padding:0;border:0;background:none;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:1080px){
+  :root:root .page-notes-list .prose .nl-top {grid-template-columns:minmax(0,1fr)}
+  :root:root .page-notes-list .prose .nl-progress {grid-template-columns:minmax(0,220px) minmax(0,1fr);column-gap:30px;align-items:center}
+  :root:root .page-notes-list .prose .nl-progress-head {grid-row:1/3}
+  :root:root .page-notes-list .prose .nl-plan {grid-column:1/-1}
+  :root:root .page-notes-list .prose .nl-waffle {max-width:460px}
+}
+@media(max-width:720px){
+  :root:root .page-notes-list #content {padding:20px 20px 40px}
+  :root:root .page-notes-list .prose .nl-head h1 {font-size:32px;line-height:40px}
+  :root:root .page-notes-list .prose .nl-lede {font-size:16px;line-height:25px}
+  :root:root .page-notes-list .prose .nl-top {gap:20px}
+  :root:root .page-notes-list .prose .nl-groups {display:flex;gap:10px;margin:20px -20px 0;padding:0 20px 2px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+  :root:root .page-notes-list .prose .nl-group {flex:0 0 172px;min-height:96px;padding:13px 13px 11px;scroll-snap-align:start;scroll-margin-left:20px}
+  :root:root .page-notes-list .prose .nl-group-meta {font-size:12px}
+  :root:root .page-notes-list .prose .nl-chips {flex-wrap:nowrap;overflow-x:auto;margin:15px -20px 0;padding:0 20px;scrollbar-width:none}
+  :root:root .page-notes-list .prose .nl-chip {min-height:44px}
+  :root:root .page-notes-list .prose .nl-progress {grid-template-columns:minmax(0,1fr);gap:12px;padding:15px}
+  :root:root .page-notes-list .prose .nl-progress-head {grid-row:auto;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+  :root:root .page-notes-list .prose .nl-progress h2, :root:root .page-notes-list .prose .nl-legend {display:none}
+  :root:root .page-notes-list .prose .nl-big strong {font-size:30px;line-height:35px}
+  :root:root .page-notes-list .prose .nl-plan {margin:0 -15px -15px;padding:12px 15px 15px}
+  :root:root .page-notes-list .prose .nl-tools {margin-top:20px}
+  :root:root .page-notes-list .prose .nl-filter {flex:1 1 100%;min-height:44px}
+  :root:root .page-notes-list .prose .nl-seg {flex:1 1 100%;overflow-x:auto;scrollbar-width:none}
+  :root:root .page-notes-list .prose .nl-seg button {flex:1 0 auto;justify-content:center;gap:4px;min-height:44px;padding:6px 7px;font-size:13px}
+  :root:root .page-notes-list .prose .nl-seg button span {font-size:12px}
+  :root:root .page-notes-list .prose .nl-switch {min-height:44px}
+  :root:root .page-notes-list .prose .nl-sections {margin:0 -20px;gap:15px}
+  :root:root .page-notes-list .prose .nl-topic {border-radius:0;border-width:1px 0}
+  :root:root .page-notes-list .prose .nl-topic-head {display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;padding:12px 20px}
+  :root:root .page-notes-list .prose .nl-tile {grid-row:1/3}
+  :root:root .page-notes-list .prose .nl-topic-head h2 {grid-column:2/4;font-size:16px;line-height:20px}
+  :root:root .page-notes-list .prose .nl-topic-read {grid-column:2;grid-row:2;margin:0}
+  :root:root .page-notes-list .prose .nl-topic-read .nl-bar {width:60px}
+  :root:root .page-notes-list .prose .notes-list a.nl-open {grid-column:3;grid-row:2;margin:-12px 0;border:0;padding:0;font-size:13px}
+  :root:root .page-notes-list .prose .nl-topic-meta {display:none}
+  :root:root .page-notes-list .prose .nl-row a {grid-template-columns:20px minmax(0,1fr);column-gap:12px;padding:12px 20px;align-items:start}
+  :root:root .page-notes-list .prose .nl-state {padding-top:1px;min-height:20px}
+  :root:root .page-notes-list .prose .nl-name {white-space:normal}
+  :root:root .page-notes-list .prose .nl-title {flex-wrap:wrap;row-gap:0}
+  :root:root .page-notes-list .prose .nl-q {white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  :root:root .page-notes-list .prose .nl-min, :root:root .page-notes-list .prose .nl-go {display:none}
+}
+@media(prefers-reduced-motion:reduce){:root:root .page-notes-list .prose .notes-list * {transition:none}}

@@ -41,6 +41,7 @@ from pathlib import Path
 
 import markdown
 import home_shelf
+import notes_list
 import agent_api
 import collaboration
 import curriculum
@@ -1475,53 +1476,30 @@ def update_date(value, lang: str) -> str:
 
 
 def topic_catalog_html(page) -> str:
+    """The All notes list (topics/README.md): every note of the eleven topics, the topics in their home.toml groups,
+    each note with the question it answers (site/glance, else its self-check) and its reading time (notes_list.py)."""
     lang = page.lang
-    zh = lang == "zh"
-    shelves = home_data()["shelf"]
     tree = {topic["id"]: topic for topic in topic_tree()}
-    index = "".join(f'<a href="#shelf-{shelf["id"]}">{html.escape(shelf[lang])}</a>' for shelf in shelves)
-    parts = [f'<div class="notes-directory"><nav class="directory-jumps" aria-label="{"专题分组" if zh else "Topic groups"}">{index}</nav>']
-    for number, shelf in enumerate(shelves, 1):
-        rows = []
-        for key in shelf["topics"]:
-            topic = tree[key]
-            name = "Transformer 架构" if zh and key == "transformer" else topic[lang]
-            hint = " · ".join(group[lang] for group in topic["groups"][:2])
-            href = md_link(page, f"topics/{key}.md")
-            choices = []
-            for group in topic["groups"]:
-                members = {note_source(pair["zh"]) for pair in group["pairs"]}
-                for pair in group["pairs"]:
-                    target = pair.get(lang) or pair["zh"]
-                    note = note_source(target)
-                    if topics.parent_of(note) in members:
-                        continue
-                    check = study_edition.checks().get(note, {}).get(lang)
-                    preview = glance_of(target).get("preview") or (check and check.question)
-                    if preview:
-                        caption = f'<span class="desk-question">{html.escape(nav_label(target))}<span>{glance_text(preview)}</span></span>'
-                    else:
-                        caption = f'<span>{html.escape(target.title)}</span><small>{estimate_minutes(target.src)}{" 分钟" if zh else " min"}</small>'
-                    choices.append(f'<li><a href="{html.escape(md_link(page, note), quote=True)}">{caption}</a></li>')
-                    if len(choices) == 3:
-                        break
-                if len(choices) == 3:
-                    break
-            practice = ""
-            if key in practice_counts(lang):
-                bank = html.escape(md_link(page, QUESTION_BANK), quote=True)
-                practice = (f'<a class="desk-practise" href="{bank}#practice-{key}">{"做这个专题的自测" if zh else "Practise this topic"}'
-                            f' <span aria-hidden="true">→</span></a>')
-            action = "选篇" if zh else "Preview"
-            rows.append(f'<li class="desk-entry" id="topic-{key}"><div class="desk-row"><a class="home-topic" href="{html.escape(href, quote=True)}"><span><strong>{html.escape(name)}</strong>'
-                        f'<small>{html.escape(hint)}</small></span><span class="directory-count">{topic["count"]} {"篇" if zh else "notes"}'
-                        f'</span></a><button hidden type="button" data-desk-peek aria-controls="peek-{key}" aria-expanded="false" '
-                        f'aria-label="{action} · {html.escape(name, quote=True)}">{action} <i aria-hidden="true"></i></button></div>'
-                        f'<div class="desk-peek" hidden id="peek-{key}"><span class="desk-caption">{"从这几篇读起" if zh else "First on the reading list"}'
-                        f'</span><ol>{"".join(choices)}</ol>{practice}</div></li>')
-        parts.append(f'<section class="directory-shelf" aria-labelledby="shelf-{shelf["id"]}"><header><span aria-hidden="true">{number:02d}</span>'
-                     f'<h2 id="shelf-{shelf["id"]}">{html.escape(shelf[lang])}</h2></header><ul>{"".join(rows)}</ul></section>')
-    return "".join(parts) + "</div>"
+    shelves = [{"id": shelf["id"], "name": shelf[lang], "topics": shelf["topics"]} for shelf in home_data()["shelf"]]
+    group_of = {key: shelf["id"] for shelf in shelves for key in shelf["topics"]}
+    if set(group_of) != set(tree):
+        raise ValueError("site/home.toml [[shelf]]: each topic must sit in exactly one group")
+    topics_seen = {key: {"name": tree[key][lang], "short": tree[key]["short_" + lang], "count": tree[key]["count"],
+                         "glyph": TOPIC_GLYPHS[key], "href": md_link(page, f"topics/{key}.md")} for key in tree}
+    rows = []
+    for key, topic in tree.items():
+        for target in topic_notes(topic, lang):
+            note = note_source(target)
+            check = study_edition.checks().get(note, {}).get(lang)
+            parent = topics.parent_of(note)
+            rows.append({"id": prep_progress.identifier(note), "topic": key, "group": group_of[key],
+                         "parent": prep_progress.identifier(parent) if parent else "", "deep": len(topics.deep_of(note)),
+                         "href": md_link(page, note), "title": target.title, "minutes": estimate_minutes(target.src),
+                         "question": glance_of(target).get("preview") or (check and check.question) or ""})
+    plan = checked_plans()[0]
+    plan_rows = {note: plan_row(page, note) for note in study_plans.notes(plan)}
+    block = notes_list.plan_block(lang, plan, plan_rows, lambda source: html.escape(md_link(page, source), quote=True))
+    return notes_list.page(lang, shelves, topics_seen, rows, block)
 
 
 def starter_notes_html(page) -> str:
@@ -2792,7 +2770,7 @@ def build_page(page: Page, terms, repo: str, known: set):
     if 'id="self-check"' not in body:
         body = body.replace('<div class="taste-check', '<div id="self-check" class="taste-check', 1)
     body, page.related, moved = shape_sections(body, page)
-    if note_source(page) in {QUESTION_BANK, "topics/README.md"}:
+    if note_source(page) == QUESTION_BANK:
         intro = re.match(r'\s*<p>(.*?)</p>', body, re.S)
         if intro:
             page.edition_intro = intro.group(1)
@@ -3433,6 +3411,8 @@ def page_header_html(page):
         return ""
     if note_source(page) in study_plans.SOURCES:     # the plan pages draw their own head (study_plans.py)
         return ""
+    if note_source(page) == "topics/README.md":      # so does the All notes list (notes_list.py)
+        return ""
     bank = note_source(page) == QUESTION_BANK
     topic, group, _ = topic_place(page)
     crumbs = ""
@@ -3492,10 +3472,10 @@ def page_header_html(page):
                     f'{practice_name} <span aria-hidden="true">→</span></a>')
     line = f'<div class="head-meta">{meta}{tools}{practice}</div>' if meta or tools or practice else ""
     title = f'<h1>{html.escape(page.title)}</h1>'
-    if bank or note_source(page) == "topics/README.md":
-        kicker = ("练习册" if zh else "Practice book") if bank else ("专题索引" if zh else "Subject index")
+    if bank:
+        kicker = "练习册" if zh else "Practice book"
         title = (f'<div class="edition-jacket"><div class="edition-copy"><span class="edition-kicker">{kicker}</span>{title}</div>'
-                 f'{study_edition.illustration(not bank)}<p class="edition-intro">{getattr(page, "edition_intro", "")}</p></div>')
+                 f'{study_edition.illustration()}<p class="edition-intro">{getattr(page, "edition_intro", "")}</p></div>')
     return f"""
 <header class="article-head">
   {crumbs}
@@ -3938,8 +3918,10 @@ def assemble(page, sections, nav, built, template):
     content = content.replace('<div data-community-credits></div>',
                               collaboration.acknowledgements_html(config, zh))
     page_class = f"page-{page.kind}"
-    if note_source(page) in {QUESTION_BANK, "topics/README.md"}:
-        page_class += " edition " + ("check-edition" if note_source(page) == QUESTION_BANK else "notes-edition")
+    if note_source(page) == QUESTION_BANK:
+        page_class += " edition check-edition"
+    if note_source(page) == "topics/README.md":
+        page_class += " page-notes-list"
     if 'data-technology-tree' in page.body:
         page_class += " page-technology-tree"
     elif is_reading_page(page):

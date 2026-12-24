@@ -27,7 +27,7 @@ async function check(browser, base, english, mobile) {
     if (mobile) assert.equal(await page.locator('.topbar .menu').getAttribute('aria-expanded'), 'false');
     await choose(english ? 'Notes' : '笔记');
     await page.waitForURL(new URL('topics/index' + suffix, base).href);
-    await page.locator('main .home-topic').filter({hasText: 'Transformer'}).first().click();
+    await page.locator('#topic-transformer a.nl-open').click();
     await page.waitForURL(new URL('topics/transformer' + suffix, base).href);
     await page.locator('.topbar-brand').click();
     await page.waitForURL(new URL(english ? 'index.html?lang=en' : 'index.zh.html', base).href);
