@@ -6,7 +6,9 @@ Remembering that a model uses GQA or MoE is easy. More useful questions are: why
 
 This is not a model ranking. We'll connect the prose, tensors, and experiments using a simplified decoder.
 
-## Step 1: identify the exact model
+## Identify the exact model {#step-1-identify-the-exact-model}
+
+<!-- path:step -->
 
 One family may contain different generations, sizes, base and instruct checkpoints, and modalities. Record the report version, checkpoint, public config, and code revision. Don't use one version's architecture to explain another's results.
 
@@ -17,7 +19,9 @@ One family may contain different generations, sizes, base and instruct checkpoin
 | Training | Did data, objective, budget, and post-training change together? |
 | Evaluation | Are prompts, samples, output budgets, and tool permissions comparable? |
 
-## Step 2: follow one token through the computation
+## Follow one token through the computation {#step-2-follow-one-token-through-the-computation}
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TD
@@ -32,13 +36,17 @@ This sketches a common pre-norm decoder, not a universal template. Let $B$ denot
 
 For example, the FFN usually acts token by token, while attention aggregates information from visible tokens. Distinguishing their jobs is more useful than memorizing acronyms.
 
-## Step 3: calculate a GQA example
+## Calculate a GQA example {#step-3-calculate-a-gqa-example}
+
+<!-- path:step -->
 
 Suppose there are 16 query heads, 4 KV heads, and head dimension 64. There are still 16 queries per position, with each KV head shared by 4 query heads. Take one request of 4,096 tokens, 24 layers and BF16, and compute the KV cache as $2BTLH_{\mathrm{KV}}d_hs$: 16 KV heads need 384 MiB and 4 need 96 MiB. [Original GQA paper](https://arxiv.org/abs/2305.13245)
 
 The skill to practise here is to find which cost a change reduces, then ask what other costs remain. The KV cache becomes one quarter of its previous size, **not the whole model's memory use or request latency**. The [GQA section of the Llama walkthrough](llama.en.md#gqa-cache) works through the full calculation: what each symbol means, code you can change, and why weights and activations do not all shrink by the cache reduction factor. Sliding windows, quantization, or specialized caches need different accounting.
 
-## Step 4: separate prefill and decode
+## Separate prefill and decode {#step-4-separate-prefill-and-decode}
+
+<!-- path:step -->
 
 - **Prefill:** process the existing prompt. Many tokens enter together; inspect sequence length, batch, attention implementation, and time to first token.
 - **Decode:** generate further tokens while reading cached state. Memory access can matter especially with long contexts and small batches. For why a larger batch shifts decoding toward compute-bound, see [Performance: decode batching](../../12-infra/performance.en.md#decode-batching).
@@ -51,6 +59,8 @@ Reuse the four-KV-head configuration from step 3. Each token's K/V across 24 lay
 | Decode step 1 | The new token reads every cached position, then appends its own K/V | Reads 96 MiB, writes 24 KiB |
 | Decode step 256 | The cache has grown by 255 positions | Reads about 102 MiB, writes 24 KiB |
 | All 256 steps | — | Read about 24.7 GiB in total |
+
+<!-- path:result -->
 
 Prefill wrote 96 MiB once; the 256 decode steps read about 264 times that amount from the cache, and every step also reads the model weights again. With small batches, decoding is often limited by how many bytes move rather than by how many multiplications happen.
 
@@ -74,7 +84,9 @@ This is a logical byte count: it leaves out weight reads, activations and how ke
 
 Fewer theoretical FLOPs do not guarantee lower latency. Parallelism, bandwidth, and kernels affect the result. Record workload, input/output lengths, batch, and hardware before comparing measurements.
 
-## Step 5: separate observation from explanation
+## Separate observation from explanation {#step-5-separate-observation-from-explanation}
+
+<!-- path:step -->
 
 | Reported observation | Possible explanation | Missing evidence |
 | --- | --- | --- |

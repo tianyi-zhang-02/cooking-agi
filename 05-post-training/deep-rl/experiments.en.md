@@ -8,6 +8,8 @@ RL losses can decrease normally while behavior deteriorates. Sampling, targets, 
 
 ## A complete learning loop
 
+<!-- path:step -->
+
 <div class="drl-flow" aria-label="Separate training from evaluation">
 <span>Collect<br><small>Policy version and boundaries</small></span><b>→</b><span>Build targets<br><small>Return / TD / GAE</small></span><b>→</b><span>Update<br><small>Fixed targets and old policy</small></span>
 </div>
@@ -17,6 +19,8 @@ Check shapes, masks, and reward scale before optimization. Evaluate in a separat
 If you are unsure what a rollout should retain, start with [one training record](../post-training-infrastructure.en.md#rollout-record): only 9 of its 20 input positions are policy actions; tool results and padding should not enter policy loss. That section also separates task termination from collection truncation before you return to checking targets.
 
 ## Run 2 small CPU programs first
+
+<!-- path:step -->
 
 From the repository root, run the standard-library checks and then the PyTorch checks:
 
@@ -31,6 +35,8 @@ Bandit rewards are $[1,3]$, starting from equal probabilities. A fixed seed gene
 
 ## Keep a checkable quantity at each stage
 
+<!-- path:step -->
+
 | Stage | Record at least | What it can reveal |
 | --- | --- | --- |
 | Data | Episode length, termination / truncation, reward distribution | Early endings, empty rewards, incorrect resets |
@@ -43,11 +49,15 @@ Label different axes for loss and reward. High Q with low real return can indica
 
 ## State the budget before comparing algorithms
 
+<!-- path:step -->
+
 Environment interactions, gradient updates, wall-clock time, and hardware are different budgets. Several evaluation episodes from one trained seed are not several independent training seeds. Report between-seed variation and appropriate intervals, not just the best curve.
 
 Tune on validation tasks or splits and limit final-test reuse. Retain raw data when smoothing and disclose the window. Count failed runs. Across tasks, explain normalization rather than letting large reward scales dominate the aggregate.
 
 ## Same mean, same conclusion?
+
+<!-- path:step -->
 
 Suppose five independent training runs each produce a mean return over separate evaluation episodes:
 
@@ -55,6 +65,8 @@ Suppose five independent training runs each produce a mean return over separate 
 | --- | --- | --- | --- | --- |
 | A | 10, 10, 10, 10, 50 | 18 | 10 | 10 |
 | B | 16, 17, 18, 19, 20 | 18 | 18 | 18 |
+
+<!-- path:result -->
 
 Means tie, the best run favors A, and repeatability favors B.
 
@@ -67,6 +79,8 @@ Even so, there is no context-free correct aggregation. State whether you care ab
 One hundred evaluation episodes per seed help estimate that trained model’s performance; they do not turn five models into 500 independent training runs. Respect the hierarchy of tasks, training seeds, and evaluation episodes when estimating intervals or resampling.
 
 ## Design an ablation someone else can inspect
+
+<!-- path:optional -->
 
 To study GAE’s $\lambda$, fix environment, reward, networks, collected data budget, optimizer settings, and evaluation rules. Compare Critic capacity or rollout length separately afterward.
 
@@ -82,11 +96,15 @@ If loss falls while task performance worsens, inspect saved rollouts. Numbers lo
 
 ## Why is resume testing part of algorithm correctness?
 
+<!-- path:optional -->
+
 In a small environment, compare continuous training with a run saved and restored at the same step. Inspect subsequent samples, targets, parameters, and counters. Deterministic configurations can match exactly; nondeterministic devices or parallel environments need defined tolerances, not a promise of universal bitwise equality.
 
 Saving only Actor weights can omit optimizer momentum, Critic, targets, replay, random-number state, and exploration schedules. Producing actions after loading does not establish continuation from the same training state. Test loading separately from restoring the intended training semantics.
 
 ## Debug in a useful order
+
+<!-- path:step -->
 
 Start with random behavior and a simple baseline, calculate one transition by hand, overfit a small fixed batch, inspect randomness and boundaries, then scale to full training. Change one factor at a time.
 

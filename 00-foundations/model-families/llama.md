@@ -14,6 +14,8 @@
 
 ## 先把版本对齐，不然参数表会越看越乱
 
+<!-- path:step -->
+
 | 版本 | 本篇要记住的区别 | 不要顺手推成 |
 | --- | --- | --- |
 | LLaMA 1 | Pre-RMSNorm、SwiGLU、RoPE | 这些组件都是 LLaMA 发明的 |
@@ -24,6 +26,8 @@
 版本事实分别见 [LLaMA 1](https://arxiv.org/abs/2302.13971)、[Llama 2](https://arxiv.org/abs/2307.09288)、[初版 Llama 3 发布说明](https://ai.meta.com/blog/meta-llama-3)、[Llama 3 报告](https://arxiv.org/abs/2407.21783)。**词表大小**决定有多少种 token ID；**上下文长度**决定一次能处理多少个 token，它们恰好都写成 128K 也不是同一个量。
 
 ## 跟着一个 token 走过 block
+
+<!-- path:step -->
 
 下面以 Llama 3 / 3.1 的文本 decoder 为例，画出计算顺序，不是训练流程。早期版本不一定采用 GQA，头数仍要查对应配置。RoPE 作用在 attention 的 Q/K 上，不能直接画成“先给 token embedding 加 RoPE”。
 
@@ -58,6 +62,8 @@ $$
 
 ## GQA 省了哪里？算一次缓存就明白了 {#gqa-cache}
 
+<!-- path:step -->
+
 MHA 给每个查询头单独配一组 K/V，GQA 让几个查询头共用一组 K/V。比如把 32 个查询头分成 8 组，每组 4 个头。查询还是 32 个，但每个 token 只需存 8 组 K/V。[GQA 论文](https://arxiv.org/abs/2305.13245)
 
 做一个自拟配置：32 层、32 个 Q heads、8 个 KV heads、head dimension 为 128，缓存用 BF16，每个元素 2 bytes。单请求、8192 个 token，忽略分块和运行时额外开销：
@@ -77,6 +83,8 @@ $$
 | 8 个 KV heads（GQA） | 1 GiB |
 | GQA，长度扩大到 131072 | 16 GiB |
 | GQA，4 个独立的 8192-token 请求 | 4 GiB |
+
+<!-- path:result -->
 
 比如同一条 8192 token 的请求，把 32 个 KV 头的 MHA 换成 8 个 KV 头的 GQA，KV cache 从 4 GiB 降到 1 GiB。可一旦同时处理四条这样的独立请求，省下的 3 GiB 就又用上了。
 
@@ -101,6 +109,8 @@ assert kv_bytes(4, 32, 8192, 8, 128, 2) == mha
 
 ## 结构接近，训练仍然有很多可改的地方
 
+<!-- path:step -->
+
 Llama 3 报告把数据质量、多样性和训练规模放在核心位置，并说明了短到长的上下文训练及末期 annealing；它没有把能力提升全部归因于一个新 block。[报告 §3](https://arxiv.org/html/2407.21783v3#S3)
 
 这对自己做实验有什么用？拿一个小型训练计划来说：
@@ -117,6 +127,8 @@ Llama 3 报告把数据质量、多样性和训练规模放在核心位置，并
 一个常见误会是“把最大长度改大，模型就有了长上下文能力”。配置允许输入，只说明程序能接收；needle 测试成功，只说明它能在那个设定中找信息。多段证据综合、长代码依赖和跨回合指令还要另外测。
 
 ## 后训练不是 decoder 后面接的一层
+
+<!-- path:step -->
 
 Llama 3 报告描述了 reward model、rejection sampling、SFT 和 DPO 的迭代使用。这是一条**生成数据、筛选数据、更新参数**的流程，不是每次推理都依次经过四个模型。[报告 §4](https://arxiv.org/html/2407.21783v3#S4)
 
@@ -152,9 +164,15 @@ $$
 
 $\beta$ 是目标中的系数，$\sigma$ 是 sigmoid。概率指完整回答的条件概率，实际实现通常累计 token log-prob。这个目标鼓励相对差值变大，不直接保证 $y_w$ 的绝对概率增加。[DPO 论文](https://arxiv.org/abs/2305.18290)
 
-例如 reference 对两个回答都给 0.1；新策略给 preferred 0.08、另一条 0.02。preferred 的概率下降了，但两者比值从 1 变成 4。取 $\beta=1$，loss 从约 0.6931 降到 0.2231。这是数学反例，不是 Llama 的实测结果。
+例如 reference 对两个回答都给 0.1；新策略给 preferred 0.08、另一条 0.02。
+
+<!-- path:result -->
+
+preferred 的概率下降了，但两者比值从 1 变成 4。取 $\beta=1$，loss 从约 0.6931 降到 0.2231。这是数学反例，不是 Llama 的实测结果。
 
 ## 这套基线什么时候值得用？
+
+<!-- path:step -->
 
 | 选择 | 好处 | 代价 / 需要留意 |
 | --- | --- | --- |

@@ -8,6 +8,8 @@ First replace each matrix with a scalar. Multiplying a gradient by 0.9 for 50 st
 
 ## Why are long-range dependencies hard to learn? {#the-core-question-why-long-range-dependencies-are-hard-to-learn}
 
+<!-- path:step -->
+
 The state update of a vanilla RNN is $h_t=f(a_t)$, where $a_t=W_hh_{t-1}+W_xx_t+b$. How an early state affects a much later loss is determined by a product of Jacobians:
 
 $$J_k=\frac{\partial h_k}{\partial h_{k-1}}=\operatorname{diag}\!\big(f'(a_k)\big)W_h,
@@ -18,6 +20,8 @@ States are column vectors here. The earliest change passes through the rightmost
 If every Jacobian operator norm is bounded by one common $c<1$, the product norm is bounded by $c^{T-t}$, so it shrinks at least that fast. A largest singular value above 1 at one step does not guarantee explosion: gradient directions and later matrices matter. Long dependencies therefore involve both capacity and a long optimization path. Weights are shared, but Jacobians change with the input and state; they are not one fixed matrix.
 
 ## BPTT is the chain rule after unrolling in time {#dissection-1-bptt-is-the-chain-rule-after-unrolling-in-time}
+
+<!-- path:step -->
 
 Backpropagation Through Time simply unrolls the recurrent cell with shared parameters, then accumulates, by ordinary backpropagation, each time step's gradient with respect to the same parameter:
 
@@ -70,6 +74,8 @@ This isolates detaching: there is no optimizer step between chunks. If a real tr
 
 ## The LSTM's key idea is the additive path {#dissection-2-what-is-really-clever-about-the-lstm-is-the-additive-path}
 
+<!-- path:step -->
+
 The core update of the cell state:
 
 $$c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t$$
@@ -82,6 +88,8 @@ $$\left.\frac{\partial c_t}{\partial c_{t-1}}\right|_{\text{fixed gates}}
 The model can learn $f_t$ close to 1. The path is then close to identity, so the gradient need not pass through a saturated $\tanh(W_hh)$ at every step and attenuates less per step. The number of time steps it must cross is not reduced. Gates are not a mysterious memory module; they are **learnable controllers of gradient and information flow**.
 
 ## GRU: one state, not merely one fewer LSTM gate {#gru}
+
+<!-- path:optional -->
 
 A GRU maintains only $h_t$. A reset gate $r_t$ affects the candidate, while an update gate $z_t$ mixes the old state and candidate. In PyTorch's convention:
 
@@ -96,6 +104,8 @@ At equal width, a GRU typically has one fewer gate projection than a standard LS
 
 ## Training triage: check these first {#training-triage-check-these-first}
 
+<!-- path:optional -->
+
 - gradient clipping handles explosion; it does not solve vanishing: it only shrinks norms that are too large and cannot scale near-zero gradients back up;
 - orthogonal initialization can preserve norms through the recurrent weight matrix, but the activation derivative means the full Jacobian need not preserve them;
 - a positive forget-gate bias encourages the model to keep memory early in training;
@@ -105,6 +115,8 @@ At equal width, a GRU typically has one fewer gate projection than a standard LS
 <span id="self-check"></span><span id="quick-learning-the-minimal-explanation-of-the-long-range-gradient-problem"></span>
 
 ## Evidence: how to show it is really remembering rather than guessing right by luck {#evidence-how-to-show-it-is-really-remembering-rather-than-guessing-right-by-luck}
+
+<!-- path:optional -->
 
 1. How does accuracy change as the dependency distance grows from 8 to 64?
 2. Log the hidden-state gradient norm at every time step: does it fall exponentially with distance?

@@ -10,6 +10,8 @@ That is the idea behind LatentMoE. **The routed experts' input and output become
 
 ## Which part becomes narrower? {#paths}
 
+<!-- path:step -->
+
 <figure class="worked-update worked-update--pairs" aria-label="Full-width and latent paths in LatentMoE">
   <figcaption><strong>One input, two paths</strong><span>Follow a toy 128 → 64 → 128 computation.</span></figcaption>
   <ol>
@@ -63,6 +65,8 @@ This is a two-dimensional, top-1 example with linear experts, not SwiGLU or a co
 
 ## Three different ways to make something smaller {#three-widths}
 
+<!-- path:step -->
+
 | Change | What shrinks? | Direct effect, holding other choices fixed |
 | --- | --- | --- |
 | Fine-grained experts | FFN intermediate width $f$ | Internal expert computation; input/output may remain width $d$ |
@@ -73,6 +77,8 @@ LatentMoE and MLA can coexist, but LatentMoE does not itself compress attention'
 
 ## Does the saving pay for more experts? {#budget}
 
+<!-- path:step -->
+
 Work through the savings and added costs with small dimensions: $d=128,f=256$, eight SwiGLU experts, and two active experts per token. Ignoring bias, each expert has $3df$ weights. LatentMoE changes this to $3\ell f$ and adds $2d\ell$ projection weights.
 
 | Toy design | Routed experts | $\ell$ | Expert + projection parameters | Main MACs per token |
@@ -81,7 +87,11 @@ Work through the savings and added costs with small dimensions: $d=128,f=256$, e
 | Narrow the interface | 2 of 8 | 64 | 409,600 | 114,688 |
 | Add more experts | 4 of 16 | 64 | 802,816 | 212,992 |
 
-The third row matches the first row's **expert-only** budget, but the projections still cost something. Parameters rise about 2.1%; main MACs rise about 8.3%. The change is not free. Routing, shared experts, normalization, activations, and attention are excluded. Counting multiply and add separately, one MAC is about two FLOPs.
+<!-- path:result -->
+
+The third row matches the first row's **expert-only** budget, but the projections still cost something. Parameters rise about 2.1%; main MACs rise about 8.3%. The change is not free.
+
+Routing, shared experts, normalization, activations, and attention are excluded. Counting multiply and add separately, one MAC is about two FLOPs.
 
 <details markdown="1">
 <summary>Recalculate parameters, MACs, and dispatch bytes in Python</summary>
@@ -117,6 +127,8 @@ Halving the width but doubling top-k brings the slot bytes back to the baseline.
 
 ## Kimi K3: what else needs attention? {#kimi-k3}
 
+<!-- path:optional -->
+
 K3 selects 16 of 896 routed experts per token. Its [official release](https://www.kimi.com/news/kimi-k3-open-source) calls the design Stable LatentMoE. [Report §2.3](https://arxiv.org/html/2607.24653v1#S2.SS3) specifies a width-7168 backbone, width-3584 routed path, and two full-width shared experts; the router scores the full input. Dispatching a 3584-dimensional vector does not mean the router must read one.
 
 It adds RMSNorm between the combined expert output and up-projection, uses SiTU-GLU to control internal activation range, and uses Quantile Balancing for load. These address output scale, internal products, and uneven dispatch, respectively.
@@ -135,6 +147,8 @@ The first preserves the 2:1 direction; the second changes it to 1:1. **RMSNorm i
 SiTU has a related intuition: multiplying two large coordinates makes outliers worse, so smoothly cap both branches before multiplying. This is neither a constant replacement for every activation nor a guarantee against all network overflow. Learned projections can still amplify outputs, and gradients can become small in saturated regions.
 
 ## Quantile Balancing: measure now, use next step {#quantile-balancing}
+
+<!-- path:optional -->
 
 Six tokens, three experts, and top-1 produce six assignments, giving an average target of two per expert. Average load alone does not tell us how to adjust a bias. We also need to know how far each expert is from being selected.
 
@@ -170,6 +184,8 @@ Timing matters: if statistics from every token in a batch update the bias before
 </details>
 
 ## How would you decide whether to use it? {#validation}
+
+<!-- path:optional -->
 
 First identify the bottleneck. Small-batch decode may mainly read weights. Larger distributed batches may wait for all-to-all or overloaded experts. Top-k and parameter count alone cannot distinguish these cases.
 

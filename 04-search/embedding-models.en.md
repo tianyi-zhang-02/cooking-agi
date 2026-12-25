@@ -13,7 +13,9 @@ Both mention a password, but only A answers the question. Embedding retrieval ai
 
 For the main differences, sections 1–3 are enough. For integration, continue with [inputs and indexes](#input-contract); to check the arithmetic, jump to the [small lab](#small-lab). You do not need to learn every model family first.
 
-## 1. The shared idea: encode documents ahead of time
+## The shared idea: encode documents ahead of time {#1-the-shared-idea-encode-documents-ahead-of-time}
+
+<!-- path:step -->
 
 On their dense paths, both models can represent a passage with one vector. Encode and index documents first; when a query arrives, encode it and search for nearby document vectors. This is the [dual-encoder design](dual-encoder.en.md) from the previous note. The two paths can share one set of model weights.
 
@@ -26,7 +28,9 @@ Request: forgotten-password question → query vector → search → A, B → re
 
 Changing the embedding model changes how text becomes vectors. It does not replace retrieval with chat generation. An embedding model is also distinct from its family's reranker, which typically inspects query and candidate together to refine a smaller pool.
 
-## 2. Compare specific checkpoints
+## Compare specific checkpoints {#2-compare-specific-checkpoints}
+
+<!-- path:step -->
 
 This note compares `Qwen/Qwen3-Embedding-0.6B` with `BAAI/bge-m3`, not every Qwen and BGE model. BGE v1.5 and BGE-M3, for example, have different length and input conventions.
 
@@ -53,7 +57,7 @@ BGE-M3's 2024 motivation was broader than one benchmark score: languages, input 
 
 The 2025 Qwen3 Embedding report uses LLMs as both representation backbones and synthetic-data sources, followed by weak supervision, high-quality fine-tuning, and checkpoint merging. This is not merely an encoder-to-decoder swap; data and training recipes matter. [Original paper §3.2–3.3](https://arxiv.org/html/2506.05176v1#S3.SS2) · [Official code](https://github.com/QwenLM/Qwen3-Embedding)
 
-That background explains the design choices; it does not mean a newer model will suit your project better. Cross-paper scores also mix data, scale, output modes, and evaluation settings; they do not isolate architecture. Use the matched experiments in section 7 for an actual selection.
+That background explains the design choices; it does not mean a newer model will suit your project better. Cross-paper scores also mix data, scale, output modes, and evaluation settings; they do not isolate architecture. Use the matched experiments in [the last section](#7-choose-with-an-experiment-you-can-explain) for an actual selection.
 
 ### Where do the training signals come from? {#training-signals}
 
@@ -71,7 +75,9 @@ For the password example, generating varied queries from a recovery document cou
 
 Self-distillation adds supervision differently: combine three paths' judgments over the same candidates into a teacher distribution, then train each path toward those soft targets. **Learning from other paths does not give a deployed dense-only system three search paths.** The teacher can also share their mistakes; independent relevance evaluation is still needed.
 
-## 3. Three M3 outputs are not three free retrieval systems
+## Three M3 outputs are not three free retrieval systems {#3-three-m3-outputs-are-not-three-free-retrieval-systems}
+
+<!-- path:step -->
 
 The password example involves several possible signals: the passage's overall meaning, an exact error identifier, and whether different parts of the request have matching evidence.
 
@@ -87,7 +93,9 @@ Sharing an encoder pass does not eliminate output storage, transfer, or search c
 
 Both models support single-vector retrieval. M3 also offers other matching paths, while this Qwen model supports task instructions and configurable dimensions. Choose based on your queries, documents, and available resources, not just which model is newer. The next sections explain how to keep inputs and indexes compatible.
 
-## 4. Keep inputs, pooling, and indexes compatible {#input-contract}
+## Keep inputs, pooling, and indexes compatible {#input-contract}
+
+<!-- path:step -->
 
 The easy detail to miss is what actually enters the encoder. Qwen's query format contains `Instruct:` and `Query:`; its retrieval example leaves documents unprompted. BGE-M3 does not use that same convention. Mixing one model's prompt with another's pooling or padding can produce valid tensor shapes but invalid comparisons.
 
@@ -110,7 +118,11 @@ The [Qwen paper](https://arxiv.org/html/2506.05176v1#S2) describes pooling at a 
 
 Consider two dimensions. An old query is $(1,0)$, relevant document A is $(1,0)$, and document B is $(0,1)$. Their dot products are 1 and 0.
 
-Suppose a new model merely rotates every vector by 90 degrees. Its own retrieval is unchanged: new query $(0,1)$ scores 1 against new A $(0,1)$ and 0 against new B $(-1,0)$. But deploying only the new query encoder against the old index produces **0 for A and 1 for B**.
+Suppose a new model merely rotates every vector by 90 degrees. Its own retrieval is unchanged: new query $(0,1)$ scores 1 against new A $(0,1)$ and 0 against new B $(-1,0)$.
+
+<!-- path:result -->
+
+But deploying only the new query encoder against the old index produces **0 for A and 1 for B**.
 
 <!-- widget:step-embedding-swap -->
 
@@ -128,7 +140,9 @@ Vector storage precision, index parameters, encoding-library version
 
 Fine-tuning, chunking changes, and new document templates can also require re-encoding. Switch the query service and index as a pair, retaining the previous pair for rollback.
 
-## 5. What does a shorter vector save? {#dimension-budget}
+## What does a shorter vector save? {#dimension-budget}
+
+<!-- path:optional -->
 
 [MRL, or Matryoshka Representation Learning](https://arxiv.org/abs/2205.13147), trains for useful prefix representations. A supporting model can use a specified prefix of its vector followed by renormalization. Arbitrarily dropping coordinates from any embedding does not offer the same guarantee.
 
@@ -146,7 +160,9 @@ Here $1\ \mathrm{GiB}=2^{30}$ bytes. ANN graphs, IDs, metadata, replicas, and wo
 
 Evaluate whether reduced dimensions lose distinctions the task needs. Measure exact vector rankings before ANN rankings to separate representation loss from approximate-index misses. [Vector indexes](vector-indexes.en.md) continues the storage and search tradeoffs.
 
-## 6. Small checks without downloading a model {#small-lab}
+## Small checks without downloading a model {#small-lab}
+
+<!-- path:optional -->
 
 This standard-library lab checks pooling, normalization, mixed coordinate systems, and late-interaction arithmetic. It is not a model-quality evaluation, training run, or GPU benchmark.
 
@@ -189,7 +205,9 @@ These helpers check pooling, vector dimensions, and MaxSim arithmetic; they are 
 
 `mean_maxsim` takes $O(QDd)$ time for $Q$ query tokens, $D$ document tokens, and dimension $d$. It computes one row maximum at a time without retaining the full $Q\times D$ score matrix. The input vectors still occupy memory.
 
-## 7. Choose with an experiment you can explain
+## Choose with an experiment you can explain {#7-choose-with-an-experiment-you-can-explain}
+
+<!-- path:step -->
 
 Compare **dense-only** first. Add M3's sparse or multi-vector path afterward; otherwise an improvement could come from the encoder or simply an extra retrieval source.
 

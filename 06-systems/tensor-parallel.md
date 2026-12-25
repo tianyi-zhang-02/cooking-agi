@@ -10,6 +10,8 @@
 
 ## 先算对，再决定怎么传 {#two-ranks}
 
+<!-- path:step -->
+
 假设输入是 `[2, −1]`，第一层有 4 个输出，第二层把它们变回 2 个。为了方便手算，激活函数用 ReLU，暂时不加 bias 和 dropout。
 
 第一层按**输出通道**分给两张卡；第二层按对应的**输入通道**分。这里称为列切、行切，都是针对公式 `输入 @ 权重` 中的权重矩阵说的。
@@ -35,11 +37,15 @@ B_0=\begin{bmatrix}1&2\\0&1\end{bmatrix},\quad
 B_1=\begin{bmatrix}1&0\\2&1\end{bmatrix}.
 $$
 
+<!-- path:result -->
+
 rank 0：`[2, −1] @ A₀ = [1, −1]`，ReLU 后是 `[1, 0]`，再乘 `B₀` 得 `[1, 2]`。rank 1：先得到 `[−2, 4]`，ReLU 后是 `[0, 4]`，再乘 `B₁` 得 `[8, 4]`。合起来就是 `[9, 6]`。
 
 如果误用了拼接，会得到 4 维的 `[1, 2, 8, 4]`；如果误用了平均，会得到 `[4.5, 3]`。它们都不是原来那层的输出。
 
 ## 列切接行切，省掉了什么？ {#column-row}
+
+<!-- path:step -->
 
 设 $N$ 是本轮参与计算的 token 数，$H$ 是 hidden size，$F$ 是 FFN 中间宽度，先假设 $F$ 能被 2 整除。
 
@@ -69,6 +75,8 @@ SwiGLU 也要保持通道配对：同一个中间通道的 gate 和 up 分支应
 
 ## AllGather 和 AllReduce 到底差在哪？ {#collectives}
 
+<!-- path:step -->
+
 先问两件事：**值要不要相加？结果谁需要？** 下表中的归约都取 SUM；通信原语本身也可以支持其他运算。
 
 | 操作 | 两个 rank 的小例子 | 完成后 |
@@ -85,6 +93,8 @@ AllGather 没有替你求和，AllReduce 也不会自动把通道拼成长向量
 
 ## 反向传播为什么还要通信？ {#backward}
 
+<!-- path:step -->
+
 设输出梯度为 $G=\partial L/\partial Y$。因为 $Y$ 是局部输出的和，每个 $Z_i$ 都接收同一个 $G$。随后每卡可以独立求第二层权重梯度、中间激活梯度，以及自己的第一层权重梯度：
 
 $$\nabla B_i=U_i^\top G,$$
@@ -97,7 +107,11 @@ $$\nabla A_i=X^\top D_i.$$
 
 $$\nabla X=D_0A_0^\top+D_1A_1^\top.$$
 
-这就是 FFN 反向里的那次 AllReduce。上面算例若取 `loss = output.sum()`，两卡的输入梯度贡献分别为 `[3, 3]` 和 `[6, 0]`，相加才得到 `[9, 3]`。
+这就是 FFN 反向里的那次 AllReduce。
+
+<!-- path:result -->
+
+上面算例若取 `loss = output.sum()`，两卡的输入梯度贡献分别为 `[3, 3]` 和 `[6, 0]`，相加才得到 `[9, 3]`。
 
 <!-- widget:step-tp-backward -->
 
@@ -161,6 +175,8 @@ with torch.no_grad():
 
 ## 一层 Decoder：什么时候是“四次”？ {#decoder-count}
 
+<!-- path:step -->
+
 先限定范围：普通 dense decoder block、标准多头注意力（MHA）、TP 组内有完整输入副本、无 sequence/context parallel、无激活重算。只数 block 内的逻辑 collective，不数网络包、DP 梯度同步、词表输出层或跨流水线 stage 的传输。
 
 Attention 里可以按完整 head 分：Q/K/V 投影生成本卡的 heads，本卡完成它们的 attention，输出投影沿输入通道切。比如 8 heads、TP=2，每卡算 4 heads，并不是强制“一卡一头”。每个 head 仍能访问原来允许的上下文，并保留同样的 attention mask；切的是 heads，不是把前后半段文本隔开。输出投影产生部分和，再相加。
@@ -171,11 +187,17 @@ Attention 里可以按完整 head 分：Q/K/V 投影生成本卡的 heads，本�
 | FFN 分支 | 第二层后求和 1 次 | 对输入的梯度贡献求和 1 次 |
 | 合计 | 2 次 | 2 次 |
 
-因此这个配置训练时一共 4 次，纯前向推理是 2 次。不能把“每层 4 次”直接乘进推理延迟，也不能把一次 AllReduce 当成一次网络传输。
+<!-- path:result -->
+
+因此这个配置训练时一共 4 次，纯前向推理是 2 次。
+
+不能把“每层 4 次”直接乘进推理延迟，也不能把一次 AllReduce 当成一次网络传输。
 
 为什么不是前向归约的地方，反向再归约一次？这里下游的完整输出与梯度在 TP 组内是副本，不是几份独立损失。重复求和会把同一贡献多算。Megatron 的 [mapping 实现](https://github.com/NVIDIA/Megatron-LM/blob/4603a836261fb39fd0050342d58dc66aecdf6f74/megatron/core/tensor_parallel/mappings.py)明确区分“前向不动、反向归约”和“前向归约、反向不动”的区域边界。不能不看张量布局，就给所有通信套同一种反向规则。
 
 ## 加上 SP，为什么 profiler 看起来又不一样？ {#sequence-parallel}
+
+<!-- path:optional -->
 
 普通 TP 仍可能在每卡保存同一份残差和归一化激活。Megatron 风格的 sequence parallel（SP）把这些区域沿 token 维分开，到列并行计算前再 AllGather，行并行输出后用 ReduceScatter 留下本卡的 token 分片。
 
@@ -204,6 +226,8 @@ Attention 里可以按完整 head 分：Q/K/V 投影生成本卡的 heads，本�
 GQA / MQA 还要检查 KV heads 如何分配；头数少时可能有复制。MoE 会引入 expert dispatch，context parallel 会交换上下文相关信息，激活重算会重跑部分前向。因此“四次”是理解一种基线的起点，不是所有 Decoder 的固定属性。
 
 ## 配置以前，先把这几件事画出来 {#before-scaling}
+
+<!-- path:step -->
 
 选一个 block，标清每步输入的 shape、哪个维度被切、结果是分片还是部分和。然后对照单卡，比较输出、输入梯度、权重梯度与一次更新。先关 dropout 做基线，再检查真实随机数策略；还要确认 bias 和 residual 没有重复相加。
 

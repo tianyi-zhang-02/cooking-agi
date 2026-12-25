@@ -8,6 +8,8 @@
 
 ## 先选比较对象
 
+<!-- path:step -->
+
 <span id="same-departure"></span>
 
 有人问上午那班车几点开。时刻表写的是 **10:00**，参考答案是 `the bus leaves at ten`。下面三种回答，都按空格分词，不改写数字或标点：
@@ -50,6 +52,8 @@ BLEU-2 的一元词和二元词组各占一半权重，不做平滑。ROUGE-1 �
 
 ## BLEU：不能靠重复或少说刷高分
 
+<!-- path:step -->
+
 BLEU 使用截断计数（clipped counts）：一个 n-gram 的匹配次数不能超过参考中的次数。候选写 3 次 `red`，参考只写 1 次，最多记 1 次匹配。多参考时，对每个 n-gram 取各参考中的最大次数，不把所有参考简单拼起来。[原论文 §2](https://aclanthology.org/P02-1040.pdf)
 
 单参考下，设候选长度为 $c$、参考长度为 $r$，$p_n$ 是第 $n$ 阶的截断精确率：
@@ -64,7 +68,11 @@ $$
 
 空候选另行定义为 0。长度惩罚（brevity penalty）是为了避免模型只说最容易匹配的几个词。
 
-参考为 `the bus leaves at ten`，候选为 `the bus leaves`。候选的 unigram 和 bigram 都完全匹配，但候选只有 3 个词，参考有 5 个词。按这里的教学版公式，BLEU-2 为 $e^{1-5/3}\approx0.5134$，不是 1。
+参考为 `the bus leaves at ten`，候选为 `the bus leaves`。候选的 unigram 和 bigram 都完全匹配，但候选只有 3 个词，参考有 5 个词。
+
+<!-- path:result -->
+
+按这里的教学版公式，BLEU-2 为 $e^{1-5/3}\approx0.5134$，不是 1。
 
 换成 `the bus leaves at nine`：长度相同，unigram 匹配 4/5，bigram 匹配 3/4，BLEU-2 为 $\sqrt{0.8\times0.75}\approx0.7746$。时间错了，分数却更高。若任务就是查发车时间，字段正确率才是直接指标。
 
@@ -111,7 +119,11 @@ assert bleu_example(["red", "red", "red"], ["red", "blue"], 1) == 1 / 3
 
 ## ROUGE：覆盖了词，不一定覆盖了意思
 
+<!-- path:step -->
+
 单参考 ROUGE-N recall 是匹配的 n-gram 数除以参考 n-gram 数。也可以同时报告 precision 与 F1；只写“ROUGE 高了”无法确定用了哪一种。[原论文](https://aclanthology.org/W04-1013.pdf)
+
+<!-- path:result -->
 
 参考 `the valve is open`，候选 `the valve is not open`。ROUGE-1 recall 为 1，precision 为 4/5，F1 为 8/9。多了一个否定词，结论就错了，但词覆盖很高。
 
@@ -157,6 +169,8 @@ WER 通常除以参考词数，CER 除以参考字符数。插入很多内容时
 
 ## Perplexity：评的是测试原文，不是模型自己的作文
 
+<!-- path:step -->
+
 假设测试文本里接下来的两个 token 是 `bus` 和 `leaves`。我们把真实前文交给模型，检查它给这两个**实际出现的 token** 分了多少概率；不是让它先写一段话，再评价自己的输出。
 
 | 有效目标 token | 给真实 token 的概率 | 负对数概率（NLL，自然对数） |
@@ -164,7 +178,11 @@ WER 通常除以参考词数，CER 除以参考字符数。插入很多内容时
 | `bus` | 0.5 | 约 0.693 |
 | `leaves` | 0.25 | 约 1.386 |
 
-平均 NLL 约为 1.040，再取指数得到 **PPL ≈ 2.828**。模型给原文的概率越低，这个分数越高。公式只是把这两步推广到 $T$ 个有效目标：
+<!-- path:result -->
+
+平均 NLL 约为 1.040，再取指数得到 **PPL ≈ 2.828**。
+
+模型给原文的概率越低，这个分数越高。公式只是把这两步推广到 $T$ 个有效目标：
 
 $$
 \begin{gathered}
@@ -250,6 +268,8 @@ assert math.isclose(math.exp(float(average_nll)), 6.0)
 最后，BERT 的 masked-token 分数不是同一个自回归概率分解。逐个遮住 token 可以构造 [pseudo-perplexity](https://aclanthology.org/2020.acl-main.240/)，但左右文条件和计算成本不同，不应拿它与这里的 PPL 直接排名。PPL 适合检查语言建模拟合；事实、偏好和任务成功率还要各自评估。
 
 ## 到了 2026 年，还用这些指标吗？
+
+<!-- path:step -->
 
 会用，但不把它们当成通用的模型质量分。经典指标的定义没有因为出现新模型而失效；变的是任务、评估数据与所需证据。
 

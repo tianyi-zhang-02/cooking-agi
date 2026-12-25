@@ -8,7 +8,9 @@ You call `loss.backward()` and inspect an intermediate tensor’s `.grad`. It is
 
 The small calculations below separate these ideas. They need only a CPU; numerical checks use PyTorch 2.8.0. We cover ordinary real-valued differentiation, not complex-gradient conventions.
 
-## 1. Follow one chain first
+## Follow one chain first {#1-follow-one-chain-first}
+
+<!-- path:step -->
 
 Take a parameter $w=2$, an intermediate value $h=w^2$, and a loss $L=3h$:
 
@@ -47,7 +49,9 @@ assert weight.item() == 2.0
 
 The final assertion matters: **backward did not update the parameter**. It calculated a gradient; `optimizer.step()` applies the update rule. Nor is `grad_fn` a switch indicating whether gradients are possible: a leaf can have `grad_fn=None` and still receive gradients.
 
-## 2. A vector output needs an objective
+## A vector output needs an objective {#2-a-vector-output-needs-an-objective}
+
+<!-- path:step -->
 
 Calling `backward()` without an argument usually assumes a real output with one element and starts from derivative 1. Given a vector, PyTorch does not know whether you want its sum, its mean, or one particular component.
 
@@ -59,6 +63,8 @@ v^\top J&=\frac{\partial (y_1+2y_2)}{\partial w}\\
 &=2w+6.
 \end{aligned}
 $$
+
+<!-- path:result -->
 
 At $w=2$, the result is 10—not 7, and not the entire Jacobian.
 
@@ -76,7 +82,9 @@ assert parameter.grad is None
 
 In ordinary training, we more often use `mean()` or `sum()` to obtain a scalar loss. That choice changes gradient scale. The previous chapter’s distinction between averaging over samples and averaging over valid tokens directly affects the update.
 
-## 3. Why did the second gradient get larger?
+## Why did the second gradient get larger? {#3-why-did-the-second-gradient-get-larger}
+
+<!-- path:step -->
 
 By default, successive backward calls **add** gradients rather than replacing them. This enables accumulation across small batches, but also makes forgetting to clear gradients an easy mistake.
 
@@ -100,7 +108,9 @@ A normal update usually starts with `optimizer.zero_grad(set_to_none=True)`. For
 
 `None` is also different from zero. It can mean no gradient was written for that parameter this time; a zero tensor is a gradient with value zero. An optimizer may skip a parameter whose `grad is None` while still applying momentum or weight decay to one with a zero gradient. Keep those cases separate when debugging.
 
-## 4. detach, no_grad, and eval control different things
+## detach, no_grad, and eval control different things {#4-detach-no_grad-and-eval-control-different-things}
+
+<!-- path:step -->
 
 | Operation | What it changes | What it does not guarantee |
 | --- | --- | --- |
@@ -135,7 +145,9 @@ For a snapshot that neither participates in training nor follows later mutations
 
 One exception to remember: some factory functions explicitly accept `requires_grad` and are not affected by `no_grad` in the same way. It does not mean “no tensor requiring gradients can possibly be created in this block.”
 
-## 5. Graph lifetime and in-place changes
+## Graph lifetime and in-place changes {#5-graph-lifetime-and-in-place-changes}
+
+<!-- path:optional -->
 
 An ordinary eager forward pass builds a graph from the operations actually executed; the next pass may follow different branches. Backward usually releases saved intermediates that are no longer needed. Calling backward again on the original loss may fail because those intermediates are gone. Not every simple graph necessarily fails, so a successful second call does not prove that the complete graph was retained.
 
@@ -169,7 +181,9 @@ assert second.item() == 12.0
 
 `torch.compile` may capture and compile parts of execution. That does not replace eager-autograd reasoning with “the entire program always has one static graph.” Get gradient and state handling right first, then consider compilation boundaries; for how `torch.compile` captures a graph and generates kernels, see [The framework layer](../../12-infra/frameworks.en.md).
 
-## 6. Check a derivative instead of trusting its appearance
+## Check a derivative instead of trusting its appearance {#6-check-a-derivative-instead-of-trusting-its-appearance}
+
+<!-- path:optional -->
 
 For a small smooth function, compare autograd against a central finite difference:
 

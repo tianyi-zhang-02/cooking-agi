@@ -8,6 +8,8 @@
 
 ## 先看一个 2 × 2 的例子
 
+<!-- path:step -->
+
 假设带动量的更新为
 
 $$M=\begin{bmatrix}6&0\\0&2\end{bmatrix}.$$
@@ -28,6 +30,8 @@ Muon 的理想化操作不同。把 $M$ 做奇异值分解（SVD），写成 $U\
 
 ## 一次更新经过什么
 
+<!-- path:step -->
+
 ```text
 loss → 梯度矩阵 → 加入动量 → 近似正交化 → 尺度调整 → 更新权重
                                                            ↑
@@ -45,6 +49,8 @@ W_t=(1-\eta_t\lambda)W_{t-1}-\eta_t s(m,n)O_t.$$
 [PyTorch 的 Muon 文档](https://docs.pytorch.org/docs/stable/generated/torch.optim.Muon.html)把这些选项分开列出，包括不同的 learning-rate adjustment。使用时记录 PyTorch 版本和配置，不把网页上的默认值当成所有实现的定义。
 
 ## Newton–Schulz 在近似什么？
+
+<!-- path:optional -->
 
 每一步都做 SVD 很贵。Muon 用矩阵乘法组成的 Newton–Schulz 迭代处理归一化后的更新。设 $X_0=M/(\lVert M\rVert_F+\epsilon)$，一类迭代写成：
 
@@ -119,6 +125,8 @@ assert torch.count_nonzero(polar_reference(torch.zeros(2, 3))) == 0
 
 ## 为什么不能只换一个优化器名字？
 
+<!-- path:optional -->
+
 **首先是尺度。** 对形状为 $m\times n$ 的满秩矩阵，理想化 $O$ 有 $\min(m,n)$ 个奇异值等于 1，因此
 
 $$\operatorname{RMS}(O)=\sqrt{\frac{\min(m,n)}{mn}}
@@ -181,6 +189,8 @@ assert not torch.allclose(row_updates, whole_update)
 
 ## 跟 AdamW 怎么比才有意义？
 
+<!-- path:step -->
+
 | 问题 | 该看什么 | 常见误判 |
 | --- | --- | --- |
 | 学得更快了吗 | 同样数据、token 预算下的验证 loss；两边都给合理调参预算 | Muon 调过学习率，AdamW 直接用默认值 |
@@ -192,6 +202,8 @@ assert not torch.allclose(row_updates, whole_update)
 一个可执行的起点：固定一个小模型和数据顺序，给 AdamW 与 Muon 各自相同数量的 learning-rate / weight-decay 试验；报告多次运行的验证曲线，再加每步耗时、总耗时与峰值显存。这里提供的是实验设计，**本站没有据此跑出“Muon 优于 AdamW”的训练结果**。
 
 ## 2026 年再读，哪些说法要留余地？
+
+<!-- path:optional -->
 
 - “Embedding 必须永远用 AdamW”太绝对。2026 年 10 月的 [AF-Muon](https://arxiv.org/abs/2610.01395)已经研究 tied embedding 的专门更新；它是新的方案，不代表可以把经典 Muon 无修改地套上去。本页仅核对其摘要与问题设定，尚未复现实验。
 - “换上 Muon 就能直接放大规模”太乐观。[Kimi K2 报告 §2.1](https://arxiv.org/abs/2507.20534)（2025-07）在一个激活 9B、总 53B 参数的实验里看到，普通 Muon 让最大 attention logit 很快超过 1000。他们的 MuonClip 在每次更新后按 head 检查最大 logit，超过阈值 τ（K2 用 100）就缩小这个 head 的 query / key 投影权重。K2 用它预训练 15.5T tokens，报告全程没有 loss spike。到 2026 年，Muon 已经用在这类生产级训练中：[DeepSeek-V4 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)也写明用 Muon（embedding 等参数仍用 AdamW，见 [V4 笔记](../model-families/deepseek-v4.md)）。规模上去以后，要额外监控 logit 这类新问题。

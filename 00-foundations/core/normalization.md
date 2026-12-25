@@ -12,6 +12,8 @@
 
 ## 哪些数一起算？ {#_1}
 
+<!-- path:step -->
+
 所以，**一个数比均值大还是小，得先说清楚跟谁比。** 这张表里，BatchNorm 比的是不同样本的同一个特征，LayerNorm 比的是一条样本里的不同特征。
 
 RMSNorm 也横着看，但它不减均值。第一行的均方根（root mean square）是 $\sqrt{(1^2+3^2)/2}=\sqrt5$，所以第一个数变成 $1/\sqrt5\approx0.447$。下图把两行扩成一批样本，圈出的数一起参与计算。
@@ -23,6 +25,8 @@ RMSNorm 也横着看，但它不减均值。第一行的均方根（root mean sq
 还有个问题：换掉第二条样本，第一条的结果会跟着变吗？BatchNorm 在训练和推理时用的统计量可能不同。看完公式，我们就用同一批数试一次，再看变长序列、单样本和自回归生成。
 
 ## 三个公式 {#_2}
+
+<!-- path:step -->
 
 **BatchNorm**（对每个特征 $j$，在批次维上统计）：
 
@@ -40,9 +44,15 @@ $$y_{ij} = \gamma_j\,\frac{x_{ij}}{\sqrt{\frac{1}{d}\sum_{k} x_{ik}^2+\epsilon}}
 
 这些写法中的 $\gamma$，以及使用时的 $\beta$，都是**按特征维**学习的，长度为 $d$。BatchNorm 与 LayerNorm 要先分清统计轴；LayerNorm 与 RMSNorm 则沿同一特征轴，但分母分别来自方差和原始二阶矩。RMSNorm 不是“假设均值已经等于 0 的 LayerNorm”。
 
-把开头的 `[1, 3]` 整体加 10，得到 `[11, 13]`。忽略 epsilon，LayerNorm 仍输出 `[-1, 1]`；RMSNorm 的分母从 $\sqrt{5}$ 变成 $\sqrt{145}$，输出当然也变了。它没有去掉这次平移。至于 Norm 放在子层前还是后，那是 **Pre-Norm / Post-Norm 的另一个选择**，不能与使用哪种归一化公式混为一谈。[RMSNorm 原论文](https://arxiv.org/abs/1910.07467)讨论的正是去掉 re-centering 后的尺度归一化。
+<!-- path:result -->
+
+把开头的 `[1, 3]` 整体加 10，得到 `[11, 13]`。忽略 epsilon，LayerNorm 仍输出 `[-1, 1]`；RMSNorm 的分母从 $\sqrt{5}$ 变成 $\sqrt{145}$，输出当然也变了。它没有去掉这次平移。
+
+至于 Norm 放在子层前还是后，那是 **Pre-Norm / Post-Norm 的另一个选择**，不能与使用哪种归一化公式混为一谈。[RMSNorm 原论文](https://arxiv.org/abs/1910.07467)讨论的正是去掉 re-centering 后的尺度归一化。
 
 ## 同一批数据，train 和 eval 为什么不一样？ {#train-eval-statistics}
+
+<!-- path:step -->
 
 上面的 BatchNorm 公式用二维输入举例；在 `[N,C,L]` 上，`BatchNorm1d` 对每个 channel 沿 `N,L` 统计。默认训练用当前输入的统计量，eval 用积累下来的 running statistics；`track_running_stats=False` 时 eval 也用当前输入。它们是统计状态，不是由优化器学习的 gamma / beta。[PyTorch 2.14 文档](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BatchNorm1d.html)明确区分了这些行为（2026-10 核对）。
 
@@ -100,6 +110,8 @@ BatchNorm 在每次前向传播时就用当前这批样本算好了均值和方�
 还有一个常见混淆：`torch.no_grad()` 关闭梯度记录，不会切换 BN 模式；训练模式下仍会更新 running statistics。要用已有统计量做验证，通常是 `.eval()` 加 `no_grad()`，分别控制两件事。[Autograd 文档](https://docs.pytorch.org/docs/2.14/notes/autograd.html#evaluation-mode-nn-module-eval)
 
 ## 归一化放在哪里，为什么？ {#_3}
+
+<!-- path:step -->
 
 需要先补输入特征的 min–max 与 Z-score，可以看[预处理和网络 Norm 的区别](../deep-dives/generalization.md)。
 
@@ -290,6 +302,8 @@ $$
 
 ## 现代 LLM 还在哪儿加 norm：QK-norm 与前后两次 norm {#qk-norm}
 
+<!-- path:optional -->
+
 Pre-LN 管住了送进子层的 $x$，但 attention 里还有一个会自己涨起来的量：logit $q\cdot k/\sqrt{d_k}$。$x$ 被归一化了，$q=xW_Q$、$k=xW_K$ 的长度却还跟着投影权重走。
 
 为看清放大倍数，先用**未缩放的点积**算两次 softmax。这里暂时不除以 $\sqrt{d_k}$，除回去后，概率也会变。$q=[2,1]$，两个 key 是 $[1,0]$ 和 $[0,1]$，分数是 2 和 1，softmax 约为 `[0.731, 0.269]`。
@@ -322,6 +336,8 @@ FFN 也一样。这里的 post-norm 只作用在**分支输出**上，加回残�
 
 ## 怎样选择归一化方法 {#_4}
 
+<!-- path:step -->
+
 | 场景 | 用什么 | 为什么 |
 | --- | --- | --- |
 | CNN 图像分类，有足够统计样本 | **BatchNorm** 是常见基线 | 按 channel 统计；有效样本还包括空间位置，不只看 batch size |
@@ -347,6 +363,8 @@ FFN 也一样。这里的 post-norm 只作用在**分支输出**上，加回残�
 </details>
 
 ## 动手验证 {#_5}
+
+<!-- path:optional -->
 
 [`../code/norm_compare.py`](../code/norm_compare.py) 用同一批激活比较统计轴，再检查三个不同情况：`[1,C]` 的 BatchNorm 训练前向会报错；eval 使用 running statistics 可以运行；`[1,C,L]` 在 `L>1` 时也能训练，但统计会跨时间。不要把这三件事都概括成“小 batch 不能用”。
 

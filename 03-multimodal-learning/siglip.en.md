@@ -24,12 +24,16 @@ Of SigLIP's nine loss terms, only the one for that negative pair changes. Once t
 
 ## Two pictures and an extra caption {#two-pairs}
 
+<!-- path:step -->
+
 Keep the bicycle and coffee and choose new logits, including scaling and bias. These aren't raw cosines. We're applying two formulas to the same invented scores, not comparing two trained models.
 
 | | “A bicycle” | “A cup of coffee” |
 | --- | ---: | ---: |
 | Bicycle image | 2 | −2 |
 | Coffee image | −2 | 2 |
+
+<!-- path:result -->
 
 Apply sigmoid to each cell. The two positives on the diagonal have logit 2 and score about 0.881. The two negatives have logit −2 and score about 0.119.
 
@@ -38,6 +42,8 @@ For the bicycle, logits `[2, −2]` give the first caption a CLIP probability of
 The extra caption adds $e^2$ to the original softmax denominator of $e^2+e^{-2}$. No other caption enters $\sigma(2)$. The scores answer different questions, and neither is automatically calibrated to predict real-world accuracy.
 
 ## From two vectors to one loss term {#architecture}
+
+<!-- path:step -->
 
 <figure class="worked-update" lang="en">
 <ol>
@@ -63,6 +69,8 @@ $$L=\frac{1}{B}\sum_{i=1}^{B}\sum_{j=1}^{B}\operatorname{softplus}(-y_{ij}z_{ij}
 In the three-image example the batch loss rises by $(1.037-0.798)/3\approx0.080$. The [official trainer](https://github.com/google-research/big_vision/blob/0127fb6b337ee2a27bf4e54dea79cff176527356/big_vision/trainers/proj/image_text/siglip.py#L289) divides by $B$, not $B^2$. With the default elementwise mean for binary cross-entropy (BCE), gradients are $1/B$ as large. You can compensate at a fixed batch size, but skipping that adjustment changes the training conditions.
 
 ## Check the code against the four cells {#loss-example}
+
+<!-- path:step -->
 
 Use the two photos and their original two captions. For a positive, $yz=(+1)\times2$. For a negative, $yz=(-1)\times(-2)$. Either way we get 2, so all four terms equal $\log(1+e^{-2})\approx0.1269$ and $L=4\log(1+e^{-2})/2\approx0.2539$. This standard-library implementation rewrites softplus to avoid evaluating `exp(1000)`:
 
@@ -121,6 +129,8 @@ When does the bias stop changing? Setting $B\sigma(b)-1=0$ gives $b=-\log(B-1)$ 
 
 ## Easier chunking does not make negatives free {#distributed}
 
+<!-- path:optional -->
+
 You can finish computing the cat pair's loss before the bicycle caption arrives. There's no softmax denominator to wait for. When the caption does arrive, add the negative pair's loss. That's what makes it easy to process pairs in chunks.
 
 Suppose four data-parallel processes (ranks) split 128 pairs evenly. With 32 pairs on each rank, local comparisons give each image 31 negatives. To get all 127, you still need information about the other 96 captions. You have to decide where to compute scores, how to exchange vectors and how to pass gradients back. Accumulating four local batches of gradients won't create those missing pairs.
@@ -128,6 +138,8 @@ Suppose four data-parallel processes (ranks) split 128 pairs evenly. With 32 pai
 Chunking the same set of pairs can save memory without changing the objective. Dropping negatives or changing their ratio changes the objective itself. A larger pool can also contain more false negatives.
 
 ## What SigLIP 2 adds {#siglip2}
+
+<!-- path:step -->
 
 Matching a photo to “a bicycle” doesn't require locating the wheels. [SigLIP 2](https://arxiv.org/html/2502.14786v1) retains the pairwise loss, expands multilingual training data and adds tasks such as captioning. The standard variant also uses self-distillation and masked prediction to improve local features. The paper's NaFlex variant accommodates different image sizes while minimizing aspect ratio distortion. It skips those two extra objectives.
 
@@ -142,6 +154,8 @@ Matching a photo to “a bicycle” doesn't require locating the wheels. [SigLIP
 Use the checkpoint's own processor. Fixed-resolution and NaFlex models expect different preprocessing, and you shouldn't carry over CLIP's resize, normalization or tokenizer settings. Check the [official release](https://google-research.github.io/big_vision/big_vision/configs/proj/image_text/README_siglip2.html) and the [Transformers SigLIP2 interface](https://huggingface.co/docs/transformers/en/model_doc/siglip2).
 
 ## Retrieval and VLMs use different outputs {#downstream}
+
+<!-- path:step -->
 
 To search for “a bicycle,” compare a vector for the whole query with one for each image. Encode candidates offline and queries online, then use approximate nearest neighbor (ANN) search or exact scoring. After an encoder upgrade, new query vectors generally won't work with the old image vectors. Plan to rebuild the index and switch both sides together.
 

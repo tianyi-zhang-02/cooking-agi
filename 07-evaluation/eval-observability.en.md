@@ -10,6 +10,8 @@ We need to estimate how large a regression a small sample of judged requests can
 
 ## How offline eval sets differ from production traffic
 
+<!-- path:step -->
+
 | Aspect | Offline eval set | Production traffic |
 | --- | --- | --- |
 | Inputs | Fixed, known distribution | Drifts over time; long-tail and new topics keep appearing |
@@ -24,6 +26,8 @@ So online evaluation does not replace offline evaluation. It does two things the
 Also keep monitoring and experiments apart. Monitoring answers "did quality change?"; an A/B experiment answers "did this change cause it?". A curve that drops on release day may be caused by the release, or by a shift in traffic on the same day. Attribution still needs a [controlled comparison](ablation-and-slices.en.md).
 
 ## What to record for each request
+
+<!-- path:step -->
 
 [Agent observability](../06-systems/agent-observability.en.md) already covers how a trace links model, retrieval and tool calls, and how to replay and redact it. Here the only question is: **which fields must survive so this request can be evaluated later?** In other words, whatever a judge or a person needs to understand the answer again: which prompt template and version, which model and parameters, what was retrieved, which tools were called, what came out, how much time and how many tokens it took, and what the user did afterwards.
 
@@ -64,6 +68,8 @@ Check three things when using these fields:
 3. A judge call is itself a GenAI call. Record its model, parameters, and rubric version too; those records will be needed to check for judge drift.
 
 ## How online evaluation runs: from sampling to a regression set
+
+<!-- path:step -->
 
 ```text
 production traffic ──(100%)──► errors, latency, tokens, cost, finish reasons: every request
@@ -112,6 +118,8 @@ Do not delete the item after the fix; but tuning prompts against the same items 
 
 ## Compute it once: how large a regression can 1% sampling see?
 
+<!-- path:step -->
+
 All numbers below are made-up teaching assumptions:
 
 - 100,000 requests a day; 1% are randomly sampled by trace id for the judge, so $n=1000$ are judged per day.
@@ -133,7 +141,11 @@ $$
 \mathrm{SE}(\hat p) \approx \frac{1}{s+t-1}\sqrt{\frac{\hat q(1-\hat q)}{n}}.
 $$
 
-$\hat q$ is the share of the day's judged samples that the judge passed. The denominator $s+t-1=0.80$ means that when the true pass rate moves by 1 point, the judge sees only 0.8 points, so the error is inflated by $1/0.8=1.25$. Plugging in $\hat q=0.87$: $\hat p=(0.87+0.85-1)/0.80=0.90$, $\mathrm{SE}(\hat p)\approx0.0106/0.80=0.0133$, and the 95% interval is about 90% ± 2.6 points.
+$\hat q$ is the share of the day's judged samples that the judge passed. The denominator $s+t-1=0.80$ means that when the true pass rate moves by 1 point, the judge sees only 0.8 points, so the error is inflated by $1/0.8=1.25$.
+
+<!-- path:result -->
+
+Plugging in $\hat q=0.87$: $\hat p=(0.87+0.85-1)/0.80=0.90$, $\mathrm{SE}(\hat p)\approx0.0106/0.80=0.0133$, and the 95% interval is about 90% ± 2.6 points.
 
 How small a regression can you detect? Comparing today with yesterday, 1,000 samples each, the standard error of the difference is $\sqrt2\,\mathrm{SE}(\hat p)$. With a two-sided 5% test and 80% power, the minimum detectable effect (MDE) is roughly:
 
@@ -194,6 +206,8 @@ The basic setup uses independent, identically distributed samples and a judge no
 
 ## Which signals should alert, and how fast
 
+<!-- path:step -->
+
 | Signal | Computed on how much traffic | How to alert |
 | --- | --- | --- |
 | Error rate (grouped by `error.type`), format and tool-argument validation failures | All | Minute-level thresholds |
@@ -208,6 +222,8 @@ Full-traffic signals can trigger alerts quickly. Sampled judgements arrive later
 
 ## Judges drift too
 
+<!-- path:step -->
+
 Continue with the numbers from the worked example. A month later, the judge's provider updates the model behind the same alias, and the new version is more lenient on bad answers: $t$ drops from 0.85 to 0.75. At the same time the product really does regress a little, with the true pass rate falling from 90% to about 88.6%. The judge now sees $0.95\times0.886+0.25\times0.114\approx0.870$, still 87%. The two changes cancel and the curve stays flat.
 
 <!-- widget:step-judge-sampling -->
@@ -221,6 +237,8 @@ What you can do:
 
 ## Privacy and retention: what not to log
 
+<!-- path:optional -->
+
 The OTel GenAI conventions take a conservative default: system instructions, user inputs and model outputs are treated as sensitive and large, and instrumentations **should not capture them by default** but let users opt in; for production environments with high telemetry volume or sensitive data, the recommended pattern is to store content externally and record only references on spans (see the section on capturing instructions, inputs and outputs in the v1.41.0 [spans spec](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-spans.md)). [OTel's guidance on sensitive data](https://opentelemetry.io/docs/security/handling-sensitive-data/) likewise asks you to collect only data that serves an observability purpose.
 
 In online evaluation, the common traps are:
@@ -233,6 +251,8 @@ In online evaluation, the common traps are:
 When choosing tools, first separate the categories: instrumentation and collection (OTel SDKs and the Collector), a general tracing backend (such as [Jaeger](https://www.jaegertracing.io/docs/latest/)), an LLM platform that runs judges on sampled production traces (such as [Langfuse](https://langfuse.com/docs/evaluation/get-started/online)), and an offline eval runner that plugs into CI (such as [promptfoo](https://www.promptfoo.dev/docs/intro/)); these are examples, not recommendations. Then ask questions you can verify: which version of the GenAI conventions does it accept? Where is content stored, who can see it, and for how long? Can the judge sampling rate be set per slice? Can annotation results be exported as a regression set?
 
 ## Finally: what each signal can and cannot tell you
+
+<!-- path:step -->
 
 | Signal | What it tells you | What it cannot tell you |
 | --- | --- | --- |

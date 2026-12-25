@@ -10,6 +10,8 @@
 
 ## 隐藏层与输出层，需要的不是同一种函数
 
+<!-- path:step -->
+
 | 函数 | 计算 / 值域 | 适合理解的用途 | 需要留意 |
 | --- | --- | --- | --- |
 | Sigmoid | $\sigma(z)=1/(1+e^{-z})$；`(0,1)` | 二分类概率、多标签独立概率、门值 | 大幅度输入会饱和；输出有界不代表已校准 |
@@ -22,6 +24,8 @@
 只有线性层相接，仍是一个仿射变换。激活函数改变了可表达的函数族；为什么能拟合 XOR，见[非线性的小实验](../from-linear-to-neural.md)。GELU 与 SiLU 的使用可继续接到 [FFN / SwiGLU](../core/ffn-and-gates.md)。不要因为新模型用了某个函数，就把输出层的概率约束也一起换掉。
 
 ## 一个分错的答案，梯度真的会消失吗？
+
+<!-- path:step -->
 
 二分类里，$p=\sigma(z)$，标签 $y\in\{0,1\}$。交叉熵对 logit 的导数是
 
@@ -58,6 +62,8 @@ def categorical_loss_gradient(logits, target):
 
 ## 深处的梯度看的是整条链
 
+<!-- path:step -->
+
 对 $h_\ell=\phi(W_\ell h_{\ell-1}+b_\ell)$，局部 Jacobian 为
 
 $$J_\ell=\operatorname{diag}(\phi'(u_\ell))W_\ell,\qquad u_\ell=W_\ell h_{\ell-1}+b_\ell.$$
@@ -81,6 +87,8 @@ ReLU 负输入一次为 0，也不等于这个神经元永久死亡。更值得�
 
 ## Xavier：宽度变了，单个权重也要跟着变
 
+<!-- path:step -->
+
 假设零均值权重独立，方差为 $s^2$，并与输入独立。一个输出为 $z=\sum_{j=1}^{n}w_jh_j$。若输入二阶矩相同为 $q=\mathbb E[h_j^2]$，交叉项消失后
 
 $$\mathbb E[z^2]=n s^2q.$$
@@ -93,11 +101,17 @@ $$\operatorname{Var}(w)=\frac{2}{n_{in}+n_{out}}.$$
 
 ## He：减半的是二阶矩，不一定是方差
 
+<!-- path:step -->
+
 对关于 0 对称的 $z$，令 $r=\max(0,z)$，有
 
 $$\mathbb E[r^2]=\tfrac12\mathbb E[z^2].$$
 
-但 $r$ 的均值通常为正，因此 $\operatorname{Var}(r)=\mathbb E[r^2]-\mathbb E[r]^2$，不是简单地把方差除以 2。例如 $z$ 等概率取 `-1` 或 `1`，原方差为 1；ReLU 后取 `0` 或 `1`，二阶矩为 0.5，**方差为 0.25**。
+但 $r$ 的均值通常为正，因此 $\operatorname{Var}(r)=\mathbb E[r^2]-\mathbb E[r]^2$，不是简单地把方差除以 2。
+
+<!-- path:result -->
+
+例如 $z$ 等概率取 `-1` 或 `1`，原方差为 1；ReLU 后取 `0` 或 `1`，二阶矩为 0.5，**方差为 0.25**。
 
 把这个二阶矩关系接到下一层的零均值独立权重上，得到 He 的常见 fan-in 设置 $\operatorname{Var}(w)=2/n_{in}$。对于负半轴斜率固定为 $a$ 的 Leaky ReLU，对应为
 
@@ -146,7 +160,11 @@ assert 5e-4 < xavier < 2e-3
 assert 0.5 < he < 2
 ```
 
-在 PyTorch 2.8 / CPU 上，seed 0 跑出约 $1.1\times10^{-16}$、$9.2\times10^{-4}$ 和 0.94，换几个 seed 也在同一量级。Xavier 在这里偏小，因为它按线性近似推导，没算 ReLU 砍掉的一半。这只检查初始化那一刻，不代表训练中途的梯度。
+<!-- path:result -->
+
+在 PyTorch 2.8 / CPU 上，seed 0 跑出约 $1.1\times10^{-16}$、$9.2\times10^{-4}$ 和 0.94，换几个 seed 也在同一量级。
+
+Xavier 在这里偏小，因为它按线性近似推导，没算 ReLU 砍掉的一半。这只检查初始化那一刻，不代表训练中途的梯度。
 
 He 只管“穿过一层，尺度变不变”。Transformer 和 ResNet 的每个块还要把分支加回残差：$h_\ell=h_{\ell-1}+F_\ell(h_{\ell-1})$。假设每个分支都保住了输入的二阶矩，又和残差不相关，那么每过一块二阶矩就翻倍，10 块后是 $2^{10}=1024$ 倍，RMS 约大 32 倍。[Fixup 论文 §2](https://arxiv.org/abs/1901.09321) 也指出，用标准初始化、又没有 normalization 时，这类残差网络的输出方差随深度指数增长。常见的补法有两类：
 
@@ -156,6 +174,8 @@ He 只管“穿过一层，尺度变不变”。Transformer 和 ResNet 的每个
 所以网络一深、又带残差时，光有 He 不够，还要看 normalization 放在哪里、残差分支初始化成多大。
 
 ## 真正写代码时，最后检查哪几件事
+
+<!-- path:optional -->
 
 - `Linear` 权重通常是 `[out_features, in_features]`。手写成另一种方向时，要核对初始化函数如何计算 fan-in / fan-out。
 - 0 初始化隐藏层权重会留下对称性；偏置设 0 通常没有同样的问题。不是“所有参数都必须随机”。

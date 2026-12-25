@@ -14,6 +14,8 @@ The previous note, [Formats and error](formats-and-error.en.md), covers grids, s
 
 ## Count bytes first: why batch 1 gets more than three times faster
 
+<!-- path:step -->
+
 Teaching assumptions: 8B parameters, of which 7.5B sit in the quantized linear layers and 0.5B are the output layer (lm_head), kept in BF16; the GPU is worked out from the H100 SXM5's 3,352 GB/s memory bandwidth, 989.4 TFLOPS dense BF16 and 1,978.9 TFLOPS dense FP8 ([H100 whitepaper V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf)); the KV cache is left out for now. At batch 1 the floor for each step is simply weight bytes divided by bandwidth:
 
 | Scheme | Weight bytes | Batch-1 time per token, at least | Relative to BF16 |
@@ -53,11 +55,15 @@ Actual kernel speedups can start declining at smaller batches: [Marlin (2024-08)
 
 ## The simplest approach: round to nearest (RTN)
 
+<!-- path:step -->
+
 RTN (round-to-nearest) is what the previous note did: round each weight independently to the nearest grid point, without looking at any data. At 4 bits with g128 it often holds up: in Table 4 of [AWQ](https://arxiv.org/abs/2306.00978), the Llama-2 WikiText-2 perplexities are 5.47 for FP16, 5.73 for RTN, 5.69 for GPTQ and 5.60 for AWQ at 7B, and 3.32, 3.46, 3.42 and 3.41 at 70B, so the methods differ by a few tenths at most.
 
 With fewer bits and no groups, RTN's error rises sharply. GPTQ's Table 3 uses per-row scales: OPT-175B is 8.34 in FP16, 10.54 with 4-bit RTN (worse than the FP16 13B model) and 8.37 with GPTQ; at 3 bits RTN gives 7.3×10³ and GPTQ 8.68. The problem is that each weight is rounded independently: when input channels are correlated, their errors add up in the output. To know which directions matter, we need the inputs this layer actually receives, which is what calibration data provides.
 
 ## GPTQ: quantize a column, push its error onto the columns not yet quantized
+
+<!-- path:step -->
 
 GPTQ solves this problem one layer at a time:
 
@@ -85,6 +91,8 @@ In entry $q$, the diagonal element cancels the denominator, leaving exactly $\de
 | --- | --- | --- |
 | $\{1,2\}$ | $0.62\to0.5$, fixed | $0.37\to0.491$, adjusted |
 | $\{2\}$ | Stays at 0.5 | $0.491\to0.5$, fixed |
+
+<!-- path:result -->
 
 GPTQ's output errors are $[-0.01,\ 0.006,\ 0.036,\ -0.018]$, a sum of squares of 0.00176, about 1/200 of RTN.
 
@@ -123,6 +131,8 @@ To get from OBQ to 175B, GPTQ changes three things: all rows are quantized in th
 
 ## AWQ: look at the activations first, scale up the channels that matter
 
+<!-- path:step -->
+
 [AWQ (2023-06, MLSys 2024 best paper)](https://arxiv.org/abs/2306.00978) starts from an experiment (Table 1, OPT-6.7B, INT3-g128, WikiText perplexity): FP16 is 10.86 and RTN is 23.54; keeping just 1% of channels in FP16, chosen by activation magnitude, brings perplexity back to 11.39; chosen by weight norm it is 22.37, and chosen at random 24.23. **Whether a weight matters depends on the activation it multiplies, not on how large the weight itself is.**
 
 Mixed precision is unfriendly to hardware, so AWQ scales instead: multiply the important input channel's weights by $s>1$ and divide the corresponding input by $s$. The product is unchanged before quantization. With the quantizer $Q(w)=\Delta\cdot\operatorname{Round}(w/\Delta)$, write $\operatorname{RoundErr}(u)=\operatorname{Round}(u)-u$. After scaling, this term contributes an error of $\Delta'\cdot\operatorname{RoundErr}(ws/\Delta')\cdot x/s$ to the output.
@@ -156,6 +166,8 @@ AWQ defaults to g128 and targets INT4 and INT3; it needs no backpropagation and 
 
 ## Activations too: SmoothQuant's W8A8
 
+<!-- path:step -->
+
 Weight-only compression does not help the compute-bound phases (prefill, large batches). To use INT8 Tensor Cores, the activations must be 8-bit too, and as the previous note showed, activation outliers sit in a few fixed input channels, while per-input-channel activation scales cannot be applied after the GEMM. [SmoothQuant (2022-11, ICML 2023)](https://arxiv.org/abs/2211.10438) first applies an equivalent transformation:
 
 $$
@@ -177,6 +189,8 @@ The paper self-reports (average accuracy in Table 4): on OPT-175B, O1 through O3
 
 ## The methods side by side
 
+<!-- path:step -->
+
 | Method | What it compresses | What data it needs | Main idea | Costs and risks |
 | --- | --- | --- | --- | --- |
 | RTN | weights (activations too) | none | round each value to nearest | collapses at 3 bits without groups |
@@ -188,6 +202,8 @@ The paper self-reports (average accuracy in Table 4): on OPT-175B, O1 through O3
 | Quantization-aware training (QAT) | anything | training data and compute | simulate quantization during training | requires training; [Nagel et al.](https://arxiv.org/abs/2106.08295) note that it supports lower bit widths |
 
 ## Where these results stop
+
+<!-- path:optional -->
 
 - Most of the accuracy numbers quoted above are perplexities on WikiText-2 or C4, on older models such as OPT, BLOOM and Llama-2. GPTQ itself notes that its calibration data comes from the C4 training set, so its C4 perplexity is not fully zero-shot. Task accuracy, flipped answers and long context need separate measurement, see [How to measure what was lost](checking-quality.en.md).
 - The speedups were measured with specific kernels, on specific GPUs, at batch 1; the advantage shrinks at large batch, and a new engine version needs a new measurement.

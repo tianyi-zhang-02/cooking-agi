@@ -10,6 +10,8 @@ You show a timetable and ask when the last bus leaves. The answer is “22:40.�
 
 ## Check whether fine-tuning addresses the failure
 
+<!-- path:step -->
+
 | Observed failure | First intervention | Why |
 | --- | --- | --- |
 | Text is already blurred in the input | Adjust resolution or crops | SFT cannot recover discarded pixels |
@@ -21,6 +23,8 @@ You show a timetable and ask when the last bus leaves. The answer is “22:40.�
 Do not combine OCR, question answering, and localization into one undefined “multimodal capability” score. Coordinate outputs also need a coordinate system, resize policy, and image identifiers.
 
 ## From one sample to its loss
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TD
@@ -41,6 +45,8 @@ A processor does more than tokenize text. It handles images, visual placeholders
 
 ## Captioning needs its own data and evaluation criteria
 
+<!-- path:optional -->
+
 Captioning is not timetable question answering. Imagine a desk photograph: a cup of tea beside an open book. “A cup of tea beside a book” is grounded. “Someone has finished reading and is enjoying afternoon tea” sounds natural but invents a story the image cannot establish.
 
 [COCO Captions](https://arxiv.org/abs/1504.00325) is one public starting point for image-to-description SFT. It provides multiple human descriptions for an image. Split by image, not by individual caption; one description in training and another in testing still leaks the picture. Follow the official split and usage terms, then check that your processing hasn't introduced overlap. A new random split is not automatically better.
@@ -55,6 +61,8 @@ Captioning is not timetable question answering. Imagine a desk photograph: a cup
 A BLEU, ROUGE, or CIDEr change does not automatically establish better visual grounding. Separate mentioning another visible object from inventing one. An evaluator also needs the image or independently checked facts. No COCO images were downloaded or redistributed here, and no model result is reported; this section defines the example and evaluation setup.
 
 ## Inspect the supervised positions
+
+<!-- path:step -->
 
 Consider this processed sequence, with invented token IDs:
 
@@ -110,6 +118,8 @@ Long answers contribute more tokens. Mixing long OCR transcriptions with short a
 
 ## Length, freezing, and memory
 
+<!-- path:optional -->
+
 TRL warns against unchecked VLM sequence truncation because it can remove image tokens. Its `max_length=None` recommendation disables that truncation; it does not provide unlimited memory. Still constrain image dimensions, image count, and text length, and inspect length tails. The advice is unchanged from v0.29.0 to v1.16.0 (released 2026-10-15). [TRL v1.16.0 documentation](https://huggingface.co/docs/trl/v1.16.0/en/sft_trainer)
 
 As of October 2026, `assistant_only_loss=True` works for VLMs. TRL v1.15.0 added vision-dataset support, provided you have `transformers>=5.18.0` and a conversational language-modeling dataset; older transformers versions still raise an error ([v1.15.0 release notes](https://github.com/huggingface/trl/releases/tag/v1.15.0)). Before turning it on, decode one batch and confirm that the active labels fall only on assistant turns.
@@ -129,6 +139,8 @@ Separate weights, gradients, optimizer state, activations, and temporary tensors
 
 ## From a small experiment to an interpretable result
 
+<!-- path:step -->
+
 1. **No-training baseline:** evaluate the original checkpoint, retaining prompts, processor, and generation settings.
 2. **Inspect one batch:** decode text and check resized images, valid labels, image order, and gradients; reject empty targets.
 3. **Overfit a tiny set:** check the training path with a few manually verified examples. Memorizing them does not establish generalization.
@@ -136,6 +148,8 @@ Separate weights, gradients, optimizer state, activations, and temporary tensors
 5. **Independent generation:** do not provide the gold answer as a prefix; report results by template, source, and content type.
 
 ## What must survive the run so someone else can continue it?
+
+<!-- path:optional -->
 
 A training command alone is insufficient. The model name may stay unchanged while remote weights, the processor, or the template change.
 
@@ -156,6 +170,8 @@ This page supplies a checked mask example and an experiment protocol, **not a re
 
 ## Counterfactual images reveal more than one overall score
 
+<!-- path:step -->
+
 Keep the original timetable, then make three versions: change only the last departure time, hide that field, and use a matching layout with different numbers. Expected behavior is to follow the new time, acknowledge missing evidence, and read the new values. The [multimodal overview's comparison table](README.en.md#modality-checks) explains the uses and limits of three further tests: removing the image, introducing an image–text conflict, and using an unseen template. With new templates, also test transfer across domains and time.
 
 **Two readers get three out of four. Which examples would you collect next?** The original last train leaves at 22:40. Photo two changes it to 23:10. Photo three swaps the rows of the revised timetable. For photo four, go back to photo two and cover just the last departure time. Show each photo in a fresh conversation and ask “When’s the last train?” Nothing else gives away the hidden time, so “I can’t tell” is correct on the fourth photo.
@@ -164,6 +180,10 @@ Keep the original timetable, then make three versions: change only the last depa
 
 A reader that always takes the bottom row misses photo three. It reads 06:10 perfectly, but that’s the **first** train. Give it pairs where the labels move with the times. A reader that guesses 22:40 when the digits are hidden misses photo four instead. More legible timetables won’t teach it when to say “I can’t tell.”
 
-With one point per photo, **both score 75%**. One gets only 2/3 of the legible cases right. The other gets all three but guesses without evidence. Keep all four variants together in the test split and train on other stations, or the model may have seen the unmasked photo. Repeat with new stations and layouts before drawing conclusions about real traffic.
+<!-- path:result -->
+
+With one point per photo, **both score 75%**. One gets only 2/3 of the legible cases right. The other gets all three but guesses without evidence.
+
+Keep all four variants together in the test split and train on other stations, or the model may have seen the unmasked photo. Repeat with new stations and layouts before drawing conclusions about real traffic.
 
 Track field accuracy, unanswerable detection, output format, latency, and memory. Report which settings help which slices. Without measurements, retain the experiment plan rather than claiming significant gains. This page validates teaching mask code, not end-to-end GPU fine-tuning; use the [official Qwen3-VL fine-tuning project](https://github.com/QwenLM/Qwen3-VL/tree/main/qwen-vl-finetune) for a real run and pin its commit.

@@ -12,6 +12,8 @@ SMs, warps and Tensor Cores are explained in [GPU architecture](gpu-architecture
 
 ## Before reading a datasheet, align these
 
+<!-- path:step -->
+
 | What to align | Example | How this note handles it |
 | --- | --- | --- |
 | Dense or sparse | The [H100 product page](https://www.nvidia.com/en-us/data-center/h100/) lists BF16 at 1,979 TFLOPS with the footnote "with sparsity"; dense is half. But the [GB300 NVL72 page](https://www.nvidia.com/en-us/data-center/gb300-nvl72/) lists FP4 as 1,440 (sparse) and 1,080 (dense), not a factor of 2 | Compare dense only. Divide by 2 only when the page gives sparse alone and its footnote says dense is half |
@@ -22,6 +24,8 @@ SMs, warps and Tensor Cores are explained in [GPU architecture](gpu-architecture
 Official pages also disagree with each other. For Blackwell memory per GPU, the comparison table in the [Blackwell Ultra technical blog](https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/) says up to 192 GB, the GB200 page works out to 186 GB, and the [DGX B200](https://www.nvidia.com/en-us/data-center/dgx-b200/)'s 1,440 GB divided by 8 is 180 GB. For Rubin's memory bandwidth, NVLink and throughput, different pages give different numbers too (see the Rubin section below). Where this happens, the note lists the competing figures and says where each comes from.
 
 ## Once aligned: one table
+
+<!-- path:step -->
 
 All throughput figures are dense and per GPU. The B-series figures are converted from HGX or NVL72 system totals.
 
@@ -42,6 +46,8 @@ Sources by row: V100 from the [Volta whitepaper](https://images.nvidia.com/conte
 \* The Blackwell and Blackwell Ultra power figures come from the generational comparison table in the Blackwell Ultra blog ("up to", TGP), which does not name a SKU; the HGX and DGX pages give only system power (about 14.3 kW for a DGX B200). Also, per the GB200 press release a GB200 holds two B200 GPUs, yet per-GPU BF16 is 2.25 PFLOPS in HGX B200 and 2.5 in GB200: the same GPU is specified differently in different products.
 
 ## What each generation changed
+
+<!-- path:step -->
 
 ### Volta (V100, 2017): Tensor Cores arrive
 
@@ -97,6 +103,8 @@ The latest datasheet agrees with the NVL72 product page, but the HGX page's own 
 
 ## Design logic: what kept changing
 
+<!-- path:step -->
+
 Divide each generation's dense peak at its lowest precision by memory bandwidth and you get "how many operations per byte read are needed to saturate compute". [Performance](performance.en.md) calls this ratio the ridge point:
 
 | Product | Dense peak at lowest precision | Memory bandwidth | FLOPs per byte |
@@ -119,6 +127,8 @@ Several design threads show up in the table:
 
 ## Worked example: how many GPUs a 70B model needs, and the fastest possible token
 
+<!-- path:step -->
+
 The [series guide](README.en.md) worked through decode for an 8B model on one card; here we take a 70B-parameter dense model and see how many cards each generation and precision needs. Simplifying assumptions:
 
 - Weights only: BF16 is 2 bytes per parameter, 140 GB in total; FP8 is 1 byte per parameter, 70 GB in total. Capacities are divided as printed on the datasheets, without distinguishing GB from GiB or subtracting what the driver and CUDA context use.
@@ -132,7 +142,11 @@ n_{\min}=\left\lceil\frac{P\,b}{M}\right\rceil,\qquad
 t_{\text{token}}\ \ge\ \frac{P\,b}{n\,B}.
 $$
 
-$P=70\times10^9$ is the parameter count, $b$ the bytes per parameter, $M$ the memory per card, $B$ the bandwidth per card, and $n$ the number of cards. For example, BF16 on two H100s: $140\ \text{GB}/(2\times3.352\ \text{TB/s})\approx20.9$ ms, i.e. at most about 48 tokens per second.
+$P=70\times10^9$ is the parameter count, $b$ the bytes per parameter, $M$ the memory per card, $B$ the bandwidth per card, and $n$ the number of cards.
+
+<!-- path:result -->
+
+For example, BF16 on two H100s: $140\ \text{GB}/(2\times3.352\ \text{TB/s})\approx20.9$ ms, i.e. at most about 48 tokens per second.
 
 | Product | Memory · bandwidth per card | BF16 (140 GB): fewest cards · per-token floor | FP8 (70 GB): fewest cards · per-token floor |
 | --- | --- | --- | --- |
@@ -158,7 +172,11 @@ The last two rows come from the [RTX PRO 6000](https://www.nvidia.com/en-us/prod
 
 Workstation spec pages hold two more traps. "AI TOPS" often states neither precision nor sparsity (the RTX PRO 6000's 4,000 AI TOPS carries a footnote saying FP4 with sparsity), so it cannot be compared with the dense figures above; and although they are called Blackwell, the RTX PRO 6000 is compute capability 12.0 and DGX Spark 12.1 ([CUDA GPUs list](https://developer.nvidia.com/cuda-gpus)), with at most 100 KB of shared memory per SM against 228 KB on the data-centre 10.0, and code compiled for an architecture-specific target such as sm_100a does not run on 12.x.
 
-Now check that compute really is not the bottleneck: each token takes about $2P=1.4\times10^{11}$ operations, which the H100 SXM's 989.4 dense BF16 TFLOPS finish in 0.14 ms, more than two orders of magnitude less than the 20.9 ms spent reading weights. Batch-1 decode is deep in bandwidth-bound territory, and serving many requests at once is what puts the compute to use; see [How a request runs](../06-systems/llm-serving.en.md) and [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.en.md).
+<!-- path:result -->
+
+Now check that compute really is not the bottleneck: each token takes about $2P=1.4\times10^{11}$ operations, which the H100 SXM's 989.4 dense BF16 TFLOPS finish in 0.14 ms, more than two orders of magnitude less than the 20.9 ms spent reading weights.
+
+Batch-1 decode is deep in bandwidth-bound territory, and serving many requests at once is what puts the compute to use; see [How a request runs](../06-systems/llm-serving.en.md) and [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.en.md).
 
 | Change one condition | What you should see | What you can NOT conclude |
 | --- | --- | --- |

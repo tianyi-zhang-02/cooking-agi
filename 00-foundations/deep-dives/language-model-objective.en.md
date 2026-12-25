@@ -8,6 +8,8 @@ A weather report reads `rain stops`. Count each word as one token, append an end
 
 ## Why do training and generation run at different rhythms? {#the-core-question-why-training-and-generation-run-at-different-rhythms}
 
+<!-- path:step -->
+
 Training and generation use the same parameterized distribution:
 
 $$p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t})$$
@@ -28,6 +30,8 @@ Training saves or recomputes activations for the backward pass. A long prefill i
 
 ## Cross-entropy does not decide “what matters” for you {#dissection-one-cross-entropy-does-not-decide-what-matters-for-you}
 
+<!-- path:step -->
+
 The loss at a single position:
 
 $$\ell_t=-\log p_\theta(y_t\mid x_{\le t})$$
@@ -39,7 +43,11 @@ Number the positions in the weather report from 1. The target $y_t=x_{t+1}$ is *
 | `rain` | `stops` | 0.8 | $-\ln 0.8\approx0.223$ |
 | `rain stops` | EOS | 0.5 | $-\ln 0.5\approx0.693$ |
 
-The mean is about 0.458. The model was less sure about stopping, so that term contributes more. With no start marker we don't score a prediction of `rain`, and there's no target after EOS.
+<!-- path:result -->
+
+The mean is about 0.458. The model was less sure about stopping, so that term contributes more.
+
+With no start marker we don't score a prediction of `rain`, and there's no target after EOS.
 
 The gradient with respect to the logits is $p-e_{y_t}$, where $e_{y_t}$ is the one-hot vector for $y_t$. When losses are summed over all positions, frequent tokens and long samples contribute more terms. Data mixing, sample weighting, and loss masking therefore shape the training objective; they are not merely implementation details.
 
@@ -50,7 +58,11 @@ How much more say does a long answer get than a short one? Suppose a 20-token an
 | Over all tokens together | $(20\times1.0+200\times2.0)/220=420/220$ | about 1.91 |
 | Within each answer, then over samples | $(1.0+2.0)/2$ | 1.5 |
 
-Under the token mean, the long answer carries $200/220\approx91\%$ of the weight, so the result is almost its own 2.0; under the per-sample mean, each answer counts for half. Which one fits depends on what you want the model to care about; the formula does not choose for you. Gradient accumulation across microbatches raises the same question; see [one training update](training-step.en.md#token-mean).
+<!-- path:result -->
+
+Under the token mean, the long answer carries $200/220\approx91\%$ of the weight, so the result is almost its own 2.0; under the per-sample mean, each answer counts for half.
+
+Which one fits depends on what you want the model to care about; the formula does not choose for you. Gradient accumulation across microbatches raises the same question; see [one training update](training-step.en.md#token-mean).
 
 Perplexity is the exponential of the average token negative log-likelihood:
 
@@ -65,9 +77,15 @@ Different tokenizers have different token units, so perplexity cannot be compare
 | 25 tokens | 4 nats | $e^4\approx54.6$ | $100/(100\ln2)\approx1.44$ |
 | 50 tokens | 2 nats | $e^2\approx7.39$ | $100/(100\ln2)\approx1.44$ |
 
-Both models give the text the same probability, yet their PPL differs by more than 7 times: finer splits make each token easier to guess. Converting the total NLL to bits and dividing by the byte count fixes the unit to the same bytes; the [GPT-2 report §3.1](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) likewise reports results per fixed unit such as a character, byte, or word. Bpb has limits too: under [UTF-8's encoding rules](https://www.rfc-editor.org/rfc/rfc3629#section-3), an ASCII character takes 1 byte and most CJK characters take 3. The same content written in another language has a different byte count, so cross-language bpb comparisons still need care.
+<!-- path:result -->
+
+Both models give the text the same probability, yet their PPL differs by more than 7 times: finer splits make each token easier to guess.
+
+Converting the total NLL to bits and dividing by the byte count fixes the unit to the same bytes; the [GPT-2 report §3.1](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) likewise reports results per fixed unit such as a character, byte, or word. Bpb has limits too: under [UTF-8's encoding rules](https://www.rfc-editor.org/rfc/rfc3629#section-3), an ASCII character takes 1 byte and most CJK characters take 3. The same content written in another language has a different byte count, so cross-language bpb comparisons still need care.
 
 ## Training uses the true prefix; generation depends on the model's own output {#dissection-two-training-uses-the-true-prefix-generation-depends-on-the-models-own-output}
+
+<!-- path:step -->
 
 In training the model always predicts on top of the true prefix (teacher forcing); in generation it must continue from its own output. This mismatch is commonly called exposure bias; see [Seq2Seq](../core/seq2seq.en.md) for a worked example. A low-probability error at one step can carry the subsequent context into a region that the training data rarely covers.
 
@@ -84,11 +102,15 @@ The fourth category points most directly to a sequence-level preference or an RL
 
 ## A cache must match the full forward pass {#the-correctness-floor-a-cache-is-not-fine-as-long-as-it-runs-it-must-be-equivalent}
 
+<!-- path:optional -->
+
 Incremental decoding must agree with a one-shot forward pass within numerical tolerance. A small error in positions, the mask, or K/V order can still produce fluent sentences while the logits have already changed, so compare logits step by step rather than judging whether the text looks right. The item-by-item checklist is in the [KV cache note](kv-cache-and-inference.en.md#cache-checks), and [`../code/test_model.py`](../code/test_model.py) has the matching equivalence test.
 
 <span id="self-check"></span><span id="quick-learning-one-factorization-two-execution-paths"></span>
 
 ## What post-training actually changes {#what-post-training-actually-changes}
+
+<!-- path:step -->
 
 SFT, preference learning, and RL do not switch to a different kind of model. On the same autoregressive distribution they change: where the training samples come from, which tokens count toward the loss, how different outputs are compared, and how the return is assigned across a whole trajectory.
 

@@ -10,6 +10,8 @@ For the overview, read the diagram and final table. For the mechanics, work thro
 
 ## Three routes, not an upgrade ladder {#three-routes}
 
+<!-- path:step -->
+
 <figure class="worked-update" aria-label="What each of three learning approaches learns">
 <ol>
 <li><small>Q-learning</small><strong>Estimate value, then choose</strong><span>A transition supplies a state, action, reward, and next state. Update Q, then use it to choose actions.</span></li>
@@ -23,6 +25,8 @@ Suppose the task is to write a sorting function. Providing a correct implementat
 
 ## Q-learning: connect this step to what comes next {#q-update}
 
+<!-- path:step -->
+
 Take a two-step task: choose a route, then reach a destination. The current estimate for action $a$ is 2. Taking it earns 1, and the two action estimates at the next state are 3 and 4. Let the discount be $\gamma=0.9$ and the learning rate $\alpha=0.5$.
 
 $$
@@ -30,13 +34,19 @@ y=r+\gamma(1-d)\max_{a'}Q(s',a'),\qquad
 Q(s,a)\leftarrow Q(s,a)+\alpha\bigl(y-Q(s,a)\bigr).
 $$
 
-$d$ indicates true termination. Without termination, the target is $1+0.9\times4=4.6$, and the updated estimate is $2+0.5(4.6-2)=3.3$. If the step ends the task, the target is just 1 and the estimate becomes 1.5. **The same immediate reward produces a different update depending on whether a future remains.**
+$d$ indicates true termination.
+
+<!-- path:result -->
+
+Without termination, the target is $1+0.9\times4=4.6$, and the updated estimate is $2+0.5(4.6-2)=3.3$. If the step ends the task, the target is just 1 and the estimate becomes 1.5. **The same immediate reward produces a different update depending on whether a future remains.**
 
 The 4 is an estimate, not a reward already received: this is bootstrapping. The target uses the maximum next-action value without requiring the data-collection policy to actually choose that action. This is why Q-learning is off-policy. Reusing transitions does not make unlimited reuse safe or training automatically stable.
 
 The convergence guarantee in [Watkins and Dayan (1992)](https://www.gatsby.ucl.ac.uk/~dayan/papers/cjch.pdf) has conditions: a finite table, sufficient state-action visits, suitable decreasing learning rates, and others. Neural approximation, finite data, and changing sampling distributions do not inherit that guarantee. DQN’s replay and target network address some training problems, not all of them. Continue with [Fitted Q](fitted-q.en.md) and [DQN](dqn.en.md).
 
 ## PPO and GRPO: estimate quality before changing probabilities {#policy-update}
+
+<!-- path:step -->
 
 Policy gradients need not start by learning a Q table. They can directly raise the probabilities of better-performing actions. “Better” is usually measured against a baseline rather than by raw reward alone; advantage provides that comparison.
 
@@ -54,6 +64,8 @@ One key change in GRPO is the advantage estimate: sample several responses to th
 How does $[0,0,1,1]$ become $[-1,-1,1,1]$? Why does an all-equal group provide no relative signal without necessarily stopping all updates? The [LLM bridge](llm-bridge.en.md#group-signal) works through these questions; [the same note](llm-bridge.en.md#sparse-groups) discusses group size, sparse rewards, and long-task costs. [DeepSeekMath (2024), §4.1](https://arxiv.org/html/2402.03300v3) introduced this approach.
 
 ## DPO: learn preferences without an online rollout loop {#dpo-pair}
+
+<!-- path:step -->
 
 Standard offline DPO uses fixed $(x,y_w,y_l)$ triples: a shared input, a preferred response, and a dispreferred response. A relationship between KL-regularized reward maximization and preference modeling yields a direct policy objective. This training loop need not repeatedly generate responses or fit a separate reward model. **That does not make the data free, and it is not Q-learning.** See [DPO (2023), §3–4](https://arxiv.org/html/2305.18290v3).
 
@@ -85,6 +97,8 @@ What if we sample fresh replies instead? Treat a whole reply as one action. Give
 
 ## Three kinds of “old model” {#model-roles}
 
+<!-- path:optional -->
+
 | Role | Why it exists | How it usually changes |
 | --- | --- | --- |
 | Q-learning / DQN target network | A more stable estimate for bootstrap targets | Periodic copies or slow updates; tabular Q-learning need not have a separate network |
@@ -94,6 +108,8 @@ What if we sample fresh replies instead? Treat a whole reply as one action. Give
 All three may involve “a copy of the model,” but they serve different purposes. Cached log-probabilities can save some forward passes. Parameter sharing, offloading, and parallelism change costs again. Model count alone is not a memory estimate.
 
 ## Choose a starting point from the data you have {#choose}
+
+<!-- path:step -->
 
 | What you have | A reasonable first experiment | Costs that remain |
 | --- | --- | --- |

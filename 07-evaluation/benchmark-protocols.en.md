@@ -6,7 +6,9 @@ A knowledge-question score may be a poor way to choose an assistant for long rep
 
 This page is not a latest-model leaderboard. It gives a reusable process: choose the question, fix the protocol, then interpret scores. Checked 2026-10-16. Historical benchmarks remain useful for comparison, but age and familiarity do not establish present-day discriminative power.
 
-## 1. What question does each test answer?
+## What question does each test answer? {#1-what-question-does-each-test-answer}
+
+<!-- path:step -->
 
 Say a report gives the morning bus time in a timetable and amends it in an appendix. Asking “What time does the timetable list?” tests lookup. Asking “Which time should a passenger use, and what changed?” requires both passages. Give both models the same report and the same question; pick a benchmark according to which of those tasks you care about.
 
@@ -27,7 +29,9 @@ Say a report gives the morning bus time in a timetable and amends it in an appen
 
 Multiple-choice accuracy is not conversational usefulness, and passing code tests does not establish security. HELM's useful framing is to evaluate [scenarios and multiple dimensions](https://arxiv.org/abs/2211.09110) together rather than rank all behavior with one number.
 
-## 2. The same benchmark name can hide different tests
+## The same benchmark name can hide different tests {#2-the-same-benchmark-name-can-hide-different-tests}
+
+<!-- path:step -->
 
 Save at least this manifest. Revisions should identify actual artifacts, not just say `latest`.
 
@@ -46,7 +50,9 @@ Suppose one model emits an option directly while another reasons for 8,000 token
 
 Define timeout, parse-failure, and refusal handling before running. Accuracy calculated only over successful responses rewards systems that turn hard items into timeouts. [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness) standardizes parts of the protocol, but still requires a pinned commit, task configuration, and run settings.
 
-## 3. Needle tests: finding one record is only the start
+## Needle tests: finding one record is only the start {#3-needle-tests-finding-one-record-is-only-the-start}
+
+<!-- path:step -->
 
 Create a small task: find the value associated with `target` among many records. Move the same evidence between beginning, middle, and end while retaining the other records.
 
@@ -81,7 +87,9 @@ This moves **record slots**, not exact model-token positions. Count with the act
 
 RULER broadens single-needle testing; LongBench v2 supplies another kind of evidence from more realistic long-input tasks. An all-green needle heatmap does not establish comprehensive context understanding.
 
-## 4. Separate quality from cost in the result table
+## Separate quality from cost in the result table {#4-separate-quality-from-cost-in-the-result-table}
+
+<!-- path:step -->
 
 Cross length, evidence position, and task difficulty, with multiple distinct examples per cell. This is a recording template, not fabricated results:
 
@@ -96,7 +104,9 @@ Maximum accepted context, context length retaining task quality, and context len
 
 <span id="5-are-two-more-correct-answers-worth-a-model-change"></span>
 
-## 5. Are four more correct answers worth a model change?
+## Are four more correct answers worth a model change? {#5-are-four-more-correct-answers-worth-a-model-change}
+
+<!-- path:step -->
 
 On 200 items, 160 versus 164 correct answers establishes a sample improvement of two percentage points. It does not yet identify which tasks improved, whether the change is stable, or its extra cost.
 
@@ -115,13 +125,23 @@ The four extra correct answers are **ten fixes minus six new mistakes**. Read th
 
 Retain paired per-item results and use [paired comparisons](metric-robustness.en.md#paired-comparison) to estimate uncertainty. Questions derived from the same document should be grouped at a sensible unit rather than treated as independent. Repeated generation measures sampling variation; independent training runs measure training variation.
 
-Two calculations illustrate the uncertainty. Treating the result sets as unrelated samples, the 95% interval for the two-percentage-point difference has a half-width of about $1.96\sqrt{0.8\times0.2/200+0.82\times0.18/200}\approx7.7$ percentage points, much larger than the difference itself.
+Two calculations illustrate the uncertainty.
 
-With paired results, focus on the items where the models disagree. Suppose the new model fixes 10 answers and gets 6 previously correct answers wrong, for a net gain of 4. The exact McNemar test gives p ≈ 0.45, so this sample does not provide sufficient evidence that the accuracies differ.
+<!-- path:result -->
+
+Treating the result sets as unrelated samples, the 95% interval for the two-percentage-point difference has a half-width of about $1.96\sqrt{0.8\times0.2/200+0.82\times0.18/200}\approx7.7$ percentage points, much larger than the difference itself.
+
+With paired results, focus on the items where the models disagree. Suppose the new model fixes 10 answers and gets 6 previously correct answers wrong, for a net gain of 4.
+
+<!-- path:result -->
+
+The exact McNemar test gives p ≈ 0.45, so this sample does not provide sufficient evidence that the accuracies differ.
 
 Predefine the main metric, protected slices, and acceptable costs. Selecting the largest post-hoc improvement can create an unstable story. An interval containing zero does not prove equivalence, and statistical significance does not automatically justify deployment.
 
-## 6. Contamination and evaluation updates
+## Contamination and evaluation updates {#6-contamination-and-evaluation-updates}
+
+<!-- path:step -->
 
 Old items can enter pretraining, SFT, synthetic data, or prompt demonstrations. Exact and near-duplicate checks help, but failing to find overlap does not prove cleanliness. Temporal splits require actual training and data-update dates; changing a date label does not remove leaked answers. How mainstream benchmarks get contaminated and saturated is covered in [Test-time compute: reading the numbers](../11-frontier/test-time-compute/measuring.en.md).
 

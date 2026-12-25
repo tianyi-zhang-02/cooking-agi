@@ -24,12 +24,16 @@
 
 ## 只留两张图片，再加一句描述呢？ {#two-pairs}
 
+<!-- path:step -->
+
 只留自行车和咖啡，另设一组 logits。它们已经过缩放、加过偏置，不是原始余弦。这里把同一组假设分数代入两种公式，不是比较两个训练好的模型。
 
 | | “一辆自行车” | “一杯咖啡” |
 | --- | ---: | ---: |
 | 自行车图 | 2 | −2 |
 | 咖啡图 | −2 | 2 |
+
+<!-- path:result -->
 
 四格分别做 sigmoid。两个正例的分数是 2，映射到约 0.881；两个负例是 −2，映射到约 0.119。
 
@@ -38,6 +42,8 @@
 原来 softmax 的分母是 $e^2+e^{-2}$，现在多了一个 $e^2$。而 $\sigma(2)$ 的式子里没有第三句。两种数值回答不同的问题，未经校准都不能当作现实中的正确率。
 
 ## 从两个向量到一项损失 {#architecture}
+
+<!-- path:step -->
 
 <figure class="worked-update" lang="zh-CN">
 <ol>
@@ -63,6 +69,8 @@ $$L=\frac{1}{B}\sum_{i=1}^{B}\sum_{j=1}^{B}\operatorname{softplus}(-y_{ij}z_{ij}
 回到三张图的例子，整批损失增加了 $(1.037-0.798)/3\approx0.080$。[官方训练实现](https://github.com/google-research/big_vision/blob/0127fb6b337ee2a27bf4e54dea79cff176527356/big_vision/trainers/proj/image_text/siglip.py#L289)除以 $B$，不是 $B^2$。若用二元交叉熵（BCE）默认的逐元素平均，梯度会缩小到原来的 $1/B$。固定批大小时可以补回这个倍数；不补就不是相同的训练条件。
 
 ## 用四格分数核对代码 {#loss-example}
+
+<!-- path:step -->
 
 回到自行车和咖啡的两行两列表，先不加第三句。正例的 $yz=(+1)\times2$，负例的 $yz=(-1)\times(-2)$，都等于 2。四项各是 $\log(1+e^{-2})\approx0.1269$，所以 $L=4\log(1+e^{-2})/2\approx0.2539$。下面只用 Python 标准库，改写了 softplus，避免直接算 `exp(1000)`：
 
@@ -121,6 +129,8 @@ $$\ell=\log(1+e^z)-tz,\qquad \frac{\partial\ell}{\partial z}=\sigma(z)-t.$$
 
 ## 更容易分块，不等于负例免费 {#distributed}
 
+<!-- path:optional -->
+
 猫图配猫描述的损失可以先算，不用等自行车描述传过来凑齐 softmax 分母。等它到了，再把对应的负例损失加上。这就是逐对计算方便分块的原因。
 
 假设把 128 对图文均分给 4 个数据并行进程（rank），每个进程拿到 32 对。只在本地算，每张图有 31 个负例。要算全 127 个，还需要另外 96 条文字的信息。在哪里算、怎样交换向量和回传梯度，仍要安排。累积 4 次本地梯度补不出跨批次的配对。
@@ -128,6 +138,8 @@ $$\ell=\log(1+e^z)-tz,\qquad \frac{\partial\ell}{\partial z}=\sigma(z)-t.$$
 把同一批配对分块算，可以省显存而不改目标。删掉负例或改变正负比例，就换了训练目标。扩大候选池也可能带来更多假负例。
 
 ## SigLIP 2 多了什么 {#siglip2}
+
+<!-- path:step -->
 
 给整张图配上“一辆自行车”，并不要求模型指出车轮在哪里。[SigLIP 2 论文](https://arxiv.org/html/2502.14786v1)在逐对损失之外扩展了多语言数据，引入图像描述生成等任务。标准版还用自蒸馏和掩码预测改善局部特征。为了适应不同尺寸，论文另做了尽量保留宽高比的 NaFlex 版，没有采用这两个额外训练目标。
 
@@ -142,6 +154,8 @@ $$\ell=\log(1+e^z)-tz,\qquad \frac{\partial\ell}{\partial z}=\sigma(z)-t.$$
 用权重配套的预处理器（processor）。固定尺寸版和 NaFlex 的输入处理不能随意互换，也别照搬 CLIP 的缩放、归一化和分词配置。具体型号可查[官方模型发布说明](https://google-research.github.io/big_vision/big_vision/configs/proj/image_text/README_siglip2.html)和 [Transformers 的 SigLIP2 接口](https://huggingface.co/docs/transformers/en/model_doc/siglip2)。
 
 ## 检索和 VLM，接的是不同输出 {#downstream}
+
+<!-- path:step -->
 
 搜“一辆自行车”，通常拿整句的向量和整张图的向量比。候选离线编码，查询在线编码，再做近似最近邻检索（ANN）或精确打分。换了编码器，新查询向量通常不能和旧图库向量混用，要计划好重建索引和切换的时机。
 

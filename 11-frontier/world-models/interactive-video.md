@@ -10,6 +10,8 @@
 
 ## 从“生成一段”到“按一下出一帧”
 
+<!-- path:step -->
+
 离线视频生成器拿到完整提示，一次交付整段视频；交付之前，任何一帧都还可以改。交互式模型必须先把第 $t$ 帧交给玩家，然后才知道玩家下一步按什么。所以它只能以“过去的画面 + 到目前为止的动作”为条件生成下一帧，这就是因果（causal）生成。
 
 用本系列的例子（教学设定）：机械臂正把杯子推向桌边。离线生成时，“推 2 厘米”和“推 5 厘米”是两条提示，得到两段互不相干的视频。交互时，前 10 帧完全一样，到第 11 帧玩家才决定继续推还是停下；模型生成前 10 帧时，不能“偷看”这个决定。
@@ -29,6 +31,8 @@
 
 ## 延迟预算：24 fps 时每帧约 42 毫秒
 
+<!-- path:step -->
+
 先算一笔账。设目标帧率为 fps，生成一帧要跑 $K$ 个采样步（diffusion 去噪步或 MaskGIT 解码步），则：
 
 $$
@@ -44,6 +48,8 @@ $$
 硬件要和数字写在一起。以下帧率都是发布方自己报告的：Matrix-Game 2.0 在一张 H100 上 25 FPS；[Matrix-Game 3.0](https://arxiv.org/abs/2604.08995) 的 720p、40 FPS 用了 8 张 GPU 跑 DiT、再加 1 张跑 VAE（论文 §3.4）；[Waypoint-1.5-1B 模型卡](https://huggingface.co/Overworld/Waypoint-1.5-1B)写的是一张 RTX 5090 上 720p、56 FPS；[Dreamer 4](https://arxiv.org/abs/2509.24527) 论文表 1 是一张 H100 上 640×360、21 FPS。分辨率和 GPU 数都不同，不能直接排名次。
 
 ## Genie 的配方：没有动作标签，也能学会“按键”
+
+<!-- path:step -->
 
 网上有海量游戏视频，却几乎没有记录玩家按了什么键。[Genie](https://arxiv.org/abs/2402.15391)（Google DeepMind，2024-02，ICML 2024 Best Paper）的做法是：从相邻两帧的变化里，自己学出一套离散“动作”。论文 §2.1 把模型分成 3 部分，都由时空（ST）Transformer 块搭成：
 
@@ -95,6 +101,8 @@ $\hat x_t$ 用从真实视频推出的 latent action 生成，$\hat x'_t$ 用随
 
 ## 从 Genie 到 Genie 3，以及同期的其他系统
 
+<!-- path:optional -->
+
 | 日期 | 系统（机构） | 发布方公开的内容 |
 | --- | --- | --- |
 | 2024-08 | [GameNGen](https://arxiv.org/abs/2408.14837)（Google） | 把 Stable Diffusion v1.4 微调成实时 DOOM 引擎，一张 TPU 上 20 FPS |
@@ -123,6 +131,8 @@ Google DeepMind 的 Genie 3 博客（2025-08-05）说：每一帧都以不断变
 
 ## 看演示时先问这几件事
 
+<!-- path:optional -->
+
 | 先问什么 | 为什么 | 本篇里的例子 |
 | --- | --- | --- |
 | 帧率和分辨率在什么硬件上测？ | 8+1 张 GPU 和一张消费级显卡不是一回事 | Matrix-Game 3.0 的 40 FPS 用 8+1 张 GPU；Waypoint-1.5-1B 写明 RTX 5090 |
@@ -133,6 +143,8 @@ Google DeepMind 的 Genie 3 博客（2025-08-05）说：每一帧都以不断变
 | 开放到什么程度？ | 只有视频的演示，别人无法复现和测试 | Genie 3 无论文、无 API；Matrix-Game、Waypoint、HY-WorldPlay 开放权重 |
 
 ## 局限：记忆、物理和漂移
+
+<!-- path:step -->
 
 **记忆。** 公开的数字在变长，但都不长：Genie 1 记 16 帧；Genie 2 约一分钟；Google DeepMind 称 Genie 3 能回忆约一分钟前的画面细节、几分钟内保持一致；Dreamer 4 的上下文是 9.6 秒。2026 年几个基准把问题问得更细：
 

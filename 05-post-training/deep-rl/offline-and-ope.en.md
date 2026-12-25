@@ -8,11 +8,15 @@ Having a replay buffer does not make a method offline RL. Online off-policy lear
 
 ## Check support before choosing an algorithm
 
+<!-- path:step -->
+
 Suppose logs at some state $s$ contain only a conservative action, never an aggressive one. A Q-network can assign the aggressive action a high value, and the Bellman maximum can propagate that value backward. This is not evidence of a better policy; the estimate is untested.
 
 More data from the same distribution can reduce estimation variance within covered regions. But repeating the same behavior a million times does not reveal the outcome of an action that behavior never takes. This is a support problem: the target policy needs states or actions outside the behavior distribution's support. An action missing from finite logs need not have zero probability under the behavior policy, but low probabilities and sparse samples can still make estimates unreliable. Also ask whether observations omit variables affecting both action choice and outcomes.
 
 ## OPE evaluates without deploying
+
+<!-- path:step -->
 
 Off-policy evaluation assesses a fixed policy; offline RL learns one. Basic trajectory importance sampling gives:
 
@@ -35,11 +39,15 @@ $$
 {\rm ESS}=\frac{(\sum_iw_i)^2}{\sum_iw_i^2}.
 $$
 
+<!-- path:result -->
+
 With 3 trajectory weights $[1,1,8]$, ESS is approximately 1.52, not 3. It warns that a few trajectories may dominate. It does not establish unbiasedness or absence of hidden confounding.
 
 Multiplying every weight by the same positive constant leaves ESS unchanged. Divide by the maximum before sums and squares to avoid overflow or squared-weight underflow. Starting from log-weights, subtract their largest finite value before exponentiation; rescaling cannot recover weights that have already overflowed to infinity or all underflowed to zero. If all weights are genuinely zero, ESS and SNIS are undefined, not valid zero-score estimates. This fixes numerical evaluation, not missing behavioral coverage.
 
 ## Calculate weights in a two-action bandit first
+
+<!-- path:step -->
 
 Left and right have fixed rewards 1 and 3. The logging policy chooses them with probabilities 90% and 10%; the target policy chooses each with 50%. Suppose 100 logged observations contain exactly 90 left and 10 right actions:
 
@@ -48,11 +56,15 @@ Left and right have fixed rewards 1 and 3. The logging policy chooses them with 
 | Left | 90 | 1 | $0.5/0.9$ | 50 |
 | Right | 10 | 3 | $0.5/0.1=5$ | 150 |
 
+<!-- path:result -->
+
 The raw mean is 1.2. IS gives $(50+150)/100=2$, the target policy’s true expectation. Right’s reward did not change; ten observations now represent its greater target-policy frequency. These are convenient expected counts; actual finite logs fluctuate.
 
 If the logging policy never goes right, there is no right-action feedback. Adding a small constant to the denominator cannot invent those observations. In multistep settings the ratios multiply, and one rare trajectory may dominate the estimate. Inspect support and weight distributions first. How to multiply fewer ratios, and how a value model can cancel noise, is in [per-decision weights and doubly robust estimation](ope-estimators.en.md).
 
 ## Stitching does not require copying a complete demonstration {#stitching-and-trajectory-support}
+
+<!-- path:step -->
 
 Offline RL need not select the best complete episode in the logs. [COG (Singh et al., 2020), §4](https://arxiv.org/abs/2010.14500) shows how Bellman updates connect behaviors from different datasets. Consider an original fully observed two-step MDP: from initial state $S$, both a direct route and a detour reach $M$ in one step, with rewards 0 and $-2$. At $M$, collecting pays 5 and quitting pays 0; either ends the episode. Dynamics and rewards are deterministic, $\gamma=1$, and state includes time.
 
@@ -78,6 +90,8 @@ Under the stipulated deterministic Markov structure, tabular FQE for that fixed 
 
 ## Staying in support is not matching action frequencies {#support-versus-policy-distance}
 
+<!-- path:optional -->
+
 [BEAR (Kumar et al., 2019), §4](https://arxiv.org/abs/1906.00949) distinguishes constraints on policy distributions from restrictions on action support. Take a bandit with two well-observed actions: the good action pays 4 and the bad one pays 0. Behavior probabilities are $(0.1,0.9)$. Always choosing the good action stays within support, but:
 
 $$
@@ -87,6 +101,8 @@ $$
 A hard constraint $D_{\rm KL}(\pi\|\mu)\le0.1$ excludes this fully supported policy. Conversely, nonzero probability does not mean sufficient observations: rare actions can still have poor estimates. Support restrictions, density-ratio control, and small KL are different requirements. An estimated behavior model can also assign positive probability to genuinely unsupported actions.
 
 ## What CQL and IQL try to avoid
+
+<!-- path:step -->
 
 | Method | Central idea | Remaining dependence |
 | --- | --- | --- |
@@ -99,6 +115,8 @@ IQL's expectile value regression weights positive and negative residuals differe
 Conservatism alone is not a safety guarantee. Excessive conservatism may prevent improvements, and no algorithm can guarantee knowledge absent from the data.
 
 ## Write one step of conservative and in-data learning
+
+<!-- path:step -->
 
 A simplified discrete-action CQL penalty at a fixed state takes the form:
 
@@ -114,6 +132,8 @@ Then regress $Q(s,a)$ toward $r+\gamma V(s')$ and extract a policy through expon
 
 ## Can we estimate Q without trustworthy behavior probabilities?
 
+<!-- path:step -->
+
 Fitted Q Evaluation (FQE) fixes the policy $\pi$ being evaluated and repeatedly regresses toward:
 
 $$
@@ -125,6 +145,8 @@ Here $d=1$ means true task termination, giving $y=r$. A data-collection time lim
 Unlike FQI, it averages under a fixed policy rather than maximizing over actions. Estimate performance by averaging the fitted Q over initial states and policy actions. This avoids explicit trajectory weights but introduces approximation and extrapolation risks. Missing support does not disappear. Agreement between estimators sharing the same blind spot is not independent validation.
 
 ## Model-generated offline data are not new real-world evidence {#offline-model-pessimism}
+
+<!-- path:optional -->
 
 Training a model on fixed logs and generating many transitions does not remove extrapolation error. [MOPO (Yu et al., 2020), §§4.1–4.3](https://arxiv.org/abs/2005.13239) penalizes model rewards with $\tilde r(s,a)=r(s,a)-\lambda u(s,a)$. Its theory requires $u$ to upper-bound an appropriate model-distribution error, together with value-class and penalty-scale assumptions. Rewards must be known or reward-model error controlled separately. The practical uncertainty estimate is heuristic and does not automatically inherit that guarantee.
 
@@ -146,6 +168,8 @@ For the training loop in more detail, [offline model-based RL](offline-models.en
 The coefficient 10 comes from the terminal-value difference, not a universal tuning rule. Multiple steps additionally require discounting, visitation distributions, and error propagation. **A return lower bound is neither a safety constraint nor an automatic improvement over behavior.** MOPO's behavior-policy comparison still subtracts an uncertainty cost; strict improvement needs further evidence.
 
 ## A useful evaluation order
+
+<!-- path:step -->
 
 Start with time- or entity-separated train / validation / test splits to avoid trajectory leakage. Inspect behavioral support, weight tails, and effective sample size. Compare several OPE or model-based estimates and check ranking stability. Where permissible, follow with limited, controlled real validation.
 

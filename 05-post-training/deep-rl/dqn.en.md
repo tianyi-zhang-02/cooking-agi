@@ -10,6 +10,8 @@ In [one-step Q-learning](returns-and-td.en.md) we looked up action values in a t
 
 ## Turn a transition into a loss
 
+<!-- path:step -->
+
 Draw $(s,a,r,s',d)$ from replay. From $s$ the robot took action $a$ (make the delivery), earned $r=1$ and reached the station $s'$. The trip continues, so $d=0$. Only true termination sets $d=1$, not every reset.
 
 At $s$, the online network $Q_\theta$ predicts 3 for the delivery. At $s'$, the slower-moving **target network** $Q_{\bar\theta}$ gives $[2,6]$ for A (stop) and B (charge). Compared with the table's $[2,5]$, B is up one point. At $\gamma=0.9$ the target rises from 5.5 to $1+0.9\times6=6.4$. The squared error on this sample is $(3-6.4)^2=11.56$:
@@ -24,6 +26,8 @@ Here $\mathrm{stopgrad}$ holds 6.4 fixed. This semi-gradient update differentiat
 Random replay lets us reuse each trip and reduces the correlation between successive samples. The target network slows label drift. Neither guarantees convergence with a neural network.
 
 ## Double DQN separates selection from evaluation
+
+<!-- path:step -->
 
 The target network picked B and supplied its own estimate of 6 for B. If 6 was too high, that very error made B more likely to win. Double DQN lets the online network choose and the target network evaluate that choice:
 
@@ -47,6 +51,8 @@ At the same station $s'$, let the online estimates be $[5,4]$ and keep the targe
 Slide the online estimate from 5 to 3 and the choice switches to B. Without the true $Q^*$, a smaller target tells us nothing about accuracy. The networks' errors can still be correlated, and Double DQN can underestimate too.
 
 ## Inspect shapes and gradients in code
+
+<!-- path:optional -->
 
 The code keeps Double DQN's selection and evaluation rules but uses Smooth L1 (here, Huber loss with threshold 1) instead of squared error to limit the influence of large TD errors on gradients.
 
@@ -79,6 +85,8 @@ def double_dqn_loss(online, target, states, actions, rewards,
     return torch.nn.functional.smooth_l1_loss(prediction, expected)
 ```
 
+<!-- path:result -->
+
 For this single transition, pass `gamma=0.9` instead of the default 0.99. The first `gather` reads 3 for the recorded delivery. At the station, `argmax` picks A (index 0) and the second `gather` reads 2. So `expected` is 2.8. The absolute error is below 1, giving a loss of $\tfrac12(3-2.8)^2=0.02$.
 
 Assume a plain multilayer perceptron (MLP) on a single device with matching floating-point precision. The `states` tensor has shape `[batch, state_dim]`. The vectors `actions`, `rewards` and `terminated` all have shape `[batch]` and types int64, float and boolean, respectively. The checks reject `[batch, 1]` rewards: broadcasting against `[batch]` Q values would pair every reward with every prediction in a `[batch, batch]` table.
@@ -88,6 +96,8 @@ If the delivery ends the task, the target is just 1. The code skips terminal suc
 For dropout or BatchNorm, set the training or evaluation mode separately. `no_grad` isn't `eval()`, and excluding terminal rows can change BatchNorm statistics.
 
 ## Similar names, different changes
+
+<!-- path:optional -->
 
 | Change | What it changes | What it does not change |
 | --- | --- | --- |
@@ -99,6 +109,8 @@ Exploration often uses $\epsilon$-greedy. Random training actions collect inform
 
 ## Why does max turn zero-mean noise into overestimation?
 
+<!-- path:step -->
+
 Both actions have true value 0, with independent errors of +1 or −1, each equally likely:
 
 | Two errors | Maximum |
@@ -108,11 +120,15 @@ Both actions have true value 0, with independent errors of +1 or −1, each equa
 | +1, −1 | +1 |
 | +1, +1 | +1 |
 
+<!-- path:result -->
+
 Each action's error averages to zero. But the maximum is +1 in three rows, so its expectation is $(-1+1+1+1)/4=0.5$. Evaluating the chosen action with a fresh, independent set of zero-mean errors brings the expectation back to 0 in this example.
 
 Double DQN networks are not truly independent, so this explains motivation rather than proving unbiasedness. Frequent synchronization can correlate errors; infrequent synchronization can leave targets stale.
 
 ## Replay and target networks are slow in different ways
+
+<!-- path:step -->
 
 The replay buffer stores $(s,a,r,s')$ and the termination flag, not the 2.8 we computed last time. We recompute the label when we sample the delivery again. Shuffling old trips can't ensure coverage of states a new policy will visit.
 
@@ -129,6 +145,8 @@ We can copy the online parameters periodically or use a soft update $\bar\theta\
 Compare environment interactions and gradient updates, not just an hour of training. Otherwise more data and more computation are indistinguishable.
 
 ## Why off-policy multistep returns need extra care {#multistep-off-policy}
+
+<!-- path:optional -->
 
 One-step Q-learning doesn't need to know whether the robot actually charged. Given $(s_t,a_t)$ in the same MDP, the distribution of $r_t,s_{t+1}$ doesn't depend on which behavior policy recorded the trip. The max picks the next action. No probability ratio is needed for the current action. What changes with $n$ consecutive rewards from replay?
 
@@ -162,6 +180,8 @@ Here Retrace adds $\gamma c_1\delta_1^\pi$ to the one-step target. The residual 
 Before using n-step replay, specify consecutive-trajectory storage and boundaries, the target policy, whether behavior probabilities are available, and the correction or deliberate approximation being used. Double DQN changes selection and evaluation at the bootstrap endpoint; it does not correct the intermediate behavior distribution.
 
 ## Check these before tuning
+
+<!-- path:optional -->
 
 If loss falls but returns don't improve, try the arrival record before enlarging the network. Does marking it terminal give a target of 1? Is the target free of gradients? Does the first `gather` read the delivery action at departure rather than the choice at the station? Are you counting environment steps or gradient steps between copies?
 

@@ -10,6 +10,8 @@
 
 ## 先看版本之间到底变了什么
 
+<!-- path:step -->
+
 | 版本 | 关键问题 | 设计上的变化 |
 | --- | --- | --- |
 | Qwen-VL | 怎样把图像接进 Qwen | 256 个可学习 query 用 cross-attention 读取视觉特征 |
@@ -22,6 +24,8 @@
 <!-- paper-figure:qwen25vl-framework -->
 
 ## 固定 query 与动态 token 是两笔不同的账
+
+<!-- path:step -->
 
 Qwen-VL 的固定 query 可以把长视觉序列读成固定数量的向量。这不代表前面的视觉编码器也只处理 256 个 patch。[Qwen-VL §2](https://arxiv.org/html/2308.12966v3)
 
@@ -57,6 +61,8 @@ assert merged_image_tokens(560, 560) == 400
 
 ## M-RoPE：序号里要有哪几种关系
 
+<!-- path:step -->
+
 一段文字只需一维顺序；图像还需要行列；视频还需要时间。M-RoPE 给不同旋转通道分配时间、高度和宽度位置。[Qwen2-VL 架构说明](https://qwenlm.github.io/blog/qwen2-vl/)
 
 教学上，设图片从位置 7 开始，合并后的网格是 2 行 3 列：
@@ -76,13 +82,21 @@ assert merged_image_tokens(560, 560) == 400
 
 ## 窗口注意力省哪部分计算
 
-假设有 $N$ 个视觉 token，每个窗口最多 $w$ 个。单层全局 attention 有约 $N^2$ 个分数；固定窗口的一层约为 $Nw$。拿 $N=1024,w=64$ 举例，分别为 1,048,576 和 65,536。
+<!-- path:step -->
+
+假设有 $N$ 个视觉 token，每个窗口最多 $w$ 个。单层全局 attention 有约 $N^2$ 个分数；固定窗口的一层约为 $Nw$。
+
+<!-- path:result -->
+
+拿 $N=1024,w=64$ 举例，分别为 1,048,576 和 65,536。
 
 但是，Qwen2.5-VL 的视觉编码器仍保留少数全局 attention 层（它同时改用了 RMSNorm 和 SwiGLU，与语言模型对齐），所以不能把整个视觉编码器或整个 VLM 都称为线性复杂度。[官方视觉编码器说明](https://qwenlm.github.io/blog/qwen2.5-vl/)
 
 局部窗口适合保住细节，却不直接连接远处区域。全局层负责补这种交流；进入 LLM 后的视觉序列仍然要占 context 和 KV cache。
 
 ## DeepStack：不只是把更多 token 塞进第一层
+
+<!-- path:step -->
 
 Qwen3-VL 把 ViT 不同深度的特征，经各自 merger 加到 LLM 前几层的视觉位置上。它保留序列位置，通过残差相加补信息，而不是每层都再拼一份完整序列。[Qwen3-VL §2.2](https://arxiv.org/abs/2511.21631)
 
@@ -98,6 +112,8 @@ flowchart TD
 
 ## 2026：视觉能力也进入通用模型主线
 
+<!-- path:optional -->
+
 Qwen3.5 的公开模型卡把图文早期融合与混合语言主干放在一起介绍：视觉能力不再只看单独的 VL 型号，语言侧还结合 Gated DeltaNet 与 attention。这里以公开的 397B-A17B 型号为例，不把其配置推广到所有尺寸。[官方模型卡](https://huggingface.co/Qwen/Qwen3.5-397B-A17B)
 
 截至 2026-10，较新的 [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B)（模型卡标为 2026-08）把同样的思路放进一个 27B 的 dense 模型：它本身就是原生视觉语言模型，64 层按“3 层 Gated DeltaNet + 1 层 Gated Attention”循环排列，原生上下文 262,144 token。这也只是这一型号的配置；Qwen3.8 各型号的结构差别见 [Qwen 精读](../00-foundations/model-families/qwen.md#2026-qwen38)。
@@ -107,6 +123,8 @@ Qwen3.5 的公开模型卡把图文早期融合与混合语言主干放在一起
 所以，前面的 patch=14 和 merge=2 是 Qwen2 系列的算例，不是所有新版本的通用常数。换 checkpoint 时，从 processor 配置重新算输入预算；部署文档里的上下文上限也不等于每种视觉任务都能有效用满。
 
 ## 复现时把架构和数据分开比较
+
+<!-- path:optional -->
 
 要判断动态分辨率有没有用，先固定数据、输出长度和解码方式，再扫视觉预算；要判断 DeepStack 有没有用，尽量固定视觉编码器和训练预算。不要拿两个同时换过数据、模型尺寸和训练目标的 checkpoint，把全部差异归功于一个模块。
 

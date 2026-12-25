@@ -10,11 +10,15 @@ It learns a compact latent dynamics model and trains an actor-critic only on ima
 
 ## Dreamer spends its computation at training time
 
+<!-- path:step -->
+
 MPC in the [model-based RL note](../../05-post-training/deep-rl/model-based.en.md) searches an action sequence with the model at every decision. Dreamer takes the other route: the model "dreams" only during training, and at deployment actions are sampled straight from the actor. The DreamerV3 paper states that it acts without lookahead planning ([Hafner et al., DreamerV3](https://arxiv.org/abs/2301.04104), section "Critic learning"). It is the "Latent imagination" row in the table of the [planning note](../../05-post-training/deep-rl/planning-and-control.en.md).
 
 Origins: [PlaNet (2018)](https://arxiv.org/abs/1811.04551) introduced latent dynamics with both deterministic and stochastic parts and planned online in latent space; [Dreamer (2019)](https://arxiv.org/abs/1912.01603) dropped online planning and trained an actor-critic by backpropagating learned value estimates through imagined trajectories.
 
 ## RSSM: a deterministic memory plus a stochastic guess
+
+<!-- path:step -->
 
 Dreamer's world model is the RSSM (recurrent state-space model). Following Eq. (1) of the DreamerV3 paper:
 
@@ -39,6 +43,8 @@ The posterior/prior split is what makes "imagination" possible. During training 
 
 ## Training the world model: reconstruct, predict, pull together
 
+<!-- path:step -->
+
 The DreamerV3 world-model loss (Eq. 2–3), with $\phi$ denoting all world-model parameters:
 
 $$
@@ -62,6 +68,8 @@ $$
 Teaching numbers show the division of labour. If the KL at some step is 0.6 nat, both terms are clipped to the constant 1 and produce no gradient. At 2.3 nat the two KLs have the same value and differ only in where gradients flow: the dynamics term contributes $1\times2.3=2.3$, the representation term only $0.1\times2.3=0.23$, so "the prior chases the posterior" carries 10 times the weight of the reverse direction. The asymmetry comes from [DreamerV2](https://arxiv.org/abs/2010.02193)'s KL balancing: on the same KL, weight 0.8 for the prior direction and 0.2 for the posterior (§2.1), so that representations are not dragged toward a poorly trained prior.
 
 ## Training the actor and critic in imagination
+
+<!-- path:step -->
 
 The actor and critic see only model states $s_t=\{h_t,z_t\}$. Real sequences from the replay buffer are encoded into start states; then the actor picks actions, the prior predicts the next state, the heads predict reward and continuation, and the rollout runs for $T$ steps. The DreamerV3 text gives $T=16$ (the hyperparameter table lists 15), discount $\gamma=0.997$ and $\lambda=0.95$.
 
@@ -90,6 +98,8 @@ The first term is a REINFORCE-style policy gradient: a positive advantage raises
 
 ## By hand: the λ-return of a 3-step imagined rollout
 
+<!-- path:step -->
+
 To keep the arithmetic easy, use $\gamma=0.9$ and $\lambda=0.5$; these are teaching values, not the paper's. The start state $s_0$ is a replayed real state: the cup is 6 cm from the edge and the arm is touching it. The actor pushes 1 cm per step and the model imagines 3 steps:
 
 | Imagined state | Predicted reward $r$ | Continue $c$ | Critic value $v$ | $R^\lambda$ |
@@ -106,6 +116,8 @@ Work backwards:
 - $R^\lambda_1=0+0.9\times(0.5\times0.6+0.5\times1.72)=0.9\times1.16=1.044$;
 - $R^\lambda_0=0+0.9\times(0.5\times0.5+0.5\times1.044)=0.9\times0.772\approx0.695$.
 
+<!-- path:result -->
+
 The advantage at the start is $0.695-0.6=0.095$, which is positive, so the actor slightly raises the probability of "push 1 cm". Here $S<1$, so the denominator is 1.
 
 <!-- widget:step-lambda-return -->
@@ -116,6 +128,8 @@ Change another to see a model error. Suppose the model wrongly predicts that the
 
 ## What DreamerV2 and V3 changed
 
+<!-- path:optional -->
+
 | Version | Main changes | Results reported by the authors |
 | --- | --- | --- |
 | [DreamerV2](https://arxiv.org/abs/2010.02193) (2020) | Stochastic latents switch from Gaussians to 32 categorical variables with 32 classes each; KL balancing | The first agent to reach human-level performance on 55 Atari tasks by learning behaviours entirely inside a separately trained world model; 200M environment steps in under 10 days on a single V100 |
@@ -124,6 +138,8 @@ Change another to see a model error. Suppose the model wrongly predicts that the
 Most of these changes serve one goal, running without tuning: reward scales can differ by orders of magnitude, so targets are compressed with $\operatorname{symlog}(x)=\operatorname{sign}(x)\ln(|x|+1)$; the 1% uniform mixture keeps categoricals from ever becoming deterministic, so the KL does not spike. The paper's compute comparison is VPT using 720 V100 GPUs for 9 days to get diamonds versus DreamerV3 using a single GPU for 9 days; but DreamerV3 uses the MineRL competition action space, which includes abstract crafting actions.
 
 ## Dreamer 4: a video world model and offline data only
+
+<!-- path:step -->
 
 Google DeepMind's [Dreamer 4](https://arxiv.org/abs/2509.24527) (Hafner, Yan, Lillicrap, 2025-09) keeps training in imagination but replaces the RSSM with a scalable video world model; Appendix F says the RSSM is light at inference but hard to scale to diverse data.
 
@@ -138,6 +154,8 @@ The paper also reports (Table 1): 640×360, 9.6 s of context and 21 FPS on one H
 
 ## What 0.7% does and does not mean
 
+<!-- path:optional -->
+
 The main result (§4.1, Figure 3) is evaluated in the real Minecraft: 60-minute episodes, random worlds, empty inventory, 1000 episodes. Milestones up to the stone pickaxe succeed over 90% of the time, the iron pickaxe 29%, diamonds 0.7%, which is about 7 episodes out of 1000. For reference, the paper says experienced human players need 20 minutes and about 24,000 keyboard and mouse actions on average to get a diamond; among the other offline baselines, VPT (finetuned) gets as far as sticks (53%), and a VLA built on Gemma 3 as far as the iron pickaxe (11%).
 
 | What the number shows | What the number does not show |
@@ -150,6 +168,8 @@ The main result (§4.1, Figure 3) is evaluated in the real Minecraft: 60-minute 
 The paper states that training used 256 to 1024 TPU-v5p chips but gives no training time or total compute, so "less data" cannot be converted directly into "cheaper".
 
 ## Side by side with MuZero and MPC
+
+<!-- path:optional -->
 
 [MuZero](https://arxiv.org/abs/1911.08265) has 3 functions: representation $s^0=h_\theta(o_1,\dots,o_t)$, dynamics $r^k,s^k=g_\theta(s^{k-1},a^k)$, prediction $p^k,v^k=f_\theta(s^k)$. Its loss asks only for reward, value and the policy produced by MCTS, and the paper stresses that hidden states need not correspond to any environment state. In the cup example, MuZero's model need not know where the cup is, as long as it guesses well how much "push 5 cm" is worth.
 
@@ -164,6 +184,8 @@ These approaches emphasise different training targets: Dreamer reconstructs its 
 
 ## What to check when you read a Dreamer-style result
 
+<!-- path:optional -->
+
 | Check | Why it matters | Example from this note |
 | --- | --- | --- |
 | Real interaction or data volume | "Saves data" needs an explicit baseline | DreamerV3: 100M environment steps in Minecraft; Dreamer 4: 2,541 hours of offline recordings |
@@ -174,6 +196,8 @@ These approaches emphasise different training targets: Dreamer reconstructs its 
 | Compute | Less interaction is not the same as cheaper | V3: a single GPU, 9 days; Dreamer 4: chip count given, duration not |
 
 ## Limits
+
+<!-- path:optional -->
 
 - **Errors snowball.** The longer the imagination, the more it relies on the model; the compounding-error bound in the [model-based note](../../05-post-training/deep-rl/model-based.en.md) applies here too. Dreamer keeps imagination short and lets the critic cover the rest, at the price that distant returns depend entirely on the critic being accurate.
 - **The policy exploits the model's flaws.** [Ha and Schmidhuber (2018)](https://arxiv.org/abs/1803.10122) found that their VizDoom agent learned an adversarial policy that stopped the monsters in the "dream" from firing; raising the sampling temperature $\tau$ to make the dream harder to predict made it harder to exploit (§4.5, Table 2): at $\tau=0.10$ the dream score was 2086 but the real score only 193; transfer was best at $\tau=1.15$, with a real score of 1092 ± 556.

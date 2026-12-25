@@ -10,6 +10,8 @@ A sparse autoencoder (SAE) writes an activation as a weighted sum of a few dicti
 
 ## The objective: reconstruction plus sparsity
 
+<!-- path:step -->
+
 [The previous note](features-and-superposition.en.md) argued that if features are directions in superposition, you have to go and find them. An SAE is an approximation to dictionary learning: a very wide autoencoder with one hidden layer that must reconstruct its input while keeping most of the hidden layer at zero. This is the form Anthropic uses in [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html):
 
 $$
@@ -31,6 +33,8 @@ $x\in\mathbb R^d$ is an activation somewhere in the model, $f(x)\in\mathbb R^F$ 
 
 ## By hand: one 2-D activation, three dictionary directions (a teaching example)
 
+<!-- path:step -->
+
 Take $d=2$ and a dictionary of three unit directions: $d_1=(1,0)$, $d_2=(0,1)$, $d_3=(1,1)/\sqrt2\approx(0.707,0.707)$. The activation is $x=(1,1)$. To see the objective itself, we solve directly for the best non-negative coefficients rather than going through an encoder:
 
 $$
@@ -38,6 +42,8 @@ $$
 $$
 
 With $\lambda=0$ there are infinitely many solutions: $(1,1,0)$, $(0,0,\sqrt2)$ and any mixture of the two all reconstruct $x$ exactly. Reconstruction alone cannot pick out which of them is "the" feature.
+
+<!-- path:result -->
 
 Adding L1 changes that. For an exact reconstruction, using only $d_3$ costs $\sqrt2\approx1.414$ in L1, while $d_1+d_2$ costs 2.
 
@@ -52,7 +58,11 @@ With $d_1$ and $d_2$, move a distance $b$ along each axis. The loss is $2(1-b)^2
 | 1.0 | $d_3$ only | $a=0.914$ | (0.646, 0.646) | 0.25 | 0.914 | **1.164** |
 | 1.0 | $d_1+d_2$ | $b=0.5$ | (0.5, 0.5) | 0.5 | 1.0 | 1.5 |
 
-At both values of $\lambda$, using only $d_3$ wins (the KKT conditions confirm it is the global optimum). Three things can be read off the table:
+<!-- path:result -->
+
+At both values of $\lambda$, using only $d_3$ wins (the KKT conditions confirm it is the global optimum).
+
+Three things can be read off the table:
 
 - **L1 prefers few directions that point "straight at" the data.** If the data were really two independent features that often co-occur, an SAE might learn one merged direction instead of the two atomic features.
 - **Shrinkage.** Without the penalty, the coefficient on $d_3$ should be $\sqrt2\approx1.414$. At $\lambda=0.1$ it loses 0.05; at $\lambda=1.0$ only 0.914 is left. The squared reconstruction error is 0.25, or 12.5% of $\|x\|^2=2$, giving $1-\|x-\hat x\|^2/\|x\|^2=87.5\%$. This is the complement of relative squared error, not a claim that the reconstructed vector retains 87.5% of the energy. For $\lambda\ge2\sqrt2\approx2.83$ the optimum is all zeros and nothing fires.
@@ -63,6 +73,8 @@ A real SAE does not optimise the coefficients separately for each input. It comp
 <!-- paper-figure:jumprelu-toy -->
 
 ## Dead latents, feature splitting, and absorption
+
+<!-- path:step -->
 
 **Does one zero make a dead latent?** For $x=(1,1)$, both positive values of $\lambda$ in the table favor $d_3$ alone. Both $d_1$ and $d_2$ have zero coefficients. Switch to $x=(1,0)$ and $\lambda=1$, though, and the optimum uses $d_1$ alone with a coefficient of 0.5. A single input can't tell us whether a feature ever fires.
 
@@ -75,6 +87,8 @@ A ReLU unit that stays inactive across the training set gets no gradient from th
 **Change the seed and the features change.** [Paulo & Belrose (January 2025)](https://arxiv.org/abs/2501.16615) trained 131K-wide SAEs on an MLP of Llama 3 8B, changing only the random seed, and found only about 30% of features shared; TopK SAEs depend on the seed more than L1 ones. The authors conclude that the features an SAE finds should be viewed as "a pragmatically useful decomposition of activation space, rather than an exhaustive and universal list …" of the features the model uses.
 
 ## How features get labels: automated interpretation and its limits
+
+<!-- path:step -->
 
 Millions of features cannot be inspected by hand, so models are used to label models. The pipeline: collect the contexts where a feature fires most strongly, have an LLM write a one-sentence explanation, then score the explanation. [Bills et al. (OpenAI, May 2023)](https://openaipublic.blob.core.windows.net/neuron-explainer/paper/index.html) used GPT-4 to explain GPT-2 XL neurons and scored by simulation: another model predicts activations from the explanation alone, and the score is the Pearson correlation between predicted and true activations. [Paulo et al. (October 2024)](https://arxiv.org/abs/2410.13928) added several cheaper scoring methods, including intervention scoring.
 
@@ -90,6 +104,8 @@ That is why Anthropic's 2024 work did not stop at activation examples but also c
 
 ## Scaling: a few public numbers
 
+<!-- path:step -->
+
 | Work | Model and location | Dictionary size | Training data | Reported numbers |
 | --- | --- | --- | --- | --- |
 | Towards Monosemanticity (Anthropic, October 2023) | MLP of a one-layer Transformer, 512 neurons | 512 to 131,072 (1× to 256×) | 8 billion activation samples | Human and automated evaluations both find most features interpretable |
@@ -101,6 +117,8 @@ That is why Anthropic's 2024 work did not stop at activation examples but also c
 How to read these numbers: "variance explained" and "loss after substituting it into the model" are different things. OpenAI points out that measuring loss recovered against a baseline of zeroing the activations lets even poor SAEs score highly (their 16M SAE scores 98.2% that way), so they use "equivalent pretraining compute" instead. The 10% compares language-modelling loss after SAE substitution with the corresponding pretraining-compute level; it is not a parameter-count ratio and does not by itself determine an equivalent model's size. Anthropic itself writes that it is probably orders of magnitude short of "finding all the features", and that finding them all might take more compute than training the model.
 
 ## The 2025–2026 critiques: on downstream tasks
+
+<!-- path:step -->
 
 | Work | Task | Baselines compared | Result |
 | --- | --- | --- | --- |
@@ -115,6 +133,8 @@ SAEs have also proved useful, mostly in situations where you do not know what to
 In 2026 both views are heard: a preprint reports that with a supervised pipeline to select and label features, SAEs come close to the LoRA reference on AxBench ([Jørgensen & Hansen, May 2026](https://arxiv.org/abs/2605.31183)), while the Google DeepMind team's December 2025 [pragmatic agenda](https://www.alignmentforum.org/posts/StENzDcD3kpfGJssR/a-pragmatic-vision-for-interpretability) argues for trying prompting, steering and probing first and adding complexity only when they fall short. The practical conclusion: when you already know which concept you are after and have labels, try a linear probe or difference-in-means first; SAEs have the advantage when you do not know what to look for and need hypotheses to surface without supervision.
 
 ## Where it is heading: transcoders, cross-layer dictionaries, and natural-language readouts
+
+<!-- path:optional -->
 
 An SAE only reconstructs the activation at one place; it does not say how computation flows from one layer to the next. A [transcoder](https://arxiv.org/abs/2406.11944) instead predicts an MLP's output from its input; its authors report that on models of 120M, 410M and 1.4B parameters it is at least on par with SAEs on sparsity, faithfulness and interpretability. Anthropic's [crosscoder](https://transformer-circuits.pub/2024/crosscoders/index.html) (October 2024) lets one feature read and write across several layers and is also used to compare two models. Cross-layer transcoders are the basis of the attribution graphs in [note 3](circuits.en.md).
 

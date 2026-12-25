@@ -6,6 +6,8 @@
 
 ## Better at one task does not settle the rest {#alignment-changes-the-distribution-of-capability}
 
+<!-- path:step -->
+
 After fine-tuning, a model might follow a format better but refuse more harmless requests. It might instead improve at coding without material regressions elsewhere. Both require measurement; alignment does not imply either inevitable degradation or a free improvement.
 
 Alignment tax generally refers to performance regressions incurred while improving other objectives. Reduced diversity is one possible cost, not the entire definition.
@@ -13,6 +15,8 @@ Alignment tax generally refers to performance regressions incurred while improvi
 This chapter starts with possible changes, then works through the easily misread case of falling entropy. If you are investigating a training run, jump to [controlled comparisons](#entropy-diagnostics).
 
 ## Changes worth checking beyond the average score {#what-the-tax-looks-like}
+
+<!-- path:step -->
 
 **Reduced output diversity.** Repeated responses to the same prompt may become more alike. Distinguish wording, meaning, and genuinely different valid solutions rather than just counting distinct words.
 
@@ -23,6 +27,8 @@ This chapter starts with possible changes, then works through the easily misread
 **Over-refusal.** If data and rewards fail to distinguish harmful requests from superficially similar harmless ones, both may be refused. Test those harmless cases separately instead of treating every refusal as either a success or a failure.
 
 ## Falling entropy is not automatically collapse {#entropy-measurement}
+
+<!-- path:step -->
 
 A task has two possible answers, A and B. Their probabilities move from 0.5 each to 0.9 for A and 0.1 for B. The model is more certain. Whether that is a problem depends on A: a correct answer suggests learning; a wrong answer favored by the scorer suggests a different story.
 
@@ -36,7 +42,11 @@ p_v&=\pi(v\mid h).
 \end{aligned}
 $$
 
-The sum covers the vocabulary. Natural logarithms give units of nats. Two equally likely choices have entropy $\log2\approx0.693$; probabilities $(0.9,0.1)$ give about 0.325. **Entropy measures concentration, not the quality of what receives the probability.**
+The sum covers the vocabulary. Natural logarithms give units of nats.
+
+<!-- path:result -->
+
+Two equally likely choices have entropy $\log2\approx0.693$; probabilities $(0.9,0.1)$ give about 0.325. **Entropy measures concentration, not the quality of what receives the probability.**
 
 Concern about entropy collapse usually goes beyond a falling number: useful exploration may disappear too early, leaving additional attempts unable to find different valid solutions. Entropy, independent quality, and coverage under multiple attempts need to be considered together.
 
@@ -47,11 +57,17 @@ Concern about entropy collapse usually goes beyond a falling number: useful expl
 | Mean token entropy | Average local uncertainty across a set of prefixes | Its meaning depends on token/response weighting and masks |
 | Number of distinct answers or methods | Observed variation under a sampling budget | Different wording need not mean different methods; wrong answers can be diverse |
 
-Under $(0.9,0.1)$, A has surprisal about 0.105 and B about 2.303. Neither is 0.325. If tokens are sampled from a top-p-truncated distribution q but scored with the original model p, their mean negative log probability estimates cross-entropy, not p's own entropy.
+<!-- path:result -->
+
+Under $(0.9,0.1)$, A has surprisal about 0.105 and B about 2.303. Neither is 0.325.
+
+If tokens are sampled from a top-p-truncated distribution q but scored with the original model p, their mean negative log probability estimates cross-entropy, not p's own entropy.
 
 Aggregation matters too. A two-token response with mean entropy 1 and an eight-token response with mean entropy 0.1 give a response-weighted mean of 0.55, but a token-weighted mean of 0.28. If response lengths change, those curves can tell different stories. Exclude padding and keep the convention for valid EOS positions fixed.
 
 ## Entropy and reward hacking answer different questions {#entropy-versus-hacking}
+
+<!-- path:step -->
 
 Consider four deliberately simple policies. Each chooses between two outputs whose actual task success is known independently of the training scorer:
 
@@ -65,6 +81,8 @@ Consider four deliberately simple policies. Each chooses between two outputs who
 A flawed scorer could give every output full reward, making all four rows indistinguishable by training reward. A high-entropy policy can exploit several loopholes; a low-entropy policy can answer correctly and consistently. Raising entropy is not a substitute for repairing the reward. The [verifier example](verifiable-rewards.en.md#reward-entropy-example) makes this concrete.
 
 ## When does probability concentrate? {#why-this-is-close-to-inevitable}
+
+<!-- path:step -->
 
 Consider a deliberately simple objective: a prompt permits answers A and B with fixed rewards 1 and 0.8. Without other constraints, expected reward is $p\times1+(1-p)\times0.8$, so increasing A's probability always raises it.
 
@@ -101,11 +119,15 @@ At p=0.2, increasing the probability of the correct answer moves the distributio
 
 ## What can a paper's entropy curve establish? {#entropy-research}
 
+<!-- path:optional -->
+
 [The Entropy Mechanism of RL (2025, v1), §2–4](https://arxiv.org/html/2505.22617v1) studies early entropy reduction and performance plateaus on math and code tasks, and proposes Clip-Cov / KL-Cov. It also discusses differing behavior under other model and data settings. Its step counts and fitted relationship are not universal training laws.
 
 In that version's Eq. 14, KL-Cov uses the rollout old policy and current policy, not a fixed SFT Reference. Taking the absolute difference of selected-token log probabilities is not equivalent to KL either. An implementation needs explicit distributions, direction, sampling, and masks. See [KL estimation](rlhf/kl-estimators.en.md).
 
 ## Hold the comparison still before changing the algorithm {#entropy-diagnostics}
+
+<!-- path:step -->
 
 Keep a fixed set of prompts and prefixes. First compare checkpoints' full-vocabulary entropy at **those same prefixes**; then let each checkpoint generate and measure quality and exploration. The former isolates conditional-distribution changes more directly. The latter includes changes in which contexts the model visits. They should not be treated as the same curve.
 
@@ -123,11 +145,15 @@ The [teaching script](code/selection_and_entropy.py) checks the entropy values, 
 
 ## Once you see a regression, investigate its source {#but-its-a-trade-not-a-pure-loss}
 
+<!-- path:step -->
+
 Some experiments observe better task generalization alongside lower output diversity. That does not make one a necessary price for the other in every run. [InstructGPT](https://arxiv.org/abs/2203.02155) also reports ways to mitigate some benchmark regressions by changing the training procedure.
 
 For your task, ask whether a regression repeats, whom it affects, and whether it persists after changing data mixtures, regularization, or decoding. Those comparisons help distinguish fixable implementation choices from more persistent objective conflicts.
 
 ## Succeeding once versus succeeding with several attempts {#how-to-measure-it-no-single-score-will-show-you}
+
+<!-- path:step -->
 
 For independent samples on one task with success probability $p$, the probability of at least one success is $1-(1-p)^k$. For that fixed task and sampling distribution, increasing $p$ increases both quantities.
 
@@ -144,6 +170,8 @@ If dataset-average pass@1 rises while average pass@k falls, it does not directly
 Each measure answers a different question. Applications that can try several times especially need to compare coverage of valid solutions with the cost per attempt.
 
 ## One practical recommendation {#one-practical-recommendation}
+
+<!-- path:step -->
 
 Before training starts, measure all of the above on this stage's starting model (the base model or the previous stage's checkpoint) and **save it as a baseline.**
 

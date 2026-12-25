@@ -4,6 +4,8 @@
 
 ## First, put the model back into the full system
 
+<!-- path:step -->
+
 An AI system's result depends on more than its model. Data, retrieved memories, evidence, and tools all affect what it does. Improving the result means examining those parts together, rather than only trying a larger model.
 
 ## Where to start {#reading-route}
@@ -23,6 +25,8 @@ For prefill, decode, GPUs, and training frameworks, use the [MLSys / LLMsys guid
 
 ## Which stages one request really passes through
 
+<!-- path:step -->
+
 Suppose a travel agent books the user a flight on the wrong date.
 
 “The model got it wrong” is only the most superficial description. The real cause may be that:
@@ -37,6 +41,8 @@ If you look only at the final answer, you may fix the wrong part of the system.
 
 ## Agree on what completion means {#task-success}
 
+<!-- path:step -->
+
 For a booking, HTTP 200, an assistant saying “booked,” and a correct confirmed order are different outcomes. Define a good event before measuring it: for example, a confirmed order returned within the allowed time, with the date, passenger, and amount matching the approved action. Record refusals, user cancellations, and pending approvals separately rather than folding them into one success rate.
 
 A service-level indicator (SLI) measures delivery; a service-level objective (SLO) sets its target. [Google's SRE chapter on SLOs](https://sre.google/workbook/implementing-slos/) starts with outcomes that matter to users and then specifies how to measure them. For an AI product, distinguish a successful response from a correct task result.
@@ -49,11 +55,17 @@ Here is a simpler order-status example with entirely assumed numbers. All 10,000
 | Content verified as correct | 9,400 | 94% |
 | Correct and completed within 6 seconds | 9,100 | 91% |
 
-The response metric is 98%, but the agreed task metric is 91%. With an illustrative 95% target, the error budget is `10,000 × 5% = 500` missed targets. There were 900, consuming 1.8 times that budget. This is not a recommended booking target or permission for unauthorized actions or duplicate charges: check safety constraints separately, not as something a good average can offset.
+<!-- path:result -->
+
+The response metric is 98%, but the agreed task metric is 91%. With an illustrative 95% target, the error budget is `10,000 × 5% = 500` missed targets. There were 900, consuming 1.8 times that budget.
+
+This is not a recommended booking target or permission for unauthorized actions or duplicate charges: check safety constraints separately, not as something a good average can offset.
 
 Correctness may also be unknown when the request finishes. Report pending outcomes and measurement coverage; do not count them as successes or choose a flattering denominator from known results alone. Break results down by language, task, and latency to see whether particular users consistently fare worse.
 
 ## Walk through it end to end
+
+<!-- path:step -->
 
 <figure class="worked-update" id="travel-request-flow" lang="en">
 <figcaption>“Leave on Friday instead” passes through three stages</figcaption>
@@ -97,6 +109,8 @@ What really has to be checked is whether the task was completed, whether the ext
 Rules, executors, LLM judges, human review, and online metrics together form the evidence. Failure cases also have to flow back as new tests, data, or policy updates.
 
 ## Example: a support agent that can look up orders and issue refunds
+
+<!-- path:optional -->
 
 This kind of system cannot stop at generating natural language. It reads constantly
 changing business facts and may execute actions with side effects:
@@ -146,6 +160,8 @@ repeat-contact rate all together. Fluent wording is only one part of the result.
 
 ## A more reliable evaluation stack
 
+<!-- path:optional -->
+
 <span id="when-using-an-llm-judge"></span>
 
 [The evaluation stack](../07-evaluation/evaluation-stack.en.md#check-methods) compares deterministic rules, references or executors, LLM judges, human review, and online metrics in one table. It explains what each method can establish and where it falls short. If a rule can check a condition exactly, use it rather than asking a model to guess.
@@ -153,6 +169,8 @@ repeat-contact rate all together. Fluent wording is only one part of the result.
 When model scoring is needed, define the criterion first, then choose between scoring one output and comparing two. For pairwise comparisons, swap the display order and allow a tie or “both bad”; see [LLM judge output formats](../07-evaluation/llm-as-a-judge/scoring.en.md). For calibration against human labels and agreement checks by slice, see [LLM-as-a-judge](../07-evaluation/llm-as-a-judge/README.en.md).
 
 ## Why look at the full chain
+
+<!-- path:step -->
 
 Errors in the system propagate downstream:
 
@@ -169,6 +187,8 @@ The model may be entirely reasonable given its own inputs, and the system as a w
 
 ## When analyzing a problem, I first write down these nine questions
 
+<!-- path:optional -->
+
 ```text
 Goal        What are we really trying to improve?
 User        Improve it for whom? Is any group hidden by the average?
@@ -184,6 +204,8 @@ Tradeoff    What improves, and what might it hurt?
 These questions help avoid fixing only the most visible symptom; they need not complicate a simple problem. You do not have to master every layer, but keep the full system in view when working deeply on one part.
 
 ## Two modules that help the system keep improving
+
+<!-- path:optional -->
 
 ### Agent Observability: first, see what happened
 

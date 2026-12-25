@@ -6,6 +6,8 @@
 
 ## 从普通 residual 开始
 
+<!-- path:step -->
+
 普通残差层写成 $h_{l+1}=h_l+f_l(h_l)$。逐层展开，后面的表示包含 embedding 与各层更新的累加。这条直连通路让信息和梯度容易穿过很多层，但这些更新进入总和时的系数都固定为 1。
 
 Attention Residuals 对之前的深度表示做加权。用 $v_i$ 表示 embedding 或某个前层输出，省略 batch 与 token 维度：
@@ -26,6 +28,10 @@ $w_l$ 是这一层学习到的 pseudo-query，不是当前 token 另做的一次
 ```
 
 ## 两路信息怎样合并？
+
+<!-- path:step -->
+
+<!-- path:result -->
 
 只看标量 value，假设两路是 2 和 10，得到的 scores 是 0 与 $\log 3$。softmax 权重是 1/4 和 3/4，结果为 8。普通求和是 12；简单平均是 6。
 
@@ -51,6 +57,8 @@ assert math.isclose(depth_mix([1000, 1000 + math.log(3)], [2, 10]), 8)
 
 ## 为什么还要分 Block？
 
+<!-- path:step -->
+
 每层都保存、读取全部前层输出，会增加深度方向的访存。Block AttnRes 把多个连续子层分组：组内仍累加更新，跨组才做 attention。可见的条目包括 embedding、已完成的 block 表示，以及当前 block 已累积的部分；不是等一个 block 全结束，前面的更新才生效。
 
 这里的 block 是**深度分组**，不是一段连续文本。论文把 attention 与 MLP 当作不同子层计数；比较层数时要对齐口径。
@@ -71,7 +79,11 @@ assert math.isclose(depth_mix([1000, 1000 + math.log(3)], [2, 10]), 8)
 
 ## 分组后，为什么不能平均几个局部输出？
 
+<!-- path:optional -->
+
 把候选来源分批处理，可以减少中间存储。但每批的 softmax 分母不同，不能平均已经归一化的输出。
+
+<!-- path:result -->
 
 例如第一批只有 value 0，第二批有 3 个 value 4，所有 score 都是 0。两批局部输出为 0 与 4，简单平均得 2；正确全局输出是 3，因为第二批的总权重是第一批的 3 倍。
 
@@ -80,6 +92,8 @@ assert math.isclose(depth_mix([1000, 1000 + math.log(3)], [2, 10]), 8)
 <!-- widget:step-depth-merge -->
 
 ## 应该怎样评估？
+
+<!-- path:optional -->
 
 先做数值检查：全量混合与分批混合一致；改变未来 token 不影响前缀；block 边界前后没有漏加、重加当前部分和。关闭随机性后再比较，别把 dropout 当成实现误差。
 

@@ -8,6 +8,8 @@ Why does a single line, `Z = X @ W`, lead to saved activations, backward computa
 
 ## A forward pass combines input features {#forward}
 
+<!-- path:step -->
+
 Let each row be one input. Leave out the bias for now:
 
 $$
@@ -29,6 +31,8 @@ W is the identity matrix, so this example preserves the input. Learned weights g
 
 ## The loss specifies what should change {#loss}
 
+<!-- path:step -->
+
 Choose a target `T=[[0,1]]` and a teaching loss:
 
 $$L=\frac12\sum_{b,o}(Z_{bo}-T_{bo})^2.$$
@@ -42,6 +46,8 @@ $$G=\frac{\partial L}{\partial Z}=Z-T=[[1,1]].$$
 G has the same shape as Z. Each component gives the local rate at which the loss changes when that output changes slightly. It does not prescribe a replacement value for the output. A different loss changes how G is calculated; the linear layer's backward rules below remain the same.
 
 ## Why is the weight gradient X transpose times G? {#backward}
+
+<!-- path:step -->
 
 Consider `W[i,o]`. It affects output o for every input row. Its effect on row b is multiplied by `X[b,i]`. Add the contributions:
 
@@ -82,6 +88,8 @@ Here W is the identity, so dX is also `[[1,1]]`. It measures the loss's sensitiv
 
 ## Computing a gradient does not update a parameter {#update}
 
+<!-- path:step -->
+
 Take a simple SGD step with learning rate 0.1:
 
 $$W_{\mathrm{new}}=W-0.1\frac{\partial L}{\partial W}.$$
@@ -93,7 +101,11 @@ W_new = [[ 0.9, -0.1],      X @ W_new = [[0.5, 1.5]]
          [-0.2,  0.8]]      New loss = 0.25
 ```
 
-The loss falls from 1 to 0.25 for this input, parameter value, and learning rate. This one step does not establish convergence for arbitrary rates or demonstrate LLM training quality.
+<!-- path:result -->
+
+The loss falls from 1 to 0.25 for this input, parameter value, and learning rate.
+
+This one step does not establish convergence for arbitrary rates or demonstrate LLM training quality.
 
 Compare the hand calculation with PyTorch autograd:
 
@@ -121,6 +133,8 @@ torch.testing.assert_close(new_loss, torch.tensor(0.25, dtype=torch.float64))
 
 ## Where does memory enter the formula? {#memory}
 
+<!-- path:step -->
+
 In an intermediate layer, X is usually an activation produced by earlier computation. Since `dW=XᵀG` needs the forward input X during backward, the system must arrange for those values to be available. It can:
 
 - Keep them until backward needs them, using memory capacity.
@@ -132,6 +146,8 @@ Which tensors you need to keep depends on the operator, the gradients you want, 
 Activations are only one part of training memory. Parameters, gradients, optimizer state, and temporary buffers also matter. Inference usually avoids this training backward graph and optimizer state, but autoregressive generation keeps KV caches and engine buffers. Account for the two workloads separately; continue with [precision and memory](precision-and-memory.en.md).
 
 ## Why do multiple GPUs combine gradients? {#distributed}
+
+<!-- path:step -->
 
 Split the input rows between two GPUs, initially using the same W:
 
@@ -148,6 +164,8 @@ Add a second sample to our example and give one to each GPU, both starting from 
 | --- | --- | --- | --- | --- |
 | Rank 0 | [1, 2] | [0, 1] | [1, 1] | [[1, 1], [2, 2]] |
 | Rank 1 | [0, 1] | [1, 0] | [−1, 1] | [[0, 0], [−1, 1]] |
+
+<!-- path:result -->
 
 Adding the gradients gives dW = `[[1,1],[1,3]]`. Contributions partly cancel in the first column and reinforce each other in the second. With the summed loss and learning rate 0.1, the update reduces total loss from 2 to 1.14. The accompanying script reproduces this as its second case.
 

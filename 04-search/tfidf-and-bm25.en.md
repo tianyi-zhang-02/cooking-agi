@@ -19,7 +19,9 @@ Before the formula, consider two changes. Repeating `cache` 20 times should not 
 
 The next four notes, about `cache error`, let us vary what we just held constant: how often a term occurs and how long each document is. To tune a search system of your own, skip to the [parameter comparison](#parameter-choice) or the [implementation](#implementation).
 
-## 1. Occurrences in one document versus documents containing a term
+## Occurrences in one document versus documents containing a term {#1-occurrences-in-one-document-versus-documents-containing-a-term}
+
+<!-- path:step -->
 
 The query is `cache error`. To make every step checkable, use these already-tokenized documents and ignore order, punctuation, and case processing.
 
@@ -34,7 +36,9 @@ Term frequency (TF) counts within a document: `cache` appears twice in A. Docume
 
 There are $N=4$ documents, with average length $\overline L=(3+2+4+2)/4=2.75$. All statistics come from the same collection snapshot. Changing the documents or chunking changes these statistics too.
 
-## 2. TF-IDF: give less common terms more weight
+## TF-IDF: give less common terms more weight {#2-tf-idf-give-less-common-terms-more-weight}
+
+<!-- path:step -->
 
 TF-IDF multiplies term frequency by inverse document frequency (IDF): one measures repetition within the document, the other measures rarity across the collection. Choose a simple convention with natural logarithms:
 
@@ -47,7 +51,11 @@ $$
 
 $f(t,d)$ is the count of term $t$ in document $d$. Sum document weights for distinct query terms, once per term. An absent term contributes zero; query terms outside the collection vocabulary are ignored. TF-IDF names a family of weighting conventions, not a unique scoring function. The [IR textbook definition](https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html) gives this product form.
 
-The IDF of `cache` is $\ln(4/3)\approx0.2877$; for `error`, it is $\ln(4/2)\approx0.6931$. A therefore scores $2\times0.2877+0.6931\approx1.2685$, compared with B's $0.9808$.
+The IDF of `cache` is $\ln(4/3)\approx0.2877$; for `error`, it is $\ln(4/2)\approx0.6931$.
+
+<!-- path:result -->
+
+A therefore scores $2\times0.2877+0.6931\approx1.2685$, compared with B's $0.9808$.
 
 | Document | `cache` contribution | `error` contribution | TF-IDF sum |
 | --- | --- | --- | --- |
@@ -66,7 +74,9 @@ Duplicate `cache error` to get `cache error cache error`, holding IDF fixed. Raw
 
 “TF-IDF ignores length and rewards repetition without a limit” therefore describes only particular implementations. [Scikit-learn 1.7](https://scikit-learn.org/1.7/modules/feature_extraction.html#tfidf-term-weighting) uses L2 normalization by default, with smoothed IDF $1+\ln((N+1)/(\operatorname{df}+1))$, rather than this section's raw-count sum. Holding collection statistics fixed isolates repetition; adding a document and fitting again can change IDF as well.
 
-## 3. BM25: repetition helps, but not proportionally forever {#bm25-score}
+## BM25: repetition helps, but not proportionally forever {#bm25-score}
+
+<!-- path:step -->
 
 BM25 accounts for document length because a long document has more chances to mention a word in passing. If a one-line log entry and an entire manual each mention `error` once, the log entry is often the better place to start.
 
@@ -127,11 +137,17 @@ $$
 | C | 0.3008 | 0 | 0.3008 |
 | D | 0 | 0 | 0 |
 
-B now narrowly beats A: both cover the query, B is shorter, and A's extra occurrence helps less. **This is a formula's ranking, not a human relevance label.** One document might only repeat an error, while another explains the fix. Usefulness needs separate evidence.
+<!-- path:result -->
+
+B now narrowly beats A: both cover the query, B is shorter, and A's extra occurrence helps less.
+
+**This is a formula's ranking, not a human relevance label.** One document might only repeat an error, while another explains the fix. Usefulness needs separate evidence.
 
 <span id="4-parameters-and-conventions-worth-separating"></span>
 
-## 4. Parameters and conventions worth separating {#parameter-choice}
+## Parameters and conventions worth separating {#parameter-choice}
+
+<!-- path:optional -->
 
 | Change | Direct effect | Caveat |
 | --- | --- | --- |
@@ -156,7 +172,9 @@ For a query containing only `cache`, repetitions contribute nothing. An engine m
 
 [BM25Okapi in rank_bm25 0.2.2](https://github.com/dorianbrown/rank_bm25/blob/0.2.2/rank_bm25.py#L79-L113) illustrates why conventions matter: it starts without the outer `1 +`, then replaces negative IDFs; a zero IDF is not made positive by that step. Inspect per-term contributions and ties before explaining a ranking. An experiment with $b=0$ also cannot demonstrate length normalization: it has switched that factor off.
 
-## 5. Implement the calculation before optimizing retrieval {#implementation}
+## Implement the calculation before optimizing retrieval {#implementation}
+
+<!-- path:optional -->
 
 A term's contribution is short. The outer `LexicalIndex` validates parameters and computes statistics; this helper assumes valid inputs and positive average length for terms that occur in the collection.
 
@@ -185,7 +203,9 @@ Building statistics visits $N$ documents containing $T$ tokens in expected $O(N+
 
 A production query generally reads candidates from an inverted index: `cache → A:2, B:1, C:1`, `error → A:1, B:1`. D need not be scanned for these matches. Frequent terms can still have long postings lists. Top-K selection, filtering, pruning, and updates all have costs; inverted indexing does not make every query $O(1)$.
 
-## 6. What to check on real data
+## What to check on real data {#6-what-to-check-on-real-data}
+
+<!-- path:optional -->
 
 | Symptom | First check | Small diagnostic |
 | --- | --- | --- |
@@ -199,7 +219,7 @@ A rare word may be a typo, not a useful signal. Stop words, synonyms, and field 
 
 Keep fixed queries and relevance judgments for evaluation. Inspect exact identifiers, paraphrases, Chinese queries, and long-document slices. Select $k_1,b$ on development data and reserve held-out judgments for final comparison. The retrieval collection may include documents to be searched under the task protocol, but do not repeatedly tune parameters on test relevance labels.
 
-## 7. Where to go next
+## Where to go from here {#7-where-to-go-next}
 
 - Different words with similar meaning: [dual encoders](dual-encoder.en.md).
 - Combining sources: [hybrid retrieval and reranking](hybrid-and-reranking.en.md).

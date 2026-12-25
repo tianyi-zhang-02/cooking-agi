@@ -12,6 +12,8 @@ Pod 里面的程序怎样把计算交给 GPU，见[框架这一层](frameworks.m
 
 ## 只需要这几个 Kubernetes 概念
 
+<!-- path:step -->
+
 | 概念 | 是什么 | 和 GPU 任务的关系 |
 | --- | --- | --- |
 | [Pod](https://kubernetes.io/docs/concepts/workloads/pods/) | 能创建和管理的最小部署单元，一个或几个共享网络与存储的容器 | 一个推理副本、一组训练 rank，通常各是一个 Pod |
@@ -25,6 +27,8 @@ Pod 里面的程序怎样把计算交给 GPU，见[框架这一层](frameworks.m
 CPU 和内存的 limits 加起来可以超过节点容量（超卖）：CPU 超过 limit 会被限流，内存超过 limit 会被 OOM kill。GPU 不一样。它是 extended resource，文档写明只能是整数，而且“Extended resources cannot be overcommitted, so request and limit must be equal …”（[资源管理页](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#consuming-extended-resources)），即**不能超卖**，两处都写时 request 和 limit 必须相等；同一块设备也不能在容器之间共享。按 [GPU 调度页](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/)，GPU 只写在 limits 里，requests 默认等于 limits。
 
 ## GPU 怎样变成可调度的资源
+
+<!-- path:step -->
 
 靠 [device plugin](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/)。厂商插件通过 gRPC 向 kubelet 注册，用 `ListAndWatch` 上报自己管理的设备；kubelet 把数量写进节点状态，比如“这台机器有 8 个 `nvidia.com/gpu`”。scheduler 按这个计数判断放不放得下；容器创建时，kubelet 再调用插件的 `Allocate`，让它做设备相关的准备。于是一个 8 卡训练 Pod 这样写：
 
@@ -50,6 +54,8 @@ DRA 从哪个版本起稳定，官方材料说法不一（2026-10-15 核对）�
 
 ## 一张卡给几个任务：MIG、time-slicing、MPS
 
+<!-- path:optional -->
+
 推理小模型、notebook、评测脚本往往用不满一张卡。共享有三种办法，关键差别在于**隔离了什么**：
 
 | 方式 | 怎么分 | 隔离了什么 | 没隔离什么，或其他限制 |
@@ -63,6 +69,8 @@ NVIDIA 的 [device plugin README](https://github.com/NVIDIA/k8s-device-plugin)�
 用 [MIG profile 表](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-mig-profiles.html)算一笔：H100 80GB（PCIe 和 SXM5）的 1g.10gb 占 1/7 的 SM、1/8 的显存，最多 7 个；1g.20gb 同样 1/7 的 SM、1/4 的显存，最多 4 个。一个 7B 参数的模型用 BF16 存权重要 $7\times10^9\times2=14$ GB，放不进 10 GB 的实例；放进 20 GB 的实例后，留给 KV cache 和运行时的只剩约 6 GB。这是只算权重的教学账，完整显存账见 [KV cache 推理预算](../00-foundations/deep-dives/kv-cache-and-inference.md#inference-budget)。
 
 ## 为什么分布式训练要“成组调度”
+
+<!-- path:step -->
 
 用一个能手算的例子。3 台节点 A、B、C，每台 8 张卡，共 24 张。依次来了 4 个任务：两个单 Pod 的 4 卡任务 S4a、S4b，一个 16 卡训练 T16（2 个 Pod，各 8 卡，所有 rank 到齐才开始训练），一个单 Pod 的 8 卡任务 T8。总需求 32 张，超过 24，必然有人排队；问题是谁排队、排队的人占不占卡。
 
@@ -99,6 +107,8 @@ Kubernetes [v1.37 的博客](https://kubernetes.io/blog/2026/09/08/kubernetes-v1
 
 ## Slurm 还是 Kubernetes
 
+<!-- path:optional -->
+
 训练集群的另一种做法是用 [Slurm](https://slurm.schedmd.com/overview.html) 排作业。两者的出发点不同，主要差别如下：
 
 | 维度 | Slurm | Kubernetes |
@@ -116,13 +126,19 @@ Kubernetes [v1.37 的博客](https://kubernetes.io/blog/2026/09/08/kubernetes-v1
 
 ## 推理服务：扩容不只是加副本
 
+<!-- path:step -->
+
 推理服务通常是 Deployment，靠 [HorizontalPodAutoscaler](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)（HPA）扩缩。HPA 的核心公式是：
 
 $$
 \text{desiredReplicas}=\left\lceil \text{currentReplicas}\times\frac{\text{currentMetricValue}}{\text{desiredMetricValue}}\right\rceil .
 $$
 
-例如 4 个副本，每个副本平均排队 30 个请求，目标是 10 个，就要 $\lceil4\times30/10\rceil=12$ 个副本。比值落在容忍度内（默认 0.1）不动作；缩容可以设稳定窗口，文档示例是 300 秒。指标从哪来？按文档，非 CPU/内存的指标要通过 custom 或 external metrics API 提供，通常需要一个适配器；GPU 指标可以由 [DCGM Exporter](https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html) 交给 Prometheus，例如显存用量 `DCGM_FI_DEV_FB_USED`。选什么指标更要紧。Google Cloud 的 [GKE 推理扩缩最佳实践](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling)（2026-10-13 更新）推荐用服务器的队列长度和 batch 大小，并指出 GPU 利用率只衡量 GPU 处于活动状态的时间，不衡量活动时做了多少工作。
+<!-- path:result -->
+
+例如 4 个副本，每个副本平均排队 30 个请求，目标是 10 个，就要 $\lceil4\times30/10\rceil=12$ 个副本。
+
+比值落在容忍度内（默认 0.1）不动作；缩容可以设稳定窗口，文档示例是 300 秒。指标从哪来？按文档，非 CPU/内存的指标要通过 custom 或 external metrics API 提供，通常需要一个适配器；GPU 指标可以由 [DCGM Exporter](https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html) 交给 Prometheus，例如显存用量 `DCGM_FI_DEV_FB_USED`。选什么指标更要紧。Google Cloud 的 [GKE 推理扩缩最佳实践](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling)（2026-10-13 更新）推荐用服务器的队列长度和 batch 大小，并指出 GPU 利用率只衡量 GPU 处于活动状态的时间，不衡量活动时做了多少工作。
 
 再算冷启动。一个 70B 参数的模型用 BF16 存，权重是 $70\times10^9\times2=140$ GB。新副本起来时，至少要把这 140 GB 从存储读进来，耗时约为 $140\text{ GB}/B$，$B$ 是有效读取带宽（下表全是教学假设，不是某种存储的规格）：
 
@@ -136,6 +152,8 @@ $$
 换一个条件：8 个副本同时启动，共用一个总带宽 10 GB/s 的共享存储，总共要读 $8\times140=1120$ GB，约 112 s，比单个副本慢 8 倍。读权重之外，还有加节点、拉镜像、初始化 CUDA、引擎预热（例如捕获 CUDA Graph、编译）等时间，这里都没算。回到上面的扩容例子：假设新副本总共要 2 分钟才能接请求（教学假设），从 4 扩到 12 个副本的决定做出之后，这 2 分钟里队列还在涨。常见对策是保留最少的热副本、用更早的信号触发扩容、缓慢缩容；具体效果要用真实请求回放验证。
 
 ## 排错时先问什么
+
+<!-- path:step -->
 
 | 看到的现象 | 先查什么 | 不能据此推出什么 |
 | --- | --- | --- |

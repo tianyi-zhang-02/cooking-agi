@@ -8,7 +8,9 @@ A `Linear` layer producing two scores is not yet a trained classifier. A falling
 
 We will follow those steps in a tiny binary-classification experiment. It uses synthetic data and downloads nothing; numerical checks use CPU / PyTorch 2.8.0. This is a test of training logic, **not a model-quality or performance benchmark**.
 
-## 1. Give each component a clear job
+## Give each component a clear job {#1-give-each-component-a-clear-job}
+
+<!-- path:step -->
 
 | Component | Its job here | Common misunderstanding |
 | --- | --- | --- |
@@ -23,7 +25,9 @@ We use `TensorDataset` with features in the first tensor and labels in the secon
 
 For `Linear(2, 2)`, input is `[batch, 2]`, weights are `[2, 2]`, and output is `[batch, 2]`. In general, `Linear(in_features, out_features)` stores weights as `[out_features, in_features]`, computes $XW^\top+b$, and preserves leading input dimensions.
 
-## 2. Separate data before learning from it
+## Separate data before learning from it {#2-separate-data-before-learning-from-it}
+
+<!-- path:step -->
 
 We generate two-dimensional points and assign classes with a fixed rule. Training and validation use different random seeds but the same synthetic distribution. In real tasks, also check leakage across users, time, and document sources; splitting an array alone does not establish independence.
 
@@ -61,7 +65,9 @@ For a multi-label task, several classes may be true simultaneously. A common cho
 
 Validation deliberately contains 47 samples, leaving 15 in the final batch. This small inconvenience helps reveal incorrect metric averaging.
 
-## 3. What happens during one update
+## What happens during one update {#3-what-happens-during-one-update}
+
+<!-- path:step -->
 
 ```text
 Retrieve features and labels
@@ -129,7 +135,9 @@ Training loss is calculated **before** each batch update, so it describes a mode
 
 Evaluation temporarily switches modes and restores the previous state. This simplified implementation assumes the model originally has a uniform training/evaluation mode; mixed submodule modes need individual handling. It also rejects an empty dataset rather than hiding it behind division by zero or a misleading zero metric.
 
-## 4. Check the denominator before interpreting the metric
+## Check the denominator before interpreting the metric {#4-check-the-denominator-before-interpreting-the-metric}
+
+<!-- path:step -->
 
 Suppose two batches contain 16 samples and one sample, with mean losses of 1 and 9. Averaging the means gives 5. The actual sample mean is:
 
@@ -151,7 +159,9 @@ That conversion relies on this example’s conditions: no class weights, no igno
 
 Fixed seeds help reproduce this experiment but do not promise bitwise equality across PyTorch versions, hardware, and all operators. Validation guides tuning; real experiments also need a test set that is not repeatedly inspected. These 47 synthetic points support no claim about a real task.
 
-## 5. Parameters, buffers, and ordinary attributes
+## Parameters, buffers, and ordinary attributes {#5-parameters-buffers-and-ordinary-attributes}
+
+<!-- path:step -->
 
 Assigning a tensor to an object does not automatically register a parameter. Use `nn.Parameter` or existing layers for trainable weights. State that should move or save with the model but does not receive gradient updates can be a buffer.
 
@@ -177,7 +187,9 @@ A plain Python list does not automatically register child layers like `ModuleLis
 
 `ReLU` and `Dropout` can be Modules without trainable parameters. Conversely, functional calls can construct differentiable computations. What matters is who owns and registers the participating weights, and how training mode is supplied.
 
-## 6. Saving and logging: what exactly was restored?
+## Saving and logging: what exactly was restored? {#6-saving-and-logging-what-exactly-was-restored}
+
+<!-- path:step -->
 
 The next example saves and loads in memory without creating a file. `deepcopy` makes an independent snapshot so continued training does not mutate the state you thought you had saved in memory. `weights_only=True` is an explicit loading choice here, not permission to load arbitrary untrusted files.
 
@@ -221,7 +233,9 @@ def write_tensorboard(history, log_dir):
 
 A TensorBoard graph depends on capture method and example inputs; it is not proof of all dynamic program branches. Use curves to raise questions, then check code and data. Visualization does not replace validation.
 
-## 7. Follow a batch onto the GPU {#gpu-data-flow}
+## Follow a batch onto the GPU {#gpu-data-flow}
+
+<!-- path:optional -->
 
 So far, everything has run on the CPU. Moving to a GPU does not mean moving the whole application: the CPU usually reads and assembles data, the device computes, and logging brings back selected results.
 

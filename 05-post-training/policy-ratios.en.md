@@ -8,6 +8,8 @@ An answer is correct overall, yet one token has become less likely. Should train
 
 ## Separate 3 policies
 
+<!-- path:step -->
+
 | Role | What it does here | Why the distinction matters |
 | --- | --- | --- |
 | Current policy $\pi_\theta$ | Supplies the gradient | Changes with optimizer steps |
@@ -23,6 +25,8 @@ $$
 Both policies must see the same prefix. Dividing probabilities for different freely generated responses does not have this meaning. Prompt tokens, tool outputs, and padding are not automatically policy actions either.
 
 ## GSPO: aggregate the change over a response
+
+<!-- path:step -->
 
 [GSPO](https://arxiv.org/html/2507.18071v2) uses a length-normalized sequence ratio and sequence-level clipping. The response tokens share a group-relative advantage $A$:
 
@@ -83,6 +87,8 @@ This checks objective values; it is not a trainer. GSPO thresholds need to be ch
 
 ## ASPO: reverse the positive-advantage weight
 
+<!-- path:step -->
+
 [ASPO](https://arxiv.org/html/2510.06062v2) (retitled “When Importance Sampling Misallocates Credit: Asymmetric Ratios for Outcome-Supervised RL” in v2, 2026-05-15; the method is in §6) changes token-level updates: retain an advantage-directed mask, use reciprocal weights for positive advantages and ordinary ratios for negative advantages, and bound extreme weights. The motivation is to treat tokens already moving strongly and those lagging behind differently.
 
 The gradient is easy to get wrong. Write $\ell=\log p_\theta$, with behavior probability $p_b$. The positive branch uses:
@@ -99,7 +105,11 @@ $\operatorname{sg}$ means stop-gradient. A directly differentiable `1 / ratio` h
 
 ### One local update
 
-Suppose behavior probability is 0.2, current probability is 0.1, and $A=1$. The ordinary ratio is 0.5; ASPO's positive-branch weight is 2. If neither masking nor a weight cap is triggered, their coefficients on $\nabla\log p_\theta$ are therefore 0.5 and 2.
+Suppose behavior probability is 0.2, current probability is 0.1, and $A=1$. The ordinary ratio is 0.5; ASPO's positive-branch weight is 2.
+
+<!-- path:result -->
+
+If neither masking nor a weight cap is triggered, their coefficients on $\nabla\log p_\theta$ are therefore 0.5 and 2.
 
 This checks the local stop-gradient interpretation by holding the denominator fixed during differentiation, rather than recomputing it after each perturbation.
 
@@ -125,6 +135,8 @@ assert math.isclose(derivative, 2.0, rel_tol=1e-6)
 Without masking, dual clipping, and loss reduction, these lines are not a complete ASPO implementation. Continue with the [authors' code](https://github.com/wizard-III/Archer2.0). The v1 paper's token-masking condition printed the positive-advantage upper bound as $1-\epsilon_{high}$; v2 §6 corrects it to $1+\epsilon_{high}$, matching PPO. Still check the implementation before turning a sentence from the paper into a branch condition.
 
 ## Decide with diagnostics, not names
+
+<!-- path:optional -->
 
 Record rewards, lengths, ratio distributions, and valid-token counts on the same rollouts before changing the loss. Keep data, generation budget, initialization, and evaluation matched where possible.
 

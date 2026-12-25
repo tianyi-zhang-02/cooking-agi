@@ -10,6 +10,8 @@
 
 ## 先把每个维度叫对
 
+<!-- path:step -->
+
 假设一批有 2 条序列，每条 3 个 token，每个 token 用 4 个数表示。它的 shape 是 `[2,3,4]`，我们约定为 `[batch, time, feature]`。这些名字是我们赋予的，PyTorch 不会自动知道哪个轴是时间。
 
 | 观察方式 | 这个例子的结果 | 回答什么 |
@@ -39,6 +41,8 @@ assert values[0:1].shape == (1, 3, 4)
 
 ## 创建张量时，不要把默认值当约定
 
+<!-- path:optional -->
+
 `torch.tensor([1,2])` 通常推断为 `int64`；浮点列表使用当前默认浮点类型。训练数据最好显式写 dtype。类别 ID 通常用 `long`，连续特征通常用浮点数，mask 用 `bool`；不能因为“模型训练用浮点”，就把类别索引也全部转成浮点。
 
 | 想创建什么 | 常用入口 | 容易混淆的地方 |
@@ -55,6 +59,8 @@ assert values[0:1].shape == (1, 3, 4)
 `.to(dtype=..., device=...)` 返回转换结果；类型和设备已经匹配时可能直接返回原对象。`.float()` 也不保证复制。类型提升按算子规则发生，不是“PyTorch 每次遍历所有元素，要求类型完全相同”：加法可以提升类型，常见矩阵乘法则要求匹配。遇到报错，检查对应算子。
 
 ## 一张图看懂 view
+
+<!-- path:step -->
 
 下面只画存储关系，不画梯度：
 
@@ -83,6 +89,8 @@ assert window is not base
 
 ## reshape 不是 transpose 的替代品
 
+<!-- path:step -->
+
 `reshape` 按当前逻辑顺序重新分组；`transpose` / `permute` 改的是轴的对应关系。`[B,T,D] → [B,D,T]` 要交换 time 和 feature，应该用 `transpose(1,2)`，而不是只把 shape 写成想要的样子。
 
 `view` 要求目标形状与当前 size / stride 兼容。连续张量比较容易满足，但**非连续不等于一定失败**。`reshape` 能共享时共享，不行时复制；正确性不能依赖它一定选择哪一种。
@@ -106,6 +114,8 @@ assert repacked.data_ptr() != swapped.data_ptr()
 `flatten(start_dim=1)` 常用于保留 batch、合并后面各轴。`squeeze(dim)` 只移除指定的长度为 1 的轴；裸 `squeeze()` 可能把 batch size = 1 的 batch 轴也删掉。`unsqueeze(dim)` 则插入一个长度为 1 的轴。
 
 ## 取样、筛选和拼 batch
+
+<!-- path:step -->
 
 基本切片通常返回 view；整数数组 / 列表、布尔 mask 等 advanced indexing 通常返回拷贝。不过 `values[mask] = ...` 这样的赋值会修改原 tensor，不能据此推断“高级索引永不修改源数据”。
 
@@ -135,6 +145,8 @@ assert len(torch.tensor_split(torch.arange(4), 3)) == 3
 不要把 `stack` 类比成 `[1,2].append([3,4])`：后者是形状不齐的 Python 列表。拆分产生的 tuple 不能替换其中的项，但里面的 tensor 仍可能修改原存储。`chunk` 的返回数量以[文档](https://docs.pytorch.org/docs/2.14/generated/torch.chunk.html)为准，不要不检查就解包成固定数量。
 
 ## 和 NumPy、Python 交接时
+
+<!-- path:step -->
 
 `torch.tensor(array)` 会复制输入数据；`from_numpy` 与兼容的 `as_tensor` 可以共享存储。共享更省复制，却意味着另一边的修改也可能影响训练输入。
 

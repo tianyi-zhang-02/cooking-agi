@@ -10,6 +10,8 @@ Maximum entropy IRL provides one such probabilistic model. We will calculate pro
 
 ## What can three routes tell us? {#routes}
 
+<!-- path:step -->
+
 Fix the starting point, destination, and a two-step horizon. Transitions are deterministic. Each route has one measurable feature $f(\tau)$: its number of riverside segments. Ten demonstrations give:
 
 | Route | Feature $f(\tau)$ | Demonstration count | Observed frequency |
@@ -33,11 +35,15 @@ $$
 \mathbb E_\theta[f]=0\frac17+1\frac27+2\frac47=\frac{10}{7}\approx1.429.
 $$
 
+<!-- path:result -->
+
 The demonstrations average $(0+2+14)/10=1.6$. The model does not favor riverside routes as much as the demonstrations do, suggesting an increase in $\theta$.
 
 We are fitting an **expected feature**, not requiring all three route probabilities to become 0.1, 0.2, and 0.7. A single parameter cannot generally fit all those frequencies.
 
 ## Where does the exponential form come from? {#entropy}
+
+<!-- path:step -->
 
 For this finite set of deterministic routes, maximize entropy subject to normalization and the observed feature mean $\bar f$:
 
@@ -67,6 +73,8 @@ Earlier [apprenticeship learning (Abbeel and Ng, 2004)](https://ai.stanford.edu/
 
 ## Why is the gradient observed minus predicted? {#gradient}
 
+<!-- path:step -->
+
 The average demonstration log-likelihood is
 
 $$
@@ -93,6 +101,8 @@ One gradient-ascent step with learning rate 0.5 gives:
 | Model feature mean | 1.428571 | 1.472815 |
 | Average log-likelihood | −0.836875 | −0.824095 |
 
+<!-- path:result -->
+
 The update is $0.5(1.6-10/7)=0.085714$. Likelihood improves, but one step has not finished the fit.
 
 Differentiating again,
@@ -105,11 +115,15 @@ Before the update this is $-26/49$. With vector-valued linear features, the Hess
 
 ## Avoid enumerating every route {#soft-planning}
 
+<!-- path:step -->
+
 Represent the three routes as a two-step tree, paying each route's total reward at the second step. Both first actions have zero immediate reward. The left branch leads only to A; the right branch allows B or C. The left branch has one valid second action, keeping all three routes the same length.
 
 <div class="drl-flow" aria-label="Partition function for three routes">
 <span>Start<br><small>Total weight 7</small></span><b>→</b><span>Left: A<br><small>Weight 1</small></span><b>/</b><span>Right: B or C<br><small>Weight 2 + 4 = 6</small></span>
 </div>
+
+<!-- path:result -->
 
 The first action goes right with probability $6/7$. Conditional on going right, B and C have probabilities $1/3$ and $2/3$. Multiplication recovers $2/7$ and $4/7$, exactly as enumeration did.
 
@@ -138,6 +152,8 @@ With unknown transitions and continuous states, even this recursion is unavailab
 
 ## A policy cannot change its luck {#causal-entropy}
 
+<!-- path:step -->
+
 Now consider one decision with known rewards, to check what happens when outcomes are stochastic:
 
 | Action | Outcome | Expected reward |
@@ -163,6 +179,8 @@ The easily confused expressions are $\log\mathbb E[e^V]$ and $\mathbb E[V]$. The
 [Levine (2018), §2.3](https://arxiv.org/html/1805.00909v3#S2.SS3) describes the same effect in the control-as-inference framework: inferring whole trajectories directly gives a $\log\mathbb E[e^V]$ backup that favors risk. [§3](https://arxiv.org/html/1805.00909v3#S3) explains why: it amounts to letting the agent alter the transitions as well. Holding the dynamics fixed returns the backup to $\mathbb E[V]$.
 
 ## What remains unidentified? {#limits}
+
+<!-- path:optional -->
 
 | Situation | Why it is ambiguous | What to check |
 | --- | --- | --- |

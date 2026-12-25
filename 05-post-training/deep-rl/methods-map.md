@@ -10,6 +10,8 @@
 
 ## 三条路线，不是一条升级路线 {#three-routes}
 
+<!-- path:step -->
+
 <figure class="worked-update" aria-label="三类方法各自学习什么">
 <ol>
 <li><small>Q-learning</small><strong>先估值，再选动作</strong><span>一次转移：状态、动作、奖励、下一状态。更新 Q 值，再依据 Q 选动作。</span></li>
@@ -23,6 +25,8 @@
 
 ## Q-learning：把这一步接到未来 {#q-update}
 
+<!-- path:step -->
+
 设一个两步任务：先选路线，再到终点。当前认为动作 $a$ 值 2 分；执行后拿到 1 分，下一状态两个动作的估值分别是 3 和 4。折扣 $\gamma=0.9$，学习率 $\alpha=0.5$。
 
 $$
@@ -30,13 +34,19 @@ y=r+\gamma(1-d)\max_{a'}Q(s',a'),\qquad
 Q(s,a)\leftarrow Q(s,a)+\alpha\bigl(y-Q(s,a)\bigr).
 $$
 
-$d$ 表示任务真正终止。未终止时，target 是 $1+0.9\times4=4.6$，新估值是 $2+0.5(4.6-2)=3.3$。如果这一步已经终止，target 就只是 1，新估值变成 1.5。**同样的奖励，是否还有未来，会改变这次更新。**
+$d$ 表示任务真正终止。
+
+<!-- path:result -->
+
+未终止时，target 是 $1+0.9\times4=4.6$，新估值是 $2+0.5(4.6-2)=3.3$。如果这一步已经终止，target 就只是 1，新估值变成 1.5。**同样的奖励，是否还有未来，会改变这次更新。**
 
 这里的 4 还没真正拿到，只是模型自己的估计；用估计补上未来，就是 bootstrapping。target 用下一步的最大 Q，不要求收集数据时真的选了那个动作；这也是 Q-learning 属于 off-policy 方法的原因。能用旧转移，不代表旧数据可以无限重复、还一定稳定。
 
 [Watkins 与 Dayan（1992）](https://www.gatsby.ucl.ac.uk/~dayan/papers/cjch.pdf)给出的收敛保证有条件：有限表格、充分访问各状态动作、合适的递减学习率等。换成神经网络、有限数据和不断变化的采样分布，不能直接沿用这个保证。DQN 的 replay 和 target network 是应对部分训练问题的设计，不是把困难全部消掉。继续看 [Fitted Q](fitted-q.md) 和 [DQN](dqn.md)。
 
 ## PPO 与 GRPO：改概率之前，先估计好坏 {#policy-update}
+
+<!-- path:step -->
 
 策略梯度（policy gradient）不一定先学一个 Q 表。它可以直接提高表现较好的动作的概率，但“好”最好是相对某个基准，而不是只看原始奖励。这个差值或估计量就是 advantage。
 
@@ -54,6 +64,8 @@ GRPO 的一个关键变化是 advantage 的估计方式：对同一问题采样�
 奖励 $[0,0,1,1]$ 怎样变成 $[-1,-1,1,1]$？同分组为什么没有相对信号，却不等于完全不更新？[LLM bridge 的算例](llm-bridge.md#group-signal)会逐步解释，[同一篇](llm-bridge.md#sparse-groups)也讨论了组大小、稀疏奖励和长任务的代价。这条路线见 [DeepSeekMath（2024），§4.1](https://arxiv.org/html/2402.03300v3)。
 
 ## DPO：不跑在线 rollout，也能学偏好 {#dpo-pair}
+
+<!-- path:step -->
 
 普通离线 DPO 用固定的 $(x,y_w,y_l)$：同一输入、偏好的回答、不偏好的回答。它借助 KL 正则化奖励最大化问题与偏好模型之间的关系，直接写出策略的训练目标；不需要在这段训练循环中不断生成回答、拟合独立 reward model。**这不等于数据免费，也不等于它在做 Q-learning。** 见 [DPO（2023），§3–4](https://arxiv.org/html/2305.18290v3)。
 
@@ -85,6 +97,8 @@ $$
 
 ## 三种“旧模型”，别混在一起 {#model-roles}
 
+<!-- path:optional -->
+
 | 名称 | 为什么留着它 | 一般怎样更新 |
 | --- | --- | --- |
 | Q-learning / DQN 的 target network | 给 bootstrap target 一个相对稳定的估值来源 | 周期复制或缓慢更新；表格 Q-learning 不一定有独立网络 |
@@ -94,6 +108,8 @@ $$
 这三种角色都可能是“复制一份模型”，但用途不同。缓存 log-prob 可以节省某些前向计算；共享参数、offload 和并行方式又会改变成本。不能仅靠“有几个模型”估显存。
 
 ## 该用哪个，先看手里有什么 {#choose}
+
+<!-- path:step -->
 
 | 你手里有什么 | 可以先试什么 | 仍然要付出的代价 |
 | --- | --- | --- |

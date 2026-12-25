@@ -12,6 +12,8 @@ This note follows [the masked diffusion objective](masked-diffusion.en.md) and d
 
 ## What one step does: predict every blank, keep the confident ones
 
+<!-- path:step -->
+
 This section uses LLaDA's confidence-based selection. The [basic MDLM sampler](mdlm-walkthrough.en.md) reveals positions randomly according to a schedule; these are different algorithms.
 
 LLaDA's sampler (§2.4) starts from an answer that is entirely blank; generation length and number of steps are both hyperparameters. One step from time $t$ to $s$: feed the prompt and the partially masked answer to the model, predict every blank in one forward pass, then mask about $s/t$ of those predictions again. The default "low-confidence remasking" keeps the most confident predictions and masks the rest back; anything after EOS is discarded at the end.
@@ -44,9 +46,15 @@ DiffusionGemma's [model card](https://ai.google.dev/gemma/docs/diffusiongemma/mo
 
 ## How many per step: why parallel decoding writes "high house"
 
+<!-- path:step -->
+
 Tokens committed together are sampled from their individual marginal distributions, before the choices at other positions are known. [Fast-dLLM](https://arxiv.org/abs/2505.22618) (Wu et al., 2025-05) illustrates this with poker hands. Suppose the answer is `full house` half the time and `high card` half the time, as a teaching distribution. Position 1's marginal assigns 0.5 each to full and high; position 2's assigns 0.5 each to house and card.
 
-Independent sampling at both positions produces a valid hand with probability only $0.5\times0.5+0.5\times0.5=0.5$; the other half is `full card` or `high house`. Choosing one first and then using the conditional distribution gives a perfect model validity 1. The `hot tea` example in [the training-objective note](masked-diffusion.en.md) is similar: independent sampling gives it probability $0.2\times0.1=0.02$, versus 0.105 when the example's two token-by-token orders are chosen with equal probability.
+<!-- path:result -->
+
+Independent sampling at both positions produces a valid hand with probability only $0.5\times0.5+0.5\times0.5=0.5$; the other half is `full card` or `high house`.
+
+Choosing one first and then using the conditional distribution gives a perfect model validity 1. The `hot tea` example in [the training-objective note](masked-diffusion.en.md) is similar: independent sampling gives it probability $0.2\times0.1=0.02$, versus 0.105 when the example's two token-by-token orders are chosen with equal probability.
 
 Fast-dLLM decides how many to commit by confidence: every position whose confidence exceeds a threshold (0.9 by default) is committed, and if none does, only the most confident one. Its Theorem 1 says: if $n$ positions all have marginal confidence above $1-\epsilon$ and $(n+1)\epsilon\le1$, then taking each position's maximum and taking the maximum of the joint distribution select the same sequence. With three positions all above 0.95, $(3+1)\times0.05=0.2\le1$, so they can be committed together; in the poker example $\epsilon=0.5$ and $n=2$, $3\times0.5=1.5>1$, so there is no guarantee, and the threshold rule commits only one first. As a result $\tau$ changes with the content: spans that are easy to pin down can be committed many tokens per step, hard places one at a time; DiffusionGemma's model card also says that simple prompts and structured tasks such as code need fewer denoising steps.
 
@@ -68,6 +76,8 @@ The result explains why a good perplexity score need not imply reliable joint ch
 
 ## KV cache: why bidirectional attention cannot be cached
 
+<!-- path:step -->
+
 In an AR model, the K and V at position $i$ depend only on $x_{\le i}$, which never change again, so the cache is exact (see [the KV cache note](../../00-foundations/deep-dives/kv-cache-and-inference.en.md) and [why a cache must be equivalent](../../00-foundations/deep-dives/language-model-objective.en.md#the-correctness-floor-a-cache-is-not-fine-as-long-as-it-runs-it-must-be-equivalent)). Under bidirectional attention, from layer 2 onward every position's hidden state has read every position, including the blanks that change at every step, so even the prompt's K and V change. LLaDA §2.2 states outright that it is incompatible with KV caching; every step recomputes the prompt and the entire answer.
 
 There are two fixes:
@@ -78,6 +88,8 @@ There are two fixes:
 Blocks also happen to improve quality: Kim et al. measured GSM8K at 63.2 without blocks, 73.6 with block size 32, and 75.7 with 16 (generation length 128). The cost is that blocks are serial again, and the smaller the block, the more it resembles AR decoding.
 
 ## The accounting by hand (a teaching model): time on the same GPU
+
+<!-- path:step -->
 
 **This section is a teaching model, not a measurement.** It uses only three numbers from [the roofline note](../../12-infra/performance.en.md#decode-batching): a 7B model's BF16 weights take about $1.4\times10^{10}$ bytes, the H100 SXM5 has 3.352 TB/s of bandwidth, and its BF16 dense peak is 989.4 TFLOPS. The time bound for reading the weights once is $\frac{1.4\times10^{10}\ \text{bytes}}{3.352\times10^{12}\ \text{bytes/s}}\approx4.1766\times10^{-3}\ \text{s}\approx4.18\ \text{ms}$; the compute for one position is about $2N=1.4\times10^{10}$ FLOPs, or 0.01415 ms at peak. Ignoring attention compute, KV reads and all overheads, the lower bound for one forward pass over $n$ positions is
 
@@ -99,6 +111,8 @@ Stop the clock when the last token is ready. AR samples token one from the prefi
 
 AR takes $7.245+255\times 4.1766\approx 1072.28$ ms. One more forward pass would bring it to about 1,076 ms and cache the last token too. The table measures time to the answer, so it excludes that pass.
 
+<!-- path:result -->
+
 In this estimate, every uncached step recomputes 768 positions, past the 295 mark, so its time bound is 2.6 times that of an AR step. At one token per step, the total time bound is about 2.59 times AR's. With blocks and a cache, each step computes only 32 positions, so weight reads still determine the time bound; committing 4 tokens per step gives an estimated speed close to 4 times AR's.
 
 **What if writing the cache takes a separate forward pass?** Our example has 8 blocks and 8 denoising steps per block, or 64 steps in all. Block 2 needs the cached first block, block 3 needs the first two, and so on. If these writes cannot overlap with denoising, the time depends on when you stop the clock:
@@ -119,7 +133,11 @@ Now many concurrent requests (still the teaching model, decode phase only, no se
 
 Using the unrounded constants, diffusion reaches its compute crossover at about $295.167/32\approx9.224$ concurrent requests. Nine requests require only $9\times32=288$ positions and remain slightly bandwidth-bound; ten reach the approximately 8,834 tok/s ceiling. AR's 70,631 tok/s at 295 requests is also just below its compute ceiling of about 70,671 tok/s, reached from 296 requests onward. The unrounded diffusion ceiling is exactly 1/8 of AR's: each committed token costs $G/\tau=8$ positions of compute.
 
-AR catches up with diffusion at a continuous crossover of about 36.90 concurrent requests, so it is faster from integer concurrency 37 onward. Both tables can be recomputed with a few lines:
+<!-- path:result -->
+
+AR catches up with diffusion at a continuous crossover of about 36.90 concurrent requests, so it is faster from integer concurrency 37 onward.
+
+Both tables can be recomputed with a few lines:
 
 ```python
 W = 1.4e10 / 3.352e12 * 1e3      # reading the weights once: 4.18 ms
@@ -153,6 +171,8 @@ $\Theta$ is throughput. This accounting ignores attention and the KV cache. Once
 
 ## How to read vendor numbers
 
+<!-- path:step -->
+
 All of the following are self-reported by the companies or the method's authors, under different conditions, and cannot be compared with each other:
 
 | Date | System | Self-reported number | Not stated |
@@ -170,6 +190,8 @@ When you read "N times faster", ask four things first: at what concurrency; is t
 
 ## The relation to DFlash: diffusion only writes the draft
 
+<!-- path:optional -->
+
 [DFlash](../../00-foundations/deep-dives/dflash.en.md) (2026-02, ICML 2026) takes a different route: a small block-diffusion model reads the target model's features and writes a block of draft tokens in one forward pass; the AR target model verifies it and keeps only the contiguously accepted prefix. The target model's output distribution is unchanged, so the quality risk does not sit on the diffusion side. The authors self-report lossless speedups above 6 times across models and tasks, and up to 2.5 times the speedup of EAGLE-3. Its accounting has the same shape as above: drafting and verification both compute a whole block, and the more is accepted, the better the trade.
 
 | Route | Who decides the final token | Quality risk | Where the speed comes from | At high concurrency |
@@ -179,6 +201,8 @@ When you read "N times faster", ask four things first: at what concurrency; is t
 | Plain autoregressive | The AR model | No extra risk | No parallelism | Throughput grows with batch until compute saturates |
 
 ## What to check when you try it
+
+<!-- path:optional -->
 
 | Try first | What to observe | What you can NOT conclude |
 | --- | --- | --- |

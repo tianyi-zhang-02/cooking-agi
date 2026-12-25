@@ -6,21 +6,33 @@ Integer ratings often bunch together. Could we ask a judge 20 times and calculat
 
 ## Same mean, different disagreement
 
+<!-- path:step -->
+
 <div data-judge-lab="distribution"><p>This interaction needs JavaScript. Twenty scores of 3 and ten each of 1 and 5 both average 3, but have variances of 0 and 4.</p></div>
 
 The controls edit **fictional score counts**. Switch between “All 3” and “Split 1 / 5”: the mean stays fixed while disagreement changes. Setting every count to zero means no data, not a score of zero.
 
 ## Method A: probabilities of rating labels
 
+<!-- path:step -->
+
 First define $p(k)$ as a distribution summing to one over rating labels 1–5. With the complete label probabilities at a common rating position:
 
 $$\bar{s}=\sum_{k=1}^{5}k\,p(k).$$
 
-For \(p(3)=0.1,\ p(4)=0.7,\ p(5)=0.2\), the result is 4.1. [G-Eval](https://arxiv.org/abs/2303.16634) uses rating-token probabilities to refine discrete scores.
+<!-- path:result -->
+
+For \(p(3)=0.1,\ p(4)=0.7,\ p(5)=0.2\), the result is 4.1.
+
+[G-Eval](https://arxiv.org/abs/2303.16634) uses rating-token probabilities to refine discrete scores.
 
 Now suppose the API gives probabilities over the **whole vocabulary**. We have all five labels. Ratings 1 and 2 get zero; 3, 4 and 5 get 0.08, 0.56 and 0.16. Other tokens account for the remaining 0.20.
 
-The weighted sum is $3\times0.08+4\times0.56+5\times0.16=3.28$. Divide by the probability of a valid rating: $3.28/0.80=4.1$. Why the same 4.1? Each rating probability is exactly 80% of its earlier value. **The proportions among valid ratings haven't changed.**
+<!-- path:result -->
+
+The weighted sum is $3\times0.08+4\times0.56+5\times0.16=3.28$. Divide by the probability of a valid rating: $3.28/0.80=4.1$.
+
+Why the same 4.1? Each rating probability is exactly 80% of its earlier value. **The proportions among valid ratings haven't changed.**
 
 Keep both numbers: 0.80 is the probability of emitting a valid rating, and 4.1 is the mean given that the rating is valid. The mean alone hides the 20% outside the scale.
 
@@ -47,6 +59,8 @@ The probability of generating the token 4 is not a 70% probability that the answ
 
 ## Method B: separate calls, repeated sampling
 
+<!-- path:step -->
+
 If 20 calls return four 3s, twelve 4s, and four 5s:
 
 $$\hat p(k)=\frac{n_k}{N},\qquad
@@ -65,6 +79,8 @@ More draws can reveal sampling variation, but they won't remove bias in the rubr
 
 ## Keep more than a mean
 
+<!-- path:step -->
+
 | Record | What it tells you |
 | --- | --- |
 | Counts / probability distribution | Where scores concentrate; whether they are bimodal |
@@ -76,6 +92,8 @@ More draws can reveal sampling variation, but they won't remove bias in the rubr
 A value of 4.137 is not necessarily more meaningful than 4.100. A 1–5 scale is ordinal; treating its steps as equally spaced is a modeling choice whose usefulness needs validation against people and decisions.
 
 ## Two kinds of weighting
+
+<!-- path:step -->
 
 **Distribution weighting** calculates an expectation within one criterion. **Metric weighting** combines dimensions such as grounding, relevance, and style. The former cannot determine the latter's weights or justify offsetting false facts with better prose.
 

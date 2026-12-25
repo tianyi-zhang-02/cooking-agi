@@ -12,6 +12,8 @@ Offline model-based RL therefore needs more than accurate predictions: it also n
 
 ## Follow the data through one loop {#data-flow}
 
+<!-- path:step -->
+
 <div class="drl-flow" aria-label="Offline model-based reinforcement learning data flow">
 <span>Real logs<br><small>Fit dynamics and rewards</small></span><b>→</b><span>Short predictions<br><small>Start from logged states</small></span><b>→</b><span>Conservative values<br><small>Mix real and predicted data</small></span><b>→</b><span>Policy update<br><small>Generate fresh predictions</small></span>
 </div>
@@ -30,6 +32,8 @@ Starting from real states and predicting only a few steps is an important design
 On a first read, follow the calculation tables. For review, return to the equations and ask what changed and which assumptions it needs.
 
 ## MOPO: charge for model risk at each step {#mopo-penalty}
+
+<!-- path:step -->
 
 [MOPO (2020), §4](https://arxiv.org/abs/2005.13239) penalizes rewards in the learned model:
 
@@ -68,6 +72,8 @@ Subtracting the mean uncertainty once at the end is not interchangeable. It chan
 
 ## MOReL: stop trusting predictions in unknown regions {#morel-halt}
 
+<!-- path:step -->
+
 [MOReL (2020), Definitions 1 and 2](https://proceedings.neurips.cc/paper_files/paper/2020/file/f7efa4f864ae9b88d43527f4b14f750f-Paper.pdf) takes a different approach: a detected unknown state–action pair transitions to an additional absorbing state, **HALT**. This is a conservative construction in the training problem, not a physical collision state.
 
 To make reward timing explicit, we follow the **equations in Definition 2**: ordinary states still receive $r(s,a)$; once in HALT, every step receives $-\kappa$ and stays there. Assume $0\leq\gamma<1$.
@@ -94,6 +100,8 @@ The prose immediately after the paper's equations summarizes this as penalizing 
 The detector matters too. The theoretical “known” label requires a guarantee on model error. Agreement among practical predictors is only evidence of a kind; if they agree on a wrong prediction, the HALT mechanism may never trigger.
 
 ## COMBO: restrict overestimation inside critic fitting {#combo-critic}
+
+<!-- path:step -->
 
 [COMBO (2021), Equations (2) and (4)](https://proceedings.neurips.cc/paper/2021/file/f29a179746902e331572c483c45e5086-Paper.pdf) avoids an explicit uncertainty score and adds a distribution contrast to Q fitting. Holding one Bellman target $y$ fixed, write:
 
@@ -136,6 +144,8 @@ $$
 | A | 2 | −0.4 | 0.7 | $2+4/7\approx2.5714$ | $2+8/7\approx3.1429$ |
 | B | 5 | 0.4 | 0.3 | $5-4/3\approx3.6667$ | $5-8/3\approx2.3333$ |
 
+<!-- path:result -->
+
 B is rare in real data but common in the conservative term, so its value is pushed down. A moves the other way. Raising $\beta$ from 1 to 2 even reverses their ranking. The penalty changes decisions; it is not an irrelevant addition to the loss.
 
 This is **one exact minimization with fixed targets and tabular parameters**. Neural networks share parameters, and later targets change. The table is not a convergence proof for training. If $d=\rho$, the linear conservative term vanishes. If some $d_{f,i}=0$ while its linear coefficient is nonzero, that unconstrained scalar objective can be unbounded below; the division is invalid.
@@ -143,6 +153,8 @@ This is **one exact minimization with fixed targets and tabular parameters**. Ne
 The paper's Proposition 4.1 gives a lower bound in expectation under the initial distribution and policy, with error-control assumptions and sufficiently large $\beta$. It **does not say every state–action value lies below its true value**. Avoiding explicit $u$ estimation does not remove model bias or coverage concerns.
 
 ## What changes in each method? {#comparison}
+
+<!-- path:step -->
 
 | Method | Where conservatism enters | First question to ask |
 | --- | --- | --- |
@@ -153,6 +165,8 @@ The paper's Proposition 4.1 gives a lower bound in expectation under the initial
 All three address unsupported high estimates, but with different assumptions, data, and implementations. Their publication dates do not form an upgrade sequence.
 
 ## A short rollout is not necessarily a terminal episode {#rollout-cutoff}
+
+<!-- path:optional -->
 
 Sample 32 starting states from the logs and predict 5 steps each: that produces at most 160 model transitions. They share a learned model, and starting states may repeat. You cannot treat them as 160 independent environmental observations when constructing confidence intervals.
 
@@ -167,6 +181,8 @@ $$
 Marking it as genuinely terminal changes the target to 1. The estimate 4 may itself be biased; retaining the bootstrap only preserves the continuing-task objective, not target correctness. Genuine termination uses terminal value zero. Keep artificial cutoffs, environmental termination, and an equivalent HALT-tail collapse distinct. See [MC, TD, and boundaries](returns-and-td.en.md).
 
 ## Before trusting the training curve {#implementation-checks}
+
+<!-- path:optional -->
 
 | Check | A concrete way to inspect it |
 | --- | --- |

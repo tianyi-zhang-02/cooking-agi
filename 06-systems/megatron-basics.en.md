@@ -8,6 +8,8 @@ We will calculate one update, then divide the work across GPUs. The memory figur
 
 ## What happens in one parameter update? {#one-update}
 
+<!-- path:step -->
+
 ### Work through one parameter first
 
 Set the Transformer aside for a moment. Let the model have one learnable number $w$, input $x=3$, and prediction rule $\hat y=wx$. The target is $y=10$ and the current parameter is $w=2$.
@@ -30,7 +32,11 @@ $$
 w_{\rm new}=w-0.1\frac{\partial L}{\partial w}=2-0.1\times(-12)=3.2.
 $$
 
-The new prediction is 9.6 and the loss is 0.08. This is a worked teaching example. Large models use many parameters and more elaborate losses and optimizers, while retaining the sequence: predict, measure error, differentiate, update.
+<!-- path:result -->
+
+The new prediction is 9.6 and the loss is 0.08.
+
+This is a worked teaching example. Large models use many parameters and more elaborate losses and optimizers, while retaining the sequence: predict, measure error, differentiate, update.
 
 ### Put the terms back into that example
 
@@ -78,11 +84,15 @@ Keep asking the same question as we introduce more GPUs: are we dividing data, c
 
 ## A GPU and a rank are different concepts {#processes}
 
+<!-- path:step -->
+
 A node here is a machine, a GPU is a device, a process is a running program, and a rank identifies a process within a distributed process group. One process per GPU is common, but is a deployment choice. The same process can belong to TP, PP and DP groups and have a corresponding rank in each group. Rank 0 is not inherently the cluster's first physical GPU.
 
 Identify which process owns which parameters and processes which data before choosing parallelism. For rank and data-layout conventions in communication primitives, see [NCCL's collective documentation](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html).
 
 ## Different strategies split different things {#parallelism}
+
+<!-- path:step -->
 
 ### If the model fits, start with data parallelism
 
@@ -104,7 +114,11 @@ w_{\rm new}&=2-0.1\times(-4)=2.4.
 \end{aligned}
 $$
 
-Local gradients would move A to 3.2 and B to 1.6. Synchronizing gives both 2.4, matching a single-GPU update on the mean loss of these equally weighted samples. “Sum, then divide by 2” explains normalization; DDP's default reduction already averages gradients, so do not divide again unconditionally. See the [DDP documentation](https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html).
+<!-- path:result -->
+
+Local gradients would move A to 3.2 and B to 1.6. Synchronizing gives both 2.4, matching a single-GPU update on the mean loss of these equally weighted samples.
+
+“Sum, then divide by 2” explains normalization; DDP's default reduction already averages gradients, so do not divide again unconditionally. See the [DDP documentation](https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html).
 
 This increases the amount of data processed concurrently, but each GPU still needs room for its model state. If parameters and optimizer state are too large, consider sharding with FSDP or ZeRO. FSDP2 can distribute parameters and other state across ranks, gathering a parameter group when computation needs it. See the lifecycle in [training frameworks](training-frameworks.en.md#fsdp-lifecycle).
 
@@ -133,6 +147,8 @@ Continue with the [Megatron parallelism guide](https://docs.nvidia.com/megatron-
 
 ## Draw actual groups for eight GPUs {#eight-gpus}
 
+<!-- path:step -->
+
 Consider a dense model with TP=2, PP=2, DP=2, without CP/EP: $2\times2\times2=8$ ranks. The numbering below is chosen for teaching, not Megatron's default rank order:
 
 ```text
@@ -159,11 +175,17 @@ Each DP replica receives two sequences per microbatch and accumulates four micro
 | Four microbatches accumulated | A1–A8: 8 sequences | B1–B8: 8 sequences |
 | This update | Synchronize gradients with B's corresponding shards, normalize and update | Synchronize gradients with A's corresponding shards and update by the same rule |
 
-The global batch is therefore $2\times2\times4=16$ sequences: sequences per microbatch × DP replicas × accumulated microbatches. TP and PP cooperate on these sequences; multiplying by them again to obtain 64 is incorrect. Variable lengths mean 16 sequences still do not specify the effective token count or loss weighting. This traces data and gradient flow; communication can overlap backward rather than waiting for the final row.
+<!-- path:result -->
+
+The global batch is therefore $2\times2\times4=16$ sequences: sequences per microbatch × DP replicas × accumulated microbatches.
+
+TP and PP cooperate on these sequences; multiplying by them again to obtain 64 is incorrect. Variable lengths mean 16 sequences still do not specify the effective token count or loss weighting. This traces data and gradient flow; communication can overlap backward rather than waiting for the final row.
 
 Pipeline microbatches let stage 0 work on later data while stage 1 handles earlier data. For example, stage 0 can process A3 and A4 while stage 1 handles A1 and A2. Too few microbatches can leave substantial idle time; too many affect memory and scheduling costs. PP=2 does not imply a 2× speedup. Nor should this simple product be extended blindly to every MoE/EP topology.
 
 ## Megatron-LM, Core and Bridge {#megatron-family}
+
+<!-- path:step -->
 
 | Name | Boundary to understand |
 | --- | --- |

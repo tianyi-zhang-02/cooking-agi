@@ -8,9 +8,13 @@ Two training scripts both say GRPO, yet behave very differently. What should we 
 
 ## DAPO's 4 changes
 
+<!-- path:step -->
+
 [DAPO](https://arxiv.org/html/2503.14476v1) combines separate clipping bounds, continued sampling to obtain prompts with within-group reward variation, valid-token loss aggregation, and treatment of overlong-response reward noise. Its mathematical-reasoning setup also removes Reference KL. That is a particular recipe, not a claim that every task can discard KL.
 
 ## What clipping actually clips
+
+<!-- path:step -->
 
 For token ratio $\rho$ and advantage $A$, maximize:
 
@@ -27,6 +31,8 @@ Absolute changes can be tiny for rare tokens. Moving from 0.01 to 0.012 is alrea
 <span id="dynamic-sampling-retains-groups-not-only-correct-answers"></span>
 
 ## Dynamic sampling retains groups, not only correct answers {#dynamic-sampling}
+
+<!-- path:step -->
 
 With 4 samples per prompt, binary rewards might be:
 
@@ -45,11 +51,17 @@ $$
 P(\text{mixed group})=1-p^G-(1-p)^G.
 $$
 
-At $p=0.5,G=4$, it is 0.875; at $p=0.99$, only about 0.0394. Real samples need not be independent. The calculation illustrates why resampling becomes expensive on very easy or very hard tasks.
+<!-- path:result -->
+
+At $p=0.5,G=4$, it is 0.875; at $p=0.99$, only about 0.0394.
+
+Real samples need not be independent. The calculation illustrates why resampling becomes expensive on very easy or very hard tasks.
 
 Filtering also changes the prompt distribution toward tasks the current model sometimes solves. Accuracy on retained groups is no longer accuracy on the original task distribution. Keep evaluation on a fixed set.
 
 ## Two averages, two different answers
+
+<!-- path:step -->
 
 Suppose a short response has 2 valid tokens, each with surrogate 1, and a long response has 6, each with surrogate 3.
 
@@ -85,7 +97,11 @@ assert aggregate_tokens(values, masks) == (2.0, 2.5)
 
 ### Another weighting step across devices
 
-Rank 0 has 2 tokens with local mean 1; rank 1 has 6 with local mean 3. Averaging local means gives 2, not the global token mean 2.5.
+Rank 0 has 2 tokens with local mean 1; rank 1 has 6 with local mean 3.
+
+<!-- path:result -->
+
+Averaging local means gives 2, not the global token mean 2.5.
 
 If DDP averages rank gradients, world size is $W$, and the global valid-token count is $N$, each rank can multiply its differentiable local sum by $W/N$ before the DDP average. A framework using sum reduction, gradient accumulation, or another convention needs matching scaling. The denominator must cover the batch you claim to average.
 
@@ -94,6 +110,8 @@ This is a general distributed-averaging issue, not unique to DAPO. A numerical u
 <!-- widget:step-token-mean -->
 
 ## A truncated response is not necessarily incorrect reasoning
+
+<!-- path:step -->
 
 A length cap makes training manageable, but an unfinished correct approach differs from a completed wrong answer. DAPO discusses both filtering overlong samples and soft overlong punishment. The latter gradually adds a penalty near the cap instead of treating every boundary case as one abrupt failure.
 
@@ -113,6 +131,8 @@ assert [length_penalty(value, 100, 20) for value in (70, 80, 90, 100, 110)] == [
 Mean reward alone can improve when the model writes less and pays a smaller penalty without solving more tasks. Log correctness, length penalties, natural completion, and truncation separately.
 
 ## An ablation that can be interpreted
+
+<!-- path:optional -->
 
 | Experiment | Hold fixed | Additional records |
 | --- | --- | --- |

@@ -4,7 +4,8 @@
     <!-- path:optional -->  under an h2: an optional section, folded below the main path
     <!-- path:result -->    before a paragraph: the result of a worked step, in a box
     <!-- path:turn -->      before a paragraph: a question for the reader, in a box; a <details>
-                            right after it becomes its answer, behind "Show the answer"
+                            right after it becomes its answer, behind a button that keeps the
+                            details' own summary ("Show the answer" when it has none)
 
 The markers are HTML comments, so the note reads the same on GitHub. A note with no markers is left
 as it is. Which sections are optional and which lines are results is the author's call: nothing
@@ -34,7 +35,8 @@ TEXT = {
 
 # blocks whose insides are not the note's own sections: an h2 or h3 inside one of them is left alone
 BLOCK = re.compile(r"<(/?)(div|details|figure|section|aside|blockquote|table|ol|ul)\b[^>]*>")
-H2_HEAD = re.compile(r'((?:<a id="[^"]*"></a>\s*)*)(<h2 id="([^"]+)"[^>]*>(.*?)</h2>)'
+# a heading with the empty anchors just above it (old links: <a id> from the build, <span id> written in the source)
+H2_HEAD = re.compile(r'((?:(?:<a id="[^"]*"></a>|<p><span id="[^"]*"></span></p>)\s*)*)(<h2 id="([^"]+)"[^>]*>(.*?)</h2>)'
                      r'(\s*<p class="sec-line"><span>[^<]*</span>(.*?)</p>)?(\s*<!--\s*path:(step|optional)\s*-->)?', re.S)
 NUMBERED = re.compile(r'<h3 id="([^"]+)"([^>]*)>\s*(\d+)[.、．]\s*(.*?)</h3>', re.S)
 
@@ -52,17 +54,17 @@ def markers(markdown: str) -> list:
     return MARKER.findall(unfenced(markdown))
 
 
-def section_sources(markdown: str) -> dict:
-    """Each h2 section's markdown, by the heading's {#id} (the marked sections need one: the path
-    links to them, so their anchors must not move when a heading is reworded)."""
+def section_sources(markdown: str, ids=()) -> dict:
+    """Each h2 section's markdown, by its heading id: the {#id} written on the heading, or, when the
+    note's h2 lines and `ids` (the rendered h2 ids, in order) line up one to one, the id it renders with."""
     text = re.sub(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$",
                   lambda m: re.sub(r"(?m)^##", "\0", m.group(0)), markdown, flags=re.S | re.M)
-    out = {}
-    parts = re.split(r"(?m)^(?=## )", text)
-    for part in parts[1:]:
+    parts = [part.replace("\0", "##") for part in re.split(r"(?m)^(?=## )", text)[1:]]
+    out = dict(zip(ids, parts)) if len(ids) == len(parts) else {}
+    for part in parts:
         hit = re.match(r"## .*?\{#([^}\s]+)\}", part)
         if hit:
-            out[hit.group(1)] = part.replace("\0", "##")
+            out[hit.group(1)] = part
     return out
 
 
@@ -102,13 +104,15 @@ def boxes(body: str, t: dict) -> str:
             question = whole.group(1)
         answer = ""
         if m.group(2):
-            if "<details" in m.group(3):
+            content = m.group(4)
+            if "<details" in content:
                 raise PathError("a path:turn answer cannot hold another <details>")
-            answer = (f'<details class="path-reveal"><summary>{t["show"]}<span class="path-chev" aria-hidden="true"></span>'
-                      f'</summary><div class="path-answer">{m.group(3)}</div></details>')
+            label = m.group("label").strip() or t["show"]     # the author's own summary, when there is one
+            answer = (f'<details class="path-reveal"><summary>{label}<span class="path-chev" aria-hidden="true"></span>'
+                      f'</summary><div class="path-answer">{content}</div></details>')
         return (f'<div class="path-turn"><span class="path-label">{t["turn"]}</span>'
                 f'<p class="path-question">{question}</p>{answer}</div>')
-    body = re.sub(r"<!--\s*path:turn\s*-->\s*<p>(.*?)</p>(\s*<details>\s*<summary>.*?</summary>(.*?)</details>)?",
+    body = re.sub(r"<!--\s*path:turn\s*-->\s*<p>(.*?)</p>(\s*<details>\s*<summary>(?P<label>.*?)</summary>(.*?)</details>)?",
                   turn, body, flags=re.S)
     left = re.search(r"<!--\s*path:(result|turn)\s*-->", body)
     if left:
@@ -153,11 +157,12 @@ def stepper(content: str) -> str:
     return "".join(out)
 
 
-def shape(body: str, lang: str, markdown: str, minutes, plain, lines=None) -> tuple:
+def shape(body: str, lang: str, markdown: str, minutes, plain, lines=None, ids=()) -> tuple:
     """The body with its path drawn in, and the path's record (None for a note without markers).
     `minutes` counts a piece of markdown the way the note head does (build.reading_minutes); `plain`
     reads a heading as one line of text, inline maths included (build.search_prose: √d_k); `lines`
-    gives a section's one-line summary as HTML (site/glance), shown on its folded card."""
+    gives a section's one-line summary as HTML (site/glance), shown on its folded card; `ids` are the
+    note's rendered h2 ids in order, which tie each section to its markdown when its heading has no {#id}."""
     lines = lines or {}
     found = MARKER.findall(body)
     if not found:
@@ -174,13 +179,13 @@ def shape(body: str, lang: str, markdown: str, minutes, plain, lines=None) -> tu
         raise PathError("path:step and path:optional must stand right under an h2 heading")
     if not heads:
         return body, None
-    sources = section_sources(markdown)
+    sources = section_sources(markdown, ids)
     sections = []
     for k, head in enumerate(heads):
         end = heads[k + 1].start() if k + 1 < len(heads) else len(body)
         kind = head.group(8)
         if kind and head.group(3) not in sources:
-            raise PathError(f"the marked section “{plain(head.group(4))}” needs an explicit {{#id}} on its heading")
+            raise PathError(f"cannot find the markdown of the marked section “{plain(head.group(4))}”: give its heading an explicit {{#id}}")
         if kind and not balanced(body[head.end():end]):
             raise PathError(f"the marked section #{head.group(3)} does not close its own blocks")
         sections.append(dict(kind=kind, id=head.group(3), anchors=head.group(1), h2=head.group(2),
@@ -211,7 +216,8 @@ def shape(body: str, lang: str, markdown: str, minutes, plain, lines=None) -> tu
         elif s["kind"] == "optional":
             text = s["line"] or lines.get(s["id"], "")
             line = f'<span class="path-opt-line">{text}</span>' if text else ""
-            out.append(f'<details class="path-opt" data-path-opt="{s["id"]}"><summary>{s["anchors"]}'
+            anchors = re.sub(r'<p>(<span id="[^"]*"></span>)</p>\s*', r"\1", s["anchors"])     # no paragraph in a summary
+            out.append(f'<details class="path-opt" data-path-opt="{s["id"]}"><summary>{anchors}'
                        f'<span class="path-opt-tag">{t["optional"].format(m=s["minutes"])}</span>{s["h2"]}{line}'
                        f'<span class="path-opt-chev" aria-hidden="true"></span></summary>'
                        f'<div class="path-opt-body path-body">{stepper(s["rest"])}</div></details>')

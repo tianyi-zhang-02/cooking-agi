@@ -6,6 +6,8 @@
 
 ## Reward, return, and credit assignment
 
+<!-- path:step -->
+
 A **reward** $r_t$ is immediate feedback at one step. A **return** $G_t$ accumulates future rewards from that step onward:
 
 $$G_t=r_t+\gamma r_{t+1}+\gamma^2r_{t+2}+\cdots.$$
@@ -13,6 +15,8 @@ $$G_t=r_t+\gamma r_{t+1}+\gamma^2r_{t+2}+\cdots.$$
 In classic preference-based RLHF, the main reward often arrives only after a complete answer is scored. Every earlier token must then share responsibility for the terminal score. Was a poor result caused by the opening direction or a factual mistake halfway through? That is the **credit-assignment problem**. Implementations often add per-token KL penalties as denser shaping rewards, but those penalties are not human preference themselves.
 
 ## Value, Q, and advantage
+
+<!-- path:step -->
 
 The Critic does not judge whether a completed answer is good. It predicts the cumulative return expected from the current prefix:
 
@@ -30,6 +34,8 @@ It asks not whether the total score is high, but how much better this action was
 
 ## Work through a three-token answer {#worked-returns}
 
+<!-- path:step -->
+
 Put these definitions on one concrete answer. It has 3 tokens and $\gamma=1$. The Reward Model gives 1 only at the end, and each token also carries a KL shaping term of −0.1. The Critic values the 3 prefixes at `[0.5, 0.6, 0.8]`, and nothing follows once the answer ends. All numbers are teaching assumptions.
 
 | Position $t$ | $r_t$ | $G_t$ (sum from here on) | $V(s_t)$ | $G_t-V(s_t)$ |
@@ -38,9 +44,13 @@ Put these definitions on one concrete answer. It has 3 tokens and $\gamma=1$. Th
 | 1 | −0.1 | 0.8 | 0.6 | +0.2 |
 | 2 | −0.1 + 1 = 0.9 | 0.9 | 0.8 | +0.1 |
 
+<!-- path:result -->
+
 $G_t$ is easiest to compute from the back: $G_2=0.9$, $G_1=-0.1+0.9=0.8$, $G_0=-0.1+0.8=0.7$. All three advantages are positive: at every prefix this answer did a little better than the Critic expected. The Critic already expected a lot at the last step (0.8), so only 0.1 is left over there. If the Critic's estimates are off, this column is off too; TD and GAE below deal with that trade-off.
 
 ## Bellman equations update value, not reward
+
+<!-- path:step -->
 
 The Bellman equation writes long-term value as a one-step recursion:
 
@@ -67,6 +77,8 @@ y_t=r_t+\gamma V_\psi(s_{t+1}),
 $$
 
 $\delta_t$ is the **temporal-difference error**: the difference between the new target—one-step reward plus future value—and the old estimate. Monte Carlo uses the complete $G_t$, giving low bias but high variance. TD bootstraps from a value estimate, reducing variance while introducing approximation bias. PPO commonly uses GAE to interpolate between these behaviors.
+
+<!-- path:result -->
 
 Continue with the answer above: $\delta_0=-0.1+0.6-0.5=0$, $\delta_1=-0.1+0.8-0.6=0.1$, and $\delta_2=0.9+0-0.8=0.1$. They sum to 0.2, exactly $G_0-V(s_0)$: with $\gamma=1$ the intermediate values cancel term by term. Using $\delta_t$ alone as the advantage is the $\lambda=0$ end of GAE; adding up all the later $\delta$ terms is the $\lambda=1$ end, which is the Monte Carlo advantage in the table.
 

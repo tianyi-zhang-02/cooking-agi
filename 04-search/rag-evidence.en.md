@@ -12,7 +12,9 @@ In **retrieval-augmented generation (RAG)**, a model answers using material retr
 
 <!-- paper-figure:rag-overview -->
 
-## 1. What checks does an answer depend on?
+## What checks does an answer depend on? {#1-what-checks-does-an-answer-depend-on}
+
+<!-- path:step -->
 
 ```text
 Notice → retain version, heading, and source position → chunk and index
@@ -36,7 +38,9 @@ Parse, encode, and index notices when they change. At query time, find the appli
 
 Access checks must precede disclosure to a model or user not authorized to receive the text. RAG does not itself guarantee privacy: external models, logs, and caches may all receive retrieved material.
 
-## 2. Chunking is more than cutting equal-length strings
+## Chunking is more than cutting equal-length strings {#2-chunking-is-more-than-cutting-equal-length-strings}
+
+<!-- path:step -->
 
 The user adds, “The campus just announced the building will be closed tomorrow.” Now look at the current notice. Suppose the chunk boundary falls between these two sentences:
 
@@ -56,7 +60,9 @@ If search turns up “venue closure,” use its position in the notice to fetch 
 
 Preserve row–column relationships when flattening tables. Swap the deadlines assigned to students and staff, and every word may survive while the meaning changes.
 
-## 3. Calculate retrieval metrics with five documents
+## Calculate retrieval metrics with five documents {#3-calculate-retrieval-metrics-with-five-documents}
+
+<!-- path:step -->
 
 Suppose five documents are accessible. Which ones help us check the closure exception? Here are the top three results:
 
@@ -106,7 +112,9 @@ This convention divides Precision@K by K, treating unfilled slots as misses. Rec
 
 Real judgments are often incomplete: an unjudged document may be relevant. Scores then measure performance against known judgments. Normalized discounted cumulative gain (NDCG) supports graded relevance, but normalization doesn't make scores comparable across different labels, candidate pools, and values of K.
 
-## 4. Correct retrieval does not guarantee correct generation
+## Correct retrieval does not guarantee correct generation {#4-correct-retrieval-does-not-guarantee-correct-generation}
+
+<!-- path:step -->
 
 A system with high recall can give a wrong answer. Retrieval metrics only check which documents were found, not which passages were read.
 
@@ -125,7 +133,9 @@ Try three small experiments on the booking question:
 
 Also place valid evidence at different positions in a longer context. Include distracting passages, conflicting versions, and unanswerable questions. Be able to identify which stage improved when a metric rises.
 
-## 5. Prompts organize evidence; they do not certify correctness
+## Prompts organize evidence; they do not certify correctness {#5-prompts-organize-evidence-they-do-not-certify-correctness}
+
+<!-- path:step -->
 
 Separate the task, question, evidence with IDs, and output requirements. Instead of “think carefully,” ask what can be decided, which passage supports it, and what's missing. A follow-up lookup gives us A alongside C, but we're still missing E. We can now say:
 
@@ -141,7 +151,9 @@ Delimiters clarify format. They do not make an instruction embedded in a retriev
 
 Likewise, a polished reasoning trace is not necessarily a faithful explanation. Look for checkable evidential support, not simply a longer self-explanation. [Research on CoT faithfulness](https://arxiv.org/abs/2305.04388). Intervention experiments that truncate or corrupt reasoning steps and check whether the answer changes are covered in [How long chains of thought are trained](../11-frontier/test-time-compute/long-chains.en.md).
 
-## 6. Make the smallest experiment interpretable
+## Make the smallest experiment interpretable {#6-make-the-smallest-experiment-interpretable}
+
+<!-- path:optional -->
 
 Save queries, evidence snapshots, labeling rules, and model configuration. Tune on a development set and keep a separate test set out of selection. In addition to overall scores, inspect conflicting versions, strict access controls, tables, unanswerable questions, and temporal conditions.
 
@@ -155,6 +167,8 @@ Start with [100 questions](../07-evaluation/evaluation-stack.en.md#3-how-do-100-
 | Kept it in the final context | 70 | 10 dropped the evidence |
 | Supported every key claim | 60 | 10 left a claim unsupported |
 | Also answered in full | 55 | 5 incomplete answers |
+
+<!-- path:result -->
 
 All 55 came from the 80 retrieval hits, so we can subtract: $80-55=25$, exactly the $10+10+5$ losses after retrieval. The initial 20 misses are separate.
 

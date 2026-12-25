@@ -6,7 +6,9 @@ A new model gains three Recall points. Before calling it an improvement: was the
 
 Start with a few small calculations, then choose a statistical method that fits the question. All numbers here are teaching data, not model measurements. For the intuition, read [population mixtures](#population-mix) and [two ways to get the same gain](#paired-binary); for runnable code, continue to the [paired bootstrap](#paired-bootstrap).
 
-## 1. The same Recall name can hide a different task
+## The same Recall name can hide a different task {#1-the-same-recall-name-can-hide-a-different-task}
+
+<!-- path:step -->
 
 Let $P$ be the labeled positive set for a query and $R_K$ its top-$K$ results. Standard Recall@K is:
 
@@ -14,7 +16,11 @@ $$
 \mathrm{Recall@K}=\frac{|P\cap R_K|}{|P|},\qquad |P|>0.
 $$
 
-With eight known positives and three positives in the top three, Recall@3 is $3/8$, not 1. Some implementations replace the denominator with $\min(|P|,K)$ and return 1. That can be a separately named normalized measure, but should not be compared silently with standard Recall.
+<!-- path:result -->
+
+With eight known positives and three positives in the top three, Recall@3 is $3/8$, not 1.
+
+Some implementations replace the denominator with $\min(|P|,K)$ and return 1. That can be a separately named normalized measure, but should not be compared silently with standard Recall.
 
 | Check first | Why it changes the conclusion |
 | --- | --- |
@@ -27,7 +33,9 @@ With one positive and sampled comparisons, Recall@K becomes a hit indicator. Und
 
 Some comparisons may also be relevant but unlabeled. A model that promotes them may lose measured Recall. Report the result as Recall under the specified pool and labels, not as a direct measure of real satisfaction.
 
-## 2. Whose proportions define the average? {#population-mix}
+## Whose proportions define the average? {#population-mix}
+
+<!-- path:step -->
 
 A fictional evaluation contains 90% established users and 10% new users:
 
@@ -36,6 +44,8 @@ A fictional evaluation contains 90% established users and 10% new users:
 | Established users | 80% | 85% | +5 percentage points |
 | New users | 40% | 30% | −10 percentage points |
 | Weighted 90% / 10% | 76% | 79.5% | +3.5 percentage points |
+
+<!-- path:result -->
 
 Overall performance improves while new users regress. Both statements are true. For a target population split equally between the groups, the old model scores 60% and the new one 57.5%: the ordering reverses.
 
@@ -49,7 +59,9 @@ Do not select weights because they make the conclusion attractive. Define the ob
 
 Matched sampling can balance measured conditions without turning populations into randomized controls. Matching positive counts may leave task difficulty unmatched. A high score in a small slice is not, by itself, a causal effect of a design choice.
 
-## 3. Could the difference be noise? Start with paired examples {#paired-comparison}
+## Could the difference be noise? Start with paired examples {#paired-comparison}
+
+<!-- path:step -->
 
 Run both models on the same queries and record $d_i=m_i^{\mathrm{new}}-m_i^{\mathrm{old}}$. Inspect the distribution of differences before its average. Comparing means from unrelated samples also mixes in changes in query difficulty.
 
@@ -68,6 +80,8 @@ For pass/fail outcomes, start by separating four kinds of pairs. These two ficti
 | Accuracy | 70% → 80% | 70% → 80% |
 
 </div>
+
+<!-- path:result -->
 
 A fixes 60 questions but loses 40 previously correct answers. B fixes 20 with no observed regressions in this sample. **Both gain a net 20 questions, but the changes are distributed differently.** Keeping only 70% → 80% loses that information.
 
@@ -140,13 +154,17 @@ When one user contributes many correlated queries, resample an appropriate clust
 
 Bootstrap does not measure training variance for you. Comparing training methods also needs independently trained seeds. Rerunning one checkpoint is not retraining it. If the judge is stochastic, inspect scoring repeatability separately.
 
-## 4. Inspect twenty metrics and some will probably rise
+## Inspect twenty metrics and some will probably rise {#4-inspect-twenty-metrics-and-some-will-probably-rise}
+
+<!-- path:step -->
 
 Slices help find problems, but selecting the largest gain from many comparisons can overstate effects. Prespecify a primary metric, regression guardrails, and a small set of motivated slices. Treat other discoveries as exploratory and confirm them on independent held-out data.
 
 Not every result belongs in a significant/not-significant binary. Report effect size, interval, sample size, and practical cost. A tiny statistically significant gain may not justify double the latency; failure to reach significance does not prove a method has no value.
 
-## 5. What if the evaluator changed?
+## What if the evaluator changed? {#5-what-if-the-evaluator-changed}
+
+<!-- path:step -->
 
 Judge versions, prompts, reference answers, and task distributions affect LLM scores. Longer new answers may be more complete, or the judge may simply prefer length. Recheck fixed human-reviewed anchors and inspect errors by task rather than relying only on overall agreement.
 

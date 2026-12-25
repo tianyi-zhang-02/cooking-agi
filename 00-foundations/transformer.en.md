@@ -15,6 +15,8 @@
 
 ## Attention gathers context; the FFN transforms each position {#attention-gathers-context-the-ffn-transforms-each-position}
 
+<!-- path:step -->
+
 The Transformer is one concrete way to build the "learned coordinate transform $\phi$" from [the previous page](from-linear-to-neural.en.md): **attention moves information across positions; the FFN processes it at a single position.** The two alternate in a stack, and at the end it is still a linear classifier that reads out the answer.
 
 - **Attention**: lets each position read information from other positions according to relevance.
@@ -25,6 +27,8 @@ The Transformer is one concrete way to build the "learned coordinate transform $
 This page connects the components. Detailed derivations appear in separate notes: scaling, masks, and Q/K/V in [multi-head attention](core/multi-head-attention.en.md), norm placement in [normalization](core/normalization.en.md), and SwiGLU in [FFN and gates](core/ffn-and-gates.en.md). Here we focus on the three uses of Q/K/V, RoPE code, a common Noam-schedule mistake, and tests for a from-scratch implementation.
 
 ## Scaled dot-product attention {#scaled-dot-product-attention}
+
+<!-- path:step -->
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
 
@@ -71,6 +75,8 @@ The answer has two levels:
 
 ## One module, three uses: changing where Q/K/V come from {#one-module-three-uses-changing-where-qkv-come-from}
 
+<!-- path:step -->
+
 This is the part of the original paper's (2017) encoder-decoder structure most worth keeping an eye on. `self_attn(x, x, x)` and `cross_attn(x, memory, memory)` are the same class; only the three tensors fed in differ:
 
 | Use | Q from | K, V from | mask | Attention shape |
@@ -102,6 +108,8 @@ Denser characters mean larger weights: `@` is close to 1, and the `#` and `:` at
 
 ## Multi-head attention: why not one big attention {#multi-head-attention-why-not-one-big-attention}
 
+<!-- path:step -->
+
 $$\text{MultiHead}(Q,K,V) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O, \quad \text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
 
 This equation follows the original paper's interface notation: Q/K/V here are the three **pre-projection inputs**, all equal to X in self-attention. It does not project the already-projected tensors from the opening section a second time.
@@ -109,6 +117,8 @@ This equation follows the original paper's interface notation: Q/K/V here are th
 One head has one set of softmax weights; splitting a fixed width into $h$ heads gives $h$ sets of attention relations at a similar projection cost. The implementation does not need $h$ groups of small matrices: one $(d_{\text{model}}, d_{\text{model}})$ projection reshaped into $h$ heads needs only a single GEMM. The reshape order is the most common from-scratch mistake; it, and why multiple heads are not "a bigger width", are covered in [multi-head attention](core/multi-head-attention.en.md).
 
 ## Training stability: why post-norm depends on warmup {#training-stability-why-post-norm-depends-on-warmup}
+
+<!-- path:optional -->
 
 The paper writes
 
@@ -131,6 +141,8 @@ It increases linearly, then decays with the inverse square root of the step. Nei
 > Field note: `LambdaLR` **multiplies base_lr by** the lambda. Set Adam's `lr` to 0 and attach a Noam schedule, and the learning rate stays 0 forever, while dropout noise makes the loss look like it is still moving. This pitfall is common.
 
 ## Positional encoding: from sinusoids to RoPE {#positional-encoding-from-sinusoids-to-rope}
+
+<!-- path:step -->
 
 Without positional information or an order-dependent mask, self-attention is **permutation-equivariant**: reordering inputs reorders outputs. A causal mask already constrains earlier versus later positions; positional encodings further express position and distance. The entire causal model should not be described as a bag of words.
 
@@ -175,6 +187,8 @@ def apply_rope(x, cos, sin):
 
 ## What else the modern decoder-only model changed {#what-else-the-modern-decoder-only-model-changed}
 
+<!-- path:step -->
+
 This table describes the choices in the teaching implementation, not a universal configuration for all modern models.
 
 | | vanilla (2017) | This decoder-only implementation |
@@ -195,9 +209,13 @@ Newer models change a few more things beyond this table: QK-norm, MLA, and linea
 
 $$2 \cdot n_{\text{layer}} \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot T \cdot \text{sizeof(dtype)}$$
 
+<!-- path:result -->
+
 With other conditions fixed, reducing $n_{\text{kv}}$ from 32 to 8 makes the **raw KV cache** one quarter as large. It does not divide total model memory or latency by four. See [KV cache and inference cost](deep-dives/kv-cache-and-inference.en.md) for worked accounting.
 
 ## Hands-on: implement it from scratch and check the common mistakes {#hands-on-implement-it-from-scratch-and-check-the-common-mistakes}
+
+<!-- path:step -->
 
 Neither of the two implementations in [`code/`](code/) calls `nn.MultiheadAttention` or `F.scaled_dot_product_attention`; they use only `nn.Linear` and bare tensor operations:
 

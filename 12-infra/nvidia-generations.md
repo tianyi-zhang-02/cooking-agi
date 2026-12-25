@@ -12,6 +12,8 @@ SM、warp、Tensor Core 这些概念见 [GPU 架构](gpu-architecture.md)。本�
 
 ## 读数据表前，先对齐这几件事
 
+<!-- path:step -->
+
 | 要对齐什么 | 例子 | 本文怎么处理 |
 | --- | --- | --- |
 | Dense 还是 sparse | [H100 产品页](https://www.nvidia.com/en-us/data-center/h100/)的 BF16 写 1,979 TFLOPS，脚注是 with sparsity；dense 是一半。但 [GB300 NVL72 页面](https://www.nvidia.com/en-us/data-center/gb300-nvl72/)的 FP4 是 1,440（sparse）与 1,080（dense），不是 2 倍 | 只比 dense。页面只给 sparse 且脚注写明“dense 是一半”时，才除以 2 |
@@ -22,6 +24,8 @@ SM、warp、Tensor Core 这些概念见 [GPU 架构](gpu-architecture.md)。本�
 官方页面之间也会对不上。Blackwell 每张卡的显存，[Blackwell Ultra 技术博客](https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/)的对照表写最高 192 GB，GB200 页面折算是 186 GB，[DGX B200](https://www.nvidia.com/en-us/data-center/dgx-b200/) 的 1,440 GB 除以 8 是 180 GB。Rubin 的显存带宽、NVLink 和吞吐，不同页面给出的数字也不一样（见下文 Rubin 一节）。遇到这种情况，本文把几种数字都列出来，并写明出处。
 
 ## 对齐口径以后：放进一张表
+
+<!-- path:step -->
 
 所有吞吐都是 dense、每 GPU。B 系列的数字由 HGX 或 NVL72 页面的整机数字折算。
 
@@ -42,6 +46,8 @@ SM、warp、Tensor Core 这些概念见 [GPU 架构](gpu-architecture.md)。本�
 \* 功耗一栏的 Blackwell 与 Blackwell Ultra 数字来自 Blackwell Ultra 博客的代际对照表（“up to”，TGP），没说对应哪个 SKU；HGX、DGX 页面只给整机功耗（DGX B200 约 14.3 kW）。另外，按 GB200 新闻稿，GB200 里是两颗 B200 GPU，但 HGX B200 与 GB200 的每卡 BF16 是 2.25 对 2.5 PFLOPS：同一款 GPU 在不同产品里规格不同。
 
 ## 每一代改了什么
+
+<!-- path:step -->
 
 ### Volta（V100，2017）：先有 Tensor Core
 
@@ -97,6 +103,8 @@ Blackwell Ultra 在 2025 年 3 月 18 日的 GTC 上发布，合作伙伴产品�
 
 ## 设计逻辑：几代下来，什么一直在变
 
+<!-- path:step -->
+
 把每代最低精度的 dense 峰值除以显存带宽，就得到“每读 1 字节要配多少次运算，才能用满算力”。这个比值在 [性能](performance.md)里叫屋脊点：
 
 | 产品 | 最低精度的 dense 峰值 | 显存带宽 | FLOP / 字节 |
@@ -119,6 +127,8 @@ Blackwell Ultra 在 2025 年 3 月 18 日的 GTC 上发布，合作伙伴产品�
 
 ## 算一遍：70B 模型要几张卡，每个 token 最快多快
 
+<!-- path:step -->
+
 [导读](README.md)用 8B 模型在一张卡上算过一次 decode；这里换成 70B 参数的 dense 模型，看不同代、不同精度要几张卡。简化假设：
 
 - 只算权重：BF16 每参数 2 字节，共 140 GB；FP8 每参数 1 字节，共 70 GB。容量按数据表上的数字直接相除，不区分 GB 和 GiB，也不扣驱动和 CUDA context 占用。
@@ -132,7 +142,11 @@ n_{\min}=\left\lceil\frac{P\,b}{M}\right\rceil,\qquad
 t_{\text{token}}\ \ge\ \frac{P\,b}{n\,B}.
 $$
 
-$P=70\times10^9$ 是参数量，$b$ 是每参数字节数，$M$ 是每卡显存，$B$ 是每卡带宽，$n$ 是卡数。例如两张 H100 跑 BF16：$140\ \text{GB}/(2\times3.352\ \text{TB/s})\approx20.9$ ms，即每秒最多约 48 个 token。
+$P=70\times10^9$ 是参数量，$b$ 是每参数字节数，$M$ 是每卡显存，$B$ 是每卡带宽，$n$ 是卡数。
+
+<!-- path:result -->
+
+例如两张 H100 跑 BF16：$140\ \text{GB}/(2\times3.352\ \text{TB/s})\approx20.9$ ms，即每秒最多约 48 个 token。
 
 | 产品 | 每卡显存 · 带宽 | BF16（140 GB）：最少几张 · 每 token 下限 | FP8（70 GB）：最少几张 · 每 token 下限 |
 | --- | --- | --- | --- |
@@ -158,7 +172,11 @@ $P=70\times10^9$ 是参数量，$b$ 是每参数字节数，$M$ 是每卡显存�
 
 读工作站卡的规格页另有两个坑。“AI TOPS”常不注明精度和稀疏（RTX PRO 6000 的 4,000 AI TOPS 脚注写明是 FP4 加稀疏），不能和上面的 dense 数字比；同叫 Blackwell，RTX PRO 6000 是 compute capability 12.0、DGX Spark 是 12.1（[CUDA GPU 列表](https://developer.nvidia.com/cuda-gpus)），每 SM 最多 100 KB shared memory，数据中心的 10.0 是 228 KB，按 sm_100a 这类架构专属目标编译的代码也不能在 12.x 上运行。
 
-再核对一下算力确实不是瓶颈：每个 token 约 $2P=1.4\times10^{11}$ 次运算，H100 SXM 的 dense BF16 989.4 TFLOPS 只要 0.14 ms，比读权重的 20.9 ms 小两个数量级以上。batch 为 1 的 decode 深陷带宽限制，同时服务多个请求才能把算力用起来，见[一次请求怎样跑完](../06-systems/llm-serving.md)和 [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.md)。
+<!-- path:result -->
+
+再核对一下算力确实不是瓶颈：每个 token 约 $2P=1.4\times10^{11}$ 次运算，H100 SXM 的 dense BF16 989.4 TFLOPS 只要 0.14 ms，比读权重的 20.9 ms 小两个数量级以上。
+
+batch 为 1 的 decode 深陷带宽限制，同时服务多个请求才能把算力用起来，见[一次请求怎样跑完](../06-systems/llm-serving.md)和 [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.md)。
 
 | 改一个条件 | 应该看到什么 | 不能据此推出什么 |
 | --- | --- | --- |

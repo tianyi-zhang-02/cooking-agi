@@ -19,6 +19,8 @@ vLLM 和 SGLang 主要就在处理这些事。模型仍然负责预测下一个 
 
 ## 选 vLLM 还是 SGLang？ {#ecosystem}
 
+<!-- path:optional -->
+
 如果只比较“有没有前缀缓存、连续批处理、结构化输出和多卡部署”，vLLM 与 SGLang 已经有很大的重合。不能再简单地说，一个管显存，另一个适合多轮对话。实现差异还在，但选型时通常更值得先问：**我的模型、硬件和现有系统，接哪一套更顺？**
 
 这里说的生态（ecosystem），不只是项目多、star 多。还包括目标模型有没有持续维护，所需的功能能不能一起开启，部署工具是否接得上，以及出了问题后有没有可复现的案例和修复。下面几个官方入口能看出两边怎样往引擎之外延伸：
@@ -46,6 +48,8 @@ vLLM 和 SGLang 主要就在处理这些事。模型仍然负责预测下一个 
 
 ## 应用、推理引擎和算子，各自做什么 {#layers}
 
+<!-- path:step -->
+
 <figure class="worked-update" lang="zh-CN">
 <ol>
 <li><small>01 / 应用服务</small><strong>准备好模型要读的内容</strong><span>检查用户权限，组织检索结果、工具和提示词，设置超时。无权访问的资料要在交给模型前过滤掉。</span></li>
@@ -70,6 +74,8 @@ TokenizerManager 把输入交给后面的执行流程，同时接收请求结果
 所以，看到“GPU 不忙，但回答很慢”，值得先看请求到了哪一步。也许模型计算没问题，是前面的输入还没准备好，或者后面的结果迟迟没传回去。
 
 ## 把两套实现放在同一张图里 {#engine-map}
+
+<!-- path:step -->
 
 下面把普通自回归文本生成的路径并排画出来。两边都要处理输入、选出批次、执行模型、返回结果。箭头旁写的是组件之间传递的内容，多数是请求信息和调度结果，不会每走一步都复制整份模型或 KV cache。多模态输入和推测解码还会增加其他分支。
 
@@ -122,6 +128,8 @@ SGLang 可以沿着 [Scheduler.run_batch](https://github.com/sgl-project/sglang/
 
 ## 从 ModelRunner 到 GPU {#runtime-stack}
 
+<!-- path:optional -->
+
 请求到了 ModelRunner，还要把这一轮各不相同的输入整理成张量。哪些位置是新 token、KV 存在哪里、这一批用哪种 attention 实现，都在这一步衔接起来。再往下，才是具体的模型计算和设备执行。
 
 | 层 | 负责什么 | 继续往下看什么 |
@@ -136,6 +144,8 @@ PyTorch、Triton、CUDA 和厂商库可能出现在不同后端，但不是每�
 SGLang 的 [ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/model_executor/model_runner.py) 是继续阅读这些选择的入口。源码能解释它为什么走这条路径；至于在某块 GPU 上快了多少，还需要实测。讲的时候，把读过的实现和亲自做过的调优分开。
 
 ## 多卡部署：加副本、拆模型、分阶段 {#deployment-map}
+
+<!-- path:step -->
 
 有了更多 GPU，最直接的做法是多放几份模型，分别接请求。也可以让几张卡一起算同一份模型，或者把处理输入和生成输出分到不同设备上。这三种安排，解决的是不同的问题。
 
@@ -194,7 +204,11 @@ SGLang 的 [ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02
 | 8 条请求各 decode 1 个 token | 8 × 3072 | 48 KiB |
 | 8 条请求各 prefill 4096 个 token | 8 × 4096 × 3072 | 192 MiB |
 
-同样八条请求，decode 只传 48 KiB，完整 prefill 却要传 192 MiB。表里还没有算额外的残差张量、元数据、协议和同步开销。长 prefill 可以分块处理，单次消息会变小，但也需要重新安排各阶段的执行。
+<!-- path:result -->
+
+同样八条请求，decode 只传 48 KiB，完整 prefill 却要传 192 MiB。
+
+表里还没有算额外的残差张量、元数据、协议和同步开销。长 prefill 可以分块处理，单次消息会变小，但也需要重新安排各阶段的执行。
 
 [vLLM 的扩展指南](https://docs.vllm.ai/en/latest/serving/parallelism_scaling/)建议，在没有 NVLink 的 GPU 上（例如 L40S）尝试用 PP 替代 TP 来提高吞吐。原因是两者的通信方式不同，但 PP 自己也有等待：一条请求仍要依次经过各 stage，某一阶段较慢，其他卡就可能闲着。若模型本来就能放进单卡，独立副本、量化后单卡、TP 和 PP 都值得用相同流量比较，不能只凭“没有 NVLink”决定。若另外拆分 prefill 和 decode 并迁移 KV，还得把那条传输路径算进去。
 
@@ -204,6 +218,8 @@ SGLang 的 [ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02
 
 ## 连续批处理：一个请求结束，下一个就补进来 {#batching}
 
+<!-- path:step -->
+
 多请求场景下，还有一种不加 GPU 就能减少空等的办法：连续批处理（continuous batching）。先看一个简化的 decode 例子。A、B 已完成 prefill，还要分别生成 2、5 个 token；C 也已准备好，还要生成 3 个。每轮最多容纳两条请求，各生成一个 token，暂时忽略其他成本。
 
 | 轮次 | 等整批结束才补位 | 每轮可补位 |
@@ -212,11 +228,17 @@ SGLang 的 [ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02
 | 3–5 | B，另一个位置空着 | B、C |
 | 6–8 | C | 已结束 |
 
-A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是这个例子从 8 轮缩到了 5 轮。实际加速多少，还取决于 prefill 耗时、KV 容量和读取长上下文的成本，不能直接拿 8/5 当成实测加速比。补位也要有空闲显存和本轮可处理的 token 额度；满了仍然需要排队、限流或拒绝。
+<!-- path:result -->
+
+A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是这个例子从 8 轮缩到了 5 轮。
+
+实际加速多少，还取决于 prefill 耗时、KV 容量和读取长上下文的成本，不能直接拿 8/5 当成实测加速比。补位也要有空闲显存和本轮可处理的 token 额度；满了仍然需要排队、限流或拒绝。
 
 <!-- widget:step-continuous-batching -->
 
 ## 前缀缓存：哪些计算可以不用重做？ {#prefix}
+
+<!-- path:step -->
 
 两个人问同一份文档，提示词里可能都有相同的 2,000-token 说明，后面各接一个 100-token 的问题。第二个请求到来时，如果共同前缀的 KV 还在，就可以少算这一段 prefill。生成答案时仍要读取这些 KV；省下的是重复计算，并没有把文档从 attention 中删掉。
 
@@ -254,6 +276,8 @@ A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是�
 
 ## HiCache：显存以外，也能存 KV {#hicache}
 
+<!-- path:optional -->
+
 [SGLang HiCache](https://docs.sglang.io/docs/advanced_features/hicache_design)把 KV 放在 GPU、主机内存及存储后端等层次。GPU / 主机层归推理实例使用；跨实例共享要看存储后端及 namespace 的实际配置，不能把两台机器的 RAM 当成天然共享池。vLLM 现在也能这样分层：[OffloadingConnector](https://docs.vllm.ai/en/v0.31.0/features/kv_offloading_usage/) 把算完的完整块先放进 CPU 内存，还可以再接文件、对象存储等二级层，也可以改接 LMCache 或 Mooncake Store。两边默认都不开。
 
 缓存放得更多，不一定就更快。假设重算某段 prefill 要 80 ms，把已有 KV 搬回 GPU 要 30 ms，查找和调度另需 5 ms，那么复用这段缓存可能省下约 45 ms。但如果传输要 100 ms，重新计算反而可能更划算。这里为了方便比较，把各项耗时串行相加；实际执行可能有重叠，需要看性能追踪（trace）。
@@ -261,6 +285,8 @@ A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是�
 这也解释了为什么缓存命中率（hit rate）很高，服务却不一定更快。命中的可能都是很短的前缀，也可能花了太久把 KV 搬回来。把复用的 token 数、传输量、恢复时间，以及没命中时多花的查找时间一起记录下来，才看得出这层缓存是否划算。
 
 ## 再加速之前，先定位瓶颈 {#bottlenecks}
+
+<!-- path:optional -->
 
 | 现象 | 先看什么 | 可以比较的方案 | 可能付出的代价 |
 | --- | --- | --- | --- |
@@ -284,6 +310,8 @@ A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是�
 
 ## 怎样公平地比较两套引擎？ {#benchmark}
 
+<!-- path:optional -->
+
 如果目标是文档助手，压测里就要有长文档和连续追问；如果线上经常有突发流量，也要测请求一起涌入时会怎样。一条“你好”只能确认服务能返回，远远不足以选型。可以准备短问答、长文档、多轮共同前缀、突发流量和取消请求，记录输入与实际输出长度分布。两边使用相同的权重、tokenizer、聊天模板、采样设置和硬件，冷启动与预热后的结果分开报告。
 
 | 要报告什么 | 为什么 |
@@ -299,6 +327,8 @@ A 在第 2 轮结束后，C 就能补进它的位置，和 B 一起算。于是�
 最后留下软件版本、配置、输入集、结果和失败样本。这样换模型、升级引擎时，才能用同一组请求重新比较。选好引擎之后，[上线与反馈](../14-production-ml-and-recs/ml-system/serving-and-feedback.md)继续讲怎样把它接进完整服务。
 
 ## 先把一条请求讲完整 {#interview-walkthrough}
+
+<!-- path:optional -->
 
 被问到“你怎么理解 vLLM”时，可以沿着请求讲，不必先报一串功能名。例如：
 

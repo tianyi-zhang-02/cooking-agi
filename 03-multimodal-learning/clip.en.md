@@ -12,6 +12,8 @@ You search your photos for “weekend train timetable.” The timetable comes fi
 
 ## Encode separately, then compare
 
+<!-- path:step -->
+
 The image encoder can process your library in advance. When you type a query, the text encoder runs just once. Project both outputs to the same dimension and normalize them to unit length. Their dot product now gives cosine similarity. The [CLIP paper](https://arxiv.org/abs/2103.00020) tried both ResNet and ViT as image encoders.
 
 ```mermaid
@@ -29,6 +31,8 @@ flowchart TD
 You avoid running cross-attention between each photo's tokens and every new query. But the two compressed vectors are all you have for scoring. The image vector might capture enough to find the timetable but lose details like the last departure time.
 
 ## Start with a score table
+
+<!-- path:step -->
 
 Take a training batch of three photos, each with a caption: a cat, a bicycle and a cup of coffee. Encode each image and each caption once and you can compute all nine cosine similarities. These numbers are made up for the example.
 
@@ -48,11 +52,17 @@ $$
 p=\frac{e^{0.8}}{e^{0.8}+e^{0.2}+e^{0.1}}\approx0.489.
 $$
 
-The cat caption wins with just 48.9%. The loss for this query is $-\log p$, about 0.716. The smaller the correct caption's share, the larger the loss. To check both numbers, choose “Paired scores are higher” in the lab, select the cat image and set the temperature to 1.00.
+<!-- path:result -->
+
+The cat caption wins with just 48.9%. The loss for this query is $-\log p$, about 0.716.
+
+The smaller the correct caption's share, the larger the loss. To check both numbers, choose “Paired scores are higher” in the lab, select the cat image and set the temperature to 1.00.
 
 <div class="clip-lab" data-clip-lab data-language="en"><p>The interactive experiment needs JavaScript. You can also use the table: divide scores by temperature, apply softmax along a row or column, then compute −log p for the paired target.</p></div>
 
 ## One score changes. Which losses move? {#write-the-operation-as-a-loss}
+
+<!-- path:step -->
 
 On paper, raise just one score: the cat image paired with the bicycle caption goes from 0.2 to 0.6. Keep the temperature fixed. The lab's “Cat image favors bicycle” setting swaps two scores instead.
 
@@ -89,6 +99,8 @@ The first command needs no PyTorch. The second uses PyTorch to check the same sc
 
 ## Three easy mistakes
 
+<!-- path:optional -->
+
 [CLIP](https://arxiv.org/abs/2103.00020) doesn't need people to assign every image a class ID from a fixed list. The supervision comes from which pairs land on the diagonal. Web captions can be noisy, and even perfectly good captions can cause trouble.
 
 1. Is every negative a mismatch? Choose “Two identical cat captions.” Two cat photos now have identical captions. Row 1 reads `[0.8, 0.8, 0.1]`. At $\tau=1$ each cat caption gets 40.1%. Even as the coffee caption's share goes to zero, the tied captions can only split the mass equally. Only one counts as correct. The other is a **false negative**, and the row loss can't fall below $\log 2$.
@@ -97,6 +109,8 @@ The first command needs no PyTorch. The second uses PyTorch to check the same sc
 
 ## Where zero-shot classification comes from
 
+<!-- path:step -->
+
 Return to the original first row. Turn the classes “cat,” “bicycle” and “coffee” into descriptions such as “a photo of a cat.” Run them through the text encoder to get class vectors. With the same scores of 0.8, 0.2 and 0.1 against the cat photo, the first class wins without training a three-way classifier.
 
 In the [official zero-shot example](https://github.com/openai/CLIP#zero-shot-prediction), no labeled examples from the downstream task are used to update the weights. CLIP has already been pretrained and may well have seen related concepts.
@@ -104,6 +118,8 @@ In the [official zero-shot example](https://github.com/openai/CLIP#zero-shot-pre
 What if you ask, “What is the person on the left doing?” The original CLIP can score possible answers. To generate one token by token, you still need to [connect vision to a language model](vision-to-language.en.md).
 
 ## What does a score of 0.88 mean?
+
+<!-- path:step -->
 
 Back in your photo library, suppose “weekend train timetable” gives the timetable and route map logits of `[2, 0]`. Softmax gives the timetable a share of 0.881. Raise the map's score to 1 and the timetable still wins, but its share drops to 0.731.
 

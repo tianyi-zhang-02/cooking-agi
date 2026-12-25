@@ -12,15 +12,21 @@ This chapter starts with coordinate-wise updates. For matrix optimizers, continu
 
 ## SGD: Start with the Learning Rate
 
+<!-- path:step -->
+
 The basic update is $\theta_t=\theta_{t-1}-\eta g_t$. For $L(w)=\frac12w^2$,
 
 $$w_t=(1-\eta)w_{t-1}.$$
+
+<!-- path:result -->
 
 Starting at 1, $\eta=0.5$ gives `1 → 0.5 → 0.25`; $\eta=1.5$ gives `1 → -0.5 → 0.25`, oscillating but converging; $\eta=2.1$ gives `1 → -1.1 → 1.21`, diverging. The stability interval $0<\eta<2$ belongs to this scalar quadratic, not every neural network.
 
 Stochastic / minibatch gradients add sampling noise. “SGD gets stuck in local optima” is not a complete explanation, and Momentum does not guarantee escape.
 
 ## Momentum and Nesterov: Remember the Direction?
+
+<!-- path:step -->
 
 One common convention is
 
@@ -31,6 +37,8 @@ Consistent directions accumulate while alternating components partly cancel. Som
 A conceptual Nesterov update evaluates the gradient at the look-ahead point $\theta_{t-1}-\eta\mu v_{t-1}$. Reparameterized implementations need not physically move weights to a temporary location. This improves optimization under particular assumptions; it does not predict the true next gradient. [PyTorch SGD](https://docs.pytorch.org/docs/main/generated/torch.optim.SGD.html) documents implementation differences.
 
 ## Adaptive Steps: Why Store Squared Gradients?
+
+<!-- path:step -->
 
 If two coordinates have gradients 1 and 100, a common learning rate gives the second a 100-fold larger update. That may reflect scale rather than a desirable step. Adaptive methods use historical squared gradients to rescale coordinates.
 
@@ -51,6 +59,8 @@ This differs from basic RMSProp, which only stores the gradient-square EMA. Libr
 
 ## Adam: Why Correct the First Steps?
 
+<!-- path:step -->
+
 Starting with $m_0=v_0=0$,
 
 $$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad
@@ -62,11 +72,15 @@ $$\hat m_t=\frac{m_t}{1-\beta_1^t},\quad
 \hat v_t=\frac{v_t}{1-\beta_2^t},\quad
 \theta_t=\theta_{t-1}-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.$$
 
+<!-- path:result -->
+
 For $g_1=2,\beta_1=0.9,\beta_2=0.999$, raw states are $m_1=0.2,v_1=0.004$, corrected to 2 and 4. Ignoring epsilon, the update magnitude is about $\eta$. Later steps need not have that length: changing directions, state history, and epsilon matter.
 
 Adam stands for **adaptive moment estimation**, not AdaDelta plus Momentum. A second moment is not a second derivative; Adam is not Newton's method. The [Adam paper](https://arxiv.org/abs/1412.6980) defines the algorithm and corrections. NAdam incorporates Nesterov's approach, but no optimizer is best for every task.
 
 ## AdamW: Why Separate Weight Decay?
+
+<!-- path:step -->
 
 For plain SGD without Momentum, adding squared-L2 gradient $\lambda\theta$ gives
 
@@ -78,6 +92,8 @@ AdamW separates shrinkage from the adaptive gradient step:
 
 $$\theta_t=(1-\eta\lambda)\theta_{t-1}
 -\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.$$
+
+<!-- path:result -->
 
 With fresh state, $\theta=2$, zero data gradient, $\eta=0.1$, and $\lambda=0.2$, AdamW shrinks to 1.96. Feeding an L2 gradient of 0.4 into Adam gives approximately 1.9 on the first step. These are different updates. See [Decoupled Weight Decay](https://arxiv.org/abs/1711.05101).
 
@@ -111,6 +127,8 @@ def adamw_scalar(parameter, gradient, state, learning_rate=0.1,
 This scalar teaching implementation excludes sparse gradients, AMSGrad, mixed precision, and distributed execution. A zero gradient is not `grad=None`: a framework may skip a parameter entirely in the latter case. Check the actual [AdamW implementation](https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html).
 
 ## Connect It to the Training Loop
+
+<!-- path:optional -->
 
 | Decision | Check |
 | --- | --- |

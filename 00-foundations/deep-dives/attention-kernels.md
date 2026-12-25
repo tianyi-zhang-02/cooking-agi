@@ -10,6 +10,8 @@
 
 ## 一行 attention，不一定要存下整行概率
 
+<!-- path:step -->
+
 固定一个 query，设它与 3 个 keys 的分数为 $[\log1,\log2,\log3]$，对应的标量 values 为 $[10,20,0]$。这是方便手算的例子，真实 value 是向量。
 
 $$
@@ -22,6 +24,8 @@ $$
 直接做法先存分数、softmax 概率，再乘 values。若每个 query 都这样展开，普通实现可能产生 $T\times T$ 的中间矩阵。我们其实只需要最后的加权结果，不一定要把所有中间概率写到显存里。
 
 ## Online softmax：新块来了，旧统计怎样调整？
+
+<!-- path:step -->
 
 已经读过的分数最大值记为 $m$，保存两个量：
 
@@ -95,6 +99,8 @@ $$
 
 ## 用几十行代码核对，而不是先写 GPU kernel
 
+<!-- path:optional -->
+
 下面是单行、标量 value 的教学实现。它验证数学，不模拟 GPU 性能。被 mask 的位置用负无穷表示，可以跳过；NaN、正无穷和可见位置的非有限 value 则报错。整行都无效时也明确报错，而不是默默输出 NaN。
 
 ```python
@@ -139,6 +145,8 @@ assert math.isclose(streaming_attention(scores, [10, 20, 0], 2), 25 / 3)
 
 ## FlashAttention 的收益，不等于少算所有配对
 
+<!-- path:step -->
+
 生成下一个 token 时，FlashAttention 仍要读历史 K/V。KV cache 让模型不用重新算前文的键和值；FlashAttention 则让这一步不必把整张注意力矩阵写回显存。一个省重复计算，一个省中间结果的读写，两者可以一起用。
 
 [FlashAttention](https://arxiv.org/abs/2205.14135)将分块计算与这些统计量结合，尽量在较快的片上存储中处理块，避免把完整 attention 中间矩阵反复写入、读出 HBM。反向阶段也可以重算部分量。片上存储和 HBM 的容量、带宽差多少，见 [GPU 架构的内存层级](../../12-infra/gpu-architecture.md)；分块读进 shared memory 再反复使用的写法，见 [CUDA 的 tiling](../../12-infra/cuda.md#tiling)。
@@ -148,6 +156,8 @@ assert math.isclose(streaming_attention(scores, [10, 20, 0], 2), 25 / 3)
 短序列、特殊 mask、不同 head dimension 或不匹配的硬件，收益会不同。测试应同时比较输出和梯度，并分别测 prefill、decode；不要把某个 kernel 的速度提升直接当作端到端提升。
 
 ## FA2 到 FA4 为什么还要继续改？
+
+<!-- path:optional -->
 
 不再存整张矩阵以后，GPU 也未必已经忙满。计算怎样分给线程、不同操作能否重叠，仍会影响速度。
 
@@ -170,6 +180,8 @@ assert math.isclose(streaming_attention(scores, [10, 20, 0], 2), 25 / 3)
 
 ## PagedAttention：逻辑连续，不要求物理连续
 
+<!-- path:step -->
+
 假设一个物理块能存 4 个 token 的 KV。请求 A 有 5 个 tokens，请求 B 有 3 个：
 
 ```text
@@ -178,7 +190,11 @@ A 的逻辑块 1 → 物理块 2：[A4 -- -- --]
 B 的逻辑块 0 → 物理块 5：[B0 B1 B2 --]
 ```
 
-共分配 3 块、12 个槽，使用 8 个槽，尾块空了 4 个槽。分块没有消灭所有浪费，但避免了每个请求都预留最大长度的大块连续内存。
+<!-- path:result -->
+
+共分配 3 块、12 个槽，使用 8 个槽，尾块空了 4 个槽。
+
+分块没有消灭所有浪费，但避免了每个请求都预留最大长度的大块连续内存。
 
 A 再把 3 个新 tokens 送入模型、形成它们的 K/V 后，可填满已有尾块；再追加一个位置才需要新块。请求结束后，引用计数允许时释放对应块。两个请求若共享相同前缀与模型计算条件，可以共享相应缓存；写入共享尾块时需要 copy-on-write 或等价机制，不能把别人的前缀改掉。
 
@@ -191,6 +207,8 @@ A 再把 3 个新 tokens 送入模型、形成它们的 K/V 后，可填满已�
 <span id="cache-lifecycle"></span>
 
 ## 请求结束，不代表缓存立刻消失
+
+<!-- path:optional -->
 
 按本次核对的 vLLM V1 `10cc2f6`，活跃请求持有引用；最后一个引用释放后，缓存块可进入空闲队列，但内容仍可能被再次命中。新分配复用该块时会移除旧映射。这是容量驱动的回收，不是“过 10 分钟自动失效”的 TTL。[固定版本的 block pool](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/core/block_pool.py#L729)分别处理缓存块与未缓存块，不能把所有空闲块都理解成同一条纯 LRU 队列。
 
@@ -210,11 +228,15 @@ A 再把 3 个新 tokens 送入模型、形成它们的 K/V 后，可填满已�
 
 ## vLLM 和 SGLang，不是“谁更细就谁更快”
 
+<!-- path:optional -->
+
 两者的索引结构（块哈希对 radix 树）、默认粒度和回收策略，对比见[推理框架一篇](../../06-systems/inference-frameworks.md#prefix)。树节点能拆分，不代表所有配置都按单 token 复用。这里只拿上面 7 个 token 的共同前缀，算一笔页对齐的账。本次核对 SGLang `436d73d`：普通模型默认走 [UnifiedRadixCache](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/mem_cache/registry.py#L142)，page size [默认是 1](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/arg_groups/overrides.py#L1282)，只有部分后端或模型会调大；`page_size > 1` 时，[匹配前先做页对齐](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/mem_cache/unified_cache/unified_tree_core.py#L840)。page size=1 时可以保留 7；page size=4 则向下对齐到 4。若 vLLM 使用基础默认值 16 作为块大小，同一个例子凑不满一个完整块，命中为 0。它说明配置会改变复用粒度，不说明哪个系统更快。
 
 所以不写“高并发一定选 vLLM、agent 一定选 SGLang”。先拿自己的请求回放，固定模型和预算；同一框架换 backend，也可能比换框架带来更大的差别。同一批请求该核对哪些条件、报告哪些延迟指标，见[推理框架的对照实验](../../06-systems/inference-frameworks.md#benchmark)。这里核对的是机制与公开实现，没有运行 serving 性能对比。
 
 ## 分页、连续组批、分块 prefill 不是同一个开关
+
+<!-- path:optional -->
 
 | 机制 | 管哪件事 | 一个直接的问题 |
 | --- | --- | --- |
@@ -235,6 +257,8 @@ A 再把 3 个新 tokens 送入模型、形成它们的 K/V 后，可填满已�
 补位把这个理想例子从 6 轮变成 4 轮，**不等于实测延迟下降三分之一**。真实请求还需要 prefill，也会争抢带宽与缓存。Chunked prefill 让长 prompt 分几次处理，代价是首 token 可能更晚；能换来更平稳的 decode。[vLLM 的调优文档](https://docs.vllm.ai/en/latest/configuration/optimization/)介绍了这类 TTFT / ITL 取舍。这里的 prefill chunk 大小也不是 KV 物理块大小。
 
 ## 两种优化怎样放在一起看？
+
+<!-- path:step -->
 
 | 问题 | 更相关的机制 | 仍需测量 |
 | --- | --- | --- |

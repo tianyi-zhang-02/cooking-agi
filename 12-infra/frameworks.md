@@ -12,6 +12,8 @@ kernel、stream 和 SM 是什么，见 [CUDA](cuda.md) 和 [GPU 架构](gpu-arch
 
 ## 先把例子固定下来
 
+<!-- path:step -->
+
 ```python
 import torch
 
@@ -25,6 +27,8 @@ y = torch.relu(x @ w + b)
 把 $x$ 想成 4096 个 token、每个 4096 维的激活，$w$ 是一层权重，$b$ 是 bias。三个张量在同一张 GPU 上，都是 BF16，每个元素 2 字节。$w$ 和 $b$ 需要梯度，所以这一行在算前向的同时，也在为反向传播做记录。形状是教学设定，不对应某个具体模型。
 
 ## 这一行经过了哪几站
+
+<!-- path:step -->
 
 | 站点 | 发生了什么 | 依据 |
 | --- | --- | --- |
@@ -69,6 +73,8 @@ print(y.grad_fn.name(), [f.name() for f, _ in y.grad_fn.next_functions])
 
 ## 没有编译，性能漏在哪儿
 
+<!-- path:step -->
+
 第一处是 **CPU 侧的固定开销**。每个算子都要走一遍 Python 调用、dispatcher、参数检查、分配输出和提交 kernel。张量大时，这点时间被 GPU 计算盖住；张量小时，GPU 几微秒就算完一个算子，CPU 反而跟不上。[PyTorch 的 CUDA Graphs 博客](https://pytorch.org/blog/accelerating-pytorch-with-cuda-graphs/)（NVIDIA 与 Facebook 工程师，写于 PyTorch 1.10 时期）举过 MLPerf 里的 Mask R-CNN：每卡 batch 为 1 时，CPU 满载，GPU 却在 kernel 之间大段空闲。
 
 第二处是 **中间结果的显存往返**。官方[性能调优指南](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html)的说法是：逐元素运算通常受内存带宽限制，eager 模式为每个运算启动单独的 kernel，每个都要从显存读、算、再写回去。
@@ -92,7 +98,11 @@ $$
 
 <!-- widget:step-fusion-traffic -->
 
-再看 GEMM 本身：至少读 $x$、$w$，写一份输出，共 96 MiB，按 2 TB/s 约 50 µs；运算量是 $2MNK\approx1.37\times10^{11}$ FLOP，按 **500 TFLOP/s 的教学算力**约 275 µs。在这个形状下，GEMM 受算力限制；eager 的逐元素部分约相当于 GEMM 时间的 24%，融合一次后约 12%。2 TB/s 和 500 TFLOP/s 只是方便手算的整数，不是某张卡的规格；真实数字要看具体 SKU、精度和实际达到的效率，见 [NVIDIA 各代 GPU](nvidia-generations.md) 和[性能](performance.md#roofline)里的 roofline。
+<!-- path:result -->
+
+再看 GEMM 本身：至少读 $x$、$w$，写一份输出，共 96 MiB，按 2 TB/s 约 50 µs；运算量是 $2MNK\approx1.37\times10^{11}$ FLOP，按 **500 TFLOP/s 的教学算力**约 275 µs。在这个形状下，GEMM 受算力限制；eager 的逐元素部分约相当于 GEMM 时间的 24%，融合一次后约 12%。
+
+2 TB/s 和 500 TFLOP/s 只是方便手算的整数，不是某张卡的规格；真实数字要看具体 SKU、精度和实际达到的效率，见 [NVIDIA 各代 GPU](nvidia-generations.md) 和[性能](performance.md#roofline)里的 roofline。
 
 **换一个条件：** 把 $M$ 从 4096 改成 8，像 decode 时一次只有 8 个 token。一个中间结果只剩 64 KiB，eager 逐元素部分共 256 KiB，按 2 TB/s 约 0.13 µs。GEMM 仍要读完整个 $w$（32 MiB，约 17 µs），运算只要约 0.5 µs，变成读权重受限。假设每个算子在 CPU 侧要花 5 µs 准备和提交（**教学假设**，实际值随 CPU、PyTorch 版本和算子变化，要用 profiler 测），两个逐元素算子就花 10 µs CPU 时间，去提交 0.13 µs 的 GPU 工作。整层算下来，CPU 提交三个算子要 15 µs，GPU 执行约 17.1 µs；在理想重叠的流水线中，CPU 的提交耗时只比 GPU 的执行耗时少约 2 µs。真实的层里还有 norm、残差相加这类小算子，每个又是 5 µs 的 CPU 时间，GPU 上却远不到 1 µs，这点余量很快用完，GPU 就可能开始等 CPU。这时融合省下的主要是提交次数，不是字节；CUDA Graphs 则把一整段提交合并成一次。
 
@@ -104,6 +114,8 @@ $$
 | 把 $M$ 从 4096 改成 8 | 瓶颈从 GEMM 计算转向读权重和 CPU 提交 | 小 batch 就不该编译 |
 
 ## torch.compile：先抓图，再生成 kernel
+
+<!-- path:step -->
 
 按 [2.14 的 torch.compiler 文档](https://docs.pytorch.org/docs/2.14/user_guide/torch_compiler/torch.compiler.html)，`torch.compile` 由三部分组成：
 
@@ -124,6 +136,8 @@ y = compiled(x, w, b)
 
 ## 另外两条编译路线：XLA/JAX 与 TensorRT
 
+<!-- path:optional -->
+
 **JAX 和 XLA。** [`jax.jit`](https://docs.jax.dev/en/latest/jit-compilation.html) 用 tracer 对象包住参数，记录下来的运算组成 jaxpr；按 [AOT 文档](https://docs.jax.dev/en/latest/aot.html)，jaxpr 再降到 XLA 的输入语言 StableHLO，然后编译成 CPU、GPU 或 TPU 上的可执行程序，并缓存起来。被追踪的值只能通过 shape、dtype 这类静态属性影响控制流，依赖数值的 Python `if` 在 jit 里会报错；标成 static 的参数，每换一个值就重新编译一次。和 Dynamo 遇到不支持的代码就 graph break、回退到 Python 不同，jit 要求整个函数能被追踪。[XLA 架构文档](https://openxla.org/xla/architecture)说，它先做与硬件无关的优化（公共子表达式消除、算子融合、buffer 分析），再由后端按硬件优化；CPU 和 GPU 后端用 LLVM 生成代码，NVIDIA GPU 走 LLVM 的 NVPTX 后端。
 
 **TensorRT。** 它是 NVIDIA 的推理 SDK，分两个阶段：[构建阶段](https://docs.nvidia.com/deeplearning/tensorrt/latest/architecture/how-trt-works.html)由 builder 在目标 GPU 上计时，为每一层挑最快的 kernel，输出序列化的 engine（plan 文件）；运行阶段加载 engine 执行。文档说，默认情况下 engine 只保证在构建时相同的操作系统、CPU 架构、GPU 型号和 TensorRT 版本上正确运行，可用版本兼容和硬件兼容选项放宽。常见入口是先导出 ONNX 再用 ONNX parser 建网络，也可以用 Torch-TensorRT 在进程内编译（[能力说明](https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/capabilities.html)），`torch.compile` 也有仅用于推理的 `"tensorrt"` backend。所以 engine 是和硬件绑定的构建产物，换卡型或升级版本后要重新构建或验证。截至 2026-10-15，文档列出的最新版本是 11.4.0。
@@ -141,6 +155,8 @@ y = compiled(x, w, b)
 
 ## 多卡：NCCL 和分布式 API 只画地图 {#nccl-map}
 
+<!-- path:optional -->
+
 [NCCL](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/overview.html)（2026-10-15 核对的文档版本为 2.32.3）实现 AllReduce、AllGather、ReduceScatter、AlltoAll 等集合通信和点对点 send/recv，可走 PCIe、NVLink、InfiniBand Verbs 和 IP sockets；PyTorch 的[分布式文档](https://docs.pytorch.org/docs/2.14/distributed.html)建议 CUDA GPU 训练用 NCCL 后端。NCCL 调用排进调用方传入的 CUDA stream，在设备上异步执行（[stream 语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)），所以通信既会和计算争资源，也可以和计算重叠；排查挂起时用 [`NCCL_DEBUG`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html) 打开调试输出。
 
 | PyTorch API | 切什么 | 主要通信 | 本站在哪里讲 |
@@ -154,6 +170,8 @@ y = compiled(x, w, b)
 
 ## 推理引擎：也只画地图
 
+<!-- path:optional -->
+
 推理引擎站在框架之上：模型代码和很多 kernel 仍来自 PyTorch 生态，但请求排队、组 batch、KV cache 管理和 CUDA Graph 捕获由引擎自己负责。
 
 | 引擎 | 2026-10 核对的版本 | 本站在哪里讲 |
@@ -165,6 +183,8 @@ y = compiled(x, w, b)
 [TensorRT-LLM 的 README](https://github.com/NVIDIA/TensorRT-LLM)（2026-10-15 核对）说它是在 NVIDIA GPU 上优化 LLM 推理的开源库，提供 attention、GEMM、MoE 等定制 kernel 和推测解码等运行时优化，并写着“Architected on PyTorch”。名字里有 TensorRT，但不要凭名字认定它的每条路径都先构建 TensorRT engine。两套开源引擎是否默认启用 `torch.compile`，[已有笔记](../06-systems/inference-frameworks.md#bottlenecks)按固定版本核对过。
 
 ## 出了问题，先查哪一层
+
+<!-- path:step -->
 
 | 层 | 它决定什么 | 典型故障 | 去哪里看 |
 | --- | --- | --- | --- |

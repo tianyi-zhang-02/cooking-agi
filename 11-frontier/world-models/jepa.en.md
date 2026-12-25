@@ -10,18 +10,26 @@ This can leave out unpredictable detail, but the encoder must be prevented from 
 
 ## Where pixel prediction spends its effort
 
+<!-- path:step -->
+
 Imagine a frame with only 100 "pixels" (a teaching setup): 4 describe the cup's position and pose; 96 are shadow and table texture that flicker randomly with the lighting, each +1 or −1 with equal probability, independent of the push. Train a deterministic predictor with mean squared error:
 
 - For the 96 random pixels, the best prediction is the mean 0, with expected error 1 each, 96 in total, and no amount of training lowers it;
 - For the 4 cup pixels, a right guess costs 0 and a wrong one (drawing "stayed" when it "fell") costs 1 each, 4 in total.
 
-So the total loss is 96 with the cup right and 100 with it wrong: the thing that actually decides the outcome is 4% of the loss, and the loss curve alone barely shows whether it was learned. For the 96 pixels the model outputs a grey average, the same problem as "averaging two paths into a wall" in the [model-based note](../../05-post-training/deep-rl/model-based.en.md); a generative model such as a diffusion model can draw sharp textures, but must then spend capacity learning their distribution.
+<!-- path:result -->
+
+So the total loss is 96 with the cup right and 100 with it wrong: the thing that actually decides the outcome is 4% of the loss, and the loss curve alone barely shows whether it was learned.
+
+For the 96 pixels the model outputs a grey average, the same problem as "averaging two paths into a wall" in the [model-based note](../../05-post-training/deep-rl/model-based.en.md); a generative model such as a diffusion model can draw sharp textures, but must then spend capacity learning their distribution.
 
 Now suppose an encoder compresses the frame into two numbers: (how far the cup moved along the table, whether it tipped). With the error computed only on those, a right and a wrong cup differ by 0 versus 2, and the whole loss is about the cup. This is exactly [LeCun (2022)](https://openreview.net/forum?id=BZ5a1r-kVsf)'s argument against generative architectures (§4.5–4.6): pixel-level futures such as leaves and textures are inherently unpredictable, and a JEPA can drop them.
 
 Two caveats. First, "the encoder keeps only cup information" is an assumption here; a real encoder is learned, and nothing guarantees it keeps "whether it tipped". Second, if the frames themselves are the product, as in a game or a simulation meant for people, pixels are required; see [video you can act in](interactive-video.en.md).
 
 ## The objective: measure error in embedding space
+
+<!-- path:step -->
 
 LeCun 2022 writes it as an energy (§4.4, Eqs. 10–12):
 
@@ -55,6 +63,8 @@ The components in these three formulations correspond as follows:
 Nowhere in training does any term ask for pixels to be reconstructed.
 
 ## Collapse: a constant encoder also reaches zero loss
+
+<!-- path:step -->
 
 Two clips: in A the arm pushes 2 cm and the cup stays; in B it pushes 5 cm and the cup falls. The encoder gives each clip's "future" one number.
 
@@ -91,6 +101,8 @@ I-JEPA calls the EMA target encoder essential (§3), and V-JEPA 2 also says stop
 
 ## V-JEPA 2-AC: give the predictor actions
 
+<!-- path:step -->
+
 The JEPAs above only learn representations and take no action, so they cannot yet answer "what happens if I push 5 cm". Meta FAIR's V-JEPA 2 (2025-06) first pretrains the encoder on more than one million hours of video, then freezes it and trains a block-causal transformer predictor of about 300M parameters; that is V-JEPA 2-AC (§3.1):
 
 - **Inputs**: interleaved actions $a_k$, end-effector states $s_k$ and frame features $z_k$, predicting the next frame's features $z_{k+1}$; $z_k$ is a 16×16×1408 ViT-g feature map.
@@ -109,6 +121,8 @@ The teacher-forcing term feeds real features at every step, with $T=15$; the rol
 <!-- paper-figure:vjepa2-ac-training -->
 
 ## Planning with embedding distances
+
+<!-- path:step -->
 
 Encode the goal image as $z_g$. Planning means finding an action sequence whose predicted future embedding is closest to $z_g$ (§3.2, Eq. 5):
 
@@ -130,6 +144,8 @@ Compute one round with the cup (teaching numbers). Replace the 16×16×1408 feat
 | Push 3 cm | (3, 0.2) | 0.2 |
 | Push 5 cm | (4, 1) | 2 |
 
+<!-- path:result -->
+
 The planner picks push 3 cm, executes it, takes a new frame, re-encodes and plans again; at no point is a single frame of the cup drawn.
 
 Change one condition: the training data contain almost no falling cups, and the predictor returns (3, 0.1) for "push 5 cm", energy 0.1, lower even than push 3 cm. The planner now picks push 5 cm, the cup really falls, and re-planning cannot undo it. This is the "planner exploits the model" problem from the [model-based note](../../05-post-training/deep-rl/model-based.en.md); confining actions to a small range is one way the paper keeps away from regions the model has not seen.
@@ -150,12 +166,16 @@ Keep in mind when reading these numbers: pick-and-place is given two sub-goal im
 
 ## What is new on this line in 2026
 
+<!-- path:optional -->
+
 - **V-JEPA 2.1** (Meta FAIR, arXiv 2026-03-15, [link](https://arxiv.org/abs/2603.14482)): both visible and masked tokens contribute to the loss, deep self-supervision across several layers, and tokenizers shared by images and video. The authors report in the abstract a real-robot grasping success rate 20 points above V-JEPA 2-AC.
 - **LeWorldModel** (Maes et al., including LeCun and Balestriero, 2026-03-13): trained end to end from pixels with only two losses, next-embedding prediction and a Gaussian regulariser. The authors report about 15M parameters, training on one GPU in a few hours, and planning up to 48× faster than foundation-model-based world models on 2D and 3D control tasks.
 - **H-JEPA** (Zhang, Terver, Rabbat, LeCun, Balestriero, 2026-10-05, [link](https://arxiv.org/abs/2610.06805)): a hierarchy of action-conditioned JEPAs, each level predicting farther ahead in its own latent space; planning runs top-down, and an upper level's predictions become sub-goals for the level below. The abstract says that when factors in the data change on separate timescales, higher levels drop fast, unpredictable detail and keep slower, task-relevant state. On Visual AntMaze a three-level hierarchy raises success from 18% to 73% with less planner compute. In the cup example, the upper level handles "the cup ends 3 cm from the edge" and the lower level each 1 cm push.
 - **AMI Labs**: the company LeCun co-founded announced on 2026-03-10 a $1.03B round and a mission centred on world models: understanding the world, persistent memory, reasoning and planning, controllability and safety ([AMI Labs](https://amilabs.xyz/updates)). This is funding and self-description, not technical results. As of 2026-10-15 its updates page lists no model, paper or code; H-JEPA's author affiliations include Advanced Machine Intelligence, but that is a paper, not a model release from the company.
 
 ## Compared with pixel video prediction and Dreamer-style models
+
+<!-- path:optional -->
 
 | | JEPA | Pixel video prediction | Dreamer-style latent model |
 | --- | --- | --- | --- |
@@ -167,6 +187,8 @@ Keep in mind when reading these numbers: pick-and-place is given two sub-goal im
 The lines are not always this clean: [Dreamer 4](dreamer.en.md)'s world model is itself a video model; [DINO-WM](https://arxiv.org/abs/2411.04983) (2024-11) uses frozen DINOv2 patch features as its representation and plans with CEM, close to a JEPA except that the encoder is off the shelf.
 
 ## Limits and open questions
+
+<!-- path:optional -->
 
 - **Planning does not reach far.** The V-JEPA 2-AC paper lists three limits itself (§4.3): sensitivity to camera position; error accumulation over long horizons, with the search space of action sequences growing exponentially in the horizon; and goals that can only be given as images.
 - **You cannot see what it is thinking.** Without a decoder, embeddings can only be checked with probes. Joseph et al. (2026-02, ICML 2026) found physical variables becoming decodable abruptly at about one-third depth in V-JEPA 2; Punzo et al. (2026) compared V-JEPA, VideoMAE and a diffusion generator and found that what can be decoded depends more on the benchmark and probe than on the pretraining objective. More in [do they actually understand the world?](do-they-understand.en.md)

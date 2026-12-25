@@ -10,6 +10,8 @@ We follow that problem from connectors to resolution, visual sequence length, an
 
 ## LLaVA: start with a simple connection
 
+<!-- path:step -->
+
 Original LLaVA projects visual features into the LLM input space. Connector alignment precedes visual instruction tuning; the latter updates the projector and LLM while freezing the vision encoder. Generating instructions from captions and boxes does not mean the data-generating model directly saw the image. [Original paper](https://arxiv.org/abs/2304.08485)
 
 <!-- paper-figure:llava-arch -->
@@ -25,6 +27,8 @@ Think of one example: the image supplies the menu, the question specifies what t
 Version references: [LLaVA-1.5 report](https://arxiv.org/abs/2310.03744), [NeXT announcement](https://llava-vl.github.io/blog/2024-01-30-llava-next/). The 1.5 report also studies higher-resolution extensions; name the variant being compared.
 
 ## AnyRes: retain both layout and local detail
+
+<!-- path:step -->
 
 Squeezing a wide menu into a square can shrink or distort letters. Cropping alone can lose which column a price belongs to. The thumbnail retains layout; local tiles retain detail.
 
@@ -42,11 +46,17 @@ A simplified budget: each view is $336\times336$, with patch width 14, retaining
 
 <!-- paper-figure:llava15-hd -->
 
-Suppose the question and history occupy 120 positions. One view gives length 696; five give 3000. Dense attention score-element counts differ by $(3000/696)^2\approx18.58$. **That is not a measured 18.58-fold latency increase**: vision computation, matrix multiplication, caching, and kernels remain outside this calculation. How much slower an operation actually runs depends on whether it is limited by compute or by memory bandwidth; see [Performance: roofline and MFU](../12-infra/performance.en.md#roofline).
+<!-- path:result -->
+
+Suppose the question and history occupy 120 positions. One view gives length 696; five give 3000. Dense attention score-element counts differ by $(3000/696)^2\approx18.58$.
+
+**That is not a measured 18.58-fold latency increase**: vision computation, matrix multiplication, caching, and kernels remain outside this calculation. How much slower an operation actually runs depends on whether it is limited by compute or by memory bandwidth; see [Performance: roofline and MFU](../12-infra/performance.en.md#roofline).
 
 Evaluate any accuracy gain from tiling alongside its additional cost. With a limited budget, compare a thumbnail, a thumbnail plus selected tiles, and localization followed by cropping. The last saves input length but adds a call and can fail at localization.
 
 ## DeepSeek-VL: combining different visual features
+
+<!-- path:step -->
 
 Original DeepSeek-VL combines lower-resolution SigLIP semantics with higher-resolution SAM-B detail in a fixed visual sequence. VL2 instead uses dynamically tiled SigLIP features, spatial compression, and an MoE language model. MLA addresses language-side KV cache, not image preprocessing. [VL report](https://arxiv.org/abs/2403.05525), [VL2 report](https://arxiv.org/abs/2412.10302)
 
@@ -63,11 +73,15 @@ The two designs also handle input budgets differently. Fixed length simplifies b
 
 ## Compression is not just dividing by four
 
+<!-- path:step -->
+
 VL2 merges each $27\times27$ feature grid into $14\times14$ positions, then adds row markers and a view separator. For a local layout of $r$ rows and $c$ columns, its reported arrangement gives:
 
 $$N=210+1+14r(14c+1).$$
 
 The 210 positions contain the global view and its row markers; 1 separates views. Spatial rearrangement moves neighbors into channels; it does not write a textual summary. [VL2 §2](https://arxiv.org/html/2412.10302v1)
+
+<!-- path:result -->
 
 A two-row, three-column layout yields 1415, not $7\times196=1372$. The remaining 43 positions carry structure.
 
@@ -90,11 +104,15 @@ This is a length calculator, not an image processor. It neither selects a layout
 
 ## Stage names do not specify trainable parameters
 
+<!-- path:optional -->
+
 “Alignment” does not always mean projector-only training. VL2 initially updates its visual encoder and adaptor while freezing the LLM; subsequent pretraining and SFT update all modules. Adapting to dynamic high-resolution inputs also changes the visual branch. [VL2 §4](https://arxiv.org/html/2412.10302v1)
 
 Record trainable parameter names rather than only “SFT.” Also preserve processed token counts, data mixtures, loss masks, and resolution limits. Otherwise a processor change may silently change the experiment.
 
 ## Did the additional detail actually help?
+
+<!-- path:optional -->
 
 Create three versions of one menu: the original, one with only the target price changed, and one where the price is unreadable. Fix the prompt and decoding configuration. Does the answer follow the price, and does the model stop guessing when evidence disappears? What each of these comparisons can and cannot show is listed in [the multimodal overview's comparison table](README.en.md#modality-checks).
 

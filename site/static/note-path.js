@@ -58,7 +58,8 @@
       labels.forEach(function (node) { node.textContent = label; });
       names.forEach(function (node) { node.textContent = name; });
     }
-    var on = road.getBoundingClientRect().bottom < top;
+    // the bar takes over once the head's path has scrolled away, or, where the head shows none, at the first step
+    var on = road.getClientRects().length ? road.getBoundingClientRect().bottom < top : badges[0].getBoundingClientRect().top <= line;
     bar.classList.toggle("is-on", on);
     document.body.classList.toggle("path-bar-on", on);
     steppers.forEach(function (list) {
@@ -95,8 +96,11 @@
     var target = reveal(location.hash.slice(1));
     if (target) target.scrollIntoView();
   });
+  /* on arrival the section opens at once; the page scrolls to the target only on a fresh visit, since on Back or
+     a reload the browser puts the reader back where they were */
   var landing = reveal(location.hash.slice(1));
-  if (landing) requestAnimationFrame(function () { landing.scrollIntoView(); });
+  var arrival = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type;
+  if (landing && (!arrival || arrival === "navigate")) requestAnimationFrame(function () { landing.scrollIntoView(); });
   document.querySelectorAll("details.path-opt").forEach(function (box) { box.addEventListener("toggle", queue); });
 
   addEventListener("scroll", queue, {passive: true});

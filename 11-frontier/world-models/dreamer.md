@@ -10,11 +10,15 @@
 
 ## Dreamer 把计算放在训练时
 
+<!-- path:step -->
+
 [Model-based RL 那篇](../../05-post-training/deep-rl/model-based.md)里的 MPC，每次决策都要用模型搜索一串动作。Dreamer 走另一条路：模型只在训练时用来“做梦”，部署时直接从 actor 采样动作。DreamerV3 论文写明，和环境交互时不做前瞻规划（[Hafner 等，DreamerV3](https://arxiv.org/abs/2301.04104)，“Critic learning”一节）。它就是[规划那篇](../../05-post-training/deep-rl/planning-and-control.md)表格里的 “Latent imagination” 一行。
 
 来历：[PlaNet（2018）](https://arxiv.org/abs/1811.04551)提出同时有确定性和随机部分的 latent 动力学，并在 latent 空间里在线规划；[Dreamer（2019）](https://arxiv.org/abs/1912.01603)去掉在线规划，改为把学到的价值估计沿想象轨迹反传，训练 actor-critic。
 
 ## RSSM：一条确定的记忆，加一个随机的猜测
+
+<!-- path:step -->
 
 Dreamer 的世界模型叫 RSSM（recurrent state-space model）。按 DreamerV3 论文式 (1)：
 
@@ -39,6 +43,8 @@ $$
 
 ## 世界模型怎么训练：重建、预测、互相靠拢
 
+<!-- path:step -->
+
 DreamerV3 的世界模型损失（论文式 2–3），$\phi$ 是世界模型的全部参数：
 
 $$
@@ -62,6 +68,8 @@ $$
 用教学数字看分工。某一步 KL 是 0.6 nat，两项都被截成常数 1，不产生梯度。KL 是 2.3 nat 时，两个 KL 数值相同，只是梯度流向不同：dynamics 项贡献 $1\times2.3=2.3$，representation 项只有 $0.1\times2.3=0.23$，“先验去追后验”的权重是反方向的 10 倍。这种不对称来自 [DreamerV2](https://arxiv.org/abs/2010.02193) 的 KL balancing：同一个 KL 上，先验方向权重 0.8、后验方向 0.2（§2.1），免得表示被还没训好的先验拉偏。
 
 ## 在想象里训练 actor 和 critic
+
+<!-- path:step -->
 
 actor 和 critic 只看模型状态 $s_t=\{h_t,z_t\}$。从回放数据里取真实序列，编码成起点；然后 actor 选动作，先验预测下一个状态，各个头预测奖励和继续标志，一路滚出 $T$ 步。DreamerV3 正文写 $T=16$（超参表里记为 15），折扣 $\gamma=0.997$，$\lambda=0.95$。
 
@@ -90,6 +98,8 @@ $$
 
 ## 手算一次：3 步想象轨迹的 λ-return
 
+<!-- path:step -->
+
 为了好算，这里用 $\gamma=0.9$、$\lambda=0.5$，这是教学设定，不是论文的值。起点 $s_0$ 是回放来的真实状态：杯子离桌沿 6 cm，机械臂贴着杯子。actor 每步推 1 cm，模型想象出 3 步：
 
 | 想象状态 | 预测奖励 $r$ | 继续 $c$ | critic 价值 $v$ | $R^\lambda$ |
@@ -106,6 +116,8 @@ $$
 - $R^\lambda_1=0+0.9\times(0.5\times0.6+0.5\times1.72)=0.9\times1.16=1.044$；
 - $R^\lambda_0=0+0.9\times(0.5\times0.5+0.5\times1.044)=0.9\times0.772\approx0.695$。
 
+<!-- path:result -->
+
 起点的优势是 $0.695-0.6=0.095$，为正，actor 会稍微提高“推 1 cm”的概率。这里 $S<1$，分母取 1。
 
 <!-- widget:step-lambda-return -->
@@ -116,6 +128,8 @@ $$
 
 ## DreamerV2、V3 改了什么
 
+<!-- path:optional -->
+
 | 版本 | 主要改动 | 作者报告的结果 |
 | --- | --- | --- |
 | [DreamerV2](https://arxiv.org/abs/2010.02193)（2020） | 随机 latent 从高斯换成 32 个各有 32 类的类别变量；KL balancing | 第一个完全在单独训练的世界模型里学行为、在 Atari 55 个任务上达到人类水平的 agent；单张 V100 不到 10 天跑完 2 亿环境步 |
@@ -124,6 +138,8 @@ $$
 这些改动大多为了“不调参也能跑”：奖励尺度可能差几个数量级，所以用 $\operatorname{symlog}(x)=\operatorname{sign}(x)\ln(|x|+1)$ 压缩目标；1% 的均匀混合让类别分布永远不会变成确定的，KL 不会突然暴涨。论文的算力对比是 VPT 用 720 张 GPU 训练 9 天拿到钻石，DreamerV3 用 1 张 GPU 训练 9 天；但 DreamerV3 用的是 MineRL 比赛的动作空间，里面有抽象的合成动作。
 
 ## Dreamer 4：换成视频世界模型，只用离线数据
+
+<!-- path:step -->
 
 Google DeepMind 的 [Dreamer 4](https://arxiv.org/abs/2509.24527)（Hafner、Yan、Lillicrap，2025-09）保留“在想象里训练”，把 RSSM 换成可扩展的视频世界模型；论文附录 F 说，RSSM 推理很轻，但难以扩展到多样的数据。
 
@@ -138,6 +154,8 @@ Google DeepMind 的 [Dreamer 4](https://arxiv.org/abs/2509.24527)（Hafner、Yan
 
 ## 0.7% 说明了什么，没说明什么
 
+<!-- path:optional -->
+
 主结果（§4.1，图 3）在真实的 Minecraft 里评估：每回合 60 分钟，随机世界、空背包起步，统计 1000 个回合。石镐及之前的里程碑成功率超过 90%，铁镐 29%，钻石 0.7%，即 1000 回合里大约 7 回合。作为参照，论文说有经验的人类玩家平均要 20 分钟、约 24,000 次键鼠操作拿到一颗钻石；同样离线的对照里，VPT（finetuned）最远到木棍（53%），基于 Gemma 3 的 VLA 最远到铁镐（11%）。
 
 | 这个数字说明 | 这个数字不说明 |
@@ -150,6 +168,8 @@ Google DeepMind 的 [Dreamer 4](https://arxiv.org/abs/2509.24527)（Hafner、Yan
 论文写了训练用 256 到 1024 块 TPU-v5p，但没给训练时长或总算力，所以“省数据”不能直接换算成“省钱”。
 
 ## 和 MuZero、MPC 放在一起看
+
+<!-- path:optional -->
 
 [MuZero](https://arxiv.org/abs/1911.08265) 有 3 个函数：表示 $s^0=h_\theta(o_1,\dots,o_t)$，动力学 $r^k,s^k=g_\theta(s^{k-1},a^k)$，预测 $p^k,v^k=f_\theta(s^k)$。损失只要求预测奖励、价值和 MCTS 给出的策略，论文强调隐藏状态不必对应任何环境状态。放到推杯子里：MuZero 的模型不必知道杯子在哪，只要对“推 5 cm 之后值多少”猜得准。
 
@@ -164,6 +184,8 @@ Google DeepMind 的 [Dreamer 4](https://arxiv.org/abs/2509.24527)（Hafner、Yan
 
 ## 读 Dreamer 类结果时查什么
 
+<!-- path:optional -->
+
 | 查什么 | 为什么重要 | 本篇里的例子 |
 | --- | --- | --- |
 | 真实交互量或数据量 | “省数据”要有明确的基数 | DreamerV3：Minecraft 1 亿环境步；Dreamer 4：2,541 小时离线录像 |
@@ -174,6 +196,8 @@ Google DeepMind 的 [Dreamer 4](https://arxiv.org/abs/2509.24527)（Hafner、Yan
 | 算力 | 交互少不等于便宜 | V3：1 张 GPU、9 天；Dreamer 4：给了芯片数，没给时长 |
 
 ## 局限
+
+<!-- path:optional -->
 
 - **误差会滚雪球。** 想象越长越依赖模型，[model-based 那篇](../../05-post-training/deep-rl/model-based.md)里误差累积的界同样适用。Dreamer 用短想象加 critic 兜底，代价是远处的回报全靠 critic 估得准。
 - **策略会钻模型的漏洞。** [Ha 和 Schmidhuber（2018）](https://arxiv.org/abs/1803.10122)在 VizDoom 里发现，agent 学会了让“梦里”的怪物不开火的对抗性策略；调高采样温度 $\tau$、让梦更难预测，反而更难被钻空子（§4.5，表 2）：$\tau=0.10$ 时梦里得分 2086，真实只有 193；$\tau=1.15$ 时迁移最好，真实得分 1092 ± 556。

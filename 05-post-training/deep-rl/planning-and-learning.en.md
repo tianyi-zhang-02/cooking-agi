@@ -10,6 +10,8 @@ They can also work together. AlphaZero trains its policy network on search resul
 
 ## Spend computation before deployment, or at every step?
 
+<!-- path:step -->
+
 Background planning generates experience with a model and uses RL updates to learn a policy or Q-values. Deployment uses the learned policy directly, keeping decision costs low. Decision-time planning searches from the current state before acting, allowing it to reconsider the available actions—even in a state absent from training.
 
 Dyna, introduced by [Sutton (1990)](http://incompleteideas.net/papers/sutton-90.pdf), is the prototype of background planning: one learning process alternates between the real environment and a learned model, and Dyna-Q adds this step on top of Q-learning. [Sutton (1991)](http://incompleteideas.net/papers/sutton-91a.pdf) describes the structure as compiling planning into a reactive policy: the policy produces actions with almost no delay while planning keeps improving it in the background.
@@ -21,6 +23,8 @@ Dyna stores both transitions in its model. After the episode, it pulls $(A\to B)
 The per-step deployment cost of each use is in the [comparison table](#combinations) at the end. First, a different question: how the two kinds of planning and network training improve each other.
 
 ## MCTS: give simulations to branches that look promising but are under-explored
+
+<!-- path:step -->
 
 Each simulation of Monte Carlo tree search (MCTS) walks from the root to a leaf in 4 steps:
 
@@ -39,6 +43,8 @@ $Q$ is the average backed-up value, $P$ the network's prior probability, $N$ the
 
 ## Hand-compute a two-action tree
 
+<!-- path:step -->
+
 The root has two actions, L and R. The network prior is $P(L)=0.6$, $P(R)=0.4$; the network values the two children at $v(L)=0.2$ and $v(R)=0.6$. Take $c=1$, $Q=0$ for unvisited edges, and break ties toward the larger prior. For hand computation, assume the tree is one level deep and every selection backs up that fixed value; real MCTS would expand further on a second visit, and $Q$ would average deeper values.
 
 | Simulation | $\sum N$ | Score of L | Score of R | Selected | Then $(N_L,N_R)$ |
@@ -49,6 +55,8 @@ The root has two actions, L and R. The network prior is $P(L)=0.6$, $P(R)=0.4$; 
 | 4 | 3 | $0.2+0.6\times1.732/3=0.55$ | $0.6+0.4\times1.732/2=0.95$ | R | (2, 2) |
 | 5 | 4 | $0.2+0.6\times2/3=0.60$ | $0.6+0.4\times2/3=0.87$ | R | (2, 3) |
 | 6 | 5 | $0.2+0.6\times2.236/3=0.65$ | $0.6+0.4\times2.236/4=0.82$ | R | (2, 4) |
+
+<!-- path:result -->
 
 The prior favors L, but once R is seen to be worth more, later simulations concentrate on R. L's bonus grows slowly with $\sqrt{\sum N}$, so further simulations will eventually revisit it; a larger $c$ revisits sooner.
 
@@ -66,6 +74,8 @@ The example also exposes an assumption: the search fully trusts $v(R)=0.6$. If t
 
 ## AlphaZero: search provides better labels, and the network makes search cheaper
 
+<!-- path:step -->
+
 AlphaZero's network $(p,v)=f_\theta(s)$ outputs both move probabilities and a position value. MCTS uses $p$ as the prior and $v$ to evaluate leaves; self-play moves follow the search output $\pi$; each game ends with an outcome $z\in\{-1,0,+1\}$. The loss is:
 
 $$
@@ -80,6 +90,8 @@ Note that AlphaZero's "model" is the exact rules of the game, not something lear
 
 ## Terminal values let a short-sighted MPC see beyond its horizon
 
+<!-- path:step -->
+
 The MPC objective in the [Model-based RL note](model-based.en.md) ends with $\gamma^H\hat V(\hat s_{t+H})$. The planner explicitly computes the next $H$ steps; the learned value function estimates the return beyond that horizon.
 
 A corridor has positions 0, 1, and 2. Start at 0; reaching 2 earns 10 points and ends the episode; each move costs 1 point, staying put costs nothing, $\gamma=0.9$, and the model is exact. The true values are $V^*(1)=-1+10=9$ and $V^*(0)=-1+0.9\times9=7.1$. Compare the first action under several planning settings:
@@ -91,11 +103,15 @@ A corridor has positions 0, 1, and 2. Start at 0; reaching 2 earns 10 points and
 | $H=1$, $\hat V(1)$ underestimated as 7 | 6.39 | $-1+0.9\times7=5.3$ | Stay |
 | $H=2$, $\hat V(1)$ still 7 | $0.81\times7.1\approx5.75$ | $-1+0.9\times9=7.1$, reaching the goal in two steps | Right |
 
+<!-- path:result -->
+
 Without a terminal value, the $H=1$ planner only sees that moving costs 1 point and never sees the 10. With an exact $\hat V$, one-step planning makes the far-sighted choice. But an error in $\hat V$ at the boundary changes the decision directly: underestimate by 2 points and the agent freezes again. With $H=2$, the real reward enters the search, so the error in $\hat V(1)$ no longer matters, at the cost of more search and more steps over which model error accumulates.
 
 [POLO (Lowrey et al., 2018)](https://arxiv.org/abs/1811.01848) studies exactly this pairing: approximate value functions can shorten the planning horizon, and local trajectory optimization can tolerate errors in the value function and speed up its learning. MuZero trains its value on $n$ real rewards followed by the value from search, the same idea applied to training targets.
 
 ## What is lost when a planner is distilled into a fast policy
+
+<!-- path:step -->
 
 Another combination runs the planner in many states and trains a policy network to imitate its outputs. Deployment then needs one forward pass. [Guided Policy Search (Levine & Koltun, 2013)](https://proceedings.mlr.press/v28/levine13.html) uses trajectory optimization to guide policy search and avoid poor local optima; [Levine et al. (2016)](https://arxiv.org/abs/1504.00702) turn policy search into supervised learning, with a trajectory optimizer that sees the full state as teacher and a student that sees only raw images.
 
@@ -106,6 +122,8 @@ Removing deployment-time search introduces three concerns:
 - **Consistency.** To get around a post, going left (action $-1$) and going right ($+1$) are equally good, and the planner picks either depending on the random seed. A student trained with squared error learns the average, 0, and drives straight into the post. Either keep the teacher consistent or give the student an output distribution that can represent two peaks.
 
 ## Implicit planning: a model learned only so that planning gets values right
+
+<!-- path:optional -->
 
 In the combinations above, the model and the planner are trained and checked separately. Another route puts the planning computation inside the network and trains end to end on value or return targets alone; what the model becomes is decided by what planning finds useful.
 
@@ -121,6 +139,8 @@ As of October 2026, whether it is better to learn as complete a world model as p
 
 ## Models are useful beyond planning
 
+<!-- path:optional -->
+
 **Exploration.** Prediction error can serve as intrinsic reward: [Pathak et al. (2017)](https://arxiv.org/abs/1705.05363) define curiosity as the error in predicting the consequences of the agent's own actions, and they predict in a feature space learned by an inverse dynamics model, so that changes the agent cannot affect are ignored. RND and the "noisy TV" problem are in [exploration and hierarchy](exploration-and-hierarchy.en.md). One step further is planning to explore: [Plan2Explore (Sekar et al., 2020)](https://arxiv.org/abs/2005.05960) plans inside a learned world model to seek expected future novelty, measured as disagreement among an ensemble of latent transition models; exploration needs no task reward, and the agent then adapts to downstream tasks zero-shot or few-shot.
 
 **Adapting to a new reward, or to new dynamics.** With a state model, a new reward is just a new scoring function: once box pushing charges 0.1 points per push, the planner can immediately recompare $(1,3)$ and $(1,4)$, while a model-free policy or Q must be retrained. When the dynamics change, the model must adapt first. [Nagabandi et al. (2018)](https://arxiv.org/abs/1803.11347) meta-learn a prior for the dynamics model, adapt it online with recent data at deployment, and plan with MPC; the paper reports a real legged millirobot adapting online after losing a leg.
@@ -130,6 +150,8 @@ As of October 2026, whether it is better to learn as complete a world model as p
 <span id="the-combinations-side-by-side"></span>
 
 ## The combinations side by side {#combinations}
+
+<!-- path:step -->
 
 | Combination | What is learned | What is searched | Per-step deployment cost | Typical failure |
 | --- | --- | --- | --- | --- |

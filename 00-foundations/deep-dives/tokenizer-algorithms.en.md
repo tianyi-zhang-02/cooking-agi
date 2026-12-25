@@ -10,6 +10,8 @@ We will work through BPE, compare WordPiece and Unigram, and check why a small t
 
 ## Separate three decisions
 
+<!-- path:step -->
+
 | Name you encounter | Question it answers | What it does not imply |
 | --- | --- | --- |
 | Characters and bytes | What are the starting symbols? | Every final token is one starting symbol |
@@ -19,6 +21,8 @@ We will work through BPE, compare WordPiece and Unigram, and check why a small t
 Byte-level BPE starts from bytes but can merge several into one token. SentencePiece supports both BPE and Unigram; a `.model` extension alone does not identify which one. The [SentencePiece documentation](https://github.com/google/sentencepiece) describes supported algorithms and normalization.
 
 ## Work through two BPE merges
+
+<!-- path:step -->
 
 Ignore spaces, word-end markers, and punctuation for now. Do not merge across strings:
 
@@ -35,7 +39,11 @@ Count **occurrences**, not distinct strings. Both `(r, a)` and `(a, i)` occur 5 
 | 1 | `r + a → ra` | `ra i n` | `ra i l` |
 | 2 | `ra + i → rai` | `rai n` | `rai l` |
 
-Recount adjacent symbols after each merge; the original character-pair counts are no longer enough. Applying the learned rules to the new string `rair` gives `rai r`. We do not need a vocabulary entry for the entire new word.
+Recount adjacent symbols after each merge; the original character-pair counts are no longer enough.
+
+<!-- path:result -->
+
+Applying the learned rules to the new string `rair` gives `rai r`. We do not need a vocabulary entry for the entire new word.
 
 <!-- widget:step-bpe-merges -->
 
@@ -57,6 +65,8 @@ Run from `00-foundations/code/`. This implementation adds a word-start marker `�
 
 ## How can a byte-level tokenizer have long tokens?
 
+<!-- path:step -->
+
 ```text
 Character 中
     ↓ UTF-8 encoding
@@ -74,6 +84,8 @@ Character-based BPE has no automatic guarantee of this coverage. A character mis
 
 ## WordPiece does not replay merges at encoding time
 
+<!-- path:step -->
+
 WordPiece commonly uses longest matching: take the longest valid vocabulary piece from the current position, then process the remainder. With a hypothetical vocabulary:
 
 ```text
@@ -88,6 +100,8 @@ Keep WordPiece **training** separate from **encoding**. Tutorials often use `fre
 
 ## Unigram scores complete segmentations
 
+<!-- path:step -->
+
 Unigram assigns probabilities to pieces. In a simplified model, a segmentation's probability is the product of its piece probabilities. Taking the logarithm turns that product into a sum of log probabilities.
 
 Suppose the vocabulary has probabilities `a: 0.3`, `b: 0.2`, and `ab: 0.5`. For `ab`:
@@ -97,11 +111,15 @@ Suppose the vocabulary has probabilities `a: 0.3`, `b: 0.2`, and `ab: 0.5`. For 
 | `ab` | 0.5 |
 | `a b` | 0.3 × 0.2 = 0.06 |
 
+<!-- path:result -->
+
 The best segmentation is `ab`. But marginalizing over the valid segmentations for this training-likelihood calculation gives `0.5 + 0.06 = 0.56`, not just the maximum `0.5`. **Finding the best segmentation** and **summing over latent segmentations** are different operations.
 
 Dynamic programming finds the best segmentation of a longer string without enumerating every combination. Training typically starts from a larger candidate vocabulary, estimates probabilities, and prunes less useful pieces—the opposite direction from adding BPE merges. The [Unigram / Subword Regularization paper](https://arxiv.org/abs/1804.10959) also considers sampling segmentations during training rather than depending on one fixed boundary pattern.
 
 ## Compare the mechanisms, not just the names
+
+<!-- path:step -->
 
 | Method | Main stored objects | Deterministic encoding | Common misunderstanding |
 | --- | --- | --- | --- |
@@ -113,6 +131,8 @@ Newer is not automatically better. Language coverage, corpus, vocabulary size, a
 
 ## Why not minimize token count at any cost?
 
+<!-- path:optional -->
+
 Suppose tokenizer A produces 200 tokens and B produces 300 for the same text. A naive full-attention score matrix per head grows from 40,000 to 90,000 entries, a factor of 2.25. **End-to-end inference need not become 2.25 times slower**: projections, FFNs, batching, and the actual attention kernel also matter.
 
 A larger vocabulary has a cost too. At embedding width 4096, adding 32,000 entries adds 131,072,000 parameters. An untied output head may add the same amount again. Saving prediction steps must be weighed against a larger table.
@@ -120,6 +140,8 @@ A larger vocabulary has a cost too. At embedding width 4096, adding 32,000 entri
 Per-token perplexity is not directly comparable across different tokenizers either: the prediction unit changed. Fix the tokenizer, or explicitly normalize to a common unit such as bytes over identical text, reporting preprocessing and normalization.
 
 ## Checks before connecting a tokenizer to a model
+
+<!-- path:step -->
 
 - **Reversibility:** test Chinese, emoji, repeated spaces, and newlines. Know what normalization changes.
 - **ID alignment:** equal vocabulary sizes do not imply equal ID assignments. Row 42 of the old embedding does not automatically acquire the meaning of new ID 42.

@@ -10,9 +10,13 @@ Without collecting new data, how else can the variance come down? **Do not multi
 
 ## Where trajectory weights waste effort
 
+<!-- path:step -->
+
 Trajectory IS multiplies each trajectory's return $R_i$ by the whole trajectory's weight $w_i$ (the formula is in [Offline RL and OPE](offline-and-ope.en.md) and is not re-derived here). The problem: the reward at step 0 is also multiplied by the action ratios of steps 1, 2, and so on. Those actions happen after the reward and cannot affect it, yet they add real noise to it.
 
 ## Per-decision importance sampling: the reward at step $t$ only needs ratios up to $t$
+
+<!-- path:step -->
 
 Per-decision importance sampling (PDIS) multiplies each reward only by the action ratios up to and including its own step:
 
@@ -34,11 +38,15 @@ Compute variances on a two-step example. Each step has the same state and two ac
 | BA | 1 | $0.4\times1.6=0.64$ | 0.64 | $0.4\times0+0.64\times1=0.64$ |
 | BB | 0 | 0.16 | 0 | 0 |
 
+<!-- path:result -->
+
 Both columns average 1.6, so both are unbiased; the per-trajectory variance drops from 4.20 to 2.51. The difference comes from trajectories like AB: the 1 point earned at step 0 is shrunk to 0.64 by trajectory IS, because step 1 chose B, which the target policy dislikes; per-decision IS looks only at step 0's ratio and gives it 1.6.
 
 The improvement has limits. When only the last step has a reward, the two estimators are identical, and per-decision IS is not guaranteed to have lower variance in every problem. Long horizons still hurt: in a trajectory that picks A for 10 steps, the reward at step 9 is multiplied by $1.6^{10}\approx110$.
 
 ## Weighted per-decision: normalize each step separately
+
+<!-- path:optional -->
 
 As with self-normalized IS, you can divide the weights at each time step by the sum of that step's weights across trajectories:
 
@@ -51,6 +59,8 @@ When the step's weights sum to a positive number, its estimate is a weighted ave
 Being closer on this draw does not mean normalization always lowers variance. Consider another one-step example: $\mu=(0.75,0.25)$, $\pi=(0.5,0.5)$, and deterministic rewards $(1.5,0.5)$. Ordinary IS returns 1 whichever action is sampled, with zero variance. With just one sample, self-normalized IS equals its observed reward and has variance $0.75\times0.25\times(1.5-0.5)^2=0.1875$. Consistency also needs conditions: i.i.d. trajectories, correct ratios, support coverage, and absolute integrability of each step's reward under the target policy make each step's numerator and denominator sample means converge to the target expectation and 1; see [Owen, Theorem 9.2](https://artowen.su.domains/mc/Ch-var-is.pdf).
 
 ## Doubly robust: work it out on a one-step bandit first
+
+<!-- path:step -->
 
 Another way to cut variance is to bring in a value model $\hat Q$. In the one-step case, the doubly robust (DR) estimator of [Dudík, Langford, and Li (2011)](https://arxiv.org/abs/1103.4601) is:
 
@@ -82,6 +92,8 @@ The last row is a reminder: if both are wrong, DR is biased too. Row 6, "wrong p
 
 ## Multiple steps: use $\hat Q$ as a control variate at every step
 
+<!-- path:step -->
+
 [Jiang and Li (2016)](https://arxiv.org/abs/1511.03722) extend this to sequential decisions with a backward recursion:
 
 $$
@@ -93,6 +105,8 @@ where $\rho_t=\pi(a_t\mid s_t)/\mu(a_t\mid s_t)$ is only that step's ratio and $
 A handy special case: set $\hat Q\equiv0$, and the unrolled recursion is per-decision IS. [Thomas and Brunskill (2016)](https://proceedings.mlr.press/v48/thomasa16.html) write the same estimator in a non-recursive control-variate form and replace the weights with per-step normalized ones, giving weighted DR (biased but consistent); they also propose MAGIC, which mixes model-based and importance-sampling estimates automatically, and report lower mean squared error in their own experiments.
 
 ## No product over time: weight by state-distribution ratios
+
+<!-- path:optional -->
 
 All the methods so far multiply "action ratios along time". Another route asks: how many times more often does the target policy visit a given $(s,a)$ than the data does? For an infinite horizon with $0\leq\gamma<1$, use the normalized discounted occupancy $d^\pi(s,a)=(1-\gamma)\sum_t\gamma^t\Pr(s_t=s,a_t=a)$. If the data cover its support, the conditional reward law given $(s,a)$ is unchanged, and $\mathbb E_\pi[\sum_t\gamma^t|r_t|]<\infty$, we can exchange the sum and expectation to obtain:
 
@@ -115,6 +129,8 @@ As of October 2026, applying these estimators to offline evaluation of LLMs or a
 
 ## LSTD: solve for the TD fixed point with linear features
 
+<!-- path:step -->
+
 A different angle: no weighting at all, just solve for the value function from fixed data. Let $V(s)\approx\phi(s)^\top w$ with $k$-dimensional features $\phi$. Require the TD error to average zero along the feature directions, $\sum_i\phi(s_i)\big(r_i+\gamma\phi(s'_i)^\top w-\phi(s_i)^\top w\big)=0$, and rearrange into a linear system:
 
 $$
@@ -135,6 +151,8 @@ First use one-hot features $\phi(1)=(1,0)$ and $\phi(2)=(0,1)$:
 | $\phi(s)\big(\phi(s)-\gamma\phi(s')\big)^\top$ | $\begin{bmatrix}1&-0.9\\0&0\end{bmatrix}$ | $\begin{bmatrix}0&0\\-0.9&1\end{bmatrix}$ | $A=\begin{bmatrix}1&-0.9\\-0.9&1\end{bmatrix}$ |
 | $\phi(s)\,r$ | $(0,0)$ | $(0,1)$ | $b=(0,1)$ |
 
+<!-- path:result -->
+
 Solving $Aw=b$ gives $w=(4.737,\,5.263)$, exactly the true values. With one-hot features, LSTD amounts to solving the Bellman equation with transitions estimated from the data.
 
 Now switch to a one-dimensional feature $\phi(1)=1$, $\phi(2)=2$, which can only express "state 2 is worth twice state 1". $A=1\times(1-0.9\times2)+2\times(2-0.9\times1)=1.4$, $b=2$, $w\approx1.43$, so $V\approx(1.43,\,2.86)$.
@@ -146,6 +164,8 @@ An equally weighted least-squares fit to the true values with the same feature g
 Each sample updates $A$ in $O(k^2)$, and the final solve costs $O(k^3)$ once. With too few samples or redundant features, $A$ becomes singular or ill-conditioned; in practice a small ridge term is common.
 
 ## LSPI: policy iteration on the same batch, over and over
+
+<!-- path:optional -->
 
 LSTD estimates $V$ for the policy behind the data, and improving the policy would still require a model. LSPI from [Lagoudakis and Parr (2003)](https://jmlr.org/papers/v4/lagoudakis03a.html) switches to state-action features $\phi(s,a)$: LSTDQ replaces $\phi(s)$ above with $\phi(s,a)$ and $\phi(s')$ with $\phi(s',\pi(s'))$, estimating Q for the current policy $\pi$; then it sets the new policy $\pi'(s)=\arg\max_a\phi(s,a)^\top w$ and repeats on **the same batch of samples**. The paper stresses that it is fully off-policy, reuses the same data each iteration, and has no learning rate; it also notes that LSTDQ's result depends on how samples are distributed over $(s,a)$. The paper reports learning to balance an inverted pendulum and a bicycle from a small number of random-action trials.
 
@@ -159,6 +179,8 @@ Add a small positive $\lambda$ to the diagonal and solve $(A+\lambda I)w=b$. The
 LSPI settles on an action it has never tried, and its "value 0" is just the ridge default. If all rewards were positive, the same default would make the unseen action look worst instead; the conclusion is set by the default, not by the data. Online, the agent would try "aggressive" once and correct itself; offline, there is no such chance. This is the support problem from [Offline RL and OPE](offline-and-ope.en.md), and the max over unsupported actions from [Fitted Q](fitted-q.en.md).
 
 ## One comparison table
+
+<!-- path:step -->
 
 | Estimator | Needs behavior probabilities? | Needs a value function or model? | Bias | Variance | Typical failure |
 | --- | --- | --- | --- | --- | --- |

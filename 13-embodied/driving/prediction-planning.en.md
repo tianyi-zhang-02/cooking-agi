@@ -8,9 +8,13 @@ The car in front of you at the intersection might go straight, turn left or turn
 
 ## What a forecast must deliver
 
+<!-- path:step -->
+
 The inputs are each road user's past trajectory (from [tracking](../perception/tracking.en.md)), the map (lanes, traffic lights) and the ego state; the output, for each road user, is $K$ candidate trajectories over the next few seconds, each with a probability. Why several? The same history can belong to very different intentions: a car slowing toward an intersection may be about to turn left, or just waiting at a red light. Training a single trajectory with squared error averages left and right into a path nobody drives, the same problem as "averaging two paths into a wall" in [Model-based RL](../../05-post-training/deep-rl/model-based.en.md).
 
 ## Work it once: minADE and minFDE over 3 forecasts
+
+<!-- path:step -->
 
 These are teaching numbers. The lead car at the intersection actually turns left, with positions $(4,0)$, $(8,2)$, $(10,6)$ at $t=1,2,3$ s (in metres). The model gives $K=3$ forecasts:
 
@@ -28,6 +32,8 @@ $$
 \text{minADE}_K=\min_k\text{ADE}_k .
 $$
 
+<!-- path:result -->
+
 minFDE takes the minimum the same way. Here minADE$_3=0.67$ m and minFDE$_3=1$ m, both from $k_2$.
 
 What if the model may hand over only one? Say it assigns probabilities $(0.5,0.3,0.2)$ to the three. Handing over only the most likely, straight: ADE 2.67 m, FDE 6 m. Handing over the probability-weighted mean: at $t=2$, $y=0.3\times3+0.2\times(-2)=0.5$, error 1.5; at $t=3$, $y=0.3\times5+0.2\times(-6)=0.3$, error 5.7; ADE $=(0+1.5+5.7)/3=2.4$ m. This mean trajectory goes straight through the middle of the intersection, drifting slightly left, which none of the three intentions would do.
@@ -40,6 +46,8 @@ What if the model may hand over only one? Say it assigns probabilities $(0.5,0.3
 - **Each road user is scored on its own.** Whether two cars' forecasts are consistent together is outside minADE.
 
 ## Joint or marginal forecasts
+
+<!-- path:step -->
 
 Two cars meet at an unprotected intersection; either A goes first or B does. Taken separately (the marginals), each car "goes first" with probability 0.5. Treat them as independent and multiply, and "both go first" gets $0.5\times0.5=0.25$: the planner believes a quarter of the possible futures contain the two cars colliding, and a quarter of the scenes sampled from this distribution are crashes. The real joint distribution looks more like (A goes, B yields) 0.5 and (A yields, B goes) 0.5, with both going close to 0.
 
@@ -55,6 +63,8 @@ The [Waymo Open Motion Dataset](https://arxiv.org/abs/2104.10133) is a common da
 
 ## Planning: generate candidates, then pick one
 
+<!-- path:step -->
+
 The planner takes the route, map, forecasts and ego state and outputs the ego trajectory for the next few seconds. Method families differ mainly in "where candidates come from and how one is picked":
 
 | Method | How trajectories are produced | Property | Limits | Primary source |
@@ -68,6 +78,8 @@ The planner takes the route, map, forecasts and ego state and outputs the ego tr
 On structured roads, sample-and-score is common, so let us work one.
 
 ## Work it once: choosing among 4 candidate trajectories
+
+<!-- path:step -->
 
 This continues the scene from the guide; the numbers are a teaching setup. Ego at 12 m/s; the lead car in this lane is 30 m ahead at a steady 8 m/s; a car in the left lane is 16 m behind at 13 m/s; the curb is on the right. The planning horizon is 4 s.
 
@@ -89,7 +101,11 @@ and among candidates that pass the hard constraints, take the one with the lowes
 - **Weights $(1,1,1)$:** $J_A=2$, $J_B=2+1=3$, $J_C=1.5+2.67=4.17$; choose A.
 - **Safety weight doubled, $(1,1,2)$:** $J_A=4$, $J_B=3$, $J_C=1.5+5.33=6.83$; choose B.
 
-With $w_p=w_c=1$, A and B tie at $2w_s=3$, that is $w_s=1.5$. "What counts as good" hides in these weights; they come from human trade-offs, or are learned from human driving data.
+<!-- path:result -->
+
+With $w_p=w_c=1$, A and B tie at $2w_s=3$, that is $w_s=1.5$.
+
+"What counts as good" hides in these weights; they come from human trade-offs, or are learned from human driving data.
 
 The table says three more things:
 
@@ -100,6 +116,8 @@ The table says three more things:
 <!-- widget:step-trajectory-cost -->
 
 ## Why a rule-based planner is still a strong baseline
+
+<!-- path:step -->
 
 [PDM](https://arxiv.org/abs/2306.07962) (Dauner et al., CoRL 2023) provides a concrete implementation. PDM-Closed first searches the route graph for the lane centreline to follow, then uses IDM (a car-following model) to generate the longitudinal speed along it: five target speeds at 20%, 40%, 60%, 80%, and 100% of the speed limit, each with three lateral offsets of −1 m, 0, and +1 m. This gives 15 candidates, each spanning 4 s at 10 Hz. Other vehicles are extrapolated at constant velocity.
 
@@ -120,12 +138,16 @@ Comparing only PDM-Open and PDM-Closed, the learned PDM-Open scores higher in op
 
 ## Where learning comes in
 
+<!-- path:optional -->
+
 - **Learning the cost.** Lift-Splat-Shoot learns a BEV cost map and scores 1,000 template trajectories on it, see [note 1](bev-occupancy.en.md).
 - **Learning the proposals, then searching.** At AI Day on 2021-08-19, Tesla said neural networks propose state and action distributions for Monte-Carlo tree search, scored by explicit costs such as collisions, comfort and time, and by intervention data; AI Day on 2022-09-30 presented a parallel tree search called "interaction search", with a decision every 50 ms (vendor-reported). Both are talks ([AI Day 2021](https://www.youtube.com/watch?v=j0z4FweCy4M), [AI Day 2022](https://www.youtube.com/watch?v=ODSJsviD_SU)), paraphrased from auto-captions, and describe Tesla's stack before its move to end-to-end; the 2021 version was presented as work in progress.
 - **Learning the scorer.** Per its abstract, [Hydra-MDP](https://arxiv.org/abs/2406.06978) distils a student network from human demonstrations and rule-based teachers, with one decoder head per evaluation metric, and ranked first in the NAVSIM end-to-end track of the CVPR 2024 challenge.
 - **Learning the whole planner with a large model.** Waymo's 2025-06-13 [blog post](https://waymo.com/blog/2025/06/scaling-laws-in-autonomous-driving/) reports that for models trained on about 500,000 hours of internal driving data, motion-forecasting quality improves as a power law in training compute and closed-loop planning metrics also improve with scale (vendor-reported). The companion [technical report](https://arxiv.org/abs/2506.08228) (arXiv 2025-06-09, autoregressive encoder-decoder Transformers) adds that compute-optimal scaling grows model size about 1.5 times as fast as data, and notes that this bears on whether open-loop metrics are suitable for guiding model development.
 
 ## Handing the trajectory to control
+
+<!-- path:optional -->
 
 The planner replans every few tens to a hundred milliseconds, and the controller tracks the current trajectory at a higher rate: this is the MPC rhythm of "plan a sequence, execute only the first step" from [the model-based note](../../05-post-training/deep-rl/model-based.en.md). Tracking itself often uses LQR or MPC, derived in [planning and LQR](../../05-post-training/deep-rl/planning-and-control.en.md). nuPlan, NAVSIM and PDM all execute trajectories with LQR plus a kinematic bicycle model, so "the planned trajectory" and "the path the car actually drives" differ, and evaluations must say which one they mean.
 

@@ -10,6 +10,8 @@ For how multi-step agent training systems cope with such uneven completion times
 
 ## Draw the data path first
 
+<!-- path:step -->
+
 ```mermaid
 flowchart LR
  A["Rollout worker: policy version v"] --> B["Environment and tool interactions"]
@@ -23,17 +25,25 @@ This is a teaching diagram. Production systems also handle timeouts, cancellatio
 
 ### A waiting-time example
 
-Suppose 4 rollouts for one prompt start together and finish at `[5, 8, 13, 40]` seconds. A group-relative update must wait until 40 seconds for the group rewards. The first three trajectories wait another 35, 32, and 27 seconds and the last waits 0, so the average extra wait across all four is $(35+32+27+0)/4=23.5$ seconds.
+Suppose 4 rollouts for one prompt start together and finish at `[5, 8, 13, 40]` seconds.
+
+<!-- path:result -->
+
+A group-relative update must wait until 40 seconds for the group rewards. The first three trajectories wait another 35, 32, and 27 seconds and the last waits 0, so the average extra wait across all four is $(35+32+27+0)/4=23.5$ seconds.
 
 Enqueuing individual completed trajectories removes this group barrier. Queues, batching, and weight synchronization still add delays. The arithmetic is not a claim of a particular training speedup.
 
 ## What SAO changes
+
+<!-- path:step -->
 
 [SAO (2026-07)](https://arxiv.org/html/2607.07508v1) studies single-rollout asynchronous agent training: use a value model rather than waiting for a same-prompt comparison group; calculate current / behavior ratios from rollout log-probabilities; mask tokens outside a chosen interval. The paper combines this with more frequent value updates, frozen attention parameters in the value model, and value pretraining.
 
 “Single rollout” means no comparison group per prompt, not one sample per optimizer step. This brings the Critic back, and its cost with it. Compare total time and learning quality rather than assuming that fewer components must be better.
 
 ## Why the denominator belongs to generation time
+
+<!-- path:step -->
 
 A sampled token had probability 0.2 when generated and 0.3 now: its ratio is 1.5. Recomputing with a recently saved old checkpoint that assigns 0.25 gives 1.2 instead. Both look plausible; they describe different sampling processes.
 
@@ -46,6 +56,8 @@ $$
 Temperature, top-p, numerical precision, and the sampling engine can affect the behavior distribution. Clarify whether saved log-probabilities come from the raw model or the transformed sampling distribution. Saving a number does not automatically correct every mismatch.
 
 ## Two-sided masking is not ordinary PPO clipping
+
+<!-- path:step -->
 
 SAO's DIS retains tokens within a ratio interval. Use illustrative bounds `[0.7, 1.5]`, with the strict inequalities in the paper's equation:
 
@@ -92,6 +104,8 @@ The code computes **forward weights and masks only**. A multiplication in a pape
 
 ## What the Critic contributes, and where it fails
 
+<!-- path:step -->
+
 Without within-group comparisons, $A=R-V(s)$ illustrates the simplest one-step case. Multi-step trajectories need TD / GAE and correct termination handling.
 
 For reward 1, an easy task with expected return 0.9 has advantage 0.1; a harder task with expected return 0.2 has advantage 0.8. A reliable Critic can distinguish them. If it instead predicts 1.3 for the hard task, the sign turns negative: an unconstrained value output need not stay within the reward range.
@@ -107,6 +121,8 @@ More frequent value updates can track the policy faster or fit stale noise faste
 | Independent success at a fixed budget | Does the faster pipeline actually learn better? |
 
 ## Before integrating it
+
+<!-- path:optional -->
 
 Replay one trajectory: check action-prefix alignment, reward alignment, exclusion of tool output from policy actions, and the distinction between natural termination and budget truncation. Then test cancellation, worker restarts, duplicate delivery, and old queued trajectories after recovery.
 

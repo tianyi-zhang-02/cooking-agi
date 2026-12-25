@@ -8,7 +8,9 @@
 
 想先弄懂数据为什么互相影响，读前 3 节；函数调用看第 4–6 节；迭代器和代码组织看最后两节。每块代码都可单独运行，只用标准库。例子在 Python 3.12 上验证，接口说明对照 Python 3.14 文档，不依赖某次运行的内存地址。
 
-## 1. 两个名字，不一定是两份数据 {#names-and-objects}
+## 两个名字，不一定是两份数据 {#names-and-objects}
+
+<!-- path:step -->
 
 `backup = labels` 没有复制列表。两个名字先指向同一对象；`append` 改了这个对象，因此两边都能看到。随后写 `backup = []`，只是把 `backup` 重新绑定到另一个列表。
 
@@ -29,7 +31,9 @@ assert backup is not labels
 
 “不可变”也不等于里面所有东西都不变。`bundle = (["draft"],)` 不能替换 `bundle[0]`，但里面的列表仍然可以 `append`。这个 tuple 也不能作为字典 key，因为其中包含不可哈希的列表。`id()` 返回身份标识；把它解释成内存地址是 CPython 的实现细节，不是所有 Python 实现的约定。[对象模型](https://docs.python.org/3.14/reference/datamodel.html#objects-values-and-types)
 
-## 2. 浅拷贝到底隔开了哪一层？ {#shallow-copy}
+## 浅拷贝到底隔开了哪一层？ {#shallow-copy}
+
+<!-- path:step -->
 
 假设一条笔记记录包含标题和标签列表。我们只复制最外层字典：
 
@@ -66,7 +70,9 @@ assert edited["tags"] is not record["tags"]
 
 这里的标签都是不可变字符串；若标签自身又是可变对象，就要继续判断要不要复制。浅拷贝不是“遇到嵌套就无效”，而是**只隔离外层，保留内部共享**。对于普通内置 list，`values[:]`、`list(values)`、`values.copy()` 都是浅拷贝；不要把这个结论套到所有支持切片的类型上。[序列操作](https://docs.python.org/3.14/library/stdtypes.html#common-sequence-operations)
 
-## 3. 深拷贝不是把每个引用都拆散 {#deep-copy}
+## 深拷贝不是把每个引用都拆散 {#deep-copy}
+
+<!-- path:step -->
 
 深拷贝适合需要递归复制数据的情况，但“复制后完全没有共享引用”仍然不准确。下面两条记录本来就共用一个标签列表，复制以后，这种**副本内部的共享关系**会保留下来。
 
@@ -98,7 +104,9 @@ assert copied_cycle[0] is copied_cycle
 
 选择前先问：谁会写这份数据，哪些层必须独立？复制几个标签很便宜；复制一个大缓存就可能不值得。需要共享配置时，保留共享反而是正确设计。也别把普通列表的 copy 规则直接当成 tensor 的规则，张量的存储共享见 [PyTorch：张量与存储](tensors-and-storage.md)。
 
-## 4. 传进函数后，什么会留在外面？ {#function-binding}
+## 传进函数后，什么会留在外面？ {#function-binding}
+
+<!-- path:step -->
 
 参数名在函数里绑定到传入的对象。函数可以修改这个对象，但给参数名重新赋值，不会顺便替调用者的变量赋值。
 
@@ -119,7 +127,9 @@ assert returned is not original
 
 这也解释了为什么列表的 `+=` 和 `+` 容易让人误判：对普通 list，`+=` 就地扩展，`+` 产生新列表。不能只看有没有等号，要看具体类型的操作语义。[参数绑定说明](https://docs.python.org/3.14/faq/programming.html#how-do-i-write-a-function-with-output-parameters-call-by-reference)
 
-## 5. `*args` 与 `**kwargs`：定义时收集，调用时展开 {#arguments}
+## `*args` 与 `**kwargs`：定义时收集，调用时展开 {#arguments}
+
+<!-- path:step -->
 
 它们不是两个必须这样命名的特殊变量；特殊的是 `*` 和 `**`。下面把不定数量的分数放进 tuple，把额外设置放进 dict，同时要求 `scale` 只能通过关键字传入。
 
@@ -139,7 +149,9 @@ assert metadata == {"source": "toy"}
 
 `**kwargs` 接收未知配置很方便，也可能吞掉拼错的参数名。对固定接口，直接写明确参数更容易发现错误；需要转发配置时，再决定哪些 key 可以透传。[函数参数与解包](https://docs.python.org/3.14/tutorial/controlflow.html#arbitrary-argument-lists)
 
-## 6. 默认参数和闭包：值在什么时候确定？ {#defaults-and-closures}
+## 默认参数和闭包：值在什么时候确定？ {#defaults-and-closures}
+
+<!-- path:step -->
 
 默认参数在执行函数定义时求值，不是在每次调用时重建。如果每次调用都需要新的列表，就在函数体里创建：
 
@@ -173,7 +185,9 @@ assert [reader() for reader in fixed_readers] == [0, 1, 2]
 
 后者利用默认参数在定义时求值的规则，保存每次的整数。但保存的是对象引用，不是自动深拷贝；如果保存一个列表，列表后来被改动，函数仍会看到改动。普通 `def` 里的闭包也有同样的规则，不是 lambda 独有。[默认参数](https://docs.python.org/3.14/tutorial/controlflow.html#default-argument-values) · [闭包的延迟绑定](https://docs.python.org/3.14/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result)
 
-## 7. `any`、`all` 和迭代器：读到哪里就停在哪里 {#iteration-and-truth}
+## `any`、`all` 和迭代器：读到哪里就停在哪里 {#iteration-and-truth}
+
+<!-- path:optional -->
 
 `any` 找到一个真值就停，`all` 找到一个假值就停。这叫短路（short-circuiting）。对空输入，`any` 为假，`all` 为真：没有找到真值，也没有找到反例。要验证“至少有一项，而且都合格”，仅用 `all` 不够。[内置函数](https://docs.python.org/3.14/library/functions.html#all)
 
@@ -198,7 +212,9 @@ assert any([]) is False and all([]) is True
 
 生成器避免一次存下所有输出，不代表它不占内存。它保留执行状态，也可能持有整个输入列表。若上游已经把大文件读成 list，给它包一层生成器并不能撤销那笔内存开销。读文件时，把迭代写在 `with` 块里面完成；离开 `with` 后文件已经关闭，再读会报错。
 
-## 8. 用函数还是类，先看状态归谁管 {#functions-or-classes}
+## 用函数还是类，先看状态归谁管 {#functions-or-classes}
+
+<!-- path:optional -->
 
 Python 不要求在“面向过程”和“面向对象”之间二选一。一次性计算平均值，用函数就清楚；若数据分批到达，需要多次更新同一份统计，类可以把状态和更新方法放在一起。
 

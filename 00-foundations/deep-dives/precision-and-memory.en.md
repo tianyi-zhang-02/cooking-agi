@@ -10,6 +10,8 @@ Separate **reliable arithmetic** from **fitting the live tensors**. BF16, gradie
 
 ## FP16 and BF16 trade range against resolution
 
+<!-- path:step -->
+
 These are storage formats, not a claim that every operation accumulates in the same precision. Only FP32, FP16, and BF16 are covered here; for FP8, FP4, and block-scaled formats such as NVFP4, see [the data-types section of GPU architecture](../../12-infra/gpu-architecture.en.md).
 
 | Format | Sign / exponent / fraction bits | Spacing near 1 | Main property |
@@ -17,6 +19,8 @@ These are storage formats, not a claim that every operation accumulates in the s
 | FP32 | 1 / 8 / 23 | $2^{-23}$ | Broad range, fine resolution |
 | FP16 | 1 / 5 / 10 | $2^{-10}$ | Finer than BF16, narrower range |
 | BF16 | 1 / 8 / 7 | $2^{-7}$ | FP32-like exponent range, coarser resolution |
+
+<!-- path:result -->
 
 For example, rounding 1.001 to the nearest BF16 value gives 1; FP16 gives approximately 1.0009765625. Conversely, $10^5$ exceeds FP16's largest finite value, 65504, but fits BF16's range. **Range and precision are distinct axes.**
 
@@ -74,6 +78,8 @@ This differs from a gradient becoming zero when stored. Loss scaling must be und
 
 ## Autocast does not convert the whole model to FP16
 
+<!-- path:step -->
+
 `model.half()` changes floating-point parameter and buffer storage. `autocast` chooses execution precision by operation: matrix products and some reductions can use different types within one forward pass. Backward does not universally switch to FP32; its operations follow the types selected for their corresponding forward operations.
 
 Inspect parameter, activation, gradient, and accumulation types separately. Saving a `state_dict()` does not automatically convert AMP-trained weights to FP32. [PyTorch 2.8 AMP examples](https://docs.pytorch.org/docs/2.8/notes/amp_examples.html) separate autocast from gradient scaling: one selects precision, the other addresses gradient range.
@@ -109,6 +115,8 @@ This checks the PyTorch 2.8.0 CPU interface, not GPU speed. All code on this pag
 
 ## What does loss scaling protect?
 
+<!-- path:optional -->
+
 Very small FP16 gradients can round to zero. Multiplying loss by $s$ produces $s\nabla\mathcal L$; dividing gradients by $s$ before the update preserves the ideal-arithmetic gradient while potentially avoiding intermediate underflow.
 
 This is not a universal fix. Scaling the loss does not repair an Inf already produced in the forward pass. BF16 usually does not need scaling in the same way, but it can still overflow, lose updates to rounding, or train unstably.
@@ -121,6 +129,8 @@ forward → scale loss → backward through the full accumulation window
 ```
 
 Clipping scaled gradients changes the meaning of the threshold. Changing scale partway through accumulation also mixes incompatible gradient scales. [PyTorch 2.8 AMP examples](https://docs.pytorch.org/docs/2.8/notes/amp_examples.html) explain the required ordering.
+
+<!-- path:result -->
 
 A scalar makes the order visible. A true gradient of 0.25 scaled by 8 becomes 2. With clipping threshold 0.5, the correct order returns 0.25 without clipping. Clipping 2 to 0.5 first, then dividing by 8, returns 0.0625: an unintended fourfold reduction.
 
@@ -138,6 +148,8 @@ assert wrong_gradient == 0.0625
 This scalar illustration is not elementwise clipping advice: `clip_grad_norm_` rescales using a combined gradient norm. The standard dynamic `GradScaler` skips an update with nonfinite gradients and adjusts its scale; it does not automatically guarantee a rerun of the same batch.
 
 ## Five parts of the training memory bill
+
+<!-- path:step -->
 
 $$
 \begin{aligned}
@@ -253,6 +265,8 @@ Record allocated, reserved, and peak memory separately. After any needed warmup,
 
 ## Accumulation reduces concurrent microbatch activations
 
+<!-- path:step -->
+
 Gradient accumulation saves memory by keeping activations for just one microbatch at a time. For eight sequences, process two at a time, release each graph after backward, and keep the gradients. Update the weights once after all four microbatches.
 
 Weights and Adam states do not shrink. At 32K tokens instead of 2K, even a single sequence might not fit.
@@ -262,6 +276,8 @@ Gradient accumulation matches large-batch training only if the computation and w
 Unequal valid-token counts require token-weighted normalization, not blindly dividing every loss by the accumulation count. Distributed gradient averaging adds another factor; see [distributed training](../../06-systems/distributed-training.en.md).
 
 ## Checkpointing recomputes what it did not retain
+
+<!-- path:step -->
 
 **Activation checkpointing**, also called gradient checkpointing, is different from saving training progress to disk. Q, K, and V are intermediate tensors. They do not automatically become checkpoint boundaries: that depends on which results a recomputation strategy retains.
 
@@ -332,7 +348,11 @@ assert tensor_mib((2, 2048, 1024)) == 8
 assert tensor_mib((2, 16, 2048, 2048)) == 256
 ```
 
-Doubling length doubles the first tensor and quadruples the second. Neither is total per-layer memory: retention, lifetimes, and fused kernels matter. [FlashAttention](attention-kernels.en.md) avoids materializing the full score matrix in device memory; checkpointing reduces activations retained for backward. They can work together, but their savings cannot simply be added.
+<!-- path:result -->
+
+Doubling length doubles the first tensor and quadruples the second.
+
+Neither is total per-layer memory: retention, lifetimes, and fused kernels matter. [FlashAttention](attention-kernels.en.md) avoids materializing the full score matrix in device memory; checkpointing reduces activations retained for backward. They can work together, but their savings cannot simply be added.
 
 FlashAttention does not eliminate all saved state. [The paper, §3.1 and Appendix B](https://arxiv.org/html/2205.14135v2#S3.SS1), uses Q/K/V, outputs, and row-normalization statistics to reconstruct local attention, with RNG handling for dropout. It avoids full quadratic intermediates, not all training state. A saved activation is also distinct from its `.grad`: keeping a forward value for backward does not mean retaining gradients on every non-leaf tensor. See [autograd](../pytorch/autograd.en.md).
 
@@ -357,6 +377,8 @@ You need not recompute every operation. **Selective activation checkpointing** c
 Boundary inputs, outputs, and temporary recomputation storage are excluded: **0 MiB is not zero peak training memory**. These are hypothetical numbers, not measurements. Dependencies, fused kernels, and shared storage affect the real choice. PyTorch's [selective checkpointing article](https://pytorch.org/blog/activation-checkpointing-techniques/#selective-activation-checkpoint-new) explains per-operator policies. Find what is still live at the peak, then measure whether the saving is worth the additional work.
 
 ## When is a memory optimization worth using?
+
+<!-- path:step -->
 
 Fix model, sequence distribution, valid tokens, and optimizer. Record peak memory, valid tokens per second, numerical differences, and resume behavior. These methods address different costs and can be combined:
 

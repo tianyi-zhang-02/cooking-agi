@@ -6,9 +6,13 @@
 
 ## Personal AGI needs a revisable user state
 
+<!-- path:step -->
+
 Here, Personal AGI names an aspiration for a personal assistant, not a claim that general intelligence has been achieved. Through long-term interaction, it would learn how to help you, ask when uncertain, and accept corrections—not just remember your name.
 
 ## Start with planning a trip
+
+<!-- path:step -->
 
 You tell the model: “Help me plan next month's trip.”
 
@@ -24,6 +28,8 @@ Remembering more only helps if the information fits the task. **Which details ma
 
 ## How it differs from ordinary personalization
 
+<!-- path:step -->
+
 Click prediction is a common personalization task, but personalization can also consider satisfaction, task completion, and long-term goals. Here, the focus is how an assistant could use its understanding of the user across different tasks.
 
 Such an assistant would also need to handle:
@@ -37,6 +43,8 @@ Such an assistant would also need to handle:
 Recommendation or memory alone is not enough: the system needs to retrieve relevant information, carry out the task, and update its understanding from feedback.
 
 ## Six parts to consider {#six-necessary-parts}
+
+<!-- path:step -->
 
 This is one way to organize the design, not a sufficient recipe for AGI or a requirement to use six separate models. Start with the tasks the assistant should help with, then choose which capabilities to build.
 
@@ -97,6 +105,8 @@ Define purposes, access, and retention periods; offer a mode that does not write
 
 ## The hardest problems
 
+<!-- path:step -->
+
 ### A user is not one fixed vector
 
 A person can hold several interests and roles at once, and they change over time. Compressing all history into one representation may make niche intents harder to retrieve. Multiple vectors are not automatically better either: test whether they preserve useful distinctions under the same budget.
@@ -115,7 +125,11 @@ Walk through it with numbers (teaching example). Over three planning sessions, t
 | 2 | 3 seaside | Seaside | 1 |
 | 3 | 3 seaside | Seaside | 1 |
 
-Counting clicks alone, all 3 picks were the seaside, which looks like “loves the seaside 100%”. Yet a user with no preference leaves exactly the same record with probability $2/3\times1\times1\approx0.67$. Compare that with an idealized user who always picks the seaside whenever it is offered: that user leaves the record with probability 1. The probabilities under the two assumptions differ by only $1\big/\tfrac23=1.5$ times, so the record gives limited evidence for distinguishing them.
+Counting clicks alone, all 3 picks were the seaside, which looks like “loves the seaside 100%”. Yet a user with no preference leaves exactly the same record with probability $2/3\times1\times1\approx0.67$. Compare that with an idealized user who always picks the seaside whenever it is offered: that user leaves the record with probability 1.
+
+<!-- path:result -->
+
+The probabilities under the two assumptions differ by only $1\big/\tfrac23=1.5$ times, so the record gives limited evidence for distinguishing them.
 
 Change one condition: every session keeps 2 seaside and 1 mountain option. The chance that a user with no preference picks the seaside 3 times in a row drops to $(2/3)^3\approx0.30$, so the same record now differs by $1\big/(2/3)^3=27/8\approx3.4$ times between the two kinds of user and starts to count as evidence of a preference. A few different options buy data that can tell preferences apart; simply asking the user is often cheaper still.
 

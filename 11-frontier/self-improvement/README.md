@@ -10,11 +10,15 @@
 
 ## 这个想法从哪里来
 
+<!-- path:step -->
+
 I. J. Good 在 1965 年的文章里（所在卷册常记为 1966 年）设想：一台智力超过人的机器能设计出更好的机器，进而引发“intelligence explosion”（[DOI](https://doi.org/10.1016/S0065-2458%2808%2960418-0)）。Schmidhuber 2003 年提出的 [Gödel Machine](https://arxiv.org/abs/cs/0309048) 给自我改写设了一道很严的门：只有找到形式证明，确认改写在给定效用函数下有益，才改自己的代码。Yudkowsky 在 [LOGI（2007）](https://intelligence.org/files/LOGI.pdf)里把 seed AI 描述为专门为理解和修改自身而设计的系统，并强调递归自我改进（recursive self-improvement，RSI）是 seed AI 的结果，不是造出 AI 的捷径。
 
 2026 年，Anthropic Institute 的 Favaro 与 Clark 在 [When AI builds itself](https://www.anthropic.com/institute/recursive-self-improvement) 里给了一个更具体的定义：“an AI system capable of fully autonomously designing and developing its own successor”，即一个能完全自主地设计并开发自己继任者的 AI 系统。这几种说法的共同点是，改进作用在“做改进的那个东西”身上，于是下一轮可能改得更快；分歧在于，今天这个回路到底闭合到了哪一步。
 
 ## 四种常被叫作“自我改进”的东西
+
+<!-- path:step -->
 
 下面的分法是为教学整理的操作定义（例子都有出处），不是业界统一标准。
 
@@ -33,6 +37,8 @@ I. J. Good 在 1965 年的文章里（所在卷册常记为 1966 年）设想：
 
 ## 截至 2026 年 10 月，走到了哪里
 
+<!-- path:step -->
+
 - **实验室自报的加速。** OpenAI 2026-09-06 [宣布](https://openai.com/index/research-acceleration-view-inside-openai/)达成自己定下的“自动化研究实习生”目标，自报 2026 年 8 月中研究部门每个人类工作日对应 3.1 个 agent 工作日；同一篇文章也写明，成功完成的 4–8 小时任务里超过一半有过至少一次人工介入，同期可用算力也大幅增长。Anthropic 2026 年 8 月的[风险报告](https://www.anthropic.com/aug-2026-risk-report)自报：Claude 写了合并进生产代码库的大部分代码，内部研发明显更快，但还没到 2 倍。Google DeepMind 2026-10-13 的 [Gemini 4 Argon 安全报告](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf)则说，按它自己的测量，没有发现显著的端到端 AI 研发加速。
 - **对照正式阈值的判定。** 截至 2026-10-15，没有一家实验室宣布自己的模型越过正式的 AI 研发或自我改进阈值。措辞却越来越谨慎：Anthropic 对 Claude Opus 4.5（2025-11）说排除这一阈值“越来越难”，到 Claude Mythos Preview（2026-04-07）说这一判断的信心低于以往任何模型。细节见[第 3 篇](measuring.md)。
 - **公开研究里能复查的结果。** 改自己 scaffold 的 agent 在权重冻结时也能大幅提分（DGM，2025-05：SWE-bench 20.0% → 50.0%）；进化式代码搜索改进了训练下一代模型的基础设施（AlphaEvolve，2025-05：Gemini 训练时间减少 1%）；用模型自己生成的数据训练也能提高成绩，但要看谁在判分、判分依据是什么。
@@ -41,6 +47,8 @@ I. J. Good 在 1965 年的文章里（所在卷册常记为 1966 年）设想：
 下面是表态和预测，不是测量：Dario Amodei 2026 年 1 月写道，可能只差 1–2 年就会出现当前一代 AI 自主造出下一代的情况（[原文](https://darioamodei.com/essay/the-adolescence-of-technology)）；Jack Clark 2026-05-04 估计到 2028 年底出现完全无人参与的 AI 研发的可能性在 60% 以上（[Import AI 455](https://importai.substack.com/p/import-ai-455-automating-ai-research)）；OpenAI 的 Chris Lehane 2026-09-09 说完全自主的递归自我改进今天并没有发生，并且在能安全做到之前不应追求（[原文](https://openai.com/index/ai-policy-window/)）。
 
 ## 时间线
+
+<!-- path:optional -->
 
 | 日期 | 事件 | 机构／作者 | 一句话 |
 | --- | --- | --- | --- |
@@ -60,6 +68,8 @@ I. J. Good 在 1965 年的文章里（所在卷册常记为 1966 年）设想：
 | 2026-10-13 | [Gemini 4 Argon 安全报告](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf) | Google DeepMind | 未达 ML R&D 阈值；无显著端到端加速 |
 
 ## 哪些已经比较确定，哪些还在变
+
+<!-- path:step -->
 
 **同样是给 0 或 1，依据可能完全不同。** ReST-EM 在 MATH 上把答案与标准答案比对，在 APPS 上运行生成的代码，看它能否通过测试。R-Zero 则把解题模型多次作答中最常见的答案当作伪标签，后续回答与它一致就得 1 分。比如，10 份解答中有 6 份犯了同一个错，这个错答案也能当选。票数反映的是一致性，不能证明答案正确。
 

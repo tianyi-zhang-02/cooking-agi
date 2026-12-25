@@ -25,7 +25,9 @@ You do not need every implementation detail on the first read:
 - **To understand the model**, follow [inputs and vectors](#input), [context mixing](#context-calculation), and the [review classifier](#classify-example). The [answer-span example](#answer-span) shows how the same encoder can support a different task.
 - **To implement or debug training**, focus on [the three masks](#three-masks), [loss](#loss), and the [Python checks](#small-lab). Derivations and code are available to expand as needed.
 
-## 1. Why hide a word first? {#context}
+## Why hide a word first? {#context}
+
+<!-- path:step -->
 
 If the complete sentence is visible and we ask what is at position 2, the model can copy `tea`. It has little reason to learn how the sentence works. Replacing `tea` with `[MASK]` removes that shortcut: `the` provides a grammatical clue, and `is cold` provides more context. Predicting the missing token now requires using the surrounding text.
 
@@ -67,7 +69,9 @@ Reading both directions also does not mean reading arbitrarily long documents. O
 
 </details>
 
-## 2. Follow one input through the model {#input}
+## Follow one input through the model {#input}
+
+<!-- path:step -->
 
 ### Tokenize the text and mark the boundaries
 
@@ -118,7 +122,11 @@ For a small calculation, use three positions with two-dimensional values and ass
   </ol>
 </figure>
 
-Adding these contributions gives `[1.2, 1.1]` at the current query position. Keep the weights fixed and change only A's value from `[1, 0]` to `[3, 0]`: the result becomes `[1.6, 1.1]`. **Changing another position changes what this position receives.** In a real model, different context can also change the queries, keys, and attention weights, not just the values.
+<!-- path:result -->
+
+Adding these contributions gives `[1.2, 1.1]` at the current query position.
+
+Keep the weights fixed and change only A's value from `[1, 0]` to `[3, 0]`: the result becomes `[1.6, 1.1]`. **Changing another position changes what this position receives.** In a real model, different context can also change the queries, keys, and attention weights, not just the values.
 
 Where do the weights come from? The current position's query is compared with each key, then the scores are scaled and passed through softmax. Multiple heads do this separately; their outputs are concatenated and projected. Our two-dimensional result is just one head's output, not the final layer output: residual connections, normalization, and the FFN still have their part to play. See [Transformer §3.2](https://arxiv.org/html/1706.03762v7#S3.SS2).
 
@@ -172,7 +180,9 @@ This checks a single head's weighted sum, without Q/K/V projections, dropout, or
 
 </details>
 
-## 3. Three masks, three different responsibilities {#three-masks}
+## Three masks, three different responsibilities {#three-masks}
+
+<!-- path:step -->
 
 Code often contains `[MASK]`, an `attention_mask`, and ignored labels together. They answer different questions: **what changed in the input, what attention may read, and which outputs contribute loss.** Keeping those questions separate makes the data much easier to debug.
 
@@ -222,7 +232,9 @@ Use a hand-made vocabulary: `PAD=0, CLS=1, SEP=2, MASK=3, the=4, tea=5, is=6, co
 
 Here `-100` is our ignore marker, a common PyTorch cross-entropy convention rather than a vocabulary item or the original TensorFlow data format. There is one `[MASK]` but two supervised positions. **Do not replace the loss mask with `input_ids == mask_token_id`.** We selected two positions deliberately to explain the fields, not to simulate 15% sampling.
 
-## 4. Where is the loss computed? {#loss}
+## Where is the loss computed? {#loss}
+
+<!-- path:step -->
 
 In the previous example, training scores two predictions: `tea` at one position and `cold` at another. The other positions provide context without contributing their own MLM loss terms.
 
@@ -299,7 +311,9 @@ Unselected output logits do not enter this loss directly. Shared parameters and 
 
 </details>
 
-## 5. NSP: did these segments occur together? {#nsp}
+## NSP: did these segments occur together? {#nsp}
+
+<!-- path:optional -->
 
 Original BERT also predicts whether one segment follows another. Half the pairs are contiguous and half are randomly paired; the output is binary, not the next sentence's tokens. [Paper §3.1](https://arxiv.org/html/1810.04805v2#S3.SS1)
 
@@ -311,7 +325,9 @@ RoBERTa in 2019 revisited masking, input organization, NSP, and training scale. 
 
 For a later encoder, ask separately about its architecture, data construction, and training objectives. Looking like BERT does not necessarily mean it was trained with NSP.
 
-## 6. Turn pretraining into a task model {#finetuning}
+## Turn pretraining into a task model {#finetuning}
+
+<!-- path:step -->
 
 Suppose we have downloaded a pretrained checkpoint and want to classify reviews as positive or negative. Now we provide complete reviews without hiding words. The training target changes from “which token was here?” to “which class does this review belong to?”
 
@@ -358,7 +374,11 @@ For illustration, split the passage into six slots: `Meeting / moved / to / Frid
   </ol>
 </figure>
 
-This span scores `4 + 5 = 9`. With the full score arrays below, it is the highest-scoring valid span, so we extract positions 3 through 4: “Friday afternoon.” During training, annotated start and end positions supervise these two predictions. [Original paper §4.2](https://arxiv.org/html/1810.04805v2#S4.SS2)
+<!-- path:result -->
+
+This span scores `4 + 5 = 9`. With the full score arrays below, it is the highest-scoring valid span, so we extract positions 3 through 4: “Friday afternoon.”
+
+During training, annotated start and end positions supervise these two predictions. [Original paper §4.2](https://arxiv.org/html/1810.04805v2#S4.SS2)
 
 **Taking two independent maxima is not enough.** The best start might be at position 4 while the best end is at position 3—a backwards span. We also need to exclude the question, special tokens, and padding, and may want an answer-length limit. The small program below only handles this selection step; it does not run BERT.
 
@@ -429,7 +449,9 @@ Encode a query and document together and they can exchange information at every 
 
 A dual encoder processes queries and documents separately, allowing document vectors to be computed and indexed in advance. That makes retrieval cheaper, but gives up direct token-level interaction during encoding. A common combination retrieves a small candidate set with vectors, then reranks it with a cross-encoder. [Sentence-BERT (2019)](https://aclanthology.org/D19-1410/) explains why useful cosine-similarity embeddings need suitable training. For the system design, continue to [dual-encoder retrieval](../../04-search/dual-encoder.en.md) and [BGE-M3 / Qwen3 Embedding](../../04-search/embedding-models.en.md).
 
-## 7. Run the field and loss checks {#small-lab}
+## Run the field and loss checks {#small-lab}
+
+<!-- path:optional -->
 
 The [teaching script](../code/mlm_contracts.py) uses only Python's standard library, fixes the replacements, downloads no model, and performs no pretraining:
 
@@ -456,7 +478,9 @@ Change one thing at a time:
 
 Passing these checks establishes the relationship between data and loss. With a real model, also check gradients and parameter updates, then evaluate on held-out task data.
 
-## 8. What changes when real data arrive? {#checks}
+## What changes when real data arrive? {#checks}
+
+<!-- path:optional -->
 
 Start with an experiment small enough to inspect. Try fitting a few dozen training examples: if that fails, check labels, masks, gradients, and the optimizer before scaling up. Once it works, move to an independent validation set. The small-set experiment is a debugging check, not evidence of generalization.
 

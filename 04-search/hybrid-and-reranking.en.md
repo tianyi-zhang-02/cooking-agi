@@ -8,7 +8,9 @@ Back to `attention mask shape mismatch`. [BM25](tfidf-and-bm25.en.md#mask-keywor
 
 Before choosing, look for D. It offers another fix, and vector search has already found it. Yet neither approach gets D in front of the reranker. Where does it drop out?
 
-## 1. What does each source miss?
+## What does each source miss? {#1-what-does-each-source-miss}
+
+<!-- path:step -->
 
 <span id="mask-shortlist"></span>
 
@@ -25,7 +27,9 @@ BM25 rewards A for quoting the error. That can be exactly what you want for an e
 
 Take each list's winner and you get A and B. No surprise that third-place D misses out. Now combine the lists into one ranking, a step called **fusion**. With [reciprocal rank fusion](#rank-fusion), the two slots go to B and C. How does an overview with no fix beat both the exact error message and a working solution?
 
-## 2. Why not just add the scores? {#rank-fusion}
+## Why not just add the scores? {#rank-fusion}
+
+<!-- path:step -->
 
 A BM25 score of 12.4 and a cosine similarity of 0.81 are not on the same scale. Raw addition can let the numerically larger source dominate. Normalization is an option, but its calibration still needs checking as queries change.
 
@@ -71,7 +75,9 @@ assert reciprocal_rank_fusion([["A", "B", "C"], ["B", "C", "D"]]) == ["B", "C", 
 
 The code breaks ties by document ID for reproducibility. A real system should specify its own tie convention.
 
-## 3. What changes when a source returns fewer results?
+## What changes when a source returns fewer results? {#3-what-changes-when-a-source-returns-fewer-results}
+
+<!-- path:step -->
 
 Change only how many results each source returns. Keep the RRF constant at 10 and the reranker budget at two notes. Ranks outside the returned lists earn nothing.
 
@@ -90,13 +96,19 @@ Taking more results from a fixed ranking can't lower recall. Fusing longer lists
 
 RRF discards raw score gaps, so it cannot distinguish a narrow first-place win from an overwhelming one. Duplicate entries within a source must not earn repeated credit. It is a transparent baseline, not a universally optimal fusion method.
 
-## 4. What does reranking add?
+## What does reranking add? {#4-what-does-reranking-add}
+
+<!-- path:step -->
 
 Try taking one winner from each list. Our tie-break puts A ahead of B. If the answer can draw on just one note, we'd rather have the current fix, B, than the old report, A. **Reranking** gives each shortlisted note a fresh score against the question.
 
 Specify which version matters. A cross-encoder can now read the query with A, then with B. Does A's advice still work? Do B's broadcasting rules apply? An LLM judge with explicit criteria is another option, but check cost, consistency, and whether instructions inside a document can sway it.
 
-[Qwen3-Reranker](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) puts the query and one candidate into a prompt asking whether the candidate meets the requirement. It applies softmax to just the logits for `yes` and `no` at the last position. Suppose B gives us $[2,0]$. Its score is $e^2/(e^2+1)\approx0.881$. In a separate pass, suppose A gives us $[0,0]$, for a score of $1/(1+1)=0.5$. B moves ahead of A.
+[Qwen3-Reranker](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) puts the query and one candidate into a prompt asking whether the candidate meets the requirement. It applies softmax to just the logits for `yes` and `no` at the last position.
+
+<!-- path:result -->
+
+Suppose B gives us $[2,0]$. Its score is $e^2/(e^2+1)\approx0.881$. In a separate pass, suppose A gives us $[0,0]$, for a score of $1/(1+1)=0.5$. B moves ahead of A.
 
 These logits are illustrative. The 0.881 comes from reading the query and B together, not from a dot product of independent vectors. The two alternatives in the denominator are `yes` and `no`, not A and B. The notes' scores needn't add up to 1.
 
@@ -110,7 +122,9 @@ Enforce access controls before sending content to a model or service that is not
 
 Even a document in eighth place can move into the three passages the reader sees, provided the reranker gets it. But a reranker can reorder only the candidates it receives; it cannot recover a document that never reached it. So if only D would solve the problem, perfect scores for A and B won't help. Check whether D was indexed, which source returned it, and where the fused list was cut. An agent could search again, but count that query's time and cost separately.
 
-## 5. Compare under the same budget
+## Compare under the same budget {#5-compare-under-the-same-budget}
+
+<!-- path:step -->
 
 Add 100 keyword results to 100 dense results and you might have anywhere from 100 to 200 distinct candidates. Rerank them all and a gain may simply reflect reading more documents. Fix the number sent to the reranker and account separately for the time and cost of the extra search.
 
@@ -123,7 +137,9 @@ Add 100 keyword results to 100 dense results and you might have anywhere from 10
 
 Now expand the collection to include a third known relevant note that neither source finds. One source finds $\{B\}$, the other $\{B,D\}$. Count B once: recall in the union is $2/3$, not $3/3$. Track duplicates and relevant results unique to each source, but report gaps in the labels too. An unjudged note may still be relevant.
 
-## 6. Do not fill the context with near-duplicates
+## Do not fill the context with near-duplicates {#6-do-not-fill-the-context-with-near-duplicates}
+
+<!-- path:optional -->
 
 B now ranks first. To answer “Will this fix work in my version?” we still need the line saying which versions use that broadcasting rule. One set of steps and one version note may be worth more than five near-identical fixes. Keep sources, dates, and passage boundaries so each claim can be checked.
 

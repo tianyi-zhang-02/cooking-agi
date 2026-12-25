@@ -12,6 +12,8 @@ GPU 的设计侧重总吞吐：它让很多 warp 同时驻留，一个 warp 等�
 
 ## 两种设计目标：少等一会儿，还是同时多做
 
+<!-- path:step -->
+
 [CUDA 编程指南](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/introduction.html)的说法很直接：CPU 要把一串串行操作尽快做完，同时跑几十个线程；GPU 要同时跑成千上万个线程，用较低的单线程性能换更高的总吞吐。所以 CPU 把更多晶体管花在缓存和控制逻辑上，GPU 花在计算单元上。CPU 怎样缩短一条线程的等待，见 [CPU 架构](cpu-architecture.md)。
 
 | | 延迟优先（CPU） | 吞吐优先（GPU） |
@@ -23,6 +25,8 @@ GPU 的设计侧重总吞吐：它让很多 warp 同时驻留，一个 warp 等�
 这是设计倾向，不是硬分界：CPU 也有 SIMD 向量单元，GPU 线程也能跑分支，只是代价不同。
 
 ## SM：一块 GPU 由一百多个处理器组成
+
+<!-- path:step -->
 
 在 CUDA 的硬件模型里，GPU 是一组 Streaming Multiprocessor（SM），几个 SM 组成一个 GPC；每个 SM 有自己的寄存器堆、一块可在 L1 和 shared memory 之间划分的片上存储，以及计算单元（[编程模型](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html)）。H100 SXM5 有 132 个 SM（[Hopper 架构博客](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)），每个 SM 里有：
 
@@ -40,6 +44,8 @@ GPU 的设计侧重总吞吐：它让很多 warp 同时驻留，一个 warp 等�
 软件这一侧：一次 kernel launch 产生一个 grid，grid 由 thread block 组成。**一个 block 的所有线程都在同一个 SM 上跑**，所以能用 shared memory 交换数据、互相同步；不同 block 之间不保证顺序。Compute capability 9.0 起还有 thread block cluster：同一 cluster 的 block 被调度到同一个 GPC，可以读写彼此的 shared memory。线程层级的细节见 [CUDA](cuda.md#thread-hierarchy)。
 
 ## Warp 与 SIMT：32 个线程共用一条指令
+
+<!-- path:step -->
 
 SM 按 32 个线程一组来调度，这一组叫 warp。[CUDA 指南](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#warps-and-simt)把这种方式叫 SIMT：一个 warp 的线程执行同一段代码，但每个线程可以走不同分支。分支不一致时，不走当前路径的线程被 mask 掉，等另一条路径执行时再轮到它们，这叫 warp divergence。
 
@@ -59,6 +65,8 @@ SIMT 和 SIMD 的差别则在编程接口：SIMD 把向量宽度暴露给软件�
 
 ## 延迟隐藏：靠同时挂着很多 warp
 
+<!-- path:step -->
+
 CUDA 指南说明，每个 warp 的执行上下文（程序计数器、寄存器）在整个生命周期里都留在片上，所以 warp 之间切换没有开销；每个发射周期，warp scheduler 从就绪的 warp 里挑一个（[硬件多线程](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html#hardware-multithreading)）。一个 warp 在等显存，就换另一个。
 
 用一个简化模型算要挂多少 warp。设每个 warp 反复做两件事：发射 $W$ 条互不依赖的指令（占 $W$ 个发射周期），然后等一次显存读取，花 $L$ 个周期。一个 scheduler 上驻留 $N$ 个 warp 时，发射槽的利用率约为：
@@ -66,6 +74,8 @@ CUDA 指南说明，每个 warp 的执行上下文（程序计数器、寄存器
 $$
 U \approx \min\left(1,\ \frac{N\,W}{W+L}\right).
 $$
+
+<!-- path:result -->
 
 取 $L=300$、$W=30$（教学假设，不是 H100 的实测延迟）：一个 warp 每 330 个周期只用 30 个发射周期，要 $N\ge 330/30=11$ 个 warp 才能填满。
 
@@ -90,6 +100,8 @@ $$
 最后一行说明了为什么 occupancy 不高也可能很快。高性能矩阵乘 kernel 常常每个线程用很多寄存器，通过指令级并行和异步搬运减少等待。CUDA 指南也将异步拷贝描述为在 warp 切换之外，进一步让搬运和计算重叠的方法（[异步执行](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html#asynchronous-execution-features)）。这些方法能隐藏延迟，却不能突破带宽上限；下一节继续讨论这个限制。
 
 ## 内存层级：越近越小，越远越慢
+
+<!-- path:step -->
 
 H100 SXM5 各层的容量与官方带宽（白皮书 V1.04、[Hopper 博客](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)、[H100 产品页](https://www.nvidia.com/en-us/data-center/h100/)、计算能力表）：
 
@@ -120,6 +132,8 @@ Blackwell 又多了一层。第 5 代 Tensor Core 有专用的 Tensor Memory，[
 
 ## Tensor Core：一条指令算一小块矩阵乘加
 
+<!-- path:step -->
+
 CUDA core 的一条 FMA 指令做一次乘加。Tensor Core 一次做一小块：$D=A\times B+C$。在 Volta 白皮书里，每个 Tensor Core 处理 4×4 矩阵，每个时钟做 64 次 FMA。
 
 ### 手算一个 4×4 乘加
@@ -136,6 +150,8 @@ $D$ 的第 1 行第 2 列，是 $A$ 第 1 行和 $B$ 第 2 列的点积，再加
 $$
 D=AB+C=\begin{bmatrix}2&5&4&4\\2&3&1&2\\4&2&5&1\\3&5&4&3\end{bmatrix}.
 $$
+
+<!-- path:result -->
 
 每个输出元素 4 次乘加，即 4 次 FMA；16 个元素共 $16\times4=64$ 次 FMA，正好是 Volta 一个 Tensor Core 一个时钟的量。一次 FMA 按 2 个 FLOP 计，这一小块是 128 FLOP。
 
@@ -171,6 +187,8 @@ V100 一行来自 Volta 白皮书，A100 一行来自 [Ampere 架构博客](http
 
 ## 数据类型：每一代 Tensor Core 加了什么
 
+<!-- path:optional -->
+
 | 格式 | 符号 / 指数 / 尾数位 | 首次有 Tensor Core 支持 | 备注 |
 | --- | --- | --- | --- |
 | FP16 | 1 / 5 / 10 | Volta（V100） | 可用 FP32 累加 |
@@ -187,6 +205,8 @@ V100 一行来自 Volta 白皮书，A100 一行来自 [Ampere 架构博客](http
 手算一个简化版（只看 4 个值，忽略张量级缩放和缩放因子本身的舍入）。块是 $[0.3,-1.2,2.4,3.0]$，绝对值最大 3.0，缩放因子取 $3.0/6=0.5$。除以 0.5 得 $[0.6,-2.4,4.8,6.0]$，就近取可表示值 $[0.5,-2,4,6]$，乘回去是 $[0.25,-1.0,2.0,3.0]$。如果同一块混进一个 30，缩放因子变成 5，0.3 和 −1.2 除以 5 后都舍成 0：一个离群值抹掉了整块的小数。块越小，一个离群值连累的值越少，这是 NVFP4 选 16 而不是 32 的直觉。
 
 ## NVLink 与 NVSwitch：卡与卡之间
+
+<!-- path:step -->
 
 H100 SXM5 有 18 条第 4 代 NVLink，每条每方向 25 GB/s，合计 900 GB/s；PCIe Gen5 是 128 GB/s（Hopper 博客、H100 产品页）。NVLink 是点对点链路；NVSwitch 是交换芯片，让一组 GPU 两两之间都能用满 NVLink 带宽。能这样直接互访的一组 GPU，叫一个 NVLink 域。
 

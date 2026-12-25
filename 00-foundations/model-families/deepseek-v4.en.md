@@ -8,7 +8,9 @@ Continue here after [V2 / V3 / R1](deepseek.en.md). Attention, residual paths, a
 
 > **Later releases (as of October 2026):** On 2026-08-13 [V4-Pro reached general availability](https://api-docs.deepseek.com/news/news260813) under the same API names, and V4-Pro and V4-Flash gained three reasoning-effort levels: low, high and max. [V4.1-Flash](https://api-docs.deepseek.com/news/news260910), released on 2026-09-10, moves to a new Causal Encoder–Decoder architecture. According to its [model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash), it is an MoE with 552B backbone parameters that activates 8B per token during prefill and 16B during decode, and it accepts images natively. Its attention is CSA2, which gives each layer one of three fixed modes (Full, Reindex or Reuse); the card does not mention HCA. The September announcement said V4-Flash would retire and its API name would temporarily route to V4.1-Flash, with `deepseek-v4-pro` following from September 14 until V4.1-Pro launched. However, when checked on 2026-10-21, the [official model table](https://api-docs.deepseek.com/quick_start/pricing/) still identified `deepseek-v4-pro` as V4-Pro-0813. Those sources disagree, so the announcement alone does not establish today's routing. The same table now recommends the name `deepseek-flash`, served by [V4.1-Flash-1017](https://api-docs.deepseek.com/news/news261017) from the 2026-10-17 update; the legacy name `deepseek-v4-flash` is still accepted and routes to the same version. The CSA / HCA analysis below describes the V4 weights; confirm the actual served model and revision before comparing API results.
 
-## 1. What do the two attention types save?
+## What do the two attention types save? {#1-what-do-the-two-attention-types-save}
+
+<!-- path:step -->
 
 The [V4 model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) describes interleaved CSA and HCA layers: CSA compresses then selects sparse entries; HCA compresses more heavily and reads the compressed history. Both retain a local sliding window. These are different layer configurations, not two consecutive attention operations inside every layer.
 
@@ -37,7 +39,9 @@ The branches represent alternative layers, not a head running both. CSA uses ove
 
 Core attention uses shared-KV MQA, so V3's MLA cache formula cannot simply be reused. Local and compressed entries share one normalization, whose denominator also includes a learned attention sink. Separately normalizing each branch and adding the results is not equivalent. Consult the source for positional handling and other implementation details.
 
-## 2. Storage and reads are different budgets
+## Storage and reads are different budgets {#2-storage-and-reads-are-different-budgets}
+
+<!-- path:step -->
 
 Consider a smaller example: 1,024 processed positions, compression ratios 4 and 128, 32 selected entries, and a 128-position local window. Here `history` includes the current query position, so we count storage and reads after processing that position, rather than using the preceding prefix length.
 
@@ -78,7 +82,9 @@ The example counts completed blocks. `light_tail` / `heavy_tail` count only the 
 
 Byte accounting must also distinguish the report from the demonstration code. Report §2.3.4 describes BF16 RoPE dimensions and FP8 remaining KV dimensions; the inspected `inference/model.py` stores demonstration caches in BF16 while simulating quantization. Entry counts alone do not establish actual memory use. [Report](https://arxiv.org/html/2606.19348v1#S2.SS3.SSS4) · [Inference source](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/inference/model.py)
 
-## 3. Two errors that are easy to miss
+## Two errors that are easy to miss {#3-two-errors-that-are-easy-to-miss}
+
+<!-- path:step -->
 
 **Future leakage.** A zero-based query at 8 with block width 4 has processed 9 positions and has two completed entries; an entry containing the entire 8–11 block would leak future tokens. In CSA, the second entry combines 4–7 with the previous block 0–3, rather than representing 4–7 alone. Overlap does not change completion time. The inspected source counts completed entries with `(query_position + 1) // block_width`, so position 7 may already read the newly completed second entry. Test boundaries such as 3, 4, 7, and 8: changing future tokens must not affect the current output. The causal local window also retains current and nearby content.
 
@@ -86,7 +92,9 @@ Byte accounting must also distinguish the report from the demonstration code. Re
 
 Test cases requiring one piece of evidence or several, exact numerical details, similar distractors, and questions with no answer in the input. See [benchmarks and long-context tests](../../07-evaluation/benchmark-protocols.en.md).
 
-## 4. mHC constrains residual mixing; Muon changes updates
+## mHC constrains residual mixing; Muon changes updates {#4-mhc-constrains-residual-mixing-muon-changes-updates}
+
+<!-- path:step -->
 
 mHC uses multiple residual streams:
 
@@ -104,7 +112,11 @@ B=\begin{bmatrix}0.8&0.2\\0.2&0.8\end{bmatrix},
 \quad BX=\begin{bmatrix}3.6\\8.4\end{bmatrix}.
 $$
 
-The sum remains 12; the sum of squares falls from 104 to 83.52. More generally, convexity gives, for fixed nonnegative $B$ with unit row and column sums:
+<!-- path:result -->
+
+The sum remains 12; the sum of squares falls from 104 to 83.52.
+
+More generally, convexity gives, for fixed nonnegative $B$ with unit row and column sums:
 
 $$
 \sum_i\left(\sum_j B_{ij}x_j\right)^2
@@ -116,7 +128,9 @@ This is **not a contraction proof for the entire model**. The transformed branch
 
 Muon acts on parameter-update matrices. It is an optimizer, not attention or the same constraint on residual mixing. Both can affect stability while operating at entirely different locations. V4 does not apply Muon to every parameter: embeddings, output heads, RMSNorm weights, and static mHC biases / gating factors still use AdamW. [Report §2.4](https://arxiv.org/html/2606.19348v1#S2.SS4)
 
-## 5. Post-training: specialists, then consolidation
+## Post-training: specialists, then consolidation {#5-post-training-specialists-then-consolidation}
+
+<!-- path:step -->
 
 The [official V4 description](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) separates specialist SFT / GRPO from subsequent on-policy distillation. Here specialists are teacher models, not individual MoE FFN experts. OPD is not weight averaging.
 
@@ -131,7 +145,9 @@ $$
 
 Natural logarithms give units of **nats**, and this is KL at **one prefix**. Reversing its direction yields about 0.223 nats, a different objective. Training must also specify prefix collection, teacher selection, masks, normalization, and updates. Student-generated and teacher-generated prefixes visit different states: changing their source changes the experiment. Continue with [knowledge distillation](../../05-post-training/distillation.en.md).
 
-## 6. What should a reproduction check first?
+## What should a reproduction check first? {#6-what-should-a-reproduction-check-first}
+
+<!-- path:optional -->
 
 | Check | Small test | Likely issue if it fails |
 | --- | --- | --- |

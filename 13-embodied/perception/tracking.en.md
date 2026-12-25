@@ -10,6 +10,8 @@ Tracking separates into two tasks. First, predict with a motion model, then corr
 
 ## Write "what you believe" as a Gaussian
 
+<!-- path:step -->
+
 Prerequisites: conditional probability and the Gaussian distribution, and projection from [note 1](camera-geometry.en.md).
 
 Tracking does not store a number; it stores a distribution. The mean is the most likely position and the variance says how unsure you are. Under linear models with Gaussian noise the distribution stays Gaussian, so only two quantities need updating. Take the one-dimensional case of eq. (3.1) in [Barfoot, *State Estimation for Robotics*, 2nd ed.](https://asrl.utias.utoronto.ca/~tdb/bib/barfoot_ser24.pdf) (the book writes the known input as $v_k$; here it is $u_k$):
@@ -22,6 +24,8 @@ $$
 $x_k$ is the true position at frame $k$, $u_k$ is a known displacement (for example the motion model's velocity times the frame interval), and $w_k$ is what the motion model misses, with variance $Q$. $y_k$ is the position the detector reports, with noise variance $R$.
 
 ## One dimension by hand: predict once, correct once
+
+<!-- path:step -->
 
 The Kalman filter takes two steps per frame (the one-dimensional case of Barfoot eq. 3.131; $\check{}$ marks a prediction, $\hat{}$ a corrected estimate):
 
@@ -63,6 +67,8 @@ In the last row, $S=\check P+R=2$ is the innovation's variance. $e^2/S$ is the n
 
 ## From one dimension to SORT: a box has a state too
 
+<!-- path:step -->
+
 [SORT (2016)](https://arxiv.org/abs/1602.00763) writes each target's state as $[u,v,s,r,\dot u,\dot v,\dot s]$: box centre, area, aspect ratio, and the rates of change of the first three; the aspect ratio is treated as constant. The motion model is linear constant velocity and ignores other targets and camera motion. The equations are exactly the one-dimensional ones with numbers replaced by matrices (Barfoot eq. 3.131):
 
 $$
@@ -82,6 +88,8 @@ Back in seven-dimensional SORT, $A$ encodes "new position = old position + veloc
 When you track in 3D but measure in pixels, the measurement model is note 1's projection, which is nonlinear. The extended Kalman filter (EKF) linearises once at the current estimate; Barfoot, Section 4.3.4, points out that its main weakness is exactly this single linearisation without iterating to convergence.
 
 ## Data association: 3 tracks, 3 detections
+
+<!-- path:step -->
 
 Teaching setup: two pedestrians, T1 and T2, walking right side by side, and a third, T3, farther away. To keep it hand-computable, every box is 100 px tall with aligned top and bottom edges and 100 px wide, so IoU depends only on the horizontal overlap: with an overlap of $o$ px, $\mathrm{IoU}=o/(200-o)$.
 
@@ -108,13 +116,19 @@ T2  0.667 1.000 1.000       0     0.333 0.333       0     0.095 0.333
 T3  1.000 1.000 0.182       0.818 0.818 0           0.818 0.580 0
 ```
 
-Now pick one zero per row and column. T2 has only one zero, at D1, so T2–D1, T1–D2, T3–D3, with total cost 1.420, lower than the greedy set's 1.515. I recomputed it with SciPy's `linear_sum_assignment` and got the same pairs. For 3×3 you can also enumerate all 6 permutations to check; the point of the Hungarian algorithm is that with many targets you do not enumerate $n!$ of them.
+<!-- path:result -->
+
+Now pick one zero per row and column. T2 has only one zero, at D1, so T2–D1, T1–D2, T3–D3, with total cost 1.420, lower than the greedy set's 1.515.
+
+I recomputed it with SciPy's `linear_sum_assignment` and got the same pairs. For 3×3 you can also enumerate all 6 permutations to check; the point of the Hungarian algorithm is that with many targets you do not enumerate $n!$ of them.
 
 After matching, apply a gate: pairs with too little IoU are rejected outright. SORT uses a tuned $\mathrm{IoU}_{\min}$; ByteTrack's implementation details reject matches with IoU below 0.2. T2–D1 at 0.333 passes.
 
 The Hungarian algorithm only maximises total IoU; it does not guarantee the right answer. If T2 were actually occluded and D1 really were T1, it would get this wrong. Motion direction and appearance features (Re-ID) help some; [DanceTrack (2021)](https://arxiv.org/abs/2111.14690) deliberately collects group-dance videos with similar clothing and complex motion, so appearance barely separates people and methods have to rely on motion.
 
 ## ByteTrack: do not throw low-score boxes away yet
+
+<!-- path:step -->
 
 Continue the example. In the next frame T2 walks behind a pole. The detector puts D4 at T2's predicted position, but with a score of only 0.35; it also puts D5, score 0.25, on a poster. The common practice keeps only boxes above a score threshold ([ByteTrack](https://arxiv.org/abs/2110.06864) uses 0.5 in its illustration), so D4 is dropped and T2 goes unmatched; under SORT's settings it is deleted, and the person gets a new ID on reappearing.
 
@@ -133,7 +147,11 @@ every frame:
   unmatched D_high: start new tracks
 ```
 
-The paper's default is $\tau=0.6$, and lost tracks are kept for 30 frames. Round 2 uses IoU only because low-score boxes often come from occlusion or motion blur, where appearance features are unreliable. In our example, T2's predicted box overlaps D4 heavily, so round 2 reconnects them; D5 has no track nearby and is deleted as background.
+The paper's default is $\tau=0.6$, and lost tracks are kept for 30 frames. Round 2 uses IoU only because low-score boxes often come from occlusion or motion blur, where appearance features are unreliable.
+
+<!-- path:result -->
+
+In our example, T2's predicted box overlaps D4 heavily, so round 2 reconnects them; D5 has no track nearby and is deleted as background.
 
 The authors compare on MOT17 validation (the second half of each training video) with the same detector: replacing SORT's association with BYTE moves MOTA from 74.6 to 76.6 and IDF1 from 76.9 to 79.3, and cuts identity switches from 291 to 159 (Table 2 of the paper, author-reported). In the paper's words, MOTA is computed from false positives, misses and identity switches and leans towards detection quality; IDF1 measures identity preservation; HOTA balances detection, association and localisation.
 
@@ -147,6 +165,8 @@ The authors compare on MOT17 validation (the second half of each training video)
 Common pedestrian-tracking benchmarks: [MOT17](https://motchallenge.net/data/MOT17/) reuses all MOT16 sequences with more accurate annotations, has 7 training and 7 test sequences, and ships three public detectors (DPM, Faster R-CNN, SDP); [MOT20](https://arxiv.org/abs/2003.09003) has 8 very crowded sequences; DanceTrack is described above.
 
 ## Filter or optimise: the same problem in SLAM
+
+<!-- path:optional -->
 
 Replace the state with the ego vehicle's pose (and a map) and you have visual odometry and SLAM. It is still "predict, then correct with measurements", but done in two ways.
 
@@ -170,6 +190,8 @@ In the linear-Gaussian case both give the same answer for the newest state: Barf
 The line is not absolute. VINS-Mono's related-work section mentions an MSCKF extension that uses an inverse filter with iterative re-linearisation, making it equivalent in effect to optimisation-based methods.
 
 ## As of October 2026
+
+<!-- path:optional -->
 
 - **Video segmentation models now track too.** [SAM 3](https://arxiv.org/abs/2511.16719) (2025-11) detects and tracks every instance of a noun phrase in video and assigns IDs. SAM 3.1 (2026-03-27) adds joint multi-object tracking; Meta reports going from 16 to 32 FPS on one H100 with a medium number of objects (vendor-reported, [Meta blog](https://ai.meta.com/blog/segment-anything-model-3/)).
 - **Point tracking is its own line.** [TAPIR (2023)](https://arxiv.org/abs/2306.08637) is Apache-2.0; [CoTracker3 (2024-10)](https://arxiv.org/abs/2410.11831) is CC BY-NC 4.0 ([model card](https://huggingface.co/facebook/cotracker3), licence read on 2026-10-15) and cannot be used commercially as is. [VGGT](https://arxiv.org/abs/2503.11651) also outputs 3D point tracks.

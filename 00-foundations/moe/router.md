@@ -10,6 +10,8 @@
 
 ## 最常见的 router，从一个线性层开始
 
+<!-- path:step -->
+
 最简单的做法是给每个专家算一个分数。输入是 token 的隐藏状态 $x$，不是 token ID；因此同一个词出现在不同上下文里，也可能去不同专家。把 $x$ 乘一个 $N \times d$ 的矩阵，就得到 $N$ 个分数：$s = W_r x$。其中 $N$ 是专家数，$d$ 是隐藏维度。
 
 $W_r$ 的第 $i$ 行负责“给专家 $i$ 打分”，不是专家自己的 FFN 权重。Router 选人，expert 才做主要的特征变换；这两套参数分别学习。
@@ -20,13 +22,19 @@ $$g_i = \frac{e^{s_i}}{\sum_{j \in \mathrm{TopK}} e^{s_j}}, \qquad i \in \mathrm
 
 这和「先把 $N$ 个全做一遍 softmax，再把留下的重新归一化」完全等价。Mixtral 和 gpt-oss 都这么做；DeepSeek-V3 改用 sigmoid 打分，再在选中的几个里归一化。
 
-例如分数为 `[2, 1, 0]`，选前两个再归一化，权重约为 `[0.731, 0.269]`。但这不是所有 MoE 的通用规定：[Switch Transformer](https://www.jmlr.org/papers/v23/21-0998.html) 的 top-1 保留全体 softmax 中被选专家的概率，不把它重新归一化成 1；否则这个门值就无法给 router 提供任务梯度。图里展示的是选中后归一化的版本。
+<!-- path:result -->
+
+例如分数为 `[2, 1, 0]`，选前两个再归一化，权重约为 `[0.731, 0.269]`。
+
+但这不是所有 MoE 的通用规定：[Switch Transformer](https://www.jmlr.org/papers/v23/21-0998.html) 的 top-1 保留全体 softmax 中被选专家的概率，不把它重新归一化成 1；否则这个门值就无法给 router 提供任务梯度。图里展示的是选中后归一化的版本。
 
 这些数常被叫作“概率”，但 **top-k 不等于按概率抽签**。在没有噪声、且分数不并列时，同一组分数会确定地选中同一组专家；门值随后决定每个输出占多大权重。
 
 <!-- widget:tx-moe-router -->
 
 ## top-1、top-2 还是 top-8
+
+<!-- path:step -->
 
 - **top-1**：Switch Transformer。每个 token 只走一个 expert；其他条件相同时，expert 计算较少。
 - **top-2**：GShard、Mixtral。每个 token 可组合两个 expert 的输出，多了一条路径，也多了计算。
@@ -37,6 +45,8 @@ $$g_i = \frac{e^{s_i}}{\sum_{j \in \mathrm{TopK}} e^{s_j}}, \qquad i \in \mathrm
 固定 expert 宽度时，$k$ 越大，每个 token 的 expert 计算通常越多；跨卡流量还取决于专家放在哪里。跨模型比较不能只看 $k$：top-8 的小 expert 未必比 top-2 的大 expert 更贵，也不保证更稳定。
 
 ## 为什么早期要加噪声
+
+<!-- path:optional -->
 
 最早的 sparsely-gated MoE（Shazeer 等，2017）在打分上加了可学习幅度的高斯噪声，再取 top-k：
 
@@ -52,11 +62,15 @@ $\sigma_i$ 决定噪声幅度，$\epsilon_i$ 是本次抽到的噪声，$H_i$ �
 
 ## top-k 不可导，router 怎么学
 
+<!-- path:step -->
+
 常见 top-k 实现不会对“选中了谁”这个离散索引反传；梯度通过选中门值 $g_i$ 回到 router。未选中的 expert **参数**通常没有这个 token 的任务梯度，但未选中的 router logit 是否有梯度，要看归一化是否涉及它，以及有没有辅助目标。比如全体 softmax 的分母包含其他 logits；选中后再归一化则有不同的梯度关系。
 
 一个可能的问题是：早期多分到 token 的 expert 训练机会更多，之后又更常被选中。下一篇讨论怎样发现和缓解这种失衡，而不是假定它必然发生。
 
 ## 选好以后，token 怎么过去，输出怎么回来？ {#dispatch-example}
+
+<!-- path:step -->
 
 先不考虑多卡。用两个 token、三个专家，手工指定下面的输出；数字只用于算清流程，不是模型测量：
 
@@ -114,6 +128,8 @@ def sparse_moe(hidden, logits, experts, top_k, normalization="selected"):
 
 ## 怎么知道实现没把梯度弄丢？ {#routing-gradients}
 
+<!-- path:optional -->
+
 先做一个慢但容易核对的参照实现（**dense oracle**）：让所有专家都计算全部输入，把未选专家的门值设为 0，再求和。对没有 dropout 等随机性、也没有跨 token 耦合的专家，两种实现的输出和任务梯度在数学上应当一致。实际测试分两步：
 
 1. **比较梯度。** 先用 `zero_grad(set_to_none=True)` 清空梯度。如果整批都没选中某个独立专家，稀疏实现会跳过它，参数的 `.grad` 仍是 `None`；稠密实现算了再乘零，得到的是零张量。核对任务梯度时，确认该专家确实未入选，再把这个 `None` 按零比较。
@@ -133,6 +149,8 @@ def sparse_moe(hidden, logits, experts, top_k, normalization="selected"):
 
 ## 跨设备时，为什么还要先选组？ {#group-limited-routing}
 
+<!-- path:optional -->
+
 如果 top-2 恰好选中两张卡上的专家，一份 token 表示就要发往两个目的地。把候选专家限制在少数设备组内，可以减少目的地，但也可能放弃原本得分更高的专家。
 
 看一个手工例子：A 组的分数是 `[0.90, 0.10]`，B 组是 `[0.80, 0.79]`，每个 token 选两个专家。不限组时选 `0.90` 和 `0.80`；如果先按组内最大值选一个组，就会选 A，最后只能用 `0.90` 和 `0.10`。少访问一组是收益，放弃 `0.80` 是代价，不能仅凭通信减少就断言质量不变。
@@ -150,6 +168,8 @@ python3 00-foundations/code/moe_routing.py
 接下来读[负载均衡](load-balancing.md#sequence-balance)：选出来的专家数相同，不代表每个专家分到的活相同。
 
 ## Token 选 expert，还是 expert 选 token
+
+<!-- path:optional -->
 
 上面都是 token 挑 expert。[Expert Choice](https://arxiv.org/abs/2202.09368) 把它倒过来：每个 expert 从一批 token 中挑固定数量。候选 token 足够多时，分配数可以按构造保持均衡，但各卡耗时未必相同；同一 token 也可能被多选或完全不选。论文报告了特定训练设置下的收敛速度收益，不能直接当作任意服务的提速。
 

@@ -10,6 +10,8 @@
 
 ## 调度器在整个服务的哪里？ {#flow}
 
+<!-- path:step -->
+
 <figure class="model-flow" lang="zh">
 <ol>
 <li><span class="model-flow__step">进入服务</span><strong>请求 → 队列</strong><p>记录请求 ID、到达时间与 deadline；检查当前是否有空位、容量是否够用。</p><code>waiting → active / rejected</code></li>
@@ -32,6 +34,8 @@
 
 ## 先说清实验里的“时间” {#model}
 
+<!-- path:step -->
+
 把一轮叫作一个 **tick**。每轮一共有 4 个 token-unit。串行版一条请求独占预算，能一次处理 4 个 prefill token。分块版先给每条正在 decode 的请求 1 个单位，再把剩余预算分给 prefill，每条最多 2 个。这里同时改变了并发数和分块大小。
 
 为便于推演，我们假定 prefill 和 decode 的一个 token 都花一个单位。真实 GPU 上它们的成本不相同，batch 的代价也不线性，所以 **tick 不能换算成毫秒，结果不能当框架性能排名**。
@@ -44,6 +48,8 @@
 prefill 在某轮末完成后，下一轮才生成首 token。真实引擎可以从最后一次 prefill 的 logits 采样首 token；因此本实验的绝对 TTFT 不直接对应实现细节。
 
 ## 运行默认请求 {#run}
+
+<!-- path:step -->
 
 [下载实验文件](../learn/assets/model-labs.zip)，解压后在该文件夹运行：
 
@@ -75,6 +81,8 @@ python3 run_lab.py serving --output /tmp/serving-01
 
 ## 一轮里究竟发生了什么？ {#trace}
 
+<!-- path:step -->
+
 分块策略在每个 tick 的顺序如下：
 
 1. 处理已到达请求的取消与 deadline，释放对应预留。
@@ -88,6 +96,8 @@ python3 run_lab.py serving --output /tmp/serving-01
 如果只是从网页上删掉“正在生成”，worker 还在算，就没有真正取消。真实系统需要让 request ID 沿入口、调度和执行链路传播；否则你可能在为用户已经离开的请求付费。
 
 ## 指标别只留成功请求的平均数 {#metrics}
+
+<!-- path:step -->
 
 本例的 TTFT 从**请求到达**算到首 token，而不是从入队后终于被选中才开始计时。报告保留各请求的 arrival、admitted、first_token、finished，方便区分排队和处理。
 
@@ -109,11 +119,15 @@ python3 run_lab.py serving --output /tmp/serving-01
 
 旧版完成 94 条，88 条达标；新版完成 98 条，80 条达标。先把没做完的和做完但不合格的分开。旧版是 6 和 6，新版是 2 和 18。**少了 4 条没做完的，却多出 12 条做完也没达标的。**
 
+<!-- path:result -->
+
 新版每秒完成 9.8 条，达标吞吐（goodput）却只有 8.0 条/秒。假设其他结果不变，救回 8 条也只是追平旧版的 8.8。得救回第 9 条才超过它。
 
 时间从哪儿量也要约好。刚才那条答对的「周四 18 点」，从引擎入队算首词是 140 ms，从手机发起到显示是 156 ms。这里按引擎口径计。若目标换成用户看到的时间，两组都要按客户端日志重新统计，不能只改这一条。
 
 ## 改参数时，先写下你的预测 {#experiments}
+
+<!-- path:optional -->
 
 复制默认 `input.json`，修改后使用 `--input` 与新输出目录运行：
 
@@ -133,6 +147,8 @@ python3 run_lab.py serving \
 这里要求 `max_active <= token_budget`，确保每轮能给所有 decode 请求一个单位；输入不符合这个教学假设会报错。真实调度器不必使用相同约束。
 
 ## 从模拟器走到 vLLM / SGLang {#real-stack}
+
+<!-- path:step -->
 
 这一步不是把 tick 数乘个系数。要把相同的**观测与对照方法**搬过去，重新测：
 

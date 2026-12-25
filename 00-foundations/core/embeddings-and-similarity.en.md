@@ -10,6 +10,8 @@ Suppose the tokenizer maps both spellings of “apple” to the same token. Both
 
 ## Start with a lookup, but do not stop there
 
+<!-- path:step -->
+
 With $V$ tokens and $d$ numbers per token, an embedding table is $E\in\mathbb{R}^{V\times d}$. If “apple” has ID 7, both queries select the row at index 7. **An ID is an address, not a distance**; IDs 7 and 8 need not be more similar than 7 and 100.
 
 The lookup can't see the surrounding words. The Transformer can use them to build a different hidden state at each position. In a bidirectional encoder, for instance, “apple” can pick up on “phone” to its right. For retrieval we often want one vector for the **whole query**, so we pool the hidden states and project the result:
@@ -26,6 +28,8 @@ flowchart TD
 Should we take the last non-padding token, average the states, or read a special token? That depends on how the model was trained and which pairs it learned to bring together. Averaging a language model's hidden states may give you a vector without giving you useful search results.
 
 ## What a dot product compares
+
+<!-- path:step -->
 
 Say the query is $q=(1,0)$ and the two articles have vectors $a=(2,2)$ and $b=(1,0)$. These are made-up coordinates. Since $b$ matches the query exactly, shouldn't it come first?
 
@@ -52,9 +56,13 @@ The [example code](../code/multimodal_math.py) first divides each nonzero vector
 
 ## Similarity is not probability
 
+<!-- path:step -->
+
 A cosine of 0.8 does not mean an 80% probability of relevance. Softmax can distribute probability over a chosen candidate set:
 
 $$p_j=\frac{\exp(s_j/\tau)}{\sum_k\exp(s_k/\tau)},\qquad \tau>0.$$
+
+<!-- path:result -->
 
 Use the dot products 2 and 1 with $\tau=1$. Candidate $a$ gets $e^2/(e^2+e)\approx73.1\%$. Add one more article with a score of 1. Nothing about $a$ has changed, but its share drops to $e^2/(e^2+2e)\approx57.6\%$.
 
@@ -63,6 +71,8 @@ That's a probability of choosing an item **among these candidates**, not a calib
 Subtract the largest logit before exponentiating to avoid overflow without changing softmax. Try the temperature control in the [CLIP experiment](../../03-multimodal-learning/clip.en.md): the ranking stays fixed while probabilities and loss change.
 
 ## How the space learns what “close” means
+
+<!-- path:step -->
 
 Suppose training pairs an image with one caption among several candidates. A contrastive objective increases the paired caption's relative probability. Gradients update the encoders to produce vectors that help with this objective. [InfoNCE](https://arxiv.org/abs/1807.03748) is a classic contrastive formulation.
 

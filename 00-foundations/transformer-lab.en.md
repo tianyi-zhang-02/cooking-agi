@@ -17,6 +17,8 @@ One color key runs through the page: **blue** is queries and attention, **orange
 
 ## The map: one block, many families
 
+<!-- path:step -->
+
 Start with a common autoregressive Transformer: embed tokens, pass them through several blocks, and predict the next token. Repeated structure does not mean shared parameters. In a standard block, attention moves information **between** tokens and the FFN transforms each token **independently**, both through residual branches. Hybrid architectures can replace some attention layers with recurrent state updates, so this diagram is not a universal blueprint for every LLM.
 
 Start with a few visible choices: where the norm goes, how position is encoded, how K/V heads are shared, and whether the FFN is dense or a mixture of experts. Pick a family and watch what moves; rows marked with a dot changed from the previous selection. Data, training objectives, and inference settings are outside the diagram but also affect performance.
@@ -29,19 +31,27 @@ Three steps are worth comparing: `Transformer ’17 → GPT-2 / 3` (drop the enc
 
 ## Self-attention, step by step
 
+<!-- path:step -->
+
 Each token produces a **query** (what am I looking for?), a **key** (what do I offer?) and a **value** (what do I pass on?). Take the dot product of each query with each key, divide by $\sqrt{d_k}$, then add the mask $M$. A row-wise softmax gives the weights for averaging the values:
 
 $$
 \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.
 $$
 
-With the causal mask on, row $i$ can see positions through $i$: $M_{ij}=0$ for $j\le i$ and $M_{ij}=-\infty$ for $j>i$. Try two positions with equal scores of 0 and values of 0 and 2. The first row sees only the first value, so it returns 0. Turn the mask off and the row gives both values equal weight, returning 1.
+With the causal mask on, row $i$ can see positions through $i$: $M_{ij}=0$ for $j\le i$ and $M_{ij}=-\infty$ for $j>i$.
+
+<!-- path:result -->
+
+Try two positions with equal scores of 0 and values of 0 and 2. The first row sees only the first value, so it returns 0. Turn the mask off and the row gives both values equal weight, returning 1.
 
 <!-- widget:tx-attention -->
 
 This is a toy: 6 tokens, $d_k=4$, and hand-set rather than trained weights, so the calculation is easy to check. Hover a row to follow one token through it. Removing the causal mask demonstrates bidirectional attention, not a complete BERT model: the objective and other layers also differ. For the $\sqrt{d_k}$ factor and the three projections, see [The Transformer architecture](transformer.en.md).
 
 ## Why decoding needs a KV cache
+
+<!-- path:step -->
 
 Generation happens one token at a time. Recomputing a complete length-$t$ prefix requires $t$ keys, $t$ values, and $t(t+1)/2$ valid causal scores per layer and head. With unchanged weights, prefix, and position settings, and dropout disabled, past K/V can be reused: calculate only the new token's K/V and one attention row. Changing the prefix, weights, or position handling can invalidate that cache.
 
@@ -50,6 +60,8 @@ Generation happens one token at a time. Recomputing a complete length-$t$ prefix
 Switch to “No cache” and compare the cumulative bars. At fixed depth and dimensions, attention work per step falls from $O(t^2)$ to $O(t)$, while cache storage grows with length. Small-batch decoding is often limited by weight and KV reads (how that shifts as the batch grows is in [inference performance](../12-infra/performance.en.md#decode-batching)); larger batches, different kernels, or other hardware can change the bottleneck. The next section compares KV storage, not guaranteed throughput.
 
 ## Shrinking the cache: MHA → GQA → MQA → MLA
+
+<!-- path:step -->
 
 Per layer and per token, the cache holds
 
@@ -71,6 +83,8 @@ The calculator is a controlled comparison, not a deployment configuration: keep 
 
 ## Not every token needs to see every token
 
+<!-- path:step -->
+
 Full causal attention costs $O(n^2)$. **Sliding-window attention** lets each token see only the last $w$ tokens: $O(n\,w)$ compute and a cache capped at $w$. Information still travels further, because every extra layer extends the reach by another window: about $L\,(w-1)+1$ tokens after $L$ layers.
 
 <!-- widget:tx-windows -->
@@ -82,6 +96,8 @@ Drag “Stacked layers” to expand the possible information paths. Reachability
 
 ## RoPE: position as rotation
 
+<!-- path:step -->
+
 RoPE rotates pairs of dimensions in $q$ and $k$ at different frequencies instead of adding a position vector to embeddings. **For fixed content vectors**, the positional effect on their dot product depends on relative distance $m-n$. Real attention scores still depend on content, not distance alone.
 
 <!-- widget:tx-rope -->
@@ -89,6 +105,8 @@ RoPE rotates pairs of dimensions in $q$ and $k$ at different frequencies instead
 Press play: shifting both positions leaves the score unchanged. Drag distance $\Delta$ and the curve oscillates; it is **not pointwise monotonically decreasing**. One rotation plane is enough to see why: with both content vectors set to $(1,0)$, the dot product is $\cos\Delta$, rising from -1 to 1 between phase differences $\pi$ and $2\pi$. Increasing the base slows some dimensions, but changing that number alone does not guarantee useful long context; training and evaluation still matter. See [The Transformer architecture · RoPE](transformer.en.md).
 
 ## MoE: more parameters without using all of them {#moe-more-parameters-same-compute-per-token}
+
+<!-- path:step -->
 
 A mixture-of-experts layer replaces one FFN with several experts and a router that selects $k$ for each token. At fixed expert size and $k$, more total experts do not increase the selected FFNs' arithmetic. Routing, communication, and load imbalance still cost work. Selecting two equally sized experts is not as cheap as the original single dense FFN.
 
@@ -100,6 +118,8 @@ The grids are drawn at true scale (8, 128 or 256 experts), so the sparsity you s
 
 ## FlashAttention: same math, less memory traffic
 
+<!-- path:step -->
+
 Naive attention materializes full $n\times n$ score and probability matrices in HBM, which can make memory traffic expensive. FlashAttention uses tiling and online softmax to accumulate outputs without storing those two full matrices in HBM. It does not approximate attention by sparsifying it, but floating-point order changes mean results need not be bitwise identical. Speedups depend on shapes, hardware, and kernels; attention is not universally memory-bound.
 
 <!-- widget:tx-flash -->
@@ -109,6 +129,8 @@ Naive attention materializes full $n\times n$ score and probability matrices in 
 Switch to “Standard attention” and watch the two $n\times n$ matrices S and P being written out in full; switch back and notice the upper-right blocks that the causal mask lets it skip entirely.
 
 ## Families at a glance
+
+<!-- path:optional -->
 
 These are **specific historical versions**, not a ranking of each family's latest release. Numbers come from the corresponding reports and configs; see [model-family readings](model-families/README.en.md) for later versions.
 

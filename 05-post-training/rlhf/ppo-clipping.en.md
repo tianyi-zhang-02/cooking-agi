@@ -10,6 +10,8 @@ PPO can train on the same batch several times. The policy changes, but the answe
 
 ## After a correct answer, how does the probability change? {#worked-update}
 
+<!-- path:step -->
+
 Reduce the task to one token: ask “What is 2 + 3?” and allow only “5” or “6.” A correct answer earns 1; an incorrect answer earns 0.
 
 Suppose the rollout policy answers correctly 40% of the time, and the Critic estimates a return of 0.4. This sample answers “5” and earns 1, exceeding that expectation by $1-0.4=0.6$. That difference is the advantage in this example.
@@ -22,11 +24,15 @@ $$
 \min(1.5\times0.6,\;1.2\times0.6)=0.72.
 $$
 
+<!-- path:result -->
+
 Now try 48%: $0.48/0.4=1.2$, giving the same $1.2\times0.6=0.72$. Moving from 48% to 60% makes a correct answer more likely but adds nothing to this sample's contribution. Other samples can still move the shared parameters, so **the actual probability can still be 60%**.
 
 If the sample had answered “6,” it would fall below expectation, with advantage $0-0.4=-0.4$. Training would favor lowering its probability instead. The clipping direction reverses too, as we will see below.
 
 ## Back to language models
+
+<!-- path:step -->
 
 The example considered one token and omitted a KL reward term. For a longer answer, the calculation is still made at each generated position: state $s_t$ is the prompt plus prefix, and action $a_t$ is the sampled token.
 
@@ -46,6 +52,8 @@ Here $t$ is the generation position, not the training iteration. The denominator
 PPO maximizes an objective built from these sampled terms; code usually minimizes its negative. The earlier 0.72 was one sample's contribution, not the whole batch's average score.
 
 ## Compare positive and negative advantages
+
+<!-- path:step -->
 
 The figure uses $A=1$ and $A=-1$ to show the two directions. Switch the sign and drag $\rho$; its vertical-axis values therefore differ from the earlier example with $A=0.6$.
 
@@ -80,6 +88,8 @@ Positive advantage clips only the upper side; negative advantage clips only the 
 
 ## Does a clipped token still have a gradient? {#clipped-token-gradients}
 
+<!-- path:step -->
+
 Return to the addition problem. As the probability of “5” rises from 40% to 60%, the probability of “6” falls from 60% to 40%. For each possible sample, compute the loss the code minimizes, $L_t=-\ell_t$:
 
 - Sample “5”: $\rho_t=0.6/0.4=1.5$ and the advantage is $0.6$. Then $L_t=-\min(0.9,0.72)=-0.72$. Nudging the probability near 60% changes the 0.9 term but leaves the 0.72 selected by `min` unchanged. The gradient is zero.
@@ -95,6 +105,8 @@ Start with the two rows where the advantage is $-1$. At a current probability of
 | 0.3 | 0.6 | +1 | −0.6 | **−0.6**: a favored token became less likely; correct it |
 | 0.3 | 0.6 | −1 | +0.8 | **0**: the unfavorable token is already much less likely |
 | 0.7 | 1.4 | −1 | +1.4 | **+1.4**: an unfavorable token became more likely; correct it |
+
+<!-- path:result -->
 
 All four ratios lie outside the interval, but only two terms have zero gradient. With a nonzero advantage, the local derivative with respect to the ratio vanishes in just two cases: positive advantage with a ratio above 1.2, or negative advantage with a ratio below 0.8. Computing `clamp` isn't enough. The `min` must actually select the flat branch.
 
@@ -163,6 +175,8 @@ The [CPU teaching script](../code/policy_gradient_checks.py) tests both mechanis
 The precise claim is that **this term contributes no local gradient through this policy-loss branch once it is on the plateau**. It does not mean the token is frozen. If an implementation changes the objective or clipping rule, follow its computation graph rather than drawing conclusions from the presence of `clamp` alone.
 
 ## What clipping does not fix
+
+<!-- path:step -->
 
 PPO clipping compares an action's probability with its probability under the old policy that sampled the batch. The KL penalty often used in RLHF measures drift from a reference model. The old policy changes with each fresh batch; the reference can stay fixed.
 

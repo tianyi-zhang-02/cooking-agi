@@ -10,6 +10,8 @@ Rather than memorize functions, ask which elements interact, which axes are redu
 
 ## Broadcasting aligns trailing axes, not sample identities
 
+<!-- path:step -->
+
 Broadcasting aligns axes from the right. Lengths must match or one must be 1; missing leading axes act as singleton axes.
 
 ```text
@@ -39,6 +41,8 @@ Empty axes need care: `[0]` and `[1]` can produce `[0]`, so “take the larger l
 
 ## Avoiding input copies does not eliminate output memory
 
+<!-- path:optional -->
+
 `expand` can use zero strides to read the same storage repeatedly; `repeat` copies values. Either way, broadcasting small inputs into a large result can still allocate a large output.
 
 For example, `[B,1,D] - [1,N,D]` produces `[B,N,D]`. If only squared pairwise distances are needed, consider the matrix form `||q||² + ||k||² - 2qkᵀ`, which avoids materializing that three-dimensional difference. Consider cancellation error too: it is not automatically more accurate in every dtype.
@@ -46,6 +50,8 @@ For example, `[B,1,D] - [1,N,D]` produces `[B,N,D]`. If only squared pairwise di
 Several expanded elements can refer to the same memory location. Clone before treating an expanded view as independently writable. Backward sums gradients over broadcast paths: for a `[D]` bias added to `[B,D]` activations, the bias gradient is the upstream gradient summed over the batch axis.
 
 ## Reductions: what is the denominator?
+
+<!-- path:step -->
 
 For `[B,T,D]`, `mean(dim=-1)` computes each token's feature mean with shape `[B,T]`. Adding `keepdim=True` gives `[B,T,1]`, which can be subtracted along the feature axis.
 
@@ -79,6 +85,8 @@ These averages happen to agree; they are not equivalent. Change the second seque
 
 ## Matrix products: what do the last two axes do?
 
+<!-- path:step -->
+
 `*` means elementwise multiplication with possible broadcasting. `@` / `matmul` means a matrix product. For `[M,K] @ [K,N] → [M,N]`, K is the summed-over dimension.
 
 | API | Typical inputs | Distinction |
@@ -106,11 +114,17 @@ torch.testing.assert_close(summed, scores.sum(dim=0))
 
 Each of the two examples has 3 queries, 5 keys, and 4 features. The output scores every query against every key. `einsum` names the axes explicitly for inspection, without promising better performance. [addbmm](https://docs.pytorch.org/docs/2.14/generated/torch.addbmm.html) removes the batch axis; it is not simply `bmm` with a bias.
 
-Look at just the top-left score. In the first example, `[0, 1, 2, 3]` dotted with itself gives 14. In the second, `[12, 13, 14, 15]` dotted with `[20, 21, 22, 23]` gives 1166. With zero bias, `baddbmm` keeps two matrices with 14 and 1166 in their top-left corners. With `addbmm`, there's one `[3, 5]` matrix and its top-left entry is 1180.
+Look at just the top-left score. In the first example, `[0, 1, 2, 3]` dotted with itself gives 14. In the second, `[12, 13, 14, 15]` dotted with `[20, 21, 22, 23]` gives 1166.
+
+<!-- path:result -->
+
+With zero bias, `baddbmm` keeps two matrices with 14 and 1166 in their top-left corners. With `addbmm`, there's one `[3, 5]` matrix and its top-left entry is 1180.
 
 Useful constructors have concrete roles: `eye` creates an identity matrix; `diag` constructs a diagonal matrix from a vector or extracts a diagonal from a matrix, while `diagonal` also supports batched extraction. `triu` / `tril` keep upper/lower triangles; an upper triangle with `diagonal=1` often marks future positions. `t()` accepts inputs with at most two dimensions. For batched transposition, use `transpose(-2,-1)` rather than treating high-dimensional `.T` as a last-two-axis swap.
 
 ## One target value per row: gather
+
+<!-- path:step -->
 
 In three-class classification, each row can have a different correct class. `index_select` selects the same columns for all rows; we need a row-specific selection.
 
@@ -126,6 +140,8 @@ torch.testing.assert_close(loss, torch.nn.functional.cross_entropy(logits, label
 `gather` requires the index tensor to have the same number of dimensions as the input; ours is `[B,1]`. It does not broadcast the index for you. Add an axis to the labels, select, then remove that axis. Class count belongs to the task definition, not the number of unique labels in each batch.
 
 ## Numerical functions: choose the operation, not just more printed digits
+
+<!-- path:optional -->
 
 `exp`, `log`, and `sqrt` act elementwise. `logsumexp` computes the log of a sum of exponentials, not a more precise ordinary sum. Exponentiating large logits can overflow; taking log after softmax can encounter rounded zero probabilities.
 

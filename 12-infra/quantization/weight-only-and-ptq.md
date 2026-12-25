@@ -14,6 +14,8 @@
 
 ## 先算字节：batch 1 为什么快三倍多
 
+<!-- path:step -->
+
 教学假设：8B 参数，其中 7.5B 在被量化的线性层里，0.5B 是输出层（lm_head），保持 BF16；GPU 按 H100 SXM5 的 3,352 GB/s 显存带宽、dense BF16 989.4 TFLOPS、dense FP8 1,978.9 TFLOPS 算（[H100 白皮书 V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf)）；先不算 KV cache。batch 1 时每一步的下限就是“权重字节 ÷ 带宽”：
 
 | 方案 | 权重字节 | batch 1 每个 token 至少 | 相对 BF16 |
@@ -53,11 +55,15 @@ W8A8 FP8 的计算时间下限要分别计入量化层和 BF16 输出层：$B\ti
 
 ## 最朴素的做法：逐个就近舍入（RTN）
 
+<!-- path:step -->
+
 RTN（round-to-nearest）就是上一篇的做法：每个权重单独舍入到最近的格子，不看数据。4 bit 加 g128 时它常常还行：[AWQ](https://arxiv.org/abs/2306.00978) 表 4 的 Llama-2 WikiText-2 困惑度（perplexity），7B 是 FP16 5.47、RTN 5.73、GPTQ 5.69、AWQ 5.60，70B 是 3.32、3.46、3.42、3.41，几种方法只差零点几。
 
 位数再少、又不分组时，RTN 的误差会急剧增大。GPTQ 表 3 每行权重用一个 scale：OPT-175B 的 FP16 是 8.34，4 bit RTN 10.54（比 FP16 的 13B 还差），GPTQ 8.37；3 bit RTN 是 7.3×10³，GPTQ 8.68。问题出在每个权重独立舍入：输入通道相关时，各自的误差会在输出里叠加。要知道哪些方向重要，就得看这一层实际收到的输入，这就是校准数据的用处。
 
 ## GPTQ：量化一列，把误差推给还没量化的列
+
+<!-- path:step -->
 
 GPTQ 一层一层地解这个问题：
 
@@ -85,6 +91,8 @@ $$
 | --- | --- | --- |
 | $\{1,2\}$ | $0.62\to0.5$，固定 | $0.37\to0.491$，补偿 |
 | $\{2\}$ | 保持 0.5 | $0.491\to0.5$，固定 |
+
+<!-- path:result -->
 
 GPTQ 的输出误差是 $[-0.01,\ 0.006,\ 0.036,\ -0.018]$，平方和 0.00176，约为 RTN 的 1/200。
 
@@ -123,6 +131,8 @@ assert round(output_error(gptq), 5) == 0.00176
 
 ## AWQ：先看激活，把重要的通道放大
 
+<!-- path:step -->
+
 [AWQ（2023-06，MLSys 2024 最佳论文）](https://arxiv.org/abs/2306.00978)从一个实验出发（表 1，OPT-6.7B，INT3-g128，WikiText 困惑度）：FP16 是 10.86，RTN 是 23.54；只把 1% 的通道留在 FP16，按激活大小挑，困惑度回到 11.39；按权重范数挑是 22.37，随机挑是 24.23。**重要的权重要看它乘上的激活，不是看它自己有多大。**
 
 混合精度对硬件不友好，AWQ 改用缩放：把重要输入通道的权重乘以 $s>1$，对应的输入除以 $s$，量化前乘积不变。量化器是 $Q(w)=\Delta\cdot\operatorname{Round}(w/\Delta)$。记 $\operatorname{RoundErr}(u)=\operatorname{Round}(u)-u$，缩放后这一项对输出的误差就是 $\Delta'\cdot\operatorname{RoundErr}(ws/\Delta')\cdot x/s$。
@@ -156,6 +166,8 @@ AWQ 默认 g128，主要针对 INT4 和 INT3；不用反向传播，也不做重
 
 ## 激活也要压：SmoothQuant 的 W8A8
 
+<!-- path:step -->
+
 只压权重救不了算力受限的阶段（prefill、大 batch）。要用 INT8 Tensor Core，激活也得是 8 位，而上一篇说过，激活的离群值固定在少数输入通道上，按输入通道给激活设 scale 又不能在 GEMM 之后乘回去。[SmoothQuant（2022-11，ICML 2023）](https://arxiv.org/abs/2211.10438)的做法是先做一个等价变换：
 
 $$
@@ -177,6 +189,8 @@ $$
 
 ## 几种做法放在一起
 
+<!-- path:step -->
+
 | 方法 | 压什么 | 要什么数据 | 主要思路 | 代价和风险 |
 | --- | --- | --- | --- | --- |
 | RTN | 权重（也可以是激活） | 不要 | 逐个就近舍入 | 3 bit、不分组时会崩 |
@@ -188,6 +202,8 @@ $$
 | 量化感知训练（QAT） | 任意 | 训练数据和算力 | 训练时就模拟量化 | 要训练；[Nagel 等](https://arxiv.org/abs/2106.08295)指出它能支持更低位数 |
 
 ## 这些结果的边界
+
+<!-- path:optional -->
 
 - 上面引用的精度数字大多是 WikiText-2 或 C4 上的困惑度，模型多是 OPT、BLOOM、Llama-2 这些较早的模型。GPTQ 自己也注明，校准数据取自 C4 训练集，所以它的 C4 困惑度不完全是零样本结果。任务准确率、逐题翻转和长上下文要另测，见[怎样测出丢了多少](checking-quality.md)。
 - 提速数字是在特定 kernel、特定 GPU、batch 1 上测的；batch 一大优势就变小，换引擎版本要重测。

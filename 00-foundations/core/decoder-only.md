@@ -8,9 +8,13 @@
 
 ## 所有东西都排进同一条序列 {#_1}
 
+<!-- path:step -->
+
 把指令、上下文和回答放进同一条 token 序列，每个位置都预测下一个 token。Causal mask 保证预测时只能看到当前位置及之前的内容。这样，模型不需要分别编码输入、解码输出，而是用同一套结构处理整段序列。
 
 ## 一条序列自己就能当训练数据 {#_2}
+
+<!-- path:step -->
 
 给定 token 序列 $x_1,\ldots,x_T$（下面的例子里 $x_1$ 是 BOS）：
 
@@ -29,6 +33,8 @@ target:  [今,  天, 天, 气, 好]
 
 ## 为什么可以去掉 Encoder {#encoder}
 
+<!-- path:step -->
+
 把“输入”和“输出”串在同一条序列里即可：
 
 ```text
@@ -40,6 +46,8 @@ target:  [今,  天, 天, 气, 好]
 这不代表 encoder 没价值。双向表征、分类和部分检索任务仍常使用 encoder；decoder-only 的优势是**一个目标统一预训练、条件生成与对话**。
 
 ## 从 Messages 到一轮或多轮生成 {#messages}
+
+<!-- path:step -->
 
 <div class="bilingual-note bilingual-intro">
   <span>逐概念双语 · CONCEPT-BY-CONCEPT</span>
@@ -130,6 +138,8 @@ which history deserves long-term retention.
 </section>
 
 ## 现代 Decoder Block：哪些东西真的变了 {#decoder-block}
+
+<!-- path:optional -->
 
 <div class="bilingual-note bilingual-intro">
   <span>逐概念双语 · CONCEPT-BY-CONCEPT</span>
@@ -447,6 +457,8 @@ optimizes the attention kernel; and MoE replaces the FFN.
 
 ## Prefill 与 Decode：并行处理前缀，再逐步生成 {#prefill-decode}
 
+<!-- path:step -->
+
 ### Prefill {#prefill}
 
 整段 prompt 已知，可以并行计算所有位置，并把每层的 K/V 保存起来。生成的第一个 token，就是从这一步最后一个有效位置的 logits 中选出的。
@@ -473,13 +485,19 @@ flowchart LR
 | Decode 1 | 位置 6，即刚生成的 token | 6 | 第 2 个新 token |
 | Decode 2 | 位置 7 | 7 | 第 3 个新 token |
 
-有缓存时，模型一共只处理 $5+1+1=7$ 个位置；不缓存、每步重算整段前缀，就要处理 $5+6+7=18$ 个位置，序列越长差得越多。对常规 dense、全注意力模型的单条请求，decode 每步只算一个新位置；当权重与 KV cache 无法常驻片上高速缓存时，主要投影和 FFN 权重仍需从显存读取，注意力还要读取可见历史的 K/V。这使小 batch 的 decode 常受显存带宽限制，计算单元难以充分利用；[MQA 原论文 §2.4.1](https://arxiv.org/abs/1911.02150) 分别分析了投影权重和 KV 的访存开销。
+<!-- path:result -->
+
+有缓存时，模型一共只处理 $5+1+1=7$ 个位置；不缓存、每步重算整段前缀，就要处理 $5+6+7=18$ 个位置，序列越长差得越多。
+
+对常规 dense、全注意力模型的单条请求，decode 每步只算一个新位置；当权重与 KV cache 无法常驻片上高速缓存时，主要投影和 FFN 权重仍需从显存读取，注意力还要读取可见历史的 K/V。这使小 batch 的 decode 常受显存带宽限制，计算单元难以充分利用；[MQA 原论文 §2.4.1](https://arxiv.org/abs/1911.02150) 分别分析了投影权重和 KV 的访存开销。
 
 这个解释不等于所有架构都在每步读取“全部权重和完整历史 KV”：MoE 的单个 token 只使用被选中的专家，固定状态层维护的也不是随历史逐 token 增长的 KV cache。混合模型应按层类型分析；batch 大小、缓存命中与具体 kernel 也会改变瓶颈，最终仍要用 profiler 判断。
 
 <!-- widget:step-prefill-decode -->
 
 ## 批量生成时，为什么常用左填充？ {#left-padding}
+
+<!-- path:optional -->
 
 两条 prompt 长度不同，要放进同一个矩形 tensor，就得把短的补齐。假设它们分别有 3 个和 5 个 token，`·` 表示 padding，字母只是 token 的占位符：
 
@@ -556,6 +574,8 @@ assert torch.equal(last_valid_logits(scores, left_mask), scores[:, -1, :])
 
 ## 模型给分数，Sampling 决定怎么选 {#sampling}
 
+<!-- path:step -->
+
 最后一层 hidden state 经过线性层得到词表上每个 token 的 logits：
 
 $$
@@ -574,6 +594,8 @@ Sampling 决定怎样从模型给出的概率分布中选择 token，但不会�
 
 ## Post-Training 如何作用于同一架构 {#post-training}
 
+<!-- path:step -->
+
 | 阶段 | 数据告诉模型什么 | 常见目标 |
 | --- | --- | --- |
 | pre-training | 语言、知识与模式 | next-token cross-entropy |
@@ -591,6 +613,8 @@ Sampling 决定怎样从模型给出的概率分布中选择 token，但不会�
 </details>
 
 ## 实验：验证训练与生成路径 {#_3}
+
+<!-- path:optional -->
 
 [`../code/model.py`](../code/model.py) 是手写的现代 decoder-only；[`../code/test_model.py`](../code/test_model.py) 验证 causal mask、RoPE、GQA 和 KV cache；[`../code/train.py`](../code/train.py) 让它学习一个需要跨位置复制的任务。
 

@@ -12,15 +12,21 @@
 
 ## SGD：先学会看学习率
 
+<!-- path:step -->
+
 最简单的更新是 $\theta_t=\theta_{t-1}-\eta g_t$。对 $L(w)=\frac12w^2$，就变成
 
 $$w_t=(1-\eta)w_{t-1}.$$
+
+<!-- path:result -->
 
 从 $w_0=1$ 出发：$\eta=0.5$ 得到 `1 → 0.5 → 0.25`；$\eta=1.5$ 得到 `1 → -0.5 → 0.25`，虽然来回摆，仍收敛；$\eta=2.1$ 得到 `1 → -1.1 → 1.21`，越走越远。这个一维凸例子的稳定区间是 $0<\eta<2$，不应原样套给神经网络。
 
 随机 / mini-batch 梯度还带有采样噪声。SGD 不只是“会卡在局部最优”，Momentum 也不是“保证跳出局部最优”的按钮。
 
 ## Momentum 与 Nesterov：方向要不要有记忆？
+
+<!-- path:step -->
 
 一种常见的 Momentum 约定是
 
@@ -31,6 +37,8 @@ $$v_t=\mu v_{t-1}+g_t,\qquad \theta_t=\theta_{t-1}-\eta v_t.$$
 Nesterov 的直观写法是先在预测位置 $\theta_{t-1}-\eta\mu v_{t-1}$ 求梯度，再形成更新。实现可以通过重参数化避免真的临时移动权重。它是在特定假设下改善优化过程，不是提前知道下一步真实梯度。[PyTorch SGD](https://docs.pytorch.org/docs/main/generated/torch.optim.SGD.html)说明了实现与部分论文公式的差别。
 
 ## 自适应步长：为什么要记住平方梯度
+
+<!-- path:step -->
 
 设两个坐标的梯度分别是 1 和 100。用相同学习率会给后者大 100 倍的更新，但这不一定是合理的尺度。自适应方法利用历史平方梯度调整每个坐标的步长。
 
@@ -51,6 +59,8 @@ $$\Delta_t=-\frac{\sqrt{u_{t-1}+\epsilon}}{\sqrt{s_t+\epsilon}}g_t.$$
 
 ## Adam：为什么第一步要做偏差修正
 
+<!-- path:step -->
+
 从 $m_0=v_0=0$ 开始：
 
 $$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad
@@ -62,11 +72,15 @@ $$\hat m_t=\frac{m_t}{1-\beta_1^t},\quad
 \hat v_t=\frac{v_t}{1-\beta_2^t},\quad
 \theta_t=\theta_{t-1}-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.$$
 
+<!-- path:result -->
+
 若首步 $g_1=2,\beta_1=0.9,\beta_2=0.999$，原始状态为 $m_1=0.2,v_1=0.004$，修正后为 2 和 4。忽略 epsilon，更新幅度约为 $\eta$。这不是以后每步都固定长度：梯度方向变化、历史状态和 epsilon 都会影响结果。
 
 Adam 来自 **adaptive moment estimation**，不是 AdaDelta 与 Momentum 名字拼接；二阶矩也不是二阶导数，Adam 不是 Newton 法。[Adam 原论文](https://arxiv.org/abs/1412.6980)给出算法与修正。NAdam 进一步结合了 Nesterov 的思路，但没有哪种优化器在所有任务上都最好。
 
 ## AdamW：weight decay 为什么要拿出来单独做
+
+<!-- path:step -->
 
 对没有 Momentum 的普通 SGD，把平方 L2 的梯度 $\lambda\theta$ 加入 $g$，有
 
@@ -78,6 +92,8 @@ AdamW 把衰减与自适应梯度更新分开：
 
 $$\theta_t=(1-\eta\lambda)\theta_{t-1}
 -\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.$$
+
+<!-- path:result -->
 
 用全新状态、$\theta=2$、数据梯度为 0、$\eta=0.1,\lambda=0.2$ 举例：AdamW 只衰减到 1.96。把 L2 梯度 0.4 送进 Adam，则首步约到 1.9。不是同一个更新。[Decoupled Weight Decay](https://arxiv.org/abs/1711.05101)专门区分了这两件事。
 
@@ -111,6 +127,8 @@ def adamw_scalar(parameter, gradient, state, learning_rate=0.1,
 这个标量实现只展示更新顺序，不支持稀疏梯度、AMSGrad、混合精度或分布式。`gradient=0` 也不等于框架中的 `grad=None`：后者可能让该参数整步跳过。真实行为以 [AdamW 实现](https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html)为准。
 
 ## 接到真实训练循环里
+
+<!-- path:optional -->
 
 | 决定 | 要检查的内容 |
 | --- | --- |

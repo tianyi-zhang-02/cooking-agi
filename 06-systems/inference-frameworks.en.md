@@ -19,6 +19,8 @@ The numerical examples are calculations, not GPU benchmarks of either engine.
 
 ## Choosing an engine also means choosing an ecosystem {#ecosystem}
 
+<!-- path:optional -->
+
 At the feature-list level, vLLM and SGLang have a lot in common: prefix caching, continuous batching, structured output, and multi-GPU serving. “One manages memory; the other is for conversations” is no longer a useful distinction. Implementation differences still matter, but a better starting question is: **which fits our model, hardware, and existing system?**
 
 An ecosystem is more than a list of projects or a star count. It includes maintained model implementations, features that work together, deployment integrations, and reproducible bug reports and fixes. A few official entry points show how each project extends beyond its engine:
@@ -46,6 +48,8 @@ Start by establishing that the required model and feature combination works, the
 
 ## Application, engine, and kernels {#layers}
 
+<!-- path:step -->
+
 <figure class="worked-update" lang="en">
 <ol>
 <li><small>01 / Application</small><strong>Prepare what the model will read</strong><span>Check permissions, assemble retrieved context, tools, and prompts, and set a deadline. Filter out unauthorized material before giving it to the model.</span></li>
@@ -70,6 +74,8 @@ TokenizerManager prepares inputs for execution and receives request results. Sch
 So when the GPU is idle but answers are slow, look at where requests are waiting. Model computation may be fine while inputs are still being prepared, or results are taking too long to reach the client.
 
 ## Trace both implementations side by side {#engine-map}
+
+<!-- path:step -->
 
 For ordinary autoregressive text generation, both engines prepare inputs, select a batch, execute the model, and return results. The arrows below label what passes between components—mostly request information and scheduling results, not a copy of the entire model or KV cache at every step. Multimodal inputs and speculative decoding add other paths.
 
@@ -122,6 +128,8 @@ The SGLang path is also checked against a fixed commit: [Scheduler.run_batch](ht
 
 ## From ModelRunner to the GPU {#runtime-stack}
 
+<!-- path:optional -->
+
 ModelRunner still has work to do before calling the model. It assembles the changing batch into tensors: which positions contain new tokens, where their KV belongs, and which attention implementation will process them. Model computation and device execution follow from those choices.
 
 | Layer | Responsibility | A useful follow-up |
@@ -136,6 +144,8 @@ PyTorch, Triton, CUDA, and vendor libraries appear in different backends; they a
 The [SGLang ModelRunner](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/model_executor/model_runner.py) is a useful place to read about these execution choices. Source explains why a path is taken; measurements show how it performs on a particular GPU. When you explain it, keep implementations you have read apart from optimizations you have tested.
 
 ## Multi-GPU deployment: replicas, model shards, or separate stages {#deployment-map}
+
+<!-- path:step -->
 
 With more GPUs, you can run more model copies and divide the requests between them. Or several GPUs can cooperate on one model. A third option assigns prompt processing and output generation to different devices. These arrangements solve different problems.
 
@@ -194,7 +204,11 @@ The activation volume depends on how many tokens this iteration processes. With 
 | Eight requests decoding one token each | 8 × 3072 | 48 KiB |
 | Eight requests prefilling 4096 tokens each | 8 × 4096 × 3072 | 192 MiB |
 
-For the same eight requests, decode sends 48 KiB while full prefill sends 192 MiB. Neither figure includes extra residual tensors, metadata, protocol costs, or synchronization. Chunking a long prefill reduces each message's size but also changes how the pipeline must be scheduled.
+<!-- path:result -->
+
+For the same eight requests, decode sends 48 KiB while full prefill sends 192 MiB.
+
+Neither figure includes extra residual tensors, metadata, protocol costs, or synchronization. Chunking a long prefill reduces each message's size but also changes how the pipeline must be scheduled.
 
 [vLLM's scaling guide](https://docs.vllm.ai/en/latest/serving/parallelism_scaling/) recommends pipeline parallelism instead of tensor parallelism for higher throughput when GPUs lack NVLink (for example, L40S). That is not proof of optimality on every PCIe machine. A single request still traverses stages sequentially; unequal stage work creates idle time. If the model fits on one GPU, compare independent replicas, quantized single-GPU serving, TP, and PP under the same workload. Disaggregated serving that transfers KV introduces a different communication path.
 
@@ -204,6 +218,8 @@ PP can reduce the frequency of cross-device cooperation, but preserves sequentia
 
 ## Refill a batch as requests finish {#batching}
 
+<!-- path:step -->
+
 Continuous batching reduces idle slots without adding GPUs. Consider a simplified decode schedule: A and B have completed prefill and need two and five more tokens. C is ready and needs three. Each round accommodates two requests, producing one token each; set other costs aside for now.
 
 | Rounds | Wait for the entire batch | Refill between rounds |
@@ -212,11 +228,17 @@ Continuous batching reduces idle slots without adding GPUs. Consider a simplifie
 | 3–5 | B, with one empty slot | B, C |
 | 6–8 | C | Finished |
 
-After A finishes in round 2, C takes its slot and runs alongside B. The example therefore finishes in five rounds instead of eight. The real speedup depends on prefill time, KV capacity, and the cost of reading long histories; 8/5 is not a benchmark result. A replacement request still needs memory and room in the iteration's token budget. When those run out, requests wait, are rate-limited, or are rejected.
+<!-- path:result -->
+
+After A finishes in round 2, C takes its slot and runs alongside B. The example therefore finishes in five rounds instead of eight.
+
+The real speedup depends on prefill time, KV capacity, and the cost of reading long histories; 8/5 is not a benchmark result. A replacement request still needs memory and room in the iteration's token budget. When those run out, requests wait, are rate-limited, or are rejected.
 
 <!-- widget:step-continuous-batching -->
 
 ## Two ways to organize prefix reuse {#prefix}
+
+<!-- path:step -->
 
 Suppose two users ask about the same document. Each prompt contains the same 2,000-token document followed by a different 100-token question. If the shared prefix's KV is still available, the second request can skip that prefill computation. Its answer still attends to those cached keys and values; reuse avoids recomputation without removing the document from attention.
 
@@ -254,6 +276,8 @@ With $m$ matching tokens from the start and blocks of size $b$, this example sav
 
 ## HiCache moves beyond GPU memory {#hicache}
 
+<!-- path:optional -->
+
 [SGLang HiCache](https://docs.sglang.io/docs/advanced_features/hicache_design) extends KV storage across GPU memory, host memory, and storage backends. GPU and host tiers belong to inference instances; cross-instance reuse depends on the storage backend and namespace configuration. Two machines' RAM is not automatically one shared cache. vLLM now offers the same kind of tiering: the [OffloadingConnector](https://docs.vllm.ai/en/v0.31.0/features/kv_offloading_usage/) copies finished full blocks into CPU memory and can add secondary tiers such as files or object storage, or you can plug in LMCache or Mooncake Store instead. Neither engine turns this on by default.
 
 Keeping more cache does not always make serving faster. Suppose recomputing a prefix takes 80 ms, while restoring its KV takes 30 ms plus 5 ms for lookup and scheduling. Reuse could save about 45 ms. But if transfer takes 100 ms, recomputing may be cheaper. We add the times serially here to make the tradeoff clear; actual execution can overlap, so check a performance trace.
@@ -261,6 +285,8 @@ Keeping more cache does not always make serving faster. Suppose recomputing a pr
 This is why a high hit rate may not make the service faster. Hits might cover only short prefixes, or restoring their KV might take too long. Record reused tokens, transferred bytes, restore time, and the lookup cost of a miss to see whether the extra cache tier is worthwhile.
 
 ## Diagnose before adding another optimization {#bottlenecks}
+
+<!-- path:optional -->
 
 | Symptom | Inspect first | Options to compare | Possible cost |
 | --- | --- | --- | --- |
@@ -284,6 +310,8 @@ For engine selection, **pin the software versions and compare using the same mod
 
 ## Design a meaningful comparison {#benchmark}
 
+<!-- path:optional -->
+
 For a document assistant, test long documents and follow-up questions. If traffic often arrives in bursts, test that too. A single “hello” confirms that the service responds, but says little about which engine fits the workload. Include short questions, long documents, shared-prefix conversations, bursts, and cancellations, recording input and actual output lengths. Use the same weights, tokenizer, chat template, sampling settings, and hardware; report cold starts separately from warmed runs.
 
 | Report | Reason |
@@ -299,6 +327,8 @@ How the load generator sends requests matters too. An open-loop test keeps sendi
 Keep the software versions, configuration, inputs, results, and failures so you can rerun the comparison after changing models or upgrading an engine. [Serving and feedback](../14-production-ml-and-recs/ml-system/serving-and-feedback.en.md) continues with integrating the engine into a product.
 
 ## Explain the path before listing features {#interview-walkthrough}
+
+<!-- path:optional -->
 
 If someone asks how vLLM works, following a request is often clearer than starting with a feature list. For example:
 

@@ -21,6 +21,8 @@
 
 ## 先分开三条时间线 {#three-loops}
 
+<!-- path:step -->
+
 <figure class="worked-update" lang="zh-CN">
 <ol>
 <li><small>01 / 内容更新</small><strong>资料 → 清洗 → 编码 → 索引</strong><span>新文档今天来了，不必等下一次模型训练才能搜到。删除与权限变更也要沿这条线生效。</span></li>
@@ -33,6 +35,8 @@
 一个常见误会是把完整系统画成“数据 → 训练 → 推理”。这样看不到索引更新、客户端重试、删除传播，也看不到线上决策怎样改变下一轮训练数据。[Hidden Technical Debt in ML Systems](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/)讨论的正是模型以外的数据依赖和反馈等维护问题；本页用自拟系统把这些问题具体展开。
 
 ## 每个环节到底交出什么 {#components}
+
+<!-- path:step -->
 
 | 环节 | 输入 → 输出 | 必须讲清的约定 |
 | --- | --- | --- |
@@ -51,6 +55,8 @@
 
 ## 这些工作通常怎么分？ {#ownership}
 
+<!-- path:step -->
+
 下面是**一种可用的分工示意**，不是业界统一的组织结构。小团队可能一个人兼几项，大团队也可能把同一项拆得更细。MLE、SWE、RS（research scientist）这些职位名称本身不足以判断负责范围。
 
 | 工作边界 | 可能主要负责的团队 | 交给下游的东西 | 谁需要一起验收 |
@@ -66,6 +72,8 @@
 
 ## 一个模块最少要说清六件事 {#handoff}
 
+<!-- path:step -->
+
 以 embedding 服务为例：
 
 | 问题 | 这次的明确回答示例 |
@@ -80,6 +88,8 @@
 交接不只是 API 文档。还要能用一个 request ID 追到上游输入版本、当前模型和下游 index。否则出了问题，各服务单独看都“成功”，用户得到的却是错的。
 
 ## 同一张全貌图，不必对应同一种产品 {#variants}
+
+<!-- path:optional -->
 
 | 产品 | 变化最大的部分 | 仍然要保留的检查 |
 | --- | --- | --- |

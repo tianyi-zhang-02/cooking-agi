@@ -14,6 +14,8 @@ We could reserve more slots or train the router to spread out the work. To tell 
 
 ## Why a few experts can keep getting busier {#left-alone-it-collapses}
 
+<!-- path:step -->
+
 An expert receiving more tokens early gets more training opportunities and may become even more likely to be selected. Less-used experts can fall further behind. This is a possible feedback loop, not inevitable collapse. An unselected expert's parameters usually receive no task gradient from that token; router gradients also depend on gate normalization and auxiliary objectives. Those are different claims.
 
 Below is a toy simulation; switch between the three approaches and watch the load:
@@ -21,6 +23,8 @@ Below is a toy simulation; switch between the three approaches and watch the loa
 <!-- widget:tx-moe-balance -->
 
 ## Capacity factor: how many tokens an expert may take
+
+<!-- path:step -->
 
 Take the 6 : 2 split from the opening example. In [Switch Transformer’s top-1 routing](https://www.jmlr.org/papers/volume23/21-0998/21-0998.pdf#page=5), each expert gets the average load multiplied by a capacity factor (CF):
 
@@ -38,6 +42,8 @@ Switch skips overflowing expert branches while tokens continue through the resid
 
 ## Auxiliary loss: put the imbalance into the loss
 
+<!-- path:step -->
+
 Switch Transformer's auxiliary loss:
 
 $$\mathcal L_{\text{aux}} = \alpha \cdot N \cdot \sum_{i=1}^{N} f_i P_i$$
@@ -50,6 +56,8 @@ Multiplying the two factors lets gradients reach the router through $P_i$, with 
 
 ## A balanced batch can contain unbalanced sequences {#sequence-balance}
 
+<!-- path:step -->
+
 Take two sequences of four valid tokens, two experts, and top-1 routing. Set the auxiliary coefficient $\alpha$ to 1 just to keep the arithmetic visible:
 
 | Scope | Expert probabilities per token | Assignment counts | Mean probabilities |
@@ -57,6 +65,8 @@ Take two sequences of four valid tokens, two experts, and top-1 routing. Set the
 | Sequence A | `[0.9, 0.1]` | `[4, 0]` | `[0.9, 0.1]` |
 | Sequence B | `[0.1, 0.9]` | `[0, 4]` | `[0.1, 0.9]` |
 | Combined batch | Four of each kind | `[4, 4]` | `[0.5, 0.5]` |
+
+<!-- path:result -->
 
 Across the batch, each expert gets half the assignments and a mean probability of 0.5, so the loss is $2(0.5^2+0.5^2)=1.0$. On A alone, all four tokens pick expert 0, giving $2(1\times0.9+0\times0.1)=1.8$. B swaps the experts and gives the same 1.8.
 
@@ -125,6 +135,8 @@ Run this after the function definitions in the script. The default `alpha=1` is 
 
 ## Router z-loss: for numerics, not balance
 
+<!-- path:optional -->
+
 ST-MoE adds router z-loss to pull each token's log-sum-exp toward zero:
 
 $$L_z = \frac{1}{B}\sum_{i=1}^{B}\Big(\log \sum_{j=1}^{N} e^{x^{(i)}_j}\Big)^2$$
@@ -132,6 +144,8 @@ $$L_z = \frac{1}{B}\sum_{i=1}^{B}\Big(\log \sum_{j=1}^{N} e^{x^{(i)}_j}\Big)^2$$
 The paper uses coefficient $c_z=0.001$. Here B counts participating tokens, not sequences. The penalty constrains the log-normalizer, not every logit's absolute value: logits equal to the logarithms of `[0.9, 0.1]` have zero z-loss, yet routing can remain skewed. It therefore cannot replace load balancing. See [ST-MoE](https://arxiv.org/abs/2202.08906).
 
 ## No auxiliary loss: adjust a bias instead
+
+<!-- path:step -->
 
 The auxiliary and language-model losses update the same router scores, but do not necessarily favor the same direction. DeepSeek-V3 takes another approach:
 
@@ -149,6 +163,8 @@ Another route is Qwen3's global-batch balance loss: balance is computed over the
 
 ## Why can a selection-only bias change the output? {#bias-example}
 
+<!-- path:step -->
+
 Consider a toy top-2 router, omitting grouped routing and additional scaling:
 
 | Expert | Original affinity | Balance bias | Selection score |
@@ -157,7 +173,11 @@ Consider a toy top-2 router, omitting grouped routing and additional scaling:
 | 1 | 0.7 | 0 | 0.7 |
 | 2 | 0.2 | 0.5 | 0.7 |
 
-Without bias, experts 0 and 1 run; with bias, experts 1 and 2 run. Their weights still come from 0.7 and 0.2: approximately 0.778 and 0.222, not 0.5 each from the equal selection scores. Changing the experts can change the output. This is why [DeepSeek-V3](https://arxiv.org/abs/2412.19437) separates selection scores from gate weights.
+<!-- path:result -->
+
+Without bias, experts 0 and 1 run; with bias, experts 1 and 2 run. Their weights still come from 0.7 and 0.2: approximately 0.778 and 0.222, not 0.5 each from the equal selection scores.
+
+Changing the experts can change the output. This is why [DeepSeek-V3](https://arxiv.org/abs/2412.19437) separates selection scores from gate weights.
 
 ```python
 def route_with_bias(affinities, biases, top_k):
@@ -176,6 +196,8 @@ assert abs(weights[0] - 7 / 9) < 1e-12
 ```
 
 ## Expert balance and device balance are different
+
+<!-- path:step -->
 
 Put four experts on two devices: experts 0–1 on A and 2–3 on B. Count assignments, temporarily ignoring differences in execution cost.
 

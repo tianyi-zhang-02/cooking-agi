@@ -12,6 +12,8 @@ Safety applications include lab-reported case studies and successes on deliberat
 
 ## From correlation to causation: activation patching
 
+<!-- path:step -->
+
 Probes and attributions only show correlation or local sensitivity. To say a component causes a behaviour, you have to intervene. Activation patching (also called causal tracing or interchange intervention) uses three runs: one on a clean input, one on a corrupted input, and one more on the corrupted input with one component's value replaced by its value from the clean run (patched). The effect is measured as a fraction:
 
 $$
@@ -27,6 +29,8 @@ $y$ is the output metric you care about, such as the probability of the correct 
 Two caveats. [Hase et al. (January 2023)](https://arxiv.org/abs/2301.04213) found that the layers causal tracing points to do not predict which layer is best to edit: localising and editing are different things. [Zhang & Nanda (September 2023)](https://arxiv.org/abs/2309.16042) found that changing the metric (probability or logit difference) or the corruption method (adding noise or swapping in a different sentence) can change the localisation result.
 
 ## By hand: patching a 3-node network (a teaching example)
+
+<!-- path:step -->
 
 The small network below is made up, just to see clearly what patching measures. $s=1$ is the clean input and $s=0$ the corrupted one:
 
@@ -47,7 +51,11 @@ Clean run: $A=2$, $B=3$, $C=\mathrm{ReLU}(2-1.5)=0.5$, $y=3.5$. Corrupted run: e
 
 Look at row B. Denoising: $A=0$, $B=3$, $C=\mathrm{ReLU}(0-1.5)=0$, $y=3.0$, restoring $3/3.5=86\%$. Noising: $A=2$, $B=0$, and now $C=\mathrm{ReLU}(2-0)=2$, so $y=2.0$, a drop of only $1.5/3.5=43\%$. C normally contributes little, but as soon as B is removed it steps in: it is a backup. Noising alone underestimates B, and denoising alone never shows what C does.
 
-Now path patching ([Goldowsky-Dill et al., April 2023](https://arxiv.org/abs/2304.05969)): in the corrupted run, send the clean A only along the edge A→B, while C still receives A = 0. Then $B=3$, $C=\mathrm{ReLU}(0-1.5)=0$, $y=3.0$, or 86%. Send it only along A→C: $B=0$, $C=\mathrm{ReLU}(2-0)=2$, $y=2.0$, or 57%. The two paths add up to 143%, not 100%. With nonlinearities, path effects do not simply add, and the question "what share does this path carry?" has to be asked with care.
+Now path patching ([Goldowsky-Dill et al., April 2023](https://arxiv.org/abs/2304.05969)): in the corrupted run, send the clean A only along the edge A→B, while C still receives A = 0. Then $B=3$, $C=\mathrm{ReLU}(0-1.5)=0$, $y=3.0$, or 86%. Send it only along A→C: $B=0$, $C=\mathrm{ReLU}(2-0)=2$, $y=2.0$, or 57%.
+
+<!-- path:result -->
+
+The two paths add up to 143%, not 100%. With nonlinearities, path effects do not simply add, and the question "what share does this path carry?" has to be asked with care.
 
 | What to try first | What to observe | What you cannot conclude from it |
 | --- | --- | --- |
@@ -56,6 +64,8 @@ Now path patching ([Goldowsky-Dill et al., April 2023](https://arxiv.org/abs/230
 | Adding up the two path effects | You get 143% | What share each path carries |
 
 ## What a circuit claim looks like: IOI
+
+<!-- path:step -->
 
 [Wang et al. (November 2022)](https://arxiv.org/abs/2211.00593) studied a task called indirect object identification (IOI): "When Mary and John went to the store, John gave a bottle of milk to" should be completed with Mary. GPT-2 small has 12 layers with 12 heads each; over 100,000 examples, the correct name beats the repeated name by 3.56 logits on average, and the model is right in 99.3% of cases.
 
@@ -74,6 +84,8 @@ Completeness exists precisely for backups. Go back to the example above: the cir
 Finding circuits was later automated: on GPT-2 small's "greater-than" task, ACDC selected 68 of 32,000 edges, all of which had been found by earlier manual work, and rediscovered all 5 of the 5 component types ([Conmy et al., April 2023](https://arxiv.org/abs/2304.14997)). Separately, [Makelov et al. (November 2023)](https://arxiv.org/abs/2311.17030) warn that patching a subspace can activate a normally dormant parallel pathway and create an illusion; they also treat IOI as a success case, because the earlier manual circuit analysis tells you where the feature lives.
 
 ## Attribution graphs: automating the hypothesis step
+
+<!-- path:step -->
 
 The IOI circuit analysis required substantial manual work and covered only one task. Anthropic's March 2025 [Circuit Tracing](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) aims to map the model's computation on each prompt automatically.
 
@@ -111,6 +123,8 @@ Follow-ups: on 2025-05-29 Anthropic [open-sourced the tools](https://www.anthrop
 
 ## How this connects to safety evaluation
 
+<!-- path:step -->
+
 Behavioural evaluation and chain-of-thought monitoring depend on what the model does and says. OpenAI found that having another model read the chain of thought catches reward hacking by coding agents, but if that monitor is put directly into the training reward and optimised too hard, the agent learns to hide its intent in the chain of thought and keeps cheating ([Baker et al., March 2025](https://arxiv.org/abs/2503.11926)). The hope for interpretability is a check that does not rely on the model's own account. For the definition of reward hacking, see [Verifiable rewards](../../05-post-training/verifiable-rewards.en.md). These are the public results that can be checked:
 
 | Date and organisation | Setting | Method | Result | Discount to apply |
@@ -125,6 +139,8 @@ Behavioural evaluation and chain-of-thought monitoring depend on what the model 
 How far this goes: probes, steering and dictionary features do well in settings with a known answer (implanted backdoors, hidden objectives), and they have entered labs' pre-deployment audits; but the successes come mostly from deliberately constructed models or lab self-reports, and both Apollo and Anthropic state limitations in the original texts. Dario Amodei's April 2025 [essay](https://www.darioamodei.com/post/the-urgency-of-interpretability) says Anthropic's goal is for interpretability to "reliably detect most model problems" by 2027, and that on the current trajectory he would bet strongly on interpretability becoming a true "MRI for AI" within 5 to 10 years. That is a company leader's goal and judgement, not a measured result.
 
 ## What each step of evidence shows
+
+<!-- path:step -->
 
 | Evidence | Shows | Does not show |
 | --- | --- | --- |

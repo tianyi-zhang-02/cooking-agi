@@ -10,6 +10,8 @@
 
 ## 先看裁剪发生在哪儿 {#where-to-clip}
 
+<!-- path:step -->
+
 固定一条已采样回答和它的前缀，令 $\rho=\pi_\theta(a\mid s)/\pi_b(a\mid s)$。$\pi_b$ 是生成数据的 behavior policy，不是 Reference；advantage $A$ 在本次求导中固定。
 
 | 方法 | 主要改哪里 | 读代码时看什么 |
@@ -24,6 +26,8 @@
 [DAPO](dapo.md)和 [GSPO](policy-ratios.md)已有完整小例子。这里补另外三个容易混淆的做法；它们不是必须依次学会、依次替换的升级路线。
 
 ## Dual-clip：降低概率，也别一次推得太猛 {#dual-clip}
+
+<!-- path:step -->
 
 假设旧策略给某个动作 2% 的概率，当前策略给 10%，所以 $\rho=5$；它的 $A=-1$。普通 PPO 仍保留 $-5$ 这一项，要把升高的概率压下去。比值很大时，这个纠正也可能很大。
 
@@ -49,6 +53,8 @@ $A$ 为负，$cA$ 也是负数。取 `max` 是不让目标继续向负无穷掉�
 
 ## CISPO：权重到顶了，梯度还能继续走 {#cispo}
 
+<!-- path:step -->
+
 仍用一个 token。旧概率 0.5、当前概率 0.7，$\rho=1.4$，$A=1$。PPO 上界设为 1.2 时，这一项已经平了。[MiniMax-M1 §3.1](https://arxiv.org/html/2506.13585v1#S3.SS1)的 CISPO 则把裁剪后的比值当作固定权重，再乘当前 log-prob。
 
 为便于对比，**我们自选上界 1.2，并且不设有效下界**。本例对当前 log-prob 的目标梯度仍是 $+1.2$，而不是 0：涨得再多，权重不再跟着增大，但更新没有因为越过这条线就停止。
@@ -70,6 +76,8 @@ $$
 
 ## SAPO：不突然关掉，而是逐渐减弱 {#sapo}
 
+<!-- path:step -->
+
 这里的 SAPO 指 [Soft Adaptive Policy Optimization v2](https://arxiv.org/html/2511.20347v2#S3)。它使用平滑函数替代硬裁剪，并允许正负 advantage 使用不同的 $\tau$。这个 $\tau$ 控制更新衰减的快慢，**不是生成时的采样温度**。
 
 <details markdown="1">
@@ -88,9 +96,15 @@ $w$ 在 $\rho=1$ 时等于 1；偏离时减小。**$w$ 和完整系数 $w\rho A$
 
 </details>
 
-取教学参数 $\tau=2$、$A=1$：$\rho=1$ 时，目标对 log-prob 的梯度是 1；$\rho=1.4$ 时约为 1.1979。它相对未衰减的 1.4 变弱了，但没有在 1.2 处突然变成零。极端比值下，浮点 sigmoid 仍可能饱和；“平滑”不保证永远有可用梯度，也不是严格的 KL 约束。
+<!-- path:result -->
+
+取教学参数 $\tau=2$、$A=1$：$\rho=1$ 时，目标对 log-prob 的梯度是 1；$\rho=1.4$ 时约为 1.1979。它相对未衰减的 1.4 变弱了，但没有在 1.2 处突然变成零。
+
+极端比值下，浮点 sigmoid 仍可能饱和；“平滑”不保证永远有可用梯度，也不是严格的 KL 约束。
 
 ## 用同一个输入检查梯度 {#gradient-check}
+
+<!-- path:step -->
 
 下面比较的是**最大化目标对选中 log-prob 的局部导数**。最小化 loss 时取负号；之后还要反传过 log-softmax 和整个模型。不同方法的原始 loss 值不能当作一把质量尺子。
 
@@ -149,6 +163,8 @@ assert math.isclose(derivatives["sapo"], 1.197894300513649, rel_tol=1e-12)
 </details>
 
 ## 换算法前，先记下这些数 {#diagnostics}
+
+<!-- path:optional -->
 
 - 正负 advantage 分开看：哪一边的 ratio 尾部更长？哪些位置真正进入平坦区？
 - 除了“是否被 clip”，记录更新系数的分布。CISPO 的权重到顶比例，不等于 PPO 的零梯度比例。

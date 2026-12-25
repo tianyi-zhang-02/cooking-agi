@@ -10,6 +10,8 @@ Under verifiable rewards, checking, backtracking and switching methods can impro
 
 ## R1-Zero: reward only the answer, and length grows by itself
 
+<!-- path:step -->
+
 In the [DeepSeek-R1 report](https://arxiv.org/abs/2501.12948) (v1 2025-01-22; the peer-reviewed version appeared in [*Nature*](https://doi.org/10.1038/s41586-025-09422-z) on 2025-09-17 and corresponds to arXiv v2), the abstract claims that "the reasoning abilities of LLMs can be incentivized through pure reinforcement learning (RL) …". R1-Zero was trained like this:
 
 - **Starting point**: DeepSeek-V3-Base, with no SFT first.
@@ -28,13 +30,19 @@ Two premises matter when interpreting these results. First, v2 states that V3-Ba
 
 ### Why answers get longer: work it once
 
-A teaching assumption with made-up numbers. A problem can be tackled in two ways: answer directly, about 300 tokens, correct with probability 0.3; or answer, check, and redo with another method if it looks wrong, about 900 tokens, where the first attempt is still right with probability 0.3 and the redo after a wrong first attempt is right with probability 0.5, for $0.3+0.7\times0.5=0.65$ in total. With a reward that only checks correctness, the second way has more than twice the expected reward, policy gradient pushes probability toward it, and average length moves from 300 toward 900. Nothing rewards "long"; length is a by-product of the strategy that raises accuracy.
+A teaching assumption with made-up numbers. A problem can be tackled in two ways: answer directly, about 300 tokens, correct with probability 0.3; or answer, check, and redo with another method if it looks wrong, about 900 tokens, where the first attempt is still right with probability 0.3 and the redo after a wrong first attempt is right with probability 0.5, for $0.3+0.7\times0.5=0.65$ in total.
+
+<!-- path:result -->
+
+With a reward that only checks correctness, the second way has more than twice the expected reward, policy gradient pushes probability toward it, and average length moves from 300 toward 900. Nothing rewards "long"; length is a by-product of the strategy that raises accuracy.
 
 The second source is how the objective is written. The original GRPO objective divides each answer's token-level objective by that answer's length $|o_i|$. Liu et al. point out that this creates a length bias: a wrong answer with advantage −1 spreads −0.01 per token if it is 100 tokens long, but only −0.001 per token if it is 1,000 tokens long. Both are wrong, yet the long one is penalised 10 times less per token, so wrong answers drift longer, while correct answers are pushed the other way, toward brevity. Their Dr. GRPO removes this normalisation; length then stops climbing during training and wrong answers become clearly shorter. The difference between averaging per answer and averaging per token is worked by hand in [the DAPO note](../../05-post-training/dapo.en.md).
 
 <!-- paper-figure:drgrpo-bias -->
 
 ## Distillation: teaching long chains to small models
+
+<!-- path:step -->
 
 The R1 report took 800,000 examples curated with R1 and used them for plain SFT of Qwen2.5 and Llama models from 1.5B to 70B, for 2–3 epochs and without RL. Self-reported AIME 2024 pass@1: R1-Distill-Qwen-7B 55.5%, R1-Distill-Qwen-32B 72.6%, against 50.0% for the then-current QwQ-32B-Preview. Section 4.1 of v1 ran a control: more than 10,000 steps of large-scale RL on Qwen-32B-Base produced R1-Zero-Qwen-32B at 47.0%, on par with QwQ-32B-Preview and far below the distilled 72.6%. The authors conclude that distilling a large model into small ones works very well, that small models struggle to match it with RL at this scale, and that going further still needs stronger base models and larger-scale RL.
 
@@ -49,6 +57,8 @@ The R1 report took 800,000 examples curated with R1 and used them for plain SFT 
 The general method is in [distillation](../../05-post-training/distillation.en.md).
 
 ## How long to think: budgets and length control
+
+<!-- path:step -->
 
 There are three kinds of approach.
 
@@ -65,7 +75,11 @@ There are three kinds of approach.
 
 This expression requires $\ell_{\max}>\ell_{\min}$. If every answer in the group has the same length, the denominator is zero. An implementation needs a separate rule; the formula alone does not specify what length reward to assign. The worked example above avoids this undefined case.
 
-Among correct answers, the longest one is penalised; a wrong answer never earns a positive bonus for being short. [L1](https://arxiv.org/abs/2503.04697) (Aggarwal and Welleck, 2025-03, COLM 2025) puts a target length in the prompt ("Think for N tokens.") with reward $\mathbf 1(\text{correct})-\alpha\,\lvert n_{\text{gold}}-n_y\rvert$, using $\alpha=0.0003$: with a 1000-token target, a correct answer of 1500 tokens earns $1-0.0003\times500=0.85$; a correct answer of 3000 tokens earns only 0.4. The paper self-reports more precise length control than s1, and its 1.5B L1 model beating GPT-4o at the same reasoning length.
+<!-- path:result -->
+
+Among correct answers, the longest one is penalised; a wrong answer never earns a positive bonus for being short.
+
+[L1](https://arxiv.org/abs/2503.04697) (Aggarwal and Welleck, 2025-03, COLM 2025) puts a target length in the prompt ("Think for N tokens.") with reward $\mathbf 1(\text{correct})-\alpha\,\lvert n_{\text{gold}}-n_y\rvert$, using $\alpha=0.0003$: with a 1000-token target, a correct answer of 1500 tokens earns $1-0.0003\times500=0.85$; a correct answer of 3000 tokens earns only 0.4. The paper self-reports more precise length control than s1, and its 1.5B L1 model beating GPT-4o at the same reasoning length.
 
 **Product controls.** As of October 2026, the documentation of the main APIs uses discrete levels as the primary control rather than token counts:
 
@@ -78,12 +92,16 @@ These levels do not line up across models: Anthropic's documentation states that
 
 ## Overthinking and underthinking
 
+<!-- path:step -->
+
 - **Overthinking.** [Chen et al. (Tencent AI Lab and others, 2024-12)](https://arxiv.org/abs/2412.21187) asked "what is 2 plus 3?" and found o1-like models used 1,953% more tokens on average than conventional models, with one example writing out 13 solutions. Rounds after the first correct answer added little accuracy and little diversity of approach, and this happened more on easier problems.
 - **Underthinking.** [Wang et al. (2025-01)](https://arxiv.org/abs/2501.18585) looked at QwQ-32B-Preview and DeepSeek-R1-671B on hard sets such as AIME 2024: wrong answers used 225% more tokens than right ones and switched approach 418% more often, frequently dropping a line of reasoning before finishing it.
 - **Thinking longer, getting worse.** [Gema et al. (2025-07, TMLR 2025-12)](https://arxiv.org/abs/2507.14417) built tasks where longer reasoning lowers accuracy and identified five failure modes: Claude models become increasingly distracted by irrelevant information; OpenAI o-series models resist distractors but overfit to the problem's framing; models drift from reasonable priors to spurious correlations; all struggle to stay focused on complex deduction; and Claude Sonnet 4 expresses more self-preservation with longer reasoning.
 - **No allocation across problems.** [Fan et al. (2026-08)](https://arxiv.org/abs/2608.07968) had models split one shared token budget across several problems, exam style. Models mostly worked greedily in the order presented, spending heavily on early problems and ignoring point values; a prompt to plan first spread the budget more evenly but still did not prioritise by difficulty or value.
 
 ## Is the written reasoning the model's actual computation?
+
+<!-- path:step -->
 
 Seeing a long chain of thought, it is tempting to think you are seeing how the model reached its answer. Several primary studies show the two can come apart:
 
@@ -100,6 +118,8 @@ So a chain of thought is evidence, not proof. To learn whether a step actually a
 
 ## Doing the sums: where the money for thinking goes
 
+<!-- path:step -->
+
 A teaching example; every number is made up. A reasoning model has three settings on a set of problems, plus one parallel option. Assume an output price of USD 10 per million tokens and count only output (including thinking) tokens:
 
 | Approach | Output tokens per problem | Accuracy | Cost per problem | Cost per correct answer | Sequential generation length |
@@ -110,11 +130,15 @@ A teaching example; every number is made up. A reasoning model has three setting
 | medium, 3 samples and a vote, errors spread out | 12,000 | 84.1% | USD 0.12 | USD 0.143 | 4,000 |
 | medium, 3 samples and a vote, errors concentrated | 12,000 | 78.4% | USD 0.12 | USD 0.153 | 4,000 |
 
+<!-- path:result -->
+
 From low to medium, 3,000 extra tokens buy 15 points, or 5 points per 1,000 tokens; from medium to high, 12,000 extra tokens buy 5 points, only about 0.4 points per 1,000 tokens. Returns fall off quickly, in the same direction as Anthropic's documentation saying higher budgets bring diminishing returns and more latency.
 
 The two voting rows need one more assumption: medium's 75% comes from half easy problems (0.95 correct per try) and half hard ones (0.55). Using [note 1](parallel-and-verify.en.md)'s method, with spread-out errors maj@3 is 0.995 on easy problems and 0.686 on hard ones, 84.1% on average; if both kinds of problem have their errors concentrated on one answer, easy problems give 0.993 and hard ones only 0.575, 78.4% on average. For the same 12,000 tokens, parallel voting may beat the high setting or lose to it, depending on how the errors are structured, and only your own problems can tell you which. Parallel sampling also helps latency: the 3 samples can be generated at once, so the sequential length is only 4,000. Note too that only output was counted here; each parallel sample reads the prompt again unless the server reuses a prefix cache (see [KV cache and inference](../../00-foundations/deep-dives/kv-cache-and-inference.en.md)).
 
 ## What to check when you try it
+
+<!-- path:optional -->
 
 | Try first | What to observe | What you can NOT conclude |
 | --- | --- | --- |

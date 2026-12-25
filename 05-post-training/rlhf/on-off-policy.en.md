@@ -12,6 +12,8 @@ This is not simply about how many days have passed. Ten seconds can be enough if
 
 ## Three questions that often get mixed together
 
+<!-- path:step -->
+
 | Question | What it asks | Example |
 |---|---|---|
 | On-policy / off-policy | Does the policy being learned or evaluated match the data-generating policy? | Updating a new policy from old answers requires accounting for distribution differences |
@@ -21,6 +23,8 @@ This is not simply about how many days have passed. Ten seconds can be enough if
 These are not synonyms. SAC interacts with an environment while using a replay buffer: it is **online and off-policy**. The [Spinning Up SAC documentation](https://spinningup.openai.com/en/latest/algorithms/sac.html) shows the full loop. Standard offline DPO uses fixed preference pairs, but that alone does not make it equivalent to offline RL with environment transitions and Bellman backups.
 
 ## Why is PPO called on-policy if it uses multiple epochs?
+
+<!-- path:step -->
 
 Follow one batch through its lifecycle:
 
@@ -43,6 +47,8 @@ PPO permits multiple minibatch updates on this batch, using its surrogate object
 Do not replace the denominator with the newest model's log-probabilities after each step. That would no longer measure change relative to the policy that generated this batch. This old policy is also not the Reference used as a KL anchor.
 
 ## Why call GRPO on-policy if an older model generated the answers? {#grpo-data-lifecycle}
+
+<!-- path:step -->
 
 After the first parameter update, even a freshly sampled batch comes from an “older model.” Forbidding all reuse of data from older policies would rule out the second update on that very batch.
 
@@ -77,6 +83,8 @@ Importance weighting can correct specified distribution differences under assump
 
 ## A two-action example: why importance weighting matters {#reweighting}
 
+<!-- path:step -->
+
 Forget language models for a moment. Make one decision: action A pays 1, B pays 3. The behavior policy $\mu$ chooses A/B with probabilities $0.9/0.1$; the target policy $\pi$ chooses each with probability $0.5$.
 
 | Action | Behavior $\mu$ | Target $\pi$ | Reward | Weight $\pi/\mu$ |
@@ -96,7 +104,11 @@ $$
 
 We also assume the reward mechanism conditional on the action has not changed. This is an exact expectation identity for a single stochastic decision; finite-sample estimates still have error.
 
-The following synthetic log deliberately contains 45 A actions and 5 B actions, matching the expected proportions for easy arithmetic. Real samples need not have those counts. The 45 A observations carry a total weight of $45\times5/9=25$. The 5 B observations carry just as much: $5\times5=25$. Each action now accounts for half the weight, giving a reward estimate of $(25\times1+25\times3)/50=2$.
+The following synthetic log deliberately contains 45 A actions and 5 B actions, matching the expected proportions for easy arithmetic. Real samples need not have those counts.
+
+<!-- path:result -->
+
+The 45 A observations carry a total weight of $45\times5/9=25$. The 5 B observations carry just as much: $5\times5=25$. Each action now accounts for half the weight, giving a reward estimate of $(25\times1+25\times3)/50=2$.
 
 ```python
 import math
@@ -140,6 +152,8 @@ This single-step result does not mean that token-level weighting fully corrects 
 
 ## Three problems the ratio cannot fix
 
+<!-- path:step -->
+
 ### 1. Division cannot recover an action never observed
 
 If the behavior policy never chooses B, we only observe A's reward of 1. B could pay 0 or 3. Both worlds agree with the logs, but imply target-policy values of $0.5$ and $2$ respectively.
@@ -156,7 +170,11 @@ Let each policy make two independent choices using its original probabilities fr
 | AB or BA (each) | 0.09 | 0.25 | $0.25/0.09=(5/9)\times5\approx2.78$ |
 | BB | 0.01 | 0.25 | $0.25/0.01=5\times5=25$ |
 
-In one step, B carries $5/(5/9)=9$ times the weight of A. In two steps, BB carries $9^2=81$ times the weight of AA. Independence just keeps the arithmetic simple here. When generating text from a fixed prompt, the second step uses probabilities **conditional on the first token**, but the full path weight is still the product of the stepwise ratios.
+<!-- path:result -->
+
+In one step, B carries $5/(5/9)=9$ times the weight of A. In two steps, BB carries $9^2=81$ times the weight of AA.
+
+Independence just keeps the arithmetic simple here. When generating text from a fixed prompt, the second step uses probabilities **conditional on the first token**, but the full path weight is still the product of the stepwise ratios.
 
 Even a ratio of $1.1$ per step becomes $1.1^{20}\approx6.73$ after twenty steps. Real ratios need not all move in the same direction; the point is that long sequences can amplify estimator variance. For how per-decision importance sampling, which multiplies ratios only up to the current step, eases this, see [off-policy evaluation, one layer deeper](../deep-rl/ope-estimators.en.md).
 
@@ -169,6 +187,8 @@ Return to the 50 single-step records. Capping each weight at 2 cuts the total we
 This is ordinary importance-weight clipping, **not the complete PPO clipped objective**. PPO also takes a minimum depending on the advantage sign; see [PPO clipping](ppo-clipping.en.md).
 
 ## The next step can stay the same while the response changes {#prefix-distribution}
+
+<!-- path:step -->
 
 Consider a tiny model that generates exactly two tokens: A or B, then `✓` or `×`. It earns 1 for ending in `✓`, otherwise 0. This is a probability example, not a real task.
 
@@ -227,6 +247,8 @@ This is a change-of-measure example for evaluating terminal reward, **not advice
 
 ## Back to LLMs: what should the logs retain?
 
+<!-- path:optional -->
+
 | Information | Why it matters | Common mistake |
 |---|---|---|
 | Rollout policy version | Identifies the generating parameters | Recomputing with the current model and calling it old log-probability |
@@ -240,6 +262,8 @@ Truncated sampling such as top-p can set some actual token probabilities to zero
 <span id="a-reward-model-is-not-a-critic"></span>
 
 ## What do the Reward Model, Critic, and logs each tell us?
+
+<!-- path:step -->
 
 | Object | Question answered | What it cannot replace |
 |---|---|---|

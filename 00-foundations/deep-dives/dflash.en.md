@@ -8,6 +8,8 @@ Methods that generate several tokens at once can all sound like “parallel pred
 
 ## Separate 3 decisions
 
+<!-- path:step -->
+
 | What changes? | Question | What does not follow? |
 | --- | --- | --- |
 | Training objective | Should representations predict further-ahead tokens? | MTP loss guarantees faster inference |
@@ -17,6 +19,8 @@ Methods that generate several tokens at once can all sound like “parallel pred
 [Early MTP work](https://arxiv.org/abs/2404.19737) uses multiple heads on a shared trunk; [DeepSeek-V3](https://arxiv.org/abs/2412.19437) uses sequential MTP modules. Do not draw every MTP design as the same architecture. These modules can supply speculative drafts, but verification is a separate part of producing reliable output.
 
 ## One DFlash generation cycle
+
+<!-- path:step -->
 
 The [original DFlash paper](https://arxiv.org/abs/2602.06036) freezes the autoregressive target and trains a lightweight block-diffusion drafter. Target context features enter each draft layer's K/V; a confirmed anchor token and masked positions produce parallel proposals in one forward pass. The target itself is not replaced by a diffusion LLM.
 
@@ -62,6 +66,8 @@ Why emphasize early positions? The following example needs no model run.
 
 ## Why can't later correct guesses simply stay?
 
+<!-- path:step -->
+
 Let `A B X D` denote 4 draft tokens without assuming a tokenizer. Start with greedy decoding: the target chooses its highest-probability token.
 
 | Position | Draft | Target choice under the draft prefix | Action |
@@ -71,7 +77,11 @@ Let `A B X D` denote 4 draft tokens without assuming a tokenizer. Start with gre
 | 3 | X | C | First mismatch; emit C |
 | 4 | D | D | Cannot accept; computed under a prefix containing X |
 
-The cycle can emit `A B C`, not declare `A B C D` correct. Replacing X with C may change the next conditional distribution. What survives is a **contiguous accepted prefix**, not every matching position scattered across the block.
+<!-- path:result -->
+
+The cycle can emit `A B C`, not declare `A B C D` correct.
+
+Replacing X with C may change the next conditional distribution. What survives is a **contiguous accepted prefix**, not every matching position scattered across the block.
 
 The following implements only greedy verification control flow. `target_choices[position]` must correspond to that draft prefix; the final element is the bonus token when all proposals match. Real inference also needs logits, masks, and caches. This is not a complete DFlash implementation.
 
@@ -122,6 +132,8 @@ C is selected from the logits at B. Choosing C's ID does not compute C's hidden 
 
 ## Sampling with temperature is not argmax matching
 
+<!-- path:optional -->
+
 Greedy consistency is straightforward. Sampling must preserve the target's **distribution**, not identical text under the same seed. [Speculative sampling](https://arxiv.org/abs/2302.01318) uses acceptance/rejection correction rather than accepting plausible-looking tokens.
 
 For target distribution $p$, actual proposal distribution $q$, and proposal $y\sim q$, accept with
@@ -133,6 +145,8 @@ On rejection, sample from normalized $[p-q]_+$. See the [MTP sampling example](m
 “Actual proposal” matters. After top-k, temperature, or a selector changes the proposal, the verifier needs the corresponding $q$, not the old softmax. Parallel guesses are not automatically samples drawn sequentially from target conditionals. The proof concerns distributions; it cannot repair invalid caches, masks, or probability alignment.
 
 ## Account for a complete cycle
+
+<!-- path:step -->
 
 Let the baseline take $T_{\mathrm{AR}}$ per output token. Drafting, verification, and other cycle costs are $T_d,T_v,T_o$. Let $E[N]$ count actual new emitted tokens, including accepted proposals and the target-supplied token, but not the already-known anchor. Roughly,
 
@@ -175,6 +189,8 @@ A longer block may face more suffix rejection and higher verification/cache cost
 
 ## Developments in 2026: making parallel guesses coherent
 
+<!-- path:optional -->
+
 Original DFlash proposes positions in parallel; a later position has not observed the token just selected at its predecessor. That leaves room to improve local coherence.
 
 The [official DFlash 2 introduction](https://inco.ai/blog/dflash2/), dated 2026-08-18, keeps the parallel backbone, adds lightweight adjacent-candidate path selection, and uses short convolutions for local block mixing. Path traversal still has sequential work; parallel drafting does not mean the system has no dependencies.
@@ -193,6 +209,8 @@ Another route is [D-Loop](https://arxiv.org/abs/2610.06011), submitted 2026-10-0
 Versions also affect usability. The [current official repository](https://github.com/z-lab/dflash) lists DFlash 2 and backend-specific support. The old project page still describes vLLM integration as in progress, but as of 2026-10 both [vLLM v0.31.0](https://github.com/vllm-project/vllm/blob/v0.31.0/vllm/config/speculative.py) (`method: dflash` in the speculative config) and [SGLang v0.5.21](https://github.com/sgl-project/sglang/blob/v0.5.21/python/sglang/srt/speculative/spec_info.py) (`--speculative-algorithm DFLASH`) ship DFlash in their main code. Check the commit, target/draft checkpoints, and backend before running, rather than copying an old installation command.
 
 ## What evidence should precede deployment?
+
+<!-- path:optional -->
 
 | Check | Minimal comparison | Failure to avoid |
 | --- | --- | --- |

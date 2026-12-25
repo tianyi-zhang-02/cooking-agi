@@ -10,6 +10,8 @@ Following the [systems overview](README.en.md), this note covers control logic o
 
 ## Tasks, requests, and external actions have different lifetimes {#three-lifetimes}
 
+<!-- path:step -->
+
 | Object | Refund example | Lifetime |
 | --- | --- | --- |
 | User task | Refund order R17 | May span page visits until completed or explicitly stopped |
@@ -19,6 +21,8 @@ Following the [systems overview](README.en.md), this note covers control logic o
 Ending an HTTP connection does not end the business task; stopping generation does not reverse a refund. A durable task record should identify the original action, its known outcome, and what to do next. A chat message saying “processing” is not enough. See [task and attempt correlation](agent-observability.en.md#task-and-attempt) for linking this record to traces.
 
 ## Store unknown as an outcome of its own {#unknown-outcome}
+
+<!-- path:step -->
 
 This simplified flow places authorization, action-version checks, and business rules in trusted execution code. The model proposes a request.
 
@@ -38,6 +42,8 @@ Check scope, retention, argument matching, and failure-response semantics. For e
 
 ## Different failures need different responses {#failure-policy}
 
+<!-- path:step -->
+
 | Observed condition | Possible response | Do not assume |
 | --- | --- | --- |
 | Temporary read-service failure | Retry within total time and attempt limits | Unlimited retries are harmless |
@@ -50,6 +56,8 @@ Check scope, retention, argument matching, and failure-response semantics. For e
 There is an execution boundary between knowing that 20 units should be refunded and actually refunding them. Valid structured output, high model confidence, and an earlier button click cannot individually prove correct completion.
 
 ## Retries share one budget {#retry-budget}
+
+<!-- path:step -->
 
 Suppose the application, tool wrapper, and HTTP client each allow 3 attempts, including the initial call. If the bottom layer keeps failing and every layer exhausts its allowance, one user action can cause `3 × 3 × 3 = 27` downstream calls, not 3. This is an assumed upper bound, not an SDK default.
 
@@ -65,11 +73,17 @@ For a read-only lookup with a 5-second budget:
 | Second call | 1.5 s |
 | Prepare and return the result | 1.0 s |
 
-That totals 4.5 seconds, leaving 0.5 seconds: not enough for another full attempt with the same settings. This is budget arithmetic; real networking and queues consume time too. Partial results, a smaller task, or ending the wait require explicit product behavior, not a substitute answer presented as completion.
+<!-- path:result -->
+
+That totals 4.5 seconds, leaving 0.5 seconds: not enough for another full attempt with the same settings.
+
+This is budget arithmetic; real networking and queues consume time too. Partial results, a smaller task, or ending the wait require explicit product behavior, not a substitute answer presented as completion.
 
 [AWS's timeout and retry guidance](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) explains how backoff and jitter reduce synchronized retries. They spread requests out but do not create capacity; sustained overload also needs admission limits and rejected work.
 
 ## What does the stop button stop? {#cancellation}
+
+<!-- path:step -->
 
 Do not label every stage “cancelled.” The interface can be simple without hiding the backend state.
 
@@ -85,11 +99,15 @@ Compensation does not turn back time. An email may have been read, cancellation 
 
 ## Can the fallback still do the promised job? {#fallback}
 
+<!-- path:optional -->
+
 If generation is unavailable, returning retrieved source links may help, but say that no summary was produced. A stale order cache may show a dated record, not current refund eligibility. A fallback model needs checks for tool support, output formats, data destinations, and evaluation results; a similar API does not establish equivalence.
 
 Some capabilities can be reduced; some constraints cannot. Shorten an explanation, but do not bypass authorization. Pause writes, but do not fill in an invented outcome. Record the fallback path and measure its success and cost separately.
 
 ## Inject failures, not just successful responses {#failure-tests}
+
+<!-- path:step -->
 
 In a sandbox, fix tool responses and place failures before and after the action:
 

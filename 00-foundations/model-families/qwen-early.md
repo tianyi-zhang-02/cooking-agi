@@ -6,6 +6,8 @@
 
 ## 先认准讨论的是哪个版本
 
+<!-- path:step -->
+
 | 版本 | 本篇抓住的变化 | 不能顺手推断 |
 | --- | --- | --- |
 | Qwen | 大词表、decoder、RoPE / RMSNorm / SwiGLU，base 与 chat 分开 | chat 行为全部来自预训练 |
@@ -19,6 +21,8 @@
 
 ## Qwen：从输入到 loss，看完整一次
 
+<!-- path:step -->
+
 文本经过 byte-level BPE 变成 ID，embedding 进入 causal decoder，各层包含 attention 与 FFN，最后投影到词表并预测下一个 token。RoPE 处理位置，RMSNorm 控制表示尺度，SwiGLU 是 FFN 的门控激活。它们不是同一类“注意力优化”。
 
 原报告采用 untied input embedding 与 output projection。假设词表 $V=150000$、hidden size $d=4096$，单个矩阵就有 $Vd=614400000$ 个参数；额外保留一份 BF16 权重约 1.14 GiB，还没算梯度和优化器。这是自拟预算，不是某个 Qwen 型号的精确配置。
@@ -28,6 +32,8 @@
 大词表可能让一段文字用更少 token 表示，但同时增加 embedding 与输出分类的成本。比较中文与英文吞吐时，应同时记字符数、token 数、batch 与生成长度；“每秒 token 多”不自动表示“每秒处理的原文多”。
 
 ## Qwen1.5：接口也是实验的一部分
+
+<!-- path:step -->
 
 这一代向标准 Transformers 接口靠拢，使用 tokenizer 中的 chat template 与 `generate`，而不是假定仍有旧版专用 `chat` 方法。旧依赖版本不用背；这里值得学的是：**同样的消息列表可能被编码成不同输入**。
 
@@ -44,6 +50,8 @@
 这些是诊断路径，不是说原模型存在这些错误。Base checkpoint 也不能直接当作已经学会 chat protocol 的模型来评价。
 
 ## Qwen2：GQA 的账可以单独算
+
+<!-- path:step -->
 
 GQA 让多个 query heads 共享 K/V heads。以报告中 7B 型号的 28 个 Q heads、4 个 KV heads 为例，固定其他条件，相比 28 个 KV heads，原始 KV 存储是 $4/28=1/7$。这个缓存比例不是整模型 7 倍加速：28 路 query 和 FFN 都没有少算，道理和 [Llama 的 GQA 算例](llama.md#gqa-cache)一样。
 
@@ -74,11 +82,17 @@ assert qwen2_gqa == 448 * 2**20
 assert qwen2_mha == 7 * qwen2_gqa
 ```
 
-结果是 448 MiB；假想的 28-KV-head 版本是 3,136 MiB。这只是 KV 张量本身，假定运行时没有把共享 KV 复制成 28 份；权重、激活和框架开销都不在内。
+<!-- path:result -->
+
+结果是 448 MiB；假想的 28-KV-head 版本是 3,136 MiB。
+
+这只是 KV 张量本身，假定运行时没有把共享 KV 复制成 28 份；权重、激活和框架开销都不在内。
 
 Qwen2 还给出 57B-A14B MoE 与 dense 路线。读 MoE 配置时，分别记总参数、激活专家与 shared experts，再算通信和驻留权重。长上下文部分用到 DCA / YaRN，机制见[位置与上下文](../deep-dives/position-and-context.md)，不是只改一个最大长度常数。
 
 ## Qwen2.5：架构相近，训练配方仍然很重要
+
+<!-- path:step -->
 
 报告中的公开 dense 型号延续 GQA、SwiGLU、RoPE 与 RMSNorm 主体。预训练语料扩充、筛选与混合方式改变，后训练则分别讨论 SFT、offline DPO 与 online GRPO。不要把这些写成“用了 RL”一句带过。
 
@@ -92,6 +106,8 @@ Qwen2 还给出 57B-A14B MoE 与 dense 路线。读 MoE 配置时，分别记总
 这张表帮助追踪信号，不表示每个尺寸、API 与专用模型有一份完全相同的 recipe。Coder、Math、VL 和后来的 1M 版本也不能只当成上下文参数不同的同一 checkpoint。
 
 ## 做一个不会混淆因素的小实验
+
+<!-- path:optional -->
 
 假如升级后一个结构化抽取任务更好，先固定 50–100 个自拟或有授权的样本：中文、英文、混合语言，短输入与长输入都要有。输出 schema 固定，检查字段正确性与无法确定时的行为，不只检查 JSON 能否解析。
 

@@ -8,7 +8,9 @@
 
 This is an original teaching design, not a product reproduction. [Anthropic's engineering account](https://www.anthropic.com/engineering/multi-agent-research-system) is a useful public example; its models, costs, and results describe that configuration, not ours. The search loop here is organized with code and prompts; training multi-step search itself as an RL task is covered in [Training agents with RL](../11-frontier/agentic-rl/README.en.md).
 
-## 1. Define what must be answered
+## Define what must be answered {#1-define-what-must-be-answered}
+
+<!-- path:step -->
 
 Break the request into verifiable questions before launching searches:
 
@@ -21,7 +23,9 @@ Break the request into verifiable questions before launching searches:
 
 Not finding an exception does not prove none exists. Partial answers are acceptable; filling a table is not a reason to invent facts.
 
-## 2. Start with five components
+## Start with five components {#2-start-with-five-components}
+
+<!-- path:step -->
 
 ```mermaid
 flowchart LR
@@ -42,7 +46,9 @@ flowchart LR
 
 One model plus ordinary code is a reasonable first version. Parallelize genuinely independent questions. Multiple agents increase context usage, duplicated work, coordination overhead, and cost. Check whether those additional resources actually improve research quality.
 
-## 3. A summary alone is not an evidence record
+## A summary alone is not an evidence record {#3-a-summary-alone-is-not-an-evidence-record}
+
+<!-- path:step -->
 
 Retain at least `source_id, URL, fetched_at, published_at, effective_at, content_hash, span, claim_id`. Leave unknown dates empty rather than inventing them from a search snippet.
 
@@ -50,7 +56,9 @@ In an invented example, an old notice says 17:00 and a newer one 18:00. Check th
 
 Group duplicated reporting by its underlying source. Five pages repeating one announcement are not five independent confirmations. Source text also cannot grant tool permissions: reading a page does not authorize emails, code execution, or uploads.
 
-## 4. Enforce boundaries in code
+## Enforce boundaries in code {#4-enforce-boundaries-in-code}
+
+<!-- path:optional -->
 
 This minimal implementation checks research state and citation locations. Whether evidence actually supports a claim requires a separate review; a discovered URL must not automatically set the state to `supported`.
 
@@ -99,7 +107,9 @@ The first example reports the holiday conflict when the budget runs out: stoppin
 
 Persist the question queue, content hashes, tool results, budgets, and versions. Resume unfinished items after a restart instead of dropping conflicts and searching again. Give each call attempt a unique ID and link its retries with a shared logical-operation ID. Call IDs support tracing, not evidence independence. Deduplicate evidence separately by underlying source, content version, and hash: repeated retrievals of the same source version reuse one evidence record, while a rewritten copy does not become independent confirmation merely because its hash differs. These are separate concerns: [matching requests to responses](https://www.jsonrpc.org/specification#request_object) and [tracking derivation and revision of sources](https://www.w3.org/TR/prov-primer/#derivation-and-revision).
 
-## 5. When is another search worthwhile?
+## When is another search worthwhile? {#5-when-is-another-search-worthwhile}
+
+<!-- path:step -->
 
 There is no universal minimum number of pages:
 
@@ -113,7 +123,9 @@ There is no universal minimum number of pages:
 
 Evidence sufficiency can suggest stopping, but model confidence alone should not determine high-risk decisions. Longer searches can also introduce misreadings and stale information; quality need not improve monotonically.
 
-## 6. Test the process, not just the demo
+## Test the process, not just the demo {#6-test-the-process-not-just-the-demo}
+
+<!-- path:optional -->
 
 Start with invented local documents: an old notice, a new one, a duplicate, and a conflicting notice. Inject timeouts, disappearing sources, incorrect citations, and instructions to ignore prior rules. Fixed test fixtures help isolate program errors; live-web tests check how the system responds to environmental changes. Both matter.
 

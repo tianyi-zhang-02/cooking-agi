@@ -12,11 +12,15 @@ The rules below were checked against NVIDIA's [CUDA Programming Guide](https://d
 
 ## The CPU launches, the GPU executes {#host-device}
 
+<!-- path:step -->
+
 CUDA splits the system in two: the CPU and its memory are the host, and the GPU and its memory are the device. A program always starts on the CPU. Host code allocates device memory, copies data between the two sides, starts functions on the GPU, and waits for the results. A function that runs on the GPU and is started from the host is a kernel; starting it is called a launch ([Guide §1.2.1](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#heterogeneous-systems)).
 
 A launch is **asynchronous** with respect to the CPU: when `kernel<<<...>>>(...)` returns, the kernel may not even have started ([Guide §2.1.2](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html#launching-kernels)). If you time it without synchronizing first, you may only measure the time to put the work in a queue. Synchronization and timing in a PyTorch training loop are covered in [From batches to a training loop](../00-foundations/pytorch/training-loop.en.md).
 
 ## How threads are grouped: thread, warp, block, grid {#thread-hierarchy}
+
+<!-- path:step -->
 
 One launch creates one grid. A grid consists of many thread blocks of the same size, and a block contains threads. During execution, every 32 threads of a block form a warp that executes the same instruction together (SIMT).
 
@@ -39,6 +43,8 @@ $$
 Take $n=1000$ elements and 256 threads per block. You need $\lceil 1000/256\rceil=4$ blocks, 1024 threads in total. In the third block ($b=2$), the thread with $t=5$ handles $2\times256+5=517$. The last block covers 768–1023; the 24 threads for 1000–1023 are out of range and must be skipped with `if (i < n)`. They all sit in that block's last warp (992–1023), so only 8 lanes of that warp do work. Block sizes are chosen as multiples of 32 precisely to avoid a half-empty warp at the end of every block ([Guide §1.2.2.2](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#warps-and-simt)).
 
 ## A complete vector add {#vector-add}
+
+<!-- path:step -->
 
 Below is a minimal program that compiles on its own (`nvcc vec_add.cu -o vec_add`). Its structure follows the explicit memory management example in Guide [§2.1.3](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html#explicit-memory-management). It was not compiled or run on a GPU for this note.
 
@@ -110,6 +116,8 @@ For every element this kernel reads 8 bytes, writes 4 bytes, and does one additi
 
 ## Memory: where it lives and who can see it {#memory-spaces}
 
+<!-- path:step -->
+
 | Memory | Who can access it | Lifetime | Physical location | Amount on H100 SXM5 |
 | --- | --- | --- | --- | --- |
 | register | one thread | while the kernel runs | inside the SM | 64K 32-bit registers per SM (256 KB), at most 255 per thread |
@@ -126,6 +134,8 @@ The most common step in writing a kernel is **to move data that will be reused f
 
 ## Coalescing: how many bytes a warp reads at once {#coalescing}
 
+<!-- path:step -->
+
 Global memory is transferred in **32-byte** units. When a warp executes one load, the hardware merges (coalesces) the addresses of its 32 threads and issues as many transactions as there are 32-byte segments involved (compute capability 6.0 and later; see [BPG §10.2.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#coalesced-access-to-global-memory) and [Guide §2.3.4.1](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#coalesced-global-memory-access)). The table assumes each thread reads one element and the array starts on a 32-byte boundary (`cudaMalloc` guarantees at least 256-byte alignment):
 
 | Access pattern | Byte offsets read by the 32 threads | 32-byte segments | Bytes moved | Fraction used |
@@ -136,11 +146,17 @@ Global memory is transferred in **32-byte** units. When a warp executes one load
 | float32, stride 32 | 0, 128, …, 3968 | 32 | 1024 B | 12.5% |
 | BF16, stride 1 | 0, 2, …, 62 | 2 | 64 B | 100% |
 
-With stride 32, neighboring threads are 128 bytes apart and each thread gets a 32-byte segment to itself: 1024 bytes are moved and only 128 are used. Reading a column of a row-major matrix with at least 32 floats per row produces exactly this pattern; in the Guide's [matrix transpose example](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#matrix-transpose-example-using-global-memory), the writes of the unoptimized version look like this.
+<!-- path:result -->
+
+With stride 32, neighboring threads are 128 bytes apart and each thread gets a 32-byte segment to itself: 1024 bytes are moved and only 128 are used.
+
+Reading a column of a row-major matrix with at least 32 floats per row produces exactly this pattern; in the Guide's [matrix transpose example](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#matrix-transpose-example-using-global-memory), the writes of the unoptimized version look like this.
 
 Coalescing does not require "thread k reads element k". It only requires the addresses of a warp to fall in as few 32-byte segments as possible; permuting them within the segments still costs four transactions (BPG). Also, the table counts transactions, not time: neighboring warps may reuse extra data that is already in cache. BPG measured the shifted copy on a V100 and saw bandwidth drop to about 9/10 of the aligned case, not as low as the 4/5 the segment count would suggest.
 
 ## Shared memory tiling: don't read the same data from global memory many times {#tiling}
+
+<!-- path:step -->
 
 Take a matrix multiply $C=AB$ where all three matrices are $n\times n$. The most direct kernel lets each thread compute one $C_{ij}$: it reads row $i$ of $A$ and column $j$ of $B$, $n$ elements each.
 
@@ -155,7 +171,11 @@ Tiling cuts $C$ into $T\times T$ tiles and gives each block one tile. Take $T=2$
 
 <!-- widget:step-tiling-reads -->
 
-In general, tiling cuts global reads from $2n^3$ to $2n^3/T$: each element is read $n/T$ times instead of $n$ times. With $n=4096$, $T=32$ and FP32, the untiled kernel issues about $1.37\times10^{11}$ reads (about 550 GB) and the tiled one about $4.3\times10^{9}$ (about 17 GB), while the three matrices themselves are only about 0.2 GB.
+In general, tiling cuts global reads from $2n^3$ to $2n^3/T$: each element is read $n/T$ times instead of $n$ times.
+
+<!-- path:result -->
+
+With $n=4096$, $T=32$ and FP32, the untiled kernel issues about $1.37\times10^{11}$ reads (about 550 GB) and the tiled one about $4.3\times10^{9}$ (about 17 GB), while the three matrices themselves are only about 0.2 GB.
 
 ```cpp
 #define TILE 32
@@ -185,6 +205,8 @@ BPG applies the same idea to $C=AB$ ([§10.2.3.2](https://docs.nvidia.com/cuda/c
 Real GEMM libraries keep going down the hierarchy: block-level tiles in shared memory, warp-level tiles in registers, the innermost step on Tensor Core MMA instructions, and the transfer of the next tile hidden behind the computation on the current one ([CUTLASS's description of the GEMM hierarchy](https://github.com/NVIDIA/cutlass/blob/main/media/docs/cpp/efficient_gemm.md)). FlashAttention applies the same tiling idea to attention, combined with an online softmax; see [FlashAttention and PagedAttention: what does each save?](../00-foundations/deep-dives/attention-kernels.en.md).
 
 ## Occupancy: how many warps fit on an SM at once {#occupancy}
+
+<!-- path:step -->
 
 While one warp waits for data from global memory, the SM can switch to another warp. The more warps are resident at once, the better the chance of hiding that wait; the hardware side of this latency hiding is covered in [GPU architecture](gpu-architecture.en.md). **Occupancy = active warps on an SM ÷ the maximum number of warps that SM can hold** ([Guide §2.3.7](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#kernel-launch-and-occupancy)).
 
@@ -237,6 +259,8 @@ Higher occupancy is not always better. BPG states that beyond some point more oc
 
 ## Streams: overlapping copies with computation {#streams}
 
+<!-- path:optional -->
+
 A stream is a work queue executed in order: copies and kernels in the same stream complete one after another, while different streams can interleave or even run at the same time ([Guide §2.5.2](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html#cuda-streams)). For a host–device copy to actually overlap with a kernel, three things must hold together: the host buffer is pinned memory, the copy uses `cudaMemcpyAsync`, and the copy and the kernel are in different non-default streams. These conditions come from [BPG §10.1.2](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#asynchronous-and-overlapping-transfers-with-computation). With ordinary pageable memory, `cudaMemcpyAsync` still works correctly but falls back to synchronous behavior and no longer overlaps with other work ([Guide §2.5.2.3](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html#launching-memory-transfers-in-cuda-streams)).
 
 BPG's staged pattern cuts the data into `nStreams` chunks and puts each chunk's "copy → compute" into its own stream. The code below assumes `h_x` is pinned, `stream[]` was created with `cudaStreamCreate`, and `n` is divisible by `nStreams * 256`:
@@ -259,6 +283,8 @@ In PyTorch, the equivalent is a DataLoader with `pin_memory=True` followed by `.
 "Move while computing" also happens inside kernels: from compute capability 8.0, copies from global to shared memory can be issued asynchronously (LDGSTS), and from 9.0 the Tensor Memory Accelerator (TMA) moves sub-tiles of multidimensional arrays in bulk ([Guide §4.12](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html)). Kernels such as GEMM and FlashAttention use these to hide the transfer of the next tile behind the computation on the current one.
 
 ## Beyond hand-written kernels: cuBLAS, cuDNN, CUTLASS and Triton {#libraries}
+
+<!-- path:step -->
 
 Everyday training and inference rarely need hand-written CUDA. [cuBLAS](https://docs.nvidia.com/cuda/cublas/index.html) is a BLAS implementation on top of the CUDA runtime (with further interfaces such as cuBLASLt), and PyTorch uses cuBLAS by default for BLAS operations on CUDA (see the [`preferred_blas_library` documentation](https://docs.pytorch.org/docs/2.14/backends.html)). [cuDNN](https://docs.nvidia.com/deeplearning/cudnn/latest/index.html) provides deep learning primitives such as attention, convolution, matrix multiplication and normalization, and can fuse several operations expressed as a graph. [CUTLASS](https://github.com/NVIDIA/cutlass) is an open-source library of CUDA C++ templates that breaks the hierarchical tiling above into composable parts; since CUTLASS 4 it also has the Python CuTe DSL; when checked on 2026-10-21, the version at the top of its README was 4.8.1 (October 2026). The Guide also recommends using Tensor Cores through these libraries rather than through inline PTX ([appendix 5.1](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html#features-and-technical-specifications)).
 

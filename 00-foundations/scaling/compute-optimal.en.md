@@ -10,6 +10,8 @@ The Chinchilla fit offers a starting point: as the training budget grows, scale 
 
 ## First turn the budget into FLOPs
 
+<!-- path:step -->
+
 For each training token, a dense Transformer does about $2N$ floating-point operations in the forward pass ($N$ is the parameter count; each weight takes part in one multiply-add), and the backward pass costs about twice the forward, so the total is about $6N$. Training on $D$ tokens costs
 
 $$
@@ -24,11 +26,17 @@ $$
 C=n_{\rm GPU}\times P_{\rm peak}\times\mathrm{MFU}\times t.
 $$
 
-Teaching assumption: 64 H100 SXM5 GPUs, a BF16 dense peak of 989.4 TFLOPS, and 40% MFU (how MFU is computed and why it is often only 30–40% is covered in [performance: roofline and MFU](../../12-infra/performance.en.md#mfu)). The effective rate is $64\times989.4\times10^{12}\times0.4\approx2.53\times10^{16}$ FLOP/s, so $10^{22}$ FLOPs takes $3.95\times10^{5}$ seconds, about 4.6 days; on 8 GPUs the same budget takes 36.6 days.
+Teaching assumption: 64 H100 SXM5 GPUs, a BF16 dense peak of 989.4 TFLOPS, and 40% MFU (how MFU is computed and why it is often only 30–40% is covered in [performance: roofline and MFU](../../12-infra/performance.en.md#mfu)).
+
+<!-- path:result -->
+
+The effective rate is $64\times989.4\times10^{12}\times0.4\approx2.53\times10^{16}$ FLOP/s, so $10^{22}$ FLOPs takes $3.95\times10^{5}$ seconds, about 4.6 days; on 8 GPUs the same budget takes 36.6 days.
 
 Once $C$ is fixed, $N\times D=C/6\approx1.67\times10^{21}$ is a hyperbola: double the parameters and you halve the tokens you can afford. The question becomes where on that curve the loss is lowest.
 
 ## Loss falls as a power law in scale
+
+<!-- path:step -->
 
 Kaplan et al. found on WebText2 that, as long as the other two factors are not the bottleneck, test loss is approximately a power law in parameters, data and compute separately. For example, with plenty of data and training close to convergence:
 
@@ -47,6 +55,8 @@ $$
 $E$ is the loss even an ideal model cannot remove, the second term comes from limited model capacity, and the third from limited data and optimization steps. The fitted values in the paper are $E=1.69$, $A=406.4$, $B=410.7$, $\alpha=0.34$, $\beta=0.28$ (Appendix D.2). Minimizing under the constraint $6ND=C$ has a closed form, $N_{\rm opt}=G\,(C/6)^{a}$ with $a=\beta/(\alpha+\beta)$ and $G=(\alpha A/\beta B)^{1/(\alpha+\beta)}$ (Eq. 4). So "how fast parameters should grow with compute" is the exponent $a$.
 
 ## Fit a line by hand from a few small runs
+
+<!-- path:step -->
 
 In practice, a common choice is Chinchilla's second approach, called IsoFLOP. Pick a few small budgets; Chinchilla used 9, from $6\times10^{18}$ to $3\times10^{21}$ FLOPs. Train 5 to 10 model sizes at each budget, setting the token count to $C/6N$ and matching the learning-rate decay to each run's length. Plot loss against $\log N$, fit a parabola, and use its minimum as $N_{\rm opt}$ for that budget. Finally, fit a straight line through those minima on log–log axes.
 
@@ -75,6 +85,8 @@ print(round(slope, 3), round(intercept, 3), f"{n_opt:.2e}", round(1e22 / (6 * n_
 # 0.5 -1.041 9.17e+09 19.8
 ```
 
+<!-- path:result -->
+
 This gives $a\approx0.500$ and an intercept of $-1.041$, with all four residuals within 0.016 (the teaching numbers were built around $a=0.5$). Extrapolating to $C=10^{22}$: $\log_{10}N=0.500\times22-1.041=9.96$, so $N\approx9.2$B and $D=C/6N\approx182$B, about 20 tokens per parameter, matching the claim at the top.
 
 ### A small change in the exponent, a large change far out
@@ -92,6 +104,8 @@ At 10 times the budget, 0.46 and 0.54 differ by only about ±10%; at 1000 times,
 
 ## Why Kaplan and Chinchilla disagree
 
+<!-- path:optional -->
+
 Kaplan et al. (2020) found $N_{\rm opt}\propto C^{0.73}$ (using compute adjusted to the critical batch size): ten times the compute should buy more than five times the parameters but only about twice the data. Chinchilla (2022) found 0.46 to 0.50 across three approaches. Under the first, the GPT-3 generation's 175B parameters on 300B tokens made sense; under the second, the same compute should go to a smaller model that sees more data. Using Gopher's budget ($5.76\times10^{23}$ FLOPs), Chinchilla trained a 70B model on 1.4T tokens that beat the 280B Gopher in their evaluations, with 67.5% on MMLU, more than 7 points above Gopher (self-reported).
 
 Three analyses explain where the gap comes from:
@@ -107,6 +121,8 @@ Porian et al. also found something that differs from Chinchilla's hypothesis: th
 Chinchilla's Appendix D.4 ran a direct comparison at $10^{21}$ FLOPs: Kaplan's formula calls for 4.68B parameters and approach 1 for 2.86B; they trained 4.74B and 2.80B models, and the smaller one reached the lower final training loss.
 
 ## Where "20 tokens per parameter" comes from
+
+<!-- path:step -->
 
 Chinchilla's Table 3 lists compute-optimal training lengths from approach 1: 400M parameters with 8.0B tokens, 1B with 20.2B, 10B with 205.1B, 67B with 1.5T. Divide and each is close to 20; that is the origin of "20 tokens per parameter". Chinchilla itself, 70B parameters on 1.4T tokens, is exactly 20.
 
@@ -133,6 +149,8 @@ Below, Besiroglu et al.'s refit $L=1.82+482/N^{0.348}+2085/D^{0.366}$ serves as 
 Between half and twice the optimal size, the loss is only about 0.01 higher, and 15% to 26% more compute makes up the difference. Kaplan et al. (Figure 12) reached a similar conclusion: models between 0.6 and 2.2 times the optimal size need only about 20% more compute. [The Llama 3 report (2024-07)](https://arxiv.org/abs/2407.21783) also observed that IsoFLOP curves get flatter around the minimum as the budget grows, so the flagship's performance is not very sensitive to how compute is split between parameters and data. Read "20" as the center of a range.
 
 ## How far to trust a small-model fit
+
+<!-- path:optional -->
 
 A fit is reliable for interpolating near the range it was fitted on; the further you extrapolate, the more the following matter:
 

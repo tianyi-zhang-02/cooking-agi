@@ -6,6 +6,8 @@ Attention produces information for later layers. **Output gating adds a separate
 
 ## Where does the gate go?
 
+<!-- path:step -->
+
 For input $X$, a head projects queries, keys, and values and computes:
 
 $$
@@ -30,6 +32,8 @@ The sigmoid gates are independent and need not sum to one. Unlike softmax compet
 
 ## Work through two heads
 
+<!-- path:step -->
+
 Suppose SDPA outputs are `[4, -2]` and `[1, 3]`, with gate values 0.1 and 0.5.
 
 | Stage | Head 1 | Head 2 |
@@ -37,7 +41,11 @@ Suppose SDPA outputs are `[4, -2]` and `[1, 3]`, with gate values 0.1 and 0.5.
 | SDPA output | `[4, -2]` | `[1, 3]` |
 | After gating | `[0.4, -0.2]` | `[0.5, 1.5]` |
 
-The two gates add up to 0.6, not 1: each head's gate is set on its own, so turning one down does not turn another up. The first path is also attenuated, not removed. The following $W_O$ still mixes heads, so a head's gate value is not a calibrated confidence score for the final answer.
+<!-- path:result -->
+
+The two gates add up to 0.6, not 1: each head's gate is set on its own, so turning one down does not turn another up.
+
+The first path is also attenuated, not removed. The following $W_O$ still mixes heads, so a head's gate value is not a calibrated confidence score for the final answer.
 
 ```python
 import math
@@ -68,6 +76,8 @@ The last assertion catches an easy mistake: zero gate logits give **half the out
 
 ## Why might it help, and what does it not promise?
 
+<!-- path:step -->
+
 $G(X)\odot O(X)$ adds input-dependent multiplicative nonlinearity. Reading information and deciding its influence become partly separate functions. But a small gate does not mean that head was cheap: SDPA has already run. This is not sparse-compute acceleration by itself.
 
 The gate also changes optimization. Sigmoid's derivative is $g(1-g)$, largest near 0.5 and small near either endpoint. Very large initial logits approximate an identity gate but can make the gate harder to train.
@@ -79,6 +89,8 @@ Now consider attention sinks. Softmax weights must sum to one, so a head with no
 | No gate, rely on the sink | `[3, 0, 0]` | $[0.909, 0.045, 0.045]$ | 0.27 | None | 0.27 |
 | Gate, attention stays spread out | `[0, 0, 0]` | $[1/3, 1/3, 1/3]$ | 2 | 0.1 | 0.2 |
 
+<!-- path:result -->
+
 Both approaches produce a small output. In this example, the ungated head reduces its output by scoring the sink highly, giving it $e^3/(e^3+2)\approx0.909$ of the weight. The gated head can keep uniform attention weights and use the gate to scale the output down to a tenth.
 
 The [paper](https://arxiv.org/abs/2505.06708) compares 30 gating variants on 15B-total (2.54B active) MoE models and 1.7B dense models, trained on 400B to 3.5T tokens. The best was an elementwise, head-specific sigmoid gate that multiplies the SDPA output ([§3.2](https://arxiv.org/html/2505.06708v1#S3.SS2)). It reports that in the baseline, 46.7% of attention goes to the first token on average across layers, and 4.8% with this gate; the authors attribute the drop to query-dependent sparse gating ([§4.3](https://arxiv.org/html/2505.06708v1#S4.SS3)). Those results are evidence for its training settings, not a guarantee that attaching a gate to any checkpoint removes attention sinks. Nor can a single attention heatmap show whether a sink is present.
@@ -86,6 +98,8 @@ The [paper](https://arxiv.org/abs/2505.06708) compares 30 gating variants on 15B
 The gate also has costs: each head gets extra projection parameters and one more multiplication. The paper's dense experiments narrow the FFN to keep the total parameter count fixed ([§3.2.2](https://arxiv.org/html/2505.06708v1#S3.SS2.SSS2)). Whether the gate helps in another architecture or at another scale needs its own ablation.
 
 ## What makes a useful comparison?
+
+<!-- path:optional -->
 
 Hold data, training tokens, optimizer, and parameter budget fixed while comparing no gate, headwise gating, and elementwise gating. Track:
 
@@ -97,6 +111,8 @@ Hold data, training tokens, optimizer, and parameter budget fixed while comparin
 For implementation checks, temporarily force gates to one and compare with the original attention path. Then force them to zero and confirm that only the attention branch disappears, not the residual stream. These checks establish wiring, not model quality.
 
 ## Keep different gates separate
+
+<!-- path:optional -->
 
 | Mechanism | What it controls |
 | --- | --- |

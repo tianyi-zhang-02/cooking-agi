@@ -49,7 +49,7 @@ html:has(> body.page-path) { scroll-padding-top: calc(var(--site-header-height, 
 /* ---- the slim bar while reading (placed by note-path.js under the top bar, over the text column) */
 .page-path .path-bar {
   position: fixed; top: var(--top-h, 56px); left: 0; right: 0; z-index: 30; height: var(--path-bar-h);
-  background: color-mix(in srgb, var(--paper) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: var(--paper);
   border-bottom: 1px solid var(--rule-soft); opacity: 0; visibility: hidden; transform: translateY(-6px);
   transition: opacity .18s, transform .18s, visibility 0s .18s;
 }
@@ -145,7 +145,7 @@ html:has(> body.page-path) { scroll-padding-top: calc(var(--site-header-height, 
 }
 :root:root .page-path .prose .article-body details.path-opt > summary::after { content: none; }
 :root:root .page-path .prose .article-body details.path-opt > summary:hover { background: color-mix(in srgb, var(--link) 5%, transparent); }
-:root:root .page-path .prose .article-body details.path-opt > summary > a:empty { position: absolute; }
+:root:root .page-path .prose .article-body details.path-opt > summary > :is(a, span[id]):empty { position: absolute; }
 :root:root .page-path .prose .path-opt-tag { grid-column: 1; color: var(--muted); font: 600 12px/20px var(--body); }
 :root:root .page-path .prose .article-body details.path-opt > summary h2 {
   grid-column: 1; margin: 0; padding: 0; border: 0; color: var(--ink-soft); font-size: calc(18px * var(--text-scale, 1)); line-height: 1.4; font-weight: 600;
@@ -184,8 +184,10 @@ html:has(> body.page-path) { scroll-padding-top: calc(var(--site-header-height, 
   .page-path .path-bar-name { display: none; }
 }
 @media (max-width: 720px) {
-  :root:root .page-path .prose .path-road { padding: 12px 14px 14px; }
-  :root:root .page-path .prose .path-road-min { flex-basis: 100%; margin-left: 0; }
+  /* one line on a phone: where the reader is and how long the main path takes (the step's title is its heading) */
+  :root:root .page-path .prose .path-road { margin-top: 14px; padding: 10px 12px 12px; }
+  :root:root .page-path .prose .path-road-title { display: none; }
+  :root:root .page-path .prose ol.path-road-stops { margin-top: 10px; }
   :root:root .page-path .prose .path-road .path-stop-rest span { display: none; }
   :root:root .page-path .prose .path-road-stops i { width: 24px; height: 24px; }
   :root:root .page-path .prose .path-road-stops > li[data-path-stop]::after { margin: 0 3px; }
@@ -197,6 +199,20 @@ html:has(> body.page-path) { scroll-padding-top: calc(var(--site-header-height, 
 }
 @media (max-width: 760px) {
   html:has(> body.page-path) { scroll-padding-top: 112px; }
+}
+@media (max-width: 420px) {
+  /* the stops alone on a small phone, so the note's first example stays on the first screen (the bar names the step) */
+  :root:root .page-path .prose .path-road-text { display: none; }
+  :root:root .page-path .prose ol.path-road-stops { margin-top: 0; }
+  /* up to ten steps still fit a 320px screen: the joins give way before the 24px stops do */
+  :root:root .page-path .prose .path-road-stops a { min-width: 24px; min-height: 24px; }
+  :root:root .page-path .prose .path-road-stops > li[data-path-stop]::after { min-width: 0; margin: 0; }
+  :root:root .page-path .path-bar .path-bar-stops i { width: 14px; }
+  :root:root .page-path ol.path-bar-stops { gap: 3px; }
+}
+@media (max-width: 360px) {
+  /* the smallest phones keep the first screen for the note itself: the bar alone shows the path */
+  :root:root .page-path .prose .path-road { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-path :is(.path-bar, .path-road-stops i, .path-s-node, .path-chev, .path-opt-chev, .path-turn, details.path-opt), :root:root .page-path .shell > .rail {

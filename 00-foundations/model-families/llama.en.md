@@ -15,6 +15,8 @@ Later releases are outside this article's scope. [Llama 4](https://ai.meta.com/b
 
 ## Align the versions before comparing tables
 
+<!-- path:step -->
+
 | Version | Distinction to retain here | What not to infer |
 | --- | --- | --- |
 | LLaMA 1 | Pre-RMSNorm, SwiGLU, RoPE | LLaMA invented all these components |
@@ -27,6 +29,8 @@ Version sources: [LLaMA 1](https://arxiv.org/abs/2302.13971), [Llama 2](https://
 <span id="follow-the-data-flow-first"></span>
 
 ## Follow a token through the block
+
+<!-- path:step -->
 
 This diagram uses a Llama 3 / 3.1 text decoder, not a training pipeline. Earlier versions do not necessarily use GQA; check their head configuration separately. RoPE acts on attention's Q/K; it is not an addition to the input token embedding.
 
@@ -63,6 +67,8 @@ Separate the components:
 
 ## What does GQA save? Calculate the cache {#gqa-cache}
 
+<!-- path:step -->
+
 In MHA each query head has its own K/V pair. In GQA several query heads share one pair. For instance, divide 32 query heads into eight groups of four. You still have 32 queries, but only eight K/V pairs to store per token. [GQA paper](https://arxiv.org/abs/2305.13245)
 
 Use an illustrative configuration: 32 layers, 32 Q heads, 8 KV heads, head dimension 128, BF16 cache at 2 bytes per element. For one request with 8192 cached tokens, excluding allocation and runtime overhead:
@@ -82,6 +88,8 @@ The leading 2 counts K and V. $B$ is request count, $L$ layer count, $T$ cached 
 | 8 KV heads (GQA) | 1 GiB |
 | GQA at 131072 tokens | 16 GiB |
 | GQA for four independent 8192-token requests | 4 GiB |
+
+<!-- path:result -->
 
 For example, on the same 8192-token request, switching from MHA with 32 KV heads to GQA with 8 cuts the KV cache from 4 GiB to 1 GiB. Four independent requests of that length use the full 4 GiB again.
 
@@ -106,6 +114,8 @@ This is memory accounting, not a performance benchmark. An implementation that d
 
 ## Familiar architecture still leaves much to improve in training
 
+<!-- path:step -->
+
 The Llama 3 report emphasizes data quality, diversity, and training scale, and describes short-to-long context training and final annealing. It does not attribute all capability gains to a new block. [Report, §3](https://arxiv.org/html/2407.21783v3#S3)
 
 What does that suggest for your own small training experiment?
@@ -122,6 +132,8 @@ These are experimental options, not guaranteed gains. Change one main factor at 
 Increasing a maximum-length setting does not itself create long-context competence. Accepting input tests the software boundary; passing a needle task tests retrieval under that setup. Combining evidence, resolving long code dependencies, and following cross-turn instructions need separate evaluation.
 
 ## Post-training is not another decoder layer
+
+<!-- path:step -->
 
 The Llama 3 report describes iterative use of a reward model, rejection sampling, SFT, and DPO. This is a **data-generation, selection, and parameter-update workflow**, not four models that every inference request must traverse. [Report, §4](https://arxiv.org/html/2407.21783v3#S4)
 
@@ -157,12 +169,18 @@ $$
 
 Here $\beta$ is the objective coefficient and $\sigma$ is sigmoid. These are complete-answer conditional probabilities, typically computed by accumulating token log-probabilities. The objective favors a larger relative difference; it does not directly guarantee an increase in the absolute probability of $y_w$. [DPO paper](https://arxiv.org/abs/2305.18290)
 
-For example, let the reference assign 0.1 to each answer. The new policy assigns 0.08 to the preferred answer and 0.02 to the other. The preferred answer becomes less likely, but their ratio rises from 1 to 4. With $\beta=1$, loss falls from approximately 0.6931 to 0.2231. This is a mathematical counterexample, not a measured Llama result.
+For example, let the reference assign 0.1 to each answer. The new policy assigns 0.08 to the preferred answer and 0.02 to the other.
+
+<!-- path:result -->
+
+The preferred answer becomes less likely, but their ratio rises from 1 to 4. With $\beta=1$, loss falls from approximately 0.6931 to 0.2231. This is a mathematical counterexample, not a measured Llama result.
 
 <span id="how-i-would-use-the-family"></span>
 <span id="trade-offs"></span>
 
 ## When is this baseline useful?
+
+<!-- path:step -->
 
 | Choice | Benefit | Cost or caution |
 | --- | --- | --- |

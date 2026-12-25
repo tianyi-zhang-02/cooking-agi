@@ -10,9 +10,13 @@
 
 ## 隐藏状态怎样传递信息 {#_1}
 
+<!-- path:step -->
+
 RNN 不会把读过的 token 全部存下来，而是不断更新一个固定长度的隐藏状态。LSTM 则维护两个向量：cell state 保存记忆，hidden state 参与当前输出和下一步的门控。先分清这两个状态，再看门值怎样影响它们。
 
 ## 普通 RNN 的状态更新 {#rnn}
+
+<!-- path:step -->
 
 $$h_t = \tanh(W_x x_t + W_h h_{t-1} + b), \qquad y_t = W_y h_t$$
 
@@ -31,6 +35,8 @@ flowchart LR
 
 ## 为什么早期信息会逐渐消失 {#_2}
 
+<!-- path:step -->
+
 训练时，早期状态收到的梯度要经过一串 Jacobian，也就是每一步状态对上一步状态的导数矩阵 $\partial h_t/\partial h_{t-1}$。共享的是权重，不是每步的 Jacobian：输入与隐藏状态不同，tanh 的导数也会变。若沿某个方向持续缩小，连乘后梯度可能接近 0；持续放大则可能爆炸。下一节的门控是在改善这条传播路径，不是简单增加参数。
 
 先用一维 RNN 看量级：$h_t=\tanh(w\,h_{t-1}+u\,x_t)$，取 $w=0.9$，并假设状态一直停在 $h_t\approx0.5$ 附近。每一步的导数是 $w\,(1-h_t^2)=0.9\times0.75=0.675$。隔 10 步，连乘约 $0.675^{10}\approx0.020$；隔 50 步只剩约 $2.9\times10^{-9}$。每步只缩小三分之一，50 步后几乎什么也传不回去。这里把每一步当成同一个数，只为看清连乘的量级；真实网络里每步的 Jacobian 都不同，而且是矩阵，推导见 [BPTT 与门控](../deep-dives/recurrent-dynamics.md)。
@@ -38,6 +44,8 @@ flowchart LR
 这里有两个相关但不同的困难：前文信息要保存在固定大小的状态里，而训练信号要经过许多步状态更新才能传回去。增加参数可能扩大表示容量，却不会自动解决梯度在连乘中衰减或爆炸的问题。
 
 ## LSTM 用门控管理信息 {#lstm}
+
+<!-- path:step -->
 
 LSTM 把状态拆成短期输出 $h_t$ 和更直接的记忆通路 $c_t$：
 
@@ -61,6 +69,8 @@ $$o_t = \sigma(W_o[x_t;h_{t-1}] + b_o), \qquad h_t = o_t \odot \tanh(c_t)$$
 | LSTM，forget = 0.9 | 0.35 | 0.0052 |
 | LSTM，forget = 0.99 | 0.90 | 0.61 |
 
+<!-- path:result -->
+
 在这个固定门值的例子里，0.9 连乘 50 次也只剩约千分之五；要沿这条通路保留较强的梯度，forget gate 就需要接近 1。LSTM 提供了这样的可能性，实际能保留多久，还取决于训练学到的门值。
 
 ### 用一个数看三扇门 {#gate-example}
@@ -80,6 +90,8 @@ $$o_t = \sigma(W_o[x_t;h_{t-1}] + b_o), \qquad h_t = o_t \odot \tanh(c_t)$$
 
 ## LSTM 仍然有哪些限制 {#lstm_1}
 
+<!-- path:step -->
+
 1. **无法在时间维并行**：$h_t$ 依赖 $h_{t-1}$。
 2. **单状态瓶颈**：长序列的信息持续挤进固定大小的向量。
 3. **路径太长**：第一个 token 影响最后一个 token 要走 $T$ 次更新。
@@ -96,6 +108,8 @@ LSTM 缓解遗忘，但没有消除递归带来的串行计算和固定状态瓶
 </details>
 
 ## 实验：验证长距离依赖 {#_3}
+
+<!-- path:optional -->
 
 [`../code/sequence_numpy.py`](../code/sequence_numpy.py) 用 NumPy 展开 RNN 和 LSTM 前向计算；[`../code/sequence_torch.py`](../code/sequence_torch.py) 让两者学习一个延迟复制任务，并比较长依赖下的误差。
 

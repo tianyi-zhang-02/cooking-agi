@@ -12,6 +12,8 @@ We follow **ViT + projector + decoder-only LLM**, not a universal VLM architectu
 
 ## An image need not become one vector
 
+<!-- path:step -->
+
 [ViT](https://arxiv.org/abs/2010.11929) divides an image into patches, flattens and projects them, adds position information, and applies a Transformer.
 
 The tensor shapes are worked out in [ViT](vit.en.md): a $224\times224$ RGB image cut into $16\times16$ patches gives 196 patches of 768 raw values each. What matters here is that the 196 projected vectors can remain a sequence rather than immediately becoming one global vector. Original ViT classification adds a class token, so include one extra position when counting that sequence.
@@ -30,6 +32,8 @@ Visual inputs are often continuous features, not discrete vocabulary IDs. A proj
 
 ## Matching dimensions is not matching meaning
 
+<!-- path:step -->
+
 Mapping $d_v$ to $d_{LM}$ makes the matrices compatible. It does not, by itself, teach the LLM what the visual features mean.
 
 The original [LLaVA training recipe](https://arxiv.org/abs/2304.08485) gives a concrete example:
@@ -42,6 +46,8 @@ The original [LLaVA training recipe](https://arxiv.org/abs/2304.08485) gives a c
 This is one paper's recipe, not a rule that all VLMs freeze vision. Check each alternative against its data, trainable modules, and compute constraints.
 
 ## Which positions receive loss
+
+<!-- path:step -->
 
 In this answer-generation teaching setup, the input contains the image, question, and true answer prefix. The objective predicts the next answer token. Visual and question positions do not directly contribute to answer-only loss, but they remain valid context: they influence answers and can carry gradients to trainable modules.
 
@@ -56,7 +62,11 @@ In this toy example, the question “Is the red square left of the circle?” is
 | Answer and end marker | 2 | Yes | They read themselves and earlier positions |
 | Padding | 2 | No | No |
 
-Only 2 of the 208 positions are scored, so the denominator below is $M=2$, not 208, and not the 206 left after removing padding. For per-position labels, see [the VLM fine-tuning mask example](vlm-finetuning.en.md).
+<!-- path:result -->
+
+Only 2 of the 208 positions are scored, so the denominator below is $M=2$, not 208, and not the 206 left after removing padding.
+
+For per-position labels, see [the VLM fine-tuning mask example](vlm-finetuning.en.md).
 
 Padding is different. It fills out the batch shape and should be excluded from both the loss and the context attended to by valid answer positions. **The loss mask chooses which predictions are scored; the attention mask chooses which inputs can be read. Neither replaces the other.** Properly masked padding input positions should not provide information or gradient paths to the answer. This is a statement about those input positions, not a claim that shared embedding / output parameters never receive gradients from elsewhere. [PyTorch padding-mask documentation](https://docs.pytorch.org/docs/2.8/generated/torch.nn.MultiheadAttention.html)
 
@@ -66,11 +76,15 @@ $\mathcal A$ contains scored answer positions. This differs from the contrastive
 
 ## Three design trade-offs worth asking about
 
+<!-- path:optional -->
+
 - **Detail versus length:** with fixed-size patches and one image scale, doubling both image dimensions gives four times as many patches. The dense attention score matrix over those tokens has sixteen times as many entries (worked in [ViT](vit.en.md)). End-to-end cost also depends on text length, implementation, and compression; this does not imply a sixteen-fold runtime increase.
 - **Freezing versus adaptation:** training fewer modules can reduce their gradient and optimizer-state costs, but forward computation and some activation costs remain. Measure the effect on domain adaptation rather than assuming it.
 - **Descriptions versus evidence:** a fluent caption may omit small text, spatial relations, or details needed by the question. OCR or higher resolution should address a specific information gap, not be added automatically.
 
 ## Test more than a plausible answer
+
+<!-- path:step -->
 
 Make a second copy of the timetable and edit just the last departure, from **22:40** to **23:10**. Ask about the last train on both copies: the answer should change. Ask about the first train instead: both answers should still be **06:10**. A model that answers 23:10 to both questions on the new photo may have picked up the new digits without reading the row. This tells you more than a single correct answer, though not whether it can read other layouts.
 

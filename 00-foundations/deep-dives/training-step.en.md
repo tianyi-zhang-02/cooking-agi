@@ -8,6 +8,8 @@ The customer typed “two iced.” In the [attention example](../core/multi-head
 
 ## Which row predicts “lattes”? {#coffee-order}
 
+<!-- path:step -->
+
 Take the full order, `two | iced | lattes | to go`. Each piece counts as one token in our toy vocabulary, including “to go.” The customer supplied “two iced,” so we’ll score only the last two predictions. Cover “lattes” and “to go” on the receipt before you make the first prediction.
 
 <!-- widget:coffee-receipt -->
@@ -56,6 +58,8 @@ Below, follow those predictions into a training batch. On a first pass, match th
 
 ## Align each prediction with its target
 
+<!-- path:step -->
+
 Replace “two iced” with a question and shorten the completion to a single answer token. Add a beginning marker (BOS), a separator (SEP), an end marker (EOS) and padding (PAD). This time we’ll score EOS too, so the model can practice when to stop.
 
 Use the invented sequence `[BOS, question, SEP, answer, EOS, PAD]`, with each word treated as one teaching token. The output at position 2, `SEP`, predicts the answer at position 3—not itself.
@@ -72,6 +76,8 @@ A manual loss aligns `logits[:, :-1]` with `input_ids[:, 1:]`. If the loss mask 
 
 ## Three masks, three different jobs
 
+<!-- path:step -->
+
 - **Causal mask:** let each position see only itself and earlier tokens.
 - **Padding mask:** prevent treating padding as valid context.
 - **Loss mask:** choose which target positions contribute to the objective.
@@ -81,6 +87,8 @@ Excluding the question from loss **does not hide it from the model**. Answer pre
 When packing independent examples into one sequence, decide whether attention may cross sample boundaries. EOS is a token, not an isolation barrier; enforce boundaries explicitly if independence is required.
 
 ## Five operations on a batch
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TD
@@ -101,11 +109,17 @@ Here $m_{b,t}$ marks **target positions**. A batch with no valid targets needs a
 
 ## What a larger batch changes
 
+<!-- path:step -->
+
+<!-- path:result -->
+
 Suppose two microbatches contain 2 and 8 valid tokens, with mean losses of 1 and 3. Averaging the means gives 2; averaging all tokens gives $(2\times1+8\times3)/10=2.6$. These are different objectives.
 
 Gradient accumulation therefore involves more than calling backward repeatedly. To match a large-batch token average, normalize by the total valid-token count and account for any additional framework or distributed averaging. `backward()` accumulates gradients; `optimizer.step()` updates parameters. Their call counts need not match.
 
 ## One computation chain, different training settings
+
+<!-- path:optional -->
 
 | Setting | Data and scored targets | What does not follow automatically |
 | --- | --- | --- |
@@ -116,6 +130,8 @@ Gradient accumulation therefore involves more than calling backward repeatedly. 
 These are training settings, not three mutually exclusive architectures. SFT can also use full-sequence loss; specify what the implementation does.
 
 ## Small checks before a big run
+
+<!-- path:optional -->
 
 The [lab file](../code/multimodal_math.py) implements a pure-Python masked next-token loss. Tests check padding invariance, correct shifting, and optional agreement with PyTorch.
 

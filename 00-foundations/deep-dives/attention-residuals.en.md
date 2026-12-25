@@ -6,6 +6,8 @@ Token attention asks which tokens a position should read. Attention Residuals as
 
 ## Start with an ordinary residual connection
 
+<!-- path:step -->
+
 A residual layer has $h_{l+1}=h_l+f_l(h_l)$. Expanding the recurrence gives an embedding plus accumulated layer updates. This provides a direct path through depth, but each update enters that sum with a fixed coefficient of one.
 
 Attention Residuals weights earlier depth representations. Let $v_i$ be an embedding or earlier layer output, omitting batch and token dimensions:
@@ -26,6 +28,10 @@ Same token: embedding ─┐
 ```
 
 ## Combine two sources
+
+<!-- path:step -->
+
+<!-- path:result -->
 
 Take scalar values 2 and 10 with scores 0 and $\log 3$. Softmax gives weights 1/4 and 3/4, producing 8. Ordinary addition produces 12; a simple average produces 6.
 
@@ -51,6 +57,8 @@ This function checks mixing only, not RMSNorm or query learning. It also exposes
 
 ## Why introduce blocks?
 
+<!-- path:step -->
+
 Retaining and reading every preceding sublayer output adds depth-wise memory traffic. Block AttnRes groups consecutive sublayers: updates accumulate within a block, while attention operates across blocks. Sources include the embedding, completed block representations, and the current block's partial accumulation. Updates inside the current block take effect through that partial sum before the block finishes.
 
 A block here groups **depth**, not consecutive text positions. Attention and MLP count as separate sublayers in the paper; align this convention before comparing depth numbers.
@@ -71,7 +79,11 @@ This count follows the K3 report's backbone layers. The cost table above counts 
 
 ## Why not average locally normalized outputs?
 
+<!-- path:optional -->
+
 Processing sources in batches can reduce intermediate storage. But each batch has its own softmax denominator, so normalized batch outputs cannot simply be averaged.
+
+<!-- path:result -->
 
 Suppose the first batch contains value 0 and the second contains three values of 4, all with zero scores. Local outputs are 0 and 4; their average is 2. The correct global output is 3 because the second batch carries three times the probability mass.
 
@@ -80,6 +92,8 @@ Merging requires each batch's log-sum-exp, or equivalent maximum and exponential
 <!-- widget:step-depth-merge -->
 
 ## What should an evaluation check?
+
+<!-- path:optional -->
 
 Start with numerical agreement between full and batched mixing, prefix invariance under future-token changes, and no missing or double-counted partial sums at block boundaries. Disable randomness before comparing; dropout differences are not implementation errors.
 

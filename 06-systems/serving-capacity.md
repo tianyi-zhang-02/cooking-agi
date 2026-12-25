@@ -10,6 +10,8 @@
 
 ## 先把题目定下来 {#setup}
 
+<!-- path:step -->
+
 | 项目 | 取值 | 来源 |
 | --- | --- | --- |
 | GPU | RTX 4090，24 GB GDDR6X，显存带宽 1008 GB/s | [Ada 架构白皮书 V2.02](https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf)表 2 |
@@ -23,6 +25,8 @@
 选一张消费级显卡，是因为后面要在它上面实测；换成 H100 和 7B 模型，算法一样，见 [roofline](../12-infra/performance.md#roofline)。这张卡的屋脊点是 $165.2\times10^{12}/(1008\times10^{9})\approx164$ FLOP/byte：每从显存读 1 字节，要做 164 次以上运算，算力才会成为上限。
 
 ## Decode 一步：几条请求共用一次权重读取 {#decode-step}
+
+<!-- path:step -->
 
 一步 decode 里，每条正在输出的请求各前进 1 个 token。权重不管有几条请求，都只读一遍；每条请求还要读自己的 KV。设一起 decode 的请求有 $B$ 条，平均上下文 $L$ 取 576（输入 512，加上已输出的一半），一步的时间下限是：
 
@@ -40,6 +44,8 @@ $N$ 是参数量，$P$ 是峰值算力，$W$ 是权重的字节数，$b_{\rm kv}
 | 16 | 3.83 ms | 261 | 4,182 |
 | 32 | 5.17 ms | 193 | 6,185 |
 
+<!-- path:result -->
+
 $B=1$ 时，一步要读约 2.58 GB，只做约 8 GFLOP，算术强度约 3 FLOP/byte，离 164 很远。从 1 条加到 8 条，每条请求只慢了约两成，合计吞吐却涨了 6.5 倍，因为多读的只是每条约 85 MB 的 KV。到 $B=32$，运算也只要 1.6 ms，仍比读数据的 5.2 ms 短，还是带宽说了算。
 
 Decode 慢在读，不在算：多加几条请求，权重还是只读一遍，所以合计吞吐涨得快，每条请求只慢一点。
@@ -49,11 +55,15 @@ Decode 慢在读，不在算：多加几条请求，权重还是只读一遍，�
 
 ## Prefill：一次算完 512 个位置 {#prefill}
 
+<!-- path:step -->
+
 Prefill 把 512 个输入位置一起送进矩阵乘法。每个位置约 $2\times3.6\times10^{9}$ FLOP（embedding 只是查表；词表投影只为最后一个位置算），合计约 $3.7\times10^{12}$ FLOP，按峰值至少 22.3 ms；读一遍权重只要 2.5 ms。算术强度约 1,480 FLOP/byte，在屋脊点右边很远，受算力限制。
 
 所以卡空闲时，首 token 延迟的下限就是这二十多毫秒，再加上分词和网络。麻烦在于 prefill 也占着整张卡：如果把 prefill 和 decode 分开执行，一条新请求算 prefill 的 22 ms 里，正在输出的请求都在等，用户会看到输出间隔里的一次停顿。怎样把长输入切开、和 decode 拼进同一轮，见[一次请求怎样跑完](llm-serving.md#token-budget)。
 
 ## 满载时，先算一个吞吐基准 {#ceiling}
+
+<!-- path:step -->
 
 先让 prefill 和 decode 分开跑。输出 128 个 token 要做几步？prefill 最后一个位置的 logits 已经能采样第 1 个 token，后面只剩 **127 步 decode**。假设每一步都能凑满 $B$ 条请求，给每条请求算上自己的 prefill，再分摊这 127 步的时间：
 
@@ -74,6 +84,8 @@ $B$ 越大，decode 摊到每条请求上越便宜，prefill 的占比就从一�
 显存在这里还不是限制：$B=32$ 时每条按 640 个 token 算，KV 合计约 3.0 GB，加上 2.5 GB 权重，离 24 GB 还远。输入换成几千 token，先撞上的可能就是 KV 容量，算法见 [KV 显存预算](../00-foundations/deep-dives/kv-cache-and-inference.md#inference-budget)。
 
 ## 加上排队：首 token 延迟在哪里撞线？ {#queueing}
+
+<!-- path:step -->
 
 换个调度方式。请求按泊松过程到达，每轮开始时，先把排队的请求填进空槽。**这一轮同时算新请求的整段 prefill 和老请求的一步 decode**。两部分一起算 FLOPs 和访存量，再取两种耗时的较大值，不是把两段时间相加。因此上表只是对照，不是这个混合调度器的硬上限。更多排队例子见[排队与故障](../15-ai-infrastructure-and-distributed-systems/queues-and-failures.md#queue)。
 
@@ -175,6 +187,8 @@ print(sum(missed >= 2 for delay, missed in samples), len(samples))
 
 ## 这些估算会在哪里偏？ {#limits}
 
+<!-- path:optional -->
+
 - **峰值打不满。** 真实 kernel 只能用到带宽和算力的一部分，4-bit 权重还要反量化，prefill 离 Tensor Core 峰值往往更远。真实容量会比上表低；两种设置之间的比例还能不能保持，要靠实测。
 - **长度是固定的。** 真实请求长短不一，长输入的 prefill 带来更长的停顿和更重的尾延迟。
 - **没算的开销。** 分词、chat 模板、HTTP、采样和 CPU 调度都没计入；引擎每一轮能放进的 token 数也有上限，长输入可能拆成几轮。
@@ -182,6 +196,8 @@ print(sum(missed >= 2 for delay, missed in samples), len(samples))
 - **P99 本身有噪声。** 每个点只有约 2,700 个样本；换一个种子，撞线的到达率就差了一成多。拿实测的 P99 做决定时，也要重复几次。
 
 ## 下一步：在这张 4090 上实测 {#measure}
+
+<!-- path:optional -->
 
 计划如下，还没有运行。用 llama.cpp server 和同一个 4-bit 模型，`--parallel 2` 与 `--parallel 8` 各跑一遍；请求用固定种子生成，每条前缀都不同，不会命中缓存，输入长度与本篇的假设对齐，输出固定 128 个 token。到达按泊松过程，从低到高逐档加大。每条请求记录首 token 延迟、服务端报告的 prefill 时间、两者之差（还包括分词、传输等开销），另用到达和准入时间戳计算排队时间，以及它的 decode 速度；同时每 0.5 秒读一次服务端统计，看正在算和在等的请求各有几条。
 

@@ -8,6 +8,8 @@ An answer can be a nearly perfect transcription and still send a passenger to th
 
 ## Choose the comparison first
 
+<!-- path:step -->
+
 <span id="same-departure"></span>
 
 The timetable says **10:00**. For this morning bus, the reference answer is `the bus leaves at ten`. Here are three possible replies, split on spaces exactly as printed:
@@ -50,6 +52,8 @@ The examples below use already-tokenized short sentences. `split()` is an Englis
 
 ## BLEU: repetition and short answers should not win
 
+<!-- path:step -->
+
 BLEU uses clipped counts: an n-gram cannot match more often than it occurs in the reference. Three candidate occurrences of `red` match at most one if the reference has one. With multiple references, each n-gram uses the largest count in an individual reference, not a concatenation of all references. [Original paper, §2](https://aclanthology.org/P02-1040.pdf)
 
 For one reference, candidate length $c$, reference length $r$, and clipped precision $p_n$:
@@ -64,7 +68,11 @@ $$
 
 An empty candidate is handled separately as zero. The brevity penalty discourages returning only an easy-to-match fragment.
 
-Take reference `the bus leaves at ten` and candidate `the bus leaves`. Every candidate unigram and bigram matches, but the candidate contains only 3 words while the reference has 5. Under this teaching formula, BLEU-2 is $e^{1-5/3}\approx0.5134$, not 1.
+Take reference `the bus leaves at ten` and candidate `the bus leaves`. Every candidate unigram and bigram matches, but the candidate contains only 3 words while the reference has 5.
+
+<!-- path:result -->
+
+Under this teaching formula, BLEU-2 is $e^{1-5/3}\approx0.5134$, not 1.
 
 Now use `the bus leaves at nine`. Lengths match, unigram precision is 4/5, and bigram precision is 3/4. BLEU-2 is $\sqrt{0.8\times0.75}\approx0.7746$. The time is wrong yet the score is higher. If departure time is the task, exact field accuracy is the direct measure.
 
@@ -111,7 +119,11 @@ This implements a single-reference, single-sentence, equally weighted, unsmoothe
 
 ## ROUGE: word coverage is not meaning coverage
 
+<!-- path:step -->
+
 Single-reference ROUGE-N recall divides matching n-grams by reference n-grams. Precision and F1 can also be reported; “ROUGE improved” does not identify which variant was used. [Original paper](https://aclanthology.org/W04-1013.pdf)
+
+<!-- path:result -->
 
 For reference `the valve is open` and candidate `the valve is not open`, ROUGE-1 recall is 1, precision is 4/5, and F1 is 8/9. One negation reverses the conclusion while word coverage remains high.
 
@@ -157,6 +169,8 @@ WER normally divides by reference words; CER by reference characters. Many inser
 
 ## Perplexity evaluates a fixed text, not the model's own essay
 
+<!-- path:step -->
+
 Suppose the next two tokens in a test text are `bus` and `leaves`. We give the model the actual preceding text and inspect the probabilities it assigns to the tokens that **really occur**. We do not ask it to write something and then score its own output.
 
 | Scored target | Probability of the actual token | Negative log-probability (NLL, natural log) |
@@ -164,7 +178,11 @@ Suppose the next two tokens in a test text are `bus` and `leaves`. We give the m
 | `bus` | 0.5 | About 0.693 |
 | `leaves` | 0.25 | About 1.386 |
 
-The average NLL is about 1.040. Exponentiating gives **PPL ≈ 2.828**. Lower probabilities on the test text produce a higher score. For $T$ scored targets, those same two steps are:
+<!-- path:result -->
+
+The average NLL is about 1.040. Exponentiating gives **PPL ≈ 2.828**.
+
+Lower probabilities on the test text produce a higher score. For $T$ scored targets, those same two steps are:
 
 $$
 \begin{gathered}
@@ -250,6 +268,8 @@ The second row already has just two valid labels, both retained after shifting. 
 BERT's masked-token scores do not use this autoregressive probability factorization. Masking tokens individually can define [pseudo-perplexity](https://aclanthology.org/2020.acl-main.240/), but it uses different context and has different computational costs; it is not directly comparable with the PPL above. Use PPL to examine language modeling, and evaluate factuality, preferences, and task success separately.
 
 ## Are these metrics still useful in 2026?
+
+<!-- path:step -->
 
 Yes, but not as universal model-quality scores. New models do not invalidate the definitions; tasks, evaluation data, and required evidence change.
 

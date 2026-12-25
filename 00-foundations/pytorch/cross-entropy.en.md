@@ -10,6 +10,8 @@ Start with three classes, then connect the calculation to language models. The f
 
 ## How much probability did the right class receive? {#one-prediction}
 
+<!-- path:step -->
+
 Suppose we classify a support message as “refund,” “delivery,” or “other.” The predicted probabilities are `[0.2, 0.3, 0.5]`, and the label is “other.” Its loss is:
 
 $$
@@ -30,6 +32,8 @@ We use natural logarithms, so the unit is nats. Raising the target probability t
 Why not just count mistakes? The correct class might remain in second place while its probability rises from 0.1 to 0.4. Accuracy need not change, but CE reflects that improvement. Conversely, a lower CE does not guarantee better generated answers, calibration, or accuracy for every subgroup.
 
 ## Why compute directly from logits? {#stable-ce}
+
+<!-- path:step -->
 
 Let $z_c$ be a class score and $y$ the correct class. Substituting Softmax into the negative log gives:
 
@@ -80,13 +84,19 @@ A direct library call does not automatically enable autocast. On the PyTorch 2.8
 
 ## Hard and soft targets {#soft-targets}
 
+<!-- path:step -->
+
 A hard target selects one class, equivalent to the one-hot distribution `[0, 0, 1]`. A soft target might be `[0.1, 0.2, 0.7]`: rather than pushing all probability onto class 3, it asks the prediction to match a distribution.
 
 $$
 \ell=-\sum_c q_c\log p_c.
 $$
 
-For the same prediction `[0.2, 0.3, 0.5]`, this soft-target CE is about 0.8869. Being larger than the hard-target loss of 0.6931 does not mean the model deteriorated. **The target changed, so those two numbers are not directly comparable.**
+<!-- path:result -->
+
+For the same prediction `[0.2, 0.3, 0.5]`, this soft-target CE is about 0.8869.
+
+Being larger than the hard-target loss of 0.6931 does not mean the model deteriorated. **The target changed, so those two numbers are not directly comparable.**
 
 ```python
 soft_targets = torch.tensor([[.1, .2, .7]], dtype=torch.float64)
@@ -127,6 +137,8 @@ Differentiating $-\log p_y$ with respect to the probability gives $-1/p_y$, but 
 
 ## Binary CE: clamping is not a stability fix {#binary-ce}
 
+<!-- path:optional -->
+
 Binary classification can output a single logit $z$ and obtain the positive-class probability through sigmoid. For $y\in\{0,1\}$:
 
 $$
@@ -157,13 +169,19 @@ assert wrong_logit.grad.item() == 0.
 
 ## Language models: which positions count? {#mask-and-reduction}
 
+<!-- path:step -->
+
 A language model predicts vocabulary scores at each position, often shaped `[batch, sequence, vocabulary]`. Averaging the entire tensor is not the objective:
 
 - **Align targets first.** A causal LM position predicts the next token; shift exactly once.
 - **Select supervised positions.** Padding and unsupervised prompt targets do not count toward loss. Attention masking is a separate requirement.
 - **Choose the denominator.** Here we average over valid target tokens, not padded sequence length.
 
-Suppose two examples have valid token losses `[2]` and `[1, 1, 1]`. A token mean is $5/4=1.25$; a mean of per-example means is $(2+1)/2=1.5$. One weights tokens equally, the other weights examples equally. Either can be an intentional objective, but they are not interchangeable.
+<!-- path:result -->
+
+Suppose two examples have valid token losses `[2]` and `[1, 1, 1]`. A token mean is $5/4=1.25$; a mean of per-example means is $(2+1)/2=1.5$.
+
+One weights tokens equally, the other weights examples equally. Either can be an intentional objective, but they are not interchangeable.
 
 The same issue applies to gradient accumulation: naively averaging microbatch means gives the wrong token mean when their valid counts differ. Decide the denominator first; distributed training must also account for cross-rank counts and gradient reduction. See [one training update](../deep-dives/training-step.en.md) for normalizing by the total valid-token count, and the complete conversation example in [SFT](../../05-post-training/sft-and-its-ceiling.en.md#mask-example).
 
@@ -192,6 +210,8 @@ An entirely masked batch has no targets to average. Raise an error or handle the
 </details>
 
 ## How do you check the implementation? {#checks}
+
+<!-- path:optional -->
 
 Use small tensors before training a large model. This chapter's blocks run sequentially on CPU. The fuller [teaching implementation](../code/loss_contracts.py) checks inputs, empty masks, soft targets, and a single causal shift. Its [tests](../../site/tests/test_loss_contracts.py) compare gradients and extreme values too.
 

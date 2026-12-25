@@ -10,6 +10,8 @@ Open-loop evaluation returns the car to the logged position at every step, so th
 
 ## What "end-to-end" actually means
 
+<!-- path:step -->
+
 What they share: the gradient of the planning or driving objective can flow back into perception, and intermediate outputs are no longer required interfaces. They differ in how much structure stays inside and whether a language model takes part.
 
 | System | Date | Input → output | Internal structure | Nature of the source |
@@ -32,6 +34,8 @@ Below, only Tesla's own documents and talks, by date; all numbers are vendor-rep
 
 ## Beyond imitation: RL and self-play
 
+<!-- path:optional -->
+
 Most end-to-end models start with imitation learning on human driving logs and face the compounding-error problem described in [imitation and rewards](../../05-post-training/deep-rl/imitation-and-rewards.en.md). The logs contain almost exclusively states where the human stays in the lane centre, with no demonstrations of how to recover after drifting. An early approach, [ChauffeurNet](https://arxiv.org/abs/1812.03079), adds synthetic perturbations to the training data so the model encounters off-centre states.
 
 The other route is to let the model drive itself in a simulator and learn from outcomes:
@@ -42,6 +46,8 @@ The other route is to let the model drive itself in a simulator and learn from o
 RL gets around "the logs contain no off-centre states", but brings a new problem: wherever the simulator differs from the real world, the policy may exploit it, the same thing as a planner exploiting model errors in [the model-based note](../../05-post-training/deep-rl/model-based.en.md).
 
 ## Work it once: the same open-loop score, opposite closed-loop outcomes
+
+<!-- path:step -->
 
 Everything below is a teaching setup. A straight road, lane width 3.5 m, car width 1.8 m. To isolate lateral drift, approximate the body as a fixed-width interval that remains parallel to the lane, ignoring vehicle length and the effect of heading on its footprint. The body boundary then touches the lane line when the centre is $(3.5-1.8)/2=0.85$ m off-centre. At 1.75 m the centre reaches the line; it crosses only beyond that offset. Body width is not track width, and tyre width is unspecified, so this does not establish when the wheels touch the line. Speed $v=10$ m/s. In the log, the human drives straight down the lane centre. Both policies have the same small bias $\varepsilon=0.02$ rad (about 1.15°):
 
@@ -64,6 +70,8 @@ $$
 | A lateral offset (m) | 0.1 | 0.3 | 0.6 | 1.0 | 1.5 | 2.1 |
 | B lateral offset (m) | 0.100 | 0.150 | 0.175 | 0.188 | 0.194 | 0.197 |
 
+<!-- path:result -->
+
 A's heading grows by 0.02 per step and its offset grows as $0.05\,k(k+1)$: with the simplified footprint above, the body boundary touches the line between 1.5 s and 2.0 s, and at 3 s the car's centre is already in the next lane. B follows $y_k=0.5\,y_{k-1}+0.1$ each step and converges to $\varepsilon/g=0.2$ m, staying in its lane throughout under this approximation.
 
 | Metric | Policy A | Policy B |
@@ -78,6 +86,8 @@ Open loop cannot tell them apart because the log contains no state with $y\neq0$
 
 ## Why nuScenes open-loop metrics are no longer trusted
 
+<!-- path:step -->
+
 nuScenes open-loop planning evaluation compares the model's predicted ego trajectory with the logged one, reporting L2 error and collision rate at 1, 2 and 3 s. Some primary results:
 
 - [Li et al.](https://arxiv.org/abs/2312.03031) (CVPR 2024) count 73.9% of nuScenes as straight driving; their abstract says "These models tend to rely predominantly on the ego vehicle's status for future path planning", and that chasing this leaderboard may not yield convincing conclusions.
@@ -86,6 +96,8 @@ nuScenes open-loop planning evaluation compares the model's predicted ego trajec
 - The [Bench2Drive](https://github.com/Thinklab-SJTU/Bench2Drive) README (2025-02-05) calls this metric unpersuasive, and its maintainers stopped reporting it.
 
 ## What closed-loop and near-closed-loop evaluations measure
+
+<!-- path:step -->
 
 | Evaluation | Can the car leave the log? | Do other vehicles react? | Main metric | Main limits |
 | --- | --- | --- | --- | --- |
@@ -130,11 +142,17 @@ $$
 \text{DS}=\text{RC}\times\prod_j p_j^{\,n_j}
 $$
 
-Work it once: 90% of the route completed, one vehicle collision and one red light, $\text{DS}=90\times0.60\times0.70=37.8$. Another model stops halfway with no infractions, $\text{DS}=50\times1=50$, which is higher. This is not hypothetical: the CARLA site says participants found that ending a route early scored better than completing it, so version 2.1, from March 2025, changed the infraction penalty from multiplicative to linear, and 2.1 scores are not directly comparable with 2.0; the site also shows no challenge was held in 2025. Read DS together with route completion and infraction counts.
+<!-- path:result -->
+
+Work it once: 90% of the route completed, one vehicle collision and one red light, $\text{DS}=90\times0.60\times0.70=37.8$. Another model stops halfway with no infractions, $\text{DS}=50\times1=50$, which is higher.
+
+This is not hypothetical: the CARLA site says participants found that ending a route early scored better than completing it, so version 2.1, from March 2025, changed the infraction penalty from multiplicative to linear, and 2.1 scores are not directly comparable with 2.0; the site also shows no challenge was held in 2025. Read DS together with route completion and infraction counts.
 
 [Bench2Drive](https://arxiv.org/abs/2406.03877) (NeurIPS 2024) tests closed-loop abilities one by one in CARLA 0.9.15, with 220 routes across 44 scenario types; its dataset is 2 million frames from 13,638 clips. Driving scores collected in the [README](https://github.com/Thinklab-SJTU/Bench2Drive) for v0.0.4 (2026-08-06) range from 38.69 for UniAD to 95.59 for LEAD; the maintainers collected this table, and training setups may differ between methods.
 
 ## Safety cases: what each standard covers
+
+<!-- path:optional -->
 
 Evaluation scores answer "how well does it drive"; a safety case answers "why should anyone believe it is safe enough within its operational design domain". ISO standard texts are paid, and the pages also refused our automated fetch, so the ISO and SAE rows are written from the standard titles and their usual positioning, without reading the texts:
 
@@ -149,6 +167,8 @@ Evaluation scores answer "how well does it drive"; a safety case answers "why sh
 End-to-end models make "arguing component by component" harder: there is no module called "perception" that can produce its own test report. Waymo's approach is a separate validation layer on board, with the same base model serving as Driver, Simulator and Critic ([blog](https://waymo.com/blog/2025/12/demonstrably-safe-ai-for-autonomous-driving)); it has also published its safety methodology ([Webb et al. 2020](https://arxiv.org/abs/2011.00054)). Another approach writes "what counts as safe" as formal rules, for example [RSS](https://arxiv.org/abs/1708.06374).
 
 ## As of October 2026: deployment and public evidence
+
+<!-- path:optional -->
 
 Operating on public roads is the ultimate closed-loop test. Each company's ride counts and city counts are in the [guide](README.en.md); here we list only public evidence that bears on "how it performs in closed loop".
 

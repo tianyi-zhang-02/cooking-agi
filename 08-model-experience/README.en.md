@@ -8,9 +8,13 @@
 
 ## Look beyond a single answer {#user-experience-is-a-long-term-trajectory}
 
+<!-- path:step -->
+
 Model experience is not just about how polished one answer is. It is about continued use: does the assistant remember relevant context, respond to corrections, leave key decisions under your control, and actually reduce your workload?
 
 ## What changes across sessions? {#what-the-user-experiences-is-a-process-of-continued-use}
+
+<!-- path:step -->
 
 Two assistants can both correctly answer “plan a week of workouts for me.”
 
@@ -21,6 +25,8 @@ With your permission to retain that information, Assistant B remembers that you 
 This is a hypothetical example, not a measured result. The two may score similarly on a single-turn benchmark while offering substantially different long-term experiences.
 
 ## The dimensions a user experiences
+
+<!-- path:step -->
 
 Staying with the workout plan, turn each dimension into a question you can check:
 
@@ -36,6 +42,8 @@ Staying with the workout plan, turn each dimension into a question you can check
 Consistency does not mean never forgetting, or turning one incidental behavior into a permanent preference. Information should carry across sessions only while its retention is authorized, it remains valid, and it is relevant to the task.
 
 ## Waiting and correction should not mean starting over {#interaction-recovery}
+
+<!-- path:step -->
 
 Before long-term experience comes the current task. A user may not know whether the assistant is retrieving evidence, waiting for a tool, or stuck. One wrong condition may force them to explain everything again. Answer scores capture little of this work.
 
@@ -67,7 +75,11 @@ Suppose both interfaces produce a correct draft for the same task, but B makes e
 
 </div>
 
-Time to first token (TTFT) is already included in request-to-draft time, so do not add it again. A wins on TTFT; B saves time on this task. Real users may read while generation continues, so measure the actual timeline rather than blindly summing stages. Check correctness, abandonment, and tail latency too. The point is not that slower generation is better, but that the user's total effort matters.
+<!-- path:result -->
+
+Time to first token (TTFT) is already included in request-to-draft time, so do not add it again. A wins on TTFT; B saves time on this task.
+
+Real users may read while generation continues, so measure the actual timeline rather than blindly summing stages. Check correctness, abandonment, and tail latency too. The point is not that slower generation is better, but that the user's total effort matters.
 
 ### Comparing two interfaces {#experience-test}
 
@@ -76,6 +88,8 @@ Choose one change, such as making the date directly editable, and hold other con
 If the same person tries both versions, familiarity with the task can make the second attempt faster. Randomize order or use a suitable group design. For lasting benefits, continue with the cross-session and longitudinal evaluation below. Small observational studies can reveal where people get stuck; experiments estimate the effect of a change. They serve different purposes.
 
 ## Why single-turn evaluation is not enough
+
+<!-- path:step -->
 
 Many important failures only appear in the interaction trajectory:
 
@@ -94,6 +108,8 @@ The [memory lifecycle](../02-memory/memory-lifecycle.en.md#timeline-test) provid
 These are proposed tests, not demonstrated improvements. Synthetic replay can expose mechanism failures, but cannot establish satisfaction weeks into real use. A real-use comparison can randomly assign users to groups, keep assignments stable for the observation period, and report dropouts and missing feedback, rather than only satisfied users who remain. [LongMemEval (arXiv v2, Section 3)](https://arxiv.org/html/2410.10813v2#S3) offers tests of updates, temporal reasoning, and abstention; its QA scores do not replace this longitudinal experience evaluation.
 
 ## How offline metrics connect to experience
+
+<!-- path:step -->
 
 Recall, NDCG, judge score, and task success are all useful, but each metric sees only part of the picture.
 
@@ -117,7 +133,11 @@ This is an expected-value calculation with assumed numbers, not a user experimen
 | A (no memory) | 10 | 4 | 0.5 | 90% | $4\times0.9/10=36\%$ |
 | B (memory) | 10 | 9 | 0.8 | 80% | $9\times0.8/10=72\%$ |
 
-Looking only at the users who stayed, A has fewer corrections and a higher success probability, so it looks better. Include everyone originally assigned in the denominator, and B's expected completion rate is twice A's. The 36% and 72% are expectations calculated from assumed probabilities, not observed proportions from 4 and 9 people each attempting one task.
+<!-- path:result -->
+
+Looking only at the users who stayed, A has fewer corrections and a higher success probability, so it looks better. Include everyone originally assigned in the denominator, and B's expected completion rate is twice A's.
+
+The 36% and 72% are expectations calculated from assumed probabilities, not observed proportions from 4 and 9 people each attempting one task.
 
 A may have fewer corrections because the users who needed to correct it most have left, but this table cannot establish why they left. Stopping use is also different from a missing outcome: this example counts the former as no completion through the assistant, not every unobserved result as a failure.
 

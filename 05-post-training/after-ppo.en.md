@@ -6,6 +6,8 @@
 
 ## Start with how feedback enters training {#start-with-what-each-algorithm-removes}
 
+<!-- path:step -->
+
 The model solves a problem and earns one point. Is that good? If you expected 0.6 points, it beat your prediction. But if all four attempts earned a point, the score gives you no reason to prefer one over another.
 
 That's one way to tell PPO and GRPO apart: **what do you compare the score with?** Now suppose you have no scores at all, just a record that someone preferred A to B. DPO can train on that pair directly.
@@ -52,6 +54,8 @@ For example, “GRPO with verifiable rewards” is a valid combination. RLVR can
 
 ## In PPO, which models learn and which ones score? {#what-ppo-has-available-to-delete}
 
+<!-- path:step -->
+
 Suppose you care about which explanation is easier to follow. Checking for 408 won't tell you that. Classic PPO-RLHF uses a reward model trained on human preferences to score the finished answer. The critic has a different job: it predicts the return while the model is still writing.
 
 | Model | Training? | Job |
@@ -64,6 +68,8 @@ Suppose you care about which explanation is easier to follow. Checking for 408 w
 The Critic needs training too: forward and backward passes, plus optimizer state. It may be a separate value model or share an Actor backbone with an added value head. These are four responsibilities, not necessarily four complete models resident in memory. Could we obtain a useful comparison without training a Critic?
 
 ## Where does the baseline come from without a Critic? {#the-main-line-delete-the-critic}
+
+<!-- path:step -->
 
 Without the critic's prediction of 0.6, we still have four scores. For answer A, we could compare its score with the average of all four, $1/2$, or leave A out and use the other three, $(0+1+0)/3=1/3$.
 
@@ -146,7 +152,11 @@ s &= \sqrt{\frac{1}{G}\sum_i(r_i-\bar r)^2},\\
 \end{aligned}
 $$
 
-The mean is $0.25$ and the standard deviation is about $0.433$. The implementation that passes receives an advantage of about $1.732$; each other answer receives $-0.577$. This does not identify useful lines of code. It says **which result was better than the group average under the current scoring rule**.
+<!-- path:result -->
+
+The mean is $0.25$ and the standard deviation is about $0.433$. The implementation that passes receives an advantage of about $1.732$; each other answer receives $-0.577$.
+
+This does not identify useful lines of code. It says **which result was better than the group average under the current scoring rule**.
 
 ```python
 import math
@@ -212,6 +222,8 @@ Returning to that one-point reward: it records a pass on the current tests. The 
 
 ## How can a zero loss still train the policy? {#zero-loss-gradient}
 
+<!-- path:optional -->
+
 A group contains both good and bad answers, yet the logged policy loss is zero. That need not be a bug: **the values can cancel without their parameter gradients canceling.**
 
 Consider two one-token answers, A and B. Each had probability 0.5 when sampled; their rewards are 1 and 0. Use advantages `[1,-1]` for clean arithmetic. A single parameter sets $p(A)=\sigma(\theta)$ and $p(B)=1-p(A)$, while both old probabilities stay fixed at 0.5.
@@ -267,6 +279,8 @@ Log policy loss, KL, valid-token count, group reward variance, and gradient norm
 
 ## What can go wrong with group-relative rewards? {#what-surfaces-once-the-critic-is-gone}
 
+<!-- path:step -->
+
 Removing a model does not remove the need to judge an answer against something. The comparison now comes from the sampled group, so its weaknesses matter.
 
 **One: when a group's rewards don't differ, the baseline carries no information.**
@@ -287,6 +301,8 @@ Terminal feedback enters a token-level loss this way, but a correct final answer
 DAPO combines changes to sampling, clipping, token weighting, and overlong responses. Soft length penalties do not remove the generation cap or within-group standardization. Work through [DAPO's sampling, length, and clipping examples](dapo.en.md).
 
 ## DPO: train directly on preference pairs {#another-line-delete-the-rl-loop-entirely}
+
+<!-- path:step -->
 
 DPO takes a different approach: its standard offline training phase needs **no explicit Reward Model, Critic, or online rollout loop**.
 
@@ -328,6 +344,8 @@ Suppose the current model assigns sequence log-probabilities of $-2,-4$ to the p
     <li><small>Rejected response</small><strong>−3 → −4</strong><span>Reference → current model<br>Change: −1</span></li>
   </ol>
 </figure>
+
+<!-- path:result -->
 
 Subtracting the two changes gives $1-(-1)=2$. With $\beta=0.2$, the sigmoid input is $0.4$ and loss is about $0.513$. If the current model equals the Reference, both changes are zero and loss is $\log 2\approx0.693$—even when the two responses originally had different probabilities.
 
@@ -413,6 +431,8 @@ Consider three categories of output:
 | rejected | 0.3 | 0.1 |
 | all other outputs | 0.3 | 0.6 |
 
+<!-- path:result -->
+
 Chosen becomes less likely, but rejected falls further. Dividing the current chosen-to-rejected probability ratio by the Reference's ratio gives $(0.3/0.1)/(0.4/0.3)=2.25$. With illustrative $\beta=1$, this pair's DPO loss falls from $\log 2\approx0.6931$ to $\log(1+1/2.25)\approx0.3677$.
 
 These are two valid distributions, not a claimed gradient-step trajectory. They show that **a lower preference loss does not ensure higher absolute chosen probability**, unlike an objective that only imitates chosen. See the objective in [DPO §4](https://arxiv.org/html/2305.18290v2#S4).
@@ -424,6 +444,8 @@ Two follow-ups:
 
 ## RLVR: let a program check the answer {#and-one-more-replace-the-reward-model-with-a-program}
 
+<!-- path:step -->
+
 Math answers can be checked, and code can be tested. When a reliable checker is available, its result can supply that part of the reward without a separately trained Reward Model. [DeepSeek-R1-Zero's reward setup](https://arxiv.org/html/2501.12948v1#S2.SS2.SSS2) is one example. This specifies a feedback source, not a choice between PPO and GRPO.
 
 “Deterministic” does not mean “complete”: a “sorting function” that always returns `[1, 2, 3]` passes a test containing only `[3, 1, 2]`. [Verifiable rewards](verifiable-rewards.en.md) starts from this example and takes apart, item by item, what the verifier failed to check. Other gaps can lie in answer extraction, empty test sets, exception handling, or timeouts. **An optimizer receives the score you implemented, not the requirements you forgot to implement.** A deterministic verifier can remove some subjective scoring errors without eliminating specification gaming. [Anthropic's controlled study](https://www.anthropic.com/research/reward-tampering) illustrates how gaps between reward and intent can be exploited; it does not establish that every training run will do so.
@@ -434,6 +456,8 @@ RLVR suits the parts with verifiable outcomes. A broader task can combine progra
 
 ## The table {#the-table}
 
+<!-- path:step -->
+
 | | Typical training data | Explicit reward | Critic | Training-time rollout | Central trade-off |
 | --- | --- | --- | --- | --- | --- |
 | PPO | prompts + responses from the current/recent policy | RM, rule, or environment | usually | yes | collects online feedback; typical setups coordinate sampling, scoring, and Actor–Critic updates |
@@ -443,6 +467,8 @@ RLVR suits the parts with verifiable outcomes. A broader task can combine progra
 The extensions change different parts of training: RLOO changes baseline estimation, REINFORCE++ uses batch statistics, RLVR changes the reward source, and DAPO adjusts sampling, clipping, token weighting, and overlong-response handling. These are not all competing choices at the same level, nor are they necessarily mutually exclusive.
 
 ## How to choose {#how-to-choose}
+
+<!-- path:step -->
 
 <span id="quick-learning-what-do-ppo-grpo-and-dpo-remove"></span>
 <span id="what-happened-next"></span>

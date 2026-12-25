@@ -10,6 +10,8 @@ This chapter continues the [recommendation request](ranking-system.en.md) with t
 
 ## Define one training example first {#labels}
 
+<!-- path:step -->
+
 Suppose the target is “a click within 24 hours of an actual impression.” At minimum, distinguish these records:
 
 | Record | What it needs to establish | What it does not establish |
@@ -28,6 +30,8 @@ Keeping join keys for debugging does not mean retaining complete personal profil
 
 ## An event can be old but unavailable {#time}
 
+<!-- path:step -->
+
 A reader clicked at 09:58, but the feature snapshot reflecting that click wasn’t available until 10:04. Can you use it to replay a 10:00 feed request? Try moving the request forward a few minutes.
 
 <!-- widget:feed-case -->
@@ -43,6 +47,8 @@ Each snapshot gives the running count, so don’t add the three numbers together
 | C | 10:02 | 10:02 | 9 |
 
 </div>
+
+<!-- path:result -->
 
 Taking the latest event timestamp no later than 10:00 chooses B: a value of 7. But B arrived at 10:04. At decision time, the service could only use A's 3. C is too late on both clocks.
 
@@ -70,6 +76,8 @@ Shared transformation code removes one source of skew, not late data, missing va
 
 ## After negative sampling, what does the score mean? {#sampling}
 
+<!-- path:step -->
+
 When the class balance changes, ask whether the sampler or the traffic changed. Keeping fewer negatives makes clicks look more common in the training set without changing the live click rate. The correction below accounts for a known sampling rule, not a shift in user behavior.
 
 Suppose all positives are retained and each negative is independently retained with probability \(q\). Conditional on the label, inclusion does not further depend on features. Let \(p\) be click probability among original impressions and \(p_s\) the probability in the sampled distribution. Conditional probability gives:
@@ -84,7 +92,11 @@ Multiply through and rearrange:
 p=\frac{q p_s}{1-p_s+q p_s}.
 \]
 
-Suppose we start with 10 positives and 100 negatives. With \(q=0.1\), we happen to keep 10 negatives, changing the class balance from 1:10 to 1:1. A prediction calibrated to the sampled distribution of \(p_s=0.5\) corresponds to \(0.05/0.55\approx9.09\%\) in the original distribution, not 50%.
+Suppose we start with 10 positives and 100 negatives. With \(q=0.1\), we happen to keep 10 negatives, changing the class balance from 1:10 to 1:1.
+
+<!-- path:result -->
+
+A prediction calibrated to the sampled distribution of \(p_s=0.5\) corresponds to \(0.05/0.55\approx9.09\%\) in the original distribution, not 50%.
 
 Alternatively, weight retained negatives by \(1/q\) and positives by 1 to estimate the original loss sum. Keep normalization and mini-batch construction consistent. **This does not guarantee a calibrated fitted model**: fitting error, regularization, and distribution shifts remain. Check calibration on an unsampled or appropriately weighted validation set.
 
@@ -99,7 +111,11 @@ Multiplying negative weights by ten does not remove position bias. Estimating th
 
 ## Overall CTR rose. Who got worse results? {#experiment}
 
+<!-- path:step -->
+
 Return to the [feed experiment](../learn/mle-interview.en.md#experiment). Each arm has 10,000 impressions. The new feed gained 60 clicks overall, yet clicks from new readers fell from 80 to 50. How many more clicks came from returning readers?
+
+<!-- path:result -->
 
 The old feed got $500-80=420$ clicks from returning readers and the new one got $560-50=510$. Those 90 extra clicks more than offset the 30 lost among new readers. New readers had 1,000 impressions in each arm, so their CTR fell from 8% to 5%. That three-point drop exceeds the one-point limit we set in advance. Hold off on the full rollout.
 
@@ -127,6 +143,8 @@ These counts support descriptive arithmetic, not significance or long-term benef
 Specify the primary metric, important slices, guardrails, and stopping rule beforehand. Repeatedly checking and stopping as soon as the result looks positive requires an appropriate sequential-analysis procedure, not an unchanged fixed-horizon test. Continue with [controls and slices](../07-evaluation/ablation-and-slices.en.md); [Microsoft's large-scale experimentation paper](https://exp-platform.com/large-scale/) also discusses common interpretation problems.
 
 ## Separate possible causes before changing the model {#diagnosis}
+
+<!-- path:step -->
 
 Offline AUC can improve without any lift in online CTR. Suppose a user actually saw 20 items on one request in a historical exploration experiment and clicked just one within 24 hours. Those 20 impressions give us one positive and 19 negatives. We leave items that were never shown unlabeled.
 

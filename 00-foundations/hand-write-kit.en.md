@@ -6,6 +6,8 @@
 
 ## What the seven implementations practice {#what-the-seven-formulas-are-checking}
 
+<!-- path:step -->
+
 These seven small implementations connect formulas to code: checking input shapes, spotting overflow, and understanding what a mask blocks. Start with something runnable, then check its boundaries with small examples rather than memorizing the formula alone.
 
 The reference implementations in [`code/interview_kit.py`](code/) depend only on NumPy and include self-checks, including **a numerical gradient check of backpropagation**. Run them first:
@@ -15,6 +17,8 @@ python3 00-foundations/code/interview_kit.py
 ```
 
 ## What to check in each implementation {#the-seven-and-their-traps}
+
+<!-- path:step -->
 
 | What to write | The trap | The usual follow-up |
 | --- | --- | --- |
@@ -30,6 +34,8 @@ One small sampling detail is easy to miss: which two tokens does top-k keep from
 
 ## Softmax: put the numbers in a workable range {#softmax-numerics}
 
+<!-- path:step -->
+
 The reader opened post 2, but the model favored “no click.” Write the scores in the order [no click, click]. Try `[5, 0]`, then replace 5 with 1000. **The prediction got much worse. Should the loss really be infinite?**
 
 <!-- widget:feed-case -->
@@ -42,6 +48,8 @@ p &= \frac{e^{-d}}{1+e^{-d}},\\
 -\ln p &= d + \ln(1+e^{-d}).
 \end{aligned}
 $$
+
+<!-- path:result -->
 
 At a gap of 5, the click probability is about 0.00669 and the loss is about 5.007. At 1000, the probability is too small to store in ordinary floating point, but the second line still has the original 1000. Compute that line directly and the loss stays finite.
 
@@ -89,6 +97,8 @@ assert np.allclose(direct, [0.0, -1000.0])
 
 ## Connect the forward and backward passes {#the-last-one-is-the-dividing-line}
 
+<!-- path:step -->
+
 The earlier modules can be tested separately; backpropagation connects them. Start with a binary-classification MLP with one ReLU hidden layer and one output logit. Sketch the forward pass, then walk backward through each shape and gradient.
 
 Take mean BCE over $N$ examples, with hidden pre-activations $z_1$, activations $a_1=\max(z_1,0)$, and output logits $z_2$:
@@ -104,6 +114,8 @@ $$\frac{\partial \mathcal{L}}{\partial \theta} \approx \frac{\mathcal{L}(\theta 
 For a sufficiently smooth function, central-difference truncation error is $O(\epsilon^2)$ rather than $O(\epsilon)$ for a forward difference. Very small $\epsilon$ amplifies floating-point roundoff, and crossing a ReLU kink invalidates that smoothness argument. Use float64, try several step sizes, and avoid activations exactly at zero.
 
 ## How to practice {#how-to-practice}
+
+<!-- path:step -->
 
 Pick one module to start with; there is no need to implement all seven at once. For softmax, check that rows sum to approximately one, masked entries are zero, and adding a shared constant preserves the result within a tolerance. Refer back to the relevant section when you get stuck.
 

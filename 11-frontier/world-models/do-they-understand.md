@@ -10,6 +10,8 @@
 
 ## 先说清“有世界模型”指什么
 
+<!-- path:step -->
+
 [Chen 等](https://arxiv.org/abs/2607.06401)在 2026-07 的视角论文摘要里直说：“there is no consensus on what a world model fundamentally is”，即世界模型究竟是什么，目前没有共识。几份一手资料的说法：
 
 | 来源 | 说世界模型是什么 |
@@ -31,6 +33,8 @@
 
 ## 一个定理：能完成多步目标，策略里就藏着世界模型
 
+<!-- path:step -->
+
 [Richens 等](https://arxiv.org/abs/2506.01622)（Google DeepMind，ICML 2025）的论文 v1 标题是“…need world models”，现在改为 “General agents contain world models”。摘要的核心结论是 “any agent capable of generalizing to multi-step goal-directed tasks must have learned a predictive model …”，即任何能泛化到多步、目标导向任务的智能体，一定学到了一个（关于环境的）预测模型。我们读了原文，条件如下：
 
 - **环境**：controlled Markov process，即没有奖励的 MDP；有限、连通、平稳，且智能体完全可观测（§2.2、§2.4）。
@@ -41,6 +45,8 @@
 放到杯子例子里：一个能可靠完成“把杯子推到离边 1 厘米处，再拉回中央”这类任意组合目标的智能体，从它的选择里可以反推出每次推多远、杯子掉下去的概率有多大。但定理不说它“用这个模型想过”，也不覆盖只有摄像头、看不全状态的场景，而视频模型恰恰处在这种场景里。
 
 ## 探针说“有”
+
+<!-- path:step -->
 
 探针（probe）是在冻结的模型激活上再训练一个小分类器或回归器，看能不能读出某个环境变量。几项代表性结果：
 
@@ -67,11 +73,17 @@ $h$ 是模型某层的激活，$w,b$ 是探针参数，$\hat y$ 是读出的变�
 - **干预**：在 200 段测试视频里把 $h_1$ 改成“离边 1 厘米”，“掉不掉”的输出改变了 0 次；改 $h_2$，改变了 180 次（90%）。
 - **行为**：让杯子从离边 1 厘米处出发、推 2 厘米。真实世界里它会掉，模型说不掉，因为 2 < 4。
 
-读得出（第 1 层）成立，在使用（第 2 层）不成立，行为一致（第 3 层）在新起点上失败。Othello-GPT 做了干预，比只做探针更进一步；但也有可解释性研究认为它跑的可能是“一堆启发式”而不是一个连贯算法，那篇 [Alignment Forum 文章](https://www.alignmentforum.org/posts/gcpNuEZnxAPayaKBY)未经同行评审。
+<!-- path:result -->
+
+读得出（第 1 层）成立，在使用（第 2 层）不成立，行为一致（第 3 层）在新起点上失败。
+
+Othello-GPT 做了干预，比只做探针更进一步；但也有可解释性研究认为它跑的可能是“一堆启发式”而不是一个连贯算法，那篇 [Alignment Forum 文章](https://www.alignmentforum.org/posts/gcpNuEZnxAPayaKBY)未经同行评审。
 
 <!-- paper-figure:othello-intervention -->
 
 ## 行为测试说“常常不一致”
+
+<!-- path:step -->
 
 [Vafa 等 2024](https://arxiv.org/abs/2406.03689)（NeurIPS 2024）借用 Myhill–Nerode 定理的思路：在确定性有限自动机里，两段历史若到达同一个状态，允许的后续必须完全相同；在**最小 DFA** 中，到达不同状态，就一定有某个后续能把它们区分开（论文 §2.3、附录 C）。一般 DFA 可以含有行为等价的冗余状态，不能只因状态编号不同就要求模型区分。据此可以测两件事：同一状态的不同历史，模型是否同等对待（压缩）；属于不同后续行为等价类的状态，模型能否区分（区分）。
 
@@ -89,6 +101,8 @@ $h$ 是模型某层的激活，$w,b$ 是探针参数，$\hat y$ 是读出的变�
 - [AutumnBench / WorldTest](https://arxiv.org/abs/2510.19788)（2025-10）：在 43 个网格世界里通过交互学习世界模型，人类远远领先前沿模型。
 
 ## 视频模型考物理
+
+<!-- path:step -->
 
 **Physics-IQ。** [Motamed 等](https://arxiv.org/abs/2501.09038)（Google DeepMind 与 INSAIT，2025-01）用真实视频做物理基准，原论文里最好的成绩是 29.5%（VideoPoet，multiframe），并发现物理理解程度和画面逼真度无关。[Physics-IQ Verified](https://arxiv.org/abs/2606.18943)（Rädsch 等，2026-06-17）审核了原基准，修订了 57.6% 的样本，改为按样本计分，模型排名有中等程度的变化（Kendall τ = 0.46）。
 
@@ -108,11 +122,17 @@ $$
 \mathbb E\big[(p-Y)^2\big]=q\,(1-p)^2+(1-q)\,p^2
 $$
 
-A（$p=1$）：$0.3\times0+0.7\times1=0.70$。B（$p=0$）：$0.3\times1+0=0.30$。C（$p=0.3$）：$0.3\times0.49+0.7\times0.09=0.21$，最好。B 比 A 好看，只因为“掉”本来就少见。要是拿 B 去评测推杯子的机器人策略，它永远不会报“危险”。
+<!-- path:result -->
+
+A（$p=1$）：$0.3\times0+0.7\times1=0.70$。B（$p=0$）：$0.3\times1+0=0.30$。C（$p=0.3$）：$0.3\times0.49+0.7\times0.09=0.21$，最好。
+
+B 比 A 好看，只因为“掉”本来就少见。要是拿 B 去评测推杯子的机器人策略，它永远不会报“危险”。
 
 Odyssey 在 2026-08-10 发布的 [CaliBench](https://odyssey.systems/introducing-calibench) 专门测这件事：它报告六个前沿 image-to-video 模型大多出现 mode collapse，Veo 3.1 在每个种子上都掷出同一个骰子点数。这是厂商发布的基准，Odyssey 自己也做世界模型，结论需要第三方复现。OpenAI 在 Sora 2 发布页（2025-09-30）也说，有用的模拟器要能模拟失败。
 
 ## 每种证据能说明什么
+
+<!-- path:step -->
 
 | 证据类型 | 能说明 | 不能说明 | 例子 |
 | --- | --- | --- | --- |

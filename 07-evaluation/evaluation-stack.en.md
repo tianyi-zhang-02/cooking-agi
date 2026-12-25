@@ -8,7 +8,9 @@ Would a score of 7 tell you what to fix? Perhaps old memory never expired, retri
 
 We will use a fictional assistant with retrieval and memory. Start with [locating failures](#failure-location), then [controlled changes](#controlled-changes). No prior statistics course is needed.
 
-## 1. Trace the request backward {#failure-location}
+## Trace the request backward {#failure-location}
+
+<!-- path:step -->
 
 To debug a wrong answer, find the passage that should have supported it. Did retrieval return it? Did it survive reranking? Was it still in the final context? If retrieval missed it, even a better reranker would have nothing to promote.
 
@@ -30,7 +32,9 @@ One request can have multiple failures. Preserve multiple labels if useful; defi
 
 <span id="2-match-the-check-to-the-question"></span>
 
-## 2. Match the check to the question {#check-methods}
+## Match the check to the question {#check-methods}
+
+<!-- path:step -->
 
 These methods are not ranked from basic to advanced, nor do they have a fixed cost order. An executor can be expensive; a human check can be quick. Choose based on what you need to establish.
 
@@ -44,7 +48,9 @@ These methods are not ranked from basic to advanced, nor do they have a fixed co
 
 If a citation ID does not exist, code already identifies a failure. If it exists but fails to support the claim, semantic inspection is needed. Keeping these checks separate also reveals whether a judge missed an obvious error or encountered genuinely ambiguous evidence.
 
-## 3. How do 100 questions turn 80% into 55%?
+## How do 100 questions turn 80% into 55%? {#3-how-do-100-questions-turn-80-into-55}
+
+<!-- path:step -->
 
 Assume nested success conditions: each stage counts only examples that passed the previous stage.
 
@@ -55,6 +61,8 @@ Assume nested success conditions: each stage counts only examples that passed th
 | Necessary evidence survives context selection | 70 | 87.5% |
 | Key claims are supported | 60 | About 85.7% |
 | The question is also answered completely | 55 | About 91.7% |
+
+<!-- path:result -->
 
 End-to-end success is $55/100$, not the final row’s $55/60$. Here $0.8\times(70/80)\times(60/70)\times(55/60)=0.55$ because the counts are nested; no stage-independence assumption is needed. Multiplying averages measured on unrelated samples has no equivalent interpretation.
 
@@ -72,7 +80,9 @@ Would “Thursday” alone pass? The notice supports the date, but the answer om
 
 If the answer is right but “Thu” takes a long time to appear, [follow the same request through the serving system](../06-systems/runtime-reading/prefill-decode.en.md#event-case).
 
-## 4. What should a judge receive and return?
+## What should a judge receive and return? {#4-what-should-a-judge-receive-and-return}
+
+<!-- path:optional -->
 
 Separate “Is this key claim supported?” from “Does the answer address every requirement?” An answer can be grounded but incomplete, or apparently complete with fabricated details.
 
@@ -93,7 +103,9 @@ This illustrates a response schema, not proof of correctness. Code can verify th
 
 Reference answers can specify necessary facts without enforcing one exact wording. Allow `insufficient`, `tie`, or both-bad outcomes instead of forcing a good winner from bad answers. Swap A/B order to test position sensitivity, and calibrate with human-reviewed examples before scaling. See the [Judge chapter](llm-as-a-judge/README.en.md) for details.
 
-## 5. How do you attribute a component improvement? {#controlled-changes}
+## How do you attribute a component improvement? {#controlled-changes}
+
+<!-- path:step -->
 
 Freeze candidates to test reranking. Freeze context to test generation. Then run the complete system to examine interactions and actual costs. Component experiments locate effects; end-to-end experiments test the assembled design. You need both.
 
@@ -106,7 +118,9 @@ Freeze candidates to test reranking. Freeze context to test generation. Then run
 
 Manually supplying correct evidence is a useful oracle diagnostic: failure even then means retrieval is not the only issue. It is not a deployable system or an overall performance number. Likewise, changing one component may require recalibrating others; fixed-component tests cannot replace final end-to-end evaluation.
 
-## 6. What does a first evaluation round look like?
+## What does a first evaluation round look like? {#6-what-does-a-first-evaluation-round-look-like}
+
+<!-- path:step -->
 
 Build a small set covering ordinary queries, temporal conflicts, unanswerable questions, unauthorized content, truncated evidence, and tasks requiring actual execution. Separate rubric-development examples from final holdouts; do not claim that a small set represents every user.
 

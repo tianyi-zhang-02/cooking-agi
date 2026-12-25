@@ -10,6 +10,8 @@ Prerequisites: [how attention works](../core/multi-head-attention.en.md) and [re
 
 ## Swap the inputs, change the result {#order-example}
 
+<!-- path:step -->
+
 Forget neural networks for a moment. Keep one number. For each new input, halve the old number and add the input:
 
 $$
@@ -35,9 +37,15 @@ Older inputs pass through more factors of $\alpha$. There is a cost: for $0<\alp
 
 ## Why consider positions in ordinary attention? {#unordered-attention}
 
+<!-- path:step -->
+
 Consider attention without positional encoding, a causal mask, or distance bias. Every position uses shared projections, and computation depends only on token content. Under these conditions, permuting the inputs permutes the outputs in exactly the same way; it does not reveal which token originally came first. This is **permutation equivariance**, not a claim that all output positions are identical.
 
-For example, globally averaging `[1, 2, 0]` gives 1 at every position. Swap the first two inputs and the output is still `[1, 1, 1]`. This is a minimal equal-score attention example. Real scores differ, but the simultaneous input/output permutation property still holds under the stated assumptions.
+<!-- path:result -->
+
+For example, globally averaging `[1, 2, 0]` gives 1 at every position. Swap the first two inputs and the output is still `[1, 1, 1]`.
+
+This is a minimal equal-score attention example. Real scores differ, but the simultaneous input/output permutation property still holds under the stated assumptions.
 
 <details markdown="1">
 <summary>The derivation: why does the output follow the permutation?</summary>
@@ -62,6 +70,8 @@ A final mean over positions removes even this permutation: the pooled result is 
 
 ## A causal mask changes the situation {#causal-order}
 
+<!-- path:step -->
+
 A lower-triangular mask lets the first position see only itself and the second see the first two. **Different positions receive different prefixes**, so they are no longer interchangeable in the same way.
 
 Keep only an average over the visible prefix—no projections, residuals, or normalization. Apply this operation twice:
@@ -77,6 +87,8 @@ This establishes only that **causal computation can distinguish order without ad
 
 ## What problem was each paper addressing? {#paper-context}
 
+<!-- path:optional -->
+
 In 2022, NoPos challenged the necessity of common explicit position schemes in causal LMs. It compared learned, sinusoidal, and ALiBi encodings at 125M–1.3B parameters—not today's very-long-context models. Read the setup, position probes, and limitations together. [Paper §3–6, §9](https://arxiv.org/html/2203.16634v2) · [Authors' code and models](https://github.com/adihaviv/NoPos)
 
 In 2025, Kimi Linear also targeted long-sequence computation and KV storage without sacrificing expressivity. Its baselines included full MLA and a Gated DeltaNet hybrid. Separate the reason for mixing layers from the choice to omit RoPE. [Paper §4–5](https://arxiv.org/html/2510.26692v1#S4) · [Official implementation](https://github.com/MoonshotAI/Kimi-Linear)
@@ -84,6 +96,8 @@ In 2025, Kimi Linear also targeted long-sequence computation and KV storage with
 These are different research questions, not a complete account of industry practice in either year. That distinction also helps when reading K3: “no positional encoding” is not a universal upgrade recipe.
 
 ## Kimi K3: order information comes from elsewhere {#kimi-k3}
+
+<!-- path:step -->
 
 According to the Kimi K3 technical report (arXiv v1), K3 interleaves KDA and Gated MLA at 3:1, ending with an extra MLA layer. KDA supplies ordered state updates; MLA omits explicit Q/K positional encoding. Global access remains causal. [Report §2.1](https://arxiv.org/html/2607.24653v1#S2.SS1)
 
@@ -148,11 +162,19 @@ This explains a bound on one intermediate, not whole-kernel stability or measure
 
 ## Why not disable RoPE in an existing checkpoint? {#checkpoint-change}
 
-Because that changes similarities the model learned to use. Take a two-dimensional query and key, both $(1,0)$. Their unrotated dot product is 1; with relative rotation $\pi/2$, it becomes 0. Suppose two candidate keys produce logits `[1, 0]` with positional rotation and `[1, 1]` without it. The first softmax probability changes from approximately 0.731 to 0.5.
+<!-- path:step -->
+
+Because that changes similarities the model learned to use. Take a two-dimensional query and key, both $(1,0)$. Their unrotated dot product is 1; with relative rotation $\pi/2$, it becomes 0.
+
+<!-- path:result -->
+
+Suppose two candidate keys produce logits `[1, 0]` with positional rotation and `[1, 1]` without it. The first softmax probability changes from approximately 0.731 to 0.5.
 
 This changes how each layer reads context, not just the cost of a rotation. Adaptation needs training and evaluation; one successful hybrid design does not validate a configuration-only change to another checkpoint. See [RoPE](position-and-context.en.md) for rotation formulas and pairing conventions.
 
 ## Trade-offs: where does order come from, and where is history stored? {#tradeoffs}
+
+<!-- path:step -->
 
 | Mechanism | What it supplies | Remaining cost or limitation |
 | --- | --- | --- |
@@ -166,6 +188,8 @@ NoPE is not a cache format. Removing positional encoding does not remove every t
 Similarly, MLA's compression projections remain useful without rotation. Changing latent dimensions, head shapes, and cache layout introduces additional variables. Separate those comparisons rather than assigning every difference to “removing positional encoding.”
 
 ## Run the three distinctions {#run-example}
+
+<!-- path:optional -->
 
 The [teaching script](../code/order_without_positions.py) uses only Python's standard library:
 
@@ -186,6 +210,8 @@ The script also supports splitting a sequence into two runs. Passing the first r
 The matrix example uses `channel_delta_step`: one state update, without trainable projections, ShortConv, or a GPU chunked kernel. `content_attention` checks how outputs follow input permutations without a mask. The first two loops take linear time; this naive attention takes quadratic time and is not a performance comparison.
 
 ## What should a real-model evaluation check? {#evaluation}
+
+<!-- path:optional -->
 
 Small calculations explain mechanisms; model experiments establish usefulness. Start with focused comparisons rather than immediately testing the maximum context window:
 

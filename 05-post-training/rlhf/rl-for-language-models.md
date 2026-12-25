@@ -10,6 +10,8 @@
 
 ## 先借用 RL 的几个词 {#rl-vocabulary}
 
+<!-- path:step -->
+
 在 RL 里，agent 处在**状态**（state）$s_t$，按**策略**（policy）$\pi_\theta$ 选一个**动作**（action）$a_t$；环境按转移规律给出下一状态 $s_{t+1}$ 和**奖励**（reward）$r_t$。一次 transition 写成 $(s_t,a_t,r_t,s_{t+1})$，许多步连起来就是一条轨迹（trajectory）：
 
 $$
@@ -19,6 +21,8 @@ $$
 agent 实际看到的是观测（observation），不一定是完整状态；状态、观测、转移和 Bellman 递推的细节见 [MDP 与 Bellman](../deep-rl/mdp-bellman.md)。<span id="policy"></span>Return、value、Q 和 advantage 是为了学习而构造或估计的量，不是环境直接给的反馈，[下一篇](value-and-advantage.md)逐个定义。
 
 ## 映射到语言模型 {#_2}
+
+<!-- path:step -->
 
 语言模型生成一句话，正好可以写成一段序列决策：
 
@@ -39,6 +43,8 @@ token 被接到前缀后，便形成下一个状态。单纯文本生成时，�
 
 ## 用一道小题走一遍 {#worked-episode}
 
+<!-- path:step -->
+
 Prompt 是“2 + 3 =”。模型先生成 `5`，再生成结束符 `<EOS>`；答对得 1 分，这个分数要等回答结束才给。下面的概率都是教学数字：
 
 | 步 $t$ | 状态 $s_t$ | 动作 $a_t$ | $\pi_\theta(a_t\mid s_t)$ | 奖励 $r_t$ |
@@ -55,6 +61,8 @@ $$
 再看奖励。第 0 步选对了 `5`，当场拿到的却是 0；1 分落在最后一步。这 1 分该算到哪一步头上，模型得自己学，这就是[下一篇](value-and-advantage.md)要讲的奖励归因。反过来，若第 0 步采到 `6`，后面怎么结束都只有 0 分：一个靠前的 token 就能决定整段回答的结果。
 
 ## 这个映射在哪里会别扭？ {#where-mapping-strains}
+
+<!-- path:optional -->
 
 | 情况 | 会遇到什么 | 常见处理 |
 | --- | --- | --- |

@@ -12,6 +12,8 @@ The environment need not supply a task reward, but it must still produce new tra
 
 ## Actions on a dataset versus behavior during rollouts {#occupancy}
 
+<!-- path:step -->
+
 BC typically optimizes
 
 $$
@@ -36,6 +38,8 @@ $$
 A fixed-duration experiment can instead specify its own sampling times and weights. Averaging over entire trajectories does not by itself produce samples from the discounted distribution above.
 
 ## Start with two behaviors {#two-behaviors}
+
+<!-- path:step -->
 
 Temporarily reduce the environment to one state, two actions, and one decision. We compare only that decision here, equivalent to setting $\gamma=0$ above. The expert selects A and B with probabilities 0.75 and 0.25; the current policy does the reverse. Define **$D(s,a)$ as the probability of expert origin**: expert label 1, learner label 0.
 
@@ -62,6 +66,8 @@ Where $p=q=0$, any discriminator output gives the same objective. Unequal class 
 
 ## Turning discrimination into a policy reward {#reward}
 
+<!-- path:step -->
+
 With this label convention, the adversarial objective is
 
 $$
@@ -86,11 +92,15 @@ J(z)=u\,r_A+(1-u)r_B,\qquad
 \frac{dJ}{dz}=u(1-u)(r_A-r_B).
 $$
 
+<!-- path:result -->
+
 At $u=0.25$, the derivative is about 0.206, which is positive. This gives the update direction **with the current discriminator fixed**. Once the policy changes, the discriminator must be trained again.
 
 The original GAIL paper uses the opposite convention: $D$ predicts learner origin, and the policy minimizes the cost $\log D$. Either convention works, but labels, loss, and reward must change together. Some implementations choose other discriminator-derived rewards; that is a separate training choice, with different gradients. For example, using the logit $\log D-\log(1-D)$ as the reward (AIRL's form) gives A and B $\log3\approx1.099$ and $-1.099$: twice the gap between the GAIL rewards above, and 0 rather than $\log2$ once the distributions match. [Ghasemipour et al. (2019), §7](https://arxiv.org/html/1911.02256v1#S7) relate the rewards of AIRL, GAIL, and their own FAIRL to the reverse KL, JS, and forward KL divergences.
 
 ## Why this matches distributions {#js}
+
+<!-- path:step -->
 
 Let $m=(d_E+d_\pi)/2$ and substitute the optimal discriminator:
 
@@ -116,6 +126,8 @@ This argument assumes an optimal discriminator and accurately known distribution
 
 ## What changes during a training iteration? {#training-loop}
 
+<!-- path:step -->
+
 <div class="drl-flow" aria-label="One GAIL training iteration">
 <span>Run the policy<br><small>Collect states and actions</small></span><b>→</b><span>Compare with demonstrations<br><small>Update the discriminator</small></span><b>→</b><span>Freeze it to score rollouts<br><small>Update the policy with RL; sample again</small></span>
 </div>
@@ -132,6 +144,8 @@ The original policy update uses TRPO. Changing the optimizer preserves the basic
 
 ## Where apparent progress can mislead {#failure-modes}
 
+<!-- path:optional -->
+
 **The discriminator recognizes the data source.** Expert and learner trajectories may have different padding, camera backgrounds, or termination markers. Accurate classification then supplies little useful behavioral signal. Align preprocessing and test changes that preserve behavior while altering backgrounds or encoding.
 
 **The policy learns to delay termination.** With positive per-step rewards and accumulation that stops at termination, staying alive can earn extra reward. The $\log2$ reward even at distribution matching illustrates why termination matters. A fixed horizon, explicit absorbing states, and termination modeling have different assumptions. Arbitrarily subtracting a constant need not preserve behavior. [DAC (Kostrikov et al., 2018), §4.1–4.2](https://arxiv.org/html/1809.02925v2#S4.SS1) analyze this reward bias: $-\log(1-D)$ is always positive and rewards looping or lingering near expert states, while $\log D$ is always negative and cannot express a reward for staying alive. Their fix learns a reward for absorbing states too.
@@ -141,6 +155,8 @@ The original policy update uses TRPO. Changing the optimizer preserves the basic
 **It works only in the original environment.** Different obstacles, dynamics, or goals may require a different visitation distribution. GAIL learns an imitation signal, not a guaranteed transferable “true reward.” Reward transfer is a separate objective to evaluate, not something established by a discriminator score. [AIRL (Fu et al., 2017)](https://arxiv.org/html/1710.11248v2#S5) targets this problem: rewards that differ only by a shaping term give the same optimal behavior in the original environment but can diverge under new dynamics (§5). It splits the discriminator into a reward term and a shaping term (§6) and tests transfer tasks such as moved maze walls, against directly transferring the GAIL policy (§7.2).
 
 ## Choosing among related methods {#comparison}
+
+<!-- path:optional -->
 
 | Method | Available supervision | Additional requirements | What it does not automatically provide |
 | --- | --- | --- | --- |

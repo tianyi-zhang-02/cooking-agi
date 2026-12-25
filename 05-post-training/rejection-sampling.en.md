@@ -12,6 +12,8 @@ For the training workflow, start with the first two sections and [the record-kee
 
 ## One name, several procedures {#four-uses}
 
+<!-- path:step -->
+
 | Procedure | What is retained? | Are parameters updated? |
 | --- | --- | --- |
 | Classical accept–reject sampling | Candidates accepted with a probability chosen to recover a target distribution | The sampling algorithm itself does not train a model |
@@ -22,6 +24,8 @@ For the training workflow, start with the first two sections and [the record-kee
 [Llama 2 (2023), §3.2.3](https://arxiv.org/html/2307.09288v2) describes generating multiple candidates per prompt, selecting the one with the highest reward score, and fine-tuning on those answers. The [initial DeepSeek-R1 report (2025), §2.3.3](https://arxiv.org/html/2501.12948v1#S2.SS3.SSS3) describes sampling multiple responses per prompt and retaining the correct ones, with additional readability filters. Keeping exactly one reward-model winner is therefore only one possible procedure. Neither pipeline, as described, is the statistical accept–reject algorithm that guarantees an exact target distribution.
 
 ## What does filtered SFT learn? {#filtered-sft}
+
+<!-- path:step -->
 
 The workflow has four steps: fix a generator and sampling configuration; generate candidates; score, filter, and deduplicate them; then run SFT on the retained answers. The updated model can generate a fresh dataset for the next iteration. ReST-EM organizes this loop using expectation–maximization. For that approach and the limits imposed by the verifier, see the frontier draft [Self-improvement: generate, verify, retrain](../11-frontier/self-improvement/generate-verify-train.en.md).
 
@@ -43,6 +47,8 @@ The verifier decides **which demonstrations enter the dataset**. Training then i
 
 ## Filtering changes the distribution {#filter-distribution}
 
+<!-- path:step -->
+
 Fix one prompt. Suppose the generator produces three answer categories with probabilities $q=(0.5,0.3,0.2)$. All answers in the first category pass, half in the second pass, and none in the third pass. Their acceptance probabilities are $a=(1,0.5,0)$.
 
 | Category | Original probability q | Acceptance a | Retained mass q × a |
@@ -51,7 +57,11 @@ Fix one prompt. Suppose the generator produces three answer categories with prob
 | B | 0.30 | 0.50 | 0.15 |
 | C | 0.20 | 0.00 | 0.00 |
 
-The total acceptance rate is 0.65. **Among accepted answers**, A accounts for $0.5/0.65=10/13$, and B for $3/13$. In general:
+<!-- path:result -->
+
+The total acceptance rate is 0.65. **Among accepted answers**, A accounts for $0.5/0.65=10/13$, and B for $3/13$.
+
+In general:
 
 $$
 q_{\rm keep}(y\mid x)
@@ -65,6 +75,8 @@ $$
 This requires $Z(x)>0$. It is a conditional distribution, not a guarantee that filtering produces an ideal answer distribution. False rejections, false acceptances, and solutions the generator rarely produces all affect it. Here $a$ summarizes pass rates within categories; a deterministic verifier assigns each individual answer an acceptance value of 0 or 1. The formula describes per-answer acceptance under a fixed rule. Groupwise selection, deduplication, or retention caps can change the distribution further.
 
 ## Classical rejection sampling needs an envelope {#classical-rejection}
+
+<!-- path:optional -->
 
 Now suppose the aim is to sample from a specified target distribution $p$, rather than merely retain answers that pass a check. Generate from an easier proposal distribution $q$ and accept $y$ with probability $a(y)=p(y)/(M q(y))$. Here $M$ is the envelope constant, unrelated to the supervised-token count in the earlier SFT formula. A finite $M$ must satisfy $p(y)\le Mq(y)$ wherever the target has positive probability. In particular, $q(y)$ cannot be zero where $p(y)>0$. See the derivation in [CMU's Monte Carlo lecture, slide 8](https://www.cs.cmu.edu/~epxing/Class/10708/lectures/lecture16-MC.pdf#page=8).
 
@@ -82,6 +94,10 @@ The method also works when only an unnormalized target density is available, pro
 
 ## Best-of-N can amplify a scoring error {#best-of-n}
 
+<!-- path:step -->
+
+<!-- path:result -->
+
 Return to the original probabilities $(0.5,0.3,0.2)$, but let a scorer rank C > B > A. Draw two independent candidates from this distribution and keep the higher-scoring one. A wins only when both draws are A, with probability $0.5^2=0.25$. C wins whenever it appears, with probability $1-0.8^2=0.36$. The remaining probability, 0.39, is the chance that B wins.
 
 If C is an incorrect answer that fools the scorer, more candidates make it easier to select that error. This is a constructed counterexample, not a model measurement. It shows why selection budgets and scorer quality need to be evaluated together.
@@ -91,6 +107,10 @@ If C is an incorrect answer that fools the scorer, more candidates make it easie
 [Reward Model Overoptimization (2022; ICML 2023, §2.1)](https://proceedings.mlr.press/v202/gao23h.html) studies reinforcement learning and best-of-N in a synthetic setting. A larger reward model serves as the “gold standard” in place of real human preferences. The study motivates checking whether rising proxy scores are accompanied by falling independent quality scores. It does not show that every increase in candidate count is harmful.
 
 ## The prompt mix changes too {#prompt-selection}
+
+<!-- path:step -->
+
+<!-- path:result -->
 
 Suppose easy and hard prompts are equally common. Generate ten answers per prompt, with a per-attempt pass probability of 0.8 for easy prompts and 0.1 for hard ones. Keeping every passing answer yields an expected eight examples per easy prompt but only one per hard prompt. Across many prompts, equal counts of the two prompt types produce close to an 8:1 ratio of training examples.
 
@@ -107,6 +127,8 @@ Compare methods under a fixed budget of generated tokens or elapsed time. Report
 
 ## Keep enough records to investigate failures {#data-records}
 
+<!-- path:step -->
+
 Training may only consume prompts and responses. Debugging needs more context:
 
 | Field | Why keep it? |
@@ -120,6 +142,8 @@ Training may only consume prompts and responses. Debugging needs more context:
 Assign prompts to training and evaluation splits before generating candidates. Do not evaluate solely with the checks used to construct the training data. When the verifier changes, rescore stored candidates while preserving their original records. Executing model-generated code requires isolation and resource limits. The example here only works with finite probability tables; it does not execute generated programs.
 
 ## Check the arithmetic {#worked-code}
+
+<!-- path:optional -->
 
 The [teaching script](code/selection_and_entropy.py) uses only the standard library and checks filtering and best-of-N by enumerating all possible outcomes. It does not call a model or reproduce a paper's training run:
 

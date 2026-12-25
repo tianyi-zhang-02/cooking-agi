@@ -8,7 +8,9 @@
 
 > **之后的版本（截至 2026-10）：** 2026-08-13 [V4-Pro 正式版](https://api-docs.deepseek.com/news/news260813)上线，API 名称不变，并给 V4-Pro 和 V4-Flash 加了 low / high / max 三档推理强度。2026-09-10 发布的 [V4.1-Flash](https://api-docs.deepseek.com/news/news260910) 换成了新的 Causal Encoder–Decoder 结构：据[模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)，它是 552B 主干参数的 MoE，prefill 时每 token 激活 8B、decode 时激活 16B，原生支持图像输入；注意力改用 CSA2，每层固定为 Full、Reindex、Reuse 三种模式之一，模型卡没有提 HCA。9 月的发布说明表示 V4-Flash 将停用，原 API 名暂时转到 V4.1-Flash，`deepseek-v4-pro` 从 9 月 14 日起也会转过去，直到 V4.1-Pro 上线。不过，2026-10-21 核对时，[官方模型表](https://api-docs.deepseek.com/quick_start/pricing/)仍把 `deepseek-v4-pro` 标为 V4-Pro-0813，两份资料并不一致，不能只凭公告断言当前路由。同一张表把 Flash 的推荐名改为 `deepseek-flash`，由 2026-10-17 更新的 [V4.1-Flash-1017](https://api-docs.deepseek.com/news/news261017) 提供；旧名 `deepseek-v4-flash` 仍可调用，也转到这个版本。下面的 CSA / HCA 分析描述的是 V4 权重；比较 API 结果前，还要确认实际服务的模型和版本。
 
-## 1. 两种注意力，各省哪一笔？
+## 两种注意力，各省哪一笔？ {#1}
+
+<!-- path:step -->
 
 [V4 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)介绍 CSA / HCA 混合架构：前者压缩后再稀疏选择，后者更重地压缩、读取压缩后的历史。它们交错安排在不同层，不是每层都先 CSA、再 HCA。两者都保留近处的滑动窗口。
 
@@ -37,7 +39,9 @@
 
 这里的主 attention 使用 shared-KV MQA，不是直接复用 V3 的 MLA 缓存公式。局部条目与压缩条目进入同一个归一化，分母还含可学习的 attention sink；不能分别 softmax 后直接相加。位置处理等细节仍以源码为准。
 
-## 2. 算存储和算读取，要分开
+## 算存储和算读取，要分开 {#2}
+
+<!-- path:step -->
 
 用一个缩小的记账例子想一遍：已处理 1,024 个位置，轻压缩比例 4，重压缩比例 128，稀疏读取 32 个条目，局部窗口 128。`history` 包含当前 query 所在位置；这是处理完该位置之后的账，而不是当前 token 之前的前缀长度。
 
@@ -78,7 +82,9 @@ assert attention_ledger(9, 4, 128, 32, 128)["light_tail"] == 1
 
 算字节数还要区分论文方案和演示代码：报告 §2.3.4 讨论 RoPE 维度用 BF16、其余 KV 维度用 FP8；所读 `inference/model.py` 的演示缓存则以 BF16 保存并模拟量化。条目数不能直接证明实际显存占用。[报告](https://arxiv.org/html/2606.19348v1#S2.SS3.SSS4) · [推理源码](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/inference/model.py)
 
-## 3. 两个容易藏住的错误
+## 两个容易藏住的错误 {#3}
+
+<!-- path:step -->
 
 **未来泄漏。** 用从 0 开始的位置，query 在 8，块宽 4：已经处理 9 个位置，有两个完成条目，不能读取包含 8–11 的完整压缩条目。对 CSA，第二个条目融合了 4–7 和前一块 0–3，不是只含 4–7；重叠不改变完成时间。所读源码按 `(query_position + 1) // block_width` 判断完成数量，因此在位置 7 就可以读取刚完成的第二个条目。测试应覆盖位置 3、4、7、8 等边界；改掉未来 token，不应改变当前位置的输出。当前位置及附近内容还由因果局部窗口保留。
 
@@ -86,7 +92,9 @@ assert attention_ledger(9, 4, 128, 32, 128)["light_tail"] == 1
 
 实测可以同时放单条证据、多条证据、精确数字、相似干扰和无答案样本。测试设计见 [Benchmark 与长上下文测试](../../07-evaluation/benchmark-protocols.md)。
 
-## 4. mHC 约束残差；Muon 改参数更新
+## mHC 约束残差；Muon 改参数更新 {#4-mhc-muon}
+
+<!-- path:step -->
 
 mHC 把残差状态写成多条流，形式为：
 
@@ -104,7 +112,11 @@ B=\begin{bmatrix}0.8&0.2\\0.2&0.8\end{bmatrix},
 \quad BX=\begin{bmatrix}3.6\\8.4\end{bmatrix}.
 $$
 
-两条流混合后，和仍是 12，平方和从 104 变成 83.52。一般地，对非负、行列和都为 1 的固定 $B$，由凸性：
+<!-- path:result -->
+
+两条流混合后，和仍是 12，平方和从 104 变成 83.52。
+
+一般地，对非负、行列和都为 1 的固定 $B$，由凸性：
 
 $$
 \sum_i\left(\sum_j B_{ij}x_j\right)^2
@@ -116,7 +128,9 @@ $$
 
 Muon 则处理参数更新矩阵，属于 optimizer，不是 attention，也不是给残差矩阵做同一个约束。两者都可能关系到稳定性，但修改的位置完全不同。V4 也不是所有参数都用 Muon：embedding、输出 head、RMSNorm，以及 mHC 的静态 bias / gating factors 等仍用 AdamW。[报告 §2.4](https://arxiv.org/html/2606.19348v1#S2.SS4)
 
-## 5. 后训练：先训练专家，再合并能力
+## 后训练：先训练专家，再合并能力 {#5}
+
+<!-- path:step -->
 
 [V4 官方说明](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash)区分领域专家的 SFT / GRPO 与之后的 on-policy distillation。此处“专家”是老师模型，不是 MoE 的某个 FFN expert；OPD 也不是直接平均老师权重。
 
@@ -131,7 +145,9 @@ $$
 
 这里用自然对数，单位为 **nats**，且只算**某个前缀下**的 KL；把方向反过来会得到约 0.223 nats，不是同一个目标。完整训练还要决定前缀从哪里来、哪个老师负责、mask、分母和更新方式。学生生成的前缀与老师生成的前缀，会让训练遇到不同状态；不能换掉数据来源，却还把它叫同一个实验。更详细的训练取舍见[知识蒸馏](../../05-post-training/distillation.md)。
 
-## 6. 如果要复现，先检查什么？
+## 如果要复现，先检查什么？ {#6}
+
+<!-- path:optional -->
 
 | 检查 | 一个小测试 | 失败通常意味着什么 |
 | --- | --- | --- |

@@ -12,6 +12,8 @@ Hardware numbers are mostly for the H100 SXM5; final specifications come from th
 
 ## Two design goals: wait less, or do more at once
 
+<!-- path:step -->
+
 The [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/introduction.html) puts it plainly: a CPU is built to finish a serial sequence of operations as fast as possible and runs a few tens of threads at once; a GPU is built to run thousands of threads in parallel, trading lower single-thread performance for much higher total throughput. So a CPU spends more of its transistors on caching and control logic, and a GPU spends more on compute units. How a CPU shortens the wait of a single thread is covered in [CPU architecture](cpu-architecture.en.md).
 
 | | Latency first (CPU) | Throughput first (GPU) |
@@ -23,6 +25,8 @@ The [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide
 This is a design tendency, not a hard line: CPUs have SIMD vector units too, and GPU threads can branch; the costs are just different.
 
 ## The SM: a GPU is a hundred-odd processors
+
+<!-- path:step -->
 
 In CUDA's hardware model, a GPU is a set of Streaming Multiprocessors (SMs) grouped into GPCs; each SM has its own register file, an on-chip memory that can be split between L1 and shared memory, and compute units ([programming model](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html)). The H100 SXM5 has 132 SMs ([Hopper architecture blog](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)), and each SM contains:
 
@@ -40,6 +44,8 @@ The "four processing blocks, one warp scheduler each" layout is described in the
 On the software side, a kernel launch creates a grid made of thread blocks. **All threads of a block run on the same SM**, which is why they can exchange data through shared memory and synchronize; there is no ordering guarantee between blocks. From compute capability 9.0 there are also thread block clusters: the blocks of a cluster are scheduled onto one GPC and can read and write each other's shared memory. The thread hierarchy in detail is in [CUDA](cuda.en.md#thread-hierarchy).
 
 ## Warps and SIMT: 32 threads share one instruction
+
+<!-- path:step -->
 
 An SM schedules threads in groups of 32, called warps. The [CUDA guide](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#warps-and-simt) calls this SIMT: the threads of a warp execute the same code, but each can take its own branch. When they disagree, the threads not on the current path are masked off and get their turn when the other path runs. This is warp divergence.
 
@@ -59,6 +65,8 @@ The difference between SIMT and SIMD lies in the programming interface. SIMD exp
 
 ## Latency hiding: keep many warps resident
 
+<!-- path:step -->
+
 The CUDA guide explains that each warp's execution context (program counter, registers) stays on chip for the warp's whole lifetime, so switching between warps costs nothing; at every issue cycle a warp scheduler picks one of the ready warps ([hardware multithreading](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html#hardware-multithreading)). If one warp is waiting on memory, another one goes.
 
 A simple model tells you how many warps you need. Suppose each warp repeats two things: issue $W$ independent instructions (taking $W$ issue cycles), then wait $L$ cycles for a memory load. With $N$ warps resident on one scheduler, the fraction of issue slots used is about:
@@ -66,6 +74,8 @@ A simple model tells you how many warps you need. Suppose each warp repeats two 
 $$
 U \approx \min\left(1,\ \frac{N\,W}{W+L}\right).
 $$
+
+<!-- path:result -->
 
 Take $L=300$ and $W=30$ (teaching assumptions, not measured H100 latencies): a warp uses only 30 issue cycles out of every 330, so you need $N\ge 330/30=11$ warps to fill the slots.
 
@@ -90,6 +100,8 @@ This ignores register allocation granularity and shared memory limits; the full 
 The last row helps explain why a kernel can be fast at modest occupancy. High-performance matrix multiply kernels often use many registers per thread, hiding waits through instruction-level parallelism and asynchronous data movement. The CUDA guide likewise describes async copies as a way to overlap movement and compute beyond what warp switching provides ([asynchronous execution](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html#asynchronous-execution-features)). These methods can hide latency, but they cannot exceed the bandwidth limit, which the next section examines.
 
 ## The memory hierarchy: closer is smaller and faster
+
+<!-- path:step -->
 
 Capacities and official bandwidths for each level of the H100 SXM5 (whitepaper V1.04, [Hopper blog](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/), [H100 product page](https://www.nvidia.com/en-us/data-center/h100/), compute capability tables):
 
@@ -120,6 +132,8 @@ Blackwell adds one more level. Fifth-generation Tensor Cores have a dedicated Te
 
 ## Tensor Cores: one instruction, one small matrix multiply-accumulate
 
+<!-- path:step -->
+
 A CUDA core's FMA instruction does one multiply-add. A Tensor Core does a small block at once: $D=A\times B+C$. In the Volta whitepaper, each Tensor Core works on 4×4 matrices and performs 64 FMAs per clock.
 
 ### A 4×4 multiply-accumulate by hand
@@ -136,6 +150,8 @@ Row 1, column 2 of $D$ is the dot product of row 1 of $A$ with column 2 of $B$, 
 $$
 D=AB+C=\begin{bmatrix}2&5&4&4\\2&3&1&2\\4&2&5&1\\3&5&4&3\end{bmatrix}.
 $$
+
+<!-- path:result -->
 
 Each output entry takes 4 multiply-adds, i.e. 4 FMAs; 16 entries take $16\times4=64$ FMAs, exactly one Volta Tensor Core's work per clock. Counting an FMA as 2 FLOPs, this tile is 128 FLOPs.
 
@@ -171,6 +187,8 @@ One `mma.sync` equals 32 of the 4×4×4 tiles above (4,096 / 128). The trend: ea
 
 ## Data types: what each Tensor Core generation added
 
+<!-- path:optional -->
+
 | Format | Sign / exponent / mantissa bits | First Tensor Core support | Notes |
 | --- | --- | --- | --- |
 | FP16 | 1 / 5 / 10 | Volta (V100) | Can accumulate in FP32 |
@@ -187,6 +205,8 @@ The narrower the format, the more it depends on scaling. FP4 E2M1 can only repre
 Work a simplified version by hand (only 4 values; ignore the tensor-level scale and the rounding of the scale itself). The block is $[0.3,-1.2,2.4,3.0]$; its largest magnitude is 3.0, so the scale is $3.0/6=0.5$. Dividing by 0.5 gives $[0.6,-2.4,4.8,6.0]$; rounding to the nearest representable values gives $[0.5,-2,4,6]$; multiplying back gives $[0.25,-1.0,2.0,3.0]$. If a 30 lands in the same block, the scale becomes 5, and 0.3 and −1.2 both round to 0 after dividing by 5: one outlier wipes out the small values of the whole block. The smaller the block, the fewer values one outlier drags down, which is the intuition behind NVFP4 using 16 rather than 32.
 
 ## NVLink and NVSwitch: between cards
+
+<!-- path:step -->
 
 The H100 SXM5 has 18 fourth-generation NVLink links at 25 GB/s per direction each, 900 GB/s in total; its PCIe Gen5 link is 128 GB/s (Hopper blog, H100 product page). NVLink is a point-to-point link; NVSwitch is a switch chip that lets every GPU in a group talk to every other at full NVLink bandwidth. A group of GPUs that can reach each other this way is called an NVLink domain.
 

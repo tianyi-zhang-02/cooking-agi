@@ -8,6 +8,8 @@ A linear layer has a weight matrix and a gradient matrix. AdamW adapts updates u
 
 ## Start with a 2 × 2 example
 
+<!-- path:step -->
+
 Suppose the momentum update is
 
 $$M=\begin{bmatrix}6&0\\0&2\end{bmatrix}.$$
@@ -28,6 +30,8 @@ For $\operatorname{diag}(2,0)$, our reference instead gives $\operatorname{diag}
 
 ## What happens in one update?
 
+<!-- path:step -->
+
 ```text
 loss → gradient matrix → momentum → approximate orthogonalization → scaling → weight update
                                                                                  ↑
@@ -45,6 +49,8 @@ Here $s(m,n)$ depends only on the matrix row and column counts. $\mu$ is momentu
 The [PyTorch Muon documentation](https://docs.pytorch.org/docs/stable/generated/torch.optim.Muon.html) lists these choices separately, including learning-rate adjustments. Record the library version and configuration rather than treating one page's defaults as a universal definition.
 
 ## What does Newton–Schulz approximate?
+
+<!-- path:optional -->
 
 Running SVD every step is expensive. Muon instead uses matrix-multiplication-based Newton–Schulz iterations on the normalized update. Starting with $X_0=M/(\lVert M\rVert_F+\epsilon)$, one family of iterations is
 
@@ -119,6 +125,8 @@ Try `[[1, 1], [0, 1]]`: the result is not the elementwise sign. Near-zero singul
 
 ## Why isn't this just changing an optimizer name?
 
+<!-- path:optional -->
+
 **First, scaling.** For a full-rank $m\times n$ matrix, the idealized $O$ has $\min(m,n)$ singular values equal to 1, so
 
 $$\operatorname{RMS}(O)=\sqrt{\frac{\min(m,n)}{mn}}
@@ -181,6 +189,8 @@ assert not torch.allclose(row_updates, whole_update)
 
 ## What is a meaningful AdamW comparison?
 
+<!-- path:step -->
+
 | Question | Measure | Common mistake |
 | --- | --- | --- |
 | Does it learn faster? | Validation loss at matched data/token budgets; reasonable tuning for both | Tune Muon but leave AdamW at defaults |
@@ -192,6 +202,8 @@ assert not torch.allclose(row_updates, whole_update)
 A practical starting experiment fixes a small model and data order, gives both optimizers the same number of learning-rate/weight-decay trials, and reports repeated-run validation curves, step time, total time, and peak memory. This is an experiment design; **this site has not run it to establish that Muon beats AdamW**.
 
 ## What needs qualification in 2026?
+
+<!-- path:optional -->
 
 - “Embeddings must always use AdamW” is too broad. October 2026's [AF-Muon](https://arxiv.org/abs/2610.01395) studies specialized tied-embedding updates. It is a new design, not permission to apply classical Muon unchanged. Only its abstract and problem setting have been checked here; its experiments have not been reproduced.
 - “Switch to Muon and scale up directly” is too optimistic. The [Kimi K2 report §2.1](https://arxiv.org/abs/2507.20534) (July 2025) found that in a run with 9B activated and 53B total parameters, plain Muon drove the maximum attention logit past 1,000 quickly. Its MuonClip checks each head's maximum logit after every update and, above a threshold τ (100 for K2), shrinks that head's query / key projection weights. K2 used it to pre-train on 15.5T tokens and reports no loss spike. By 2026 Muon is in production-scale training of this kind: the [DeepSeek-V4 model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) also states that it uses Muon (embeddings and some other parameters stay on AdamW; see the [V4 note](../model-families/deepseek-v4.en.md)). At scale, monitor new failure signals such as logit growth.

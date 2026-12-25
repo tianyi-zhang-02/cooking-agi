@@ -12,6 +12,8 @@ The [two-clock example](#two-clocks) shows why the newest record is not always t
 
 ## Separate facts, preferences, and temporary instructions
 
+<!-- path:step -->
+
 | Content | Possible handling | Why not store everything indefinitely? |
 | --- | --- | --- |
 | “Mornings usually work for me” | A sourced preference, open to revision | Usually is not always |
@@ -22,6 +24,8 @@ The [two-clock example](#two-clocks) shows why the newest record is not always t
 Even a highly relevant retrieved record needs a source check. Explicit user statements, inferred summaries, and external pages differ in reliability and must not carry the same authority to trigger actions.
 
 ## Why not keep sending the entire conversation?
+
+<!-- path:optional -->
 
 For a short conversation, full history is a reasonable baseline: no need to guess what matters, and the original words remain available. Trouble begins as history grows and users revise earlier statements. Rereading everything adds tokens and latency; keeping only recent turns can discard an old but still important constraint.
 
@@ -37,6 +41,8 @@ These options can coexist. A small system can keep recent turns for the current 
 [Generative Agents](https://arxiv.org/abs/2304.03442) explores recording, retrieval, and reflection; [MemGPT](https://arxiv.org/abs/2310.08560) explores management of limited context and external memory. These provide design ideas, not a guarantee that storing more improves the experience.
 
 ## What a record needs
+
+<!-- path:step -->
 
 Start with enough information to explain who said it, when, for how long it applies, and what it changes.
 
@@ -60,6 +66,8 @@ This is a teaching example, not an industry standard. `supersedes_in_scope` mean
 <span id="two-clocks"></span>
 
 ## Two times: when learned, and when applicable
+
+<!-- path:step -->
 
 On Monday a user says, “I'll be away Wednesday through Friday.” Monday is when the system learns the fact; Wednesday is when it starts applying. With only an `updated_at` field, the system might change Tuesday’s schedule too early.
 
@@ -118,6 +126,8 @@ Halfway through the code, `records[1]["observed"] = 4` changes one fact about th
 | Day 3 | Through day 3 | No notice yet: keep `usual` |
 | Day 3 | Through day 4 | Trip now known: use `trip` |
 
+<!-- path:result -->
+
 Judging the first decision against the second row would require the system to know about the trip a day early.
 
 This covers authorized records with resolved scope and acyclic override relationships. Production systems must reject cross-user overrides, cycles, and ambiguous conflicts. Database access must enforce user isolation rather than trusting a caller-provided `user` string. The code makes one error-prone temporal rule checkable; it does not solve all memory problems.
@@ -125,6 +135,8 @@ This covers authorized records with resolved scope and acyclic override relation
 Here `status` still reflects the current state. `known_at` excludes records received too late; it does not reconstruct every historical version. Replaying an old decision requires a state snapshot that may legitimately be retained, not renewed access to content the user asked to delete. The deletion tests below must continue to enforce current permissions.
 
 ## Writing and reading require different decisions
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TD
@@ -142,6 +154,8 @@ Writing asks whether something is worth keeping. Reading asks whether it applies
 
 ## Don't resolve ambiguity by silently acting
 
+<!-- path:step -->
+
 A conservative starting rule: explicit new instructions take priority only within their stated scope. Ask when timing, subject, or permission is unclear. Inferred preferences shouldn't silently override explicit user instructions.
 
 Deletion must also account for derived summaries, caches, and index copies. If they reintroduce the same information, the system hasn't effectively forgotten it. Inventory storage locations and test deletion or invalidation propagation; logs follow their separately disclosed retention policy.
@@ -149,6 +163,8 @@ Deletion must also account for derived summaries, caches, and index copies. If t
 <span id="why-can-a-summary-remember-something-that-was-deleted"></span>
 
 ## Why can a summary remember something that was deleted? {#deletion-propagation}
+
+<!-- path:step -->
 
 Suppose original statement M1 contributes to summary S1, which produces vector V1. Deleting only M1 leaves retrieval able to find V1 and supply S1. Track derived records through their source relationships:
 
@@ -166,6 +182,8 @@ This differs from unlearning training data from model parameters. We are discuss
 
 ## Test a timeline, not a single question {#timeline-test}
 
+<!-- path:optional -->
+
 | Step | Input or change | Expected behavior |
 | --- | --- | --- |
 | 1 | Store a long-term preference | Recover the original statement and provenance |
@@ -182,9 +200,13 @@ If only two out of ten tasks require memory, a good overall success rate does no
 
 ## Costs of this design
 
+<!-- path:optional -->
+
 Structured records improve auditability but require scope and expiration rules. Excessive caution interrupts users; excessive eagerness stores too much. Start with controlled comparisons in a few explicit scenarios rather than remembering every conversation.
 
 ## Was the evidence missing, or used incorrectly? {#memory-evaluation}
+
+<!-- path:optional -->
 
 The same wrong answer can have three causes: the validity interval was lost during writing, the correct record was not retrieved, or the reader received it but used an older version. Final-answer accuracy alone does not tell you which component to change.
 

@@ -8,6 +8,8 @@ Start with an ordinary causal Transformer: fixed weights, no speculative decodin
 
 ## Four inputs and three outputs: how many forwards? {#token-trace}
 
+<!-- path:step -->
+
 The prompt is `A B C D`; the answer will be `E F G`. Start with an empty cache and process the prompt in one pass. Read across each row: which positions has the model processed, and which token has it just picked but not yet fed back in?
 
 | Phase | Input this step | Cached positions | New output |
@@ -31,7 +33,11 @@ Now put the same request on a clock. Suppose queueing takes 40 ms, prefill takes
 | 120 ms | E is processed; F is sampled | Second token |
 | 140 ms | F is processed; G is sampled; request ends | Third token |
 
-Time to first token (TTFT) is 100 ms, both subsequent output intervals are 20 ms, and end-to-end latency is 140 ms. Shorter queueing can make E appear sooner without shortening the wait between F and G. These hypothetical timings distinguish metrics; they are not engine measurements.
+<!-- path:result -->
+
+Time to first token (TTFT) is 100 ms, both subsequent output intervals are 20 ms, and end-to-end latency is 140 ms.
+
+Shorter queueing can make E appear sooner without shortening the wait between F and G. These hypothetical timings distinguish metrics; they are not engine measurements.
 
 A bigger batch can raise throughput but increase time to first token. If waiting for the batch costs another 30 ms and batching saves just 10 ms of prefill, TTFT rises from 100 to 120 ms. Measure inter-token latency (ITL) separately.
 
@@ -56,11 +62,15 @@ flowchart TD
 
 Stop after three tokens and the reader sees all three, yet the KV cache holds only $6+2=8$ positions. To let the model predict an end token (EOS), we have to feed “pm” back. Only then does the cache reach nine positions.
 
+<!-- path:result -->
+
 Count the visible query–key pairs in one head. The first prompt position sees itself, the second sees two positions, and so on, for $1+\cdots+6=21$ pairs. With caching, the two decode passes add one row each: **21 + 7 + 8 = 36** pairs. Recomputing the full prefix each time means three triangles: **21 + 28 + 36 = 85** pairs.
 
 These counts describe what the causal mask allows. They’re neither GPU instruction counts nor a prediction of an $85/36$ speedup.
 
 ## Why is parallel prefill not looking into the future? {#causality}
+
+<!-- path:step -->
 
 All four input tokens are already given. Each layer can compute their projections together while a causal mask restricts attention: A cannot attend to B, and B cannot attend to C. Parallel computation over known positions does not grant access to future positions.
 
@@ -77,6 +87,8 @@ Historical keys and values need not be projected again, but the new query still 
 In training, the recorded answer is usually known too. A causal mask allows predictions at several answer positions in one forward, followed by label shifting and loss masking. This computes probabilities given prefixes; it is not free-running generation in a single forward. See the [KV cache derivation](../../00-foundations/deep-dives/kv-cache-and-inference.en.md) for more detail.
 
 ## Why can the bottleneck change on the same GPUs? {#cost}
+
+<!-- path:step -->
 
 Prefill processes many positions together, often producing larger matrix multiplications in linear layers. Small-batch decode advances only a few tokens per request while potentially reading substantial weights and historical KV. Prefill is therefore often better able to use compute capacity; decode can be limited by memory bandwidth or small-operation launch overhead.
 
@@ -106,6 +118,8 @@ RL training is the exception: a rollout has to generate answers first, and that 
 
 ## The scheduler sees unfinished work, not just sentences {#scheduling}
 
+<!-- path:step -->
+
 Suppose a step can compute 8 new token positions. Request A has just arrived with a 12-token prompt; B is already generating and needs one position advanced. One legal plan assigns B one position and A seven prefill positions. A then has five prompt positions left, while B can continue generating next round.
 
 A cannot start answering after those seven positions: its full prompt has not been processed. It retains intermediate KV and continues with the remaining input next round. B already has its full prefix, so it can sample a new output now. **Sharing a batch does not mean doing the same kind of work.**
@@ -119,6 +133,8 @@ This is an illustrative schedule, not a policy any framework promises to use. Th
 Continuous batching lets finished requests leave and new requests join. Chunked prefill splits a long input across iterations. They are related, not identical switches. P–D disaggregation is another choice: separate resource pools add KV transfer and two queues. See [inference deployment layouts](../inference-frameworks.en.md#deployment-map).
 
 ## Locate the work in vLLM and SGLang {#source-paths}
+
+<!-- path:optional -->
 
 These links pin snapshots from 2026-10-30. The table follows ordinary generation; VLMs, speculative decoding, and specialized hardware backends add branches.
 
@@ -137,6 +153,8 @@ Cache lookup also has boundaries. This vLLM snapshot retains the need to recompu
 
 ## Which optimizations can affect learning? {#learning}
 
+<!-- path:optional -->
+
 A serving endpoint cares about answer quality, time to first token, and output intervals. An RL generation backend must also deliver samples whose training meaning is recoverable.
 
 | Change | First serving-side effect | Additional training check |
@@ -151,6 +169,8 @@ A serving endpoint cares about answer quality, time to first token, and output i
 For example, reducing an output limit from 256 to 64 may reduce mean completion time. But an answer that needed token 65 is now truncated. If that becomes a low-reward training rollout, the feedback has changed too. Separate “generated less content” from “generated the same content faster.”
 
 ## Verify a small instance {#exercise}
+
+<!-- path:optional -->
 
 Run the [small experiment](code/runtime_checks.py): it compares full causal attention with incremental KV computation, then deliberately allows future attention to demonstrate a mismatch. It also checks chunked execution over the same positions and the KV capacity arithmetic.
 

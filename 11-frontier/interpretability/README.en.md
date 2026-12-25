@@ -12,6 +12,8 @@ As of October 2026, these tools can test local explanations for some models and 
 
 ## What it asks: the step beyond behavioural evaluation
 
+<!-- path:step -->
+
 Behavioural evaluation asks "on these inputs, is the output right?". Interpretability asks "which intermediate quantity inside the model produced this output, and if I change it, does the output change as predicted?".
 
 An example. Two models both complete "Fact: the capital of the state containing Dallas is" with Austin. One may first work out Texas internally and then go from Texas to Austin; the other may simply have memorised the pairing of Dallas and Austin. Accuracy is identical, and a behavioural evaluation cannot tell them apart. In Claude 3.5 Haiku, Anthropic found both: a two-step path through "Texas" features, plus a shortcut edge from Dallas straight to "say Austin"; suppressing the "Dallas" features weakened the "Texas" features and what lies downstream of them ([Lindsey et al., March 2025](https://transformer-circuits.pub/2025/attribution-graphs/biology.html)). With a new set of cities, or when the model believes it is being tested, this kind of difference can start to matter.
@@ -32,6 +34,8 @@ The world-models series note [Do they actually understand the world?](../world-m
 
 ## The main tools
 
+<!-- path:step -->
+
 | Tool | What it does | Evidence it gives | Main pitfall | Note |
 | --- | --- | --- | --- | --- |
 | Linear probe | Trains a linear classifier on frozen activations | The information can be read out | The probe may have learned the task itself; readable does not mean used | Note 1 |
@@ -43,6 +47,8 @@ The world-models series note [Do they actually understand the world?](../world-m
 | Natural-language readouts | Have a model translate activations into text | Hypotheses you can read directly | Can invent details; cannot say which part of the activation an explanation rests on | Notes 2 and 3 |
 
 ## A timeline
+
+<!-- path:optional -->
 
 - **2020-03** [Zoom In](https://distill.pub/2020/circuits/zoom-in/) (Olah et al., Distill): proposes describing networks in terms of "features" and "circuits", in vision models.
 - **2021-12** [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html) (Anthropic): writes a Transformer as layers reading from and writing to the residual stream, and finds induction heads in two-layer attention-only models.
@@ -60,12 +66,16 @@ The world-models series note [Do they actually understand the world?](../world-m
 
 ## As of October 2026
 
+<!-- path:step -->
+
 - **Interpretability has entered labs' pre-deployment audits, but the evidence is mostly lab-reported case studies.** The Sonnet 4.5 system card (Anthropic, September 2025) reports that after inhibiting several directions related to "this is a test", on 100 synthetic honeypot prompts the model said out loud that it was being tested less often, and misaligned actions rose from zero to at most 8–9%. The NLA paper (Anthropic, 2026-05-07) says that in the pre-deployment audit of Claude Opus 4.6, NLAs helped surface cases where the model believed it was being tested without saying so.
 - **SAEs have lost standing and simple baselines have gained it.** The Google DeepMind team deprioritised fundamental SAE research in March 2025 and in December 2025 argued for trying simple methods first (prompting, steering, probing) and adding complexity only when they fall short; [AxBench](https://arxiv.org/abs/2501.17148) (January 2025) found that on steering, prompting beats every representation-based method. In 2026 there are still preprints defending SAEs ([Jørgensen & Hansen, May 2026](https://arxiv.org/abs/2605.31183)).
 - **There are more open tools.** Gemma Scope 2 covers every Gemma 3 size from 270M to 27B; Google DeepMind self-reports storing about 110 PB of data and training over 1 trillion parameters. circuit-tracer plus Neuronpedia let outside researchers draw attribution graphs on open models.
 - **The new kind of readout is "translate it into text".** NLA-style methods explain activations in natural language. They are easy to read, but the authors themselves list limitations: confabulation, no mechanistic grounding, and high training and inference cost.
 
 ## What has settled and what is still moving
+
+<!-- path:step -->
 
 Each cell corresponds to a dated public record; the "what to watch" column describes which result would change the assessment, not a prediction that it will happen.
 

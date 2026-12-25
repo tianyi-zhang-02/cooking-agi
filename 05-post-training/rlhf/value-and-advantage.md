@@ -6,6 +6,8 @@
 
 ## Reward、Return 和奖励归因
 
+<!-- path:step -->
+
 **Reward** $r_t$ 是某一步拿到的即时反馈；**Return** $G_t$ 是从这一步开始的累计未来奖励：
 
 $$G_t=r_t+\gamma r_{t+1}+\gamma^2r_{t+2}+\cdots.$$
@@ -13,6 +15,8 @@ $$G_t=r_t+\gamma r_{t+1}+\gamma^2r_{t+2}+\cdots.$$
 在经典偏好 RLHF 中，主要奖励经常等完整回答结束才由 Reward Model 给出。因此前面每一枚 token 都要共同为最后的分数负责：低分究竟是开头方向错了，还是中途出现事实错误？这就是 **credit assignment**（奖励归因）问题。实现里也常把逐 token 的 KL 惩罚当作较密集的 shaping reward，但它不等于人类偏好本身。
 
 ## Value、Q 和 Advantage
+
+<!-- path:step -->
 
 Critic 不负责评判完整回答好不好。它要估的是：从当前前缀接着生成，预计还能拿到多少累计回报：
 
@@ -30,6 +34,8 @@ $$A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s).$$
 
 ## 算一条三 token 回答 {#worked-returns}
 
+<!-- path:step -->
+
 把这些定义放到一条具体回答上。回答有 3 个 token，$\gamma=1$。Reward Model 只在结尾给 1 分；每个 token 另有一笔 −0.1 的 KL shaping。Critic 对 3 个前缀的估值是 `[0.5, 0.6, 0.8]`，回答结束后没有后续回报。数字都是教学假设。
 
 | 位置 $t$ | $r_t$ | $G_t$（从这里往后加） | $V(s_t)$ | $G_t-V(s_t)$ |
@@ -38,9 +44,13 @@ $$A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s).$$
 | 1 | −0.1 | 0.8 | 0.6 | +0.2 |
 | 2 | −0.1 + 1 = 0.9 | 0.9 | 0.8 | +0.1 |
 
+<!-- path:result -->
+
 $G_t$ 从后往前算最方便：$G_2=0.9$，$G_1=-0.1+0.9=0.8$，$G_0=-0.1+0.8=0.7$。三个位置的 advantage 都为正，说明这条回答在每个前缀上都比 Critic 的预期好一点；最后一步的预期已经很高（0.8），所以只多出 0.1。Critic 估得不准，这一列也会跟着偏；下面的 TD 和 GAE 处理的就是这种取舍。
 
 ## Bellman equation：更新的是 value，不是 reward
+
+<!-- path:step -->
 
 Bellman equation 把长期价值写成一步递归：
 
@@ -67,6 +77,8 @@ y_t=r_t+\gamma V_\psi(s_{t+1}),
 $$
 
 $\delta_t$ 是 **temporal-difference error**（时序差分误差）：新观察到的“一步 reward 加未来估值”与旧估值相差多少。Monte Carlo 直接使用完整 $G_t$，偏差低但方差高；TD 会 bootstrap，方差低但引入 value approximation bias。PPO 常用 GAE 在两者之间调节。
+
+<!-- path:result -->
 
 沿用上面那条回答：$\delta_0=-0.1+0.6-0.5=0$，$\delta_1=-0.1+0.8-0.6=0.1$，$\delta_2=0.9+0-0.8=0.1$。三项相加是 0.2，正好等于 $G_0-V(s_0)$：$\gamma=1$ 时，中间的估值逐项抵消。只拿 $\delta_t$ 当 advantage，是 GAE 取 $\lambda=0$ 的一端；把后面的 $\delta$ 全部加起来，是 $\lambda=1$ 的一端，也就是上表的 Monte Carlo 优势。
 

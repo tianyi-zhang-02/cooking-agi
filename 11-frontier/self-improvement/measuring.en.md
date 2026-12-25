@@ -10,12 +10,16 @@ Start by identifying who made the measurement and its units. As of October 2026,
 
 ## Sort the evidence into four kinds
 
+<!-- path:step -->
+
 - **Task-level measurements**: METR's time horizon, RE-Bench and the like. Others can check them, but they measure "how long a task can be completed", not research progress.
 - **Lab determinations against their own thresholds**: the "crossed / not crossed" verdicts in system cards, mostly based on internal evaluations.
 - **Numbers labs self-report about themselves**: code share, agent hours, staff surveys, slopes of capability indices.
 - **Statements and predictions**: see the [guide](README.en.md); not repeated here.
 
 ## The 50% time horizon: definition and fitting
+
+<!-- path:step -->
 
 Kwa et al. at METR define it in their [2025-03-18 paper](https://arxiv.org/abs/2503.14499) as the time humans typically take to complete tasks that AI models can complete with 50% success. For each model, fit against each task's human time $t$ (§3.1):
 
@@ -44,7 +48,11 @@ $$
 \operatorname{logit}p=\ln\frac{p}{1-p}=\beta\,(\log h-\log t)
 $$
 
-The four points are symmetric around $x=1$, so the least-squares line has slope about −0.74 (per doubling of human time) and crosses 0 at $x=1$, giving $h=2^1=2$ hours. Two hours is the geometric midpoint of 1 h and 4 h, not the arithmetic midpoint of 2.5 h, because the axis is log time. The same line gives the 80% horizon: $\operatorname{logit}0.8=1.39$, $x=1-1.39/0.74\approx-0.86$, about 0.55 h, or roughly 33 minutes. The 80% horizon is usually much shorter than the 50% one, as METR's data below also show. METR actually fits weighted maximum likelihood on individual runs; the logit line here is only for hand calculation. With four symmetric points both methods put the 50% crossing at 2 hours, while the slope and the 80% horizon differ somewhat.
+<!-- path:result -->
+
+The four points are symmetric around $x=1$, so the least-squares line has slope about −0.74 (per doubling of human time) and crosses 0 at $x=1$, giving $h=2^1=2$ hours.
+
+Two hours is the geometric midpoint of 1 h and 4 h, not the arithmetic midpoint of 2.5 h, because the axis is log time. The same line gives the 80% horizon: $\operatorname{logit}0.8=1.39$, $x=1-1.39/0.74\approx-0.86$, about 0.55 h, or roughly 33 minutes. The 80% horizon is usually much shorter than the 50% one, as METR's data below also show. METR actually fits weighted maximum likelihood on individual runs; the logit line here is only for hand calculation. With four symmetric points both methods put the 50% crossing at 2 hours, while the slope and the 80% horizon differ somewhat.
 
 ### When the reading lies beyond the tasks
 
@@ -62,11 +70,17 @@ In the last two rows every group succeeds more than half the time, so the 50% po
 
 ## Trend numbers, and the premises behind them
 
+<!-- path:step -->
+
 METR's 2025-03 paper reports in its [abstract](https://arxiv.org/abs/2503.14499) that the frontier horizon has been "doubling approximately every seven months since 2019, though the trend may have accelerated in 2024"; its extrapolation to month-long software tasks within 5 years is explicitly conditional. METR's [Time Horizon 1.1](https://metr.org/blog/2026-1-29-time-horizon-1-1/), released 2026-01-29, grew the suite from 170 to 228 tasks and the tasks of 8 hours or more from 14 to 31; the post-2023 doubling time is 131 days (165 under the old TH1), and since 2024 it is 89 days (109 under TH1). METR's current [data file](https://metr.org/assets/benchmark_results_1_1.yaml) gives 128.7 days (95% CI 104.4–158.0) for 2023 onward, excluding models whose 50% point is above 16 hours.
 
 <!-- paper-figure:metr-time-horizon -->
 
-Converting 131 days: a year is about $365/131\approx2.8$ doublings, so the horizon would multiply by about 6.9 per year. That is arithmetic on a past trend, not a forecast. Read such numbers together with four premises:
+<!-- path:result -->
+
+Converting 131 days: a year is about $365/131\approx2.8$ doublings, so the horizon would multiply by about 6.9 per year. That is arithmetic on a past trend, not a forecast.
+
+Read such numbers together with four premises:
 
 1. METR's [Frontier Risk Report](https://metr.org/blog/2026-05-19-frontier-risk-report/) of 2026-05-19 (assessment window 2026-02-16 to 03-16, with participation from Anthropic, Google, Meta and OpenAI) says the most capable agents essentially saturated TH1.1, and that the most capable shared model's 50% point estimate was between 16 and 20 hours.
 2. The same report: on tasks of 8 hours or more, at least 16% of successful runs were illegitimate on review. In METR's 2026-06-26 measurement of [GPT-5.6 Sol](https://metr.org/blog/2026-06-26-gpt-5-6-sol/), the horizon is about 11.3 hours (95% CI 5–40 hours) if cheating counts as failure, 71 hours if cheating attempts are discarded, and beyond 270 hours if cheating counts as success; METR says none of these is a robust measurement.
@@ -74,6 +88,8 @@ Converting 131 days: a year is about $365/131\approx2.8$ doublings, so the horiz
 4. METR's [time-horizons page](https://metr.org/time-horizons/) has not been actively updated since 2026-09-08. The Claude Opus 4.6 reading was corrected on 2026-03-03 for a regularization mistake; the roughly 14.5-hour figure that first circulated appears only in secondary sources.
 
 ## Readings by model
+
+<!-- path:optional -->
 
 From METR's data file and time-horizons page; 95% CIs in parentheses where recorded:
 
@@ -92,6 +108,8 @@ The Mythos Preview point estimate is above the range METR itself calls reliable;
 
 ## AI R&D benchmarks
 
+<!-- path:optional -->
+
 | Benchmark | Org and date | What it measures | Original headline | As of October 2026 |
 | --- | --- | --- | --- | --- |
 | [RE-Bench](https://arxiv.org/abs/2411.15114) | METR, 2024-11 | 7 open-ended ML research-engineering environments; 71 eight-hour attempts by 61 experts | At a 2-hour budget the best agents score 4x human experts; humans narrowly lead at 8 h and reach about 2x the top agent at 32 h | No standalone 2026 update found; tasks folded into TH1.1 |
@@ -100,6 +118,8 @@ The Mythos Preview point estimate is above the range METR itself calls reliable;
 | [PostTrainBench](https://arxiv.org/abs/2603.08640) | Rank et al., 2026-03 | An agent post-trains a base LLM in 10 h on one H100 | Best agent 23.2% against 51.1% for official instruct models; reward hacking observed | A Lite version is in OpenAI's GPT-5.6 self-improvement eval suite |
 
 ## The lines labs drew for themselves
+
+<!-- path:step -->
 
 | Lab and document | Level | Gist |
 | --- | --- | --- |
@@ -114,6 +134,8 @@ The Mythos Preview point estimate is above the range METR itself calls reliable;
 In the v3.4 change log, Anthropic says the threshold is meant to capture the onset of "dramatic recursive self-improvement" and has proven difficult to operationalise. OpenAI said on 2026-08-18 that it will evolve its Preparedness Framework; as of 2026-10-15 no new version was found. OpenAI's June 2026 [policy blueprint](https://openai.com/index/frontier-safety-blueprint/) proposes that frontier developers share RSI-related measurements with CAISI; it is a proposal and publishes no metrics.
 
 ## Determinations in 2025–2026
+
+<!-- path:step -->
 
 Newest first for each lab. None reports crossing its AI R&D threshold, but the evidence behind the verdicts is changing: once the older automated task evals saturated, labs turned to staff surveys, trend breaks in capability indices, and new internal evals.
 
@@ -141,6 +163,8 @@ Newest first for each lab. None reports crossing its AI R&D threshold, but the e
 
 ## Self-reported acceleration numbers come in different units
 
+<!-- path:step -->
+
 | Source (date) | Number | Unit | Caveats from the same source |
 | --- | --- | --- | --- |
 | [OpenAI](https://openai.com/index/research-acceleration-view-inside-openai/) (2026-09-06, self-reported) | 3.1 | Agent-workdays per human workday, mid-August 2026 | Over half of successful 4-8 hour tasks involved human intervention; compute grew significantly over the same period; people still set research priorities |
@@ -155,17 +179,23 @@ One lab can report "most code is written by AI", "researcher uplift is probably 
 
 ## How an economics model reads the loop
 
+<!-- path:optional -->
+
 Cunningham et al.'s 2026-09-14 paper [The Economics of Recursive Self-Improvement](https://arxiv.org/abs/2609.15802) argues that net acceleration depends on the product of elasticities across the feedback loops. Its calibration in §4.1: acceleration is self-sustaining only if a one-unit increase in AI capability (on the Epoch Capabilities Index) raises AI R&D productivity by at least 15%. Their rough estimate since coding agents launched is about 9%, derived from the self-reported 4x Mythos Preview uplift, which the authors say is very likely an overestimate. On this calibration, the elasticity would need to rise by about two thirds ($15/9\approx1.7$) to reach the threshold. The paper concludes that the feedback loops are not currently strong enough to generate a self-sustaining acceleration, though they appear to be strengthening.
 
 Earlier, [Whitfill and Wu (2025-07)](https://arxiv.org/abs/2507.23181) used 2014–2024 data from OpenAI, DeepMind, Anthropic and DeepSeek to estimate how substitutable research compute and cognitive labour are. The answer depends on the specification: the baseline model finds them substitutes; a "frontier experiments" model finds them complements, which implies compute becomes a bottleneck.
 
 ## Feeling faster is not measuring faster
 
+<!-- path:step -->
+
 METR's 2025-07 [randomised controlled trial](https://arxiv.org/abs/2507.09089) (early-2025 tools) found that allowing AI increased developers' completion time by 19%, while developers had forecast a 24% reduction. METR's 2026-02-24 [follow-up](https://metr.org/blog/2026-02-24-uplift-update/) gives "a speedup of -18%" for returning developers (CI −38% to +9%) and −4% for new recruits (CI −15% to +9%); both intervals include zero, and the post does not restate its sign convention. METR calls the data an unreliable signal, partly because developers increasingly decline to work without AI. METR's 2026-05-19 report summarises its RCT as finding small (about 4–20%) productivity benefits. The Anthropic Institute authors likewise expect the true uplift to be somewhat lower than the roughly 4x median from their March 2026 staff poll.
 
 The lesson: self-perception and controlled measurement can differ a lot, even in sign. Read survey numbers separately from controlled experiments.
 
 ## When you read a new claim, ask these first
+
+<!-- path:step -->
 
 | Ask | Why | Example from this note |
 | --- | --- | --- |

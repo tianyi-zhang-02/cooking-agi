@@ -12,11 +12,15 @@
 
 ## CPU 发起，GPU 执行 {#host-device}
 
+<!-- path:step -->
+
 CUDA 把系统分成两边：CPU 和它的内存叫 host，GPU 和它的显存叫 device。程序总是从 CPU 开始运行。host 代码负责分配显存、在两边之间拷数据、启动 GPU 上的函数，再等结果。在 GPU 上执行、由 host 启动的函数叫 kernel，启动这个动作叫 launch（[Guide §1.2.1](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#heterogeneous-systems)）。
 
 Launch 对 CPU 是**异步**的：`kernel<<<...>>>(...)` 返回时，kernel 可能还没开始跑（[Guide §2.1.2](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html#launching-kernels)）。所以不先同步就计时，量到的可能只是把任务放进队列的时间。PyTorch 训练循环里的同步与计时问题，见[训练循环](../00-foundations/pytorch/training-loop.md)。
 
 ## 线程怎样分组：thread、warp、block、grid {#thread-hierarchy}
+
+<!-- path:step -->
 
 一次 launch 创建一个 grid；grid 由许多同样大小的 thread block 组成，block 里是 thread。执行时，block 内每 32 个线程编成一个 warp，一起执行同一条指令（SIMT）。
 
@@ -39,6 +43,8 @@ $$
 取 $n=1000$ 个元素、每个 block 256 个线程，需要 $\lceil 1000/256\rceil=4$ 个 block，一共 1024 个线程。第 3 个 block（$b=2$）里 $t=5$ 的线程负责 $2\times256+5=517$。最后一个 block 覆盖 768–1023，其中 1000–1023 这 24 个线程越界，要靠 `if (i < n)` 跳过；它们恰好都在这个 block 最后一个 warp（992–1023）里，所以这个 warp 只有 8 条 lane 在干活。Block 大小取 32 的倍数，就是为了不在每个 block 末尾留下半空的 warp（[Guide §1.2.2.2](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#warps-and-simt)）。
 
 ## 一个完整的 vector add {#vector-add}
+
+<!-- path:step -->
 
 下面是可以单独编译的最小程序（`nvcc vec_add.cu -o vec_add`），结构与 Guide [§2.1.3](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html#explicit-memory-management) 的显式内存管理示例一致。本页没有在 GPU 上编译运行它。
 
@@ -110,6 +116,8 @@ int main() {
 
 ## 内存：先分清放在哪里、谁能看见 {#memory-spaces}
 
+<!-- path:step -->
+
 | 内存 | 谁能访问 | 存活多久 | 物理位置 | H100 SXM5 上的量 |
 | --- | --- | --- | --- | --- |
 | register | 单个 thread | kernel 运行期间 | SM 内 | 每 SM 64K 个 32-bit 寄存器（256 KB），每线程最多 255 个 |
@@ -126,6 +134,8 @@ int main() {
 
 ## Coalescing：一个 warp 一次读多少字节 {#coalescing}
 
+<!-- path:step -->
+
 Global memory 以 **32 字节**为单位传输。一个 warp 执行同一条 load 时，硬件把 32 个线程的地址合并（coalesce），需要几个 32 字节段，就发几个 transaction（compute capability 6.0 及以上，见 [BPG §10.2.1](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#coalesced-access-to-global-memory) 和 [Guide §2.3.4.1](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#coalesced-global-memory-access)）。下表假设每个线程读一个元素，数组起点按 32 字节对齐（`cudaMalloc` 至少保证 256 字节对齐）：
 
 | 访问方式 | 32 个线程读到的字节偏移 | 32 字节段数 | 实际搬运 | 用上的比例 |
@@ -136,11 +146,17 @@ Global memory 以 **32 字节**为单位传输。一个 warp 执行同一条 loa
 | float32，stride 32 | 0, 128, …, 3968 | 32 | 1024 B | 12.5% |
 | BF16，stride 1 | 0, 2, …, 62 | 2 | 64 B | 100% |
 
-Stride 32 时，相邻线程相隔 128 字节，每个线程独占一个 32 字节段：搬了 1024 字节，只用上 128 字节。按列去读一个行优先（row-major）、每行至少 32 个 float 的矩阵，就是这种情况；Guide 的[矩阵转置例子](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#matrix-transpose-example-using-global-memory)里，未优化版本的写入正是如此。
+<!-- path:result -->
+
+Stride 32 时，相邻线程相隔 128 字节，每个线程独占一个 32 字节段：搬了 1024 字节，只用上 128 字节。
+
+按列去读一个行优先（row-major）、每行至少 32 个 float 的矩阵，就是这种情况；Guide 的[矩阵转置例子](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#matrix-transpose-example-using-global-memory)里，未优化版本的写入正是如此。
 
 Coalescing 不要求“第 k 个线程读第 k 个元素”。只要一个 warp 的地址落在尽量少的 32 字节段里，段内顺序打乱也还是 4 个 transaction（BPG）。另外，表里数的是 transaction，不是耗时：相邻 warp 可能复用 cache 里多拉进来的数据。BPG 在 V100 上测“起点错开”的拷贝，带宽降到不错开时的约 9/10，而不是按 4/5 推算的那么低。
 
 ## Shared memory tiling：同一份数据别从 global 读很多遍 {#tiling}
+
+<!-- path:step -->
 
 矩阵乘 $C=AB$，三个矩阵都是 $n\times n$。最直接的 kernel 让每个线程算一个 $C_{ij}$：读 $A$ 的第 $i$ 行和 $B$ 的第 $j$ 列，各 $n$ 个元素。
 
@@ -155,7 +171,11 @@ Coalescing 不要求“第 k 个线程读第 k 个元素”。只要一个 warp 
 
 <!-- widget:step-tiling-reads -->
 
-一般地，分块把 global 读取从 $2n^3$ 降到 $2n^3/T$：每个元素被读的次数从 $n$ 遍降到 $n/T$ 遍。$n=4096$、$T=32$、FP32 时，不分块要发出约 $1.37\times10^{11}$ 次读取（约 550 GB），分块后约 $4.3\times10^{9}$ 次（约 17 GB），而三个矩阵本身只有约 0.2 GB。
+一般地，分块把 global 读取从 $2n^3$ 降到 $2n^3/T$：每个元素被读的次数从 $n$ 遍降到 $n/T$ 遍。
+
+<!-- path:result -->
+
+$n=4096$、$T=32$、FP32 时，不分块要发出约 $1.37\times10^{11}$ 次读取（约 550 GB），分块后约 $4.3\times10^{9}$ 次（约 17 GB），而三个矩阵本身只有约 0.2 GB。
 
 ```cpp
 #define TILE 32
@@ -185,6 +205,8 @@ BPG 用同样的思路优化 $C=AB$（[§10.2.3.2](https://docs.nvidia.com/cuda/
 真正的 GEMM 库会继续分层：block 级的 tile 放 shared memory，warp 级的 tile 放寄存器，最内层交给 Tensor Core 的 MMA 指令，并把下一块的搬运藏到当前块的计算后面（[CUTLASS 的 GEMM 层次说明](https://github.com/NVIDIA/cutlass/blob/main/media/docs/cpp/efficient_gemm.md)）。FlashAttention 把同样的分块思想用到 attention 上，再配合 online softmax，见 [FlashAttention 和 PagedAttention](../00-foundations/deep-dives/attention-kernels.md)。
 
 ## Occupancy：一个 SM 上同时能放几个 warp {#occupancy}
+
+<!-- path:step -->
 
 一个 warp 等 global memory 的数据时，SM 可以切换去执行别的 warp。同时驻留的 warp 越多，越有机会把等待藏起来；这套延迟隐藏的硬件原理见 [GPU 架构](gpu-architecture.md)。**Occupancy = SM 上活跃的 warp 数 ÷ 这个 SM 最多能驻留的 warp 数**（[Guide §2.3.7](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#kernel-launch-and-occupancy)）。
 
@@ -237,6 +259,8 @@ Occupancy 不是越高越好。BPG 写明，超过某个点后提高 occupancy �
 
 ## Streams：让拷贝和计算重叠 {#streams}
 
+<!-- path:optional -->
+
 Stream 是一条按顺序执行的工作队列：同一个 stream 里的拷贝和 kernel 依次完成，不同 stream 之间可以交错，甚至同时进行（[Guide §2.5.2](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html#cuda-streams)）。要让 host 与 device 之间的拷贝真正和 kernel 重叠，需要同时满足：host 缓冲区是 pinned 内存；用 `cudaMemcpyAsync`；拷贝和 kernel 放在不同的非默认 stream 里。条件来自 [BPG §10.1.2](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#asynchronous-and-overlapping-transfers-with-computation)。用普通的 pageable 内存时，`cudaMemcpyAsync` 仍然正确，但会退化成同步行为，不再与别的工作重叠（[Guide §2.5.2.3](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html#launching-memory-transfers-in-cuda-streams)）。
 
 BPG 的分段写法是把数据切成 `nStreams` 段，每段的“拷贝 → 计算”放进自己的 stream。下面假设 `h_x` 是 pinned 内存，`stream[]` 已经用 `cudaStreamCreate` 创建，`n` 能被 `nStreams * 256` 整除：
@@ -259,6 +283,8 @@ cudaDeviceSynchronize();
 “边搬边算”也发生在 kernel 内部：compute capability 8.0 起，global 到 shared 的拷贝可以异步发出（LDGSTS）；9.0 起有 Tensor Memory Accelerator（TMA），专门批量搬运多维数组的子块（[Guide §4.12](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html)）。GEMM 和 FlashAttention 这类 kernel 靠它们把下一块数据的搬运藏到当前块的计算后面。
 
 ## 手写 kernel 之外：cuBLAS、cuDNN、CUTLASS 与 Triton {#libraries}
+
+<!-- path:step -->
 
 日常训练和推理很少需要手写 CUDA。[cuBLAS](https://docs.nvidia.com/cuda/cublas/index.html) 是建立在 CUDA runtime 上的 BLAS 实现（另有 cuBLASLt 等接口），PyTorch 在 CUDA 上做 BLAS 运算时默认调用 cuBLAS（见 [`preferred_blas_library` 的说明](https://docs.pytorch.org/docs/2.14/backends.html)）。[cuDNN](https://docs.nvidia.com/deeplearning/cudnn/latest/index.html) 提供 attention、卷积、矩阵乘、归一化等深度学习原语，并支持把多个运算按图融合。[CUTLASS](https://github.com/NVIDIA/cutlass) 是开源的 CUDA C++ 模板库，把上面那种分层 tiling 拆成可以组合的部件；CUTLASS 4 起还有 Python 的 CuTe DSL；2026-10-21 查看时，README 顶部写的版本是 4.8.1（2026 年 10 月）。Guide 也建议通过这些库，而不是内联 PTX 去用 Tensor Core（[附录 5.1](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html#features-and-technical-specifications)）。
 

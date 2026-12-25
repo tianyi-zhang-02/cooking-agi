@@ -10,6 +10,8 @@
 
 ## 训练和生成为什么节奏不同？ {#_2}
 
+<!-- path:step -->
+
 训练与生成使用同一个参数化分布：
 
 $$p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t})$$
@@ -30,6 +32,8 @@ $$p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t})$$
 
 ## Cross-entropy 没有替你决定“什么重要” {#cross-entropy}
 
+<!-- path:step -->
+
 单个位置的 loss：
 
 $$\ell_t=-\log p_\theta(y_t\mid x_{\le t})$$
@@ -41,7 +45,11 @@ $$\ell_t=-\log p_\theta(y_t\mid x_{\le t})$$
 | `rain` | `stops` | 0.8 | $-\ln 0.8\approx0.223$ |
 | `rain stops` | EOS | 0.5 | $-\ln 0.5\approx0.693$ |
 
-这两项平均约 0.458。模型对「该不该停」更没把握，这一项就贡献了更多损失。这里没有起始标记，所以不计预测 `rain` 的损失；也没有 EOS 之后的目标。
+<!-- path:result -->
+
+这两项平均约 0.458。模型对「该不该停」更没把握，这一项就贡献了更多损失。
+
+这里没有起始标记，所以不计预测 `rain` 的损失；也没有 EOS 之后的目标。
 
 对 logits 的梯度是 $p-e_{y_t}$，其中 $e_{y_t}$ 是 $y_t$ 的 one-hot 向量。把所有位置的 loss 相加时，频繁 token 和长样本会贡献更多项。因此，数据混合、样本加权（sample weighting）与 loss masking 都会影响训练目标，不能只把它们当作脚本里的实现细节。
 
@@ -52,7 +60,11 @@ $$\ell_t=-\log p_\theta(y_t\mid x_{\le t})$$
 | 所有 token 一起平均 | $(20\times1.0+200\times2.0)/220=420/220$ | 约 1.91 |
 | 每条先平均，再按样本平均 | $(1.0+2.0)/2$ | 1.5 |
 
-按 token 平均时，长答案占 $200/220\approx91\%$ 的权重，结果几乎就是它自己的 2.0；按样本平均时，两条各占一半。哪种合适，要看你想让模型更重视什么，公式不会替你选。梯度累积时，几个 microbatch 之间也有同样的问题，见[一次训练](training-step.md#token-mean)。
+<!-- path:result -->
+
+按 token 平均时，长答案占 $200/220\approx91\%$ 的权重，结果几乎就是它自己的 2.0；按样本平均时，两条各占一半。
+
+哪种合适，要看你想让模型更重视什么，公式不会替你选。梯度累积时，几个 microbatch 之间也有同样的问题，见[一次训练](training-step.md#token-mean)。
 
 Perplexity 是平均 token negative log-likelihood 的指数：
 
@@ -67,9 +79,15 @@ $$\text{PPL}=\exp\!\left(\frac{1}{N}\sum_t \ell_t\right)$$
 | 25 个 token | 4 nats | $e^4\approx54.6$ | $100/(100\ln2)\approx1.44$ |
 | 50 个 token | 2 nats | $e^2\approx7.39$ | $100/(100\ln2)\approx1.44$ |
 
-两个模型给整段文本的概率一样，PPL 却差了 7 倍多：切得越碎，每个 token 越好猜。把总 NLL 换成 bits，再除以 byte 数，单位就固定在同一段 bytes 上；[GPT-2 报告 §3.1](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) 也按字符、byte 或词这类固定单位报告结果。bpb 也有边界：按 [UTF-8 的编码规则](https://www.rfc-editor.org/rfc/rfc3629#section-3)，ASCII 字符占 1 byte，大多数中日韩汉字占 3 bytes。同样的内容换一种语言写，byte 数就变了，跨语言比较 bpb 仍要小心。
+<!-- path:result -->
+
+两个模型给整段文本的概率一样，PPL 却差了 7 倍多：切得越碎，每个 token 越好猜。
+
+把总 NLL 换成 bits，再除以 byte 数，单位就固定在同一段 bytes 上；[GPT-2 报告 §3.1](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) 也按字符、byte 或词这类固定单位报告结果。bpb 也有边界：按 [UTF-8 的编码规则](https://www.rfc-editor.org/rfc/rfc3629#section-3)，ASCII 字符占 1 byte，大多数中日韩汉字占 3 bytes。同样的内容换一种语言写，byte 数就变了，跨语言比较 bpb 仍要小心。
 
 ## 训练用真实前缀，生成靠自己的输出 {#_3}
+
+<!-- path:step -->
 
 训练时模型总在真实前缀上预测（teacher forcing）；生成时它必须在自己的输出上继续。这种错位常被称为 exposure bias，例子见 [Seq2Seq](../core/seq2seq.md)。某一步的小概率错误可能把后续上下文带到训练数据很少覆盖的区域。
 
@@ -86,6 +104,8 @@ $$\text{PPL}=\exp\!\left(\frac{1}{N}\sum_t \ell_t\right)$$
 
 ## 缓存必须和完整前向等价 {#cache}
 
+<!-- path:optional -->
+
 增量解码必须与一次性前向在数值容差内一致。位置、mask 或 K/V 顺序稍有错误，模型仍可能写出通顺的句子，logits 却已经变了；所以要逐步比较 logits，不能只看文本像不像。逐项排查清单见 [KV cache 一篇](kv-cache-and-inference.md#cache-checks)，[`../code/test_model.py`](../code/test_model.py) 有对应的等价性测试。
 
 <span id="_4"></span><span id="factorization"></span>
@@ -93,6 +113,8 @@ $$\text{PPL}=\exp\!\left(\frac{1}{N}\sum_t \ell_t\right)$$
 <span id="self-check"></span>
 
 ## Post-Training 到底改变了什么 {#post-training}
+
+<!-- path:step -->
 
 SFT、preference learning 与 RL 并没有换一种模型。它们在同一个自回归分布上改变：训练样本来自哪里、哪些 token 计入 loss、不同输出如何被比较、回报如何分配给整条 trajectory。
 

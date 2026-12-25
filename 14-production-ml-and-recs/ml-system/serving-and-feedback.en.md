@@ -8,11 +8,15 @@ A model can look good offline and still disappoint users. Answers may be wrong, 
 
 ## 1 · Admission: deciding whether to accept work {#entry}
 
+<!-- path:step -->
+
 The client supplies a query, optional image, request ID, and related inputs. The server resolves identity and authorization, validates size, type, and length, and sets a deadline. Output-token limits and wall-clock deadlines are different controls.
 
 Queues cannot grow indefinitely. Design rate limits, queue bounds, timeouts, and retries together. Three retries worsen overload if the original request is still running on the GPU. Pure reads may support deduplication or coalescing; tools with external side effects need their own idempotency and confirmation rules.
 
 ## 2 · Candidates: eligibility before ranking {#retrieval}
+
+<!-- path:step -->
 
 Keyword, text-vector, and optional image–text retrieval can run in parallel. Each returns IDs, scores, provenance, and versions. Deduplicate, filter, fuse, and rerank under explicit rules. BM25, different encoders' cosine scores, and probabilities are not interchangeable numbers to sum blindly.
 
@@ -26,6 +30,8 @@ Where possible, authorization should constrain candidate eligibility. Post-filte
 | Authorization service is unavailable | Predefined rejection or demonstrably public content | Security is not an optional latency optimization |
 
 ## 3 · Generation: execution is not evidence validation {#generation}
+
+<!-- path:step -->
 
 For a summary, the application selects authorized evidence, retains citation IDs, and builds the prompt. vLLM / SGLang handle generation scheduling and KV state. Instructions inside retrieved documents remain untrusted; entering a prompt does not grant tool permissions.
 
@@ -42,9 +48,15 @@ Streaming also requires a decision about what can be shown immediately and what 
 
 ## 4 · Latency: optimize what users wait for {#latency}
 
+<!-- path:step -->
+
 For search without generation, imagine one serial request: admission 20 ms, query encoding 30 ms, retrieval 80 ms, reranking 60 ms, response 30 ms. That totals 220 ms, leaving 30 ms in a 250 ms budget. This is one illustrative path. **Adding service p95s does not yield end-to-end p95**, and parallel work must be analyzed on the critical path.
 
-Take a different request, this time lasting 500 ms. If the model runs three times faster, how much less does the user wait? Model computation drops from 300 ms to 100 ms, but the other 200 ms stay put. The request now takes $200+300/3=300$ ms, only $500/300\approx1.67$ times faster end to end.
+Take a different request, this time lasting 500 ms. If the model runs three times faster, how much less does the user wait? Model computation drops from 300 ms to 100 ms, but the other 200 ms stay put.
+
+<!-- path:result -->
+
+The request now takes $200+300/3=300$ ms, only $500/300\approx1.67$ times faster end to end.
 
 ```python
 def end_to_end_speedup(total_ms, accelerated_ms, factor):
@@ -64,6 +76,8 @@ Load matters too. Near capacity, queueing can become substantial; multiplying a 
 
 ## 5 · Release a compatible bundle {#release}
 
+<!-- path:step -->
+
 Validate artifacts and run fixed-input regressions before shadow traffic or a canary. Shadow traffic helps compare outputs and execution, but shadow results did not receive real user reactions. Do not duplicate side-effecting tool calls. A canary changes some live traffic and needs predefined stop or rollback gates.
 
 Models, processors, prompts, ranking configuration, and indexes need not all change together, but the release manifest must capture compatibility. Roll back a compatible combination, isolate cache versions, and confirm the previous version still has capacity.
@@ -71,6 +85,8 @@ Models, processors, prompts, ranking configuration, and indexes need not all cha
 A small project can start with old artifacts, a switchable pointer, fixed comparison inputs, and a rehearsed rollback. “Supports rollback” in a README is not a recovery test.
 
 ## 6 · Monitoring: not every drop is drift {#monitoring}
+
+<!-- path:step -->
 
 | Layer | Signals | Example |
 | --- | --- | --- |
@@ -83,6 +99,8 @@ A distribution change may reflect new users. A metric drop may be broken instrum
 
 ## 7 · Feedback: retain what was actually shown {#feedback}
 
+<!-- path:step -->
+
 Return to the 10:00 search from the previous page. Retrieval found ten candidates, but the user saw only X and Y. For **each impression**, did the user click that document within five minutes? Count at most one click per impression.
 
 | Time | What happened | What can we count? |
@@ -92,7 +110,11 @@ Return to the 10:00 search from the previous page. Retrieval found ten candidate
 | 10:05 | The five-minute window closes | It's too soon to mark both impressions as unclicked. |
 | 10:06 | The click on X arrives with event time 10:04 | The click fell inside the window. Label X as 1. |
 
-Only once we know the log is complete through 10:05 can we label Y as 0 if there's still no click. The click-through rate (CTR) per impression is **1/2**, not 1/10. Ask instead what fraction of searches led to at least one click, and the same log gives **1/1**.
+Only once we know the log is complete through 10:05 can we label Y as 0 if there's still no click.
+
+<!-- path:result -->
+
+The click-through rate (CTR) per impression is **1/2**, not 1/10. Ask instead what fraction of searches led to at least one click, and the same log gives **1/1**.
 
 “User clicked document X” alone can't even recover the 2 in 1/2. Link each click to the request ID, displayed list and positions, exposure time, actual model / index revisions, and experiment assignment. That lets us reconstruct what else the user could choose and investigate whether the new version changed behavior.
 
@@ -101,6 +123,8 @@ Where appropriate, sample actual serving features or revisions sufficient to rec
 Do not automatically treat previously displayed, clicked items as the only truth in the next dataset. The old model's omissions can become future blind spots. Use task-appropriate labeling, exploration, or audits; more logs alone do not remove selection bias.
 
 ## 8 · Diagnose across boundaries {#incident}
+
+<!-- path:step -->
 
 | User symptom | First evidence to inspect | Modules involved |
 | --- | --- | --- |

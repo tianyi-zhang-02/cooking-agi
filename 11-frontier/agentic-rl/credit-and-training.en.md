@@ -12,6 +12,8 @@ To distinguish more precisely which actions contributed to success or failure, w
 
 ## What a trajectory looks like once it reaches the trainer
 
+<!-- path:step -->
+
 Concatenated, one multi-turn agent trajectory is a long token sequence: the task description, the model's first action $a_1$, the observation $o_1$ returned by a tool, the model's second action $a_2$, and so on until it submits or runs out of budget. Actions are sampled by the policy; observations come from the environment, and the model did not "choose" them. [Post-training infrastructure](../../05-post-training/post-training-infrastructure.en.md) already walks through masks and denominators with a 20-position example, so here we only write the multi-turn objective. Leaving out PPO's probability ratio, clipping and KL (see [PPO clipping](../../05-post-training/rlhf/ppo-clipping.en.md)), the loss for a group of $G$ trajectories is:
 
 $$
@@ -27,6 +29,8 @@ Multi-agent systems draw the same line: when Kimi K2.5 ([paper](https://arxiv.or
 <!-- paper-figure:searchr1-rollout -->
 
 ## Work it through: 3 turns, 4 trajectories
+
+<!-- path:step -->
 
 Everything below is a teaching assumption. The task is to fix a bug in `parse_date` in `utils.py`. Each trajectory has at most 3 turns; after the submission in turn 3 the environment runs hidden tests: all pass gives 1, otherwise 0. We sample $G=4$ trajectories on the same task:
 
@@ -58,6 +62,8 @@ For the token counts below, go back to the population standard deviation. Every 
 | $o_2$ | Visible test log | 300 | Tool | 0 | Not in the loss |
 | $a_3$ | Submit | 20 | Model | 1 | +0.577 |
 
+<!-- path:result -->
+
 The sequence has 1,800 tokens. The model wrote `30 + 150 + 20 = 200` of them, one ninth of the total. With 200 action tokens per trajectory, the loss denominator is `4 × 200 = 800`. The mask determines that count. Choosing a different advantage convention won't change it.
 
 What changes is the weight in the numerator. Each of τ2's 200 action tokens gets −1.732, while those in the other three trajectories get +0.577. In isolation, a negative weight pushes the corresponding action probability down and a positive weight pushes it up. With shared parameters, the combined update need not move every probability that way.
@@ -69,6 +75,8 @@ Without the mask, τ1's 900 file tokens and 300 test-log tokens would also get +
 Tool outputs outnumber action tokens six to one here (1,200 versus 200). That adds many loss terms, but token counts alone don't tell us the size of their gradients. In [Search-R1's ablation (v3, Table 6)](https://arxiv.org/html/2503.09516v3#A4.T6), Qwen2.5-7B base trained with PPO averaged 0.431 exact match with retrieved tokens masked and 0.343 without the mask.
 
 ## Where one score per trajectory falls short
+
+<!-- path:step -->
 
 An episode-level advantage cannot tell which step in a trajectory was good. τ2 went wrong with its edit in turn 2, yet its file read in turn 1 also gets −1.732.
 
@@ -85,7 +93,11 @@ R_t^{(i)}=\sum_{k=t}^{T}\gamma^{\,k-t}r_k^{(i)},\qquad
 A(a_t^{(i)})=A^E(\tau_i)+\omega\,A^S(a_t^{(i)})
 $$
 
-$r_k^{(i)}$ is the reward of trajectory $i$ at step $k$, nonzero here only at the last step; $A^S$ is the within-group normalisation of $R_t$ inside one anchor-state group. The paper uses $\omega=1$ and $\gamma=0.95$ (Appendix E.1). In our example τ1 and τ2 are in the same state after reading the same file, so their two turn-2 edits form a two-element group: returns $[0.95\times1,\;0]$, normalised to $A^S=[+1,-1]$. The tokens of τ1's edit get $0.577+1=1.577$ in total, and τ2's get $-1.732-1=-2.732$. This comparison happens only between "two choices made from the same place", unaffected by τ3 and τ4 having taken other routes.
+$r_k^{(i)}$ is the reward of trajectory $i$ at step $k$, nonzero here only at the last step; $A^S$ is the within-group normalisation of $R_t$ inside one anchor-state group. The paper uses $\omega=1$ and $\gamma=0.95$ (Appendix E.1). In our example τ1 and τ2 are in the same state after reading the same file, so their two turn-2 edits form a two-element group: returns $[0.95\times1,\;0]$, normalised to $A^S=[+1,-1]$.
+
+<!-- path:result -->
+
+The tokens of τ1's edit get $0.577+1=1.577$ in total, and τ2's get $-1.732-1=-2.732$. This comparison happens only between "two choices made from the same place", unaffected by τ3 and τ4 having taken other routes.
 
 <!-- paper-figure:gigpo-grouping -->
 
@@ -106,6 +118,8 @@ A 3-step example in [The LLM bridge](../../05-post-training/deep-rl/llm-bridge.e
 
 ## When episodes get long: context, truncation and token alignment
 
+<!-- path:step -->
+
 **The context keeps growing, and most of it is tool output.** In the example, 3 turns already make 1,800 tokens, 1,200 of them from tools. Those tokens are not in the loss, yet they decide how expensive each turn's prefill is and when the context limit is hit.
 
 **How do you score a trajectory that hits a limit?** There are three common choices. Counting it as a failure (0) teaches the model to "hand in early" and systematically pushes down long tasks; dropping the whole trajectory from the loss loses some negative samples but stops penalising "not finished yet"; treating it as truncated and bootstrapping the remaining return with a value estimate needs a critic. DeepSWE ([blog](https://www.together.ai/blog/deepswe), 2025-07-02) took the second option and calls it compact filtering: trajectories that reach the maximum context, the maximum number of steps or the generation timeout are masked out of the loss entirely. The authors' reasoning is that giving reward only when the agent deliberately submits encourages it to test properly before submitting, and also delays reward collapse. GLM-5 ([paper](https://arxiv.org/abs/2602.15763) §4.1.2) excludes samples that failed because a sandbox crashed, so the model is not penalised for the environment's problems. The single-turn version of this issue is in [DAPO's handling of overlong samples](../../05-post-training/dapo.en.md), and termination versus truncation is in [MC and TD](../../05-post-training/deep-rl/returns-and-td.en.md).
@@ -115,6 +129,8 @@ A 3-step example in [The LLM bridge](../../05-post-training/deep-rl/llm-bridge.e
 **Training must use the tokens that were actually generated.** Many agent frameworks parse model output into messages and tool calls, then re-encode them with the chat template on the next turn. verl's Agent Loop documentation points out that re-encoding the parsed message does not necessarily reproduce the originally generated token ids; this hardly matters for serving but is critical for RL training, so it has the inference engine take and return token ids directly. GLM-5 (§4.1.2) added a token-in-token-out gateway for the same reason, recording the token ids each trajectory actually sampled: re-tokenisation can shift token boundaries slightly, and then actions no longer line up with rewards and advantages.
 
 ## The training system: when the environment is slower than the model
+
+<!-- path:step -->
 
 In single-turn RLVR, a rollout is mostly the GPU decoding; in agent RL, a large share of the time is spent off the GPU: starting containers, running commands, running tests, waiting for web pages.
 
@@ -128,6 +144,8 @@ In single-turn RLVR, a rollout is mostly the GPU decoding; in agent RL, a large 
 ROLL Flash ([paper](https://arxiv.org/abs/2510.11345), 2025-10) reports that, at the same GPU budget, asynchronous training is up to 2.24× faster on RLVR tasks and up to 2.72× faster on agentic tasks. Kimi-Researcher ([blog](https://moonshotai.github.io/Kimi-Researcher/), 2025-06-20) uses fully asynchronous rollouts plus turn-level partial rollouts: tasks that exceed a time budget are saved to a replay buffer, and later iterations run their remaining turns with updated weights. It self-reports at least a 1.5× rollout speedup; this also means the early and late turns of one trajectory come from different versions of the policy. The Kimi K3 [technical report](https://github.com/MoonshotAI/Kimi-K3) (2026-07) says 51,219,741 sandboxes across 1,505,678 images were created over training and evaluation; its sandboxes support pause, fork and snapshot, and a forked copy can be used for scoring without disturbing the original environment. Asynchrony makes data stale; how to correct for that, and why the denominator must be the probability at generation time, is in [Asynchronous RL](../../05-post-training/async-policy-learning.en.md); which fields each trajectory should keep is in [Post-training infrastructure](../../05-post-training/post-training-infrastructure.en.md).
 
 ## How to check it when you build it
+
+<!-- path:optional -->
 
 | Try first | What to observe | What you can NOT conclude |
 | --- | --- | --- |

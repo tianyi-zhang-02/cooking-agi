@@ -10,6 +10,8 @@
 
 ## 九层地图：从晶圆到产品
 
+<!-- path:step -->
+
 表格从制造与封装排到用户使用的产品。“先看哪个数”给出一个排查起点，不表示这一层只有一个瓶颈。
 
 | 层 | 做什么 | 通常先看哪个数 | 读哪篇 |
@@ -28,6 +30,8 @@
 
 ## 一台服务器里，带宽一级比一级少
 
+<!-- path:step -->
+
 拿一台具体的机器看第 3 层。据 [NVIDIA DGX H100 用户手册](https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html)，它有 2 颗 Intel Xeon 8480C（各 56 核）、2 TB 内存、8 张 H100、卡间 NVLink 900 GB/s，以及 8 张单口 ConnectX-7 InfiniBand 卡。下面把各条链路换算成**每个方向**的带宽再比：
 
 | 链路 | 每个方向的带宽 | 出处与换算 | 约为 HBM 的 |
@@ -40,6 +44,8 @@
 厂商常把双向加起来报（900、128），网络则按比特报（400 Gb/s）。不换算就比，会差出 2 倍甚至 16 倍。换算以后能看到：每往外走一层，带宽就少好几倍，从 HBM 到网卡差了近两个数量级。所以通信最频繁的切分更适合放在带宽最高的那一层，见[多卡训练](../06-systems/distributed-training.md)和[张量并行](../06-systems/tensor-parallel.md)。
 
 ## 手算一次聊天请求
+
+<!-- path:step -->
 
 下面全是**教学假设**，只为让数量级可以手算，不是任何产品的实测：
 
@@ -91,6 +97,8 @@ $P$ 是 prompt 长度，$B_{\rm KV}$ 是这一步要读的 KV 字节数。代进
 
 ## 沿着一步 decode 往下走，再走回来
 
+<!-- path:step -->
+
 ```text
 产品        用户等的是“下一个字什么时候出来”
   ↓
@@ -107,7 +115,11 @@ GPU         SM 从 HBM 读出 16 GB 权重和 KV
 工厂        die 面积受单次曝光视场限制；HBM 和先进封装的产能有限
 ```
 
-再往回看，H100 SXM5 的 3,352 GB/s 带宽来自 5 个 HBM3 堆栈和 5,120 位宽的显存接口（白皮书 V1.04、[Hopper 架构博客](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)）。在一张这样的卡上，单请求、BF16 的 8B 模型，每步至少要 $16\ {\rm GB}/3.352\ {\rm TB/s}\approx4.8$ ms。即使带宽 100% 用满，单个用户也快不过每秒约 210 个 token。
+再往回看，H100 SXM5 的 3,352 GB/s 带宽来自 5 个 HBM3 堆栈和 5,120 位宽的显存接口（白皮书 V1.04、[Hopper 架构博客](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)）。
+
+<!-- path:result -->
+
+在一张这样的卡上，单请求、BF16 的 8B 模型，每步至少要 $16\ {\rm GB}/3.352\ {\rm TB/s}\approx4.8$ ms。即使带宽 100% 用满，单个用户也快不过每秒约 210 个 token。
 
 想再快，可以通过量化或使用更小的模型减少读取量，也可以用多卡分摊权重，或换用更多、更快的 HBM 堆栈；最后一种选择又受封装和产能限制。每秒生成的 token 数既影响用户等待时间，也影响成本：同一步能处理多少用户的请求，决定了每个 token 分摊多少 GPU 时间。
 

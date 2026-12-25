@@ -28,11 +28,15 @@ Hold the candidate pool, permissions, author cap and request times fixed. Vary o
 
 ## Write a falsifiable statement
 
+<!-- path:step -->
+
 “More information should help” is too broad. Try: “With the same candidate pool and inference budget, adding field X improves sparse-history retrieval without a meaningful regression elsewhere.”
 
 This identifies the intervention, target population, controls, and failure condition. Define primary metrics and thresholds before inspecting results.
 
 ## Hold the comparison steady
+
+<!-- path:step -->
 
 | Item | Record | Risk if it changes |
 | --- | --- | --- |
@@ -46,6 +50,8 @@ Initially separate label changes from architecture changes. With enough budget, 
 
 ## A rising average can hide a regression
 
+<!-- path:step -->
+
 This example has two groups with fixed weights:
 
 | Slice | Weight | Baseline | Candidate | Change |
@@ -53,6 +59,8 @@ This example has two groups with fixed weights:
 | Rich history | 80% | 0.60 | 0.66 | +0.06 |
 | Sparse history | 20% | 0.50 | 0.30 | −0.20 |
 | Weighted average | 100% | 0.58 | 0.588 | +0.008 |
+
+<!-- path:result -->
 
 The average improves while the sparse-history group regresses sharply. This does not establish a cause; it identifies something to investigate.
 
@@ -71,6 +79,8 @@ Between-group comparisons also require checking positive counts, candidate diffi
 
 ## Measure differences, not just two means
 
+<!-- path:step -->
+
 For shared test samples, calculate a paired difference per unit before aggregation. If users are the unit, summarize by user. Correlated events from one user are not independent observations.
 
 Bootstrap resampling at an appropriate independent unit can estimate test-set uncertainty. It cannot replace retraining or establish performance under a different distribution. **Sampling variation, training variation, and distribution shift are different questions.** A worked paired comparison with an exact test is in [metric robustness](metric-robustness.en.md#paired-comparison).
@@ -78,6 +88,8 @@ Bootstrap resampling at an appropriate independent unit can estimate test-set un
 More slices aren't always better. Define primary slices beforehand. Patterns found after inspecting results are exploratory; check them on a fresh holdout rather than choosing the best-looking table.
 
 ## Turn the finding into a next step
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TD

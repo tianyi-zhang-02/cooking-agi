@@ -17,6 +17,8 @@ The sections below cover what a hybrid model's cache has to keep, then each laye
 
 ## What a hybrid model's cache has to keep
 
+<!-- path:step -->
+
 An attention layer stores K and V for every token. To reuse the first $L$ tokens, take the first $L$ entries; a prefix of any length can be cut out.
 
 A Gated DeltaNet layer has one fixed-size state that it rewrites at every token (see [Gated DeltaNet](gated-deltanet.en.md)). The state after $L+100$ tokens cannot be turned back into the state after $L$. To reuse a prefix, the engine must already have saved a snapshot of the state at that point.
@@ -39,6 +41,8 @@ The last column is easy to miss. SGLang budgets 5 slots per request and sets the
 
 ## Layer one: 8 samples arrive together, and none has cached the prompt
 
+<!-- path:step -->
+
 A small example you can work by hand:
 
 - the prompt is 2,000 tokens;
@@ -55,6 +59,8 @@ Batch 2 takes samples 5–8. SGLang uses overlap scheduling: while the GPU runs 
 GPU │ batch 1: samples 1–4 compute the prompt │ batch 2: samples 5–8 compute the prompt │
 CPU │ form batch 2, look up cache: nothing    │ write batch 1's state to the cache      │
 ```
+
+<!-- path:result -->
 
 All 8 samples compute the prompt: 16,000 tokens where 2,000 would do.
 
@@ -103,6 +109,8 @@ So these samples did not recompute because the state was evicted. The state did 
 
 ## Layer two: compute the prompt first, and the state may not wait for its samples
 
+<!-- path:step -->
+
 The most direct fix is to send one prefill-only request first, then the 8 samples. SGLang does exactly this for an `n > 1` request: a `max_new_tokens=0` request, then the n samples ([tokenizer_manager.py](https://github.com/sgl-project/sglang/blob/v0.5.23/python/sglang/srt/managers/tokenizer_manager.py#L2130-L2151)).
 
 Now the state is already cached when the samples arrive, but they still wait in the queue. About 1,000 samples are queued in one step, and the requests ahead keep writing new snapshots to the pool. The prompt's state grows older in the LRU order and may well be evicted before its own samples run.
@@ -116,11 +124,15 @@ Another hand-sized example:
 2. A's first sample finds nothing and recomputes, and the recomputed state evicts B. A's second sample gets a hit.
 3. B, C and D repeat the pattern.
 
+<!-- path:result -->
+
 In the end every prompt's first sample recomputed: 4 of 8.
 
 The measurement shows the same pattern. On one GPU, prefilling once with no other protection still made the first sample miss in 121–123 of 128 prompts. That step was 10.6%–11.4% slower than sending the samples as they are: each prompt cost an extra request and still lost its state.
 
 ## The fix: hold the state, then cap the groups in flight
+
+<!-- path:step -->
 
 With `--enable-session-radix-cache`, an SGLang session protects a prompt's state until the client calls `/close_session`. Here the session was closed as soon as the group's last sample returned its first token.
 
@@ -195,6 +207,8 @@ The other direction shows why this matters. `--mamba-full-memory-ratio 4` gives 
 
 ## Measured: how much it matters at verl's defaults {#measured}
 
+<!-- path:step -->
+
 Conditions:
 
 - A100 SXM 80 GB, SGLang 0.5.23, Qwen3.5-9B in bf16.
@@ -231,6 +245,8 @@ Raw runs, scripts and the timing split are in [hybrid-tree-state](https://github
 
 ## Comparing the options
 
+<!-- path:optional -->
+
 | Option | Saves | Costs | Measured, or where it fails |
 | --- | --- | --- | --- |
 | A larger state pool (TP 2, or `--mamba-full-memory-ratio`) | Room for more snapshots | The running limit grows too; the KV pool may shrink | Siblings arriving together have no state to reuse: 72–73% still missed at TP 2 |
@@ -240,6 +256,8 @@ Raw runs, scripts and the timing split are in [hybrid-tree-state](https://github
 | Add a cap on groups in flight | Protected states fit | The cap must fit both the state pool and the KV pool, and the client has to change | All three together: 19%–27% faster at TP 2 |
 
 ## What was not tested, and what to recheck on a new version
+
+<!-- path:optional -->
 
 Not tested:
 

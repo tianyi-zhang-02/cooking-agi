@@ -8,7 +8,9 @@ A training log reports negative `kl`, while another implementation uses an alway
 
 For reading training logs, start with sections 1–3. For implementing a loss, continue to sampling and gradients. There is no need to memorize every derivation on a first pass.
 
-## 1. Fix the direction first {#direction}
+## Fix the direction first {#direction}
+
+<!-- path:step -->
 
 At a fixed prompt and prefix, let $q$ be the current next-token distribution and $p$ the reference. We estimate:
 
@@ -26,7 +28,9 @@ Initially assume strictly positive probabilities on the same finite vocabulary, 
 
 A sample is not the whole distribution. Negative $k_1$ does not contradict nonnegative KL; sampling variation can also make a batch mean negative. Nonnegative $k_3$ does not make it the lowest-variance estimator for every problem.
 
-## 2. Calculate two tokens by hand {#two-tokens}
+## Calculate two tokens by hand {#two-tokens}
+
+<!-- path:step -->
 
 Let $q=[0.8,0.2]$ and $p=[0.5,0.5]$. A two-token vocabulary lets us enumerate the entire distribution; it is not a claim about actual model vocabularies.
 
@@ -38,6 +42,8 @@ Let $q=[0.8,0.2]$ and $p=[0.5,0.5]$. A two-token vocabulary lets us enumerate th
 | B | 0.2 | −0.9163 | 0.4198 | 0.5837 |
 
 </div>
+
+<!-- path:result -->
 
 Weighting by sampling probabilities 0.8 and 0.2 gives about 0.1927 for both $k_1$ and $k_3$, but about 0.1723 for $k_2$. Giving the rows equal weight would change the sampling distribution.
 
@@ -74,7 +80,9 @@ print([round(value, 4) for value in means])
 
 This is a scalar check, not a trainer. `expm1(z)` is more stable than `exp(z)-1` near zero; it cannot prevent overflow for extreme ratios. Record nonfinite values and inspect support and precision. Silently clipping changes the estimator and its unbiasedness claim.
 
-## 3. Why adding $r-1$ preserves the mean {#control-variate}
+## Why adding $r-1$ preserves the mean {#control-variate}
+
+<!-- path:step -->
 
 With the same support:
 
@@ -104,7 +112,9 @@ These are exact sums of $\sum_xq(x)(k(x)-\mathbb E_q[k])^2$, not a sampling expe
 
 </details>
 
-## 4. Old samples change the expectation {#old-samples}
+## Old samples change the expectation {#old-samples}
+
+<!-- path:step -->
 
 Suppose an old policy $\mu$ generates the samples, then an update changes the current policy to $q$. Averaging recomputed $k_3$ estimates $\mathbb E_\mu[k_3(q,p)]$, not automatically $D_{\rm KL}(q\|p)$.
 
@@ -114,11 +124,15 @@ $$
 D_{\rm KL}(q\|p)=\mathbb E_{x\sim\mu}\left[\frac{q(x)}{\mu(x)}k_3(x)\right].
 $$
 
+<!-- path:result -->
+
 For the same example, an old policy sampling both tokens equally gives an unweighted expectation of about 0.3394. Weights $q/\mu=[1.6,0.4]$ restore about 0.1927. Correction may increase variance; clipping changes the estimator again.
 
 This corrects only the **action distribution at a given prefix**. If prefixes also come from an old policy, a current-token ratio does not correct the entire trajectory's state distribution.
 
-## 5. An unbiased value need not give an unbiased gradient {#gradients}
+## An unbiased value need not give an unbiased gradient {#gradients}
+
+<!-- path:step -->
 
 Monitoring KL generally needs no backpropagation. Using it in a loss requires another question: does the sampling distribution depend on parameters, and what is detached?
 
@@ -178,7 +192,9 @@ The derivatives are `[0.2218, 0.0, 0.2218, 0.3]`: full KL followed by fixed-samp
 
 </details>
 
-## 6. Checks before using it in training {#implementation}
+## Checks before using it in training {#implementation}
+
+<!-- path:optional -->
 
 | Check | Concrete question |
 | --- | --- |

@@ -10,7 +10,9 @@ Yes, but its trustworthy range is limited to regions observed in the log. 3D Gau
 
 Read this series' [camera geometry](camera-geometry.en.md) and [frozen backbones and geometry foundation models](foundation-models.en.md) first: this note reuses their pinhole projection, pointmaps and scale ambiguity.
 
-## Step one: SfM recovers cameras and sparse points
+## SfM recovers cameras and sparse points {#step-one-sfm-recovers-cameras-and-sparse-points}
+
+<!-- path:step -->
 
 Before reconstructing anything you need to know where each image was taken from and with what camera. Structure-from-motion (SfM) recovers this from the images alone. The [CVPR 2016 paper by Schönberger and Frahm](https://openaccess.thecvf.com/content_cvpr_2016/papers/Schonberger_Structure-From-Motion_Revisited_CVPR_2016_paper.pdf) released COLMAP as open source alongside the paper, and the 3DGS paper discussed below calibrates its input cameras with it. The incremental SfM pipeline is:
 
@@ -34,7 +36,11 @@ $$
 E(X)=(200X-206)^2+(200X-200)^2
 $$
 
-At $X=1.03$, $E=0+36=36$; at $X=1.00$, $E=36+0=36$; at $X=1.015$ both residuals are 3 px and $E=18$ is the minimum. BA makes this kind of compromise, only it moves every camera, every point, the focal lengths and the distortion at once. If camera 2's observation were actually a mismatch at $u_2=1080$, the squared loss would drag the point to $X=1.315$ and leave camera 1 with a 57 px residual. A robust loss makes the cost of large residuals grow more slowly to reduce outlier influence; it does not guarantee automatic correction ([Ceres documentation: LossFunction](https://github.com/ceres-solver/ceres-solver/blob/master/docs/source/nnls_modeling.rst)).
+<!-- path:result -->
+
+At $X=1.03$, $E=0+36=36$; at $X=1.00$, $E=36+0=36$; at $X=1.015$ both residuals are 3 px and $E=18$ is the minimum.
+
+BA makes this kind of compromise, only it moves every camera, every point, the focal lengths and the distortion at once. If camera 2's observation were actually a mismatch at $u_2=1080$, the squared loss would drag the point to $X=1.315$ and leave camera 1 with a 57 px residual. A robust loss makes the cost of large residuals grow more slowly to reduce outlier influence; it does not guarantee automatic correction ([Ceres documentation: LossFunction](https://github.com/ceres-solver/ceres-solver/blob/master/docs/source/nnls_modeling.rst)).
 
 This example has only two contradictory, equally weighted observations. Applying the same robust loss to both gives the objective no information about which one is the mismatch. The result also depends on the loss and its scale, observation weights, and initialization. Reliable outlier identification generally needs more consistent views, geometric constraints, or explicit outlier checks; a robust loss does not replace match validation.
 
@@ -42,7 +48,9 @@ There is one thing BA cannot fix: scale all camera centres and all points togeth
 
 The feed-forward models from the previous note plug in here too. The [VGGT README](https://github.com/facebookresearch/vggt) (entry of 2025-06-02) provides a script that saves predictions in COLMAP format, optionally runs BA once more, and hands the result straight to gsplat or other Gaussian splatting libraries.
 
-## Step two: from sparse points to a renderable scene
+## From sparse points to a renderable scene {#step-two-from-sparse-points-to-a-renderable-scene}
+
+<!-- path:step -->
 
 SfM gives cameras and a sparse set of points, which is not enough to render a full image from a new viewpoint. NeRF and 3DGS both fill this gap, and the [3DGS paper](https://arxiv.org/abs/2308.04079) (Inria and MPII, 2023-08) points out in §2 that their formula for a pixel's colour is essentially the same: stack a sequence of semi-transparent things along the line of sight, front to back.
 
@@ -66,6 +74,8 @@ $$
 
 ## One calculation: four Gaussians make one pixel
 
+<!-- path:step -->
+
 A teaching example. One pixel is covered by four Gaussians, already sorted from near to far. $g$ is the Gaussian's value at this pixel, $\exp(-\tfrac12m^2)$, where $m$ is the Mahalanobis distance from the pixel to the Gaussian's centre: $g=1$ when the pixel sits exactly at the centre, and $g=0.5$ when $m^2=2\ln2\approx1.39$.
 
 | # | Depth | Colour (R, G, B) | Opacity $o$ | $g$ at this pixel | $\alpha=o\,g$ |
@@ -84,6 +94,8 @@ Blend them front to back, one at a time:
 | 3 | 0.3 | 0.15 | 0.15 | (0.5, 0.2, 0.15) |
 | 4 | 0.15 | 0.135 | 0.015 | (0.635, 0.335, 0.285) |
 
+<!-- path:result -->
+
 The four weights add up to 0.985, which is $1-0.015$; the remaining 1.5% goes to the background (black here). The final colour, (0.635, 0.335, 0.285), is reddish.
 
 <!-- widget:step-alpha-blend -->
@@ -98,6 +110,8 @@ Every quantity above is differentiable in $o$, $g$ (and so in position and covar
 
 ## NeRF or 3DGS
 
+<!-- path:optional -->
+
 | | NeRF (2020) | 3DGS (2023) |
 | --- | --- | --- |
 | What the scene is stored as | One MLP: position and viewing direction → density and colour | A large set of explicit anisotropic Gaussians |
@@ -108,6 +122,8 @@ Every quantity above is differentiable in $o$, $g$ (and so in position and covar
 | Camera model | Per-ray sampling; a distorted camera is just a different set of ray directions | Rasterisation assumes an ideal pinhole; see 3DGUT in the next section |
 
 ## Why 3DGS became the base layer of driving simulation
+
+<!-- path:optional -->
 
 The pieces, in date order (all numbers are author- or vendor-reported):
 
@@ -124,6 +140,8 @@ There is also a line that skips per-scene optimisation: [pixelSplat](https://arx
 
 ## Off the logged path, reconstruction has no data
 
+<!-- path:step -->
+
 One top-down calculation (a teaching example, $x$ to the right, $z$ forward, in metres). The logged car is creeping forward at a red light, and its camera moves from $(0,0)$ to $(0,5)$. Ahead on the right is a thin, opaque screen. Ignore its thickness: from above it is a line segment at $z=15$ spanning $1.5\le x\le3.5$. Treat a pedestrian waiting to cross behind the screen as a point at $(3,20)$. The line of sight from the camera to the pedestrian crosses $z=15$ at $x_c+(3-x_c)(15-z_c)/(20-z_c)$:
 
 | Camera position $(x_c,z_c)$ | Sight line's $x$ at $z=15$ | Blocked by the screen? |
@@ -132,7 +150,11 @@ One top-down calculation (a teaching example, $x$ to the right, $z$ forward, in 
 | (0, 5), end of the log | 2.0 | Blocked |
 | (−3.5, 0), the planner now changes lanes 3.5 m to the left | 1.375 | Visible |
 
-After the lane change, $1.375<1.5$, so the sight line clears the left edge of the screen. Its negligible thickness matters. A van of the same width extending from $z=15$ past $z=16$ would still block the view: at $z=16$ the sight line is already at $x=-3.5+6.5\times16/20=1.7$.
+<!-- path:result -->
+
+After the lane change, $1.375<1.5$, so the sight line clears the left edge of the screen.
+
+Its negligible thickness matters. A van of the same width extending from $z=15$ past $z=16$ would still block the view: at $z=16$ the sight line is already at $x=-3.5+6.5\times16/20=1.7$.
 
 Throughout the log the sight line hits the screen at $2.0\le x\le2.25$, so the pedestrian never appears in any frame. The new viewpoint after the lane change should reveal the pedestrian, but 3DGS cannot reconstruct them from these images alone. The render may show empty road or a blob of unconstrained Gaussians. The 3DGS paper's own [limitations section](https://arxiv.org/html/2308.04079v1#S7.SS4) says as much: "In regions where the scene is not well observed we have artifacts …". Waymo's [blog post](https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation/) of 2026-02-06 makes exactly this point: when the simulated route differs too much from the original drive, purely reconstructive methods (such as 3DGS) break down visually because observations are missing.
 
@@ -150,6 +172,8 @@ Reconstruction aims to reproduce observed regions faithfully, while generation a
 
 ## Before you build on it
 
+<!-- path:optional -->
+
 | What to try | What you should observe | What you can NOT conclude |
 | --- | --- | --- |
 | Swap Gaussians 1 and 4 in the example | The colour goes from (0.635, 0.335, 0.285) to nearly white, while the leftover transmittance stays 0.015 | That a sorting error will always be visible (swapping Gaussians at similar depths may change little) |
@@ -158,6 +182,8 @@ Reconstruction aims to reproduce observed regions faithfully, while generation a
 | Run SfM and BA on images alone | Relative positions of cameras and points | Metric scale (that needs a calibrated baseline, GPS/IMU or lidar) |
 
 ## As of October 2026
+
+<!-- path:optional -->
 
 - **Licences.** The original 3DGS code is under the Inria/MPII licence, non-commercial research and evaluation only; [gsplat](https://arxiv.org/abs/2409.06765) is Apache-2.0 (the authors report up to 10% less training time and 4× less memory than the original); 3dgrut, the 3DGUT code, is Apache-2.0; drivestudio, which hosts OmniRe, is MIT; Street Gaussians uses a custom Project Registration License v1.0 (2026). NuRec's Fixer is under the NVIDIA Open Model License; we have not checked the licences of Instant NuRec or the NuRec reference container.
 - **Milestones.** NuRec general availability on 2026-03-25, the Instant NuRec paper on 2026-07-15, the Waymo World Model on 2026-02-06, GAIA-4 on 2026-08-03.

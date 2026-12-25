@@ -10,6 +10,8 @@ Keep three questions separate: where the values live, how their shape maps onto 
 
 ## Name the axes first
 
+<!-- path:step -->
+
 Suppose a batch contains 2 sequences, each with 3 tokens represented by 4 numbers. Its shape is `[2,3,4]`, which we interpret as `[batch, time, feature]`. Those names are our convention, not information PyTorch automatically understands.
 
 | Inspection | Result here | Question answered |
@@ -39,6 +41,8 @@ An integer index removes an axis; a slice preserves it. The last two expressions
 
 ## Be explicit when creating tensors
 
+<!-- path:optional -->
+
 `torch.tensor([1,2])` normally infers `int64`; floating-point lists use the current default floating dtype. Set training-data dtypes explicitly: class IDs commonly use `long`, continuous features use floating point, and masks use `bool`. Floating-point model parameters do not imply floating-point class indices.
 
 | Need | Common entry points | Important distinction |
@@ -55,6 +59,8 @@ Use `empty` for a buffer whose entire contents will be overwritten. Specific det
 `.to(dtype=..., device=...)` returns the conversion result and may return the original object when no conversion is needed. Neither it nor `.float()` guarantees a copy. Type promotion is operator-specific: addition can promote types, whereas common matrix products require matching types. PyTorch does not scan every element to discover its type before every operation.
 
 ## A storage picture
+
+<!-- path:step -->
 
 This picture describes storage, not gradient connections:
 
@@ -83,6 +89,8 @@ assert window is not base
 
 ## Reshape is not transpose
 
+<!-- path:step -->
+
 `reshape` regroups values in their current logical order; `transpose` and `permute` change axis correspondence. To exchange time and features in `[B,T,D] → [B,D,T]`, use `transpose(1,2)` rather than merely requesting that shape.
 
 `view` requires compatible sizes and strides. Contiguous tensors readily support many views, but **non-contiguous does not always mean impossible**. `reshape` shares when possible and copies otherwise; correct code should not depend on which it chooses.
@@ -106,6 +114,8 @@ The first example can flatten while retaining a stride of two. The second needs 
 `flatten(start_dim=1)` commonly preserves the batch axis while combining later axes. `squeeze(dim)` removes a specified singleton axis; unrestricted `squeeze()` can accidentally delete a batch axis when batch size is one. `unsqueeze(dim)` inserts a singleton axis.
 
 ## Selecting samples and assembling batches
+
+<!-- path:step -->
 
 Basic slicing usually returns a view. Integer-array/list and Boolean advanced indexing generally return copies. However, an assignment such as `values[mask] = ...` modifies the source. Copy behavior when reading does not make indexed assignment harmless.
 
@@ -135,6 +145,8 @@ assert len(torch.tensor_split(torch.arange(4), 3)) == 3
 `stack` is not analogous to appending `[3,4]` to `[1,2]`, which creates a ragged Python list. Split outputs form an immutable tuple, but their tensors can still modify shared storage. Check [how many chunks can be returned](https://docs.pytorch.org/docs/2.14/generated/torch.chunk.html) before unpacking a fixed number of outputs.
 
 ## Crossing into NumPy or Python
+
+<!-- path:step -->
 
 `torch.tensor(array)` copies data; `from_numpy` and compatible `as_tensor` calls can share storage. Sharing avoids a copy but lets changes on either side affect training inputs.
 

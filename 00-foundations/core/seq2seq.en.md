@@ -10,9 +10,13 @@ By the time the decoder gets to `tomorrow`, it has already written `See you`. Ho
 
 ## Start with the overall structure {#start-with-the-overall-structure}
 
+<!-- path:step -->
+
 The source and target need not have the same length. The encoder reads the source. Given that representation and the output so far, the decoder predicts one token at a time until it emits an end token or reaches a length limit. Translation, summarization and question answering can all work this way.
 
 ## A fixed-length vector creates an information bottleneck {#a-fixed-length-vector-creates-an-information-bottleneck}
+
+<!-- path:step -->
 
 $$h_1,\ldots,h_S = \text{Encoder}(x_1,\ldots,x_S), \qquad c = h_S$$
 
@@ -25,6 +29,8 @@ Notice that $c=h_S$ has no time index $t$. In these equations the decoder gets *
 With one fixed vector, the decoder cannot revisit a particular input position after generation starts. This can make retaining details harder, but it does not mean every long sentence must fail. [Sutskever et al. (2014), §2](https://arxiv.org/html/1409.3215v3) describe the classic LSTM encoder–decoder; its effectiveness still depends on training and the task.
 
 ## Attention reads the encoder states on demand {#attention-reads-the-encoder-states-on-demand}
+
+<!-- path:step -->
 
 Instead of passing only the final state, keep the encoder state at each input position. At every output step, compute a new set of reading weights:
 
@@ -54,6 +60,8 @@ flowchart TB
 
 ## Training technique: teacher forcing {#training-technique-teacher-forcing}
 
+<!-- path:step -->
+
 At training step $t$, the decoder is fed the true $y_{t-1}$. During generation, it can only be fed the $\hat y_{t-1}$ it has just predicted.
 
 The training loss is
@@ -75,6 +83,8 @@ If generation produces `5` at step 2, step 3 consumes `5`, not the table's `4`. 
 
 ## Training and generation see different input distributions {#training-and-generation-see-different-input-distributions}
 
+<!-- path:step -->
+
 | Concept | Training | Inference |
 | --- | --- | --- |
 | decoder input | the true prefix shifted right by one | the prefix it generated itself |
@@ -85,6 +95,8 @@ Beam search only changes how candidate sequences are kept at inference time; it 
 
 ## What remains unsolved: recurrent computation cannot be parallelized {#what-remains-unsolved-recurrent-computation-cannot-be-parallelized}
 
+<!-- path:step -->
+
 - the RNNs inside the encoder and decoder cannot be parallelized over time;
 - the information path between two arbitrary positions can still be very long;
 - attention provides dynamic reading, but recurrent state still limits parallel computation across time.
@@ -92,6 +104,8 @@ Beam search only changes how candidate sequences are kept at inference time; it 
 Attention was already used in Seq2Seq before the Transformer. The original Transformer replaced the RNN's sequential state updates with attention between positions and position-wise computation.
 
 ## Experiment: learn sequence reversal {#experiment-learn-sequence-reversal}
+
+<!-- path:optional -->
 
 Run [`../code/sequence_torch.py`](../code/sequence_torch.py) with `--task reverse` for a baseline **without attention**. The encoder's final state initializes the decoder; generation never reads the per-position encoder states again.
 

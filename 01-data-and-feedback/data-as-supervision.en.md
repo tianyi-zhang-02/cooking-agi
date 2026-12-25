@@ -14,6 +14,8 @@ Start with [what public recipes are changing](#evolving-recipes), then [three de
 
 ## What are public recipes still changing? {#evolving-recipes}
 
+<!-- path:step -->
+
 The reports below describe different adjustments: changing prompts, adding responses, or revising scoring rules. Comparing the problems they address helps identify which lessons might apply to your own experiment.
 
 <!-- paper-figure:tulu3-recipe -->
@@ -35,6 +37,8 @@ Fixed data and SFT may already solve a small, well-defined task. Adding RL just 
 
 ## One question can need three different responses {#same-question}
 
+<!-- path:step -->
+
 Suppose we are training an assistant to answer from supplied documents. The user asks, “When does registration close?”
 
 <figure class="worked-update" aria-label="The same question needs different responses depending on the available evidence">
@@ -54,6 +58,8 @@ To judge a demonstration, read the input, available tools, response, and support
 
 ## Four choices hidden inside a dataset {#what-data-represents}
 
+<!-- path:step -->
+
 What does data represent? A useful starting point is that it turns our intentions for a task into examples and feedback the model can actually encounter.
 
 | Our choice | Its representation in the data | What can go wrong |
@@ -68,6 +74,8 @@ A preference label is not a context-free statement of correctness. Its meaning d
 Behavioral feedback needs similar care: not clicking a result does not necessarily mean disliking it. [Feedback to objectives](feedback-to-objectives.en.md) develops that example. For now, **an observed record and the objective we care about need an explicit connection; they are not interchangeable.**
 
 ## The algorithm can stay fixed while the objective changes {#objective}
+
+<!-- path:step -->
 
 Take two demonstrations for the registration assistant. The first asks a short follow-up question because the notice is missing. The second gives the date and cites the notice. If each appears once in a batch, do they get equal weight?
 
@@ -89,7 +97,11 @@ For easy arithmetic, suppose the mask leaves one supervised token in the follow-
 | Each response | $(1/2,1/2)$ | $(0.2+1.0)/2=0.6$ |
 | Each supervised token | $(1/4,3/4)$ | $(1\times0.2+3\times1.0)/4=0.8$ |
 
-Where does $3/4$ come from? Three of the four supervised tokens belong to the answer with a citation. Averaging over all supervised tokens means setting $\alpha_i=\frac{|T_i|}{\sum_j|T_j|}$. The second example gets more weight, while **the same follow-up goes from half the weight to a quarter**. That changes the training objective, not just the displayed loss.
+Where does $3/4$ come from? Three of the four supervised tokens belong to the answer with a citation. Averaging over all supervised tokens means setting $\alpha_i=\frac{|T_i|}{\sum_j|T_j|}$.
+
+<!-- path:result -->
+
+The second example gets more weight, while **the same follow-up goes from half the weight to a quarter**. That changes the training objective, not just the displayed loss.
 
 Suppose each of two GPUs gets one example. Averaging their reported losses of 0.2 and 1.0 takes us right back to 0.6. To get 0.8, sum the token losses across both GPUs and divide by the total supervised token count, 4. Preserve the chosen denominator across GPUs and gradient accumulation steps.
 
@@ -98,6 +110,8 @@ Changing inputs changes what the model can use. Changing responses changes what 
 That is why “another 100,000 examples” is not enough information. What are they? Which examples do they displace? How often will they be sampled under the same training budget?
 
 ## A tidier dataset can lose important practice {#filtering}
+
+<!-- path:step -->
 
 Return to the original 100 demonstrations: 90 with sufficient evidence and 10 without it. Use each example once with equal weight and the clarifications do carry 10% of the weight. With equal weight per token, row counts alone can't tell us. Now keep equal example weights and add one filter: “Remove short responses.”
 
@@ -116,6 +130,8 @@ assert after_share == Fraction(2, 83)
 print(f"Before: {float(before_share):.1%}; after: {float(after_share):.1%}")
 ```
 
+<!-- path:result -->
+
 The output is `Before: 10.0%; after: 2.4%`. Two of the original ten clarifications survived, a **retention rate** of 2/10. But draw uniformly from the 83 remaining examples and the **probability of drawing a clarification** is only 2/83. The model gets less practice handling missing evidence. That doesn't tell us how much, if at all, accuracy will drop.
 
 Inspect the rejected short responses first: distinguish inadequate answers from appropriate clarification. Repair or remove incorrect labels, then check retention by situation. Collect or resample examples where needed, but do not retain wrong answers just to meet a quota. Nor is 50:50 a universal recipe: overemphasizing missing-evidence cases may encourage unnecessary abstention on answerable questions.
@@ -123,6 +139,8 @@ Inspect the rejected short responses first: distinguish inadequate answers from 
 Row count, duplication rate, and average length are useful, but add retention rates by situation. Otherwise you know how much you removed without knowing which practice you lost.
 
 ## Different training stages need different data checks {#training-stages}
+
+<!-- path:step -->
 
 | Stage | What training consumes | What to inspect first |
 | --- | --- | --- |
@@ -140,6 +158,8 @@ If success on a coding task means passing tests, the tests' boundary-case covera
 Low-reward trajectories are not automatically dirty data. An incorrect answer may be exactly the attempt RL should learn from. A failed call because the tool service was down is different. Treating both as the same negative reward may teach the model to avoid a useful tool. Define retry, exclusion, and failure rules for the task, record the cause, and do not quietly keep only successful attempts afterward.
 
 ## Environment setup has two meanings {#environment}
+
+<!-- path:optional -->
 
 One is getting the code to run: drivers, PyTorch, CUDA, attention backends, training frameworks, and dependencies. The other is making sure the running experiment still means what we intended: the same inputs, the same objective, and feedback under the same task rules.
 
@@ -160,6 +180,8 @@ You should not have to rediscover these issues on every run. Pin dependencies, r
 
 ## Quality is not the same as polished writing {#quality}
 
+<!-- path:step -->
+
 A fluent, long response may lack evidence. A short clarification may be exactly right. A hard example is not automatically useful either: an ambiguous problem with unreliable scoring can teach noise. At the other extreme, filtering everything down to easy tasks leaves little practice on the behavior that needs improvement.
 
 Review correctness and training usefulness separately:
@@ -175,6 +197,8 @@ If the same judge filters training data and evaluates the trained model, check w
 LIMA is often cited as evidence that a small curated set can help. Its main experiment and ablations used particular base models, tasks, and evaluation procedures; they do not establish that every post-training problem needs only 1,000 examples. For your own task, compare the effects of quality, coverage, and quantity separately rather than copying the sample count. [LIMA, 2023, §§2, 5](https://arxiv.org/html/2305.11206v1)
 
 ## How to tell whether a data change helped {#evaluation}
+
+<!-- path:step -->
 
 Suppose the hypothesis is “More missing-evidence demonstrations reduce unsupported answers.” Fix an evaluation set with no near-duplicates from training and appropriate separation by question or document family. Then compare the original dataset with the modified version.
 

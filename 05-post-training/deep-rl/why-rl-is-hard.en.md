@@ -12,6 +12,8 @@ This article focuses on LLM post-training. Start with [what efficiency means](#e
 
 ## What makes this different from SFT? {#moving-data}
 
+<!-- path:step -->
+
 SFT on fixed data can be difficult too, but an update generally does not change the contents of the next batch. Online RL does: after updating the policy, the model reaches different states and generates different responses, then trains on that new data.
 
 Suppose a coding model often fails to compile. Working on compilation failures is a sensible start. Once those mostly disappear, the remaining problems may involve boundary cases and hidden tests. Continuing to sample the same easy tasks costs money while yielding less feedback that distinguishes responses. Difficulty should track capability, but removing hard tasks just to make training reward look better is not progress.
@@ -29,6 +31,8 @@ Data construction and evaluation matter enormously, but getting them right does 
 
 ## Token efficiency needs a denominator {#efficiency}
 
+<!-- path:step -->
+
 “More token-efficient” can mean at least four different things. They are not interchangeable.
 
 | What you want to save | What to compare | A common mistake |
@@ -44,11 +48,15 @@ A useful report fixes the evaluation tasks, sampling budget, and grader, then pl
 
 ## Account for a rollout batch {#rollout-budget}
 
+<!-- path:step -->
+
 Suppose a batch contains 64 prompts, with 8 responses each and exactly 2,048 generated tokens per response:
 
 $$
 N_{\mathrm{generated}}=64\times8\times2048=1{,}048{,}576.
 $$
+
+<!-- path:result -->
 
 If filtering retains one quarter of the groups, training keeps 262,144 output tokens and excludes 786,432. The excluded tokens **have already been generated**, and may already have passed through a verifier. This count still excludes prompt prefill, scoring, reference forwards, backpropagation, and retries.
 
@@ -62,6 +70,8 @@ With the same filtering rule, a fixed retention rate, and equal response lengths
 Why might so many groups be excluded? Tasks may be too hard, with every response failing, or too easy, with every response succeeding. Neither necessarily provides a within-group relative-reward signal. Keeping only successful responses is not the solution. [DAPO (2025), §3.2](https://arxiv.org/html/2503.14476v2) uses dynamic sampling to address such groups, at an additional sampling cost. See the [sparse-group example](llm-bridge.en.md#sparse-groups).
 
 ## Why more GPUs or more parallelism may not save money {#system-cost}
+
+<!-- path:optional -->
 
 Start by accounting for a synchronous round stage by stage:
 
@@ -88,6 +98,8 @@ Another issue is subtler: identical weights need not produce identical probabili
 
 ## Stability takes more than lowering the learning rate {#stability}
 
+<!-- path:step -->
+
 | Observation | Possible bottleneck | What to check next |
 | --- | --- | --- |
 | Reward stays flat | Tasks too hard, sparse feedback, or constant grader scores | Success rates and within-group variance by task; read failures manually |
@@ -103,6 +115,8 @@ Recent methods target different parts of this picture. [DAPO §3](https://arxiv.
 
 ## Data configuration is part of the learning problem {#data-contract}
 
+<!-- path:optional -->
+
 Even with the same code and algorithm name, changing any of these can change the experiment:
 
 | What needs an explicit definition | Why it is not just plumbing |
@@ -117,6 +131,8 @@ Even with the same code and algorithm name, changing any of these can change the
 A checkpoint is more than weights. Restore the optimizer, scheduler, RNG, and data cursor, and specify how unfinished rollouts and queues are resumed or discarded. Restarting successfully does not mean continuing the same training trajectory. See [training frameworks](../../06-systems/training-frameworks.en.md).
 
 ## Some difficulties cannot be fixed by switching frameworks {#limits}
+
+<!-- path:step -->
 
 **Credit assignment in long tasks.** If the final tests fail, was the mistake in reading the problem, the third tool call, or the final output format? A terminal reward arrives at the end and gives coarse credit-assignment feedback; whether producing it is cheap still depends on the tests or grading model. Process rewards add detail while increasing annotation and verification difficulty. A Critic provides estimates and introduces its own errors. Longer reasoning text alone does not give more accurate credit assignment. For multi-turn agents, approaches such as GiGPO's grouping by state and turn-level critics are in [credit assignment for agent RL](../../11-frontier/agentic-rl/credit-and-training.en.md).
 
@@ -149,11 +165,15 @@ N\ge\left\lceil\frac{\log0.05}{\log(1-10^{-4})}\right\rceil
 =29{,}956.
 $$
 
+<!-- path:result -->
+
 At exactly 4,096 output tokens per attempt, that is 122,699,776 generated tokens before verification or retries. This is a discovery budget under a frozen policy, not the sample complexity of RL convergence. Training, transfer across tasks, or demonstrations can change $p$. It also differs from [within-group reward variation](llm-bridge.en.md#sparse-groups): discovering one success does not mean each group provides a useful comparison.
 
 When reporting “the base model never succeeded, but the trained model did,” include per-task budgets, sampling protocols, verification criteria, and uncertainty. That observation alone establishes neither the invention of a new capability nor an immutable ceiling set by the base model. Compare single-attempt reliability, coverage over more attempts, and the quality of the answer actually selected; see [interpreting pass@k](../../11-frontier/test-time-compute/measuring.en.md). Capability-boundary claims need reproducible experiments, not guesses from a training curve.
 
 ## A practical debugging order {#diagnosis}
+
+<!-- path:step -->
 
 1. **Define improvement first.** Hold out independent data and fix generation budgets and grading. Keep the original model and simple SFT / DPO baselines; record differences in their data and compute costs.
 2. **Check correctness on a few fixed trajectories.** Calculate rewards, masks, advantages, ratios, and denominators by hand. Verify the direction of one update and that recovery does not duplicate rewards or misassign trajectories.

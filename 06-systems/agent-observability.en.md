@@ -8,11 +8,15 @@
 
 ## Observability has to explain the decision process {#observability-has-to-explain-the-decision-process}
 
+<!-- path:step -->
+
 Agent observability helps reconstruct **what the agent saw, which decisions it made, how state changed, and at which step the failure began**. Knowing only whether a service reported an error is not enough.
 
 The final answer and an error code are not enough. Failure may originate in retrieval, stale memory, tool behavior, state transitions, loops, evaluation mismatch, or an incorrect model decision over correct evidence.
 
 ## What happened inside one failed run {#what-happened-inside-one-failed-run}
+
+<!-- path:step -->
 
 The user asks the agent to book a restaurant for Friday, and it ends up booked for Saturday.
 
@@ -31,6 +35,8 @@ The tool succeeded, but it received the wrong date. Because the old memory match
 
 ## How metrics, logs, and traces differ {#how-metrics-logs-and-traces-differ}
 
+<!-- path:step -->
+
 | Form | The question it answers best |
 | --- | --- |
 | Metrics | Did the overall error rate, latency, or cost change today? |
@@ -45,6 +51,8 @@ Agents especially need traces, because one result is usually produced jointly by
 Retained traces do not necessarily represent all traffic. [Selecting traces by error or latency](https://opentelemetry.io/docs/concepts/sampling/#tail-sampling) helps debugging but changes the sample. If 100 requests include 10 failures, keeping every failure and only 9 successes gives a recorded failure rate of `10 / 19`, not the actual `10 / 100`. Use reliable population counts or explain sampling corrections for overall metrics. Operations requiring a complete audit trail cannot rely solely on sampled traces.
 
 ## What one run should record {#what-one-run-should-record}
+
+<!-- path:step -->
 
 ### Versions {#versions}
 
@@ -86,6 +94,8 @@ Link deterministic checks, judge versions, user corrections, and subsequent outc
 
 ## A trace should not be just a longer log {#a-trace-should-not-be-just-a-longer-log}
 
+<!-- path:step -->
+
 A trace connects call dependencies and state changes. It supports hypotheses about a failure, but does not by itself prove which component caused it. Common spans can include:
 
 - `model`: context, output, tokens, latency, and version;
@@ -98,6 +108,8 @@ A trace connects call dependencies and state changes. It supports hypotheses abo
 
 ## Reading latency from a trace {#trace-timing}
 
+<!-- path:step -->
+
 A support agent retrieves the refund policy and queries the order before drafting a reply. This synthetic trace uses milliseconds from request arrival. The two lookups start together, and generation requires both results.
 
 | Span | Start → end | Duration | What it waits for |
@@ -107,13 +119,19 @@ A support agent retrieves the refund policy and queries the order before draftin
 | Order lookup | 50 → 500 | 450 | The order service |
 | Reply generation | 500 → 1,200 | 700 | Both results, then generation |
 
-Completion takes `50 + max(200, 450) + 700 = 1,200 ms`, not the sum of all four rows, `1,400 ms`. Policy retrieval finishes first, but the request still needs the order. The dependency chain determining completion is the critical path. Adding the root span, which covers the whole request, would double-count time again.
+<!-- path:result -->
+
+Completion takes `50 + max(200, 450) + 700 = 1,200 ms`, not the sum of all four rows, `1,400 ms`.
+
+Policy retrieval finishes first, but the request still needs the order. The dependency chain determining completion is the critical path. Adding the root span, which covers the whole request, would double-count time again.
 
 Reducing policy retrieval from 200 ms to 50 ms leaves completion at 1,200 ms. Reducing generation alone from 700 ms to 350 ms gives 850 ms. These calculations hold everything else fixed. Real changes affect concurrency, queueing, and contention, so measure again rather than presenting this arithmetic as a performance guarantee.
 
 Separate queueing from execution too. A long model span may mean waiting for admission rather than slow GPU computation; client retries and transport may appear elsewhere. Across machines, account for clock skew and use dependency relationships alongside locally measured durations.
 
 ## One task can span several traces {#task-and-attempt}
+
+<!-- path:optional -->
 
 A user may close the page and return, or a reviewer may approve two hours later. The trace ID of one HTTP request is not enough to identify the continuing task. Keep these relationships distinct; the names below are illustrative, not a required OTel schema.
 
@@ -131,6 +149,8 @@ For example, refund submission times out on `attempt=1`, then a status query con
 
 ## Common agent failures {#common-agent-failures}
 
+<!-- path:optional -->
+
 - **Loop:** the same tool is called repeatedly while state does not materially change.
 - **Goal drift:** later steps have already departed from the user's original task.
 - **Memory contamination:** wrong, stale, or other-context information enters long-term state.
@@ -140,6 +160,8 @@ For example, refund submission times out on `attempt=1`, then a status query con
 - **Cost runaway:** more tokens, searches, and retries bring no new progress.
 
 ## What to do after recording {#what-to-do-after-recording}
+
+<!-- path:step -->
 
 Use the records to produce more than a dashboard:
 

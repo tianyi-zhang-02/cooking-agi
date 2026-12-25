@@ -8,6 +8,8 @@ On a first read, start with the runtime section; return to cluster scheduling af
 
 ## Runtime: how Python becomes GPU work {#runtime}
 
+<!-- path:step -->
+
 ### Separate the CPU, GPU and device memory
 
 A training program starts as a process on the CPU. It reads configuration, prepares data and sends suitable computation to the GPU. The GPU has execution units and device memory holding parameters, activations and other tensors. For the discrete GPUs considered here, treat VRAM as its working space.
@@ -48,6 +50,8 @@ Continue with [CUDA: threads, memory and kernels](../12-infra/cuda.en.md) and [f
 
 ## Scheduling has at least four scales {#scheduling}
 
+<!-- path:step -->
+
 ### Begin with the unit each layer schedules
 
 The cluster assigns devices to workloads, the distributed runtime places worker processes, the inference engine chooses this iteration's requests, and the device executes submitted computation. Here, “distributed runtime” concerns processes and tasks; the previous section followed the execution of an individual operator. Each layer has different information and makes different decisions.
@@ -81,6 +85,8 @@ Kubernetes, Slurm and Ray are not three mandatory serial layers. Slurm can launc
 
 ## Eight GPUs: how are they connected? {#topology}
 
+<!-- path:step -->
+
 ### Map process groups to physical machines
 
 Suppose two machines each have four GPUs. Compare placing a tensor-parallel group (TP=4) within a fast-connected node versus across nodes, while checking actual NVLink/PCIe topology rather than assuming locality from node names. Network links, network interface cards (NICs), NUMA memory layout and storage also affect communication and input supply.
@@ -96,6 +102,8 @@ Also check device types, node constraints, quotas and topology. Eight idle GPUs 
 A device plugin makes GPUs requestable. Assignment does not establish that a model fits, NCCL connects or throughput meets requirements. See [Kubernetes GPU scheduling](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/). MIG, time-slicing and MPS have different sharing/isolation semantics; they do not simply divide arbitrary portions of 80 GB VRAM.
 
 ## Which waits does NCCL address? {#communication}
+
+<!-- path:step -->
 
 Even after acquiring devices, processes can wait for data from their peers. NCCL is a widely used GPU communication library. The collective operations below describe how participants exchange or combine tensors.
 
@@ -126,6 +134,8 @@ The mapping depends on the training strategy. NCCL participants must agree on co
 
 ## Put failures back in their layer {#debugging}
 
+<!-- path:step -->
+
 | Symptom | First evidence to inspect | Does not establish |
 | --- | --- | --- |
 | Pod Pending | Scheduling events, quotas, requests, node conditions | A CUDA kernel bug |
@@ -138,6 +148,8 @@ The mapping depends on the training strategy. NCCL participants must agree on co
 Pod recreation, Ray actor restart and training recovery are separate. Restarted processes may need model/optimizer state, random-number-generator state and data position. Reinforcement learning (RL) may also require unconsumed sampled trajectories (rollouts), policy versions and acknowledgement boundaries: which results have been confirmed as consumed. A platform can restart a process without reconstructing state the application never saved.
 
 ## Decide whether an optimization is worthwhile {#measurement}
+
+<!-- path:step -->
 
 Trace CPU, GPU, communication and queues to find the critical path, then change one variable. For inference batch budgets, hold model, input/output length distribution, precision, arrival rate and GPU topology constant. Report throughput, p50/p95/p99 latency, failures and cancellations, not just average tokens/s.
 

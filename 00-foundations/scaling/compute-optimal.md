@@ -10,6 +10,8 @@ Chinchilla 的拟合给出一个起点：训练算力增加时，参数和数据
 
 ## 先把预算换成 FLOPs
 
+<!-- path:step -->
+
 dense Transformer 每处理 1 个训练 token，前向大约做 $2N$ 次浮点运算（$N$ 是参数量，每个权重做一次乘加），反向大约是前向的两倍，合计约 $6N$。训练 $D$ 个 token，总量就是
 
 $$
@@ -24,11 +26,17 @@ $$
 C=n_{\rm GPU}\times P_{\rm peak}\times\mathrm{MFU}\times t.
 $$
 
-教学假设：64 张 H100 SXM5，BF16 dense 峰值 989.4 TFLOPS，模型浮点利用率（MFU）取 40%（MFU 怎么算、为什么常常只有三四成，见[性能：roofline 与 MFU](../../12-infra/performance.md#mfu)）。每秒有效算力 $64\times989.4\times10^{12}\times0.4\approx2.53\times10^{16}$，$10^{22}$ FLOPs 要 $3.95\times10^{5}$ 秒，约 4.6 天；同样的预算换成 8 张卡要 36.6 天。
+教学假设：64 张 H100 SXM5，BF16 dense 峰值 989.4 TFLOPS，模型浮点利用率（MFU）取 40%（MFU 怎么算、为什么常常只有三四成，见[性能：roofline 与 MFU](../../12-infra/performance.md#mfu)）。
+
+<!-- path:result -->
+
+每秒有效算力 $64\times989.4\times10^{12}\times0.4\approx2.53\times10^{16}$，$10^{22}$ FLOPs 要 $3.95\times10^{5}$ 秒，约 4.6 天；同样的预算换成 8 张卡要 36.6 天。
 
 $C$ 定下来以后，$N\times D=C/6\approx1.67\times10^{21}$ 是一条双曲线：参数翻倍，能看的 token 就减半。问题变成在这条线上找 loss 最低的点。
 
 ## Loss 随规模按幂律下降
+
+<!-- path:step -->
 
 Kaplan 等在 WebText2 上发现，只要不被另外两个因素卡住，测试 loss 对参数量、数据量和算力分别近似是幂律。比如数据充足、训到接近收敛时：
 
@@ -47,6 +55,8 @@ $$
 $E$ 是理想模型也去不掉的 loss，第二项来自模型容量有限，第三项来自数据和优化步数有限。原文拟合值是 $E=1.69$、$A=406.4$、$B=410.7$、$\alpha=0.34$、$\beta=0.28$（附录 D.2）。在 $6ND=C$ 的约束下求最小，有闭式解 $N_{\rm opt}=G\,(C/6)^{a}$，其中 $a=\beta/(\alpha+\beta)$，$G=(\alpha A/\beta B)^{1/(\alpha+\beta)}$（式 4）。所以“参数该随算力涨多快”就是指数 $a$。
 
 ## 用几次小 run 手拟一条线
+
+<!-- path:step -->
 
 实际常用 Chinchilla 的第二种方法，叫 IsoFLOP：选几个小预算（Chinchilla 用了 9 个，从 $6\times10^{18}$ 到 $3\times10^{21}$ FLOPs），每个预算下训 5 到 10 个不同大小的模型（数据量由 $C/6N$ 决定，学习率（LR）衰减的长度对准各自的训练长度），画 loss 对 $\log N$ 的曲线，拟合一条抛物线取谷底，得到这个预算下的 $N_{\rm opt}$。然后在 log–log 坐标里对这些谷底拟一条直线。
 
@@ -75,6 +85,8 @@ print(round(slope, 3), round(intercept, 3), f"{n_opt:.2e}", round(1e22 / (6 * n_
 # 0.5 -1.041 9.17e+09 19.8
 ```
 
+<!-- path:result -->
+
 得到 $a\approx0.500$、截距 $-1.041$，4 个残差都在 0.016 以内（教学数字本来就是照着 $a=0.5$ 编的）。外推到 $C=10^{22}$：$\log_{10}N=0.500\times22-1.041=9.96$，$N\approx92$ 亿，$D=C/6N\approx1820$ 亿，每个参数约 20 个 token，和开头的说法一致。
 
 ### 指数差一点，外推差多少
@@ -92,6 +104,8 @@ print(round(slope, 3), round(intercept, 3), f"{n_opt:.2e}", round(1e22 / (6 * n_
 
 ## Kaplan 和 Chinchilla 为什么不一样
 
+<!-- path:optional -->
+
 Kaplan 等（2020）得到 $N_{\rm opt}\propto C^{0.73}$（按 critical batch size 校正后的算力）：算力多 10 倍，参数该多 5 倍多，数据只多约 2 倍。Chinchilla（2022）三种方法给出 0.46 到 0.50。按前者，GPT-3 那一代用 1750 亿参数只看 3000 亿 token 说得通；按后者，同样的算力该换成更小、看更多数据的模型。Chinchilla 用 Gopher 的预算（$5.76\times10^{23}$ FLOPs）训了 700 亿参数、1.4T token 的模型，在他们的评测里超过了 2800 亿参数的 Gopher，MMLU 67.5%，比 Gopher 高 7 个多点（论文自报）。
 
 分歧从哪来，有三份分析：
@@ -107,6 +121,8 @@ Porian 等还有一个和 Chinchilla 假设不同的发现：最后那一步用�
 Chinchilla 附录 D.4 在 $10^{21}$ FLOPs 上直接比了一次：按 Kaplan 的公式该训 46.8 亿参数，按方法 1 该训 28.6 亿；他们训了 47.4 亿和 28.0 亿两个模型，后者最终的训练 loss 更低。
 
 ## “每个参数 20 个 token”从哪来
+
+<!-- path:step -->
 
 Chinchilla 表 3 按方法 1 列出算力最优的训练量：4 亿参数配 80 亿 token，10 亿配 202 亿，100 亿配 2051 亿，670 亿配 1.5T。除一下都在 20 上下，这就是“20 tokens/parameter”的出处。Chinchilla 本身 700 亿参数、1.4T token，正好是 20。
 
@@ -133,6 +149,8 @@ Chinchilla 表 3 按方法 1 列出算力最优的训练量：4 亿参数配 80 
 在最优大小的一半到两倍之间，loss 只差约 0.01，多花 15% 到 26% 的算力就能追平。Kaplan 等（图 12）给过类似的结论：0.6 到 2.2 倍最优大小的模型，多花约 20% 算力即可。[Llama 3 报告（2024-07）](https://arxiv.org/abs/2407.21783)也观察到，预算越大，IsoFLOP 曲线在谷底附近越平，所以旗舰模型的表现对参数和数据怎么分不太敏感。“20”应当读成一个区间的中心。
 
 ## 小模型拟合能信多少
+
+<!-- path:optional -->
 
 拟合在拟合范围附近内插是可靠的；越往外推，下面几件事越要紧：
 

@@ -8,7 +8,9 @@ The reward model scores an answer at 2, the Critic predicts 1, and the Reference
 
 We use typical PPO-style RLHF as an example, not a mandatory template for every post-training method. For a numerical starting point, jump to the [two-answer example](#kl-example).
 
-## 1. Five roles, not necessarily five model copies
+## Five roles, not necessarily five model copies {#1-five-roles-not-necessarily-five-model-copies}
+
+<!-- path:step -->
 
 | Role | Its question | Typical update behavior in PPO-style RLHF |
 | --- | --- | --- |
@@ -24,7 +26,9 @@ For example, ask, “Why does the model perform well on training data but poorly
 
 <span id="why-the-reference-is-mandatory"></span>
 
-## 2. Reference KL: charge for moving away from an anchor
+## Reference KL: charge for moving away from an anchor {#2-reference-kl-charge-for-moving-away-from-an-anchor}
+
+<!-- path:step -->
 
 For prompt $x$ and complete answer $y$, a common objective is:
 
@@ -54,7 +58,9 @@ This identity assumes sampling from $\pi_\theta$, reference support covering the
 
 For the $k_1$, $k_2$, and $k_3$ expressions found in training code, read [three KL estimators](kl-estimators.en.md). A shared two-token example checks their values, sampling assumptions, and gradients separately.
 
-## 3. Work through two answers {#kl-example}
+## Work through two answers {#kl-example}
+
+<!-- path:step -->
 
 Suppose A and B are the only complete answers. The Reference assigns each 0.5; the Actor assigns 0.8 and 0.2. To isolate KL, give both answers reward 1 and set $\beta=0.2$. These are teaching numbers, not experimental results.
 
@@ -62,6 +68,8 @@ Suppose A and B are the only complete answers. The Reference assigns each 0.5; t
 | --- | --- | --- | --- |
 | A | 0.8 | 0.4700 | 0.9060 |
 | B | 0.2 | −0.9163 | 1.1833 |
+
+<!-- path:result -->
 
 B receives a small bonus because its probability is lower than under the reference. After weighting by Actor probabilities, KL is approximately 0.1927 and the objective is 0.9615, still below the unpenalized value of 1.
 
@@ -90,7 +98,9 @@ Setting `beta` to zero removes this cost; it does not invalidate the mathematics
 
 <span id="why-a-critic-as-well"></span>
 
-## 4. Critic: the same reward can mean different things
+## Critic: the same reward can mean different things {#4-critic-the-same-reward-can-mean-different-things}
+
+<!-- path:step -->
 
 An easy task already averages 0.9; a difficult task averages 0.1. Receiving 1 gives residuals of 0.1 and 0.9. The question is how much better the outcome was than expected, not what to rename the score.
 
@@ -105,7 +115,9 @@ Under conditions permitting interchange of differentiation and summation, this t
 
 A suitable baseline can reduce variance; an arbitrary one need not help, and REINFORCE can train without a Critic. GAE with imperfect value bootstrapping also introduces bias–variance choices that the zero-expectation identity alone does not resolve. See the [GAE paper](https://arxiv.org/abs/1506.02438) and our [worked calculation](../deep-rl/actor-critic-gae.en.md).
 
-## 5. PPO clipping addresses a different change
+## PPO clipping addresses a different change {#5-ppo-clipping-addresses-a-different-change}
+
+<!-- path:step -->
 
 PPO divides the current policy probability by the **policy that collected this batch**, not by the Reference:
 
@@ -118,7 +130,9 @@ For $\hat A_t=2$ and $\epsilon=0.2$, increasing $\rho_t$ from 1.2 to 1.5 leaves 
 
 OpenAI's [Spinning Up PPO implementation](https://spinningup.openai.com/en/latest/algorithms/ppo.html) explicitly warns that clipping can still allow excessive movement, motivating KL monitoring and early stopping. PPO-Clip does not strictly enforce TRPO's KL constraint.
 
-## 6. Checks worth doing before a larger run
+## Checks worth doing before a larger run {#6-checks-worth-doing-before-a-larger-run}
+
+<!-- path:optional -->
 
 | Check | Possible mistake | How to inspect it |
 | --- | --- | --- |

@@ -10,6 +10,8 @@ Voting's asymptotic result therefore depends on whether the model's mode is corr
 
 ## Three things to separate first: coverage, selection, search
 
+<!-- path:step -->
+
 - **Coverage**: at least one of the N samples is correct. If one try on a problem is right with probability $p$ and tries are independent, coverage is $1-(1-p)^N$.
 - **Selection**: hand back one of the N. Voting, verifiers and reward models all belong to this step.
 - **Search**: spend compute on intermediate steps before the whole answer is written, keeping only promising prefixes.
@@ -19,6 +21,8 @@ Coverage only says the right answer is somewhere in the samples, not that you ca
 <!-- paper-figure:monkeys-coverage-selection -->
 
 ## Majority voting: work it once
+
+<!-- path:step -->
 
 [Self-consistency](https://arxiv.org/abs/2203.11171) (Wang et al., 2022-03, ICLR 2023) samples several reasoning paths, looks only at the final answers, and returns the most frequent one; the paper reports 17.9 points over greedy chain-of-thought decoding on GSM8K.
 
@@ -50,6 +54,8 @@ Public results show both. OpenAI self-reported on 2024-09-12 that o1 scored 74.4
 
 ## Best-of-N with a verifier: the error rate sets the ceiling
 
+<!-- path:step -->
+
 Now pick differently. Each sample goes to a verifier that only says accept or reject. Let the verifier accept a correct answer with probability $r$ and wrongly accept a wrong answer with probability $f$ (the false positive rate), judging each sample independently. Draw N independent samples and return the first accepted one in generation order; if none is accepted, return the first sample. No extra content-based selection or scoring is applied, which would require accounting for another selection effect.
 
 A single sample is rejected with probability $q=1-pr-(1-p)f$; among accepted samples, the fraction that is correct (the precision) is $pr/\big(pr+(1-p)f\big)$. So
@@ -66,13 +72,19 @@ The first term is the chance of returning a correct answer when at least one sam
 | 0.1 | 0.400 | 0.796 | 0.870 | 0.870 |
 | 0.3 | 0.400 | 0.668 | 0.690 | 0.690 |
 
-With a perfect verifier, best-of-N equals coverage, $1-0.6^N$. As soon as $f>0$, more samples can only approach the precision $0.4/(0.4+0.6f)$: 87.0% at $f=0.1$ and 69.0% at $f=0.3$. An $r<1$ also lowers the ceiling; with $r=0.8$ and $f=0.1$ the precision is $0.32/0.38\approx84.2\%$. These two numbers match the "tests that accept wrong solutions" example in [generate, verify, retrain](../self-improvement/generate-verify-train.en.md) exactly: picking answers with a verifier at inference time and filtering training data with it at training time hit the same ceiling.
+<!-- path:result -->
+
+With a perfect verifier, best-of-N equals coverage, $1-0.6^N$. As soon as $f>0$, more samples can only approach the precision $0.4/(0.4+0.6f)$: 87.0% at $f=0.1$ and 69.0% at $f=0.3$.
+
+An $r<1$ also lowers the ceiling; with $r=0.8$ and $f=0.1$ the precision is $0.32/0.38\approx84.2\%$. These two numbers match the "tests that accept wrong solutions" example in [generate, verify, retrain](../self-improvement/generate-verify-train.en.md) exactly: picking answers with a verifier at inference time and filtering training data with it at training time hit the same ceiling.
 
 Compare with voting. In case 2 (all wrong answers are B), voting tends to 0, while a verifier with $f=0.1$ still reaches 87%, because the verifier brings in information from outside the model's own distribution. But the calculation assumed the verifier's mistakes are independent across samples. If it falls for the same trap and accepts B every time ($f=1$ for B), the correct fraction among accepted samples drops back to 0.4, no better than one sample. **Whether a verifier helps depends on whether its errors are correlated with the generator's errors.**
 
 When the verifier returns a score instead of 0/1, the usual move is to take the highest score. The larger N is, the easier it becomes to pick a sample that scores high but is wrong; [rejection sampling](../../05-post-training/rejection-sampling.en.md#best-of-n) has a counterexample you can see with just two samples. Snell et al. report that a process reward model trained on the public PRM800K data could be exploited by plain best-of-N when picking PaLM 2's answers, which they attribute to the different generator distributions.
 
 ## Outcome reward models and process reward models
+
+<!-- path:step -->
 
 A verifier can be a program (unit tests, answer matching, Lean) or a trained model. Common supervision choices include outcome reward models (ORMs), trained from final outcomes, and process reward models (PRMs), trained with intermediate feedback. **These names do not fix the output head or scoring positions.** An ORM may predict final outcomes from prefixes; a PRM's targets may describe local correctness or future success. Whether to use the last score, a minimum, or a product depends on what those labels mean. See the worked comparison in [What a reward model predicts](../../05-post-training/reward-signals.en.md#aggregation).
 
@@ -86,6 +98,8 @@ Proofs have no final answer to match. [DeepSeekMath-V2](https://arxiv.org/abs/25
 
 ## Searching over intermediate steps
 
+<!-- path:step -->
+
 Best-of-N waits until whole answers are written before picking; search prunes with the scorer while writing. Snell et al. compared three methods (§5.2):
 
 - **Beam search**: at each step, sample several candidates and keep $M$ prefixes by PRM score. The structure is the same as [beam search in decoding](../../00-foundations/core/decoding.en.md#beam-search-why-generative-llms-rarely-use-it), except the score is the PRM instead of likelihood.
@@ -97,6 +111,8 @@ The results: at small budgets beam search clearly beats best-of-N; as the budget
 The earlier [Tree of Thoughts](https://arxiv.org/abs/2305.10601) (Yao et al., 2023-05) treats intermediate "thoughts" as tree nodes and searches them with BFS or DFS plus the model's self-evaluation; with GPT-4 it raised the Game of 24 success rate from 4% with chain-of-thought to 74% (breadth 5). The DeepSeek-R1 v1 report also tried MCTS: the token space is so large that the expansions per node had to be capped, which tends to get stuck in local optima; a fine-grained value model is hard to train, so iterating self-search to improve the model did not work. Their conclusion: with a pretrained value model, MCTS can raise scores at inference, but using it to repeatedly train a stronger model remains hard.
 
 ## Compute-optimal: what Snell et al. actually said
+
+<!-- path:step -->
 
 The paper is often shortened to "a small model that thinks longer beats a 14 times larger model". The accurate version needs its conditions: the [abstract](https://arxiv.org/abs/2408.03314) says that in a FLOPs-matched comparison, on problems where the smaller model already has a non-trivial success rate, "test-time compute can be used to outperform a 14x larger model".
 
@@ -132,6 +148,8 @@ The heavier the inference load, the thinner the larger model's extra pretraining
 
 ## Numbers from real systems
 
+<!-- path:optional -->
+
 All of the following are self-reported by companies or authors under different conditions, so they cannot be compared with each other:
 
 - **o1** (OpenAI, 2024-09-12): on AIME 2024, 74% with one sample, 83% with a 64-sample vote, and 93% when re-ranking 1000 samples with a learned scoring function. At IOI 2024, for each problem 50 submissions were chosen from many candidates using public tests, model-generated tests and the scoring function, scoring 213 points; random submissions would average only 156; with 10,000 submissions allowed per problem, it scored 362.14.
@@ -139,6 +157,8 @@ All of the following are self-reported by companies or authors under different c
 - **Navier–Stokes** (OpenAI, September 2026): a multi-agent system driven by an internal model; the group that produced the result had about 10,000 agents running at once, produced the proof after about 88 hours, then took about 17 more hours for a Lean formalisation, using about 130 billion output tokens on this problem. Here Lean is the verifier: it guarantees the proof holds for the formal statement. But according to [Scientific American (2026-09-21)](https://www.scientificamerican.com/article/did-openai-solve-the-wrong-navier-stokes-problem/), mathematicians point out that it proves the version that allows an external force, and the unforced problem they actually care about remains open. A verifier checks the specification you wrote down; whether that specification is the question you care about is a separate matter.
 
 ## A fixed budget: more generation or better verification? {#budget-example}
+
+<!-- path:step -->
 
 A more accurate verifier need not make the full system more accurate at a fixed budget. Keep the earlier rule: return the first accepted answer, falling back to the first answer if none passes. Suppose the generator succeeds with probability $p=0.25$ per attempt. This is a made-up example; the cost units are neither model tokens nor measured latency.
 
@@ -157,11 +177,17 @@ $$
 =0.5785.
 $$
 
-The expensive setup accepts with probability 0.24, with precision $0.225/0.24=0.9375$. Thus $\operatorname{acc}_{\rm expensive}=(1-0.76^2)\times0.9375+0.76\times0.25\times0.1=0.415$. It selects more reliably but sees two fewer candidates. This does not establish that cheaper verification always wins: a different generator, error rate, or budget can reverse the comparison. The [check program](../../05-post-training/deep-rl/code/feedback_exploration_checks.py) lets you change these numbers.
+<!-- path:result -->
+
+The expensive setup accepts with probability 0.24, with precision $0.225/0.24=0.9375$. Thus $\operatorname{acc}_{\rm expensive}=(1-0.76^2)\times0.9375+0.76\times0.25\times0.1=0.415$. It selects more reliably but sees two fewer candidates.
+
+This does not establish that cheaper verification always wins: a different generator, error rate, or budget can reverse the comparison. The [check program](../../05-post-training/deep-rl/code/feedback_exploration_checks.py) lets you change these numbers.
 
 In a real comparison, track generation compute, verification compute, end-to-end latency, and final task success separately. Prefix reuse, verifier size, tool calls, and parallel resources change the bill. A token from one model need not cost as much compute as a token from another; equal FLOPs need not give equal latency either. For training versus inference budgets, return to the Snell calculation above rather than treating equal output tokens as equal cost.
 
 ## What to check when you try it
+
+<!-- path:optional -->
 
 | Try first | What to observe | What you can NOT conclude |
 | --- | --- | --- |

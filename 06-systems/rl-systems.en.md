@@ -12,6 +12,8 @@ Framework descriptions use the linked official sources, checked on 2026-10-30. T
 
 ## Follow one question around the loop {#one-cycle}
 
+<!-- path:step -->
+
 ### Produce answers, then build training data
 
 Suppose policy v10 answers question q. A tokenizer first converts text into token IDs, which enter the generation backend with sampling settings. For example, NeMo RL's generation interface takes tensors such as `input_ids`; it does not ask the backend to tokenize the raw text again. The model runs and samples an answer. The rollout process also collects any tool calls, environment interactions and outcomes.
@@ -22,7 +24,11 @@ Answer text is only part of the record. Learning also needs exact token position
 
 ### Turn rewards into a learning signal
 
-Let policy v10 produce four answers for question q, with rewards `[1,0,1,0]`. Subtracting the group mean 0.5 gives `[0.5,-0.5,0.5,-0.5]`. This is not a complete GRPO implementation: standard deviation, KL, masks, token aggregation and the loss still need their algorithm-specific definitions.
+<!-- path:result -->
+
+Let policy v10 produce four answers for question q, with rewards `[1,0,1,0]`. Subtracting the group mean 0.5 gives `[0.5,-0.5,0.5,-0.5]`.
+
+This is not a complete GRPO implementation: standard deviation, KL, masks, token aggregation and the loss still need their algorithm-specific definitions.
 
 The four centered values describe performance relative to this group's mean. Rewards describe outcomes; advantages relate those outcomes to a baseline. The chosen loss then determines how that signal affects probabilities at the relevant answer-token positions.
 
@@ -65,6 +71,8 @@ Answers can finish at different times. If advantages require a full group, the f
 
 ## Which component owns which state? {#contracts}
 
+<!-- path:step -->
+
 | Component | Input → output | State to retain or track |
 | --- | --- | --- |
 | Data and task assignment | Snapshot → prompts / groups | Sample IDs, task revision, consumption position |
@@ -87,6 +95,8 @@ This is an interface checklist, not a claim that every framework has seven separ
 
 ## Compare frameworks through reading questions {#frameworks}
 
+<!-- path:optional -->
+
 Use q to guide a source walkthrough: find where R1–R4 form a group, where they enter the loss, and how v11 reaches generation. The table gives starting points for following that same chain in each project.
 
 | Framework | Starting point | Handoff to trace |
@@ -100,6 +110,8 @@ Sources: [NeMo RL generation design](https://docs.nvidia.com/nemo/rl/latest/desi
 NeMo RL's [pinned Single-Controller guide](https://github.com/NVIDIA-NeMo/RL/blob/dd2e251da8ea1b4de6e76394b543e89d1e8cbe9e/docs/guides/single-controller.md) describes rollout and training as independent pumps coordinated by one control actor and a TransferQueue data plane. It explicitly labels the path beta. Do not apply its configuration semantics to the [legacy async GRPO path](https://github.com/NVIDIA-NeMo/RL/blob/dd2e251da8ea1b4de6e76394b543e89d1e8cbe9e/docs/guides/async-grpo.md).
 
 ## How do generation and training backends meet? {#engines}
+
+<!-- path:step -->
 
 ### The generation engine handles evolving requests
 
@@ -129,6 +141,8 @@ The existing [inference-engine walkthrough](inference-frameworks.en.md) follows 
 
 ## Publishing weights is a protocol {#weight-publication}
 
+<!-- path:step -->
+
 ### Prepare a complete version before publishing it
 
 Suppose the learner has updated v10 to v11. Generation needs weights compatible with its own partitioning and a clear point at which new-version requests may begin. A simple teaching protocol is:
@@ -151,6 +165,8 @@ KV depends on both historical tokens and weights. The same text generally has di
 
 ## Three concrete engineering boundaries {#case-studies}
 
+<!-- path:optional -->
+
 These independent public PRs illustrate boundaries. Being open does not mean merged, and they do not prove whole-framework performance.
 
 | Example | System issue | Evidence to request |
@@ -162,6 +178,8 @@ These independent public PRs illustrate boundaries. Being open does not mean mer
 Return to q's update: if a KL setting never reaches the calculation, the optimized objective may differ from the configured one. Rollout can finish while training on R1–R4 still fails. Large tensors retained through backward can make that batch exceed device memory. These examples concern objective semantics, control and reliability, and device execution respectively, with different evidence needed for each.
 
 ## Checks before using a GPU {#exercise}
+
+<!-- path:step -->
 
 Start with this hypothetical record. All four answers begin at second 0 on v10 and eventually terminate normally; lengths and times are chosen only for the exercise.
 

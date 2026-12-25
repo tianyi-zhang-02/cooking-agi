@@ -12,6 +12,8 @@ For how the program inside a Pod hands work to the GPU, see [The framework layer
 
 ## The few Kubernetes concepts you need
 
+<!-- path:step -->
+
 | Concept | What it is | How it relates to GPU jobs |
 | --- | --- | --- |
 | [Pod](https://kubernetes.io/docs/concepts/workloads/pods/) | The smallest deployable unit you can create and manage: one or more containers sharing network and storage | One inference replica or one group of training ranks is usually one Pod |
@@ -25,6 +27,8 @@ For how the program inside a Pod hands work to the GPU, see [The framework layer
 The limits for CPU and memory can add up to more than a node's capacity (overcommit): a container over its CPU limit is throttled, one over its memory limit is OOM-killed. GPUs are different. They are extended resources, which the docs say must be integers, and "Extended resources cannot be overcommitted, so request and limit must be equal …" when both are given ([resource management page](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#consuming-extended-resources)). One device also cannot be shared between containers. Per the [GPU scheduling page](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/), GPUs are specified only in limits, and requests default to the limit.
 
 ## How GPUs become schedulable resources
+
+<!-- path:step -->
 
 Through a [device plugin](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/). The vendor's plugin registers with the kubelet over gRPC and reports the devices it manages through `ListAndWatch`; the kubelet writes the count into the node status, such as "this machine has 8 `nvidia.com/gpu`". The scheduler uses this count to decide whether a Pod fits; when a container is created, the kubelet calls the plugin's `Allocate` so it can do device-specific setup. An 8-GPU training Pod therefore looks like this:
 
@@ -50,6 +54,8 @@ Official sources disagree on which version made DRA stable (checked 2026-10-15).
 
 ## Several jobs on one GPU: MIG, time-slicing, MPS
 
+<!-- path:optional -->
+
 Small-model inference, notebooks and evaluation scripts often do not fill a whole GPU. There are three ways to share one, and the key difference is **what gets isolated**:
 
 | Method | How it splits | What is isolated | What is not isolated, or other limits |
@@ -63,6 +69,8 @@ NVIDIA's [device plugin README](https://github.com/NVIDIA/k8s-device-plugin) (ch
 Use the [MIG profile table](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-mig-profiles.html) for some arithmetic: on the H100 80GB (PCIe and SXM5), 1g.10gb takes 1/7 of the SMs and 1/8 of the memory, up to 7 instances; 1g.20gb also takes 1/7 of the SMs but 1/4 of the memory, up to 4 instances. A 7B-parameter model with BF16 weights needs $7\times10^9\times2=14$ GB, which does not fit a 10 GB instance; in a 20 GB instance, only about 6 GB is left for the KV cache and runtime. This is a teaching calculation counting weights only; for the full memory budget see [KV cache inference budget](../00-foundations/deep-dives/kv-cache-and-inference.en.md#inference-budget).
 
 ## Why distributed training needs gang scheduling
+
+<!-- path:step -->
 
 Take an example you can work by hand. Three nodes A, B and C, 8 GPUs each, 24 in total. Four jobs arrive in order: two single-Pod 4-GPU jobs S4a and S4b, a 16-GPU training job T16 (2 Pods of 8 GPUs each; training starts only when all ranks are present), and a single-Pod 8-GPU job T8. Total demand is 32 GPUs, more than 24, so someone must queue; the question is who queues and whether the queued job holds GPUs.
 
@@ -99,6 +107,8 @@ The Kubernetes [v1.37 blog post](https://kubernetes.io/blog/2026/09/08/kubernete
 
 ## Slurm or Kubernetes
 
+<!-- path:optional -->
+
 Another way to run a training cluster is to schedule jobs with [Slurm](https://slurm.schedmd.com/overview.html). The two start from different places; the main differences:
 
 | Dimension | Slurm | Kubernetes |
@@ -116,13 +126,19 @@ The last row is the easiest to misread: the same term means "take turns" in Slur
 
 ## Inference serving: scaling is more than adding replicas
 
+<!-- path:step -->
+
 An inference service is usually a Deployment, scaled by a [HorizontalPodAutoscaler](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) (HPA). The core HPA formula is:
 
 $$
 \text{desiredReplicas}=\left\lceil \text{currentReplicas}\times\frac{\text{currentMetricValue}}{\text{desiredMetricValue}}\right\rceil .
 $$
 
-For example, with 4 replicas, an average queue of 30 requests per replica and a target of 10, you need $\lceil4\times30/10\rceil=12$ replicas. If the ratio is within the tolerance (0.1 by default), nothing happens; scale-down can be given a stabilization window, 300 seconds in the docs example. Where do the metrics come from? Per the docs, metrics other than CPU and memory are served through the custom or external metrics APIs, which usually requires an adapter; GPU metrics can reach Prometheus through [DCGM Exporter](https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html), for example memory usage as `DCGM_FI_DEV_FB_USED`. Which metric to choose matters more. Google Cloud's [GKE best practices for autoscaling inference](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling) (updated 2026-10-13) recommends the server's queue size and batch size, and points out that GPU utilization only measures how much of the time the GPU is active, not how much work it does while active.
+<!-- path:result -->
+
+For example, with 4 replicas, an average queue of 30 requests per replica and a target of 10, you need $\lceil4\times30/10\rceil=12$ replicas.
+
+If the ratio is within the tolerance (0.1 by default), nothing happens; scale-down can be given a stabilization window, 300 seconds in the docs example. Where do the metrics come from? Per the docs, metrics other than CPU and memory are served through the custom or external metrics APIs, which usually requires an adapter; GPU metrics can reach Prometheus through [DCGM Exporter](https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html), for example memory usage as `DCGM_FI_DEV_FB_USED`. Which metric to choose matters more. Google Cloud's [GKE best practices for autoscaling inference](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling) (updated 2026-10-13) recommends the server's queue size and batch size, and points out that GPU utilization only measures how much of the time the GPU is active, not how much work it does while active.
 
 Now the cold start. A 70B-parameter model stored in BF16 has $70\times10^9\times2=140$ GB of weights. A new replica must at least read these 140 GB from storage, which takes about $140\text{ GB}/B$, where $B$ is the effective read bandwidth (every row below is a teaching assumption, not the spec of any storage system):
 
@@ -136,6 +152,8 @@ Now the cold start. A 70B-parameter model stored in BF16 has $70\times10^9\times
 Change one condition: 8 replicas start at once and share storage with 10 GB/s of total bandwidth; together they read $8\times140=1120$ GB, about 112 s, 8 times slower than a single replica. Besides reading weights there is adding nodes, pulling images, initializing CUDA and warming up the engine (for example capturing CUDA Graphs or compiling), none of which is counted here. Back to the scaling example above: assume a new replica needs 2 minutes in total before it can take requests (a teaching assumption); once the decision to go from 4 to 12 replicas is made, the queue keeps growing for those 2 minutes. Common responses are to keep a minimum of warm replicas, trigger scale-up on earlier signals, and scale down slowly; how well they work has to be verified by replaying real requests.
 
 ## What to ask first when debugging
+
+<!-- path:step -->
 
 | What you see | What to check first | What you can NOT conclude |
 | --- | --- | --- |

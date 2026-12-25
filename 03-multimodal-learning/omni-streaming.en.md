@@ -8,6 +8,8 @@
 
 ## End-to-end is not the only starting point
 
+<!-- path:step -->
+
 | Route | How it works | Benefit | Cost |
 | --- | --- | --- | --- |
 | ASR → LLM → TTS | Transcribe, answer, synthesize | Replace and evaluate modules separately | Transcripts can discard prosody, sounds, and speaker cues |
@@ -17,6 +19,8 @@
 Meeting summaries and conversational tutoring need different latency, acoustic, and interruption capabilities. A model named Omni does not remove that design decision.
 
 ## What do Thinker and Talker produce?
+
+<!-- path:step -->
 
 In Qwen2.5-Omni, Thinker processes multimodal inputs and generates text. Talker uses relevant representations and textual information to generate speech tokens, which an audio decoder turns into waveforms. Qwen3-Omni retains this division but changes the interface and uses multiple codebooks with a causal ConvNet for streaming synthesis. [2.5 report](https://arxiv.org/abs/2503.20215), [3 report](https://arxiv.org/abs/2509.17765)
 
@@ -36,6 +40,8 @@ This shows responsibilities; exact connections depend on the version. In particu
 <!-- paper-figure:qwen3omni-overview -->
 
 ## Sample rate, frame rate, and token rate differ
+
+<!-- path:step -->
 
 Waveform samples are not model tokens. Consider an independent example: two seconds of mono audio at 16 kHz contain 32,000 samples. A 25 ms window contains 400 samples; a 10 ms hop contains 160. Without centered padding, this gives:
 
@@ -63,6 +69,8 @@ Real processors may pad, center windows, or retain partial tails. Inspect those 
 
 ## Synchronization is more than concatenating two lists
 
+<!-- path:step -->
+
 Suppose a button lights up at 1.20 seconds and “here” occurs at 1.24. If video sampling retains only frames at zero and two seconds, precise audio timestamps cannot restore the missing image.
 
 Two questions remain separate: **was the evidence sampled**, and **was sampled evidence aligned**? Positional encoding addresses part of the second, not the first.
@@ -72,6 +80,8 @@ Two questions remain separate: **was the evidence sampled**, and **was sampled e
 A reproducible test is a short video with a button changing color each second and speech naming its color. Shift audio by half a second, then restore synchronization. Compare event localization and answers, not merely transcription.
 
 ## Streaming: a fast first sound can still stutter
+
+<!-- path:step -->
 
 Multiple codebooks represent a speech frame through several discrete codes, completed by the main network and subsequent prediction modules. A causal audio decoder uses available context instead of waiting for future chunks. Computation and buffering still take time. [Qwen3-Omni report](https://arxiv.org/abs/2509.17765)
 
@@ -90,6 +100,8 @@ Pipelining can overlap some stages. When comparing latencies, specify when the c
 
 ## 2026: from streaming answers to multimodal agents
 
+<!-- path:optional -->
+
 Later releases go beyond Qwen3-Omni. Qwen3.5-Omni introduces ARIA to align text and speech units during streaming generation. Its understanding-side audio representations run at 6.25 Hz, or roughly one position per 160 ms. The previous 80 ms assumption no longer estimates its input length. [3.5 report](https://arxiv.org/abs/2604.15804)
 
 The September 2026 Qwen3.8-Omni report extends the discussion to tool-using audiovisual tasks, a hybrid language backbone, and spatial audio, alongside a real-time interaction harness. The model handles understanding and generation; the harness manages context, tools, and asynchronous work. [3.8 report](https://arxiv.org/abs/2609.25611)
@@ -106,6 +118,8 @@ Consider an independent system example. You ask an assistant to review a video s
 These reports update the design references; this page does not reproduce their production results. Fix inputs, service versions, and concurrency when running your own experiments.
 
 ## Separate training and evaluation responsibilities
+
+<!-- path:optional -->
 
 Understanding needs recognition, localization, and cross-modal question answering. Generation must preserve content while maintaining intelligibility, voice consistency, and streaming stability. Optimizing naturalness alone can make an incorrect answer sound better.
 

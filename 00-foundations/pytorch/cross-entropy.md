@@ -10,6 +10,8 @@
 
 ## 正确类别拿到了多少概率？ {#one-prediction}
 
+<!-- path:step -->
+
 假设任务是判断一句话在说“退款”“物流”还是“其他”。模型给出概率 `[0.2, 0.3, 0.5]`，这条数据的标签是“其他”。单条样本的 loss 是：
 
 $$
@@ -30,6 +32,8 @@ $$
 为什么不只数对错？当正确类别还排第 2 名时，它的概率从 0.1 涨到 0.4，准确率可能完全不变，CE 却能反映进步。反过来，CE 下降也不保证生成质量、校准或每个群体的准确率都变好。
 
 ## 从 logits 直接算，为什么更稳？ {#stable-ce}
+
+<!-- path:step -->
 
 令 $z_c$ 是类别分数，$y$ 是正确类别。把 Softmax 代入负对数：
 
@@ -80,13 +84,19 @@ torch.testing.assert_close(
 
 ## 硬标签和软标签，差在哪里？ {#soft-targets}
 
+<!-- path:step -->
+
 硬标签（hard target）只指定一个类别，相当于 one-hot 分布 `[0, 0, 1]`。软标签（soft target）可以是 `[0.1, 0.2, 0.7]`：目标是接近这一整个分布，不必把全部概率压到第 3 类。
 
 $$
 \ell=-\sum_c q_c\log p_c.
 $$
 
-沿用刚才的预测 `[0.2, 0.3, 0.5]`，软标签 CE 约为 0.8869。比硬标签的 0.6931 大，并不说明模型突然变差了：**目标分布变了，不能直接比两个数字。**
+<!-- path:result -->
+
+沿用刚才的预测 `[0.2, 0.3, 0.5]`，软标签 CE 约为 0.8869。
+
+比硬标签的 0.6931 大，并不说明模型突然变差了：**目标分布变了，不能直接比两个数字。**
 
 ```python
 soft_targets = torch.tensor([[.1, .2, .7]], dtype=torch.float64)
@@ -127,6 +137,8 @@ $$
 
 ## 二分类：别靠 clamp 补救 log(0) {#binary-ce}
 
+<!-- path:optional -->
+
 二分类可以只输出一个 logit $z$，通过 sigmoid 得到正类概率。标签 $y\in\{0,1\}$ 时：
 
 $$
@@ -157,13 +169,19 @@ assert wrong_logit.grad.item() == 0.
 
 ## 到了语言模型：哪些位置算分？ {#mask-and-reduction}
 
+<!-- path:step -->
+
 语言模型每个位置输出词表上的分类分数，常见 shape 是 `[batch, sequence, vocabulary]`。不过不能直接把整张张量平均：
 
 - **先对齐目标**：causal LM 的当前位置预测下一个 token；只 shift 一次。
 - **再选位置**：padding、未监督的用户文本等不计入 loss，但仍需正确的 attention mask。
 - **最后定分母**：这里按有效目标 token 数取平均，不按 padding 后的长度。
 
-一个小 batch 的有效 loss 分别是 `[2]` 和 `[1, 1, 1]`。按 token 平均得到 $5/4=1.25$；先按样本平均再平均得到 $(2+1)/2=1.5$。前者每个 token 等权，后者每条样本等权。两者都能定义成目标，但别把它们当成同一件事。
+<!-- path:result -->
+
+一个小 batch 的有效 loss 分别是 `[2]` 和 `[1, 1, 1]`。按 token 平均得到 $5/4=1.25$；先按样本平均再平均得到 $(2+1)/2=1.5$。
+
+前者每个 token 等权，后者每条样本等权。两者都能定义成目标，但别把它们当成同一件事。
 
 同理，gradient accumulation 不能在有效 token 数不同时，未经调整就把每个 microbatch 的 mean 再平均。要先确定训练目标的分母；分布式时还要对齐跨 rank 的计数和梯度归约。按有效 token 总数归一化的做法见[一次训练更新](../deep-dives/training-step.md)，完整对话例子见 [SFT](../../05-post-training/sft-and-its-ceiling.md#mask-example)。
 
@@ -192,6 +210,8 @@ assert math.isclose(soft_mean.item(), 2 * math.log(2))
 </details>
 
 ## 怎样确认自己真的写对了？ {#checks}
+
+<!-- path:optional -->
 
 先拿小张量检查，不急着跑大模型。本文代码能按顺序在 CPU 执行；更完整的[教学实现](../code/loss_contracts.py)还检查输入、空 mask、soft target 和一次 shift，配套[回归测试](../../site/tests/test_loss_contracts.py)包含梯度和极端数值对照。
 

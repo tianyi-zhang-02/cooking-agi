@@ -10,6 +10,8 @@ Parameter-efficient fine-tuning (PEFT) covers methods that update only a small s
 
 ## Four locations where adaptation can happen
 
+<!-- path:step -->
+
 ```text
 Input embeddings: [learned soft prompt] + [text embeddings]
 Layer attention:  [learned prefix keys/values] + [text keys/values]
@@ -21,6 +23,8 @@ The last approach is low-rank adaptation, or LoRA. This sketch shows where each 
 
 ## Prompt tuning learns input vectors
 
+<!-- path:step -->
+
 Prompt tuning prepends a set of learned vectors to the text input. For a model of width $d$ and a prompt with $m$ positions, write these vectors as $P\in\mathbb R^{m\times d}$:
 
 $$
@@ -29,11 +33,17 @@ $$
 
 Here, $E(x)$ is the sequence of text embeddings, $[P;E(x)]$ concatenates the two sequences, and $\theta_0$ denotes the frozen model parameters. Only $P$ is trained. These vectors form a soft prompt, not a human-written instruction: individual vectors generally do not correspond to readable words. See [Section 2 of Prompt Tuning (2021)](https://arxiv.org/abs/2104.08691).
 
-With $m=16,d=512$, the soft prompt has 8,192 parameters. The model still processes the extra positions, and gradients still travel from output to input. Activation memory therefore does not shrink in proportion to the trainable parameter count.
+<!-- path:result -->
+
+With $m=16,d=512$, the soft prompt has 8,192 parameters.
+
+The model still processes the extra positions, and gradients still travel from output to input. Activation memory therefore does not shrink in proportion to the trainable parameter count.
 
 At inference time, a decoder with causal attention can precompute some soft-prompt states if the model weights, prompt, and position handling remain fixed. What can be cached depends on the task and implementation. Those positions still occupy context space and participate in subsequent attention computation. During training, the prompt changes, so cached states cannot simply be reused across parameter updates.
 
 ## Prefix tuning supplies layerwise keys and values
+
+<!-- path:step -->
 
 In a simplified version of prefix tuning, each layer directly learns $m$ extra key/value pairs, $K_P,V_P$, that the text queries $Q$ can attend to:
 
@@ -43,11 +53,17 @@ $$
 
 Here, $K_x,V_x$ are the keys and values from the text. The queries can attend to the added prefix positions, which supply keys and values directly at each layer rather than only adding vectors at the input. [Section 4.3 of Prefix-Tuning (2021)](https://arxiv.org/abs/2101.00190) uses an additional network to generate the prefix during training. After training, only the generated prefix states need to be saved, so their size need not equal the training parameter count.
 
-With $L=6$ layers, $m=16$, and total key and value widths each equal to $d=512$, the stored prefix contains $2Lmd=98,304$ scalars. With grouped-query attention, where several query heads share keys and values, use the actual key/value width rather than the total query width.
+<!-- path:result -->
+
+With $L=6$ layers, $m=16$, and total key and value widths each equal to $d=512$, the stored prefix contains $2Lmd=98,304$ scalars.
+
+With grouped-query attention, where several query heads share keys and values, use the actual key/value width rather than the total query width.
 
 The virtual prefix positions need no ordinary output predictions, but they still participate in attention and occupy key/value-cache space. Experiments should compare initialization, prefix length, and how prefix parameters are organized across layers—not just learning rate.
 
 ## Adapters add nonlinear bottlenecks within layers
+
+<!-- path:step -->
 
 A bottleneck adapter maps a layer's representation to a lower dimension and then back to its original width. Omitting biases, a common form is:
 
@@ -57,11 +73,17 @@ $$
 
 Here, $r$ is the bottleneck width, $W_{\mathrm{down}}\in\mathbb R^{r\times d}$, $W_{\mathrm{up}}\in\mathbb R^{d\times r}$, and $\phi$ is a nonlinear activation function. The input is projected down, transformed, projected back up, and added to the original input. [Section 2 of Houlsby et al. (2019)](https://arxiv.org/abs/1902.00751) describes this design; placement can vary by implementation.
 
-Without biases, one module has $2dr$ parameters: 8,192 for $d=512,r=8$. The nonlinearity generally prevents merging it into the original matrix as a linear LoRA update could be, so inference requires additional computation.
+<!-- path:result -->
+
+Without biases, one module has $2dr$ parameters: 8,192 for $d=512,r=8$.
+
+The nonlinearity generally prevents merging it into the original matrix as a linear LoRA update could be, so inference requires additional computation.
 
 A bottleneck that is too narrow may limit what the adapter can learn; adding adapters to every layer increases overhead. Initializing the module close to an identity mapping lets training begin near the original model's behavior. However, in the bias-free formulation above, if $\phi(0)=0$, setting both matrices to zero also makes their gradients zero. Check that the chosen initialization allows the branch to learn.
 
 ## Compare all four on the same small model
+
+<!-- path:step -->
 
 Use $L=6,d=512,m=16,r=8$. The table counts parameters or stored states under explicit assumptions; it does not compare task performance:
 
@@ -78,11 +100,15 @@ Equal adapter and LoRA parameter counts do not mean they can represent the same 
 
 ## Why must gradients pass through frozen weights?
 
+<!-- path:step -->
+
 The soft prompt is at the model's input, while the loss $\mathcal L$ is computed from its output. Obtaining $\partial\mathcal L/\partial P$ requires applying the chain rule through the intervening operations. Wrapping the whole model in `no_grad()` usually cuts that path. Freezing should prevent updates to the model weights, not disconnect the loss from the prompt.
 
 Training bottleneck adapters and LoRA can likewise require gradients to pass through surrounding operations. Implementations can avoid saving intermediates that backward computation does not need, or recompute some results with activation checkpointing. The savings depend on the computation graph; see [precision and memory](../00-foundations/deep-dives/precision-and-memory.en.md).
 
 ## Make the small comparison fair
+
+<!-- path:optional -->
 
 Fix the data, training objective, tokenizer, total training tokens, and hyperparameter-tuning budget. Equal tuning budgets do not require a shared learning rate: tune each method within the same budget. Record task quality, regressions in general capabilities, trainable parameter count, peak training memory, inference latency, and the additional parameter storage needed for each task.
 

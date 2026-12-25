@@ -15,11 +15,15 @@ A long document may fit the input limit while still making generation expensive.
 
 ## Which Gemma 3 variant are we reading? {#one-sentence-position}
 
+<!-- path:step -->
+
 Most Gemma 3 layers read nearby tokens; a smaller number read the full history. This reduces cache requirements, though long contexts still incur storage and computation costs. Image support also varies by model size.
 
 The [official model list](https://ai.google.dev/gemma/docs/get_started) distinguishes text-only Gemma 3 270M/1B from image-and-text 4B/12B/27B. Their context limits are 32K and 128K respectively, shared by input and generated tokens. [Gemma 3 model card](https://ai.google.dev/gemma/docs/core/model_card_3)
 
 ## Start with the long-context bill
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TB
@@ -91,6 +95,8 @@ Separate prefill from decode, too. An efficient windowed implementation makes lo
 
 ## What else changes the cost and behavior? {#three-ideas-worth-keeping}
 
+<!-- path:step -->
+
 1. **A window restricts direct reads.** Stacked layers still transmit information; global layers provide shorter paths. Do not describe this as identical global attention at a lower cost.
 2. **Images consume a budget.** Gemma 3 compresses an image view into 256 visual tokens; Pan & Scan can add crop views. Shrinking a document may hide small text, while processing more views adds work. [Report, §2.1 and §5.5](https://arxiv.org/html/2503.19786v1#S2.SS1)
 3. **Distillation need not follow pretraining.** The report uses teacher distributions during pretraining and distillation signals in post-training. Students may inherit teacher bias, but there is no general theorem that they cannot outperform the teacher on any task. [Report, §2.2 and §3](https://arxiv.org/html/2503.19786v1#S2.SS2)
@@ -98,6 +104,8 @@ Separate prefill from decode, too. An efficient windowed implementation makes lo
 <span id="newer-variants"></span>
 
 ## What changes in Gemma 3n and 4?
+
+<!-- path:optional -->
 
 As of 2026-10-10, Gemma 3 is not a complete account of the family. These distinctions help when reading newer variants; this is not a catalog of every derivative.
 
@@ -117,6 +125,8 @@ Likewise, thinking mode does not mean longer answers are always better. Hold tas
 
 ## Trade-offs
 
+<!-- path:step -->
+
 | Choice | What it buys | What it costs |
 | --- | --- | --- |
 | More local attention | Lower long-context cost with appropriate windowed caches/kernels | More indirect cross-window information flow |
@@ -125,6 +135,8 @@ Likewise, thinking mode does not mean longer answers are always better. Hold tas
 | Distillation | Learn the teacher's relative preferences across candidates | Limited coverage and biased targets still require independent evaluation |
 
 ## Try it on a concrete task {#how-i-would-use-the-family}
+
+<!-- path:optional -->
 
 Suppose you are building an assistant that finds wiring instructions in equipment manuals. Fitting the PDF is only the first check. Try a small experiment in this order:
 

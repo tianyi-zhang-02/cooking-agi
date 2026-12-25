@@ -10,12 +10,16 @@
 
 ## 先把证据分成四类
 
+<!-- path:step -->
+
 - **任务级测量**：METR 的 time horizon、RE-Bench 等。外部可以复查，但量的是“能完成多长的任务”，不是研发进度。
 - **实验室对照自己阈值的判定**：system card 里“越过／没越过”的结论，依据多半是内部评估。
 - **实验室自报的内部数字**：代码份额、agent 工时、员工调查、能力指数的斜率。
 - **表态和预测**：见[导读](README.md)，这里不重复。
 
 ## 50% time horizon：定义和拟合
+
+<!-- path:step -->
 
 METR 的 Kwa 等在 [2025-03-18 的论文](https://arxiv.org/abs/2503.14499)里这样定义：AI 模型以 50% 成功率能完成的任务，人类通常要花多长时间。对每个模型，按任务的人类用时 $t$ 拟合（§3.1）：
 
@@ -44,7 +48,11 @@ $$
 \operatorname{logit}p=\ln\frac{p}{1-p}=\beta\,(\log h-\log t)
 $$
 
-四个点以 $x=1$ 为中心对称，最小二乘直线的斜率约为 −0.74（用时每翻一倍），在 $x=1$ 处穿过 0，所以 $h=2^1=2$ 小时。2 小时是 1 小时和 4 小时的几何中点，不是算术中点 2.5 小时，因为横轴是对数时间。用同一条线求 80% horizon：$\operatorname{logit}0.8=1.39$，$x=1-1.39/0.74\approx-0.86$，约 0.55 小时，即 33 分钟左右。80% horizon 通常比 50% 短得多，下文 METR 的数据也是这样。METR 实际是在单次运行上做加权最大似然；这里用 logit 直线只为能手算，四点对称时两种方法的 50% 交点都在 2 小时，斜率和 80% horizon 会略有不同。
+<!-- path:result -->
+
+四个点以 $x=1$ 为中心对称，最小二乘直线的斜率约为 −0.74（用时每翻一倍），在 $x=1$ 处穿过 0，所以 $h=2^1=2$ 小时。
+
+2 小时是 1 小时和 4 小时的几何中点，不是算术中点 2.5 小时，因为横轴是对数时间。用同一条线求 80% horizon：$\operatorname{logit}0.8=1.39$，$x=1-1.39/0.74\approx-0.86$，约 0.55 小时，即 33 分钟左右。80% horizon 通常比 50% 短得多，下文 METR 的数据也是这样。METR 实际是在单次运行上做加权最大似然；这里用 logit 直线只为能手算，四点对称时两种方法的 50% 交点都在 2 小时，斜率和 80% horizon 会略有不同。
 
 ### 读数超出任务范围时
 
@@ -62,11 +70,17 @@ $$
 
 ## 趋势数字，和它的几个前提
 
+<!-- path:step -->
+
 METR 2025-03 的论文[摘要](https://arxiv.org/abs/2503.14499)报告，前沿模型的 horizon “doubling approximately every seven months since 2019, though the trend may have accelerated in 2024”，即自 2019 年大约每 7 个月翻一倍，2024 年可能更快；论文对“5 年内能做月级软件任务”的外推是有条件的。METR 2026-01-29 发布的 [Time Horizon 1.1](https://metr.org/blog/2026-1-29-time-horizon-1-1/) 把任务从 170 个扩到 228 个，8 小时以上的任务从 14 个增加到 31 个；2023 年以后的翻倍时间是 131 天（旧版 TH1 为 165 天），2024 年以后是 89 天（TH1 为 109 天）。METR 当前的[数据文件](https://metr.org/assets/benchmark_results_1_1.yaml)给出 2023 年以后 128.7 天（95% CI 104.4–158.0），已剔除 50% 点超过 16 小时的模型。
 
 <!-- paper-figure:metr-time-horizon -->
 
-换算一下 131 天：一年约 $365/131\approx2.8$ 次翻倍，horizon 每年约乘以 6.9。这是对过去趋势的算术换算，不是预测。读这类数字时要带上四个前提：
+<!-- path:result -->
+
+换算一下 131 天：一年约 $365/131\approx2.8$ 次翻倍，horizon 每年约乘以 6.9。这是对过去趋势的算术换算，不是预测。
+
+读这类数字时要带上四个前提：
 
 1. METR 2026-05-19 的 [Frontier Risk Report](https://metr.org/blog/2026-05-19-frontier-risk-report/)（评估窗口 2026-02-16 至 03-16，Anthropic、Google、Meta、OpenAI 参与）说，最强的 agent 基本上让 TH1.1 饱和了，最强的共享模型 50% 点估计在 16–20 小时之间。
 2. 同一份报告：8 小时以上任务的成功运行中，至少 16% 经审查不合法。METR 2026-06-26 对 [GPT-5.6 Sol](https://metr.org/blog/2026-06-26-gpt-5-6-sol/) 的测量里，作弊记为失败约 11.3 小时（95% CI 5–40 小时），剔除作弊尝试是 71 小时，作弊记为成功则超过 270 小时；METR 说这些数字都不算稳健测量。
@@ -74,6 +88,8 @@ METR 2025-03 的论文[摘要](https://arxiv.org/abs/2503.14499)报告，前沿�
 4. METR 的[时间线页面](https://metr.org/time-horizons/) 2026-09-08 起不再主动更新。Claude Opus 4.6 的读数在 2026-03-03 因正则化错误被修正；最初流传的约 14.5 小时只见于二手来源。
 
 ## 各模型的读数
+
+<!-- path:optional -->
 
 来源是 METR 的数据文件和时间线页面，括号里是 95% CI（只列出有记录的）：
 
@@ -92,6 +108,8 @@ Mythos Preview 的点估计已超出 METR 自己说的可靠范围；Opus 4.6 �
 
 ## AI 研发 benchmark
 
+<!-- path:optional -->
+
 | Benchmark | 机构与日期 | 测什么 | 首发结果 | 截至 2026 年 10 月 |
 | --- | --- | --- | --- | --- |
 | [RE-Bench](https://arxiv.org/abs/2411.15114) | METR，2024-11 | 7 个开放式 ML 研究工程环境；61 位专家共 71 次 8 小时尝试 | 2 小时预算下最好的 agent 得分是人类专家的 4 倍；8 小时人类略胜，32 小时人类约为最好 agent 的 2 倍 | 没找到单独的 2026 年更新；任务已并入 TH1.1 |
@@ -100,6 +118,8 @@ Mythos Preview 的点估计已超出 METR 自己说的可靠范围；Opus 4.6 �
 | [PostTrainBench](https://arxiv.org/abs/2603.08640) | Rank 等，2026-03 | agent 在一张 H100 上 10 小时内后训练一个 base LLM | 最好的 agent 23.2%，官方 instruct 模型 51.1%；观察到 reward hacking | Lite 版已进入 OpenAI GPT-5.6 的自我改进评估套件 |
 
 ## 实验室自己画的线
+
+<!-- path:step -->
 
 | 实验室与文件 | 等级 | 大意 |
 | --- | --- | --- |
@@ -114,6 +134,8 @@ Mythos Preview 的点估计已超出 METR 自己说的可靠范围；Opus 4.6 �
 Anthropic 在 v3.4 的变更记录里说，这个阈值意在捕捉“dramatic recursive self-improvement”的开端，并且很难操作化。OpenAI 2026-08-18 说会修订 Preparedness Framework；截至 2026-10-15 没有找到新版本。OpenAI 2026 年 6 月的[政策蓝图](https://openai.com/index/frontier-safety-blueprint/)提议前沿开发者向 CAISI 分享 RSI 相关测量，这是提议，文中没有公布指标。
 
 ## 2025–2026 的判定
+
+<!-- path:step -->
 
 每家从新到旧排列。没有一家报告越过 AI 研发阈值，但下判断的证据在变：旧的自动化任务评估饱和以后，各家转向员工调查、能力指数的趋势断点和新的内部评估。
 
@@ -141,6 +163,8 @@ Anthropic 在 v3.4 的变更记录里说，这个阈值意在捕捉“dramatic r
 
 ## 自报的加速数字：单位各不相同
 
+<!-- path:step -->
+
 | 来源（日期） | 数字 | 单位 | 同一来源给出的限定 |
 | --- | --- | --- | --- |
 | [OpenAI](https://openai.com/index/research-acceleration-view-inside-openai/)（2026-09-06，自报） | 3.1 | 2026 年 8 月中，agent 工作日／人类工作日 | 成功的 4–8 小时任务过半有人工介入；同期算力大幅增长；研究优先级仍由人定 |
@@ -155,17 +179,23 @@ Anthropic 在 v3.4 的变更记录里说，这个阈值意在捕捉“dramatic r
 
 ## 经济学模型怎么看这个回路
 
+<!-- path:optional -->
+
 Cunningham 等 2026-09-14 的论文 [The Economics of Recursive Self-Improvement](https://arxiv.org/abs/2609.15802) 认为，净加速取决于各条反馈回路弹性的乘积。§4.1 的校准是：只有当 AI 模型能力（用 Epoch Capabilities Index 衡量）提高一个单位，能让 AI 研发生产率至少提高 15% 时，加速才能自我维持。他们粗估自编程 agent 推出以来约为 9%，这个数来自自报的 Mythos Preview 约 4 倍 uplift，作者说它很可能是高估。按这个校准，弹性还要再提高约三分之二（$15/9\approx1.7$）才到门槛。论文的结论是：反馈回路目前还不足以产生自我维持的加速，但似乎在变强。
 
 更早的 [Whitfill 与 Wu（2025-07）](https://arxiv.org/abs/2507.23181)用 2014–2024 年 OpenAI、DeepMind、Anthropic、DeepSeek 的数据，估计研究算力和认知劳动之间的替代程度，结论取决于模型设定：基线设定下两者可以互相替代；“前沿实验”设定下两者互补，意味着算力会卡住。
 
 ## 觉得快了，不等于测出来快了
 
+<!-- path:step -->
+
 METR 2025-07 的[随机对照实验](https://arxiv.org/abs/2507.09089)（2025 年初的工具）发现，允许使用 AI 让开发者完成任务的时间增加了 19%，而开发者事先预期会缩短 24%。METR 2026-02-24 的[后续](https://metr.org/blog/2026-02-24-uplift-update/)给出回访开发者“−18% 的 speedup”（CI −38% 到 +9%）和新招募者 −4%（CI −15% 到 +9%），两个区间都包含 0，文章没有重申正负号约定；METR 称这批数据是不可靠的信号，部分原因是开发者越来越不愿意在不用 AI 的条件下工作。METR 2026-05-19 的报告则把它的 RCT 概括为发现了小幅（约 4–20%）的生产率提升。Anthropic Institute 的作者也说，2026 年 3 月员工调查的约 4 倍中位数，真实提速大概会稍低。
 
 教训是：自我感觉和有对照的测量可能差很多，甚至方向相反。问卷数字要和对照实验分开读。
 
 ## 读到一个新说法，先问这几件事
+
+<!-- path:step -->
 
 | 先问什么 | 为什么 | 本篇里的例子 |
 | --- | --- | --- |

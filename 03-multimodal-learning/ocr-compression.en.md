@@ -8,6 +8,8 @@ Suppose a document occupies 2000 text tokens but only 200 visual tokens after im
 
 ## Separate three tasks
 
+<!-- path:step -->
+
 | Task | Required output | Evaluation |
 | --- | --- | --- |
 | OCR transcription | Accurate text and reading order | Character/word error and field accuracy |
@@ -17,6 +19,8 @@ Suppose a document occupies 2000 text tokens but only 200 visual tokens after im
 Transcribing text does not prove table reasoning. Answering one question does not prove preservation of the entire source. DeepSeek-OCR connects visual encoding and text decoding to investigate optical context compression, not to establish that long-context modeling is solved. [Paper](https://arxiv.org/abs/2510.18234)
 
 ## DeepEncoder does not compress a written summary
+
+<!-- path:step -->
 
 DeepEncoder applies primarily window-based visual processing, downsamples, and applies global visual modeling. Its continuous representations feed an MoE text decoder. It does not first write “a financial report” and then ask an LLM to reconstruct everything. [Architecture](https://arxiv.org/html/2510.18234v1)
 
@@ -34,6 +38,8 @@ The paper's 1024-input example starts with $64\times64=4096$ patches. Two spatia
 
 ## OCR 2: organizing reading order as well as compression
 
+<!-- path:optional -->
+
 The 2026 DeepSeek-OCR 2 uses DeepEncoder V2. It retains visual compression and replaces the subsequent CLIP module with a compact language-model architecture. Visual tokens form a prefix; learnable causal-flow queries read them through a specialized attention mask, and query representations feed the text decoder. [OCR 2 report, §3](https://arxiv.org/html/2601.20552v1)
 
 The question is no longer only how many tokens represent a page, but how the decoder should read the relationships between them. Columns, side notes, and table footnotes do not always follow left-to-right, top-to-bottom patch order.
@@ -42,17 +48,25 @@ For example, a left column contains an argument and a right column contains an a
 
 ## An incomplete but useful budget
 
+<!-- path:step -->
+
 For a teaching document with 2000 text tokens and 200 visual representations, nominal compression is:
 
 $$r=\frac{N_{text}}{N_{vision}}=\frac{2000}{200}=10.$$
 
 Characters, words, and tokens are different units. Do not insert “2000 Chinese characters” or “2000 English words” directly into the formula; specify a tokenizer and count first.
 
-With a 100-token question, input length changes from 2100 to 300. Under the same language backbone and cache dtype, raw input KV storage becomes approximately $300/2100=1/7$. This excludes the visual encoder and generated output.
+<!-- path:result -->
+
+With a 100-token question, input length changes from 2100 to 300. Under the same language backbone and cache dtype, raw input KV storage becomes approximately $300/2100=1/7$.
+
+This excludes the visual encoder and generated output.
 
 If the task is full transcription, output may still contain 2000 tokens. Autoregressive generation remains, so a tenfold input reduction is not a tenfold total speedup. A short downstream question has a different cost profile.
 
 ## A consequential error can be one character
+
+<!-- path:step -->
 
 One fictional invoice says `¥1,280.00`; another says `¥1,230.00`. Almost all text matches, but the important field differs. One wrong field among 100 can coexist with excellent average character accuracy while the accounting fails.
 
@@ -61,6 +75,8 @@ Include synthetic random IDs, similar digits, decimal points, units, shifted col
 An independent study uses semantic corruption to probe language-prior dependence. It motivates separating pixel reading from plausible completion. Its conclusions depend on the protocol; they do not establish identical behavior for every OCR model and document. [Independent audit](https://arxiv.org/abs/2601.03714)
 
 ## A fair experimental design
+
+<!-- path:optional -->
 
 | Hold fixed | Vary | Report together |
 | --- | --- | --- |
@@ -72,6 +88,8 @@ An independent study uses semantic corruption to probe language-prior dependence
 Keep source images and text when changing budgets. Do not let the same OCR model supply all validation labels: its errors would become the answer key.
 
 ## When converting to images is not worthwhile
+
+<!-- path:step -->
 
 For clean structured text, native-text retrieval or chunking may be simpler. Scans, complex layouts, and joint image reasoning can justify the visual route. Compression should still preserve a path back to original evidence.
 

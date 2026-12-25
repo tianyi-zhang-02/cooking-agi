@@ -8,6 +8,8 @@ This is a teaching system, not a company's internal architecture. Every calculat
 
 ## Which layers handle a request? {#stack}
 
+<!-- path:step -->
+
 Start with one request, then separate the decisions happening alongside it. These are responsibilities, not a requirement to deploy every step separately.
 
 <div class="system-flow" role="group" aria-label="Request and deployment paths through a model service">
@@ -37,6 +39,8 @@ Choosing vLLM versus SGLang is not simply “throughput versus caching.” Check
 
 ## Three decisions that are easy to confuse {#boundaries}
 
+<!-- path:step -->
+
 | Decision | Typical responsibility | Not the same as |
 | --- | --- | --- |
 | Which replica receives this request? | Gateway and routing | Which tokens the engine computes in this step |
@@ -46,6 +50,8 @@ Choosing vLLM versus SGLang is not simply “throughput versus caching.” Check
 There are several kinds of scheduling. Naming the scheduled object and the time scale matters more than memorizing a component name. Different teams may own these layers, so their interfaces need to carry deadlines, cancellation, versions, and failure reasons.
 
 ## A slow response may not be slow model computation {#timeline}
+
+<!-- path:step -->
 
 Prefill processes the input; decode continues generation. Users also wait for preparation, queues, and transport. Consider this simplified request:
 
@@ -69,7 +75,11 @@ For exactly 100 output tokens with a fixed subsequent arrival interval of 20 ms,
 T_{\rm complete}=156+(100-1)\times20=2136\ \mathrm{ms}.
 \]
 
-Reducing computation from 60 to 40 ms brings TTFT from 156 to 136 ms; queueing still dominates much of the wait. Conversely, batching that increases throughput by waiting longer may feel slower to the user.
+<!-- path:result -->
+
+Reducing computation from 60 to 40 ms brings TTFT from 156 to 136 ms; queueing still dominates much of the wait.
+
+Conversely, batching that increases throughput by waiting longer may feel slower to the user.
 
 This is a single-request decomposition. **Adding per-layer p99s does not give end-to-end p99.** Trace complete requests and compare by input length, output length, cache behavior, and traffic period. Specify whether inter-token latency (ITL) is measured at the engine or client: buffering and transport affect the two differently.
 
@@ -77,11 +87,15 @@ This is a single-request decomposition. **Adding per-layer p99s does not give en
 
 <!-- widget:event-case -->
 
+<!-- path:result -->
+
 The engine emits tokens at 140, 160 and 200 ms. Allow 6 ms before queue entry and 10 ms to deliver each token, with immediate rendering. The reader sees them at **156, 176 and 216 ms**. The clocks start and stop at different points.
 
 If the client waits to paint the full sentence, the first visible text appears at 216 ms. The engine’s time to first token (TTFT) hasn’t changed at all. Before tuning batch size again, line up send, receive and render times for the same request ID.
 
 ## How does KV cache limit admission? {#memory}
+
+<!-- path:step -->
 
 Assume an ordinary GQA Transformer with 32 layers, 8 KV heads, head dimension 128, and 2 bytes per K or V element. Initially ignore page waste, shared prefixes, sliding windows, and other cache compression. Logical KV per cached token per sequence is:
 
@@ -105,6 +119,8 @@ Prefix caching reuses computation for genuinely identical, compatible prefixes, 
 
 ## Replication, model parallelism, and disaggregation solve different problems {#placement}
 
+<!-- path:optional -->
+
 | Choice | Main purpose | Added cost or constraint |
 | --- | --- | --- |
 | Independent replicas | More requests than one replica can handle | Repeated weights, fragmented caches, load balancing |
@@ -121,6 +137,8 @@ If it removes only 40 ms of interference and all 125 ms sits on the critical pat
 Cache-affinity routing has a similar tradeoff. Sending a prefix back to its previous replica can save computation while creating a queue at a hot replica. Compare **computation saved against waiting added**, not hit rate alone.
 
 ## How does training connect to this service? {#training}
+
+<!-- path:optional -->
 
 Model updates should not sit on the request's critical path. A minimal offline update flow is:
 
@@ -151,6 +169,8 @@ Averaging local means equally overweights the shorter contribution. This is obje
 Training recovery needs more than weights. Optimizer state, learning-rate progress, randomness, the data cursor, and sharding configuration determine what happens next. Serving may not need those states. The artifacts can share weights while having different purposes and validation rules.
 
 ## Walk the complete path before release {#checks}
+
+<!-- path:step -->
 
 | Check | Concrete action | Expected behavior |
 | --- | --- | --- |

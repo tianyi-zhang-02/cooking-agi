@@ -6,11 +6,15 @@
 
 ## What to look for in this comparison {#what-this-comparison-can-actually-tell-us}
 
+<!-- path:step -->
+
 [The vendor describes GLM-5.3 and 5.2 as sharing a base](https://z.ai/blog/glm-5.3). If that holds, it removes one possible difference in starting conditions, but does not identify which post-training change contributed most.
 
 Three questions help make sense of the results: **what changed, which budget produced the scores, and whether training and sampling agree on token probabilities**. Keeping these questions separate makes it easier to see which conclusions the evidence supports.
 
 ## Why this is a limited natural comparison {#why-this-is-a-natural-experiment}
+
+<!-- path:step -->
 
 Sharing a base does not mean that every post-training stage starts from the same checkpoint, or that training data, objectives, compute, sampling systems, and evaluation conditions are fixed. List what is reportedly unchanged, what changed, and what was not disclosed. Do not silently treat the last category as controlled.
 
@@ -19,6 +23,8 @@ For example, if both training tasks and rollout scheduling change, the final suc
 ⚠️ All numbers below are **vendor-reported and not reproduced here**. A same-base comparison narrows the attribution question; it does not automatically become a single-factor causal experiment.
 
 ## The numbers {#the-numbers}
+
+<!-- path:step -->
 
 Two public benchmarks and a separate budget comparison are retained from the [GLM-5.3 release](https://z.ai/blog/glm-5.3).
 
@@ -45,6 +51,8 @@ These percentages retain the release's wording rather than adding a more specifi
 
 ## But read that first row carefully {#but-read-that-first-row-carefully}
 
+<!-- path:step -->
+
 Separate relative increases from percentage-point changes, then examine difficulty and scoring. **A low baseline does not diagnose missing training coverage, and DeepSWE's mid-range 46.2% baseline is not, by itself, stronger evidence about which change caused the gain.** The [GLM-5.2 release](https://z.ai/blog/glm-5.2) already describes long-horizon coding training; a low score on a new benchmark cannot establish its absence.
 
 A synthetic counterexample: suppose a task has 25 independent steps, each with the same success probability, and all must succeed. Raising per-step success from about 88.41% to 95.08% can raise overall success from 4.6% to 28.3%:
@@ -58,6 +66,8 @@ This is a teaching model with an independence assumption, **not a fit to GLM tra
 
 ## What they actually changed is the interesting part {#what-they-actually-changed-is-the-interesting-part}
 
+<!-- path:step -->
+
 The release describes several categories of changes: continued use of slime / SAO and context compaction, expanded environments, tasks, and training compute, and further algorithmic and system changes. [Source](https://z.ai/blog/glm-5.3).
 
 Analyze three questions rather than labeling every component "new in this version":
@@ -69,6 +79,8 @@ Analyze three questions rather than labeling every component "new in this versio
 Counting components does not allocate credit. Two system changes and one algorithm change cannot establish that systems caused most quality gains. Compaction can affect feasibility, available information, and learning trajectories together; it is not merely a switch that lets a task finish.
 
 ## Training-inference alignment: check ratios and error statistics {#training-inference-alignment-probably-the-important-one}
+
+<!-- path:step -->
 
 Let $q(a\mid s)$ be the actual rollout sampling probability and $p_\theta(a\mid s)$ the target probability evaluated on the training side. For actions with $q(a\mid s)>0$:
 
@@ -87,7 +99,11 @@ q(\cdot\mid s)=(0.5,0.5),\qquad
 p_{\theta_0}(\cdot\mid s)=(0.6,0.4).
 $$
 
-The two token ratios are $(1.2,0.8)$, not one shared constant multiplier. In general, the discrepancy can depend on state and token. These numbers do not describe any real model's error; they show why identical weights need not imply identical probability distributions.
+<!-- path:result -->
+
+The two token ratios are $(1.2,0.8)$, not one shared constant multiplier.
+
+In general, the discrepancy can depend on state and token. These numbers do not describe any real model's error; they show why identical weights need not imply identical probability distributions.
 
 Such a ratio is not necessarily calculated incorrectly. If $q$ is genuinely the behavior distribution, it may express a real off-policy difference. Assessing the update also requires checking rollout weight versions, sampling probabilities, the objective, and clipping. A ratio different from 1 does not by itself prove a biased gradient.
 
@@ -97,6 +113,8 @@ First establish the mean's definition and measurement sample, then inspect quant
 
 ## What this comparison can tell us {#what-this-experiment-shows}
 
+<!-- path:step -->
+
 **One: fixing the starting point removes one difference but leaves other variables uncontrolled.** It directs attention toward post-training and evaluation settings, but separating contributions still requires controlled comparisons.
 
 **Two: eliciting existing capability is an explanation, not an established mechanism.** Improvement may involve new learning, more reliable existing behavior, or both. Shared initial weights neither distinguish these explanations nor measure an immutable capability ceiling.
@@ -104,6 +122,8 @@ First establish the mean's definition and measurement sample, then inspect quant
 **Three: discuss systems and algorithms under a common budget.** Report task quality, training resources, and inference resources together instead of declaring one category inherently more important.
 
 ## What it does not tell us {#what-it-does-not-show}
+
+<!-- path:step -->
 
 - **Transfer across tasks and bases.** One coding comparison does not replace evaluation of other capabilities or starting models.
 - **Whether anything regressed.** Test unreported dimensions separately; silence is not evidence of no regressions.
