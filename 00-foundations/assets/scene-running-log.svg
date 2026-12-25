@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="52 12 500 282" width="560" height="316" role="img" aria-labelledby="t d">
+  <title id="t">跑量本：你和朋友两天的跑量</title>
+  <desc id="d">一本摊开的本子。第一行是你：第一天 1 公里，第二天 3 公里。第二行是朋友：第一天休息，0 公里；第二天 7 公里。第一天的 1 公里被圈了出来，一支蓝笔箭头指向右边，写着“跟自己比”；一支绿笔箭头指向下面，写着“跟朋友比”。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the coloured-pen notes on top stay crisp. Colours are the site's blue, green and amber. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+    <pattern id="ruled" width="8" height="26" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="25.5" x2="8" y2="25.5" stroke="#d9e2ea" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+    .muted { fill: #8a8f93; }
+    .blue { fill: none; stroke: #2c6ba6; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .green { fill: none; stroke: #23784e; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <ellipse cx="302" cy="276" rx="236" ry="13" style="fill:#ece6d8"/>
+
+  <g filter="url(#wobble)">
+    <g transform="rotate(-2.5 300 150)">
+      <!-- the notebook: cover, page, ruled lines, margin, spiral -->
+      <rect x="92" y="34" width="420" height="232" rx="14" style="fill:#5b7f99"/>
+      <rect x="100" y="40" width="404" height="218" rx="10" class="ink" style="fill:#fbf6ea"/>
+      <rect x="100" y="76" width="404" height="176" fill="url(#ruled)"/>
+      <line x1="178" y1="58" x2="178" y2="250" stroke="#e8b7a8" stroke-width="1.4"/>
+      <rect x="125" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="165" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="205" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="245" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="285" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="325" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="365" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="405" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <rect x="445" y="28" width="10" height="24" rx="5" class="ink" style="fill:#fffdf8;stroke-width:2"/>
+      <!-- the log, in pencil -->
+      <text x="192" y="76" class="hand" font-size="19">跑量记录</text>
+      <text x="262" y="110" class="hand" font-size="18" text-anchor="middle">第一天</text>
+      <text x="402" y="110" class="hand" font-size="18" text-anchor="middle">第二天</text>
+      <text x="139" y="160" class="hand" font-size="21" text-anchor="middle">你</text>
+      <text x="139" y="216" class="hand" font-size="21" text-anchor="middle">朋友</text>
+      <text x="262" y="162" class="hand" font-size="26" text-anchor="middle">1 km</text>
+      <text x="402" y="162" class="hand" font-size="26" text-anchor="middle">3 km</text>
+      <text x="262" y="218" class="hand" font-size="26" text-anchor="middle">0 km</text>
+      <text x="262" y="240" class="hand muted" font-size="14" text-anchor="middle">（休息）</text>
+      <text x="402" y="218" class="hand" font-size="26" text-anchor="middle">7 km</text>
+      <ellipse cx="262" cy="153" rx="46" ry="22" transform="rotate(-4 262 153)" style="fill:none;stroke:#c2801a;stroke-width:2.6"/>
+    </g>
+
+    <!-- a water bottle on the book's lower-left corner -->
+    <g transform="translate(62 168)">
+      <rect x="10" y="0" width="18" height="12" rx="3" class="ink thin" style="fill:#23784e"/>
+      <path d="M6 18 Q6 12 14 12 L24 12 Q32 12 32 18 L32 96 Q32 104 24 104 L14 104 Q6 104 6 96 Z" class="ink" style="fill:#e2f0e7"/>
+      <path d="M6 44 L32 44 M6 64 L32 64" class="ink thin"/>
+    </g>
+
+    <!-- a running shoe on the book's lower-right corner -->
+    <g transform="translate(444 228) scale(0.84)">
+      <path d="M2 50 Q0 60 10 60 L112 60 Q122 60 120 50 Z" class="ink" style="fill:#fff"/>
+      <path d="M4 50 L6 24 Q7 14 17 14 L28 16 Q34 30 50 32 L80 36 Q106 40 116 46 Q120 48 120 50 Z" class="ink" style="fill:#e3edf6"/>
+      <path d="M6 24 Q1 14 9 10" class="ink thin"/>
+      <path d="M33 21 L43 30 M40 19 L49 28 M47 19 L55 27 M43 19 L33 29" class="ink thin"/>
+      <path d="M92 38 Q104 42 108 50" class="ink thin"/>
+      <path d="M8 44 C40 42 76 42 116 48" class="blue" style="stroke-width:1.6"/>
+    </g>
+  </g>
+
+  <!-- the two ways of comparing, in coloured pen -->
+  <g transform="rotate(-2.5 300 150)">
+    <path d="M312 150 C328 142 340 142 354 146" class="blue"/>
+    <path d="M346 139 L356 146 L345 153" class="blue"/>
+    <text x="333" y="132" class="hand" font-size="15" text-anchor="middle" style="fill:#2c6ba6">跟自己比</text>
+    <path d="M252 177 C248 184 248 190 252 197" class="green"/>
+    <path d="M244 190 L252 199 L260 191" class="green"/>
+    <text x="238" y="192" class="hand" font-size="15" text-anchor="end" style="fill:#23784e">跟朋友比</text>
+  </g>
+</svg>

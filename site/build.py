@@ -675,7 +675,7 @@ for _name, _zh, _en in (
     ("sketch-row", "读到「爱」时，三个词各占多少？", "At “love,” how much weight does each word get?"),
     ("sketch-heads", "8 个查询头，缓存里要留几对 K/V？", "How many K/V pairs do eight query heads need?"),
     ("sketch-rescale", "值是 0，能跳过这一项吗？", "Can we skip a position if its value is zero?"),
-    ("sketch-norm", "左上角的 1 会变成多少？", "What happens to the 1 in the top left?"),
+    ("sketch-norm", "你第一天的 1 会变成多少？", "What happens to your 1 km on day 1?"),
     ("sketch-skip", "输出梯度是 1，两条路各传回多少？", "A gradient of 1 comes in. What reaches the input?"),
     ("sketch-direction", "沿着查询方向，谁走得更远？", "Which vector reaches farther along the query?"),
     ("sketch-slots", "8 个 token，两个专家，装得下吗？", "Will eight tokens fit across two experts?"),
