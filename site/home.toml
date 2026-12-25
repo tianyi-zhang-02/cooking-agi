@@ -1,6 +1,8 @@
-# The home page (build.py home_html, drawn by site/home_shelf.py): the first screen and its card, the study
-# plans, every topic, the latest changes and the footer. README.md and README.zh.md expand <!-- widget:home -->
-# into these blocks; GitHub shows the README sections instead (they are marked repository-only for the site).
+# The home page (build.py home_html, drawn by site/home_shelf.py). It has two first screens: someone with no
+# reading records in this browser gets the title, the search box and the card beside it, then the three ways to
+# read; a returning reader gets [back]: the note to continue, the progress card, then saved and recently opened
+# notes. Both then get every topic, the latest changes and the footer. README.md and README.zh.md expand
+# <!-- widget:home --> into these blocks; GitHub shows the README sections instead (marked repository-only).
 #
 # Links are source paths, as in the notes (`learn/start-small.md`); the build points them at
 # the page in the reader's language. Counts are never written here: notes and topics are counted from
@@ -61,11 +63,15 @@ question_zh = "输入 {inputs}，目标 {targets}，weight 从 {weight} 出发�
 question_en = "Inputs {inputs}, targets {targets}, and the weight starts at {weight}. After one step, does the loss go down?"
 rate_zh = "学习率"
 rate_en = "Learning rate"
-# {weight} is where the step lands; {before} and {after} are the loss before and after it
-better_zh = "会：weight 走到 {weight}，损失从 {before} 降到 {after}。"
-better_en = "Yes: the weight moves to {weight} and the loss falls from {before} to {after}."
-worse_zh = "不会：这一步跨过了最低点，损失从 {before} 涨到 {after}。"
-worse_en = "No: the step overshoots the minimum and the loss jumps from {before} to {after}."
+# each answer is a verdict, then why; {weight} is where the step lands, {before} and {after} the loss before and after it
+yes_zh = "会"
+yes_en = "Yes"
+no_zh = "不会"
+no_en = "No"
+better_zh = "weight 走到 {weight}，损失从 {before} 降到 {after}。"
+better_en = "the weight moves to {weight} and the loss falls from {before} to {after}."
+worse_zh = "这一步跨过了最低点，损失从 {before} 涨到 {after}。"
+worse_en = "the step overshoots the minimum and the loss jumps from {before} to {after}."
 start_zh = "起点 · 损失 {loss}"
 start_en = "start · loss {loss}"
 axis_zh = ["weight", "损失"]
@@ -92,6 +98,64 @@ zh = "{tracks} 条学习线"
 en = "{tracks} tracks"
 aside_zh = "每张卡一条线：它的站、要读多久、你读过几站。"
 aside_en = "One card per track: its stops, how long it takes, and how many you have opened."
+
+[ways]   # a first visit's band under the title (home_shelf.ways): the first plan large, the guides and all notes small
+title_zh = "三种读法"
+title_en = "Three ways to read"
+more_zh = "还有 {n} 节，一直读到前沿"
+more_en = "+ {n} more sections, to the frontier"
+first_zh = "先读这三篇"
+first_en = "First up"
+practice_zh = "动手练习"
+practice_en = "Hands-on practice"
+# {n} guides, {steps} steps each
+practice_kicker_zh = "练习 · {n} 个 · 每个 {steps} 步"
+practice_kicker_en = "Practice · {n} exercises · {steps} steps each"
+practice_line_zh = "围绕一个真实任务写代码，再自己验证。"
+practice_line_en = "Write the code for a real task, then check it yourself."
+practice_go_zh = "查看全部练习"
+practice_go_en = "See all practice"
+notes_zh = "全部笔记"
+notes_en = "All notes"
+notes_kicker_zh = "笔记库 · {notes} 篇 · {topics} 个专题"
+notes_kicker_en = "Library · {notes} notes · {topics} topics"
+notes_line_zh = "所有笔记按阅读顺序排列，可以按专题或阅读状态筛选。"
+notes_line_en = "Every note in reading order. Filter by topic, or by what you have read."
+notes_go_zh = "浏览全部笔记"
+notes_go_en = "Browse all notes"
+topics_zh = "专题"
+topics_en = "Topics"
+all_zh = "全部 {notes} 篇"
+all_en = "All {notes} notes"
+open_zh = "在全部笔记中查看"
+open_en = "Open in All notes"
+strip_zh = "其他入口"
+strip_en = "Other ways in"
+
+[back]   # a returning reader's first screen (home_shelf.back); library.js fills in the note and the counts
+label_zh = "接着读"
+label_en = "Continue reading"
+go_zh = "继续"
+go_en = "Continue"
+top_zh = "从头读"
+top_en = "Start from the top"
+# {i} of {n} sections; shown with the section's own heading after it
+section_zh = "第 {i} / {n} 节"
+section_en = "Section {i} of {n}"
+opened_zh = "打开过，还没往下读"
+opened_en = "Opened, not read on yet"
+progress_zh = "阅读进度"
+progress_en = "Your progress"
+read_zh = "/ {notes} 篇已读"
+read_en = "of {notes} read"
+reading_zh = "我的阅读"
+reading_en = "Your reading"
+recent_zh = "最近打开"
+recent_en = "Recently opened"
+saved_zh = "收藏"
+saved_en = "Saved"
+saved_empty_zh = "在笔记标题下点「收藏」，它就会出现在这里。"
+saved_empty_en = "Save a note from under its title and it shows up here."
 
 # What changed lately, newest first. The title comes from the page itself; `note` adds what changed.
 [updates]

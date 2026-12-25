@@ -1,6 +1,6 @@
-/* The reader's library (round 10): the sidebar's three views, the four marks on every note link, the
-   home page's "continue reading" and saved list, the topic pages' filters and sort, the All notes list, and the
-   line under a note's title that says how far this browser got.
+/* The reader's library (round 10): the sidebar's three views, the four marks on every note link, a returning
+   reader's home (the note to continue, the progress card, recently opened and saved), the topic pages' filters and
+   sort, the All notes list, and the line under a note's title that says how far this browser got.
 
    Everything comes from the reading records this browser already keeps (PreparationProgress):
      position-<lang>-note-<id>  {anchor, furthest, updatedAt}  the last section reached in a note, and
@@ -256,22 +256,23 @@
       if (empty) empty.hidden = saved.length > 0;
     }
 
-    const resume = doc.getElementById('shelf-resume');
-    if (resume) {
-      const next = resumeTarget(entries, states, notes);
-      const name = resume.querySelector('.resume-title');
-      if (!resume.dataset.libraryHref) resume.dataset.libraryHref = resume.getAttribute('href');
-      resume.href = next ? next.note.href + (next.anchor ? '#' + encodeURIComponent(next.anchor) : '') : resume.dataset.libraryHref;
-      resume.querySelector('span').textContent = next ? say('继续阅读', 'Resume') : say('我的阅读', 'My reading');
-      resume.classList.toggle('has-position', Boolean(next));
-      name.hidden = !next;
-      name.textContent = next?.note.title || '';
+    // the home: a returning reader's first screen (the note to continue, the progress card), recently opened and saved
+    const back = doc.querySelector('[data-home-back]');
+    if (back) {
+      doc.documentElement.classList.toggle('reader-back', opened.length > 0);    // as template.html decided before painting
+      homeBack(back, entries, states, notes, opened, pOf);
     }
+    const homeRecent = doc.querySelector('[data-lib-list="home-recent"]');
+    if (homeRecent) homeRecent.replaceChildren(...opened.slice(0, 4).map(note => {
+      const row = item(note, states[note.id], pOf(note.id));
+      row.append(el('time', '', when(states[note.id].when)));
+      return row;
+    }));
     const homeSaved = doc.querySelector('[data-lib-list="home-saved"]');
     if (homeSaved) {
-      homeSaved.replaceChildren(...saved.slice(0, 6).map(note => item(note, states[note.id], pOf(note.id))));
-      const section = doc.querySelector('[data-lib-saved-home]');
-      if (section) section.hidden = saved.length === 0;
+      homeSaved.replaceChildren(...saved.slice(0, 4).map(note => item(note, states[note.id], pOf(note.id))));
+      const empty = doc.querySelector('[data-lib-empty="home-saved"]');
+      if (empty) empty.hidden = saved.length > 0;
     }
 
     // a note's head: how far this browser got
@@ -533,6 +534,103 @@
     });
   }
 
+  /* ---------------------------------------------------------------- the progress card
+     On the All notes list and a returning reader's home: how many notes are read in all, by group and by topic
+     ([data-notes-read] "total", "group-<id>", "topic-<id>"), the bars that go with them, how many are half read,
+     and one square per note. entries: [{id, group, topic}] in group order; marks: id -> 'done' | 'half' | ''. */
+  function paintProgress(root, entries, marks) {
+    const done = {}, size = {};
+    let reading = 0;
+    for (const entry of entries) {
+      const m = marks.get(entry.id) || '';
+      for (const key of ['total', 'group-all', `group-${entry.group}`, `topic-${entry.topic}`]) {
+        size[key] = (size[key] || 0) + 1;
+        if (m === 'done') done[key] = (done[key] || 0) + 1;
+      }
+      if (m === 'half') reading += 1;
+    }
+    root.querySelectorAll('[data-notes-read]').forEach(node => { node.textContent = String(done[node.dataset.notesRead] || 0); });
+    root.querySelectorAll('[data-notes-bar]').forEach(bar => {
+      const key = bar.dataset.notesBar;
+      bar.style.setProperty('--p', ((done[key] || 0) / Math.max(1, size[key] || 0)).toFixed(4));
+    });
+    // the line under the count: how many are half read, else (before anything is read) what the squares are for
+    const sub = root.querySelector('[data-notes-sub]');
+    if (sub) {
+      if (sub.dataset.first === undefined) sub.dataset.first = sub.textContent;
+      sub.hidden = !reading && (Boolean(done.total) || !sub.dataset.first);
+      sub.textContent = reading ? say(`${reading} 篇在读`, `${reading} in progress`) : sub.dataset.first;
+    }
+    const waffle = root.querySelector('[data-notes-waffle]');
+    if (!waffle) return;
+    if (waffle.childElementCount !== entries.length) waffle.replaceChildren(...entries.map(entry => {
+      const square = el('i');
+      square.dataset.group = entry.group;
+      return square;
+    }));
+    entries.forEach((entry, index) => {
+      const m = marks.get(entry.id) || '';
+      waffle.children[index].classList.toggle('is-done', m === 'done');
+      waffle.children[index].classList.toggle('is-half', m === 'half');
+    });
+  }
+
+  /* ---------------------------------------------------------------- a returning reader's home (home_shelf.back)
+     The note to continue: where this browser last was (resumeTarget), else the note opened last; its topic, how far
+     along it is, and Continue at that section. The progress card counts every note in the sidebar's tree, which the
+     card's topic-to-group map sorts into the groups; the topic columns below take the same counts. */
+  let homeEntries = null;
+  function homeBack(root, records_, states, notes, opened, pOf) {
+    const groupOf = JSON.parse(root.querySelector('[data-home-progress]').dataset.topicGroups || '{}');
+    if (!homeEntries) {
+      const order = [...new Set(Object.values(groupOf))];
+      const seen = new Set();
+      homeEntries = [];
+      doc.querySelectorAll('#side-directory .lib-topic').forEach(topic => topic.querySelectorAll('a[data-progress-id]').forEach(link => {
+        if (seen.has(link.dataset.progressId) || !groupOf[topic.dataset.topic]) return;
+        seen.add(link.dataset.progressId);
+        homeEntries.push({id: link.dataset.progressId, topic: topic.dataset.topic, group: groupOf[topic.dataset.topic]});
+      }));
+      homeEntries.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+    }
+    paintProgress(root.closest('.shelf-home') || root, homeEntries, new Map(homeEntries.map(entry => [entry.id, headings ? markOf(pOf(entry.id)) : ''])));
+    const card = root.querySelector('[data-resume]');
+    const next = continueTarget(root, records_, states, notes, opened, pOf);
+    card.hidden = !next;
+    if (!next) return;
+    const {note, anchor} = next;
+    const topic = doc.querySelector(`#side-directory .lib-tree a[data-progress-id="${note.id}"]`)?.closest('.lib-topic');
+    card.dataset.group = (topic && groupOf[topic.dataset.topic]) || '';
+    card.querySelector('[data-resume-topic]').textContent = topic?.querySelector('.lib-topic-link')?.textContent.trim() || note.topic;
+    const glyph = topic?.querySelector('summary svg');
+    card.querySelector('[data-resume-glyph]').replaceChildren(...(glyph ? [glyph.cloneNode(true)] : []));
+    const title = card.querySelector('[data-resume-title]');
+    title.textContent = note.title;
+    title.href = note.href;
+    card.querySelector('#shelf-resume').href = note.href + (anchor ? '#' + encodeURIComponent(anchor) : '');
+    card.querySelector('[data-resume-top]').href = note.href;
+    const sections = headings && headings[note.id] ? Object.entries(headings[note.id]) : [];
+    const at = sections.findIndex(([key]) => key === anchor);
+    const p = pOf(note.id) || 0;
+    card.querySelector('[data-resume-bar]').style.setProperty('--p', (at >= 0 ? (at + 1) / sections.length : p).toFixed(3));
+    // where in it: the section, else how far the other language got, else that it was only opened
+    card.querySelector('[data-resume-at]').textContent = at >= 0
+      ? `${card.dataset.section.replace('{i}', at + 1).replace('{n}', sections.length)} · ${sections[at][1]}`
+      : p > .08 ? say(`读到 ${Math.round(p * 100)}%`, `${Math.round(p * 100)}% read`) : card.dataset.opened;
+  }
+
+  /* the note to continue: where this browser last was, unless that note is read to the end; then the latest note
+     still half read, then the first plan's next note, and only then the finished one */
+  function continueTarget(root, records_, states, notes, opened, pOf) {
+    const last = resumeTarget(records_, states, notes) || (opened[0] ? {note: opened[0], anchor: states[opened[0].id].anchor || ''} : null);
+    if (!last || !headings || markOf(pOf(last.note.id)) !== 'done') return last;
+    const half = opened.find(note => markOf(pOf(note.id)) === 'half');
+    if (half) return {note: half, anchor: states[half.id].anchor || ''};
+    const row = [...root.querySelectorAll('[data-plan-row]')].find(link => markOf(pOf(link.dataset.progressId)) !== 'done');
+    const planned = row && notes.get(row.dataset.progressId);
+    return planned ? {note: planned, anchor: ''} : last;
+  }
+
   /* ---------------------------------------------------------------- the All notes list (topics/, notes_list.py)
      The group cards, topic chips, reading status, deep-dive switch and filter box narrow one list of every note.
      The counts, the bars, one square per note and each note's mark come from this browser's records (once each
@@ -544,18 +642,11 @@
   function notesList(pOf) {
     const root = doc.querySelector('[data-notes-list]');
     if (!root) return;
-    const markOfRow = new Map(listRows.map(row => [row, headings ? markOf(pOf(row.dataset.progressId)) : '']));
-    const done = {}, size = {};
-    let reading = 0;
-    const squares = root.querySelector('[data-notes-waffle]').children;
-    listRows.forEach((row, index) => {
+    const marks = new Map(listRows.map(row => [row.dataset.progressId, headings ? markOf(pOf(row.dataset.progressId)) : '']));
+    const markOfRow = new Map(listRows.map(row => [row, marks.get(row.dataset.progressId)]));
+    paintProgress(root, listRows.map(row => ({id: row.dataset.progressId, group: row.dataset.group, topic: row.dataset.topic})), marks);
+    if (headings) listRows.forEach(row => {
       const m = markOfRow.get(row);
-      for (const key of ['total', 'group-all', `group-${row.dataset.group}`, `topic-${row.dataset.topic}`]) {
-        size[key] = (size[key] || 0) + 1;
-        if (m === 'done') done[key] = (done[key] || 0) + 1;
-      }
-      if (m === 'half') reading += 1;
-      if (!headings) return;
       const p = pOf(row.dataset.progressId);
       row.classList.toggle('is-done', m === 'done');
       row.classList.toggle('is-half', m === 'half');
@@ -563,17 +654,7 @@
       else row.style.removeProperty('--p');
       row.querySelector('.nl-said').textContent = m === 'done' ? say('已读', 'Read')
         : m === 'half' ? say(`读到 ${Math.round(p * 100)}%`, `${Math.round(p * 100)}% read`) : '';
-      squares[index]?.classList.toggle('is-done', m === 'done');
-      squares[index]?.classList.toggle('is-half', m === 'half');
     });
-    root.querySelectorAll('[data-notes-read]').forEach(node => { node.textContent = String(done[node.dataset.notesRead] || 0); });
-    root.querySelectorAll('[data-notes-bar]').forEach(bar => {
-      const key = bar.dataset.notesBar;
-      bar.style.setProperty('--p', ((done[key] || 0) / Math.max(1, size[key] || 0)).toFixed(4));
-    });
-    const sub = root.querySelector('[data-notes-sub]');
-    sub.hidden = Boolean(done.total) && !reading;
-    sub.textContent = reading ? say(`${reading} 篇在读`, `${reading} in progress`) : sub.dataset.first;
 
     // the view: which notes the group and topic hold, then the switch, the status and the words typed
     const deep = root.querySelector('[data-notes-deep]').checked;
@@ -611,14 +692,6 @@
     if (!root) return;
     listRows = [...root.querySelectorAll('[data-note-row]')];
     listRows.forEach(row => listText.set(row, `${row.querySelector('.nl-name').textContent} ${row.querySelector('.nl-q').textContent}`.toLowerCase()));
-    // one square per note, in list order (the topics stand in group order, so each group is one block of colour)
-    root.querySelector('[data-notes-waffle]').replaceChildren(...listRows.map(row => {
-      const square = doc.createElement('i');
-      square.dataset.group = row.dataset.group;
-      return square;
-    }));
-    const sub = root.querySelector('[data-notes-sub]');
-    sub.dataset.first = sub.textContent;
     const deep = root.querySelector('[data-notes-deep]');
     const query = root.querySelector('[data-notes-query]');
     const groups = [...root.querySelectorAll('[data-notes-group]')].map(button => button.dataset.notesGroup);

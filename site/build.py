@@ -1616,8 +1616,10 @@ def coffee_receipt_html(page) -> str:
 
 
 def home_html(page) -> str:
-    """The home page (site/home_shelf.py draws each block): the first screen with its card, the study plans, the
-    reader's saved notes, every topic, the latest changes and the footer. Old links into the home still land."""
+    """The home page (site/home_shelf.py draws each block). Two first screens, one shown by whether this browser has
+    reading records: a first visit's title, search box and card, then the three ways to read; a returning reader's
+    note to continue and progress card, then recently opened and saved notes. Then every topic, a returning reader's
+    strip of the other ways in, the latest changes and the footer. Old links into the home still land."""
     lang = "zh" if page.lang == "zh" else "en"
     zh = lang == "zh"
     esc = lambda value: html.escape(value, quote=True)
@@ -1652,13 +1654,21 @@ def home_html(page) -> str:
     guides = [(route, study_plans.steps(BY_SRC[route["guide"]][page.lang].src)) for route in data["routes"]
               if topics.topic_of(route["guide"]) is None]
     notes = sum(topic["count"] for topic in tree)
+    counts = {topic["id"]: topic["count"] for topic in tree}
+    questions = {}
+    for note in study_plans.notes(plan)[:home_shelf.FIRST_UP]:
+        target = BY_SRC[note][page.lang]
+        check = study_edition.checks().get(note, {}).get(lang)
+        questions[note] = glance_of(target).get("preview") or (check and check.question) or ""
     hook = home_shelf.hook(lang, data["example"], example_numbers(data["example"]), home_link)
+    # both first screens are drawn; the reader-back class on <html> (template.html) shows one of them
     return f"""
 <div class="home shelf-home">{legacy}
+{home_shelf.back(lang, data["back"], plan, rows, data["shelf"], counts, home_link)}
 {home_shelf.hero(lang, data["cover"], notes, plan, home_link, hook)}
-{home_shelf.plans(lang, home_shelf.plan_card(lang, plan, rows, home_link), home_shelf.practice_cards(lang, guides, home_link), home_link)}
-<section class="home-saved" data-lib-saved-home hidden aria-labelledby="home-saved-title"><h2 id="home-saved-title">{"收藏" if zh else "Saved"}</h2><div data-lib-list="home-saved"></div></section>
-{home_shelf.topics(lang, tree, data["shelf"], home_link, TOPIC_GLYPHS)}
+{home_shelf.ways(lang, data["ways"], plan, rows, questions, guides, data["shelf"], counts, home_link)}
+{home_shelf.topics(lang, data["ways"], tree, data["shelf"], home_link, TOPIC_GLYPHS)}
+{home_shelf.strip(lang, data["ways"], plan, rows, guides, counts, home_link)}
 <section class="home-updates" aria-labelledby="recently-updated">
 <h2 id="recently-updated"><a href="#recently-updated">{esc(data["updates"][lang])}</a></h2>
 <ol>{"".join(updates)}</ol></section>

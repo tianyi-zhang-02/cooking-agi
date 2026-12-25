@@ -42,11 +42,12 @@ async function check(browser, backup, lang, mobile) {
     await page.goto(home);
     const resume = page.locator('#shelf-resume');
     assert.equal(await resume.evaluate(link => link.href), target('my-reading' + suffix(lang)));
-    assert.equal(await page.locator('.home-topics .home-list a').count(), 11);
-    // under the search box: Start Core 75, Browse all notes (wide screens) and, once there is a place to return to, Resume
+    assert.equal(await page.locator('.topic-column li a').count(), 11);
+    // a first visit: under the search box, Start Core 75 and (wide screens) Browse all notes
+    assert.equal(await page.locator('.home-back').isVisible(), false);
     const actions = page.locator('.shelf-actions a');
     assert.deepEqual(await actions.evaluateAll(links => links.map(link => link.href)),
-      ['learn/plans/core-75', 'topics/index', 'my-reading'].map(path => target(path + suffix(lang))));
+      ['learn/plans/core-75', 'topics/index'].map(path => target(path + suffix(lang))));
     assert.equal(await page.locator('.shelf-actions a:visible').count(), mobile ? 1 : 2);
     // the bar holds Notes and Self-check (beside Study plans) and My reading at its end
     const navigation = page.locator('.topbar .topbar-tabs a:not([href*="learn/plans/"]), .topbar .topbar-reading');
@@ -54,9 +55,9 @@ async function check(browser, backup, lang, mobile) {
       ['topics/index', 'learn/self-check', 'my-reading'].map(path => target(path + suffix(lang))));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
       document.querySelector('.shelf-actions .home-button').getBoundingClientRect().bottom <= innerHeight &&
-      document.querySelector('.home-plans').getBoundingClientRect().top >= document.querySelector('.home-hook').getBoundingClientRect().bottom &&
-      document.querySelector('.home-topics').getBoundingClientRect().top >= document.querySelector('.home-plans').getBoundingClientRect().bottom &&
-      [...document.querySelectorAll('.home-list a,.home-practice a,.shelf-home .home-button')].every(link => link.offsetHeight >= 44)));
+      document.querySelector('.home-ways').getBoundingClientRect().top >= document.querySelector('.home-hook').getBoundingClientRect().bottom &&
+      document.querySelector('.home-topics').getBoundingClientRect().top >= document.querySelector('.home-ways').getBoundingClientRect().bottom &&
+      [...document.querySelectorAll('.topic-column li a,.way-guides a,.home-first .home-button')].every(link => link.offsetHeight >= 44)));
     if (mobile) assert.ok(await page.locator('.shelf-actions a:visible').evaluateAll(links => links.every(link => link.offsetHeight >= 44)));
     assert.equal(await page.evaluate(data => window.PreparationProgress.importBackup(data).persisted, backup), true);
     await page.reload();
@@ -64,9 +65,31 @@ async function check(browser, backup, lang, mobile) {
     for (const [id, value] of Object.entries(records)) {
       if (id !== 'library-migrated') assert.deepEqual(restored[id], value, id);
     }
+    // a returning reader: the note to continue, the progress card and the reading lists replace the first visit's screen
+    assert.equal(await page.locator('.home-hero').isVisible(), false);
+    assert.equal(await page.locator('.home-ways').isVisible(), false);
+    await page.locator('.back-continue').waitFor();
+    const facts = await page.evaluate(() => ({
+      title: document.querySelector('[data-resume-title]').textContent,
+      at: document.querySelector('[data-resume-at]').textContent,
+      squares: document.querySelectorAll('.back-squares i').length,
+      notes: [...document.querySelectorAll('.topic-count')].reduce((sum, node) => sum + Number(node.textContent), 0),
+      half: document.querySelectorAll('.back-squares i.is-half').length,
+      saved: document.querySelectorAll('[data-lib-list="home-saved"] .lib-item').length,
+      recent: document.querySelectorAll('[data-lib-list="home-recent"] .lib-item').length,
+      search: document.querySelector('.front-form')?.closest('.home-back') !== null,
+    }));
+    assert.ok(facts.title.length > 0);
+    assert.match(facts.at, lang === 'zh' ? /^第 \d+ \/ \d+ 节 · / : /^Section \d+ of \d+ · /);
+    assert.equal(facts.squares, facts.notes);
+    assert.ok(facts.half >= 1);
+    assert.equal(facts.saved, 1);
+    assert.ok(facts.recent >= 1);
+    assert.ok(facts.search, 'the search box moves into the returning reader\'s first screen');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      [...document.querySelectorAll('.home-returning .home-button,.reading-box .lib-item,.home-strip a')].every(link => link.offsetHeight >= 44)));
     async function follow(anchor) {
-      await resume.locator('small:visible').waitFor();
-      assert.equal(decodeURIComponent(new URL(await resume.evaluate(link => link.href)).hash.slice(1)), anchor);
+      await page.waitForFunction(anchor => decodeURIComponent(new URL(document.getElementById('shelf-resume').href).hash.slice(1)) === anchor, anchor);
       await resume.click();
       await page.waitForURL(url => url.href.split('#')[0] === note && decodeURIComponent(url.hash.slice(1)) === anchor);
       await page.waitForFunction(anchor => {

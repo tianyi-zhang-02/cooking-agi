@@ -1034,7 +1034,8 @@ window.StudyDesk=function(engine){
     refreshBar();
     if(activePaper())reader();
   };
-  const home=document.querySelector('.shelf-intro .shelf-actions');
+  // the home's search box: in the first screen this browser gets (a returning reader's, or the title's)
+  const home=document.querySelector(document.documentElement.classList.contains('reader-back')?'.home-back .shelf-intro .shelf-actions':'.home-hero .shelf-intro .shelf-actions')||document.querySelector('.shelf-intro .shelf-actions');
   if(home){
     document.body.classList.add('reading-desk');
     const field=make('input','front-query');
