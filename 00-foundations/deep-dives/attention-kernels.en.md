@@ -10,6 +10,8 @@ We will work through one small example of each before discussing when they help.
 
 ## One attention row need not store all its probabilities
 
+<!-- path:step -->
+
 Fix a query with three key scores $[\log1,\log2,\log3]$ and scalar values $[10,20,0]$. These are convenient teaching numbers; real values are vectors.
 
 $$
@@ -22,6 +24,8 @@ $$
 A straightforward implementation materializes scores and softmax probabilities before multiplying by values. Across queries, that can produce $T\times T$ intermediates. We need the final weighted output, not necessarily a full probability matrix in device memory.
 
 ## Online softmax rescales old statistics when a new block arrives
+
+<!-- path:step -->
 
 Let $m$ be the largest score seen so far. Maintain
 
@@ -95,6 +99,8 @@ Both algorithms remain $O(n)$. Keeping data in registers or shared memory, or fu
 
 ## Verify the arithmetic before writing a GPU kernel
 
+<!-- path:optional -->
+
 This single-row, scalar-value implementation tests the mathematics, not GPU performance. Negative infinity marks masked positions that can be skipped. NaN, positive infinity, and nonfinite values at visible positions raise errors, as does an entirely invalid row, rather than silently returning NaN.
 
 ```python
@@ -139,6 +145,8 @@ Change block size to 1 or 3, then add 1,000 to every score. Normalized results s
 
 ## FlashAttention does not remove every quadratic pairing
 
+<!-- path:step -->
+
 When generating the next token, FlashAttention still reads past keys and values. A KV cache saves the work of recomputing them. FlashAttention saves the traffic of writing and reading a full attention matrix. You can use both in the same decoding step.
 
 [FlashAttention](https://arxiv.org/abs/2205.14135) combines tiled computation with these statistics, keeping blocks in faster on-chip memory where possible instead of repeatedly materializing the full intermediates in HBM. Backward can recompute selected quantities. For how on-chip memory and HBM differ in capacity and bandwidth, see [the memory hierarchy in GPU architecture](../../12-infra/gpu-architecture.en.md); for loading a tile into shared memory and reusing it, see [CUDA tiling](../../12-infra/cuda.en.md#tiling).
@@ -148,6 +156,8 @@ Dense attention still computes the permitted query–key pairs; the pairing coun
 Sequence length, masks, head dimensions, and hardware affect the benefit. Compare outputs and gradients, and benchmark prefill and decode separately. Kernel speedup is not automatically end-to-end speedup.
 
 ## What remains for FA2 through FA4 to improve?
+
+<!-- path:optional -->
 
 Avoiding the full matrix does not guarantee a fully utilized GPU. Work partitioning and overlap between operations still matter.
 
@@ -170,6 +180,8 @@ Before adopting any version, check hardware, shape, and dtype support, then benc
 
 ## PagedAttention separates logical order from physical placement
 
+<!-- path:step -->
+
 Suppose each physical block stores KV for four tokens. Request A has five tokens and B has three:
 
 ```text
@@ -178,7 +190,11 @@ A logical block 1 → physical block 2: [A4 -- -- --]
 B logical block 0 → physical block 5: [B0 B1 B2 --]
 ```
 
-Three blocks allocate 12 slots for eight tokens, leaving four unused tail slots. Paging does not eliminate all waste. It avoids reserving a large contiguous maximum-length allocation for every request.
+<!-- path:result -->
+
+Three blocks allocate 12 slots for eight tokens, leaving four unused tail slots.
+
+Paging does not eliminate all waste. It avoids reserving a large contiguous maximum-length allocation for every request.
 
 A can process three more tokens and cache their K/V before another position needs a new block. Completed requests release blocks when reference counts permit. Requests sharing a prefix and compatible computation conditions may share its cache; writing into a shared tail requires copy-on-write or equivalent protection.
 
@@ -191,6 +207,8 @@ Separate a paper's sharing mechanisms from the features a framework currently im
 <span id="cache-lifecycle"></span>
 
 ## Finishing a request does not immediately erase its cache
+
+<!-- path:optional -->
 
 In the checked vLLM V1 commit `10cc2f6`, active requests hold references. After the last release, a cached block can enter the free queue yet remain reusable; allocating it for new content removes the old mapping. This is capacity-driven eviction, not a fixed ten-minute TTL. The [pinned block-pool implementation](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/core/block_pool.py#L729) handles cached and uncached blocks differently, so do not describe every free block as part of one undifferentiated LRU queue.
 
@@ -210,11 +228,15 @@ For a seven-token common prefix and four-token blocks, the full-block path can r
 
 ## vLLM versus SGLang is not “finer means faster”
 
+<!-- path:optional -->
+
 For their index structures (block hashes versus a radix tree), default granularity, and eviction policies, see the comparison in [inference frameworks](../../06-systems/inference-frameworks.en.md#prefix). Splittable tree nodes do not guarantee tokenwise reuse in every configuration. Here we only run the page-alignment arithmetic on the seven-token common prefix above. At SGLang `436d73d`, ordinary models use [UnifiedRadixCache](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/mem_cache/registry.py#L142), and the page size [defaults to 1](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/arg_groups/overrides.py#L1282); only some backends or models raise it. When `page_size > 1`, [matching aligns to pages first](https://github.com/sgl-project/sglang/blob/436d73ddda02d17d6d56e770a5362ebd5dd95ac0/python/sglang/srt/mem_cache/unified_cache/unified_tree_core.py#L840). A seven-token common prefix keeps seven positions with page size one, but aligns down to four with page size four. With vLLM configured at its base block-size default of 16, the same prefix fills no complete block, so nothing is reused. Configuration changes reuse granularity; this is not a throughput comparison.
 
 Avoid blanket rules such as “vLLM for concurrency, SGLang for agents.” Replay your workload with fixed models and budgets; changing a backend within one framework can matter more than switching frameworks. For the conditions to check on one request trace and the latency metrics to report, see the [benchmark section of inference frameworks](../../06-systems/inference-frameworks.en.md#benchmark). These are mechanism and public-implementation checks, not a serving benchmark we ran.
 
 ## Paging, continuous batching, and chunked prefill are different mechanisms
+
+<!-- path:optional -->
 
 | Mechanism | Controls | Practical question |
 | --- | --- | --- |
@@ -235,6 +257,8 @@ Suppose two requests fit at once, and A, B, C need 4, 1, and 2 more decode steps
 Refilling reduces this ideal example from six rounds to four, **not a measured one-third latency reduction**. Real requests need prefill and compete for bandwidth and cache. Chunking a long prefill can protect decode responsiveness at the cost of a later first token. [vLLM's tuning guide](https://docs.vllm.ai/en/latest/configuration/optimization/) discusses these TTFT / ITL tradeoffs. Prefill chunk size is also distinct from KV block size.
 
 ## How do these optimizations fit together?
+
+<!-- path:step -->
 
 | Problem | Relevant mechanism | Still measure |
 | --- | --- | --- |

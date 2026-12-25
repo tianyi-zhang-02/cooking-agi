@@ -10,6 +10,8 @@ We'll stick to ordinary autoregressive generation. Speculative decoding, hybrid-
 
 ## Start with who does what {#request-map}
 
+<!-- path:step -->
+
 <figure class="worked-update">
 <ol>
 <li><small>01 · API server</small><strong>Receive and prepare</strong><span>Validate the request, apply the chat template, and prepare text, images, or other inputs.</span></li>
@@ -22,6 +24,8 @@ We'll stick to ordinary autoregressive generation. Speculative decoding, hybrid-
 vLLM V1 separates API handling, engine-core scheduling and KV management, and GPU execution. These are responsibilities, not a claim that every deployment runs exactly three processes. Compare the [official architecture overview](https://docs.vllm.ai/en/latest/design/arch_overview/) with the [V1 process architecture in v0.31.0](https://docs.vllm.ai/en/v0.31.0/design/arch_overview/#v1-process-architecture). The versioned documentation helps identify responsibilities; it does not change the source revision pinned below.
 
 ## Trace a short request {#request-trace}
+
+<!-- path:step -->
 
 Call the request R. Its prepared prompt is `[A, B, C]` and the whole answer is `[D, E]`. Each letter stands for one token. Assume the engine reuses no prefix, D and E arrive separately, and the request ends when E arrives.
 
@@ -36,6 +40,8 @@ The timings come from the [model service example](../15-ai-infrastructure-and-di
 | 156 ms | The client receives D. | The engine can keep going before D arrives. |
 | 176 ms | The client receives E, completing the answer. | The 20 ms gap isn't necessarily 20 ms of GPU work. |
 
+<!-- path:result -->
+
 R joined the queue at 6 ms and got a turn at 86 ms. That's `86 − 6 = 80 ms` just waiting. Add 6 ms of input preparation and 10 ms to deliver D after sampling, and we've accounted for all 96 ms.
 
 Where did E come from? The next decode step feeds D back through the model, computes its K/V, and samples E from the output at D. The cache didn't hold a ready-made answer. If generation stops at E, the model never needs to compute E's own K/V.
@@ -45,6 +51,8 @@ Both D and E require sampling. Each time the model selects a token, it applies t
 Now suppose D and E together encode a single character. D alone wouldn't be enough to display it at 156 ms. The output processor assembles text, checks for stop strings that may span several updates, buffers output as needed, and cleans up when the request ends. One network message need not correspond to one token. See [`AsyncLLM.generate`](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/async_llm.py) and the [output processor](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/output_processor.py) at the pinned revision.
 
 ## A long prompt arrives while others are streaming {#token-budget}
+
+<!-- path:step -->
 
 Suppose a 10-token prompt arrives just as the engine samples D. Does R have to wait for all ten positions before it can get E?
 
@@ -102,6 +110,8 @@ If both streams lasted throughout, $\lceil 6/(4-2)\rceil=3$ would also give the 
 
 ## Cancellation has to reach the engine {#request-lifecycle}
 
+<!-- path:optional -->
+
 Suppose R allows up to 50 tokens and the user closes the page after five. Should R still get a position in the next round? Left running, it could consume GPU time and KV capacity for up to 45 more tokens nobody will see.
 
 Both normal completion and cancellation need cleanup: stop accepting further output for the request, notify the engine, stop scheduling new work, and release cache references. Already-issued GPU work may not be interruptible at an arbitrary instruction, so cancellation needs a defined completion boundary. At the pinned version, [`generate` handles cancellation](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/async_llm.py#L763) by aborting the request; the [engine iteration](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/core.py#L647) also processes aborts received during execution.
@@ -109,6 +119,10 @@ Both normal completion and cancellation need cleanup: stop accepting further out
 Releasing a reference does not return memory to the operating system. Another request may still use the prefix, or an unused cached block may remain in a preallocated pool until reuse or eviction. Continue with the [cache lifecycle](../00-foundations/deep-dives/attention-kernels.en.md#cache-lifecycle) for that distinction.
 
 ## A slow first token or a long pause between tokens? {#latency-diagnosis}
+
+<!-- path:step -->
+
+<!-- path:result -->
 
 Go back to the two-token answer. On the client's clock, time to first token (TTFT) is `156 − 0 = 156 ms` and inter-token latency (ITL) is `176 − 156 = 20 ms`. Cut only the queueing time from 80 ms to 20 ms. D and E now arrive at 96 ms and 116 ms. The answer starts and finishes 60 ms earlier, but the gap stays the same.
 
@@ -141,11 +155,15 @@ These are finite-window completion rates, not steady-state throughput or TTFT. A
 
 ## Use the flow to choose a deployment {#serving-choices}
 
+<!-- path:optional -->
+
 Fitting model weights on one GPU does not establish that the GPU can serve your target concurrency. A [complete memory budget](../00-foundations/deep-dives/kv-cache-and-inference.en.md#inference-budget) includes weights, KV, and runtime headroom. Identify the resource you are short of before scaling. [vLLM and SGLang: several ways to use several GPUs](inference-frameworks.en.md#deployment-map) compares the benefits and costs of independent replicas, TP, PP, and prefill/decode separation, with an eight-GPU weight-storage example. For scheduling and scaling replicas across a cluster, see [Kubernetes and GPU clusters](../12-infra/kubernetes.en.md).
 
 This is not a framework ranking. Start with a simple working deployment, measure quality, cost, and latency on representative traffic, and then decide whether another system layer is worth it. [Parallelism mechanics](distributed-training.en.md) explains partitioning; inference capacity and service behavior still need their own validation. The layers outside one engine, gateway, replica routing, scaling and releases, are in [From request to GPU: taking a model service apart](../15-ai-infrastructure-and-distributed-systems/serving-system.en.md).
 
 ## Where to enter the source code {#source-route}
+
+<!-- path:optional -->
 
 Start with two focused questions for [Stanford CS336 Lecture 10](https://github.com/stanford-cs336/lectures/blob/main/lecture_10.py):
 

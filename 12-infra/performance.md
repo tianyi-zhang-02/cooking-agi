@@ -12,6 +12,8 @@
 
 ## Roofline：两条线围出的上限 {#roofline}
 
+<!-- path:step -->
+
 Williams、Waterman 和 Patterson 的 roofline 模型（也叫屋脊模型；[CACM 52(4), 2009](https://doi.org/10.1145/1498765.1498785)；[2008 年技术报告](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html)）只用两个硬件数字和一个程序数字：
 
 $$
@@ -35,6 +37,8 @@ $P_{\rm peak}$ 是峰值算力（FLOP/s），$B$ 是显存带宽（byte/s），$
 
 ## 三个操作放上同一张图 {#three-ops}
 
+<!-- path:step -->
+
 字节数按“每个输入读一次、输出写一次”的理想情况算。时间下限取 $\max(\text{FLOPs}/P_{\rm peak},\ \text{bytes}/B)$，也就是假设计算和搬运完全重叠。
 
 | 操作 | FLOPs | 最少搬运字节 | 算术强度（FLOP/byte） | 受谁限制 | 时间下限 |
@@ -43,7 +47,11 @@ $P_{\rm peak}$ 是峰值算力（FLOP/s），$B$ 是显存带宽（byte/s），$
 | BF16 逐元素加，$10^8$ 个元素 | $10^{8}$ | $6\times10^{8}$ | ≈ 0.17 | 带宽 | 0.18 ms |
 | 7B 模型 decode 1 个 token（batch 1） | $\approx2N=1.4\times10^{10}$ | $\approx1.4\times10^{10}$（权重） | ≈ 1 | 带宽 | 4.18 ms |
 
-**GEMM。** $M\times K$ 乘 $K\times N$ 要 $2MNK$ 次运算（一次乘加算 2 次）；三个矩阵各读写一次，共 $2(MK+KN+MN)$ 字节。所以 $I=MNK/(MK+KN+MN)$，方阵时等于 $n/3$（[NVIDIA 矩阵乘指南](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html)）。$8192/3\approx2731$，远高于 295。按峰值要 1.11 ms，搬运只要 0.12 ms，瓶颈在算力。
+**GEMM。** $M\times K$ 乘 $K\times N$ 要 $2MNK$ 次运算（一次乘加算 2 次）；三个矩阵各读写一次，共 $2(MK+KN+MN)$ 字节。所以 $I=MNK/(MK+KN+MN)$，方阵时等于 $n/3$（[NVIDIA 矩阵乘指南](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html)）。
+
+<!-- path:result -->
+
+$8192/3\approx2731$，远高于 295。按峰值要 1.11 ms，搬运只要 0.12 ms，瓶颈在算力。
 
 **逐元素加。** 每个元素读两个 BF16（4 字节）、写一个（2 字节），只做 1 次加法，$I=1/6$。它不走 Tensor Core；即使和非 Tensor Core 的 ridge point $133.8/3.352\approx40$ 比，也低了两个多数量级。它能达到的上限是 $3.352\times10^{12}\times1/6\approx0.56$ TFLOPS，约为 Tensor Core 峰值的 0.06%。所以要把 bias、激活这类逐元素运算融合进前一个 GEMM 的收尾：省掉一次显存往返，比把加法算快有用得多。[CUDA 篇的 vector add](cuda.md#vector-add)（FP32，读 8 字节、写 4 字节、1 次加法，$I=1/12$）也属于这一类。
 
@@ -52,6 +60,8 @@ $P_{\rm peak}$ 是峰值算力（FLOP/s），$B$ 是显存带宽（byte/s），$
 <!-- widget:step-roofline -->
 
 ## Decode：batch 变大，为什么会走向算力受限 {#decode-batching}
+
+<!-- path:step -->
 
 ### 先只看权重
 
@@ -84,6 +94,8 @@ $B$ 再大，算术强度也只会逼近 $(1.4\times10^{10}+2.15\times10^{9})/(5
 
 ## MFU 与 HFU：分子分母各算什么 {#mfu}
 
+<!-- path:step -->
+
 PaLM 论文（[Chowdhery 等，2022，§4.1 与附录 B](https://arxiv.org/abs/2204.02311)）提出 model FLOPs utilization：观测到的 tokens/s，除以硬件按峰值算力运行时理论上能达到的 tokens/s。关键在于，论文写明理论最大吞吐“only accounts for the required operations to compute the forward+backward passes, and not rematerialization”（[§4.1](https://arxiv.org/html/2204.02311v5#S4.SS1)），即只计前向加反向必需的运算，**不计重算（rematerialization）**。对 dense decoder，每个 token 需要 $6N$ 次矩阵乘运算（前向 $2N$、反向 $4N$），attention 里的矩阵乘再加 $12LHQT$：
 
 $$
@@ -109,6 +121,8 @@ $$
 
 ## 多卡：一次 all-reduce 要多久 {#communication}
 
+<!-- path:step -->
+
 Ring all-reduce 的推导在[多卡训练](../06-systems/distributed-training.md)里已经算过：$n$ 个 rank 各有 $S$ 字节，每个 rank 要发送 $2(n-1)S/n$。Patarasuk 和 Yuan 证明这是下界：数据不压缩时，至少有一个进程要通信这么多；他们也给出了达到这个下界的 ring 算法（[JPDC 2009](https://doi.org/10.1016/j.jpdc.2008.09.002)）。NVIDIA 的 [nccl-tests](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md) 据此定义 bus bandwidth，$B_{\rm bus}=\frac{S}{t}\cdot\frac{2(n-1)}{n}$，反过来就是：
 
 $$
@@ -129,6 +143,8 @@ $$
 Data parallel 的通信可以和计算重叠，tensor parallel 不一样：它在每一层的前向和反向里都要同步，结果紧接着就要用，正在关键路径上，所以通常更依赖高速互联，见[张量并行](../06-systems/tensor-parallel.md)。ZeRO-3 / FSDP 每步的通信量约是 DDP 的 1.5 倍，见[多卡训练](../06-systems/distributed-training.md#zero-communication)。
 
 ## Profiling：三个工具各回答一个问题 {#profiling}
+
+<!-- path:step -->
 
 | 工具 | 回答什么问题 | 粒度与代价 |
 | --- | --- | --- |
@@ -172,6 +188,8 @@ ncu --set full -k regex:gemm -c 1 -o gemm_report python train.py
 
 ## 常见瓶颈：症状与第一步检查 {#bottlenecks}
 
+<!-- path:optional -->
+
 | 症状 | 可能的原因 | 先查什么 |
 | --- | --- | --- |
 | 时间线上 kernel 之间有空隙，GPU 经常闲着 | CPU 跟不上：数据加载、Python 开销、host 同步 | 空隙期间 CPU 线程在做什么；有没有 `cudaStreamSynchronize`、`.item()` 一类同步；拷贝没和计算重叠时查 `pin_memory` 与 `non_blocking`（见 [CUDA](cuda.md#streams)） |
@@ -185,6 +203,8 @@ ncu --set full -k regex:gemm -c 1 -o gemm_report python train.py
 对齐建议和 tile / wave quantization 见 [NVIDIA 矩阵乘指南](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html)，CUDA Graphs 的说明见 [PyTorch CUDA semantics](https://docs.pytorch.org/docs/2.14/notes/cuda.html#cuda-graphs)。这张表只给出第一步该看哪里，原因要靠测量确认。
 
 ## 这些估算不能告诉你什么 {#limits}
+
+<!-- path:step -->
 
 峰值算力和带宽是规格上限。真实 kernel 达不到，roofline 只给出天花板，不预测实际耗时。理想字节数假设每个输入只读一次：tiling 不够时会重复读，L2（H100 SXM5 为 50 MB）又可能挡掉一部分读取，所以 Williams 等人坚持用实测的 DRAM 流量。取 $\max$ 作为时间下限，假设计算和搬运完全重叠；流水做得不好的 kernel 更接近两者相加。多卡时，拓扑、NCCL 选择的算法（ring、tree 等）和链路争用都会改变 busbw。MFU 只有在同一套计数口径下才能比较。
 

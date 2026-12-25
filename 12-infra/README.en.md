@@ -10,6 +10,8 @@ We start by estimating the time for one request. Under the example's assumptions
 
 ## Nine layers, from wafer to product
 
+<!-- path:step -->
+
 The table runs from fabrication and packaging to the user-facing product. “Number to check first” gives a starting point for diagnosis, not the only possible bottleneck at that layer.
 
 | Layer | What it does | Number to check first | Where to read |
@@ -28,6 +30,8 @@ Each library in the table has official documentation: [cuBLAS](https://docs.nvid
 
 ## Inside one server, each link has less bandwidth than the last
 
+<!-- path:step -->
+
 Take one concrete machine for layer 3. According to the [NVIDIA DGX H100 user guide](https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html), it has 2 Intel Xeon 8480C CPUs (56 cores each), 2 TB of memory, 8 H100 GPUs, 900 GB/s NVLink between GPUs, and 8 single-port ConnectX-7 InfiniBand cards. The table converts every link to bandwidth **per direction** before comparing:
 
 | Link | Bandwidth per direction | Source and conversion | Roughly this fraction of HBM |
@@ -40,6 +44,8 @@ Take one concrete machine for layer 3. According to the [NVIDIA DGX H100 user gu
 Vendors often quote both directions added together (900, 128), while networks are quoted in bits (400 Gb/s). Comparing without converting can be off by 2x or even 16x. After converting, each step outward loses several times the bandwidth, and HBM to the network card spans nearly two orders of magnitude. That is why the most communication-heavy splits belong on the fastest link; see [Multi-GPU training](../06-systems/distributed-training.en.md) and [Tensor parallelism](../06-systems/tensor-parallel.en.md).
 
 ## Work out one chat request by hand
+
+<!-- path:step -->
 
 Everything below is a **teaching assumption**, chosen so the orders of magnitude can be computed by hand. It is not a measurement of any product:
 
@@ -91,6 +97,8 @@ If 32 similar requests decode together, the weights are read once per step and s
 
 ## Follow one decode step down, then back up
 
+<!-- path:step -->
+
 ```text
 Product          the user is waiting for "when does the next word appear"
   ↓
@@ -107,7 +115,11 @@ Chip             the HBM stacks and the GPU die sit on one interposer in the sam
 Fab              die area is capped by the exposure field; HBM and advanced-packaging capacity is limited
 ```
 
-Tracing those constraints back to performance, the H100 SXM5's 3,352 GB/s comes from 5 HBM3 stacks and a 5,120-bit memory interface (whitepaper V1.04, [Hopper architecture blog](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)). On one such GPU, for a single request to an 8B model in BF16, every step takes at least $16\ {\rm GB}/3.352\ {\rm TB/s}\approx4.8$ ms. Even at 100% bandwidth utilization, one user cannot get more than about 210 tokens per second.
+Tracing those constraints back to performance, the H100 SXM5's 3,352 GB/s comes from 5 HBM3 stacks and a 5,120-bit memory interface (whitepaper V1.04, [Hopper architecture blog](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)).
+
+<!-- path:result -->
+
+On one such GPU, for a single request to an 8B model in BF16, every step takes at least $16\ {\rm GB}/3.352\ {\rm TB/s}\approx4.8$ ms. Even at 100% bandwidth utilization, one user cannot get more than about 210 tokens per second.
 
 To go faster, you can read less by quantizing or using a smaller model, spread the weights over more GPUs, or use more and faster HBM stacks. That last option depends on packaging and production capacity. Token throughput affects both waiting time and cost: the number of users sharing each step determines how much GPU time is charged to each token.
 

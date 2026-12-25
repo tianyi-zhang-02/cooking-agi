@@ -12,6 +12,8 @@ This note follows [CUDA: threads, memory, and kernels](cuda.en.md). Unless a num
 
 ## The roofline: two lines that bound performance {#roofline}
 
+<!-- path:step -->
+
 The roofline model of Williams, Waterman, and Patterson ([CACM 52(4), 2009](https://doi.org/10.1145/1498765.1498785); [2008 technical report](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html)) uses only two hardware numbers and one program number:
 
 $$
@@ -35,6 +37,8 @@ The [product page](https://www.nvidia.com/en-us/data-center/h100/) lists BF16 at
 
 ## Three operations on one chart {#three-ops}
 
+<!-- path:step -->
+
 Bytes are counted for the ideal case where every input is read once and every output written once. The time lower bound is $\max(\text{FLOPs}/P_{\rm peak},\ \text{bytes}/B)$, which assumes computation and data movement overlap perfectly.
 
 | Operation | FLOPs | Minimum bytes moved | Arithmetic intensity (FLOP/byte) | Limited by | Time lower bound |
@@ -43,7 +47,11 @@ Bytes are counted for the ideal case where every input is read once and every ou
 | BF16 elementwise add, $10^8$ elements | $10^{8}$ | $6\times10^{8}$ | ≈ 0.17 | bandwidth | 0.18 ms |
 | 7B model decoding 1 token (batch 1) | $\approx2N=1.4\times10^{10}$ | $\approx1.4\times10^{10}$ (weights) | ≈ 1 | bandwidth | 4.18 ms |
 
-**GEMM.** Multiplying $M\times K$ by $K\times N$ takes $2MNK$ operations (a multiply-add counts as 2); reading and writing the three matrices once takes $2(MK+KN+MN)$ bytes. So $I=MNK/(MK+KN+MN)$, which is $n/3$ for square matrices ([NVIDIA matrix multiplication guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html)). $8192/3\approx2731$, far above 295. At peak it takes 1.11 ms, while moving the data takes only 0.12 ms; the bottleneck is compute.
+**GEMM.** Multiplying $M\times K$ by $K\times N$ takes $2MNK$ operations (a multiply-add counts as 2); reading and writing the three matrices once takes $2(MK+KN+MN)$ bytes. So $I=MNK/(MK+KN+MN)$, which is $n/3$ for square matrices ([NVIDIA matrix multiplication guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html)).
+
+<!-- path:result -->
+
+$8192/3\approx2731$, far above 295. At peak it takes 1.11 ms, while moving the data takes only 0.12 ms; the bottleneck is compute.
 
 **Elementwise add.** Each element reads two BF16 values (4 bytes), writes one (2 bytes), and does a single addition, so $I=1/6$. It does not use Tensor Cores; even against the non-Tensor Core ridge point of $133.8/3.352\approx40$, it is more than two orders of magnitude lower. Its ceiling is $3.352\times10^{12}\times1/6\approx0.56$ TFLOPS, about 0.06% of the Tensor Core peak. That is why elementwise operations such as bias and activation are fused into the epilogue of the preceding GEMM: saving one round trip to memory matters far more than making the addition faster. The [vector add in the CUDA note](cuda.en.md#vector-add) (FP32, 8 bytes read, 4 bytes written, one addition, $I=1/12$) belongs to the same class.
 
@@ -52,6 +60,8 @@ Bytes are counted for the ideal case where every input is read once and every ou
 <!-- widget:step-roofline -->
 
 ## Decode: why a bigger batch moves toward compute-bound {#decode-batching}
+
+<!-- path:step -->
 
 ### Weights only
 
@@ -84,6 +94,8 @@ Prefill is the opposite: it processes thousands of tokens of one request at once
 
 ## MFU and HFU: what goes in the numerator and denominator {#mfu}
 
+<!-- path:step -->
+
 The PaLM paper ([Chowdhery et al., 2022, §4.1 and Appendix B](https://arxiv.org/abs/2204.02311)) proposed model FLOPs utilization: observed tokens/s divided by the tokens/s the hardware could theoretically reach at peak compute. The key point is that the theoretical maximum throughput, in the paper's words, "only accounts for the required operations to compute the forward+backward passes, and not rematerialization" ([§4.1](https://arxiv.org/html/2204.02311v5#S4.SS1)). For a dense decoder, each token needs $6N$ matrix-multiply operations ($2N$ forward, $4N$ backward), plus $12LHQT$ for the matrix multiplies inside attention:
 
 $$
@@ -109,6 +121,8 @@ The statement that full recomputation costs one extra forward pass comes from [K
 
 ## Multiple GPUs: how long does one all-reduce take {#communication}
 
+<!-- path:step -->
+
 The ring all-reduce derivation is already worked out in [Distributed training](../06-systems/distributed-training.en.md): with $n$ ranks each holding $S$ bytes, each rank sends $2(n-1)S/n$. Patarasuk and Yuan proved this is a lower bound (without compressing the data, at least one process must communicate this much) and gave a ring algorithm that reaches it ([JPDC 2009](https://doi.org/10.1016/j.jpdc.2008.09.002)). NVIDIA's [nccl-tests](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md) uses this to define bus bandwidth, $B_{\rm bus}=\frac{S}{t}\cdot\frac{2(n-1)}{n}$, which rearranges to:
 
 $$
@@ -129,6 +143,8 @@ Both busbw values are teaching assumptions. For reference, the whitepaper gives 
 Data-parallel communication can overlap with computation; tensor parallelism is different. It synchronizes inside every layer in both the forward and backward passes, the result is needed right away, and so it sits on the critical path and usually depends more on fast interconnects; see [Tensor parallelism](../06-systems/tensor-parallel.en.md). ZeRO-3 / FSDP sends about 1.5 times as much per step as DDP; see [Distributed training](../06-systems/distributed-training.en.md#zero-communication).
 
 ## Profiling: three tools, three questions {#profiling}
+
+<!-- path:step -->
 
 | Tool | Question it answers | Granularity and cost |
 | --- | --- | --- |
@@ -172,6 +188,8 @@ The second line captures only the first kernel whose name matches `gemm` and col
 
 ## Common bottlenecks: symptom and first check {#bottlenecks}
 
+<!-- path:optional -->
+
 | Symptom | Possible cause | What to check first |
 | --- | --- | --- |
 | gaps between kernels on the timeline; the GPU is often idle | the CPU cannot keep up: data loading, Python overhead, host synchronization | what the CPU threads are doing during the gaps; look for synchronizations such as `cudaStreamSynchronize` or `.item()`; if copies do not overlap computation, check `pin_memory` and `non_blocking` (see [CUDA](cuda.en.md#streams)) |
@@ -185,6 +203,8 @@ The second line captures only the first kernel whose name matches `gemm` and col
 The alignment advice and tile / wave quantization are described in the [NVIDIA matrix multiplication guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html); CUDA Graphs are explained in [PyTorch CUDA semantics](https://docs.pytorch.org/docs/2.14/notes/cuda.html#cuda-graphs). The table only says where to look first; the cause has to be confirmed by measurement.
 
 ## What these estimates cannot tell you {#limits}
+
+<!-- path:step -->
 
 Peak compute and bandwidth are specification maxima. Real kernels do not reach them; the roofline gives a ceiling, not a prediction of actual time. The ideal byte counts assume each input is read once: insufficient tiling causes repeated reads, while L2 (50 MB on the H100 SXM5) may absorb some of them, which is why Williams et al. insist on measured DRAM traffic. Taking the $\max$ as the time lower bound assumes perfect overlap of computation and data movement; a poorly pipelined kernel is closer to the sum of the two. With multiple GPUs, topology, the algorithm NCCL chooses (ring, tree, and others) and link contention all change busbw. MFU numbers are comparable only under the same counting convention.
 

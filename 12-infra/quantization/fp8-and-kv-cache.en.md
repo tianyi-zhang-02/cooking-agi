@@ -14,6 +14,8 @@ The E4M3 and E5M2 grids and block scaling are in [Formats and error](formats-and
 
 ## FP8 W8A8: weights and activations both in 8 bits
 
+<!-- path:step -->
+
 FP8 W8A8 buys two things at once: weight bytes are halved, so decode gets faster (2.54 against 4.77 ms at batch 1 in the previous note's table); and the activations are FP8 too, so matrix multiplications run on FP8 Tensor Cores, doubling the H100 SXM5 dense peak from 989.4 TFLOPS in BF16 to 1,978.9 TFLOPS ([whitepaper V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf)), which helps prefill and large batches as well. The precondition is FP8 Tensor Cores, i.e. compute capability 8.9 or higher; the [vLLM v0.31.0 FP8 documentation](https://docs.vllm.ai/en/v0.31.0/features/quantization/llm_compressor/fp8/) states that on Turing and Ampere the same FP8 model can only run as W8A16 with Marlin kernels, which saves weight memory without raising compute.
 
 The common way to set the scales is the `FP8_DYNAMIC` scheme that this documentation recommends: one static scale per output channel for the weights, and dynamic per-token scales for the activations, with no calibration data needed. Another, online mode, `fp8_per_tensor`, gives the weights one per-tensor scale and computes the activations' min and max on every forward pass; the documentation says latency improvements are limited in this mode. It self-reports that FP8 halves model memory and improves throughput by up to 1.6×, without stating the hardware or workload.
@@ -31,6 +33,8 @@ The cost of dynamic scales is a maximum over each token on every forward pass; s
 
 ## Training in FP8 or lower: the extra problems
 
+<!-- path:optional -->
+
 Inference only runs the forward pass; training must also keep gradients and weight updates correct at low precision, which adds several problems. This section only lists each group's approach; the example of small BF16 updates being rounded away is in [Precision and memory](../../00-foundations/deep-dives/precision-and-memory.en.md#rounded-away-update), and the principle is the same.
 
 | Approach | Source | How scales are set | What stays out of low precision | Self-reported result |
@@ -45,6 +49,8 @@ Two details need a closer look. First, **accumulation precision**: DeepSeek-V3 f
 Second, **transposes**: the TE documentation explains that Blackwell Tensor Cores need MXFP8 data contiguous along the reduction dimension, while the backward pass uses the transposed matrix. Transposing MXFP8 data amounts to requantizing it, so TE quantizes a regular and a transposed copy separately from the original high-precision tensor. NVFP4 weights use 16×16 2D blocks for a related reason: a tensor and its transpose can share the same scales.
 
 ## KV cache: the real bulk at long context
+
+<!-- path:step -->
 
 Teaching configuration: 32 layers, 8 KV heads, head dimension 128. Each token's K and V together hold $2\times32\times8\times128=65{,}536$ values:
 
@@ -91,7 +97,11 @@ $$
 - **Per token**: row 1 has minimum −0.2 and maximum 9.0, a step of $9.2/3\approx3.07$ and grid points $-0.2,\ 2.87,\ 5.93,\ 9.0$, so all three ordinary channels become −0.2. The four scores become $[0.3,\ -0.1,\ -0.8,\ 0.6]$; tokens 2 and 3, which had equal scores, are pulled apart, and the largest error is 1.7.
 - **Per channel**: column 1, $[0.4,-0.3,0.2,0.5]$, is its own group with step 0.267; the outlier channel is its own group too. The scores become $[1.23,\ 0.90,\ 0.93,\ 1.67]$, with a largest error of 0.067.
 
-The relative error of $K$ itself (Frobenius norm) is 8.6% against 0.6%, neither of which looks large, yet per token the scores are almost all wrong: the outlier channel inflates the norm while the query mostly looks at the other channels. **To measure the error of KV quantization, look at the attention scores and outputs, not only at the relative error of K.**
+<!-- path:result -->
+
+The relative error of $K$ itself (Frobenius norm) is 8.6% against 0.6%, neither of which looks large, yet per token the scores are almost all wrong: the outlier channel inflates the norm while the query mostly looks at the other channels.
+
+**To measure the error of KV quantization, look at the attention scores and outputs, not only at the relative error of K.**
 
 KIVI's measurements (Llama-2-7B, Table 3): GSM8K is 13.50 at 16 bits; with simulated quantization of all tokens to 2 bits, it is 5.76 with keys per channel and values per token, and 0.83 with both per token; full KIVI-2 (group length 32, most recent 128 tokens in full precision) reaches 12.74. The LongBench average is 44.52 at 16 bits and 44.27 for KIVI-2 (Table 4). The paper self-reports (Llama-2-7B on one A100 80GB) 2.6× less peak memory including weights, batches up to 4× larger and 2.35–3.47× throughput. [KVQuant (2024-01, NeurIPS 2024)](https://arxiv.org/abs/2401.18079) also quantizes keys per channel, and quantizes keys before RoPE to reduce the positional embedding's effect on quantization, adding per-layer non-uniform grids and per-vector separation of outliers; it self-reports less than 0.1 perplexity loss on WikiText-2 and C4 at 3 bits, and LLaMA-7B running 1M tokens of context on one A100-80GB and 10M on 8 GPUs.
 
@@ -108,6 +118,8 @@ What a scale of 1.0 means can be worked out from E4M3 (this is this note's reaso
 
 ## Compared with other ways of saving KV
 
+<!-- path:optional -->
+
 | Approach | What it saves | Does the model change? | Cost |
 | --- | --- | --- | --- |
 | KV quantization | bits per value | no; it can be done after training | error at long context; needs kernel support |
@@ -119,6 +131,8 @@ What a scale of 1.0 means can be worked out from E4M3 (this is this note's reaso
 The savings can combine multiplicatively: going from 32 KV heads to 8 and storing in FP8 leaves $\tfrac{8}{32}\times\tfrac12=\tfrac18$ of the MHA BF16 KV. The GQA calculation is in [KV cache](../../00-foundations/deep-dives/kv-cache-and-inference.en.md).
 
 ## Where these numbers stop
+
+<!-- path:optional -->
 
 - The engine documentation gives no accuracy numbers for FP8 KV; the KIVI and KVQuant results come from Llama-2-era models and are self-reported by the authors. A different model or context length needs a new measurement, on long-context tasks, see [How to measure what was lost](checking-quality.en.md).
 - The times above are floors of bytes divided by peak bandwidth; they leave out attention compute, kernel efficiency and paging fragmentation.

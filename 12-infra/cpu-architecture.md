@@ -10,6 +10,8 @@ CPU 核心的设计目标，是让一条指令流尽快执行完。流水线、�
 
 ## 一个核心想把一条指令流跑多快
 
+<!-- path:step -->
+
 执行一条指令要经过取指、译码、读操作数、计算、写回几步。**流水线**让这几步像装配线一样重叠：上一条还在计算，下一条已经在译码。**超标量**让一个周期同时发出好几条指令。**乱序执行**让输入已经就绪的指令先算，最后再按程序顺序提交结果，这样一条指令在等内存时，后面不相关的指令不必干等。
 
 流水线的麻烦在分支：`if` 的结果还没算出来，下一条该取哪里？**分支预测**先猜一个方向接着往下做，猜错了就把这段工作丢掉重来。用每条指令平均花几个周期（CPI）来算这笔账：
@@ -29,6 +31,8 @@ $f_{\rm branch}$ 是分支指令的比例，$m$ 是预测错误率，$p$ 是猜�
 这里固定时钟频率和指令数，所以 CPI 增幅也就是耗时增幅。准确率从 100% 降到 95% 时，耗时增加 $0.65/0.5-1=30\%$，对应吞吐下降 $1-0.5/0.65\approx23.1\%$，不能说成“速度下降 30%”。若从 95% 再降到 90%，耗时增加 $0.8/0.65-1\approx23.1\%$，吞吐下降 $1-0.65/0.8=18.75\%$；相对最初理想情况，耗时共增加 60%。这也解释了为什么处理随机数据的代码（比如按内容分叉的解析逻辑）在 CPU 上会比想象中慢。
 
 ## 缓存：大部分时间在等内存
+
+<!-- path:step -->
 
 从寄存器到内存是一串越来越大、越来越慢的存储：L1、L2、L3，再到 DRAM。数据按 cache line 整块搬运。Intel 的优化手册里有几个可以对照的数字：Skylake 服务器核心每核 1 MB 的 L2，最短“读出到可用”延迟 14 个周期，cache line 64 字节；Gracemont 核心的 L1 读延迟通常是 4 个周期（[Intel 64 与 IA-32 优化参考手册第 1 卷](https://cdrdv2-public.intel.com/814198/248966-Optimization-Reference-Manual-V1-049.pdf)，248966-049，2024-01）。
 
@@ -54,6 +58,8 @@ $$
 DRAM 延迟有几百个周期，因此缓存命中率的小变化，也会明显影响平均访存时间。写代码时需要关注数据能否留在缓存里，供后续计算反复使用。
 
 ## 同一个矩阵，按行走还是按列走
+
+<!-- path:step -->
 
 一个 $64\times64$ 的 float32 矩阵按行存放（C、NumPy、PyTorch 默认如此）：一行 256 字节，正好 4 个 64 字节的 cache line，整个矩阵 256 个 line。为了能手算，假设一个**只能放 8 个 line 的玩具 cache**，满了就踢掉最久没用的那个（LRU）。
 
@@ -95,6 +101,8 @@ assert misses(by_col, cache_lines=64) == 256
 
 ## SIMD：一条指令处理一排数
 
+<!-- path:step -->
+
 SIMD 让一条指令同时处理一个向量里的多个数。
 
 - **AVX-512（Intel）**：32 个 512 位向量寄存器、8 个掩码寄存器；一个寄存器放 16 个 float32 或 8 个 float64（[Intel AVX-512 介绍](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-avx-512-instructions.html)）。
@@ -105,6 +113,8 @@ SIMD 让一条指令同时处理一个向量里的多个数。
 
 ## 多核与 NUMA：内存也分远近
 
+<!-- path:step -->
+
 一台服务器有两颗 CPU 时，每颗 CPU（socket）挂着自己的内存。Linux 内核文档把这样的分组叫 node：CPU 访问本 node 的内存，比访问别的 node 更快、带宽更高；Linux 默认从发起申请的 CPU 所在 node 分配内存，不够时才去别的 node 拿（[Linux 内核 NUMA 文档](https://docs.kernel.org/mm/numa.html)）。
 
 GPU 和网卡也挂在某一颗 CPU 的 PCIe 上。设想 GPU 0 挂在 socket 0，给它喂数据的 worker 却跑在 socket 1、数据也放在 socket 1 的内存里：每个 batch 都要先跨 socket 走一趟，再上 PCIe。单次看不出来，8 张卡一起跑时，跨 socket 的链路可能被挤满。
@@ -113,12 +123,16 @@ GPU 和网卡也挂在某一颗 CPU 的 PCIe 上。设想 GPU 0 挂在 socket 0�
 
 ## x86 和 Arm：数据中心里的两条路
 
+<!-- path:optional -->
+
 - **x86**：DGX H100 用 2 颗 Intel Xeon 8480C，每颗 56 核，配 2 TB 内存（DGX H100 用户手册）。
 - **Arm**：NVIDIA Grace 是 72 个 Arm Neoverse V2 核心，每核 4×128 位 SVE2，单颗配最多 480 GB LPDDR5X，内存带宽最高 512 GB/s（120 GB、240 GB 配置；480 GB 配置是 384 GB/s）（[Grace CPU 产品页](https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/)）。在 Grace Hopper 里，CPU 和 GPU 之间用 900 GB/s 的 NVLink-C2C 相连，NVIDIA 称这是 PCIe Gen5 的 7 倍，并支持 CPU 与 GPU 一致的内存访问（[Grace Hopper 产品页](https://www.nvidia.com/en-us/data-center/grace-hopper-superchip/)）。GB200 NVL72 一个机柜里是 36 颗 Grace 和 72 个 Blackwell GPU（[GB200 NVL72 产品页](https://www.nvidia.com/en-us/data-center/gb200-nvl72/)）。
 
 对 AI 服务器来说，指令集本身不是重点。更该比较的是：CPU 内存带宽多大，CPU 到 GPU 的链路多快，要用的软件有没有对应架构的版本。
 
 ## CPU 在 AI 服务器里干什么
+
+<!-- path:step -->
 
 | 工作 | 例子 | 做得不好时的表现 |
 | --- | --- | --- |
@@ -134,11 +148,17 @@ $$
 8\times1000\ \text{个/秒}\times0.004\ \text{秒/个}=32\ \text{核}.
 $$
 
-112 核的机器够用。如果换成重的增强或视频解码，每个样本 20 ms，就要 160 核，超过整台机器，GPU 只能等。这时该做的是把解码挪到别处、预先处理好数据，或者把部分预处理放到 GPU 上，而不是继续加 `num_workers`。
+<!-- path:result -->
+
+112 核的机器够用。如果换成重的增强或视频解码，每个样本 20 ms，就要 160 核，超过整台机器，GPU 只能等。
+
+这时该做的是把解码挪到别处、预先处理好数据，或者把部分预处理放到 GPU 上，而不是继续加 `num_workers`。
 
 搬数据这一步，要记住带宽差多少。H100 SXM5 的 HBM 是 3,352 GB/s（白皮书 V1.04）；PCIe Gen5 x16 每个方向 64 GB/s（[Hopper 架构博客](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)），差了约 50 倍。CUDA 最佳实践指南举的老例子是 V100 的 898 GB/s 对 PCIe Gen3 的 16 GB/s，也差 50 多倍，所以它把“尽量少在主机和 GPU 之间搬数据”列为高优先级建议。它还说明：用锁页（pinned）内存传输带宽最高；异步拷贝要求主机内存是锁页的，这样拷贝才能和 kernel 重叠；但锁页内存是稀缺资源，不能滥用。PyTorch 的 DataLoader 设 `pin_memory=True`，就会把取到的 batch 放进锁页内存；`num_workers` 大于 0 时用多个进程加载（[PyTorch 2.14 DataLoader 文档](https://docs.pytorch.org/docs/2.14/data.html)）。
 
 ## 为什么还要 GPU
+
+<!-- path:step -->
 
 CPU 用大量晶体管实现大缓存、乱序窗口和分支预测器，减少一条线程的等待时间。GPU 的设计侧重点不同。CUDA C++ 编程指南将两者概括为：CPU 擅长让一个线程尽快执行完，同时并行几十个线程；GPU 擅长同时运行几千个线程，将更多晶体管用于数据计算，以计算掩盖访存延迟，减少对大缓存和复杂控制逻辑的依赖（[CUDA C++ 编程指南 12.8.1，§1.1](https://docs.nvidia.com/cuda/archive/12.8.1/cuda-c-programming-guide/index.html)）。
 

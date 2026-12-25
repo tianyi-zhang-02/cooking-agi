@@ -12,6 +12,8 @@ The statistics of paired comparison (McNemar's test, the paired bootstrap) are w
 
 ## Several rulers, each measuring something different
 
+<!-- path:step -->
+
 | Metric | How it is computed | What it is good for | What it cannot see |
 | --- | --- | --- | --- |
 | Perplexity | the mean negative log-likelihood per token, exponentiated | cheap and sensitive to quantization | large errors at a few positions get averaged away; optimistic when calibration data overlaps the evaluation text |
@@ -22,6 +24,8 @@ The statistics of paired comparison (McNemar's test, the paired bootstrap) are w
 | Pairwise comparison of free-form outputs | a judge model or humans compare two answers | closest to what users feel | expensive; judges have their own biases, see [LLM-as-a-Judge](../../07-evaluation/llm-as-a-judge/README.en.md) |
 
 ## Perplexity and KL: what the average hides
+
+<!-- path:step -->
 
 Perplexity is
 
@@ -50,6 +54,8 @@ One more easily missed bias: measure perplexity on text outside the calibration 
 
 ## Paired comparison: same questions, item by item
 
+<!-- path:step -->
+
 Teaching example: 1,000 multiple-choice questions, both the original and the quantized model run on all of them, compared item by item.
 
 | | Quantized right | Quantized wrong |
@@ -57,13 +63,21 @@ Teaching example: 1,000 multiple-choice questions, both the original and the qua
 | Original right | 690 | 30 |
 | Original wrong | 26 | 254 |
 
-Accuracy goes from 72.0% to 71.6%, a net change of −0.4 points; the flip rate is $(30+26)/1000=5.6\%$. With $\ell=30$ items lost and $g=26$ gained, the paired difference and its standard error are:
+<!-- path:result -->
+
+Accuracy goes from 72.0% to 71.6%, a net change of −0.4 points; the flip rate is $(30+26)/1000=5.6\%$.
+
+With $\ell=30$ items lost and $g=26$ gained, the paired difference and its standard error are:
 
 $$
 \hat d=\frac{g-\ell}{n},\qquad \widehat{\mathrm{SE}}(\hat d)=\sqrt{\frac{(g+\ell)/n-\hat d^{\,2}}{n}}.
 $$
 
-Plugging in, $\hat d=-0.004$, the standard error is about 0.0075, and the 95% interval is about $[-1.87,\ +1.07]$ points; the exact McNemar p-value is about 0.69. **1,000 questions cannot tell "unchanged" from "down 1.5 points"**, and the 56 flipped items are the ones to read one by one.
+<!-- path:result -->
+
+Plugging in, $\hat d=-0.004$, the standard error is about 0.0075, and the 95% interval is about $[-1.87,\ +1.07]$ points; the exact McNemar p-value is about 0.69.
+
+**1,000 questions cannot tell "unchanged" from "down 1.5 points"**, and the 56 flipped items are the ones to read one by one.
 
 Match questions before comparing scores. The two lists below come from the same table in the same order. For separate runs, pass dictionaries keyed by question ID. Report missing, timed-out or unparseable results separately. A plain `zip` can silently drop the tail, and row 30 in one run need not be row 30 in the other.
 
@@ -115,6 +129,8 @@ The last row is 8-bit weight-only quantization, with far fewer flips. For genera
 
 ## Slices: look first where things break first
 
+<!-- path:step -->
+
 Continuing with the 1,000 questions, suppose 100 of them are long-context items (teaching numbers):
 
 | Slice | Items | Original | Quantized | Change |
@@ -123,7 +139,11 @@ Continuing with the 1,000 questions, suppose 100 of them are long-context items 
 | Long context | 100 | 45 (45%) | 39 (39%) | −6 points |
 | Total | 1,000 | 720 (72.0%) | 716 (71.6%) | −0.4 points |
 
-The total drops by only 0.4 points, while the long-context slice drops by 6. The interval is wide with only 100 items, but the result warrants adding questions and investigating further. Define slices in advance: picking the worst of dozens of slices after the fact overstates the problem, as explained in [Controlled comparisons and slices](../../07-evaluation/ablation-and-slices.en.md). In published studies, the following tasks show degradation first:
+<!-- path:result -->
+
+The total drops by only 0.4 points, while the long-context slice drops by 6.
+
+The interval is wide with only 100 items, but the result warrants adding questions and investigating further. Define slices in advance: picking the worst of dozens of slices after the fact overstates the problem, as explained in [Controlled comparisons and slices](../../07-evaluation/ablation-and-slices.en.md). In published studies, the following tasks show degradation first:
 
 - **Long context.** [Mekala et al. (2025-05, EMNLP 2025)](https://arxiv.org/abs/2505.20276) used 9.7K test examples from 5 datasets (long inputs meaning over 64K tokens, plus long-output tasks) to test FP8, GPTQ-int8, AWQ-int4, GPTQ-int4 and BNB-nf4 on Llama-3.1 8B and 70B and Qwen-2.5 7B, 32B and 72B: 8 bits lose only 0.2 (FP8) and 0.8 (GPTQ-int8) points on average; 4 bits lose 1.8 (AWQ) to 6.9 (BNB-nf4) points on average; non-English inputs fare worse; and it depends heavily on the model: with the same BNB-nf4 on the same OneRuler benchmark, Llama-3.1 70B loses 59 points while Qwen-2.5 72B barely moves (+0.6). Kurtic et al.'s RULER results are milder: 81.1 for 8B W4A16 against 82.8 for BF16.
 - **Multilingual.** Marchisio et al. (Findings of EMNLP 2024) found languages with non-Latin scripts hit hardest and hard tasks such as math degrading fastest; automatic metrics underestimate the degradation people perceive (the 1.7% against 16.0% above).
@@ -131,6 +151,8 @@ The total drops by only 0.4 points, while the long-context slice drops by 6. The
 - **Overall.** Kurtic et al. ran more than 500,000 evaluations on Llama-3.1: FP8 is near lossless, well-tuned INT8 loses 1–3%, and W4A16 is comparable to 8 bits. This is a conclusion on average; it does not replace measuring your own slices.
 
 ## What to record for every quantization
+
+<!-- path:optional -->
 
 | What to record | Why |
 | --- | --- |
@@ -146,6 +168,8 @@ The total drops by only 0.4 points, while the long-context slice drops by 6. The
 
 ## Common failures: symptom and first check
 
+<!-- path:optional -->
+
 | Symptom | Likely cause | Check first |
 | --- | --- | --- |
 | Perplexity barely moves, but users say answers got worse | the average hides a few positions; a short English test set is insensitive | flips; long-context and non-English slices; the positions with the largest KL |
@@ -158,6 +182,8 @@ The total drops by only 0.4 points, while the long-context slice drops by 6. The
 This table is a starting point for debugging, not a diagnosis; each row has to be confirmed with a controlled comparison.
 
 ## What this note cannot answer for you
+
+<!-- path:optional -->
 
 - Acceptable quality loss depends on product requirements. Specify in advance which slices must retain their performance and where some decline is acceptable.
 - Statistical power: with the 1,000 questions above, the 95% interval is about 3 points wide; to resolve smaller changes you need more items or a finer paired design.

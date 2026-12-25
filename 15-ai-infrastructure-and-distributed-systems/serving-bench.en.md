@@ -10,6 +10,8 @@ You need Python, lists, and basic state machines. Start with the [system map](#f
 
 ## Where does the scheduler sit? {#flow}
 
+<!-- path:step -->
+
 <figure class="model-flow" lang="en">
 <ol>
 <li><span class="model-flow__step">Service entry</span><strong>Request → queue</strong><p>Keep the request ID, arrival time, and deadline. Check for an active slot and sufficient capacity.</p><code>waiting → active / rejected</code></li>
@@ -32,6 +34,8 @@ This implements an explanatory model of the middle stages. Naming an action `dec
 
 ## Define the simulation's clock {#model}
 
+<!-- path:step -->
+
 One round is a **tick** with a budget of 4 token-units. The serial policy can spend all 4 on a single prompt. The chunked policy gives each active decoder 1 unit first, then spends what remains on prefill, up to 2 tokens per request. The comparison changes both concurrency and chunk size.
 
 For this exercise, one prefill token and one decode token each cost one unit. Real GPU costs differ, and batch cost is not linear. **Ticks cannot be converted into milliseconds or used to rank frameworks.**
@@ -44,6 +48,8 @@ Two more simplifications:
 When prefill finishes at the end of a round, the first output token arrives in the next round. Real engines can sample the first token from the final prefill logits, so absolute TTFT here does not mirror their implementation.
 
 ## Run the default requests {#run}
+
+<!-- path:step -->
 
 [Download the lab files](../learn/assets/model-labs.zip), unzip them, and run the command from the extracted folder:
 
@@ -75,6 +81,8 @@ Check `long` by hand. In serial mode, 12 input tokens take 3 rounds. Output star
 
 ## What happens within one round? {#trace}
 
+<!-- path:step -->
+
 The chunked policy follows this order:
 
 1. Apply cancellation and deadlines to arrived requests, releasing reservations.
@@ -88,6 +96,8 @@ In the default trace, cancellation at tick 4 frees space for short-b. Find its `
 Removing a loading indicator while the worker continues computing is not real cancellation. Request identity must propagate across the gateway, scheduler, and execution path, or the service may keep spending resources after the user leaves.
 
 ## Do not report only successful-request averages {#metrics}
+
+<!-- path:step -->
 
 TTFT here starts at **arrival**, not when a queued request finally gets selected. The report preserves arrival, admitted, first_token, and finished for every request.
 
@@ -109,11 +119,15 @@ A real service also needs token-gap, client connection, and end-to-end error mea
 
 The old configuration finished 94 requests and 88 passed. The new one finished 98 and 80 passed. Separate unfinished requests from completions that missed a target: 6 and 6 before, 2 and 18 after. **Four fewer unfinished requests came with twelve more misses among completed ones.**
 
+<!-- path:result -->
+
 The new system finishes 9.8 requests per second, but its goodput is just 8.0. Holding everything else fixed, rescuing eight misses would only tie the original 8.8. It takes a ninth to pull ahead.
 
 Agree on where the clock starts, too. The correct “Thu 6 pm” took 140 ms from queue entry to emission but 156 ms from the phone’s request to its first paint. We use engine timings here. For a user-facing target, rescore both runs from client logs rather than adjusting just this reply.
 
 ## Predict before changing a parameter {#experiments}
+
+<!-- path:optional -->
 
 Copy the default `input.json`, edit it, and run with `--input` and a fresh output directory:
 
@@ -133,6 +147,8 @@ python3 run_lab.py serving \
 The lab requires `max_active <= token_budget` so every decode request can receive one unit per round. Inputs violating this teaching assumption are rejected; production schedulers need not impose it.
 
 ## Moving to vLLM or SGLang {#real-stack}
+
+<!-- path:step -->
 
 Do not multiply ticks by an estimated constant. Transfer the **measurement and comparison method** and measure again:
 

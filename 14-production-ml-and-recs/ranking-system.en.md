@@ -10,6 +10,8 @@ Every count and latency below is a **teaching assumption**, not a production ben
 
 ## Separate requests from updates {#system}
 
+<!-- path:step -->
+
 An online request needs a prompt response. Content ingestion and training proceed separately, outside the request's waiting path: a refresh does not wait for the model to retrain.
 
 <div class="system-flow" role="group" aria-label="Request, content, and training paths through a recommender">
@@ -44,6 +46,10 @@ A request should be traceable to its model, feature, and index versions. That do
 These are responsibilities, not a requirement for six microservices. A small system can perform most steps in one service. Keep clear inputs, outputs, and measurement points, then split components when independent scaling or failure isolation warrants it.
 
 ## Where did the useful items disappear? {#funnel}
+
+<!-- path:step -->
+
+<!-- path:result -->
 
 Three retrieval sources return 300, 200, and 200 items. That is 700 results, but 100 are duplicates, leaving 600 unique candidates. Adding raw source counts overstates coverage.
 
@@ -81,6 +87,8 @@ Not every product needs three ranking stages. Direct scoring may be simpler for 
 
 ## Follow dependencies when budgeting latency {#latency}
 
+<!-- path:step -->
+
 Our example fetches user features and queries the candidate index in parallel because the query vector is already available. If building that vector requires the feature fetch, this parallelism is not possible.
 
 | Step in this request | Duration | Dependency |
@@ -96,11 +104,17 @@ $$
 T=5+\max(30,40)+8+22+5+5=85\ \mathrm{ms}.
 $$
 
-A 120 ms deadline leaves 35 ms of headroom for this request. Serializing the two parallel tasks raises the total to 115 ms, leaving 5 ms. This is **one request's timeline**, not a sum of component p99s. Estimate end-to-end p99 from request traces; correlations, queueing, and retries change the tail.
+<!-- path:result -->
+
+A 120 ms deadline leaves 35 ms of headroom for this request. Serializing the two parallel tasks raises the total to 115 ms, leaving 5 ms.
+
+This is **one request's timeline**, not a sum of component p99s. Estimate end-to-end p99 from request traces; correlations, queueing, and retries change the tail.
 
 Decide timeout behavior in advance. A retrieval timeout might fall back to another candidate source with the same eligibility checks. A heavy-ranker timeout might retain the lightweight ranking. Privacy, authorization, and essential safety checks must still apply. Count and evaluate degraded responses separately; HTTP 200 alone does not establish success.
 
 ## A release changes more than weights {#release}
+
+<!-- path:step -->
 
 Imagine updating a two-tower model. Both the new query vector and old item index have 128 dimensions. Matching dimensions do not establish compatibility: changed training or normalization can leave dot products numerically valid but semantically wrong.
 
@@ -124,6 +138,8 @@ This is an illustrative manifest, not framework configuration. It identifies the
 A release can progress through fixed-request replay, shadow execution, a small traffic experiment, and broader rollout. Shadow execution checks inputs and runtime without changing what users see. It cannot by itself establish a behavioral improvement; that needs a live randomized experiment or another suitable causal design.
 
 ## Make the handoffs explicit {#handoffs}
+
+<!-- path:step -->
 
 | Work area | What it delivers | What to verify together |
 | --- | --- | --- |

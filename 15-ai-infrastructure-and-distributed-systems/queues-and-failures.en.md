@@ -8,6 +8,8 @@ Now let R join the queue just as a traffic spike ends. There are 200 requests ah
 
 ## Define a successful request first {#slo}
 
+<!-- path:step -->
+
 Reject R now or let it time out in the queue. Either way the user gets no answer, and neither failure shows up on a latency chart for successful requests.
 
 Our **service level indicator** (SLI) is the fraction of valid, in-scope requests in a measurement window that receive a complete, valid response by the agreed deadline. Count the final outcome of each user request once, regardless of retries. Overload rejections and timeouts count as failures. Track malformed inputs separately.
@@ -24,11 +26,15 @@ If the stream breaks after D, the response is incomplete even with an HTTP 200. 
 
 ## Why does R wait two seconds when the queue takes ten to drain? {#queue}
 
+<!-- path:step -->
+
 How did 200 requests get ahead of R? Use a fluid approximation with equal work per request and a fixed service capacity of 100 requests per second. For now, admit everyone and leave expired requests in the queue. Start with an empty queue and let 120 requests arrive per second for ten seconds. The backlog reaches:
 
 \[
 Q=(120-100)\times10=200.
 \]
+
+<!-- path:result -->
 
 R joins just as arrivals fall to 80 per second. In a first-in, first-out (FIFO) queue, new arrivals go behind R. The number ahead of R falls by 100 per second, so R waits about \(200/100=2\) seconds. Queueing alone takes longer than the one second left.
 
@@ -56,6 +62,8 @@ At a steady 80 arrivals per second and a mean stay of 0.25 seconds, the average 
 
 ## How much capacity should scaling leave unused? {#autoscale}
 
+<!-- path:step -->
+
 Return to the peak of 120 requests per second. Suppose each replica can handle 50 requests per second within the latency target on a fixed, representative workload. With traffic evenly split, two replicas give us the 100 requests per second we started with. If we plan for 80% of capacity, we can assign 40 requests per second to each replica. We need:
 
 \[
@@ -77,6 +85,8 @@ What if we start scaling the moment the spike begins? R joins the queue 10 secon
 
 ## How can retries amplify a small failure? {#retry}
 
+<!-- path:step -->
+
 Retrying R immediately after an overload rejection won't shorten the queue. Suppose the client, gateway, and downstream call each allow up to three attempts, including the first. If every layer uses all three attempts on every call, a single user operation can trigger:
 
 \[
@@ -91,6 +101,8 @@ What if the stream breaks after the user sees D? A fresh generation might not ev
 
 ## What should survive a failure? {#failure}
 
+<!-- path:step -->
+
 | Failure or pressure | Possible response | Condition that must remain true |
 | --- | --- | --- |
 | A request can no longer meet its deadline | Reject or cancel early; release downstream resources | Count the failure; distinguish retryable and permanent errors |
@@ -103,6 +115,8 @@ What if the stream breaks after the user sees D? A fresh generation might not ev
 Graceful degradation needs an explicit quality expectation. What is lost by using a smaller model, fewer candidates, or older but still permitted data? After recovery, how do you know users no longer receive fallback output? Track fallback rate and quality separately rather than hiding them inside overall success.
 
 ## Check the design with a small program {#exercise}
+
+<!-- path:optional -->
 
 Run from the repository root; the site test requires Python 3.11 or newer:
 

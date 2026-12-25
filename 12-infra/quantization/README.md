@@ -12,6 +12,8 @@
 
 ## 先记一笔账：70B 模型和一张 80 GB 的卡
 
+<!-- path:step -->
+
 下面是**教学假设**：一个 70B dense 模型，有 80 层、8 个 KV head，head dim 为 128。因此，每个 token 的 BF16 KV 是 $2\times80\times8\times128\times2=327{,}680$ 字节（320 KiB）。GPU 取 H100 SXM5 的 80 GB 显存和 3,352 GB/s 带宽（[H100 架构白皮书 V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf)），给运行时预留 4 GB。
 
 计算时假设所有权重都按同一格式存储，不单独计算 embedding、输出层和 scale 以外的元数据。
@@ -26,6 +28,8 @@
 
 ## 三样东西可以压，换来的不一样
 
+<!-- path:step -->
+
 名字的读法：W4A16 是权重 4 bit、激活 16 bit；W8A8 是两者都 8 bit；g128 是每 128 个值共用一个 scale；KV8 或 FP8 KV 指 KV cache 存成 8 位。
 
 | 压什么 | 常见写法 | 换来什么 | 需要什么 | 通常先坏在哪里 |
@@ -38,9 +42,13 @@
 
 ## 本系列的教学例子
 
+<!-- path:optional -->
+
 后面几篇用同一个**教学模型**：8B dense，32 层、32 个 query head、8 个 KV head、head dim 128，与 [KV cache](../../00-foundations/deep-dives/kv-cache-and-inference.md) 和[性能](../performance.md)两篇的假设配置相同；GPU 仍按 H100 SXM5 的公开规格手算。每篇讲什么，见文末的阅读顺序。
 
 ## 时间线
+
+<!-- path:optional -->
 
 | 日期 | 工作 | 一句话 |
 | --- | --- | --- |
@@ -64,6 +72,8 @@
 | 2025-09 | [NVFP4 预训练](https://arxiv.org/abs/2509.25149) | 12B 模型、10T token，自报 loss 和下游准确率与 FP8 基线相当 |
 
 ## 哪些已经比较确定，哪些还在变
+
+<!-- path:optional -->
 
 每格都对应一条带日期的公开记录；第三列写的是什么样的结果会改变判断，不是预测。
 

@@ -12,6 +12,8 @@ The bit layouts and rounding of FP16 and BF16 are in [Precision and memory](../.
 
 ## How a real number is stored as an integer: scale and zero-point
 
+<!-- path:step -->
+
 The most common way to store a real number $x$ as a $b$-bit integer $q$ is an affine mapping:
 
 $$
@@ -31,6 +33,8 @@ Consider six non-negative numbers, $[0,\ 0.2,\ 0.5,\ 0.9,\ 1.3,\ 2.0]$, such as 
 
 ## Eight weights by hand: how much error does grouping save?
 
+<!-- path:step -->
+
 Teaching weights $w=[0.12,\ -0.53,\ 0.88,\ -0.07,\ 0.31,\ 1.40,\ -0.95,\ 0.02]$, symmetric INT4.
 
 - **per-tensor**: all 8 share one scale, $s=1.40/7=0.2$.
@@ -47,7 +51,11 @@ Teaching weights $w=[0.12,\ -0.53,\ 0.88,\ -0.07,\ 0.31,\ 1.40,\ -0.95,\ 0.02]$,
 | −0.95 | −5 | −1.0 | −5 | −1.0 |
 | 0.02 | 0 | 0 | 0 | 0 |
 
-The per-tensor MSE is 0.0042, the same order as $s^2/12=0.0033$; with groups it drops to 0.00186. The price is one more stored scale: in practice the group length is often 128, with one 16-bit scale per group, so each weight costs $16/128=0.125$ extra bits on average.
+<!-- path:result -->
+
+The per-tensor MSE is 0.0042, the same order as $s^2/12=0.0033$; with groups it drops to 0.00186.
+
+The price is one more stored scale: in practice the group length is often 128, with one 16-bit scale per group, so each weight costs $16/128=0.125$ extra bits on average.
 
 ### Swap in one outlier
 
@@ -61,6 +69,8 @@ Replace 1.40 with 14.0. The per-tensor scale becomes $14/7=2$; the other 7 value
 So in the same model, weights often survive 4 bits while activations can already cause trouble at 8. SmoothQuant and AWQ in the next note both exploit the fact that outliers sit in a few fixed channels.
 
 ## Granularity: who shares a scale
+
+<!-- path:step -->
 
 Take a linear layer $Y=XW$, where $X$ is $T\times C_i$ ($T$ tokens, $C_i$ input channels) and $W$ is $C_i\times C_o$.
 
@@ -81,6 +91,8 @@ $$
 $\bar X$ and $\bar W$ are the integer codes, $\Delta_X$ has one scale per token, and $\Delta_W$ has one scale per output channel. If you group along the inner dimension $C_i$, the scale changes partway through the dot-product sum, and it cannot be inserted into the integer accumulation of a Tensor Core. Either the kernel dequantizes the weights to FP16 on the fly as it reads them, as the [GPTQ](https://arxiv.org/abs/2210.17323) kernel does, or the hardware multiplies block scales inside the MMA instruction. Blackwell has the latter: in [PTX ISA 9.4](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html), both `tcgen05.mma` on datacenter Blackwell (sm_100a, §9.7.18.10.7) and `mma.sync` on RTX Blackwell (sm_120a, §9.7.16.3) have block-scaled forms that compute $(A\cdot \text{scale}_A)(B\cdot\text{scale}_B)$ and add it to the accumulator, with UE8M0 scales for MX formats and UE4M3 scales for NVFP4.
 
 ## Floating-point formats: a proportional grid
+
+<!-- path:step -->
 
 An INT grid is evenly spaced; an FP grid divides each power-of-two interval evenly, so it is denser near 0. There are two 8-bit floating-point formats ([Micikevicius et al., 2022-09](https://arxiv.org/abs/2209.05433); values from Table 2 of the [OCP MX specification v1.0](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf), which reproduces the OCP FP8 specification):
 
@@ -105,11 +117,17 @@ Compare by hand. Four numbers, $[0.02,\ -0.3,\ 1.7,\ 12.0]$, each with a per-ten
 | 1.7 | 63.47 → 64 → 1.714 | 0.84% | 18 → 1.701 | 0.05% |
 | 12.0 | 448 → 448 → 12.0 | 0 | 127 → 12.0 | 0 |
 
-Near the maximum INT8 is more accurate; far below the maximum FP8 is. [Van Baalen et al. of Qualcomm AI Research (2023-03)](https://arxiv.org/abs/2303.17951) sum it up as "all about the outliers": when a distribution has significant outliers FP8 gives the smaller error, and when it is well behaved INT8 is more accurate. In their dedicated-hardware estimate, the roughly 50%–180% figure describes the FP8 multiply-accumulate unit's **additional gate-count cost** over INT8, not a throughput or efficiency loss exceeding 100%. Specifically, Figure 3 compares against INT8 with a 27-bit fixed-point accumulator: FP8 E4 with FP16 and FP32 accumulators needs 53% and 183% more gates, respectively. Gate count is a first-order proxy for area and power, not a measured GPU speed. The authors conclude that edge inference does not justify a dedicated FP8 implementation. On datacenter GPUs the choice also depends on what the Tensor Cores support; see the hardware section below.
+<!-- path:result -->
+
+Near the maximum INT8 is more accurate; far below the maximum FP8 is.
+
+[Van Baalen et al. of Qualcomm AI Research (2023-03)](https://arxiv.org/abs/2303.17951) sum it up as "all about the outliers": when a distribution has significant outliers FP8 gives the smaller error, and when it is well behaved INT8 is more accurate. In their dedicated-hardware estimate, the roughly 50%–180% figure describes the FP8 multiply-accumulate unit's **additional gate-count cost** over INT8, not a throughput or efficiency loss exceeding 100%. Specifically, Figure 3 compares against INT8 with a 27-bit fixed-point accumulator: FP8 E4 with FP16 and FP32 accumulators needs 53% and 183% more gates, respectively. Gate count is a first-order proxy for area and power, not a measured GPU speed. The authors conclude that edge inference does not justify a dedicated FP8 implementation. On datacenter GPUs the choice also depends on what the Tensor Cores support; see the hardware section below.
 
 Being called FP8 does not mean the bit patterns are the same. AMD's [HIP 7.16 documentation](https://rocm.docs.amd.com/projects/HIP/en/latest/reference/fp8_numbers.html) states that CDNA 3 (the MI300 series) supports the FNUZ variant in hardware and CDNA 4 (the MI350 series) supports the OCP variant. As defined in the [ONNX float8 notes](https://onnx.ai/onnx/technical/float8.html), E4M3FNUZ has exponent bias 8 (7 for OCP), no infinities and no negative zero, with NaN taking the negative-zero pattern, so the all-ones `S.1111.111` is an ordinary number too. That definition gives a maximum of $1.875\times2^{15-8}=240$ (the ONNX table gives only the bit pattern), against 448 for OCP E4M3. For finite nonzero OCP E4M3FN values, reading the same bits as FNUZ halves the value, so doubling the scale preserves the dequantized value. Special encodings require separate conversion: OCP negative zero becomes NaN in FNUZ and should map to positive zero, while OCP NaN patterns become ordinary $\pm240$ values and must map to the target NaN. Doubling the scale is therefore not a conversion rule for every bit pattern (these conclusions follow from the bit definitions).
 
 ## Why 4-bit formats need block scaling: MXFP4 and NVFP4
+
+<!-- path:step -->
 
 With only 4 bits per element, E2M1 can represent just 0, 0.5, 1, 1.5, 2, 3, 4, 6 and their negatives. One scale per tensor is not enough; small blocks need their own scales.
 
@@ -131,6 +149,8 @@ A power-of-two scale can only jump between 0.5, 1 and 2. When the block maximum 
 
 ## Which hardware computes which format directly
 
+<!-- path:optional -->
+
 A format that saves memory is not automatically fast: if the Tensor Cores do not support it, the data has to be dequantized to 16 bits before computing. As of October 2026, the Tensor Core input-type table in the [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html) (page updated 2026-09-10) lists the following for 8 bits and below; the mapping from GPU to compute capability is from the [CUDA GPU list](https://developer.nvidia.com/cuda-gpus):
 
 | Compute capability | Examples | Tensor Core inputs at 8 bits and below |
@@ -145,6 +165,8 @@ The 9.0 row agrees with the [H100 whitepaper V1.04](https://dam-cdn.nvd.orangelo
 Being in the table does not mean being fast. As of October 2026, NVIDIA's [HGX page](https://www.nvidia.com/en-us/data-center/hgx/) (8-GPU systems, sparse figures, dense is half) gives HGX B300 3 POPS of INT8 and 72 PFLOPS of FP8, and HGX B200 72 for both. On the same B300, INT8 is 1/24 of FP8, so on B300 INT8 W8A8 is no longer a route to speed, and 8-bit compute should go through FP8. Throughput across generations is compared in [NVIDIA generations](../nvidia-generations.en.md). On the AMD side, the [precision-support page](https://rocm.docs.amd.com/en/latest/reference/precision-support.html) of the ROCm 10.1 documentation, as of October 2026, lists INT8 and FP8 for the CDNA 3 (MI300 series) matrix cores, with FP8 only in the FNUZ variant, and INT8 plus OCP FP8, FP6 and FP4 for CDNA 4 (MI350 series). The [MI350 architecture page](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html) also lists MXFP8, MXFP6 and MXFP4, and its peak table gives INT8 the same rate as FP8. When the hardware lacks a format, engines often fall back to weight-only quantization; note 3 has a vLLM example.
 
 ## Compute it yourself
+
+<!-- path:optional -->
 
 ```python
 def quantize_sym(values, bits=4):
@@ -196,6 +218,8 @@ assert quantize_asym([0.0, 0.0]) == (1.0, 0, [0, 0], [0.0, 0.0])
 Change `bits` to 8, or change the group length to 2, and watch the MSE. Python's `round` rounds half to even, matching the default rounding of most hardware.
 
 ## What these grids cannot tell you
+
+<!-- path:optional -->
 
 | What to try | What you should see | What you cannot conclude |
 | --- | --- | --- |

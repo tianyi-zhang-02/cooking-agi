@@ -10,6 +10,8 @@
 
 ## 从设计图到服务器：一颗 GPU 经过哪些环节
 
+<!-- path:step -->
+
 | 环节 | 拿到什么，交出什么 | 这一步可能卡住什么 |
 | --- | --- | --- |
 | 设计 | 架构和电路 → 交给工厂的版图（tape-out） | 设计周期长，改一次要重新做掩模 |
@@ -22,6 +24,8 @@
 设计公司不一定自己有工厂。NVIDIA 自己的说法是，H100 用的 GH100 “fabricated using the TSMC 4N process customized for NVIDIA …”，即用为 NVIDIA 定制的 TSMC 4N 工艺制造（[Hopper 架构博客](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/#nvidia_h100_gpu_architecture_in-depth)讲 H100 架构的一节，2022-03）。HBM 来自存储厂，例如 Micron 公开销售 HBM3E（[Micron 产品页](https://www.micron.com/products/memory/hbm/hbm3e)）。一颗 AI 芯片要凑齐好的逻辑 die、HBM 和封装三样，缺哪样都出不了货。
 
 ## 制程名字说了什么，没说什么
+
+<!-- path:optional -->
 
 早年的节点名大致对应晶体管的一个物理尺寸，今天它更像一代工艺的名字。IEEE Spectrum 2020 年的文章指出，一个“7 nm”晶体管的大部分关键尺寸其实远大于 7 nm，名字和实际尺寸脱钩已有大约二十年；文章还介绍了 H.-S. Philip Wong 等人提出的替代指标 LMC：逻辑密度、内存密度和两者之间的连接密度（[IEEE Spectrum，2020-07](https://spectrum.ieee.org/a-better-way-to-measure-progress-in-semiconductors)）。
 
@@ -39,6 +43,8 @@ NVIDIA 的产品只用它自己的说法：H100 的 GH100 用定制的 TSMC 4N�
 比较两颗芯片，节点名只是起点。更可靠的是：同一个 workload 下实测的性能、功耗和成本。
 
 ## 为什么大 die 特别贵：一片晶圆的账
+
+<!-- path:step -->
 
 光刻机一次能曝光的区域有上限。ASML 的 NXT:2000i 支持的最大视场是 26 mm × 33 mm，即 858 mm²（[ASML 产品页](https://www.asml.com/en/products/duv-lithography-systems/twinscan-nxt2000i)）。GH100 的 814 mm² 已经是这个面积的 95%。所谓 “reticle limit”，就是单块 die 不能比一次曝光的区域还大。
 
@@ -69,11 +75,21 @@ $$
 
 <!-- widget:step-good-dies -->
 
-面积大 8 倍，好 die 少了 20 倍：切得少是一层，坏得多又是一层。用 0.5 mm 步长平移网格、直接数一下放得进的完整 die，理想晶圆上是 657、151、71 块，比公式略多；真实晶圆还要留边缘禁区和切割道，会更少。数字会变，“好 die 比面积掉得更快”这个结论不变。
+<!-- path:result -->
+
+面积大 8 倍，好 die 少了 20 倍：切得少是一层，坏得多又是一层。
+
+用 0.5 mm 步长平移网格、直接数一下放得进的完整 die，理想晶圆上是 657、151、71 块，比公式略多；真实晶圆还要留边缘禁区和切割道，会更少。数字会变，“好 die 比面积掉得更快”这个结论不变。
 
 ## 切成两块再拼：chiplet 的账
 
-把一块 800 mm² 的 die 拆成两块 400 mm² 的小 die，同一片晶圆就能切出约 96 块合格的小 die，配成 48 对，比原来的 29 块多。这笔账假设封装前能先筛出合格芯片（known good die），还没算片间接口占用的面积和额外的封装成本。
+<!-- path:step -->
+
+<!-- path:result -->
+
+把一块 800 mm² 的 die 拆成两块 400 mm² 的小 die，同一片晶圆就能切出约 96 块合格的小 die，配成 48 对，比原来的 29 块多。
+
+这笔账假设封装前能先筛出合格芯片（known good die），还没算片间接口占用的面积和额外的封装成本。
 
 如果缺陷少一些，或者把接口面积也算进去，拆分还划算吗？每次只改一个条件：
 
@@ -88,6 +104,8 @@ Blackwell 的做法说明了另一面：die 已经顶到曝光上限，想要更
 
 ## 先进封装：interposer 在做什么
 
+<!-- path:step -->
+
 一个 GPU 和每个 HBM 堆栈之间要连上千根数据线（HBM3 是 1,024 位，HBM4 是 2,048 位）。2.5D 封装的做法是：在 GPU die、HBM 和基板之间垫一层 interposer，用芯片级的细线把它们连起来。普通的有机基板放不下这么密的连接，JEDEC 的一份新标准从反面说明了这点：SPHBM4（JESD330-4，2026-07）沿用 HBM4 的 DRAM die，但把数据线减到四分之一、用 4:1 串行化补回带宽，这样凸点间距才能放宽到有机基板能接受的程度（[JEDEC，2026-07-13](https://www.jedec.org/news/pressreleases/new-jedec%C2%AE-sphbm4-standard-enables-hbm4-class-bandwidth-organic-substrates)）。
 
 TSMC 的 CoWoS 就是这一类。按 TSMC 的说明（[CoWoS 页面](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm)，2026-10 读取），它把多个 SoC 和 HBM 堆栈集成在一起，2012 年开始量产：
@@ -101,6 +119,8 @@ TSMC 的 CoWoS 就是这一类。按 TSMC 的说明（[CoWoS 页面](https://3df
 CoWoS-L 的 LSI 小芯片专门承担 die 与 die、die 与 HBM 之间的高密度走线，其余部分用 RDL。至于 NVIDIA 哪款产品用哪一种，本文查过的 NVIDIA 白皮书、架构博客和产品页都没有写，只有新闻：据路透社 2025-01-16 报道（[Taipei Times 转载](https://www.taipeitimes.com/News/biz/archives/2025/01/17/2003830329)），黄仁勋说 Blackwell 将主要使用 CoWoS-L，仍在生产的 Hopper 使用 CoWoS-S。这是新闻报道转述的 CEO 表态，不是产品规格。
 
 ## HBM：把内存堆到 GPU 旁边
+
+<!-- path:step -->
 
 HBM 把多层 DRAM die 竖着叠起来，层与层之间用硅通孔（TSV）连通。它不靠单根线跑得快，而靠极宽的接口；标准 HBM 这么宽的接口要靠 interposer 上细密的短线，所以 HBM 和先进封装是绑在一起的。
 
@@ -121,6 +141,8 @@ $$
 再倒推一个产品：H100 SXM5 有 5 个 HBM3 堆栈、5,120 位接口，[白皮书 V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf)给出显存带宽 3,352 GB/s。每根线约 $3.352\times10^{12}\times8/5120\approx5.24$ Gb/s，和白皮书列的显存数据速率 2,619 MHz DDR（每个时钟传两次，约 5.24 Gb/s）一致，低于 HBM3 标准允许的 6.4 Gb/s。产品带宽不等于“堆栈数 × 标准上限”，要看具体 SKU 的规格。
 
 ## 为什么产能卡在封装和 HBM
+
+<!-- path:step -->
 
 一个成品 GPU 模块要同时拿到三样东西。用自拟数字算一下（不对应任何具体产品）：某个月有 12,000 块好的逻辑 die（每个模块要 2 块），60,000 个 HBM 堆栈（每个模块要 8 个），封装线能做 6,500 个模块。能出货的是
 

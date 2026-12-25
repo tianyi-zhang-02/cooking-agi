@@ -8,6 +8,8 @@
 
 ## 先把 3 件事分开
 
+<!-- path:step -->
+
 | 你想改什么 | 对应问题 | 不能顺带假定什么 |
 | --- | --- | --- |
 | 训练目标 | 除了下一个 token，要不要预测更远的位置？ | 加了 MTP loss 就一定推理加速 |
@@ -17,6 +19,8 @@
 [早期 MTP 工作](https://arxiv.org/abs/2404.19737)在共享主干上用多个预测头；[DeepSeek-V3](https://arxiv.org/abs/2412.19437)采用串行的 MTP 模块。不要把所有 MTP 都画成同一种结构。它们可以为 speculative decoding 提供草稿，但要另有验证流程才能把“多预测”变成可靠输出。
 
 ## DFlash 的一轮生成
+
+<!-- path:step -->
 
 [DFlash 原论文](https://arxiv.org/abs/2602.06036)保持目标自回归模型冻结，训练轻量 block-diffusion drafter：目标模型的上下文特征注入 draft 各层的 K/V；一个已确认的 token 作锚点，其余位置是 mask，一次前向并行提出候选。不是把目标模型整体换成 diffusion LLM。
 
@@ -62,6 +66,8 @@
 
 ## 为什么后面猜对了也不能直接留下？
 
+<!-- path:step -->
+
 用 `A B X D` 表示草稿的 4 个 token，不对应特定 tokenizer。先看 greedy decoding：target 选概率最高的 token。
 
 | 位置 | 草稿 | target 在草稿前缀下的选择 | 本轮处理 |
@@ -71,7 +77,11 @@
 | 3 | X | C | 首次不同，输出 C |
 | 4 | D | D | 不能接受；它是在含 X 的前缀下算的 |
 
-这一轮可以输出 `A B C`，但不能宣布 `A B C D` 都正确。把第 3 个位置从 X 改成 C 后，第 4 个位置的条件分布可能变化。要保留的是**连续接受前缀（accepted prefix）**，不是整块里所有碰巧相同的位置。
+<!-- path:result -->
+
+这一轮可以输出 `A B C`，但不能宣布 `A B C D` 都正确。
+
+把第 3 个位置从 X 改成 C 后，第 4 个位置的条件分布可能变化。要保留的是**连续接受前缀（accepted prefix）**，不是整块里所有碰巧相同的位置。
 
 下面只写 greedy 验证的控制逻辑。`target_choices[position]` 必须来自相应草稿前缀，最后一个元素是整块接受时的额外 token。实际实现还需要 logits、attention mask 和缓存；这不是完整 DFlash 推理器。
 
@@ -122,6 +132,8 @@ C 来自 B 位置的 logits；算出 C 的 ID，不等于计算过以 C 为输�
 
 ## 有温度的采样，不能只比较 argmax
 
+<!-- path:optional -->
+
 Greedy 的一致性比较容易理解。随机采样要保持的是 target 的**输出分布**，不是同一个 seed 下逐字相同的句子。[Speculative sampling](https://arxiv.org/abs/2302.01318)使用接受 / 拒绝校正，而不是“看着差不多就接受”。
 
 设当前位置的目标分布为 $p$，真实 proposal 分布为 $q$，候选 $y\sim q$，接受概率为
@@ -133,6 +145,8 @@ $$\min\left(1,\frac{p(y)}{q(y)}\right).$$
 关键在“真实 proposal”：如果先做 top-k、temperature，或者用 selector 改过候选分布，验证器需要对应的 $q$，不能继续拿原始 softmax。并行猜出的多个位置也不能被当成已经按 target 条件分布顺序采好了。该证明保证分布，不保证错误缓存、错误 mask 或错位概率还能无损。
 
 ## 省不省时间，算完整的一轮
+
+<!-- path:step -->
 
 设基线每输出一个 token 用 $T_{\mathrm{AR}}$；一次 draft、verify 和其他开销分别为 $T_d,T_v,T_o$；该轮平均实际输出 $E[N]$ 个新 token，包括接受的草稿和补出的 token，不重复计已知锚点。那么粗略地：
 
@@ -175,6 +189,8 @@ Block 更长不一定更好：后段可能更容易被拒绝，验证与缓存�
 
 ## 2026 年的新进展：并行猜，怎样猜得更连贯？
 
+<!-- path:optional -->
+
 初版 DFlash 并行提出各位置候选，但后一个位置没有看到前一个位置刚选中的 token。这给局部连贯性留下了改进空间。
 
 [DFlash 2 的官方介绍](https://inco.ai/blog/dflash2/)发表于 2026-08-18：它保留并行主干，用轻量相邻候选打分选择路径，并加入短卷积传递块内局部信息。选路径仍有顺序操作；“并行”不等于系统里没有任何依赖。
@@ -193,6 +209,8 @@ Block 更长不一定更好：后段可能更容易被拒绝，验证与缓存�
 版本也影响可运行性。[当前官方仓库](https://github.com/z-lab/dflash)已列 DFlash 2 与不同 backend 的支持范围；旧项目页还写着 vLLM 集成进行中，但到 2026-10，[vLLM v0.31.0](https://github.com/vllm-project/vllm/blob/v0.31.0/vllm/config/speculative.py)（speculative config 里写 `method: dflash`）和 [SGLang v0.5.21](https://github.com/sgl-project/sglang/blob/v0.5.21/python/sglang/srt/speculative/spec_info.py)（`--speculative-algorithm DFLASH`）都已在主线内置 DFlash。运行前核对具体 commit、target/draft 权重和 backend，不直接复制某个旧网页的安装命令。
 
 ## 真正部署前，要交出什么证据？
+
+<!-- path:optional -->
 
 | 检查项 | 最小对照 | 要防什么 |
 | --- | --- | --- |

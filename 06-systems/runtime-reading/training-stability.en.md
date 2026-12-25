@@ -8,6 +8,8 @@ We first use `A B C D → E F G` to check which positions the model learns, work
 
 ## Define the symptom first {#symptoms}
 
+<!-- path:step -->
+
 | Observation | First distinction | First evidence |
 | --- | --- | --- |
 | NaN or Inf loss | Where did the first non-finite value appear? | Preserve the failing batch; inspect inputs, logits, loss, and gradients |
@@ -19,6 +21,8 @@ We first use `A B C D → E F G` to check which positions the model learns, work
 Stochastic gradients are noisy. An uneven curve is not sufficient evidence of failure, and a run without exceptions is not sufficient evidence of useful learning. Compare quality and cost on the same task while retaining concrete samples you can replay.
 
 ## Which positions contribute to the loss? {#masks}
+
+<!-- path:step -->
 
 Take four prompt tokens followed by three answer tokens. In next-token prediction, position D predicts E, E predicts F, and F predicts G. The logits predicting the three answer targets are therefore shifted by one position relative to those targets.
 
@@ -56,6 +60,8 @@ Print a real example as four aligned columns: token, target, attention boundary,
 
 ## How should microbatch losses be combined? {#normalization}
 
+<!-- path:step -->
+
 Suppose the chosen objective is **mean loss over all valid tokens**. Microbatch A contains 100 valid tokens with mean loss 1; B contains 10 with mean loss 3.
 
 $$
@@ -66,6 +72,8 @@ L_{\mathrm{batch}}&=\frac{1+3}{2}=2.
 $$
 
 The second expression gives B equal weight despite its tenfold smaller token count. It is not necessarily an invalid objective, but it **is not the declared token-average objective**. The resulting loss values are not directly comparable either.
+
+<!-- path:result -->
 
 Consider each token's weight. Averaging the two microbatch means gives an A token weight `1/200` and a B token weight `1/20`: each B token counts ten times as much. Under the global token mean, both receive `1/110`. This affects the relative gradient contributions, not just the number printed in a log.
 
@@ -91,6 +99,8 @@ The [small experiment](code/runtime_checks.py) reproduces 1.182 versus 2 and che
 
 ## Where do NaNs arise, and what does clipping limit? {#numerics}
 
+<!-- path:step -->
+
 Take two-class logits `[1000, 1001]`, with the second class correct. Direct exponentiation can overflow, but subtracting the maximum yields a cross-entropy of just:
 
 $$
@@ -106,6 +116,8 @@ For example, gradient `[3, 4]` has L2 norm 5. With a norm limit of 1, ideal norm
 With FP16 loss scaling, accumulate the logical batch's scaled gradients before unscaling, checking/clipping, stepping, and updating the scaler. Changing the scale during accumulation corrupts the sum's meaning. See the [PyTorch AMP example](https://docs.pytorch.org/docs/2.15/notes/amp_examples.html#gradient-clipping) for ordering. BF16 often does not require the same scaling, but it does not make every operation immune to overflow or precision loss.
 
 ## In RL, the model producing the data changes too {#rl}
+
+<!-- path:step -->
 
 Supervised training can repeatedly use a fixed dataset. In online RL, changing the policy changes subsequent answers, lengths, and success rates. Asynchronous sampling adds another difference: the model learning now may not be the model that produced its samples.
 
@@ -126,6 +138,8 @@ Look beyond mean reward: inspect within-group rewards, the fraction of equal-rew
 
 ## Does lower loss mean a better model? {#evaluation}
 
+<!-- path:step -->
+
 Loss can decrease smoothly toward the wrong behavior. Filtering difficult examples can improve the training average. Shorter output limits can accelerate rollouts while harming long-reasoning tasks. A reward parser that accepts malformed answers can create a loophole the policy quickly learns.
 
 Keep a fixed validation snapshot alongside recent traffic slices. Compare candidate checkpoints with the same tokenizer, prompt format, sampling settings, and evaluator, then inspect failures. Beyond the average, retain checks for existing capabilities, the target task, and vulnerable long-tail cases.
@@ -134,6 +148,8 @@ Not every use case benefits from fine-tuning or RL. If the target task does not 
 
 ## Did the restart actually resume the same training? {#recovery}
 
+<!-- path:step -->
+
 Weights, optimizer state, learning-rate progress, random state, and data consumption must agree. RL can add in-flight rollouts, queue payloads, group indexes, and generation versions. Loading only weights may start a legitimate new experiment, but should not silently be called equivalent recovery.
 
 Try a small interruption test. With fixed data and configuration, run two updates. In another run, save after the first, restart, and perform the second. Compare model/optimizer state, consumed sample IDs, step counts, and outputs. Allowed differences depend on nondeterminism and the recovery contract. Asynchronous systems need not promise bitwise replay, but should explain discarded, repeated, or regenerated work.
@@ -141,6 +157,8 @@ Try a small interruption test. With fixed data and configuration, run two update
 This is why [NeMo RL's sample lifecycle](nemo-rl.en.md#lifecycle) concerns learning correctness as well as operations.
 
 ## An order that keeps debugging manageable {#debug-route}
+
+<!-- path:step -->
 
 1. Preserve the failing sample and configuration; check tokens, label shifts, masks, and denominators.
 2. Compare forward results, loss, and gradients on a small higher-precision path. Overfitting a tiny batch is a check, not evidence of generalization.

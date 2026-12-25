@@ -10,6 +10,8 @@ If you are new to the topic, start with the request flow below; you do not need 
 
 ## What has to work besides the model? {#scope}
 
+<!-- path:step -->
+
 Putting a model into use means different things for different tasks. A classifier may need to wait for labels to arrive. A recommender needs to record which items were shown. An LLM service has to schedule generation and caching for requests of different lengths. Computation, storage, communication, and scheduling support these concrete needs.
 
 A research project can focus on one problem, such as reducing communication. A product also needs the other pieces to work together: data and model updates, releases, recovery from failures, and user feedback.
@@ -24,6 +26,8 @@ A research project can focus on one problem, such as reducing communication. A p
 LLM systems are one area within ML systems. These notes focus on long token sequences, generation state, splitting large models across GPUs, and coordinating training with inference. [An ML system from data to users](../14-production-ml-and-recs/ml-system/README.en.md) covers the broader data, index, serving, and feedback process. [Hidden Technical Debt in ML Systems](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/) also explains why so many dependencies accumulate outside the model code.
 
 ## Follow a question through the service {#layers}
+
+<!-- path:step -->
 
 Follow the user's question once. Assume the documents have already been cleaned and indexed. The request uses fixed model weights; training is not happening while this user waits:
 
@@ -70,6 +74,8 @@ For example, NeMo RL can sample through a generation backend and pass the sample
 
 ## After the request, how does the model improve? {#loops}
 
+<!-- path:step -->
+
 Once the user receives an answer, that request is finished. If the answer was wrong, improving the next model starts another process: curate data, train, evaluate, and decide whether to release. That process is separate from the few seconds the user spends waiting for a response.
 
 ### Model release and user feedback
@@ -104,6 +110,8 @@ In the implementation, telling a trainer to start may take only a small RPC, whi
 
 ## Where is it slow, and what did the change improve? {#budgets}
 
+<!-- path:step -->
+
 “The answer is slow” needs unpacking. For a delayed first word, separate queueing, retrieval, and prefill. For quick initial output followed by long pauses, investigate decode, streaming, and networking. These are starting points; timings and traces establish the actual bottleneck.
 
 1. **Recover the configuration first.** Which data, model, and tokenizer versions were used? Did sampling settings, masks, or rewards change? Otherwise, the two runs may not be comparable.
@@ -120,7 +128,11 @@ Now consider training. Suppose generation, learning, and synchronization run ser
 | Synchronize weights | 5 seconds | 5 seconds |
 | **Whole cycle** | **90 seconds** | **77.5 seconds** |
 
-The overall speedup is 90 / 77.5 ≈ **1.16×**. Training really is twice as fast, but it was not the largest part of the cycle. Even this calculation excludes additional communication and changes in output length. A 2× kernel improvement does not establish a 2× system improvement. [Async RL](async-rl.en.md) explains why overlapping phases also requires resource and learning-quality accounting.
+<!-- path:result -->
+
+The overall speedup is 90 / 77.5 ≈ **1.16×**. Training really is twice as fast, but it was not the largest part of the cycle.
+
+Even this calculation excludes additional communication and changes in output length. A 2× kernel improvement does not establish a 2× system improvement. [Async RL](async-rl.en.md) explains why overlapping phases also requires resource and learning-quality accounting.
 
 ## Choose what to read next {#learning-route}
 

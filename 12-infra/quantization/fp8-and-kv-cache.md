@@ -14,6 +14,8 @@ E4M3、E5M2 的格子和块缩放见[格式与误差](formats-and-error.md)，KV
 
 ## FP8 W8A8：权重和激活都是 8 位
 
+<!-- path:step -->
+
 FP8 W8A8 同时换来两样东西：权重字节减半，decode 跟着快（上一篇的表里 batch 1 是 2.54 对 4.77 ms）；激活也是 FP8，矩阵乘走 FP8 Tensor Core，H100 SXM5 的 dense 峰值从 BF16 的 989.4 TFLOPS 翻到 1,978.9 TFLOPS（[白皮书 V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf)），prefill 和大 batch 也受益。前提是硬件有 FP8 Tensor Core，即 compute capability 8.9 以上；[vLLM v0.31.0 的 FP8 文档](https://docs.vllm.ai/en/v0.31.0/features/quantization/llm_compressor/fp8/)写明，Turing、Ampere 上同一个 FP8 模型只能用 Marlin kernel 跑 W8A16，权重省了，算力没有涨。
 
 scale 的常见定法，就是这份文档推荐的 `FP8_DYNAMIC` 方案：权重按输出通道各一个静态 scale；激活按 token 动态算 scale，不需要校准数据。另一种在线模式 `fp8_per_tensor` 给权重一个 per-tensor scale，激活的最大最小值每次前向都现算，文档说这种模式下延迟改善有限。文档自报 FP8 让模型显存减半、吞吐最多提高 1.6 倍，但没有写明硬件和负载。
@@ -31,6 +33,8 @@ E4M3 最大是 448。两个 token 的激活（教学数字）：A 是 $[0.01,\ -
 
 ## 训练也用 FP8 或更低：多出来的几个问题
 
+<!-- path:optional -->
+
 推理只需要前向，训练还要让梯度和权重更新在低精度下不出错，问题多了几样。这里只列出各家的做法；BF16 下小更新被舍掉的例子见[精度与显存](../../00-foundations/deep-dives/precision-and-memory.md#rounded-away-update)，原理相同。
 
 | 做法 | 出处 | scale 怎么定 | 哪些不用低精度 | 自报结果 |
@@ -45,6 +49,8 @@ E4M3 最大是 448。两个 token 的激活（教学数字）：A 是 $[0.01,\ -
 其次是**转置**。TE 文档说明，Blackwell 的 Tensor Core 要求 MXFP8 数据沿归约维度连续，而反向传播要用转置后的矩阵。转置 MXFP8 数据相当于重新量化，所以 TE 从原始高精度张量分别量化出正常和转置两份。NVFP4 的权重用 16×16 二维块，也是为了让一个张量和它的转置共用同一组 scale。
 
 ## KV cache：长上下文时真正的大头
+
+<!-- path:step -->
 
 教学配置：32 层、8 个 KV head、head dim 128。每个 token 的 K 和 V 合起来有 $2\times32\times8\times128=65{,}536$ 个值：
 
@@ -91,7 +97,11 @@ $$
 - **按 token**：第 1 行最小 −0.2、最大 9.0，步长 $9.2/3\approx3.07$，格子是 $-0.2,\ 2.87,\ 5.93,\ 9.0$，三个普通通道全部变成 −0.2。四个分数变成 $[0.3,\ -0.1,\ -0.8,\ 0.6]$，原来分数相同的第 2、3 个 token 被拉开，最大误差 1.7。
 - **按通道**：第 1 列 $[0.4,-0.3,0.2,0.5]$ 自己一组，步长 0.267；离群通道也自己一组。分数变成 $[1.23,\ 0.90,\ 0.93,\ 1.67]$，最大误差 0.067。
 
-两种方式下 $K$ 的相对误差（Frobenius 范数）是 8.6% 对 0.6%，看起来都不算大，但按 token 时分数几乎全错：离群通道撑大了范数，query 却主要看其他通道。**评估 KV 量化的误差，要看 attention 分数和输出，不能只看 K 本身的相对误差。**
+<!-- path:result -->
+
+两种方式下 $K$ 的相对误差（Frobenius 范数）是 8.6% 对 0.6%，看起来都不算大，但按 token 时分数几乎全错：离群通道撑大了范数，query 却主要看其他通道。
+
+**评估 KV 量化的误差，要看 attention 分数和输出，不能只看 K 本身的相对误差。**
 
 KIVI 的实测（Llama-2-7B，表 3）：16 位时 GSM8K 13.50；用模拟量化把所有 token 都压到 2 bit 时，key 按通道、value 按 token 是 5.76，两者都按 token 只剩 0.83；完整的 KIVI-2（组长 32，最近 128 个 token 保持全精度）是 12.74。LongBench 平均分 16 位 44.52、KIVI-2 44.27（表 4）。论文自报（Llama-2-7B，单张 A100 80GB）连同权重的峰值显存少 2.6 倍，batch 最多大 4 倍，吞吐提高 2.35–3.47 倍。[KVQuant（2024-01，NeurIPS 2024）](https://arxiv.org/abs/2401.18079)也按通道量化 key，并在 RoPE 之前量化 key 以减小位置编码对量化的影响，再加上按层的非均匀格子和逐向量的离群值分离；自报 3 bit 时 WikiText-2 和 C4 困惑度损失小于 0.1，LLaMA-7B 在一张 A100-80GB 上能跑 100 万 token 上下文、8 卡上 1,000 万。
 
@@ -108,6 +118,8 @@ scale 为 1.0 意味着什么，可以按 E4M3 推一下（这是本文的推算
 
 ## 和其他省 KV 的办法比
 
+<!-- path:optional -->
+
 | 办法 | 省的是什么 | 要不要改模型 | 代价 |
 | --- | --- | --- | --- |
 | KV 量化 | 每个值的位数 | 不用，训练后就能做 | 长上下文的误差；要 kernel 支持 |
@@ -119,6 +131,8 @@ scale 为 1.0 意味着什么，可以按 E4M3 推一下（这是本文的推算
 这些办法结合使用时，节省比例可以相乘：KV head 从 32 个减到 8 个，再存成 FP8，KV 只剩 MHA 加 BF16 的 $\tfrac{8}{32}\times\tfrac12=\tfrac18$。GQA 的算例见 [KV cache](../../00-foundations/deep-dives/kv-cache-and-inference.md)。
 
 ## 这些数字的边界
+
+<!-- path:optional -->
 
 - 引擎文档没有给 FP8 KV 的精度数字；KIVI、KVQuant 的结果来自 Llama-2 那一代模型，是作者自报。换模型、换上下文长度都要重测，而且要用长上下文任务测，见[怎样测出丢了多少](checking-quality.md)。
 - 上面的时间是“字节 ÷ 峰值带宽”的下限，没算 attention 的计算、kernel 效率和分页碎片。

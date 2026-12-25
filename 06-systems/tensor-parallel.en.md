@@ -10,6 +10,8 @@ Start with a tiny FFN, then follow attention and backward. The first half needs 
 
 ## Work out the answer before choosing a collective {#two-ranks}
 
+<!-- path:step -->
+
 Our input is `[2, −1]`. The first layer produces four channels; the second returns to two. We use ReLU for easy arithmetic and leave out bias and dropout.
 
 Split the first layer by **output channels**, then the second by the matching **input channels**. We call these column and row splits relative to the weight in `input @ weight`.
@@ -35,11 +37,15 @@ B_0=\begin{bmatrix}1&2\\0&1\end{bmatrix},\quad
 B_1=\begin{bmatrix}1&0\\2&1\end{bmatrix}.
 $$
 
+<!-- path:result -->
+
 Rank 0 computes `[2, −1] @ A₀ = [1, −1]`, applies ReLU to get `[1, 0]`, then multiplies by `B₀` to get `[1, 2]`. Rank 1 gets `[−2, 4]`, then `[0, 4]`, then `[8, 4]`. Adding the partial outputs gives `[9, 6]`.
 
 Concatenation would produce four values, `[1, 2, 8, 4]`. Averaging would produce `[4.5, 3]`. Neither is the original layer's output.
 
 ## Why pair a column split with a row split? {#column-row}
+
+<!-- path:step -->
 
 Let $N$ be the number of tokens computed this round, $H$ the hidden size, and $F$ the FFN width. Assume $F$ is divisible by two.
 
@@ -69,6 +75,8 @@ SwiGLU needs matching channel partitions too: keep the gate and up values for a 
 
 ## AllGather versus AllReduce {#collectives}
 
+<!-- path:step -->
+
 Ask **whether values must be added**, and **which ranks need the result**. Reductions below use SUM; other reduction operators also exist.
 
 | Operation | Two-rank example | Result |
@@ -85,6 +93,8 @@ AllGather does not add values; AllReduce does not concatenate channels. ReduceSc
 
 ## Where backward needs communication {#backward}
 
+<!-- path:step -->
+
 Write the output gradient as $G=\partial L/\partial Y$. Since $Y$ is a sum of local outputs, each $Z_i$ receives the same $G$. Each rank can then compute its second-layer gradient, intermediate gradient, and first-layer gradient locally:
 
 $$\nabla B_i=U_i^\top G,$$
@@ -97,7 +107,11 @@ The **input gradient** is different. The input contributed to both paths, so bot
 
 $$\nabla X=D_0A_0^\top+D_1A_1^\top.$$
 
-That is the FFN's backward AllReduce. With `loss = output.sum()` in our example, the two input-gradient contributions are `[3, 3]` and `[6, 0]`. Their sum is `[9, 3]`.
+That is the FFN's backward AllReduce.
+
+<!-- path:result -->
+
+With `loss = output.sum()` in our example, the two input-gradient contributions are `[3, 3]` and `[6, 0]`. Their sum is `[9, 3]`.
 
 <!-- widget:step-tp-backward -->
 
@@ -161,6 +175,8 @@ A distributed implementation also needs correct dtypes, devices, random-number h
 
 ## When does a Decoder layer communicate four times? {#decoder-count}
 
+<!-- path:step -->
+
 Specify the configuration first: a dense decoder block, standard multi-head attention (MHA), replicated input within the TP group, no sequence/context parallelism, and no activation recomputation. Count logical collectives inside the block, not network packets, DP gradient synchronization, the vocabulary head, or pipeline transfers.
 
 Attention can be partitioned by complete heads. Q/K/V projections produce local heads, those heads compute attention locally, and the output projection is split along its input channels. Eight heads with TP=2 gives four heads per rank, not necessarily one head per GPU. Each head retains its original context access and attention mask; splitting heads does not isolate the first half of a text from the second. The output projection yields partial sums to combine.
@@ -171,11 +187,17 @@ Attention can be partitioned by complete heads. Q/K/V projections produce local 
 | FFN | One sum after the second layer | One sum of input-gradient contributions |
 | Total | Two | Two |
 
-This gives four collectives for training, but two for forward-only inference. Do not multiply the training count into an inference estimate, or treat one AllReduce as one network transfer.
+<!-- path:result -->
+
+This gives four collectives for training, but two for forward-only inference.
+
+Do not multiply the training count into an inference estimate, or treat one AllReduce as one network transfer.
 
 Why not reduce again in backward at the forward reduction boundary? Here the downstream complete output and its gradient are replicas within the TP group, not independent losses. Summing them again would count the same contribution repeatedly. Megatron's [mapping implementation](https://github.com/NVIDIA/Megatron-LM/blob/4603a836261fb39fd0050342d58dc66aecdf6f74/megatron/core/tensor_parallel/mappings.py) distinguishes a forward identity with backward reduction from a forward reduction with backward identity. There is no universal backward rule to apply without knowing the tensor layout.
 
 ## How sequence parallelism changes the trace {#sequence-parallel}
+
+<!-- path:optional -->
 
 Ordinary TP can still replicate residual and normalization activations. Megatron-style sequence parallelism (SP) shards those regions over tokens, AllGathers before column-parallel computation, and ReduceScatters row-parallel outputs to retain local token shards.
 
@@ -204,6 +226,8 @@ The paired backward swaps the AllGather / ReduceScatter roles; an implementation
 GQA / MQA also require checking KV-head placement: few heads can lead to replication. MoE adds expert dispatch, context parallelism exchanges context information, and activation recomputation repeats some forward work. “Four” describes a useful baseline, not an immutable property of a Decoder.
 
 ## Before scaling up {#before-scaling}
+
+<!-- path:step -->
 
 Draw one block and label each input shape, partitioned dimension, and output layout: shard or partial sum. Compare outputs, input gradients, weight gradients, and one update against an unpartitioned baseline. Start without dropout, then verify the real random-number policy; check that bias and residuals are not added twice.
 

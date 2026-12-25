@@ -10,6 +10,8 @@ Start with [data, tensor, and pipeline parallelism](distributed-training.en.md) 
 
 ## The names belong to different layers {#layers}
 
+<!-- path:step -->
+
 Follow a small batch of sequences through one update: the data loader supplies inputs, model modules produce predictions, a loss function reduces predictions and targets to a scalar, autograd computes gradients, and the optimizer updates parameters using those gradients and its own state. The training loop connects these steps; the distributed strategy determines state placement and communication. Replacing one layer does not replace the whole workflow.
 
 For why these interfaces are separate, see [CMU's *Neural Network Library Abstractions*, slides 14–16 and 19–20](https://dlsyscourse.org/slides/7-nn-framework.pdf#page=14), focusing on the relationships between modules, losses, optimizers, and data loading.
@@ -27,6 +29,8 @@ A run can use TRL, FSDP2, and vLLM together: one for the loop, one for sharding,
 
 ## When DDP is enough {#ddp}
 
+<!-- path:step -->
+
 DDP means Distributed Data Parallel; FSDP means Fully Sharded Data Parallel. Both can process different data on each rank. One key distinction is whether model state remains fully replicated.
 
 In a common DDP setup, each training process, identified by a rank, holds the full model, processes different data, and synchronizes gradients. If the model, optimizer state, and a useful microbatch fit on each device, this is a straightforward baseline to inspect.
@@ -36,6 +40,8 @@ Two GPUs processing four sequences each are not splitting one sequence in half. 
 FSDP primarily reduces replicated state. Gathering parameters introduces additional communication, so it is **not an unconditional upgrade in speed**. If CPU preprocessing, remote storage, or padding dominates, changing sharding strategy may do very little.
 
 ## FSDP2 gathers parameters when a block needs them {#fsdp-lifecycle}
+
+<!-- path:step -->
 
 How can a GPU compute a whole layer when it stores only a shard? Imagine four GPUs each holding a parameter shard. Before a Transformer block runs, an all-gather assembles that block's parameters. The GPUs can release the full copies afterward, gather again for backward, and use reduce-scatter to retain only their assigned portions of the reduced gradients.
 
@@ -54,6 +60,8 @@ These are **FSDP parameter communication groups**, not attention head groups or 
 
 ## Memory is not simply divided by GPU count {#memory}
 
+<!-- path:step -->
+
 Consider one billion parameters with FP32 persistent parameters and gradients, two FP32 Adam moments, and no separate master copy. These components total $10^9\times(4+4+8)=16$ GB, or an ideal 4 GB per rank over four ranks. GB here is decimal, not GiB.
 
 Does that mean 4 GB of GPU memory is enough? No: peak memory also includes activations, temporary full parameters, communication buffers, kernel workspace, and allocator overhead:
@@ -61,6 +69,8 @@ Does that mean 4 GB of GPU memory is enough? No: peak memory also includes activ
 $$M_{\text{peak}}=\max_t\left(M_{\text{persistent}}(t)+M_{\text{activation}}(t)+M_{\text{temporary}}(t)\right).$$
 
 Apply this formula to the billion-parameter example, using assumed values throughout. The model has 20 equal blocks of 50 million parameters each. When backward reaches one block, each rank holds 4 GB of persistent shards. That block's full FP32 parameters have just been gathered, taking $5\times10^7\times4=0.2$ GB, and its full gradient takes another 0.2 GB before reduce-scatter.
+
+<!-- path:result -->
 
 If 3 GB of activations and 0.5 GB of workspace are also live, the total at that moment is $4+3+0.2+0.2+0.5=7.9$ GB—already nearly twice the 4 GB counted from persistent shards alone. $M_{\text{peak}}$ is the largest total across all moments.
 
@@ -80,6 +90,8 @@ Capacity and memory traffic are also separate concerns. [CMU's *GPU Acceleration
 
 ## Group size and parameter retention {#grouping}
 
+<!-- path:optional -->
+
 Return to the 20-block example: gather the whole model at once, or gather each block when it is needed? A large group reduces message count but creates a larger transient gather. Many tiny groups offer finer control but can spend too much time on message latency. Transformer-block grouping is a starting point to test, not a universal optimum.
 
 `reshard_after_forward=True` releases full parameters and pays for another gather in backward. `False` retains them longer to avoid that gather. **Root defaults can differ from inner-block defaults**, so the diagram states its assumption explicitly. [FSDP2 tutorial](https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html)
@@ -87,6 +99,8 @@ Return to the 20-block example: gather the whole model at once, or gather each b
 Prefetching can fetch the next block while the current one computes. It also keeps more full parameters alive. It needs memory headroom and cannot create bandwidth on a saturated network.
 
 ## Comparing DDP, FSDP, ZeRO, and Megatron {#choices}
+
+<!-- path:step -->
 
 | Situation | Path worth testing first | Additional checks |
 | --- | --- | --- |
@@ -98,6 +112,8 @@ Prefetching can fetch the next block while the current one computes. It also kee
 [ZeRO](https://arxiv.org/abs/1910.02054) studies state sharding; [Megatron-LM](https://arxiv.org/abs/1909.08053) studies Transformer parallelism. Their concerns overlap, but they are not mutually exclusive entries in a speed ranking. A real stack may combine data, tensor, and pipeline parallelism.
 
 ## Check the objective before measuring speed {#verify}
+
+<!-- path:step -->
 
 Compare one update on fixed small inputs. Align sample order, valid tokens, masks, gradient normalization, clipping, and optimizer settings. Reduction order can cause numerical differences; declare tolerances rather than promising bitwise equality.
 

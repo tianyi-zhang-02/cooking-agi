@@ -10,6 +10,8 @@ A CPU core is designed to finish one instruction stream as quickly as possible. 
 
 ## How fast one core wants to run one instruction stream
 
+<!-- path:step -->
+
 An instruction goes through fetch, decode, operand read, execute and write-back. **Pipelining** overlaps these steps like an assembly line: while one instruction executes, the next is already being decoded. **Superscalar** cores issue several instructions per cycle. **Out-of-order execution** lets instructions whose inputs are ready run first and then commits results in program order, so independent instructions do not sit idle while one waits for memory.
 
 Branches are the pipeline's problem: before the `if` is resolved, where should the next instruction come from? **Branch prediction** guesses a direction and keeps going; on a wrong guess the work is thrown away and redone. Account for it in cycles per instruction (CPI):
@@ -29,6 +31,8 @@ $f_{\rm branch}$ is the fraction of instructions that are branches, $m$ is the m
 Clock frequency and instruction count are fixed here, so the CPI increase is also the increase in elapsed time. Going from 100% to 95% prediction accuracy increases time by $0.65/0.5-1=30\%$, corresponding to a throughput decrease of $1-0.5/0.65\approx23.1\%$, not a 30% loss of speed. Going from 95% to 90% increases time by $0.8/0.65-1\approx23.1\%$ and reduces throughput by $1-0.65/0.8=18.75\%$; time is now 60% above the original ideal. This also explains why code over unpredictable data, such as parsing logic that branches on content, can run slower on a CPU than you might expect.
 
 ## Caches: most of the time goes to waiting for memory
+
+<!-- path:step -->
 
 From registers to memory there is a chain of ever larger and slower storage: L1, L2, L3, then DRAM. Data moves in whole cache lines. Intel's optimization manual gives a few numbers to compare against: on Skylake server cores, a 1 MB L2 per core with a minimum load-to-use latency of 14 cycles and 64-byte lines; on Gracemont cores, an L1 load-to-use latency of typically four cycles ([Intel 64 and IA-32 Optimization Reference Manual, Volume 1](https://cdrdv2-public.intel.com/814198/248966-Optimization-Reference-Manual-V1-049.pdf), 248966-049, 2024-01).
 
@@ -54,6 +58,8 @@ $$
 Because DRAM access takes hundreds of cycles, small changes in cache hit rate can substantially affect average access time. When writing code, consider whether data can stay in cache for reuse by later computations.
 
 ## Same matrix, row by row or column by column
+
+<!-- path:step -->
 
 A $64\times64$ float32 matrix stored row-major (the default in C, NumPy and PyTorch): one row is 256 bytes, exactly four 64-byte cache lines, and the matrix is 256 lines. To keep things hand-computable, assume a **toy cache that holds only 8 lines** and evicts the least recently used line when full (LRU).
 
@@ -95,6 +101,8 @@ On a real machine the threshold depends on "rows × 64 bytes" relative to each c
 
 ## SIMD: one instruction, a row of numbers
 
+<!-- path:step -->
+
 SIMD lets one instruction process several numbers in a vector at once.
 
 - **AVX-512 (Intel)**: 32 vector registers of 512 bits and 8 mask registers; one register holds 16 float32 or 8 float64 values ([Intel AVX-512 overview](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-avx-512-instructions.html)).
@@ -105,6 +113,8 @@ A rough upper bound on CPU matrix math: the DGX H100's two Xeon 8480C CPUs have 
 
 ## Multicore and NUMA: memory has near and far
 
+<!-- path:step -->
+
 When a server has two CPUs, each CPU (socket) has its own memory attached. The Linux kernel documentation calls such a grouping a node: a CPU accesses its own node's memory faster and with higher bandwidth than another node's; by default Linux allocates memory from the node of the requesting CPU and falls back to other nodes only when that fails ([Linux kernel NUMA documentation](https://docs.kernel.org/mm/numa.html)).
 
 GPUs and NICs also hang off the PCIe of one particular CPU. Suppose GPU 0 is attached to socket 0, but the worker feeding it runs on socket 1 with its data in socket 1's memory: every batch first crosses between sockets and only then goes over PCIe. You will not notice it once, but with 8 GPUs running together the inter-socket link can fill up.
@@ -113,12 +123,16 @@ How to check: `nvidia-smi topo -m` shows which CPU each GPU is close to; `numact
 
 ## x86 and Arm: two paths in the data center
 
+<!-- path:optional -->
+
 - **x86**: the DGX H100 uses 2 Intel Xeon 8480C CPUs, 56 cores each, with 2 TB of memory (DGX H100 user guide).
 - **Arm**: NVIDIA Grace has 72 Arm Neoverse V2 cores, each with 4×128-bit SVE2, up to 480 GB of LPDDR5X per CPU, and memory bandwidth of up to 512 GB/s (for the 120 GB and 240 GB options; 384 GB/s for 480 GB) ([Grace CPU product page](https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/)). In Grace Hopper, the CPU and GPU are connected by 900 GB/s NVLink-C2C, which NVIDIA says is 7x PCIe Gen5, with a coherent CPU and GPU memory model ([Grace Hopper product page](https://www.nvidia.com/en-us/data-center/grace-hopper-superchip/)). A GB200 NVL72 rack holds 36 Grace CPUs and 72 Blackwell GPUs ([GB200 NVL72 product page](https://www.nvidia.com/en-us/data-center/gb200-nvl72/)).
 
 For an AI server, the instruction set itself is not the point. Compare instead: how much memory bandwidth the CPU has, how fast the CPU-to-GPU link is, and whether the software you need ships for that architecture.
 
 ## What the CPU does in an AI server
+
+<!-- path:step -->
 
 | Job | Example | What it looks like when done badly |
 | --- | --- | --- |
@@ -134,11 +148,17 @@ $$
 8\times1000\ \text{samples/s}\times0.004\ \text{s/sample}=32\ \text{cores}.
 $$
 
-A 112-core machine has enough. With heavy augmentation or video decoding at 20 ms per sample, you need 160 cores, more than the whole machine, and the GPUs wait. The fix then is to move decoding elsewhere, preprocess the data ahead of time, or move part of the preprocessing onto the GPU, not to keep raising `num_workers`.
+<!-- path:result -->
+
+A 112-core machine has enough. With heavy augmentation or video decoding at 20 ms per sample, you need 160 cores, more than the whole machine, and the GPUs wait.
+
+The fix then is to move decoding elsewhere, preprocess the data ahead of time, or move part of the preprocessing onto the GPU, not to keep raising `num_workers`.
 
 For moving data, remember how large the bandwidth gap is. The H100 SXM5's HBM runs at 3,352 GB/s (whitepaper V1.04); PCIe Gen5 x16 carries 64 GB/s in each direction ([Hopper architecture blog](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)), a gap of about 50x. The CUDA Best Practices Guide's older example is the V100's 898 GB/s against 16 GB/s for PCIe Gen3, also more than 50x, which is why it lists minimizing transfers between host and device as a high-priority recommendation. It also explains that transfers from pinned (page-locked) memory reach the highest bandwidth; asynchronous copies require pinned host memory, which is what lets copies overlap with kernels; but pinned memory is a scarce resource and should not be overused. In PyTorch, setting `pin_memory=True` on a DataLoader puts fetched batches in pinned memory, and `num_workers` greater than 0 loads with multiple processes ([PyTorch 2.14 DataLoader documentation](https://docs.pytorch.org/docs/2.14/data.html)).
 
 ## Why a GPU instead
+
+<!-- path:step -->
 
 A CPU uses many of its transistors for large caches, out-of-order windows and branch predictors, reducing the time one thread spends waiting. A GPU emphasizes different goals. The CUDA C++ Programming Guide describes the distinction this way: a CPU excels at running one thread quickly while running a few tens in parallel; a GPU excels at running thousands in parallel and devotes more transistors to data processing. It hides memory latency with computation, reducing its reliance on large caches and complex flow control ([CUDA C++ Programming Guide 12.8.1, §1.1](https://docs.nvidia.com/cuda/archive/12.8.1/cuda-c-programming-guide/index.html)).
 

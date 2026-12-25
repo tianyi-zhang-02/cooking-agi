@@ -12,6 +12,8 @@ For what kernels, streams and SMs are, see [CUDA](cuda.en.md) and [GPU architect
 
 ## Fix the example first
 
+<!-- path:step -->
+
 ```python
 import torch
 
@@ -25,6 +27,8 @@ y = torch.relu(x @ w + b)
 Think of $x$ as activations for 4096 tokens of width 4096, $w$ as one layer's weight and $b$ as its bias. All three tensors live on the same GPU in BF16, 2 bytes per element. $w$ and $b$ require gradients, so while this line computes the forward pass it is also recording for the backward pass. The shapes are a teaching setup, not any particular model.
 
 ## The stops this line passes through
+
+<!-- path:step -->
 
 | Stop | What happens | Source |
 | --- | --- | --- |
@@ -69,6 +73,8 @@ On a local CPU with PyTorch 2.8.0, the first line lists `aten::matmul`, `aten::m
 
 ## Where eager mode leaves performance on the table
 
+<!-- path:step -->
+
 The first leak is **fixed CPU-side cost**. Every operator goes through a Python call, the dispatcher, argument checks, output allocation and kernel submission. With large tensors, GPU compute hides this time; with small ones, the GPU finishes an operator in a few microseconds and the CPU cannot keep up. [PyTorch's CUDA Graphs blog post](https://pytorch.org/blog/accelerating-pytorch-with-cuda-graphs/) (by NVIDIA and Facebook engineers, written around PyTorch 1.10) gives Mask R-CNN from MLPerf as an example: at a per-GPU batch size of 1, the CPU was fully loaded while the GPU sat idle for long stretches between kernels.
 
 The second leak is **memory round-trips for intermediate results**. The official [performance tuning guide](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html) puts it this way: pointwise operations are usually memory-bound, and eager mode launches a separate kernel for each one, each of which reads from memory, computes and writes back.
@@ -92,7 +98,11 @@ This ignores the 8 KiB of $b$ itself. The table estimates time at a **teaching b
 
 <!-- widget:step-fusion-traffic -->
 
-Now the GEMM itself: it reads at least $x$ and $w$ and writes one output, 96 MiB in total, about 50 µs at 2 TB/s; its work is $2MNK\approx1.37\times10^{11}$ FLOP, about 275 µs at a **teaching compute rate of 500 TFLOP/s**. At this shape the GEMM is compute-bound; the eager elementwise part costs about 24% of the GEMM time, and one fusion brings that to about 12%. 2 TB/s and 500 TFLOP/s are round numbers for hand calculation, not the spec of any card; real numbers depend on the SKU, the precision and the efficiency actually achieved, see [NVIDIA GPU generations](nvidia-generations.en.md) and the roofline discussion in [Performance](performance.en.md#roofline).
+<!-- path:result -->
+
+Now the GEMM itself: it reads at least $x$ and $w$ and writes one output, 96 MiB in total, about 50 µs at 2 TB/s; its work is $2MNK\approx1.37\times10^{11}$ FLOP, about 275 µs at a **teaching compute rate of 500 TFLOP/s**. At this shape the GEMM is compute-bound; the eager elementwise part costs about 24% of the GEMM time, and one fusion brings that to about 12%.
+
+2 TB/s and 500 TFLOP/s are round numbers for hand calculation, not the spec of any card; real numbers depend on the SKU, the precision and the efficiency actually achieved, see [NVIDIA GPU generations](nvidia-generations.en.md) and the roofline discussion in [Performance](performance.en.md#roofline).
 
 **Change one condition:** reduce $M$ from 4096 to 8, as in decoding with only 8 tokens at a time. An intermediate shrinks to 64 KiB, and the eager elementwise part totals 256 KiB, about 0.13 µs at 2 TB/s. The GEMM still has to read all of $w$ (32 MiB, about 17 µs) while its arithmetic takes only about 0.5 µs, so it is now bound by reading weights. Assume each operator costs 5 µs of CPU time to prepare and submit (**a teaching assumption**; the real value varies with the CPU, PyTorch version and operator, and must be measured with a profiler). The two elementwise operators then spend 10 µs of CPU time to submit 0.13 µs of GPU work. Over the whole layer, the CPU needs 15 µs to submit three operators and the GPU about 17.1 µs to run them. With ideal pipeline overlap, CPU submission takes only about 2 µs less than GPU execution. A real layer also has small operators such as norms and residual adds, each another 5 µs of CPU time for far less than 1 µs of GPU time. This margin soon disappears, and the GPU may start waiting for the CPU. Here fusion mainly saves submissions, not bytes; CUDA Graphs go further and turn a whole sequence of submissions into one.
 
@@ -104,6 +114,8 @@ Now the GEMM itself: it reads at least $x$ and $w$ and writes one output, 96 MiB
 | Change $M$ from 4096 to 8 | The bottleneck moves from GEMM arithmetic to reading weights and CPU submission | That small batches should never be compiled |
 
 ## torch.compile: capture a graph, then generate kernels
+
+<!-- path:step -->
 
 According to the [2.14 torch.compiler documentation](https://docs.pytorch.org/docs/2.14/user_guide/torch_compiler/torch.compiler.html), `torch.compile` has three parts:
 
@@ -124,6 +136,8 @@ Compilation has costs too: the first call pays for compiling; a shape change may
 
 ## Two other compiler routes: XLA/JAX and TensorRT
 
+<!-- path:optional -->
+
 **JAX and XLA.** [`jax.jit`](https://docs.jax.dev/en/latest/jit-compilation.html) wraps arguments in tracer objects, and the recorded operations form a jaxpr; per the [AOT docs](https://docs.jax.dev/en/latest/aot.html), the jaxpr is then lowered to StableHLO, XLA's input language, compiled into an executable for CPU, GPU or TPU, and cached. Traced values can influence control flow only through static attributes such as shape and dtype; a value-dependent Python `if` raises an error under jit, and an argument marked static triggers a recompilation for every new value. Unlike Dynamo, which graph-breaks and falls back to Python on unsupported code, jit requires the whole function to be traceable. The [XLA architecture page](https://openxla.org/xla/architecture) says XLA first runs hardware-independent optimizations (common subexpression elimination, operation fusion, buffer analysis) and then backend-specific ones; the CPU and GPU backends use LLVM for code generation, with NVIDIA GPUs going through LLVM's NVPTX backend.
 
 **TensorRT.** It is NVIDIA's inference SDK and works in two phases: in the [build phase](https://docs.nvidia.com/deeplearning/tensorrt/latest/architecture/how-trt-works.html) a builder times candidates on the target GPU and picks the fastest kernel for each layer, producing a serialized engine (a plan file); the runtime phase loads the engine and executes it. The docs say that by default an engine is only guaranteed to work with the same OS, CPU architecture, GPU model and TensorRT version used to build it, and that version- and hardware-compatibility options can relax this. The common entry is to export ONNX and build the network with the ONNX parser; Torch-TensorRT compiles in-process instead (see [capabilities](https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/capabilities.html)), and `torch.compile` also has an inference-only `"tensorrt"` backend. So an engine is a build artifact tied to the hardware: after changing GPU type or upgrading versions, rebuild or re-validate it. As of 2026-10-15, the docs list 11.4.0 as the latest version.
@@ -141,6 +155,8 @@ From left to right, there is less and less room for arbitrary Python; only Tenso
 
 ## Multi-GPU: only a map of NCCL and the distributed APIs {#nccl-map}
 
+<!-- path:optional -->
+
 [NCCL](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/overview.html) (documentation version 2.32.3, checked 2026-10-15) implements collectives such as AllReduce, AllGather, ReduceScatter and AlltoAll, plus point-to-point send/recv, over PCIe, NVLink, InfiniBand Verbs and IP sockets; PyTorch's [distributed docs](https://docs.pytorch.org/docs/2.14/distributed.html) recommend the NCCL backend for training on CUDA GPUs. An NCCL call is enqueued on the CUDA stream the caller passes in and runs asynchronously on the device ([stream semantics](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)), so communication can compete with compute for resources and can also overlap with it; to debug a hang, turn on debug output with [`NCCL_DEBUG`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html).
 
 | PyTorch API | What it splits | Main communication | Where this site covers it |
@@ -154,6 +170,8 @@ These APIs decide **where state lives and when to communicate**; the compute on 
 
 ## Inference engines: also only a map
 
+<!-- path:optional -->
+
 Inference engines sit on top of the framework: model code and many kernels still come from the PyTorch ecosystem, but request queuing, batching, KV-cache management and CUDA Graph capture are the engine's job.
 
 | Engine | Version checked in October 2026 | Where this site covers it |
@@ -165,6 +183,8 @@ Inference engines sit on top of the framework: model code and many kernels still
 The [TensorRT-LLM README](https://github.com/NVIDIA/TensorRT-LLM) (checked 2026-10-15) describes it as an open-source library for optimizing LLM inference on NVIDIA GPUs, with custom kernels for attention, GEMM, MoE and more plus runtime optimizations such as speculative decoding, and says it is "Architected on PyTorch". The name contains TensorRT, but do not assume from the name that every path builds a TensorRT engine first. Whether the two open-source engines enable `torch.compile` by default was checked against pinned versions in [the existing note](../06-systems/inference-frameworks.en.md#bottlenecks).
 
 ## When something goes wrong, which layer to check first
+
+<!-- path:step -->
 
 | Layer | What it decides | Typical failure | Where to look |
 | --- | --- | --- | --- |

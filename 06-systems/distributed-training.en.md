@@ -10,6 +10,8 @@ We will use a four-layer model. Sizes and costs below are teaching assumptions, 
 
 ## Separate two needs first
 
+<!-- path:step -->
+
 If the full model fits on one device but training is slow, distributing data may help. If model state itself does not fit, it needs sharding or partitioned computation; replicating it does not solve OOM.
 
 | Method | Main partition | Each device handles |
@@ -22,6 +24,8 @@ If the full model fits on one device but training is slow, distributing data may
 These can be combined. Explain a configuration by drawing data flow, state placement, and communication timing rather than only naming “3D parallelism.”
 
 ## DDP computes local gradients, then synchronizes
+
+<!-- path:step -->
 
 How do replicas stay identical when each GPU sees different examples? First locate the point where their gradients meet:
 
@@ -39,6 +43,8 @@ DDP is a training interface; Ring AllReduce is one collective implementation alg
 Two examples per microbatch, four accumulation steps, and four data-parallel ranks give 32 examples per update. Do not multiply TP ranks into that sample count. Repetition or sampler padding can change the number of unique examples.
 
 ## The global denominator is easy to miss
+
+<!-- path:step -->
 
 Is averaging local mean losses always correct? Rank 0 has two valid tokens with summed loss four; rank 1 has six with summed loss six. Averaging their local means gives 1.5, while the token-weighted mean is 1.25. The first gives each rank half the weight; the second gives each valid token equal weight.
 
@@ -72,9 +78,13 @@ This illustrates scalar accounting; the gradient result follows from the linear 
 
 ## PS and ring: how do gradients reach the update?
 
+<!-- path:step -->
+
 In a Parameter Server (PS) design, workers send gradients to servers maintaining parameters or shards. It can be synchronous or asynchronous; PS does not itself mean stale gradients. A synchronous AllReduce instead returns the reduced result to every participant. Both need a definition of which samples belong to an update.
 
 Ring AllReduce commonly combines reduce-scatter, which leaves each rank with a fully reduced shard, and all-gather, which distributes those shards. Separate a collective's semantics from its algorithm. [NCCL's introduction](https://developer.nvidia.com/blog/fast-multi-gpu-collectives-nccl/) explains ring communication; it is a historical article, not a claim that every current collective uses a ring.
+
+<!-- path:result -->
 
 Start with four ranks and 120 MB of gradients. Equal partitioning gives 30 MB chunks, sent over three rounds per phase. Across both phases, each rank sends 180 MB, rather than the 360 MB required to send its whole gradient separately to the other three ranks.
 
@@ -108,6 +118,8 @@ Take $L(w)=w^2/2$ and learning rate 0.5. Starting at $w=2$, the first update giv
 Record which parameter version each gradient was computed from, how stale an update may be, whether stale updates are dropped or reweighted, and how in-flight work is handled on recovery. Faster synchronization alone does not establish training equivalence.
 
 ## FSDP and ZeRO reduce replicated state
+
+<!-- path:step -->
 
 Which persistent allocations does sharding actually reduce? Suppose parameters, gradients, and optimizer states occupy 2, 2, and 12 GB. On four devices, ideal persistent state is:
 
@@ -154,6 +166,8 @@ Equal bytes still need not take equal time. Message sizes, launch timing, overla
 
 ## TP splits individual matrix operations
 
+<!-- path:step -->
+
 Should two GPUs concatenate their partial outputs or add them? Start with a full matrix product: for $X=[1,2]$ and $W=\begin{bmatrix}1&3\\2&4\end{bmatrix}$, the output is $[5,11]$. Splitting the weight matrix by rows and the input along the matching dimension produces $[1,3]$ and $[4,8]$, which must be summed, not averaged. The combination rule depends on which dimension is partitioned.
 
 Using row vectors, $Y=XW$ can be column-partitioned:
@@ -183,6 +197,8 @@ For the full calculation, read [Tensor parallelism: two GPUs, one layer](tensor-
 
 ## PP divides layers and schedules microbatches
 
+<!-- path:step -->
+
 Place layers 1–2 on GPU 0 and 3–4 on GPU 1. With one serial batch, the second device starts idle and the first later waits. Microbatches let stages process different data concurrently.
 
 For an ideal equal-time, zero-communication GPipe-style fill/drain schedule, with $P$ stages and $M$ microbatches, utilization is approximately
@@ -191,7 +207,11 @@ $$
 \frac{M}{M+P-1}.
 $$
 
-Two stages and four microbatches give 80%. Real bubbles, forward/backward imbalance, uneven layers, and memory limits alter this estimate. More microbatches are not free. [GPipe](https://arxiv.org/abs/1811.06965) is a primary reference for the mechanism.
+<!-- path:result -->
+
+Two stages and four microbatches give 80%.
+
+Real bubbles, forward/backward imbalance, uneven layers, and memory limits alter this estimate. More microbatches are not free. [GPipe](https://arxiv.org/abs/1811.06965) is a primary reference for the mechanism.
 
 **Operation order and weight-update timing are separate choices.** 1F1B alternates forward and backward operations in steady state; it does not require an optimizer update after each microbatch. Synchronous training can accumulate the full batch first. [PyTorch pipelining](https://docs.pytorch.org/docs/2.14/distributed.pipelining.html) supports multiple schedules. Discuss [PipeDream](https://arxiv.org/abs/1806.03377)'s asynchronous updates and weight stashing separately, with explicit weight versions.
 
@@ -204,6 +224,8 @@ When a pipeline allows updates between a microbatch's forward and backward passe
 Retained versions consume state. Local forward/backward consistency does not automatically mean every stage uses the same global version, or make asynchronous training equivalent to synchronous large-batch SGD. Compare update semantics as well as throughput, not just pipeline bubbles.
 
 ## SP, CP, and EP partition different things
+
+<!-- path:optional -->
 
 Start with a concrete question: split eight tokens across two GPUs, four each—can each GPU work independently? If each device computes causal attention only locally, token eight loses access to the first four tokens. That changes the model. CP must preserve those dependencies while distributing memory and computation; concatenating local outputs is insufficient.
 
@@ -221,9 +243,13 @@ EP solves a different problem. If a token selects two remote experts, send its a
 
 ## How are GPUs split when serving? {#eight-gpus}
 
+<!-- path:optional -->
+
 The parallelism used in training needs a different question at serving time: with the same eight GPUs, do all eight cooperate on one model (TP8), or do eight replicas take requests separately (DP8)? How are MoE experts spread across replicas? Which GPU holds PP's KV, and how many bytes cross a stage boundary each step? Those calculations live in [vLLM and SGLang: several ways to use several GPUs](inference-frameworks.en.md#deployment-map), next to the engine's scheduling.
 
 ## Offload moves state, but transfers still take time
+
+<!-- path:optional -->
 
 For example, transfer 2 GB of gradients out and 2 GB of weights back in sequence, with assumed effective bandwidth of 25 GB/s in each direction. Transfer alone takes `2/25 + 2/25 = 0.16` seconds, before the CPU update. These are decimal GB and hypothetical values, not a measured device specification.
 
@@ -234,6 +260,8 @@ Dividing ideal state memory by device count covers only part of the budget. Temp
 Hiding this time requires independent computation and timely arrival of weights needed by the next step. The critical path depends on dependencies, prefetch granularity, memory, and contention; taking one `max` over every duration is not a complete schedule model.
 
 ## Recovery needs more than parameters
+
+<!-- path:optional -->
 
 The simplest verifiable checkpoint boundary drains the pipeline after a synchronous update. Decide which states to restore or explicitly reset:
 
@@ -247,6 +275,8 @@ The simplest verifiable checkpoint boundary drains the pipeline after a synchron
 Not every system supports recovery at arbitrary instants. Compare one more step after saving with one more step after reloading, fixing randomness and checking loss, gradients, and updated parameters. If changing world size is supported, test resharding separately. Successfully opening a checkpoint file is not a correctness test.
 
 ## Check correctness before chasing throughput
+
+<!-- path:step -->
 
 Use a tiny model, fixed samples, and disabled dropout to compare one single-device and distributed update: loss, valid-token count, gradients, and updated weights. Then test variable lengths, empty samples, accumulation, and checkpoint restoration.
 

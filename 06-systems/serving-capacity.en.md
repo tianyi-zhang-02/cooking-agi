@@ -10,6 +10,8 @@ First use the roofline to estimate the time for prefill and one decode step. Add
 
 ## The setup {#setup}
 
+<!-- path:step -->
+
 | Item | Value | Source |
 | --- | --- | --- |
 | GPU | RTX 4090, 24 GB GDDR6X, 1008 GB/s memory bandwidth | [Ada architecture whitepaper V2.02](https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf), Table 2 |
@@ -23,6 +25,8 @@ First use the roofline to estimate the time for prefill and one decode step. Add
 A consumer card is used because the plan is to measure on one later. With an H100 and a 7B model the method is the same; see [the roofline](../12-infra/performance.en.md#roofline). This card's ridge point is $165.2\times10^{12}/(1008\times10^{9})\approx164$ FLOP/byte: an operation has to do more than 164 operations per byte read from memory before compute becomes the limit.
 
 ## One decode step: requests share one read of the weights {#decode-step}
+
+<!-- path:step -->
 
 In one decode step every request that is producing output moves forward by one token. The weights are read once however many requests there are; each request also reads its own KV. With $B$ requests decoding together and an average context $L$ of 576 (512 input tokens plus half the output), a lower bound for one step is:
 
@@ -40,6 +44,8 @@ $N$ is the parameter count, $P$ the peak compute, $W$ the bytes of weights, $b_{
 | 16 | 3.83 ms | 261 | 4,182 |
 | 32 | 5.17 ms | 193 | 6,185 |
 
+<!-- path:result -->
+
 At $B=1$ a step reads about 2.58 GB and does about 8 GFLOP: about 3 FLOP per byte, far below 164. Going from 1 to 8 requests makes each request only about a fifth slower, while total throughput grows 6.5 times, because the only extra reading is about 85 MB of KV per request. Even at $B=32$ the arithmetic takes 1.6 ms against 5.2 ms of reading, so bandwidth still sets the pace.
 
 Decode is slow because of reading, not arithmetic: extra requests reuse the same read of the weights, so total throughput rises fast while each request slows only a little.
@@ -49,11 +55,15 @@ Those 2.5 GB of weights and the KV bytes are exactly what quantization shrinks; 
 
 ## Prefill: 512 positions in one go {#prefill}
 
+<!-- path:step -->
+
 Prefill sends all 512 input positions through the matrix multiplies together. Each position costs about $2\times3.6\times10^{9}$ FLOP (the embedding is a lookup, and the vocabulary projection runs only for the last position), about $3.7\times10^{12}$ FLOP in all, so at least 22.3 ms at peak, while reading the weights once takes only 2.5 ms. At about 1,480 FLOP per byte it sits far to the right of the ridge point and is limited by compute.
 
 So on an idle GPU, TTFT cannot go below these twenty-odd milliseconds plus tokenization and the network. The catch is that prefill also occupies the whole GPU. If prefill and decode run separately, the requests already producing output wait during a newcomer's 22 ms, and their users see a pause between tokens. For how long inputs are split and mixed with decode in one step, see [how one request runs](llm-serving.en.md#token-budget).
 
 ## A full-load throughput baseline {#ceiling}
+
+<!-- path:step -->
 
 Start with separate prefill and decode passes. To return 128 tokens, sample the first one from the final prefill logits. That leaves **127 decode steps**. If all $B$ slots are busy at every decode step, a request pays for its own prefill plus one share of those 127 steps:
 
@@ -74,6 +84,8 @@ The larger $B$ is, the cheaper decode becomes per request, and prefill grows fro
 Memory is not the limit here. At $B=32$, with 640 tokens per request, the KV adds up to about 3.0 GB; with 2.5 GB of weights that is far from 24 GB. With inputs of several thousand tokens, KV capacity may be what runs out first; see the [KV memory budget](../00-foundations/deep-dives/kv-cache-and-inference.en.md#inference-budget).
 
 ## Add queueing: where does TTFT cross the line? {#queueing}
+
+<!-- path:step -->
 
 Now change the scheduler. Requests arrive according to a Poisson process. At the start of each round, fill free slots from the queue. **Run each new prompt in full alongside one decode step for each ongoing request.** Combine the work, then take the larger of compute time and memory time, not the sum of two separate passes. The table above is a reference, not a hard limit on this mixed scheduler. See [queues and failures](../15-ai-infrastructure-and-distributed-systems/queues-and-failures.en.md#queue).
 
@@ -175,6 +187,8 @@ Size capacity by where the TTFT curve starts to climb steeply, not by full-load 
 
 ## Where can these estimates go wrong? {#limits}
 
+<!-- path:optional -->
+
 - **Peaks are not reached.** Real kernels use only part of the bandwidth and compute, 4-bit weights also need dequantizing, and prefill usually falls even further short of Tensor Core peak. Real capacity will be lower than the tables; whether the ratio between the two settings holds needs a measurement.
 - **Lengths are fixed.** Real requests vary in length, and long inputs bring longer pauses and a heavier tail.
 - **Overheads are left out.** Tokenization, the chat template, HTTP, sampling and CPU scheduling are not counted, and engines cap the tokens per step, so a long input may be split across several steps.
@@ -182,6 +196,8 @@ Size capacity by where the TTFT curve starts to climb steeply, not by full-load 
 - **P99 itself is noisy.** Each point rests on about 2,700 samples, and a different seed moves the crossing rate by more than a tenth. A decision based on a measured P99 needs repeated runs too.
 
 ## Next: measure it on the same RTX 4090 {#measure}
+
+<!-- path:optional -->
 
 This is the plan; it has not been run. llama.cpp server runs the same 4-bit model once with `--parallel 2` and once with `--parallel 8`. Requests come from a fixed seed, each with a different prefix so nothing hits the cache, with input lengths matched to this page and exactly 128 output tokens. Arrivals follow a Poisson process at increasing rates. Each request records its TTFT, the prefill time the server reports, their difference (which can include tokenization and transport), queue time from arrival and admission timestamps, and its decode speed; every 0.5 seconds the server's counters show how many requests are running and how many are waiting.
 

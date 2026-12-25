@@ -10,6 +10,8 @@
 
 ## 先看谁在做什么 {#request-map}
 
+<!-- path:step -->
+
 <figure class="worked-update">
 <ol>
 <li><small>01 · API server</small><strong>接收与整理输入</strong><span>检查请求，套用对话模板，把文本和图片等输入整理成模型能处理的形式。</span></li>
@@ -22,6 +24,8 @@
 vLLM V1 将 API 服务、引擎核心和 GPU worker 的职责分开：引擎管调度和 KV，worker 执行模型。具体进程数取决于部署方式，图里的 3 类工作不是“固定只开 3 个进程”。可对照[官方架构说明](https://docs.vllm.ai/en/latest/design/arch_overview/)与 [v0.31.0 的 V1 进程架构章节](https://docs.vllm.ai/en/v0.31.0/design/arch_overview/#v1-process-architecture)；这里引用版本化文档来辨认职责，不改变文末固定的源码版本。
 
 ## 跟着一个短请求走 {#request-trace}
+
+<!-- path:step -->
 
 把这条请求记作 R。整理好的输入是 `[A, B, C]`，回答只有 `[D, E]`，每个字母代表一个 token。假设没有可复用的前缀，D、E 分开发送，收到 E 就算完成。
 
@@ -36,6 +40,8 @@ vLLM V1 将 API 服务、引擎核心和 GPU worker 的职责分开：引擎管�
 | 156 ms | 客户端收到 D | 引擎不必等客户端收到 D 才能继续 |
 | 176 ms | 客户端收到 E，回答结束 | 两次到达相隔 20 ms，不代表 GPU 算了 20 ms |
 
+<!-- path:result -->
+
 R 光排队就等了 `86 − 6 = 80 ms`。加上入口处理的 6 ms 和 D 从选出到送达的 10 ms，正好是那 96 ms。
 
 E 是怎么来的？下一轮解码（decode）把 D 送回模型，算出 D 的 K/V，再从 D 位置的输出采样 E。缓存里没有预先写好的答案。到 E 就停的话，连 E 的 K/V 都不用算。
@@ -45,6 +51,8 @@ E 是怎么来的？下一轮解码（decode）把 D 送回模型，算出 D 的
 如果 D 和 E 合起来才编码一个字符，光有 D 就还显示不出这个字。输出端要把 token 拼成文本，还得检查可能跨几次输出的停止字符串，必要时先缓冲，结束时清理请求状态。一次网络消息未必对应一个 token。可以对照固定版本的 [`AsyncLLM.generate`](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/async_llm.py) 和[输出处理器](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/output_processor.py)。
 
 ## 长请求来了，正在输出的人怎么办？ {#token-budget}
+
+<!-- path:step -->
 
 刚选出 D，又来了一条请求，输入有 10 个 token。要等这 10 个位置都算完，才能接着生成 E 吗？
 
@@ -102,6 +110,8 @@ assert prefill_chunks(10, 2, 12) == [10]
 
 ## 点了停止，后台也要真正停下来 {#request-lifecycle}
 
+<!-- path:optional -->
+
 如果 R 最多生成 50 个 token，用户看到第 5 个就关了页面，下一轮还要给 R 留那 1 个位置吗？继续算下去，最多还要生成 45 个没人看的 token，既占 GPU 时间，也占 KV 容量。
 
 清理要覆盖正常结束和取消：停止接收该请求的后续输出，通知引擎，不再安排新计算，释放它持有的缓存引用。已经发出的 GPU 工作不一定能在任意位置立即打断，因此“取消成功”还要明确指的是哪一步已经完成。固定版本的 [`generate` 取消处理](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/async_llm.py#L763)会向引擎发起中止请求；[引擎的单步循环](https://github.com/vllm-project/vllm/blob/10cc2f6ae2c9ba7cc5841ece95e27d0562aef1bf/vllm/v1/engine/core.py#L647)也处理执行期间收到的取消。
@@ -109,6 +119,10 @@ assert prefill_chunks(10, 2, 12) == [10]
 释放引用不等于把显存还给操作系统。共享前缀可能仍被别的请求使用；没人使用的缓存也可能留在预分配池里，等待复用或被覆盖。想看这部分，接着读[缓存生命周期](../00-foundations/deep-dives/attention-kernels.md#cache-lifecycle)。
 
 ## 是首个 token 来得晚，还是后面的跟不上？ {#latency-diagnosis}
+
+<!-- path:step -->
+
+<!-- path:result -->
 
 回到只输出 D、E 的那次请求。按客户端的时钟，首 token 延迟（TTFT）是 `156 − 0 = 156 ms`，相邻 token 到达间隔（ITL）是 `176 − 156 = 20 ms`。假如只把排队从 80 ms 缩到 20 ms，D 和 E 就分别在 96 ms 和 116 ms 到达。回答的开头和结尾都提前了 60 ms，输出节奏却没变。
 
@@ -141,11 +155,15 @@ R 的总延迟多了 5，其中 3 花在排队上，另外 `6 − 4 = 2` 花在�
 
 ## 有了这张图，再选部署方式 {#serving-choices}
 
+<!-- path:optional -->
+
 模型能装进一张卡，不代表这张卡能满足目标并发。[完整显存账](../00-foundations/deep-dives/kv-cache-and-inference.md#inference-budget)要把权重、键值缓存和运行时余量一起算。需要扩容时，先问自己缺的是哪一种资源。多开独立副本、张量并行（TP）、流水线并行（PP）、预填充 / 解码分离各解决什么、要付出什么，以及同样 8 张卡怎样算权重账，见 [vLLM 与 SGLang：多张 GPU 的拼法](inference-frameworks.md#deployment-map)；副本在集群里怎样调度和扩容，见 [Kubernetes 与 GPU 集群](../12-infra/kubernetes.md)。
 
 这里不是框架排行榜。先选一种能跑通的简单部署，在代表性请求上测清质量、成本和延迟，再决定多加一层系统复杂度是否值得。[并行原理](distributed-training.md)可以解释拆分方式；推理的容量和服务指标仍要单独验证。入口、副本路由、扩缩容和发布这些引擎之外的层，见[从请求到 GPU：拆开一个模型服务](../15-ai-infrastructure-and-distributed-systems/serving-system.md)。
 
 ## 源码从哪里读？ {#source-route}
+
+<!-- path:optional -->
 
 可以先带着两个问题读 [Stanford CS336 第 10 讲](https://github.com/stanford-cs336/lectures/blob/main/lecture_10.py)：
 

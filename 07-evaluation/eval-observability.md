@@ -10,6 +10,8 @@
 
 ## 离线评估集和线上流量，差在哪里
 
+<!-- path:step -->
+
 | 方面 | 离线评估集 | 线上流量 |
 | --- | --- | --- |
 | 输入 | 固定，分布已知 | 随时间漂移，不断出现长尾和新话题 |
@@ -24,6 +26,8 @@
 还要分清监控和实验。监控回答“质量有没有变”，A/B 实验回答“是不是这个改动造成的”。发布当天曲线下跌，可能是发布引起的，也可能是同一天流量结构变了；要归因，仍需要[对照实验](ablation-and-slices.md)。
 
 ## 每条请求要记下什么
+
+<!-- path:step -->
 
 [Agent 可观测性](../06-systems/agent-observability.md)已经讲了 trace 怎样串起模型、检索和工具调用，以及怎样回放和脱敏。这里只问一件事：**为了事后能评估这条请求，必须留下哪些字段？** 也就是能让 judge 或人重新看懂这次回答的条件：哪个 prompt 模板和版本、哪个模型和参数、检索到了什么、调用了哪些工具、输出了什么、花了多少时间和 token，以及用户之后做了什么。
 
@@ -64,6 +68,8 @@
 3. judge 调用本身也是 GenAI 调用，同样要记录模型、参数和 rubric 版本，后面检查评分器漂移时会用到。
 
 ## 线上评估怎么跑：从抽样到回归集
+
+<!-- path:step -->
 
 ```text
 生产流量 ──(100%)──► 错误、延迟、token、费用、结束原因：每条都算
@@ -112,6 +118,8 @@
 
 ## 算一次：1% 抽样能看见多大的退化？
 
+<!-- path:step -->
+
 下面全是教学假设的虚构数字：
 
 - 每天 100,000 条请求，按 trace id 随机抽 1% 给 judge，每天评判 $n=1000$ 条。
@@ -133,7 +141,11 @@ $$
 \mathrm{SE}(\hat p) \approx \frac{1}{s+t-1}\sqrt{\frac{\hat q(1-\hat q)}{n}}.
 $$
 
-$\hat q$ 是当天被评判样本里 judge 判通过的比例。分母 $s+t-1=0.80$ 的意思是：真实通过率变 1 个百分点，judge 看到的只变 0.8 个点，所以误差要放大 $1/0.8=1.25$ 倍。代入 $\hat q=0.87$：$\hat p=(0.87+0.85-1)/0.80=0.90$，$\mathrm{SE}(\hat p)\approx0.0106/0.80=0.0133$，95% 区间约为 90% ± 2.6 个百分点。
+$\hat q$ 是当天被评判样本里 judge 判通过的比例。分母 $s+t-1=0.80$ 的意思是：真实通过率变 1 个百分点，judge 看到的只变 0.8 个点，所以误差要放大 $1/0.8=1.25$ 倍。
+
+<!-- path:result -->
+
+代入 $\hat q=0.87$：$\hat p=(0.87+0.85-1)/0.80=0.90$，$\mathrm{SE}(\hat p)\approx0.0106/0.80=0.0133$，95% 区间约为 90% ± 2.6 个百分点。
 
 能发现多小的退化？比较今天和昨天，两天各 1,000 条，差值的标准误是 $\sqrt2\,\mathrm{SE}(\hat p)$。按双侧 5% 检验、80% 把握（power），最小可检测效应（MDE）近似为：
 
@@ -194,6 +206,8 @@ for n, (p_hat, half_width, mde) in rows.items():
 
 ## 哪些信号该告警，多快告警
 
+<!-- path:step -->
+
 | 信号 | 在多少流量上算 | 怎样告警 |
 | --- | --- | --- |
 | 错误率（按 `error.type` 分组）、格式与工具参数校验失败率 | 全部 | 分钟级阈值 |
@@ -208,6 +222,8 @@ for n, (p_hat, half_width, mde) in rows.items():
 
 ## Judge 自己也会漂移
 
+<!-- path:step -->
+
 接着用上一节的数字。一个月后，judge 的提供方在同一别名下更新了模型，新版本对不合格回答更宽松：$t$ 从 0.85 降到 0.75。与此同时，产品真的退化了一点，真实通过率从 90% 降到约 88.6%。judge 看到的通过率是 $0.95\times0.886+0.25\times0.114\approx0.870$，仍是 87%。两件事刚好抵消，曲线是平的。
 
 <!-- widget:step-judge-sampling -->
@@ -221,6 +237,8 @@ for n, (p_hat, half_width, mde) in rows.items():
 
 ## 隐私和保留：哪些东西不该记
 
+<!-- path:optional -->
+
 OTel GenAI 约定的默认立场是保守的：系统指令、用户输入和模型输出被视为敏感且体积大，instrumentation **默认不应采集**，由使用者主动开启；在遥测量大或涉及敏感数据的生产环境，推荐把内容放到外部存储、span 上只记引用（见 v1.41.0 [spans 规范](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/gen-ai/gen-ai-spans.md)中采集指令、输入和输出的一节）。[OTel 的敏感数据说明](https://opentelemetry.io/docs/security/handling-sensitive-data/)也要求只收集服务于观测目的的数据。
 
 放到线上评估里，常见的坑是：
@@ -233,6 +251,8 @@ OTel GenAI 约定的默认立场是保守的：系统指令、用户输入和模
 选工具时先分清类别：埋点与采集（OTel SDK 与 Collector）、通用 tracing 后端（如 [Jaeger](https://www.jaegertracing.io/docs/latest/)）、能按抽样率在生产 trace 上跑 judge 的 LLM 平台（如 [Langfuse](https://langfuse.com/docs/evaluation/get-started/online)）、接进 CI 的离线 eval runner（如 [promptfoo](https://www.promptfoo.dev/docs/intro/)）；这些只是举例，不是推荐。再问几个能核对的问题：它接收哪一版 GenAI 约定？内容存在哪里、谁能看、留多久？judge 抽样率能否按切片设？标注结果能否导出成回归集？
 
 ## 最后：每种信号能说明什么，不能说明什么
+
+<!-- path:step -->
 
 | 信号 | 能告诉你 | 不能告诉你 |
 | --- | --- | --- |

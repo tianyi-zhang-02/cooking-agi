@@ -10,6 +10,8 @@ AI chips therefore increasingly package several dies together with HBM. Advanced
 
 ## From design to server: the steps one GPU goes through
 
+<!-- path:step -->
+
 | Step | What goes in, what comes out | What can get stuck here |
 | --- | --- | --- |
 | Design | Architecture and circuits → the layout handed to the fab (tape-out) | Long design cycles; every change means new masks |
@@ -22,6 +24,8 @@ AI chips therefore increasingly package several dies together with HBM. Advanced
 The design company need not own a fab. NVIDIA states that the GH100 in the H100 is "fabricated using the TSMC 4N process customized for NVIDIA …" ([Hopper architecture blog](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/#nvidia_h100_gpu_architecture_in-depth), H100 architecture section, 2022-03). HBM comes from memory makers; Micron, for example, sells HBM3E publicly ([Micron product page](https://www.micron.com/products/memory/hbm/hbm3e)). An AI chip needs three things at once, good logic dies, HBM and packaging, and is not shippable if any one is missing.
 
 ## What a process node name does and does not tell you
+
+<!-- path:optional -->
 
 Early node names roughly matched a physical dimension of the transistor; today a node name is closer to the name of a process generation. A 2020 IEEE Spectrum article points out that most of the critical features of a "7 nm" transistor are much larger than 7 nm, and that names and physical dimensions have been disconnected for about two decades; it also describes LMC, an alternative metric proposed by H.-S. Philip Wong and colleagues: logic density, memory density, and the density of connections between them ([IEEE Spectrum, 2020-07](https://spectrum.ieee.org/a-better-way-to-measure-progress-in-semiconductors)).
 
@@ -39,6 +43,8 @@ For NVIDIA products, use only NVIDIA's own statements: the H100's GH100 uses a c
 When comparing two chips, the node name is only a starting point. More reliable are measured performance, power and cost on the same workload.
 
 ## Why large dies are expensive: the arithmetic of one wafer
+
+<!-- path:step -->
 
 A lithography tool can expose only a limited area at once. ASML's NXT:2000i supports a maximum field of 26 mm × 33 mm, or 858 mm² ([ASML product page](https://www.asml.com/en/products/duv-lithography-systems/twinscan-nxt2000i)). The GH100's 814 mm² is already 95% of that area. The "reticle limit" simply means a single die cannot be larger than one exposure field.
 
@@ -69,11 +75,21 @@ Real defects tend to cluster, so Poisson is pessimistic for large dies. [Murphy 
 
 <!-- widget:step-good-dies -->
 
-An area 8x larger gives 20x fewer good dies: fewer dies per wafer is one factor, more of them bad is another. Shifting the grid in 0.5 mm steps and directly counting full dies that fit gives 657, 151 and 71 on an ideal wafer, slightly more than the formula; real wafers also lose an edge-exclusion ring and scribe lanes, so the counts are lower. The numbers move, but the conclusion that good dies fall faster than area grows does not.
+<!-- path:result -->
+
+An area 8x larger gives 20x fewer good dies: fewer dies per wafer is one factor, more of them bad is another.
+
+Shifting the grid in 0.5 mm steps and directly counting full dies that fit gives 657, 151 and 71 on an ideal wafer, slightly more than the formula; real wafers also lose an edge-exclusion ring and scribe lanes, so the counts are lower. The numbers move, but the conclusion that good dies fall faster than area grows does not.
 
 ## Cut it in two and join the halves: the chiplet arithmetic
 
-Split an 800 mm² die into two 400 mm² dies and the same wafer yields about 96 good dies, or 48 pairs instead of 29 monolithic dies. This assumes you can screen out bad dies before packaging (known good die). It leaves out the area of the die-to-die interfaces and the extra packaging costs.
+<!-- path:step -->
+
+<!-- path:result -->
+
+Split an 800 mm² die into two 400 mm² dies and the same wafer yields about 96 good dies, or 48 pairs instead of 29 monolithic dies.
+
+This assumes you can screen out bad dies before packaging (known good die). It leaves out the area of the die-to-die interfaces and the extra packaging costs.
 
 Does splitting still pay off if defect density drops or the interfaces take up more area? Change one assumption at a time:
 
@@ -88,6 +104,8 @@ Blackwell shows the other side: once a die is already at the exposure limit, the
 
 ## Advanced packaging: what the interposer does
 
+<!-- path:step -->
+
 A GPU needs on the order of a thousand data lines to each HBM stack (1,024 bits for HBM3, 2,048 for HBM4). 2.5D packaging puts an interposer between the GPU die, the HBM and the substrate, and connects them with chip-grade fine wiring. An ordinary organic substrate cannot hold connections that dense, and a new JEDEC standard shows this from the other direction: SPHBM4 (JESD330-4, 2026-07) reuses the HBM4 DRAM dies but cuts the data signals to a quarter and recovers the bandwidth with 4:1 serialization, so that the bump pitch can be relaxed enough for organic substrates ([JEDEC, 2026-07-13](https://www.jedec.org/news/pressreleases/new-jedec%C2%AE-sphbm4-standard-enables-hbm4-class-bandwidth-organic-substrates)).
 
 TSMC's CoWoS is this kind of packaging. According to TSMC ([CoWoS page](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm), read 2026-10), it integrates multiple SoCs and HBM stacks and has been in volume production since 2012:
@@ -101,6 +119,8 @@ TSMC's CoWoS is this kind of packaging. According to TSMC ([CoWoS page](https://
 In CoWoS-L, the LSI chips carry the high-density wiring between dies and between dies and HBM, and the rest uses RDL. As for which NVIDIA product uses which: none of the NVIDIA whitepapers, architecture blogs or product pages checked for this note say; there is only news. According to a Reuters report of 2025-01-16 ([reprinted by the Taipei Times](https://www.taipeitimes.com/News/biz/archives/2025/01/17/2003830329)), Jensen Huang said Blackwell would largely use CoWoS-L, while Hopper, still in production, uses CoWoS-S. That is a CEO statement relayed by a news report, not a specification.
 
 ## HBM: stacking memory next to the GPU
+
+<!-- path:step -->
 
 HBM stacks several DRAM dies vertically and connects the layers with through-silicon vias (TSVs). It does not rely on each wire being fast but on a very wide interface; an interface that wide in standard HBM needs the fine, short wiring of an interposer, which is why HBM and advanced packaging go together.
 
@@ -121,6 +141,8 @@ Check one row: $1024\times6.4/8=819.2$ GB/s. HBM4 doubles the width, so its per-
 Now work backward from a product: the H100 SXM5 has 5 HBM3 stacks and a 5,120-bit interface, and [whitepaper V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf) gives 3,352 GB/s of memory bandwidth. Each pin then runs at about $3.352\times10^{12}\times8/5120\approx5.24$ Gb/s, which matches the memory data rate the whitepaper lists, 2,619 MHz DDR (two transfers per clock, about 5.24 Gb/s), and is below the 6.4 Gb/s the HBM3 standard allows. Product bandwidth is not "number of stacks × the standard's maximum"; check the specification of the specific SKU.
 
 ## Why capacity got stuck at packaging and HBM
+
+<!-- path:step -->
 
 A finished GPU module needs all three inputs at once. With made-up numbers (not tied to any real product): in some month there are 12,000 good logic dies (2 per module), 60,000 HBM stacks (8 per module), and the packaging line can build 6,500 modules. What ships is
 

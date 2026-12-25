@@ -8,6 +8,8 @@ Suppose the next-token probabilities are `0.6, 0.3, 0.1`. Greedy always chooses 
 
 ## The model outputs a probability distribution; the decoding strategy does the choosing {#the-model-outputs-a-probability-distribution-the-decoding-strategy-does-the-choosing}
 
+<!-- path:step -->
+
 After each forward step, the model outputs a probability distribution over the vocabulary, for example:
 
 ```text
@@ -21,6 +23,8 @@ After each forward step, the model outputs a probability distribution over the v
 With the weights fixed, the decoder can still use different rules to select from this distribution. Reproducing a generation therefore requires the model version and sampling settings; the answer text alone rarely explains why behavior changed.
 
 ## Temperature: adjusting how steep the distribution is {#temperature-adjusting-how-steep-the-distribution-is}
+
+<!-- path:step -->
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
 
@@ -39,6 +43,8 @@ Positive temperature preserves the **ranking** but changes concentration. Loweri
 
 ## Top-k: keep only the k most probable {#top-k-keep-only-the-k-most-probable}
 
+<!-- path:step -->
+
 Sort the distribution, keep the top $k$, set the rest to zero, renormalize, and then sample.
 
 Keeping two tokens can retain very different amounts of probability mass. Consider two made-up distributions:
@@ -51,6 +57,8 @@ Keeping two tokens can retain very different amounts of probability mass. Consid
 **Top-k fixes the count, not the retained probability mass.** It can work well, but the same k truncates different positions differently. Top-p changes that selection criterion. Ties in this table are broken by token ID.
 
 ## Top-p (nucleus sampling): truncate by cumulative probability {#top-p-nucleus-sampling-truncate-by-cumulative-probability}
+
+<!-- path:step -->
 
 Change the rule: accumulate probabilities from highest to lowest, take **the smallest set whose cumulative probability just reaches ≥ p**, discard the rest, and renormalize.
 
@@ -69,6 +77,8 @@ The two can be combined. For example, apply top-k, renormalize the survivors, th
 
 <!-- widget:event-case -->
 
+<!-- path:result -->
+
 Halving the temperature gives weights in the ratio $0.6^2:0.3^2:0.1^2=36:9:1$. Friday alone accounts for $36/46\approx0.7826$, just between the two cutoffs.
 
 - At 0.78, Friday clears the threshold on its own. A hundred draws still won’t give you Thursday.
@@ -78,6 +88,8 @@ Halving the temperature gives weights in the ratio $0.6^2:0.3^2:0.1^2=36:9:1$. F
 Ask two questions: **Can the sampler still pick Thursday? If so, how much probability does it have among the survivors?** At temperature 1 and top-p 0.8, Thursday would get one third. Lowering the temperature favors the token already in front, even when it’s wrong.
 
 ## The usual processing order {#the-usual-processing-order}
+
+<!-- path:step -->
 
 Check the framework instead of treating one order as universal. This comparison explicitly chooses:
 
@@ -105,6 +117,8 @@ Record temperature and top-p together. Fix the processing order before tuning so
 
 ## Frequency penalty and presence penalty {#frequency-penalty-and-presence-penalty}
 
+<!-- path:optional -->
+
 Another family of methods uses generation history to **lower logits for tokens that have appeared**, also changing the final distribution:
 
 $$z_i \leftarrow z_i - \alpha_{\text{presence}}\cdot\mathbb{1}[c_i > 0] - \alpha_{\text{frequency}}\cdot c_i$$
@@ -122,6 +136,8 @@ Keep an unpenalized baseline and compare outputs on the same prompts. Check the 
 
 ## Beam search: higher probability need not mean a better answer {#beam-search-why-generative-llms-rarely-use-it}
 
+<!-- path:optional -->
+
 Beam search expands candidates and retains $k$ by score at each step. The simplest score is **cumulative log-probability**; implementations may add length penalties. The final choice is the best surviving candidate, not necessarily the global optimum.
 
 Consider two steps: A has probability 0.6 and B has 0.4. The best continuation after A has probability 0.5; after B it has 0.9. Greedy commits to A and reaches 0.30. A width-2 beam can retain B and find 0.36. Keeping several prefixes helps, but a pruned prefix is usually gone for good.
@@ -131,6 +147,8 @@ Translation and speech recognition often use beam search, not because answers ar
 Math does not require greedy decoding either. [Self-consistency](https://arxiv.org/abs/2203.11171) samples multiple reasoning paths and aggregates answers; [parallel sampling and verification](../../11-frontier/test-time-compute/parallel-and-verify.en.md) covers how to split the budget and what to verify with. Choose a strategy together with its candidate budget, verification method, and final metric.
 
 ## How to set the parameters in practice {#how-to-set-the-parameters-in-practice}
+
+<!-- path:step -->
 
 | Scenario | temperature | top-p | Notes |
 | --- | --- | --- | --- |
@@ -162,6 +180,8 @@ All of these operate at the same place: **modify the logits or modify the candid
 </details>
 
 ## A top-p implementation with testable boundaries {#top-p-example}
+
+<!-- path:optional -->
 
 Let vocabulary IDs `0, 1, 2` have probabilities `0.1, 0.6, 0.3`, with threshold 0.8. Sorting selects ID 1, then ID 2: cumulative mass rises from 0.6 to 0.9. **Keep the token that crosses the threshold.** Renormalizing gives probabilities 2/3 and 1/3.
 
@@ -206,6 +226,8 @@ Why normalize only at the end? Take 20 equal logits and a threshold of 0.5. Addi
 Scaling order has numerical boundaries too. Logits `[1e308, -1e308]` at `T=1e308` should give roughly `[0.881, 0.119]`. Subtracting the logits first overflows before temperature can reduce the difference. The code scales first at high temperatures; at low temperatures, it centers first to avoid overflowing a large common offset divided by a small temperature.
 
 ## Common questions {#common-interview-questions}
+
+<!-- path:optional -->
 
 <details class="interview" markdown="1">
 <summary>Does temperature act on the logits or on the probabilities? Why?</summary>

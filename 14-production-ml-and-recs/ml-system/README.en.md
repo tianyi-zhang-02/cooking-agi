@@ -21,6 +21,8 @@ We follow a **document search product**. A user submits a question and optionall
 
 ## Separate three timelines {#three-loops}
 
+<!-- path:step -->
+
 <figure class="worked-update" lang="en">
 <ol>
 <li><small>01 / Content updates</small><strong>Documents → processing → encoding → index</strong><span>Today's document need not wait for another training run. Deletion and permission changes must propagate too.</span></li>
@@ -33,6 +35,8 @@ We follow a **document search product**. A user submits a question and optionall
 A simple “data → training → inference” diagram hides index refreshes, client retries, deletion propagation, and the effect of live decisions on future training data. [Hidden Technical Debt in ML Systems](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/) examines such surrounding dependencies and feedback. This series develops an original example of how to handle them.
 
 ## What each component delivers {#components}
+
+<!-- path:step -->
 
 | Component | Input → output | Contract to establish |
 | --- | --- | --- |
@@ -51,6 +55,8 @@ These responsibilities do not each require a platform. A first version can use a
 
 ## Who owns what? {#ownership}
 
+<!-- path:step -->
+
 This is **one possible division of work**, not a universal organization chart. A small team may combine roles; a large organization may divide them further. MLE, SWE, and research scientist (RS) titles alone do not establish ownership.
 
 | Boundary | Possible lead | Deliverable | Joint acceptance |
@@ -66,6 +72,8 @@ If the model team changes embeddings from 768 to 1024 dimensions, “the new mod
 
 ## Six questions for a module handoff {#handoff}
 
+<!-- path:step -->
+
 For an embedding service:
 
 | Question | Example agreement |
@@ -80,6 +88,8 @@ For an embedding service:
 An API schema is only part of this. A request ID should connect input revisions, model version, and index version. Otherwise every service may report success while the combined result is wrong.
 
 ## Different products need different paths {#variants}
+
+<!-- path:optional -->
 
 | Product | Main differences | Checks that remain |
 | --- | --- | --- |

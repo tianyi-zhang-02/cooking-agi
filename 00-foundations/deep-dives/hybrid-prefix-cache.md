@@ -17,6 +17,8 @@ GRPO 每一步要给同一个 prompt 采样好几个回答，比如 8 个。这 
 
 ## 复用前缀时，混合模型多存了什么
 
+<!-- path:step -->
+
 Attention 层给每个 token 存一份 K 和 V。要复用前 $L$ 个 token，取前 $L$ 份就行，前缀想切多长都可以。
 
 Gated DeltaNet 层只有一块固定大小的状态，每读一个 token 就改写一次（见 [Gated DeltaNet](gated-deltanet.md)）。读完 $L+100$ 个 token 的状态，退不回第 $L$ 个 token 时的样子。所以要复用一段前缀，就得事先在那个位置存一份状态快照。
@@ -34,6 +36,8 @@ SGLang 0.5.23 默认的 `extra_buffer` 策略在两种时候存快照：prefill 
 
 ## 第一层：8 个样本同时到，谁都还没存好
 
+<!-- path:step -->
+
 先看一个能手算的例子：prompt 长 2,000 个 token，8 个样本同时到达，每个 prefill batch 最多装 8,192 个 token。调度器每组一个 batch，都会先查缓存，看每个请求有多长的前缀可以复用。
 
 第 1 个 batch 装下样本 1–4，共 8,000 个 token。组 batch 时缓存里还没有这个 prompt，4 个样本只能各算一遍；prompt 的状态要等这个 batch 算完才会写进缓存。
@@ -44,6 +48,8 @@ SGLang 0.5.23 默认的 `extra_buffer` 策略在两种时候存快照：prefill 
 GPU │ batch 1：样本 1–4 各算一遍 prompt │ batch 2：样本 5–8 各算一遍 prompt │
 CPU │ 组 batch 2，查缓存：还没有        │ 把 batch 1 的状态写进缓存         │
 ```
+
+<!-- path:result -->
 
 8 个样本各算了一遍，一共 16,000 个 token，其实 2,000 个就够了。
 
@@ -84,15 +90,23 @@ assert concurrent_misses(2000, 8, 8192, lag=0) == 4   # 没有重叠调度，只
 
 ## 第二层：先算一次 prompt，状态却等不到样本
 
+<!-- path:step -->
+
 最直接的改法，是先单独发一个只做 prefill 的请求，算完再发 8 个样本。SGLang 自己处理 `n > 1` 的请求时就是这么做的：先发一个 `max_new_tokens=0` 的请求，再发 n 个样本（[tokenizer_manager.py](https://github.com/sgl-project/sglang/blob/v0.5.23/python/sglang/srt/managers/tokenizer_manager.py#L2130-L2151)）。
 
 这样一来，样本到的时候状态已经在缓存里了，可它们还得排队。一步里有约 1,000 个样本在排，前面的请求不停把新快照写进池子，这个 prompt 的状态在 LRU 顺序里越来越旧，很可能等不到自己的样本就被挤掉。
 
-还是手算：4 个 prompt A–D，池子里只空着 3 个位置，每个 prompt 2 个样本。先把 A–D 都 prefill 一遍，再按顺序跑样本。prefill D 时池子已满，最久没用的 A 被挤掉。轮到 A 的样本，第一个查不到，只好重算，重算出的状态又挤掉了 B；第二个样本用上了。B、C、D 依次重演一遍。最后每个 prompt 的第一个样本都重算了，8 个里有 4 个。
+还是手算：4 个 prompt A–D，池子里只空着 3 个位置，每个 prompt 2 个样本。先把 A–D 都 prefill 一遍，再按顺序跑样本。prefill D 时池子已满，最久没用的 A 被挤掉。轮到 A 的样本，第一个查不到，只好重算，重算出的状态又挤掉了 B；第二个样本用上了。B、C、D 依次重演一遍。
+
+<!-- path:result -->
+
+最后每个 prompt 的第一个样本都重算了，8 个里有 4 个。
 
 实测也是这个样子。单卡上只先 prefill 一次、不加别的保护，128 个 prompt 里有 121–123 个的第一个样本照样重算。这一步反而比直接发样本慢了 10.6%–11.4%：每个 prompt 多了一个请求，状态却没留住。
 
 ## 改法：保住状态，再限制在途的组数
+
+<!-- path:step -->
 
 开了 `--enable-session-radix-cache` 之后，可以用 SGLang 的 session 保护一个 prompt 的状态，直到客户端调用 `/close_session`。这里的做法是：同组最后一个样本开始出 token 时，就关掉 session。
 
@@ -165,6 +179,8 @@ KV 池也得放得下。seed 0 的 prompt 平均 5.9k 个 token，32 个就需�
 
 ## 实测：verl 默认设置下差多少 {#measured}
 
+<!-- path:step -->
+
 测试条件：
 
 - A100 SXM 80 GB，SGLang 0.5.23，Qwen3.5-9B，bf16；
@@ -200,6 +216,8 @@ verl 默认的 `prompt_length` 只有 512，这里的 prompt 要长得多。
 
 ## 几种做法比一比
 
+<!-- path:optional -->
+
 | 做法 | 省了什么 | 代价 | 实测，或在哪里失效 |
 | --- | --- | --- | --- |
 | 加大状态池（TP 2，或调 `--mamba-full-memory-ratio`） | 能存更多快照 | 并发上限跟着涨；KV 池可能变小 | 同时到的兄弟样本根本没有状态可用：TP 2 下仍有 72–73% 落空 |
@@ -209,6 +227,8 @@ verl 默认的 `prompt_length` 只有 512，这里的 prompt 要长得多。
 | 再限制在途组数 | 受保护的状态放得下 | 上限要同时按状态池和 KV 池来定，还要改客户端 | 三件事一起：TP 2 下快 19%–27% |
 
 ## 没测的，和换版本要重查的
+
+<!-- path:optional -->
 
 这几种情况没有测：
 

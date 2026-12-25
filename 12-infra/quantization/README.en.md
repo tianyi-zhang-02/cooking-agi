@@ -12,6 +12,8 @@ We can estimate the memory savings before running the model. Quality changes nee
 
 ## First, the ledger: a 70B model and one 80 GB GPU
 
+<!-- path:step -->
+
 The **teaching example** assumes a 70B dense model with 80 layers, 8 KV heads and head dimension 128. Each token's BF16 KV therefore takes $2\times80\times8\times128\times2=327{,}680$ bytes (320 KiB). The GPU has the 80 GB of memory and 3,352 GB/s bandwidth of an H100 SXM5 ([H100 architecture whitepaper V1.04](https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf)), with 4 GB reserved for the runtime.
 
 The calculation assumes all weights are stored in the same format, with no separate accounting for embeddings, the output layer or metadata beyond the scales.
@@ -26,6 +28,8 @@ The 4.125 bits include a 4-bit integer and one 16-bit scale shared by every 128 
 
 ## Three things can be compressed, and each buys something different
 
+<!-- path:step -->
+
 How to read the names: W4A16 means 4-bit weights and 16-bit activations; W8A8 means both at 8 bits; g128 means one scale per 128 values; KV8 or FP8 KV means the KV cache is stored in 8 bits.
 
 | What you compress | Common names | What it buys | What it needs | Where it usually breaks first |
@@ -38,9 +42,13 @@ Which one to pick depends on which side of the roofline you are on ([Performance
 
 ## The teaching example used in this series
 
+<!-- path:optional -->
+
 The later notes use one **teaching model**: an 8B dense model with 32 layers, 32 query heads, 8 KV heads and head dimension 128, the same assumed configuration as in the [KV cache](../../00-foundations/deep-dives/kv-cache-and-inference.en.md) and [Performance](../performance.en.md) notes; the GPU is still worked out by hand from the public H100 SXM5 specifications. What each note covers is in the reading order at the end.
 
 ## Timeline
+
+<!-- path:optional -->
 
 | Date | Work | In one line |
 | --- | --- | --- |
@@ -64,6 +72,8 @@ The later notes use one **teaching model**: an 8B dense model with 32 layers, 32
 | 2025-09 | [NVFP4 pretraining](https://arxiv.org/abs/2509.25149) | A 12B model on 10T tokens; self-reported loss and downstream accuracy comparable to an FP8 baseline |
 
 ## What is fairly settled, and what is still moving
+
+<!-- path:optional -->
 
 Each cell corresponds to a dated public record; the third column says what kind of result would change the assessment, not a prediction.
 

@@ -8,6 +8,8 @@ When a relevant document is missing, it may never have been ingested, its title 
 
 ## 1 · Ingestion: retain provenance {#ingestion}
 
+<!-- path:step -->
+
 Documents need IDs, revisions, sources, content times, arrival times, and access scope. Images also need processing metadata such as dimensions and processor version. Behavioral events need stable event IDs, request IDs, and occurrence times. Raw content and identity retention must follow permissions, purpose, and retention limits—not a “log everything” policy.
 
 | Situation | Required handling | Failure otherwise |
@@ -21,12 +23,16 @@ A versioned table can do much of this in a small project. A message queue does n
 
 ## 2 · Features: was this known at the time? {#point-in-time}
 
+<!-- path:step -->
+
 At 10:00 a user runs a search. To predict whether they'll click document X, the model looks up a user feature. When we replay the search later, the log contains two values for that feature. Which one should we use?
 
 | Feature value | Event time | Available to the model | Usable at 10:00? |
 | --- | --- | --- | --- |
 | 2 | 09:50 | 09:51 | Yes |
 | 3 | 09:58 | 10:02 | Not for another two minutes |
+
+<!-- path:result -->
 
 Going by event time (`event_at`) alone would give us 3. But the 09:58 event didn't reach the system until 10:02. **Replaying the 10:00 request should give us 2.** A fresh search at 10:03 would get 3.
 
@@ -57,6 +63,8 @@ This example assumes upstream deduplication and handles a single feature. Equal-
 
 ## 3 · Examples: logs are not labels {#labels}
 
+<!-- path:step -->
+
 Back to the 10:00 search. The user sees document X at 10:00 and clicks it at 10:04. If we predict a click within five minutes of display, that click supplies the **label**. It can't go into the **features** for the 10:00 prediction.
 
 What about the articles the user didn't click? Maybe they missed the result, disliked the title, already knew the answer, or found it irrelevant. Define negatives in terms of exposure, position, observation window, and task. An unshown candidate and an explicit rejection shouldn't silently become the same label.
@@ -72,6 +80,8 @@ Separate training, development, and test by appropriate sources, times, or query
 
 ## 4 · Models: build a diagnostic baseline {#training}
 
+<!-- path:step -->
+
 Check keyword retrieval before adding dense retrieval; their errors may differ. Screenshot queries can use an image–text encoder such as [SigLIP](../../03-multimodal-learning/siglip.en.md), but its image vectors do not belong in an arbitrary text embedding space. Retrieve candidates through compatible channels, then fuse or rerank explicitly.
 
 A retriever needs positive, negative, and false-negative checks. SFT for citation behavior needs chat-template, target-mask, and valid-token weighting checks. These are different supervision problems. For the retrieval side, see [dual encoders](../../04-search/dual-encoder.en.md).
@@ -79,6 +89,8 @@ A retriever needs positive, negative, and false-negative checks. SFT for citatio
 If training does not fit, account for weights, optimizer, activations, and transient memory before choosing [DDP / FSDP2 / ZeRO](../../06-systems/training-frameworks.en.md). Before scaling, compare loss and one update on a fixed batch; afterward, inspect sample duplication, denominators, and accumulation. A faster implementation of the wrong objective is not progress.
 
 ## 5 · Checkpoints: recovery and deployment differ {#checkpoint}
+
+<!-- path:step -->
 
 | Purpose | Save or associate | Acceptance test |
 | --- | --- | --- |
@@ -89,6 +101,8 @@ If training does not fit, account for weights, optimizer, activations, and trans
 A sharded training checkpoint may not load directly into a serving engine; an adapter also requires the correct base. Export, quantization, and merging create artifacts that need their own acceptance checks. Training-time scores do not validate the deployed artifact.
 
 ## 6 · Indexes: compatible dimensions are not enough {#index}
+
+<!-- path:step -->
 
 Old encoder A and new encoder B may both output 768 dimensions. That matches shape, not coordinate meaning. Encoding queries with B and searching document vectors from A may destroy the intended alignment.
 
@@ -112,6 +126,8 @@ This is a teaching manifest, not a registry's configuration format. Real identif
 Build the replacement index alongside the current one, check coverage, deletion, permissions, and retrieval quality, then switch read traffic. Roll back the compatible bundle together. Reverting only the query encoder may leave a broken combination.
 
 ## 7 · Evaluate components and the product {#evaluation}
+
+<!-- path:step -->
 
 Fix queries and candidate eligibility, then ask separately: was the relevant document ingested, retrieved, ranked well, and used correctly in the summary? A final answer score alone cannot locate the failing module.
 

@@ -6,6 +6,8 @@ A judge can sound expert and give detailed reasons while missing the failures th
 
 ## Prepare human comparisons before tuning prompts
 
+<!-- path:step -->
+
 Separate the uses of your data:
 
 | Split | Purpose |
@@ -20,6 +22,8 @@ These are roles, not mandatory proportions. Cross-validation can help with limit
 People disagree too. Label independently before discussing boundaries, and preserve pre-adjudication disagreement. Unclear requirements call for a better rubric.
 
 ## Try it: does a higher threshold improve everything?
+
+<!-- path:step -->
 
 <div data-judge-lab="calibration"><p>This interaction needs JavaScript. Higher thresholds can reduce erroneous approvals while blocking good answers; wider review bands reduce automatic coverage.</p></div>
 
@@ -37,13 +41,21 @@ Near-threshold cases can go to human review. That doesn't make them automaticall
 
 ## What a useful report includes
 
+<!-- path:step -->
+
 Treat human pass as the positive class. Accepting a human fail is a **false positive**; rejecting a human pass is a **false negative**.
 
 $$\text{coverage}=\frac{N_{\text{automatic pass/fail}}}{N_{\text{all attempts}}}.$$
 
 $$\text{error among approvals}=\frac{N_{\text{human fail, judge pass}}}{N_{\text{judge pass}}}.$$
 
-The second quantity asks how many approvals are actually wrong. It is not the false positive rate, whose denominator is all human-fail examples. Use clear names and denominators. Work it once at threshold 3.5: the judge approves 7 cases, 3 of which the human marked fail, so the error among approvals is $3/7\approx43\%$; the false positive rate, over all 6 human fails, is $3/6=50\%$. A zero denominator means N/A, not 0%.
+The second quantity asks how many approvals are actually wrong. It is not the false positive rate, whose denominator is all human-fail examples. Use clear names and denominators.
+
+<!-- path:result -->
+
+Work it once at threshold 3.5: the judge approves 7 cases, 3 of which the human marked fail, so the error among approvals is $3/7\approx43\%$; the false positive rate, over all 6 human fails, is $3/6=50\%$.
+
+A zero denominator means N/A, not 0%.
 
 | Report item | Why it matters |
 | --- | --- |
@@ -57,12 +69,16 @@ If 95 of 100 cases are passes, an always-pass judge achieves 95% accuracy while 
 
 ## Agreement, correlation, calibration, and stability
 
+<!-- path:step -->
+
 - **Agreement:** whether the judge and human give the same category for an item.
 - **Correlation:** whether rankings agree; high correlation doesn't imply correct item-level decisions.
 - **Calibration:** whether predictions interpreted as 0.8 pass probability actually pass about 80% of the time.
 - **Reliability / stability:** repeatability across runs or order changes; consistently wrong is still consistent.
 
 Cohen's kappa can supplement raw agreement but depends on class distribution and annotation assumptions. Weighted kappa may suit ordinal labels.
+
+<!-- path:result -->
 
 Using the 12 cases above: at threshold 3.5 the judge and the human agree on 7, so raw agreement is $p_o=7/12$; the judge approves 7/12 and the human passes 6/12, so chance agreement is $p_e=\tfrac{7}{12}\cdot\tfrac{6}{12}+\tfrac{5}{12}\cdot\tfrac{6}{12}=0.5$ and $\kappa=(7/12-0.5)/0.5\approx0.17$.
 
@@ -71,6 +87,8 @@ At threshold 4.0 they still agree on 7, the judge approves 5/12, $p_e$ is again 
 Without additional calibration, 4/5, token probability, and self-reported confidence are not correctness probabilities. Agreement among models is not automatically independent evidence.
 
 ## Can we trust a small improvement?
+
+<!-- path:step -->
 
 Compare A/B on the same tasks, retain per-task differences, and estimate uncertainty with methods such as paired bootstrap over independent task units; how paired comparisons and the exact test are computed is in [metric robustness](../metric-robustness.en.md#paired-comparison). Cluster multi-turn data by conversation. Twenty judgments of one question are not twenty independent questions.
 

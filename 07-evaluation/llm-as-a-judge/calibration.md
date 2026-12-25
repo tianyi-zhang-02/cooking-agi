@@ -6,6 +6,8 @@
 
 ## 先准备人工对照，不急着调 prompt
 
+<!-- path:step -->
+
 我会把样本分成几份，避免同一批数据既出题又验收：
 
 | 划分 | 用来做什么 |
@@ -20,6 +22,8 @@
 人工也会不一致。先独立标注，再讨论边界；保留原始分歧，不要只留讨论后的统一答案。关键条件没说清楚时，先修 rubric。
 
 ## 动手：阈值提高，所有东西都会更好吗？
+
+<!-- path:step -->
 
 <div data-judge-lab="calibration"><p>交互演示需要 JavaScript。提高阈值可能减少错误放行，也会误拦好答案；扩大人工复核范围会降低自动覆盖率。</p></div>
 
@@ -37,13 +41,21 @@
 
 ## 报告里至少要有这几项
 
+<!-- path:step -->
+
 把人工 pass 看作正类。judge 放过人工 fail，是 **false positive / 错误放行**；judge 拦住人工 pass，是 **false negative / 错误拦截**。
 
 $$\text{coverage}=\frac{N_{\text{自动给出 pass/fail}}}{N_{\text{全部尝试}}}.$$
 
 $$\text{错误放行占比}=\frac{N_{\text{人工 fail，judge pass}}}{N_{\text{judge pass}}}.$$
 
-第二个量回答「放过去的里面，多少其实不合格」。它不是以全部人工 fail 为分母的 false positive rate。用哪个都可以，但名称和分母要对上。拿阈值 3.5 算一次：judge 放行 7 条，其中 3 条人工判 fail，错误放行占比是 $3/7\approx43\%$；以全部 6 条人工 fail 为分母的 false positive rate 则是 $3/6=50\%$。分母为 0 就显示 N/A，不是 0%。
+第二个量回答「放过去的里面，多少其实不合格」。它不是以全部人工 fail 为分母的 false positive rate。用哪个都可以，但名称和分母要对上。
+
+<!-- path:result -->
+
+拿阈值 3.5 算一次：judge 放行 7 条，其中 3 条人工判 fail，错误放行占比是 $3/7\approx43\%$；以全部 6 条人工 fail 为分母的 false positive rate 则是 $3/6=50\%$。
+
+分母为 0 就显示 N/A，不是 0%。
 
 | 报告项 | 为什么要看 |
 | --- | --- |
@@ -57,12 +69,16 @@ $$\text{错误放行占比}=\frac{N_{\text{人工 fail，judge pass}}}{N_{\text{
 
 ## 一致、相关、校准，各在说什么
 
+<!-- path:step -->
+
 - **Agreement**：同一条样本上，judge 和人是否给出相同类别。
 - **Correlation**：候选或系统的相对排序是否接近；相关高不意味着每条都判断对。
 - **Calibration**：当你把输出解释成「通过概率 0.8」时，类似预测是否真的约有 80% 通过。
 - **Reliability / stability**：重复评估、换顺序后是否稳定；稳定犯错也属于稳定。
 
 Cohen's kappa 可以补充原始一致率，但受类别分布和标注假设影响；有序类别（ordinal）可考虑加权 kappa。
+
+<!-- path:result -->
 
 拿上面 12 条算一次：阈值 3.5 时 judge 和人一致 7 条，原始一致率 $p_o=7/12$；judge 放行 7/12，人工判 pass 6/12，偶然一致率 $p_e=\tfrac{7}{12}\cdot\tfrac{6}{12}+\tfrac{5}{12}\cdot\tfrac{6}{12}=0.5$，所以 $\kappa=(7/12-0.5)/0.5\approx0.17$。
 
@@ -71,6 +87,8 @@ Cohen's kappa 可以补充原始一致率，但受类别分布和标注假设影
 除非做过额外概率校准，不要把 4/5、softmax token probability 或 judge 自报 confidence 直接当成正确率。也别把多模型投票一致当作独立证据的数量。
 
 ## 提升只有一点点，能信吗？
+
+<!-- path:step -->
 
 同一组任务比较 A/B，保留逐任务配对差值，再按独立任务做 paired bootstrap 等不确定性估计；配对比较和精确检验怎样算，见[指标稳健性](../metric-robustness.md#paired-comparison)。多轮对话按 conversation 聚类，同一题重复问 judge 20 次不能算 20 道独立题。
 

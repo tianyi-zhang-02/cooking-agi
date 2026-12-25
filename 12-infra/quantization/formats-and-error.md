@@ -12,6 +12,8 @@ FP16、BF16 的位数和舍入见[精度与显存](../../00-foundations/deep-div
 
 ## 一个实数怎样存成整数：scale 和 zero-point
 
+<!-- path:step -->
+
 把实数 $x$ 存成 $b$ 位整数 $q$，最常用的是仿射映射：
 
 $$
@@ -31,6 +33,8 @@ $s$ 是 scale，也就是相邻两个格子之间的步长；$z$ 是 zero-point�
 
 ## 手算 8 个权重：分组能省下多少误差
 
+<!-- path:step -->
+
 教学权重 $w=[0.12,\ -0.53,\ 0.88,\ -0.07,\ 0.31,\ 1.40,\ -0.95,\ 0.02]$，对称 INT4。
 
 - **per-tensor**：8 个数共用一个 scale，$s=1.40/7=0.2$。
@@ -47,7 +51,11 @@ $s$ 是 scale，也就是相邻两个格子之间的步长；$z$ 是 zero-point�
 | −0.95 | −5 | −1.0 | −5 | −1.0 |
 | 0.02 | 0 | 0 | 0 | 0 |
 
-per-tensor 的 MSE 是 0.0042，和 $s^2/12=0.0033$ 同一量级；分组以后降到 0.00186。代价是多存一个 scale：真实做法里组长常取 128，每组一个 16 位 scale，每个权重平均多 $16/128=0.125$ 位。
+<!-- path:result -->
+
+per-tensor 的 MSE 是 0.0042，和 $s^2/12=0.0033$ 同一量级；分组以后降到 0.00186。
+
+代价是多存一个 scale：真实做法里组长常取 128，每组一个 16 位 scale，每个权重平均多 $16/128=0.125$ 位。
 
 ### 换进一个离群值
 
@@ -61,6 +69,8 @@ per-tensor 的 MSE 是 0.0042，和 $s^2/12=0.0033$ 同一量级；分组以后�
 所以同一个模型，权重往往压到 4 位还行，激活压到 8 位就可能出问题。下一篇的 SmoothQuant 和 AWQ 都利用了“离群值固定在少数通道”这一点。
 
 ## 粒度：谁和谁共用一个 scale
+
+<!-- path:step -->
 
 一个线性层 $Y=XW$，$X$ 是 $T\times C_i$（$T$ 个 token，$C_i$ 个输入通道），$W$ 是 $C_i\times C_o$。
 
@@ -81,6 +91,8 @@ $$
 $\bar X$、$\bar W$ 是整数码值，$\Delta_X$ 是每个 token 一个的 scale，$\Delta_W$ 是每个输出通道一个的 scale。沿内侧维度 $C_i$ 分组，scale 在点积求和的中途就变了，Tensor Core 的整数累加里插不进去：要么像 [GPTQ](https://arxiv.org/abs/2210.17323) 的 kernel 那样，读权重时就地反量化（dequantize）成 FP16 再乘，要么由硬件在 MMA 指令里直接乘块 scale。后一种在 Blackwell 上有了：[PTX ISA 9.4](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) 里，数据中心 Blackwell（sm_100a）的 `tcgen05.mma`（§9.7.18.10.7）和 RTX Blackwell（sm_120a）的 `mma.sync`（§9.7.16.3）都有块缩放版本，先算 $(A\cdot \text{scale}_A)(B\cdot\text{scale}_B)$ 再加到累加值上；MX 格式用 UE8M0 scale，NVFP4 用 UE4M3 scale。
 
 ## 浮点格式：格子按比例排
+
+<!-- path:step -->
 
 INT 的格子等距，FP 的格子在每个 2 的幂区间里等分，越靠近 0 越密。8 位浮点有两种（[Micikevicius 等，2022-09](https://arxiv.org/abs/2209.05433)；数值取自 [OCP MX 规范 v1.0](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf) 表 2，该表转载自 OCP FP8 规范）：
 
@@ -105,11 +117,17 @@ E4M3 不表示无穷大，NaN 只占一个尾数编码，省下的编码用来�
 | 1.7 | 63.47 → 64 → 1.714 | 0.84% | 18 → 1.701 | 0.05% |
 | 12.0 | 448 → 448 → 12.0 | 0 | 127 → 12.0 | 0 |
 
-靠近最大值的地方 INT8 更准，远小于最大值的地方 FP8 更准。Qualcomm AI Research 的 [van Baalen 等（2023-03）](https://arxiv.org/abs/2303.17951)总结为“all about the outliers”：分布里有明显离群值时 FP8 误差更小，分布规整时 INT8 更准。他们对专用硬件的估算中，约 50%–180% 指的是 FP8 乘加单元相对 INT8 **多出的门数成本**，不能理解为吞吐或效率下降超过 100%。具体地，图 3 用 INT8 的 27 位定点累加器作比较，FP8 E4 搭配 FP16、FP32 累加器分别多用 53%、183% 的门；门数只是面积和功耗的一阶近似，不是某款 GPU 的实测速度。作者据此认为端侧推理不值得为 FP8 专门做一套实现。数据中心 GPU 上怎么选，还要看 Tensor Core 支持什么，见下文的硬件一节。
+<!-- path:result -->
+
+靠近最大值的地方 INT8 更准，远小于最大值的地方 FP8 更准。
+
+Qualcomm AI Research 的 [van Baalen 等（2023-03）](https://arxiv.org/abs/2303.17951)总结为“all about the outliers”：分布里有明显离群值时 FP8 误差更小，分布规整时 INT8 更准。他们对专用硬件的估算中，约 50%–180% 指的是 FP8 乘加单元相对 INT8 **多出的门数成本**，不能理解为吞吐或效率下降超过 100%。具体地，图 3 用 INT8 的 27 位定点累加器作比较，FP8 E4 搭配 FP16、FP32 累加器分别多用 53%、183% 的门；门数只是面积和功耗的一阶近似，不是某款 GPU 的实测速度。作者据此认为端侧推理不值得为 FP8 专门做一套实现。数据中心 GPU 上怎么选，还要看 Tensor Core 支持什么，见下文的硬件一节。
 
 同叫 FP8，位模式也不一定一样。AMD 的 [HIP 7.16 文档](https://rocm.docs.amd.com/projects/HIP/en/latest/reference/fp8_numbers.html)写明，CDNA 3（MI300 系列）硬件支持 FNUZ 变体，CDNA 4（MI350 系列）支持 OCP 变体。按 [ONNX float8 说明](https://onnx.ai/onnx/technical/float8.html)的定义，E4M3FNUZ 的指数偏置是 8（OCP 是 7），没有无穷大和负零，NaN 占用负零的位模式，所以全 1 的 `S.1111.111` 也是普通数。由这个定义推出最大值是 $1.875\times2^{15-8}=240$（ONNX 表里只给位模式），OCP 的 E4M3 是 448。对于 OCP E4M3FN 中的有限非零数，同一位模式按 FNUZ 读时数值正好减半，因此将 scale 乘 2 可以保持读回值。但特殊编码必须单独转换：OCP 的负零会被 FNUZ 读成 NaN，应映射到正零；OCP 的 NaN 位模式会被 FNUZ 读成普通的 $\pm240$，也要映射到目标 NaN。scale 乘 2 并不是适用于全部位模式的直接转换规则（以上按位定义推算）。
 
 ## 只剩 4 位时为什么要块缩放：MXFP4 与 NVFP4
+
+<!-- path:step -->
 
 元素只剩 4 位时，E2M1 只能表示 0、0.5、1、1.5、2、3、4、6 及其负数，一个张量一个 scale 是不够的，必须小块各自缩放（block scaling）。
 
@@ -131,6 +149,8 @@ MX 两行出自 OCP MX 规范 v1.0 的表 1（同一张表还有 MXFP6 和 MXINT
 
 ## 哪代硬件能直接算哪种格式
 
+<!-- path:optional -->
+
 一种格式省显存，不等于它算得快：Tensor Core 不支持，就只能先反量化成 16 位再算。截至 2026 年 10 月，[CUDA 编程指南](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html)的 Tensor Core 输入类型表（页面 2026-09-10 更新）里，8 位及以下的部分是这样的；GPU 和 compute capability 的对应取自 [CUDA GPU 列表](https://developer.nvidia.com/cuda-gpus)：
 
 | Compute capability | 例子 | 8 位及以下的 Tensor Core 输入 |
@@ -145,6 +165,8 @@ MX 两行出自 OCP MX 规范 v1.0 的表 1（同一张表还有 MXFP6 和 MXINT
 表里有，也不代表够快。截至 2026 年 10 月，NVIDIA 的 [HGX 页面](https://www.nvidia.com/en-us/data-center/hgx/)（8 卡整机，标的是稀疏口径，dense 减半）上，HGX B300 的 INT8 是 3 POPS，FP8 是 72 PFLOPS；HGX B200 的 INT8 和 FP8 都是 72。同一台 B300 上 INT8 只有 FP8 的 1/24，所以在 B300 上 INT8 W8A8 已经不是加速路线，8 位计算应该走 FP8。各代吞吐的对比见 [NVIDIA 各代 GPU](../nvidia-generations.md)。AMD 这边，ROCm 10.1 文档的[精度支持页](https://rocm.docs.amd.com/en/latest/reference/precision-support.html)（截至 2026 年 10 月）列出：CDNA 3（MI300 系列）的矩阵核心支持 INT8 和 FP8，FP8 只有 FNUZ 变体；CDNA 4（MI350 系列）支持 INT8 和 OCP 的 FP8、FP6、FP4。[MI350 架构页](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html)还列出 MXFP8、MXFP6、MXFP4，峰值表里 INT8 和 FP8 同速。硬件不支持某种格式时，引擎往往退回只压权重，第 3 篇有 vLLM 的例子。
 
 ## 自己算一遍
+
+<!-- path:optional -->
 
 ```python
 def quantize_sym(values, bits=4):
@@ -196,6 +218,8 @@ assert quantize_asym([0.0, 0.0]) == (1.0, 0, [0, 0], [0.0, 0.0])
 把 `bits` 改成 8，或者把组长改成 2，看 MSE 怎样变。Python 的 `round` 是就近取偶，和多数硬件的默认舍入一致。
 
 ## 这些格子说明不了什么
+
+<!-- path:optional -->
 
 | 先试什么 | 应该看到什么 | 不能据此推出什么 |
 | --- | --- | --- |

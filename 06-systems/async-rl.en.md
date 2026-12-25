@@ -14,6 +14,8 @@ The version traces and queue numbers below are hypothetical; this note does not 
 
 ## Four meanings of async {#levels}
 
+<!-- path:step -->
+
 | Meaning | Work that may overlap | Does not automatically imply |
 | --- | --- | --- |
 | Async HTTP / API | Client handles other requests while awaiting results | Learner overlaps rollout |
@@ -26,6 +28,8 @@ An `async_engine=true` setting alone does not establish an async RL loop. Inspec
 For example, a client might send four requests concurrently and receive results asynchronously, yet wait for all four before training and generate nothing during training. Requests overlap, but rollout and learning do not. The rest of this note concerns the final row: other rollouts keep progressing while the learner updates parameters.
 
 ## A version trace makes age visible {#trace}
+
+<!-- path:step -->
 
 ### Follow one slow task
 
@@ -52,6 +56,8 @@ Another option is to pause A and resume it with new weights. That is the partial
 Even if B passes the age check at second 65, it cannot train under a full-group objective while another group member is missing. Task completion, groups, masks, duplicates, rewards and consumption rules must all meet the training entry requirements. Integer age also does not uniquely determine distribution drift: one large update may differ more than several small ones.
 
 ## Queues affect throughput and data selection {#queue}
+
+<!-- path:step -->
 
 ### Faster generation can simply mean a longer queue
 
@@ -85,7 +91,11 @@ Importance ratios address differences in the probabilities policies assign to ac
 
 ## Distinguish behavior, old and current {#objective}
 
+<!-- path:step -->
+
 ### Start with the probability of one token
+
+<!-- path:result -->
 
 For exactly the same context, suppose a token had probability 0.2 during generation and probability 0.3 under the current training policy. The current-to-behavior ratio is `0.3 / 0.2 = 1.5`.
 
@@ -132,6 +142,8 @@ If sampling assigns zero probability to actions the target distribution still al
 
 ## Where AReaL fits, and how limits differ {#frameworks}
 
+<!-- path:optional -->
+
 AReaL separates generation and training so they can overlap. It must also control how far data may lag and how training uses those data. The original [systems paper, first released in 2025](https://arxiv.org/abs/2505.24298), considers both scheduling and objective changes. The examples explain why these belong together: async calls let tasks progress, age controls determine which data remain, and the objective determines how those data affect updates.
 
 Use the comparison below when reading an implementation. These settings all concern staleness, but their units and enforcement points differ.
@@ -154,6 +166,8 @@ The NeMo RL row describes its legacy async path, not the beta Single-Controller 
 A [2026 follow-up report](https://arxiv.org/abs/2607.01120) proposes an agent-oriented online-learning architecture, including trajectory protocols, a data proxy and update control. This later design discussion, the original paper and the current repository answer different questions. A speedup reported in one paper is not a guarantee for every current model and configuration.
 
 ## Changing weights midway through an answer {#partial-rollout}
+
+<!-- path:step -->
 
 ### Keeping an answer's prefix does not change which model generated it
 
@@ -178,6 +192,8 @@ Pause, transfer and resume are control operations. Also check that content, posi
 
 ## Evidence for useful acceleration {#evaluation}
 
+<!-- path:step -->
+
 ### Measure speed, usable data and learning together
 
 | Comparison | Record together |
@@ -192,6 +208,8 @@ Consider a hypothetical count before drawing any conclusion about model quality.
 ### An ideal bound is not a measured speedup
 
 Let $T_R$ be the generation time to prepare one eligible batch and $T_L$ the time to train on such a batch. With fixed stage allocations, constant batch times, and no fill/drain or communication overhead, an ideal pipeline period is limited by $\max(T_R,T_L)$, versus $T_R+T_L$ for serial execution.
+
+<!-- path:result -->
 
 Suppose the stages take 60 and 25 seconds. Serial processing takes 85 seconds per batch. With separate stage resources and overlap, the first batch still traverses both stages, but steady-state completion can reach one batch every 60 seconds: an ideal throughput improvement of about `85 / 60 = 1.42` times.
 

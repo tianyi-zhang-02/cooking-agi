@@ -8,6 +8,8 @@ NeMo RL 把这些步骤组织起来，并让不同机器上的组件配合执行
 
 ## 先沿标准 GRPO 跑一圈 {#one-update}
 
+<!-- path:step -->
+
 假设两道题，每道生成四个回答。为便于追踪，给它们编号 `q1/a1` 到 `q2/a4`，全部由 v10 生成。下面这些编号是教学示例，不是框架规定的字段名。
 
 ```mermaid
@@ -23,13 +25,13 @@ flowchart TD
 
 第一轮使用 v10；同步成功以后，下一轮由 v11 继续。下面逐步看各组件交接了什么，尤其是图中没有展开的对数概率（logprob）和运行状态。
 
-### 第一步：把 recipe 变成实际对象
+### 1. 把 recipe 变成实际对象 {#recipe-to-objects}
 
 这里的 recipe 是组织一次实验的配置。[`run_grpo.py`](https://github.com/NVIDIA-NeMo/RL/blob/1c4020163a5523be4365de7fdeaa411770ecc589/examples/run_grpo.py)加载配置，初始化 Ray、分词器与数据，再调用 setup 创建策略、生成、损失计算和检查点等组件。
 
 先记下训练后端（backend）、生成后端、是否同卡部署、数据面开关，以及选择了哪条异步路径。以后读到某项限制，就能判断它是否适用于自己的配置。例如 Single Controller 和旧版 async GRPO 走的是不同路径，不能用前者的选项解释后者。
 
-### 第二步：把回答变成可训练的数据
+### 2. 把回答变成可训练的数据 {#answers-to-records}
 
 文本先被转成 token ID，生成引擎再执行前向计算与采样。这段采样过程（rollout）还可能包含工具调用和环境返回。训练需要的不只是最终答案：还要知道哪些 token 是模型动作、哪些是工具输出，生成时的概率是多少，以及回答是否完整结束。
 
@@ -39,7 +41,7 @@ flowchart TD
 
 多轮交互记录还要转换成训练序列。工具返回（tool observation）可以进入上下文，但通常不应被当作策略采样的动作，计入策略损失。序列长度对得上还不够，掩码也必须选中正确的位置。
 
-### 第三步：把目标变成梯度
+### 3. 把目标变成梯度 {#objective-to-gradients}
 
 [标准主循环](https://github.com/NVIDIA-NeMo/RL/blob/1c4020163a5523be4365de7fdeaa411770ecc589/nemo_rl/algorithms/grpo.py#L3466)安排目标所需的对数概率、参考策略（reference）与优势（advantage）计算，再进入 `prepare_for_training` 和 `policy.train`。
 
@@ -58,13 +60,15 @@ flowchart TD
 
 这也是为什么不能在训练完成后，把旧样本上的版本号一并改成 v11：它记录的是样本怎么来的，不是当前服务的是哪个模型。
 
-### 第四步：发布权重，不是只改一个版本号
+### 4. 发布权重，不是只改一个版本号 {#publish-weights}
 
 参数更新成功以后，生成端仍可能持有 v10。同步权重时，要处理张量布局、分片、传输完成条件和缓存。若训练采用四路张量并行（TP=4），生成采用两路（TP=2），两边的分片方式不同；训练端 rank 0 持有的权重块，并不就是生成端 rank 0 所需的全部内容。
 
 先看 [`WeightSynchronizer` 工厂](https://github.com/NVIDIA-NeMo/RL/blob/1c4020163a5523be4365de7fdeaa411770ecc589/nemo_rl/weight_sync/factory.py#L79)，再读它选择的具体传输实现。新权重到齐后，旧 KV 不一定还能用；尚未完成的请求怎样跨版本继续，要看这条运行路径的处理约定。
 
 ## 一次更新经过哪些组件？ {#flows}
+
+<!-- path:step -->
 
 | 职责 | 阅读入口 | 读源码时留意什么 |
 | --- | --- | --- |
@@ -81,6 +85,8 @@ flowchart TD
 
 ## 回到源码入口：先选对运行路径 {#paths}
 
+<!-- path:step -->
+
 前面的例子按标准同步路径理解。实际实验配置可能选择另一条路；只搜到一个叫 `train` 的函数，还不能说明当前配置会执行它。
 
 | 运行方式 | 从哪里进入 | 样本怎样交给训练端 |
@@ -96,6 +102,8 @@ TQ 指 TransferQueue，这里的作用是搬运和管理训练样本。**用了 
 
 ## 训练和生成后端，可以怎样组合？ {#compatibility}
 
+<!-- path:optional -->
+
 下面列出所读快照中的几项限制，不代表所有受支持的组合，后续版本也可能变化。这里的 refit 指把更新后的权重装入生成后端。
 
 | 想配置什么 | 该快照中的约束 | 源码依据 |
@@ -108,6 +116,8 @@ TQ 指 TransferQueue，这里的作用是搬运和管理训练样本。**用了 
 这里的 checkpoint-engine 用于运行时权重传输，不等于把训练状态持久化保存为检查点。某个后端能加载模型，也不代表它与特定异步路径、精度和恢复功能已经全部兼容。
 
 ## 一组样本，什么时候才算用完了？ {#lifecycle}
+
+<!-- path:optional -->
 
 Single Controller 的复杂之处不只在“开两个协程”。阅读 [`_train_pump`](https://github.com/NVIDIA-NeMo/RL/blob/1c4020163a5523be4365de7fdeaa411770ecc589/nemo_rl/algorithms/single_controller.py#L2965)时，带着下面的问题追每组数据：
 
@@ -123,6 +133,8 @@ Single Controller 的复杂之处不只在“开两个协程”。阅读 [`_trai
 举个反例：模型已更新到 v11，但恢复时把消费位置退回 v10 之前，可能重复训练已经用过的组；反过来，消费位置已经前进，模型却恢复到旧参数，就可能漏掉一次更新。仅保存权重不够。具体恢复项见 [SC guide](https://github.com/NVIDIA-NeMo/RL/blob/1c4020163a5523be4365de7fdeaa411770ecc589/docs/guides/single-controller.md)，一般检查方法见[训练稳定性](training-stability.md#recovery)。
 
 ## 动手跟踪一条样本 {#exercise}
+
+<!-- path:step -->
 
 先选标准同步路径，用事件表跟踪 `q1/a1`：问题编号、生成版本、有效动作位置、奖励、进入训练的时刻、优化器更新步数、下一次生成可用的版本。然后只改变一个条件：第四个回答超时、一个工作进程未完成权重更新，或者一次检查点保存被中断。
 
