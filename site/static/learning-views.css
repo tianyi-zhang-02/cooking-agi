@@ -34,7 +34,7 @@
   border-color: var(--lv-accent); color: var(--lv-accent);
 }
 .learning-views .mini-tokens span:nth-child(4) { background: var(--lv-soft); }
-.learning-views .cache-preview .plot-guide { align-items: start; font-size: calc(15px * var(--text-scale, 1)); }
+.learning-views .cache-preview .cache-note { margin-top: 12px; line-height: 1.7; font-size: calc(15px * var(--text-scale, 1)); }
 .learning-views .arrow { color: var(--muted); }
 .learning-views .explanation { display: flex; gap: 16px; padding: 19px 0; border-top: 1px solid var(--rule); }
 .learning-views .number { font-size: 12px; color: var(--muted); padding-top: 4px; font-variant-numeric: tabular-nums; }

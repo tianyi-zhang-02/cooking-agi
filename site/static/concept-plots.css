@@ -79,19 +79,7 @@
 .concept-plot .plot-choices button[aria-pressed=true] { color: var(--plot-blue); background: color-mix(in srgb, currentColor 11%, transparent); }
 .concept-plot .plot-choices button:focus-visible { outline: 2px solid var(--plot-blue); outline-offset: 1px; }
 .concept-plot .plot-readout { margin-top: 12px; text-align: start; line-height: 1.65; color: var(--plot-soft); }
-:is(.concept-plot, .cache-preview) .plot-guide {
-  display: flex; align-items: center; gap: clamp(10px, 2.5cqi, 18px);
-  color: var(--plot-ink, var(--ink)); font-size: 15px; line-height: 1.7; text-wrap: pretty;
-}
-.plot-guide .plot-portrait {
-  flex: none; width: clamp(48px, 14cqi, 62px); aspect-ratio: 1; border-radius: 50%;
-  background: url(plot-pins.webp) no-repeat 0 0 / 333.913% 222.695%;
-}
-.plot-guide .plot-puffer { background-position: 49.8% 5.3%; }
-.plot-guide .plot-octopus { background-position: 96.1% 5.3%; }
-.plot-guide .plot-otter { background-position: 3.5% 93.5%; }
-.plot-guide .plot-ray { background-position: 49.8% 93.5%; }
-.plot-guide .plot-storage { margin-top: 4px; color: var(--plot-soft); font-size: 14px; }
+.concept-plot .plot-storage { margin-top: 4px; color: var(--plot-soft); font-size: 14px; }
 .concept-plot .plot-number { color: var(--plot-ink); font-weight: 550; white-space: nowrap; }
 .concept-plot .plot-blue { color: var(--plot-blue); }
 .concept-plot .plot-teal { color: var(--plot-teal); }
@@ -159,7 +147,6 @@
 }
 .concept-plot .plot-slot-row > .plot-cut { border: 1px dashed currentColor; background: none; }
 @container (max-width: 380px) {
-  .concept-plot .plot-guide { font-size: 14px; }
   .concept-plot .plot-mix { font-size: 13px; column-gap: 8px; }
   .concept-plot .plot-share { flex-direction: column-reverse; gap: 4px; align-items: stretch; text-align: end; }
   .concept-plot .plot-share .plot-track { flex: none; height: 5px; }

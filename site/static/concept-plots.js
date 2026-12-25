@@ -11,13 +11,6 @@
   }
   const box = (style, ...children) => element('div', style, ...children);
   const label = (style, text) => element('span', style, text);
-  function guide(pose, name, ...message) {
-    const portrait = label('plot-portrait ' + pose, '');
-    portrait.setAttribute('role', 'img');
-    portrait.setAttribute('aria-label', name);
-    portrait.title = name;
-    return box('plot-readout plot-guide', portrait, box('', ...message));
-  }
   function wires(edges) {
     const namespace = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(namespace, 'svg');
@@ -51,7 +44,7 @@
       : groups === 2
         ? say('看 Q1 和 Q4，连的是同一对 K/V。8 个头分成两组，缓存里只存两对。', 'Trace Q1 and Q4 to the same K/V pair. Two groups of four heads need just two pairs.')
         : say('八条线都连到了 KV1。省下的是七对 K/V，查询头还是 8 个。', 'All eight lines lead to KV1. We saved seven K/V pairs and kept all eight query heads.');
-    return [top, wires(edges), bottom, guide('plot-octopus', say('八爪领航员', 'Octopus'), hint, box('plot-storage', ...storage))];
+    return [top, wires(edges), bottom, box('plot-readout', hint, box('plot-storage', ...storage))];
   }
 
   function attentionRow(mode) {
@@ -78,18 +71,15 @@
         label('', vector(value)), label('plot-number', vector(scaled)));
     });
     const result = box('plot-mix-result', label('', say('加起来', 'Sum')), label('plot-number', vector(output)));
-    // the pufferfish sits only beside the score-0 case (it can still peek); the other cases read as plain text
-    if (mode === 'zero') {
-      return [grid, result, guide('plot-puffer', say('蒙眼河豚', 'Pufferfish'), say('我还能偷看！0 分也有一份，因为 e⁰ = 1。「睡觉」拿到 1 / (3 + 1 + 1) = 20%。换成 −∞ 才能遮住它。',
-        'I can still peek! Since e⁰ = 1, “naps” gets 1 / (3 + 1 + 1) = 20%. Use −∞ to block it.'))];
-    }
     const explanation = {
       A: say('「睡觉」被遮住了。拿掉遮罩，它会分走多少权重？',
         '“Naps” is masked. How much weight would it get without the mask?'),
       B: say('「爱」还是 [0, 4]。这次它占了 75%，所以第二个数从 1 变成了 3。',
         '“Love” still contributes [0, 4] before weighting. Now it gets 75%, so the second number goes from 1 to 3.'),
       open: say('不遮住时，「睡觉」拿走了一半权重。把它的分数改成 0 试试？',
-        'Without the mask, “naps” takes half the weight. What if we set its score to zero?')
+        'Without the mask, “naps” takes half the weight. What if we set its score to zero?'),
+      zero: say('0 分也有一份：因为 e⁰ = 1，「睡觉」拿到 1 / (3 + 1 + 1) = 20%。换成 −∞ 才能遮住它。',
+        'A score of zero still gets a share: since e⁰ = 1, “naps” gets 1 / (3 + 1 + 1) = 20%. Only −∞ blocks it.')
     }[mode];
     return [grid, result, box('plot-readout', explanation)];
   }
@@ -127,7 +117,7 @@
       merged: say('第三项的值是 0，权重却占了一半。分子没变，分母从 1 变成了 2，结果就减半了。',
         'The third value is zero, but it gets half the weight. The numerator stays the same and the denominator doubles, cutting the output in half.')
     };
-    return [grid, result, guide('plot-ray', say('闪电鳐', 'Lightning ray'), hint[stage])];
+    return [grid, result, box('plot-readout', hint[stage])];
   }
 
   function norm(method) {
@@ -214,7 +204,7 @@
     const hint = overflow ? say('专家 1 还有空位，但路由选的是专家 0。', 'Expert 1 has room, but the router chose expert 0.')
       : first === 4 ? say('换两个 token 的去向，原来的 8 个槽位就够了。', 'Routing two tokens differently makes the original eight slots enough.')
         : say('去向没变。给两边各加两个槽位，专家 1 这边就空了四个。', 'Same routing. Giving both experts two extra slots leaves four empty on expert 1.');
-    return [grid, guide('plot-octopus', say('八爪领航员', 'Octopus'), result + ' ' + hint)];
+    return [grid, box('plot-readout', result + ' ' + hint)];
   }
 
   const plots = {

@@ -11,7 +11,8 @@ async function checkInferenceGuides(page, suffix) {
   const cached = preview.locator('.mini-tokens span');
   const feed = preview.locator('#kv-feed-token');
   await feed.waitFor();
-  assert.ok(await preview.getByRole('img', {name: english ? 'Sea otter' : '藏贝海獭'}).isVisible());
+  assert.equal(await page.locator('.plot-portrait').count(), 0);
+  assert.match(await preview.locator('#kv-preview-line').textContent(), english ? /^Not yet\./ : /^还没有。/);
   assert.deepEqual(await cached.allTextContents(), ['A', 'B', 'C']);
   assert.equal(await preview.locator('.mini-new').textContent(), 'D');
   await feed.click();
@@ -22,7 +23,6 @@ async function checkInferenceGuides(page, suffix) {
   assert.deepEqual(await cached.allTextContents(), ['A', 'B', 'C']);
   await page.locator('#kv-try-lab').click();
   assert.equal(await page.locator('#kv-current-input').textContent(), 'D');
-  assert.equal(await page.locator('#kv-lab .plot-guide').count(), 0);
 
   await page.goto(url('00-foundations/deep-dives/attention-kernels', suffix) + '#sketch-rescale');
   const flash = page.locator('#sketch-rescale');
@@ -30,7 +30,7 @@ async function checkInferenceGuides(page, suffix) {
   const shares = flash.locator('.plot-share .plot-number');
   const result = flash.locator('.plot-mix-result .plot-number');
   await result.waitFor();
-  assert.ok(await flash.getByRole('img', {name: english ? 'Lightning ray' : '闪电鳐'}).isVisible());
+  assert.equal(await flash.locator('.plot-portrait').count(), 0);
   assert.equal(await result.textContent(), '25 ÷ 1.5 ≈ 16.67');
   await stages.nth(1).click();
   assert.equal(await result.textContent(), '(50/3) ÷ 1 ≈ 16.67');
@@ -61,14 +61,14 @@ async function checkHeads(page, suffix) {
   await row.getByRole('button', {name: english ? /Score 0/ : /设为 0/}).click();
   assert.deepEqual(await weights.allTextContents(), ['60%', '20%', '20%']);
   assert.equal(await result.innerText(), '[2, 1.6]');
-  assert.ok(await row.getByRole('img', {name: english ? 'Pufferfish' : '蒙眼河豚'}).isVisible());
-  assert.match(await row.locator('.plot-guide').innerText(), /e⁰ = 1.*20%.*−∞/);
+  assert.match(await row.locator('.plot-readout').innerText(), /e⁰ = 1.*20%.*−∞/);
+  assert.equal(await row.locator('.plot-portrait').count(), 0);
   assert.ok(await row.evaluate(node => node.scrollWidth <= node.clientWidth));
   await row.getByRole('button', {name: english ? 'Head A' : '头 A', exact: true}).click();
   assert.equal(await result.innerText(), '[1.5, 1]');
   const figure = page.locator('#sketch-heads');
   await figure.waitFor();
-  assert.ok(await figure.getByRole('img', {name: english ? 'Octopus' : '八爪领航员'}).isVisible());
+  assert.equal(await figure.locator('.plot-portrait').count(), 0);
   assert.equal(await figure.locator('.plot-wires path').count(), 8);
   for (const [method, count] of [['MHA', 8], ['GQA', 2], ['MQA', 1]]) {
     await figure.getByRole('button', {name: method, exact: true}).click();
