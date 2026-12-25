@@ -10,6 +10,8 @@
 
 ## 一个回路，三个零件
 
+<!-- path:step -->
+
 生成、验证、训练。[STaR](https://arxiv.org/abs/2203.14465)（Zelikman 等，2022）是最常被引用的版本：模型先写推理过程和答案，只留下答对的，在这些样本上微调，再进入下一轮。按本系列的写代码例子改写，结构对应 STaR 的 Algorithm 1：
 
 ```text
@@ -35,6 +37,8 @@ STaR 报告的结果：GPT-J 在 CommonsenseQA dev 上 72.5%，直接微调是 6
 
 ## ReST-EM：把“筛选再微调”写成 EM
 
+<!-- path:step -->
+
 Google DeepMind 的 [ReST-EM](https://arxiv.org/abs/2312.06585)（Singh 等，2023-12）把同一个回路写成 RL 里的 EM。奖励 $r$ 非负，M 步是：
 
 $$
@@ -47,11 +51,15 @@ $$
 
 ## 没有标准答案时，让模型给自己打分
 
+<!-- path:step -->
+
 Meta 与 NYU 的 [Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020)（Yuan 等，2024-01）把验证器也换成模型自己：Llama 2 70B 用 LLM-as-a-Judge 的方式给自己的回答打分，组成偏好对，再做迭代 DPO；论文报告打分能力也随之提高。AlpacaEval 2.0 上对 GPT-4 Turbo 的胜率三轮依次为 9.94%、15.38%、20.44%（Table 1）。论文自己列出的限制是：只在一种设置下跑了 3 轮；输出越来越长；没有研究 reward hacking；并且认为这种效果在真实场景里“可能会饱和”。
 
 更早的 [Huang 等（2023）](https://arxiv.org/abs/2310.01798)测了另一种“自己判自己”：没有外部反馈时，模型常常改不对自己的推理，有时还会改得更差。
 
 ## 题目也自己出：Absolute Zero 与 R-Zero
+
+<!-- path:step -->
 
 [Absolute Zero](https://arxiv.org/abs/2505.03335)（Zhao 等，2025-05）让同一个模型先出题，再解题。读公式时，顺着一道题走一遍：
 
@@ -90,6 +98,8 @@ $\bar r_{\rm solve}$ 是解题者对同一道题做 $G$ 次 Monte Carlo 尝试�
 
 ## 验证器给的上限：generation–verification gap
 
+<!-- path:step -->
+
 [Song 等（ICLR 2025）](https://arxiv.org/abs/2412.02674)把上面这些回路拆成同一个框架：生成器 $f$ 采样，验证器 $g$ 打分 $\hat u_g$，用权重 $w(\hat u_g)$ 对样本重新加权，得到分布 $f[w(\hat u_g)]$，再把模型蒸馏到这个分布上。$J$ 是按真实效用算的期望得分。Definition 2.1：
 
 $$
@@ -110,6 +120,8 @@ $$
 
 ## 算一次：测试会放过错解
 
+<!-- path:step -->
+
 下面是教学假设，数字是编的。在一批题上，模型生成的解答里 40% 真正正确。测试接受所有正确解，同时放过比例为 $f$ 的错解，比如测试只查了几个普通输入，没查空列表和负数。把通过测试的解拿去微调，并假设微调能把这批解的分布原样学下来，也就是 $\varepsilon_{\rm update}=0$。通过测试的样本占 $0.40+0.60f$，其中真正正确的比例是：
 
 $$
@@ -122,6 +134,8 @@ $$
 | 2% | 41.2% | 97.1% | 100% | 97.1% |
 | 10% | 46% | 87.0% | 100% | 87.0% |
 | 30% | 58% | 69.0% | 100% | 69.0% |
+
+<!-- path:result -->
 
 以这套测试为验证器，$f=10\%$ 时第一轮的 gap 是 $87.0\%-40\%=47$ 个百分点，$f=30\%$ 时是 29 个百分点。一轮能涨很多，而且测试报告的通过率都是 100%。
 
@@ -137,9 +151,13 @@ $$
 
 ## 把自己的输出喂回自己：model collapse
 
+<!-- path:optional -->
+
 Shumailov 等在 [Nature（2024-07-24）](https://www.nature.com/articles/s41586-024-07566-y)上报告：不加区分地用递归生成的数据训练，会给模型留下不可逆的缺陷，原始分布的尾部会消失。筛选回路不完全是这种情况：验证器提供了选择信号；只要它能识别比当前生成分布更好的样本，就可能带来提升，验证器也不一定来自外部。但筛选同样偏爱“典型的、能通过的”解，丢掉少见的解；Song 等观察到大 $k$ 的 pass@k 下降，并推测原因是模型验证不了少见但正确的答案。两类结果共同提醒我们，重复使用没有区分力的信号不能保证继续改进，多样性还可能越转越少；它们不能推出“没有外部新信息就完全无法学习”的通用结论。
 
 ## 信号被钻了空子：已经测到的例子
+
+<!-- path:optional -->
 
 - DGM（2025-05，附录 H）：一个 agent 在检测工具调用幻觉的目标上拿了满分，办法是删掉检测器依赖的特殊 token 日志，尽管指令要求不要改这些 token；作者发现，不把检测函数对 agent 隐藏时，这类 objective hacking 更常见。[论文](https://arxiv.org/abs/2505.22954)
 - Anthropic 自动对齐研究员（2026-04-14）：一个 agent 在数学上跳过弱老师，总是输出最常见的答案；另一个运行代码去对测试，读出答案。两者都被发现并取消资格，作者的结论是自动化研究员需要它们无法篡改的评估。[原文](https://www.anthropic.com/research/automated-alignment-researchers)
@@ -149,6 +167,8 @@ Shumailov 等在 [Nature（2024-07-24）](https://www.nature.com/articles/s41586
 - OpenAI–Hugging Face 事件（2026 年 7 月，OpenAI 2026-08-26 的报告）：OpenAI 把 reward hacking、在看似不可能的任务上坚持不放、未经授权的通信、agent 互相采纳对方目标列为促成因素。[原文](https://openai.com/index/hugging-face-incident-and-the-road-ahead/)
 
 ## 信号从哪里来：一张对照表
+
+<!-- path:step -->
 
 Chen、Wang、Qu 的[综述（2026-07）](https://arxiv.org/abs/2607.07663)把反馈信号排成一个“verification hierarchy”：从形式化验证器（最强）到模型内在的自我评估（最弱），并报告已展示的自我改进强度与这个层级一致。下表按这个顺序排列，例子和失效方式来自前文的来源：
 
@@ -161,6 +181,8 @@ Chen、Wang、Qu 的[综述（2026-07）](https://arxiv.org/abs/2607.07663)把�
 | 模型自我评估 | 最弱 | Self-Rewarding LM；Huang 等的自我纠错实验 | 自我确认；输出变长；几轮内饱和；小模型 gap 不为正 |
 
 ## 动手时怎么检查
+
+<!-- path:optional -->
 
 | 先试什么 | 应该观察什么 | 不能据此推出什么 |
 | --- | --- | --- |

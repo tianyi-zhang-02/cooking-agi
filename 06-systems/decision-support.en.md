@@ -10,6 +10,8 @@ Start with a simple arrangement: the person uses the model's displayed confidenc
 
 ## The setting: a person decides; the model recommends, summarises or critiques
 
+<!-- path:step -->
+
 Here the LLM takes no action; it only influences a decision a person makes. It can play three roles:
 
 - **Recommend**: give a conclusion and a confidence level, such as "deny, high confidence";
@@ -21,6 +23,8 @@ Which actions need a person's approval, how to bind an approval to a specific op
 Define "better" in advance. Whether a decision was right is judged by a standard you can check afterwards, such as the outcome of a policy audit. The two kinds of error may also cost different amounts: wrongly approving one refund is not the same loss as wrongly refusing a long-standing customer, and then you compare expected loss rather than accuracy alone.
 
 ## What the research measures
+
+<!-- path:step -->
 
 | Concept | Meaning | What you need to measure it |
 | --- | --- | --- |
@@ -44,6 +48,8 @@ The [meta-analysis by Vaccaro, Almaatouq and Malone](https://www.nature.com/arti
 
 ## Work it through: AI at 80%, person at 70%
 
+<!-- path:step -->
+
 Everything below is a teaching assumption with numbers chosen to be easy to compute, not a measurement.
 
 Split the cases by the confidence the AI displays: the high-confidence group $H$ is 60% of cases, where the AI is 95% accurate; the low-confidence group $L$ is 40%, where the AI is 57.5% accurate. Overall AI accuracy is $0.6\times0.95+0.4\times0.575=0.80$. The person alone is 70% accurate in both groups. The decision is binary (approve or deny).
@@ -63,7 +69,11 @@ $$
 | Same, but also override a third of the confident advice (under-reliance) | 2/3, 0 | $0.6\times(\tfrac23\times0.95+\tfrac13\times0.70)+0.28=0.80$ |
 | Follow the confidence signal, but the signal carries no information (AI at 80% in both groups) | 1, 0 | $0.6\times0.80+0.4\times0.70=0.76$ |
 
-In the third row the team reaches 85%, beating both: in group $L$ the person is more accurate than the AI (70% against 57.5%), and the confidence signal picks out exactly that group. **In this group-based selection model, the best rule is to follow whoever is more accurate in each group. Beating the AI requires identifying at least one group where the person is better.** With over-reliance the team keeps 82.5%, losing half of its 5-point gain over the AI; with under-reliance it falls back to 80%, as if no person were involved; if the confidence signal carries no information, the same rule gives only 76%, **below the AI alone**. That last case is not rare: as shown below, the confidence LLMs state in words is often inaccurate.
+<!-- path:result -->
+
+In the third row the team reaches 85%, beating both: in group $L$ the person is more accurate than the AI (70% against 57.5%), and the confidence signal picks out exactly that group.
+
+**In this group-based selection model, the best rule is to follow whoever is more accurate in each group. Beating the AI requires identifying at least one group where the person is better.** With over-reliance the team keeps 82.5%, losing half of its 5-point gain over the AI; with under-reliance it falls back to 80%, as if no person were involved; if the confidence signal carries no information, the same rule gives only 76%, **below the AI alone**. That last case is not rare: as shown below, the confidence LLMs state in words is often inaccurate.
 
 This points the same way as the meta-analysis: when the AI is stronger on average, combinations often do worse. It also shows why Bansal et al. chose tasks of similar accuracy: people must beat the AI on some cases for the combination to have room to gain.
 
@@ -74,6 +84,8 @@ Second, "agreement" seen in production is not "reliance". Suppose the person ans
 <!-- widget:step-reliance-groups -->
 
 ## Five design levers and their evidence
+
+<!-- path:step -->
 
 Most studies below are crowd-sourced or small-sample lab tasks in which the experimenters set the AI's accuracy, often unlike your system's; the same lever gives different results in different studies, and each case is flagged below.
 
@@ -121,6 +133,8 @@ Back to the example: the rule in the third row amounts to the model abstaining i
 
 ## What to log and evaluate in production
 
+<!-- path:step -->
+
 For every case, record at least: what the person saw and in what order, their initial judgement, their final decision, how long it took, and the eventual outcome. Here is a synthetic record:
 
 ```text
@@ -149,6 +163,8 @@ For log fields and redaction requirements, see [Agent observability](agent-obser
 
 ## Choosing the denominators for RAIR and RSR {#reliance-denominators}
 
+<!-- path:optional -->
+
 Use a separate teaching dataset to calculate the two reliance measures. For 100 binary questions, record each person's initial answer before showing AI advice. Assume the final answer must be either the initial answer or the AI's suggestion, with no third option.
 
 | Initial answer and AI advice | Cases | Final answers correct |
@@ -158,6 +174,10 @@ Use a separate teaching dataset to calculate the two reliance measures. For 100 
 | Human wrong, AI correct | 30 | 24 |
 | Human correct, AI wrong | 20 | 15 |
 
-RAIR is `24 / 30 = 80%`: how often the person corrected their answer when the AI offered a correct alternative. RSR is `15 / 20 = 75%`: how often they kept a correct initial answer against wrong advice. Neither denominator is 100. The 50 cases where the two already agreed offer neither kind of opportunity. If an opportunity count is zero, report that measure as not applicable, not 0% or 100%. See [Schemmer et al., Section 3.2](https://arxiv.org/html/2302.02187v3#S3.SS2) for the definitions.
+<!-- path:result -->
+
+RAIR is `24 / 30 = 80%`: how often the person corrected their answer when the AI offered a correct alternative. RSR is `15 / 20 = 75%`: how often they kept a correct initial answer against wrong advice.
+
+Neither denominator is 100. The 50 cases where the two already agreed offer neither kind of opportunity. If an opportunity count is zero, report that measure as not applicable, not 0% or 100%. See [Schemmer et al., Section 3.2](https://arxiv.org/html/2302.02187v3#S3.SS2) for the definitions.
 
 The person alone gets `40 + 20 = 60` right, the AI alone `40 + 30 = 70`, and the combination `40 + 24 + 15 = 79`. The combination is better in this example, but neither 80% nor 75% establishes that on its own: opportunity counts and error costs also matter. Without initial answers, an online agreement rate cannot be relabeled RAIR.

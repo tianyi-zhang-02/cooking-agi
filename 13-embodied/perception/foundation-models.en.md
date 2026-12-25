@@ -12,11 +12,15 @@ It helps to have read [ViT](../../03-multimodal-learning/vit.en.md), [CLIP](../.
 
 ## Freeze the backbone, train only a head
 
+<!-- path:step -->
+
 A frozen backbone means none of the pretrained weights change; the network is used only as a feature extractor. The image is cut into patches and the ViT outputs one vector per patch. Classification uses a single global vector (the CLS token or a pooled one). Dense tasks such as segmentation and depth need an answer for every pixel, so they use each patch's own vector: the patch features.
 
 Backbones are often compared by linear probing: train only a linear layer on the frozen patch features. A high score means the needed information is in the features and can be read out linearly. The [DINOv3 paper](https://arxiv.org/abs/2508.10104) (Meta, 2025-08) compares backbones exactly this way in §6.1.2: segmentation is scored by mIoU on ADE20k (higher is better), depth by RMSE on NYUv2 (lower is better).
 
 ## Why self-supervised features are stronger on pixel-level tasks
+
+<!-- path:step -->
 
 Start with the numbers. In Table 3 of the DINOv3 paper (frozen backbone, linear head, author-reported), on ADE20k the image–text contrastive SigLIP 2 g/16 scores 42.7 mIoU and PE Core G/14 scores 38.9; the self-supervised DINOv2 g/14 scores 49.5 and DINOv3 7B/16 scores 55.9. Depth RMSE on NYUv2 is 0.494, 0.590, 0.372 and 0.309 in the same order. The paper's own summary: on ADE20k, DINOv3 beats the self-supervised baselines by more than 6 mIoU and the weakly supervised (image–text) baselines by more than 13.
 
@@ -32,6 +36,8 @@ Why? Here is how the papers themselves explain it:
 Two broader limitations also matter. First, all these numbers come from Meta papers, and PE, the comparison model, is also Meta's. The evaluation uses a linear head and a fixed resolution (segmentation at 1024 patch tokens), so the table cannot tell you how much of the gap survives full fine-tuning. Second, if you need text queries ("find every pallet"), visual features alone are not enough: either use a CLIP-style model, or do what DINOv3's dino.txt does and train a text encoder to align with the frozen vision backbone (LiT-style training, DINOv3 §5.3).
 
 ## Train longer and local features get worse
+
+<!-- path:optional -->
 
 Self-supervision does not give good dense features for free either. DINOv3 §4.1 reports that while training a ViT-7B, ImageNet classification accuracy keeps rising, but linear segmentation on Pascal VOC starts falling after about 200k iterations; at the same time, the cosine-similarity map between one patch and all others gets noisier, and unrelated patches start to look alike. The image-level task and the pixel-level task are competing for the same representation.
 
@@ -52,6 +58,8 @@ $$
 The gradient pushes c away from b without asking any vector to return to its old coordinates.
 
 ## Depth: distinguish scale from shift {#depth-relative-depth-is-missing-a-scale}
+
+<!-- path:step -->
 
 A pinhole camera maps a point $(X,Y,Z)$ in camera coordinates to pixel $(u,v)$:
 
@@ -77,11 +85,15 @@ A monocular model that outputs metric depth directly also has to deal with focal
 
 ## Pointmap: a 3D point for every pixel
 
+<!-- path:step -->
+
 A depth map gives each pixel one number; a pointmap gives each pixel a 3D point. The [DUSt3R paper](https://arxiv.org/abs/2312.14132) (Naver Labs Europe, 2023-12) defines it in §3 as a $W\times H\times3$ array with a one-to-one mapping between pixels and scene points. Given depth $D$ and intrinsics $K$:
 
 $$
 X_{u,v}=D_{u,v}\,K^{-1}\begin{bmatrix}u\\ v\\ 1\end{bmatrix}
 $$
+
+<!-- path:result -->
 
 Continuing the example: pixel $(1160,640)$ at depth 5 m gives $K^{-1}[1160,640,1]^\top=((1160-960)/1000,\,(640-540)/1000,\,1)=(0.2,\,0.1,\,1)$; times 5 that is $(1,\,0.5,\,5)$, which is $P$ again.
 
@@ -92,6 +104,8 @@ With two images, it can also estimate the relationship between their views. DUSt
 <!-- paper-figure:dust3r-arch -->
 
 ## Cameras, depth and points in one forward pass
+
+<!-- path:step -->
 
 The classical route matches features, runs structure-from-motion to get cameras, then does dense reconstruction, and every step is an iterative optimisation; [the next note](reconstruction.en.md) takes it apart. The line below turns it into one forward pass of a network:
 
@@ -119,6 +133,8 @@ All comparison numbers are author-reported. For example, the Depth Anything 3 [a
 
 ## Can you ship it? Licences of popular checkpoints
 
+<!-- path:optional -->
+
 As of 2026-10-15, from each repository's licence file and the Hugging Face licence tags (this is not legal advice; licences change, so read the original text before shipping):
 
 | Model | Licence | Commercial use (rough reading) |
@@ -142,6 +158,8 @@ As of 2026-10-15, from each repository's licence file and the Hugging Face licen
 Licences really do change: VGGT added a commercial checkpoint on 2025-07-29 ([README](https://github.com/facebookresearch/vggt)), and Segment Anything moved to a custom licence from SAM 3 on (see [detection and segmentation](detection.en.md)). Within one model family, the small and large sizes often carry different licences.
 
 ## Before you build on it
+
+<!-- path:optional -->
 
 | What to try | What you should observe | What you can NOT conclude |
 | --- | --- | --- |

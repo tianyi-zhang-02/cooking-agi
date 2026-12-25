@@ -10,6 +10,8 @@
 
 ## 一个模型，三份活
 
+<!-- path:step -->
+
 [Cosmos 论文](https://arxiv.org/abs/2501.03575)（NVIDIA，2025-01）把世界基础模型 $\mathcal W$ 写成：根据过去的观测和当前的“扰动”预测下一个状态（图 3）。
 
 $$
@@ -27,6 +29,8 @@ $x_{0:t}$ 是到时刻 $t$ 为止的观测，通常是视频帧；$c_t$ 是当�
 [WorldArena](https://arxiv.org/abs/2602.08971)（Shang 等，2026-02 论文）正是按数据引擎、策略评测器和规划器三种用途，分别测了 14 个具身世界模型，摘要的结论是“high visual quality does not necessarily translate into strong embodied task capability”，即画面好看不等于具身任务上有用，作者称之为 perception–functionality gap。[World-in-World](https://arxiv.org/abs/2510.18135)（2025-10，ICLR 2026 Oral）也报告：闭环任务成功更取决于可控性，而不是画质。
 
 ## 活一：造数据
+
+<!-- path:step -->
 
 [DreamGen](https://arxiv.org/abs/2505.12705)（NVIDIA GEAR 等，2025-05 论文）摘要里的流程是：先把一个 image-to-video 模型适配到目标机器人，生成熟悉或全新任务、不同场景的视频；视频没有动作标签，就用 latent action model 或逆动力学模型（inverse dynamics model，IDM）推出伪动作。这和[交互视频一篇](interactive-video.md)里 Genie 的 latent action 是同一个思路。论文把这种合成数据叫 neural trajectories，报告人形机器人只用一个环境里一个抓放任务的遥操作数据，就学会了 22 种新行为。
 
@@ -51,6 +55,8 @@ Cosmos 3 的规模，NVIDIA 自己的两处说法不一致：[开发者博客](h
 另一个关于成本的数据点：Meta 在 [V-JEPA 2 论文](https://arxiv.org/abs/2506.09985)（2025-06）里把 Cosmos 放进同一个 CEM 规划器当世界模型，每个动作要 4 分钟，抓放成功率 0%；V-JEPA 2-AC 每个动作 16 秒。这是 Meta 的测量，只说明那次实验里的 Cosmos 不适合当这种规划器的内核，不代表它当数据引擎没有价值；细节见 [JEPA 一篇](jepa.md)。
 
 ## 活二：当评测器
+
+<!-- path:step -->
 
 不部署就估计新策略的效果，RL 里叫 off-policy evaluation，见[固定数据下的 RL](../../05-post-training/deep-rl/offline-and-ope.md)。世界模型给了另一条路：让策略在模型里行动，数一数成功了几次。下面是把世界模型当评测器的几项工作；有数字的，都是各自作者在自己选的策略和任务上测的：
 
@@ -92,7 +98,11 @@ $R_i$ 是策略 $i$ 的真机成功率，$\hat R_i$ 是世界模型预测的成�
 - **Spearman**：只有 D、E 名次互换，名次差的平方和 $\sum d^2=2$，$\rho=1-6\sum d^2/(n(n^2-1))=1-12/120=0.9$。
 - **MMRV**：只有 (D, E) 这一对排反，真实差 0.10；D、E 各记 0.10，其余为 0，$\text{MMRV}=0.2/5=0.04$。
 
-三个指标都好看，可按模型挑出的最好策略是 D，真机上 E 比它高 10 个百分点。相关性主要是 A、B 这些差策略和好策略之间的大差距撑起来的。只看真正要选的前三名 C、D、E，Spearman 变成 $1-6\times2/(3\times8)=0.5$。
+<!-- path:result -->
+
+三个指标都好看，可按模型挑出的最好策略是 D，真机上 E 比它高 10 个百分点。
+
+相关性主要是 A、B 这些差策略和好策略之间的大差距撑起来的。只看真正要选的前三名 C、D、E，Spearman 变成 $1-6\times2/(3\times8)=0.5$。
 
 <!-- widget:step-evaluator-rank -->
 
@@ -114,6 +124,8 @@ $R_i$ 是策略 $i$ 的真机成功率，$\hat R_i$ 是世界模型预测的成�
 
 ## 活三：直接当策略（world action model）
 
+<!-- path:step -->
+
 思路是先在模型里“想象”接下来几秒应该看到什么，再从想象的画面里读出动作；或者让模型同时生成视频和动作。
 
 ```text
@@ -126,9 +138,15 @@ $R_i$ 是策略 $i$ 的真机成功率，$\hat R_i$ 是世界模型预测的成�
 - **1X 世界模型当 NEO 的策略**（1X，2026-01-12 [博客](https://www.1x.tech/discover/world-model-self-learning)）：14B 视频主干先用 900 小时第一人称人类视频 mid-train，再用 70 小时 NEO 数据微调；生成 5 秒视频要 11 秒，IDM 再约 1 秒。拉纸巾任务单次生成成功率 30%，并行生成 8 次为 45%。1X 自己列出的局限：生成视频对完成任务过于乐观，3D 落地弱，评测不是盲测。
 - **Runway Praxis-1**（2026-09-30 [公告](https://runway.com/research/introducing-praxis-1)）：宣布为开放权重的 world action model；截至 2026-10-15，我们只核对到这篇公告。
 
-算一下时间：7 Hz 意味着每个控制步约 $1000/7\approx143$ ms。1X 生成 5 秒未来要 11 秒，比实时慢 $11/5=2.2$ 倍，加上 IDM 约 12 秒才得到一段动作。我们的推断是：这适合慢节奏、能等的任务，不适合需要马上反应的场景。Cosmos Policy 的对比则提醒，“用视频模型当策略泛化更好”要分条件说：分布内赢，分布外输。另外，Physical Intelligence 在 2026-04-16 介绍 [π0.7](https://www.pi.website/blog/pi07) 时提到用一个“轻量世界模型”生成视觉子目标，但没有给细节。
+<!-- path:result -->
+
+算一下时间：7 Hz 意味着每个控制步约 $1000/7\approx143$ ms。1X 生成 5 秒未来要 11 秒，比实时慢 $11/5=2.2$ 倍，加上 IDM 约 12 秒才得到一段动作。
+
+我们的推断是：这适合慢节奏、能等的任务，不适合需要马上反应的场景。Cosmos Policy 的对比则提醒，“用视频模型当策略泛化更好”要分条件说：分布内赢，分布外输。另外，Physical Intelligence 在 2026-04-16 介绍 [π0.7](https://www.pi.website/blog/pi07) 时提到用一个“轻量世界模型”生成视觉子目标，但没有给细节。
 
 ## 驾驶：GAIA 与 Waymo World Model
+
+<!-- path:optional -->
 
 驾驶里先分清开环和闭环。开环是回放录好的传感器数据，看策略在每一帧会怎么开；可策略一旦开得和录像不同，后面的画面就对不上了。闭环是策略的动作驱动世界模型生成下一帧传感器数据，策略再看新画面做决定；这样才能看到“偏离之后会发生什么”。
 
@@ -144,6 +162,8 @@ $R_i$ 是策略 $i$ 的真机成功率，$\hat R_i$ 是世界模型预测的成�
 截至 2026-10-15，我们在公开资料里没有找到 GAIA-3/4、Waymo World Model 或 1X 评测器与真实结果的相关系数。Tesla 在 ICCV 2025 和 CVPR 2026 的演讲里介绍过自家用来做闭环评测的“神经世界模拟器”（[演讲视频](https://www.youtube.com/watch?v=2V0ddkF1Svo)，内容据视频自动字幕整理），但没有发表论文，也没有公布和真实结果的对照；详见[驾驶系列的端到端一篇](../../13-embodied/driving/end-to-end.md)。
 
 ## 风险清单
+
+<!-- path:optional -->
 
 | 风险 | 具体会怎样 | 例子 | 怎么查 |
 | --- | --- | --- | --- |

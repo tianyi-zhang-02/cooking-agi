@@ -10,6 +10,8 @@ Alongside single-frame quality, an interactive world model must meet three const
 
 ## From "generate a clip" to "press a key, get a frame"
 
+<!-- path:step -->
+
 An offline video generator receives the whole prompt and delivers the whole clip at once; until delivery, any frame can still change. An interactive model must hand frame $t$ to the player before it knows what the player presses next. So it can only condition on "past frames plus actions so far" when generating the next frame. That is causal generation.
 
 Take the series example (a teaching setup): a robot arm is pushing a cup toward the table edge. Offline, "push 2 cm" and "push 5 cm" are two prompts that yield two unrelated clips. Interactively, the first 10 frames are identical, and only at frame 11 does the player decide whether to keep pushing; while generating the first 10 frames, the model cannot peek at that decision.
@@ -29,6 +31,8 @@ Roughly speaking, systems like Genie 3, GWM and Odyssey add action conditioning,
 
 ## The latency budget: about 42 ms per frame at 24 fps
 
+<!-- path:step -->
+
 Start with arithmetic. With target frame rate fps and $K$ sampling steps per frame (diffusion denoising steps or MaskGIT decoding steps):
 
 $$
@@ -44,6 +48,8 @@ Frame rate is not response latency. A system can pipeline a steady 24 fps while 
 Hardware belongs next to every number. All the frame rates below are reported by the releasing organisation: Matrix-Game 2.0 reaches 25 FPS on one H100; [Matrix-Game 3.0](https://arxiv.org/abs/2604.08995) reaches 40 FPS at 720p using eight GPUs for the DiT plus one for the VAE (paper §3.4); the [Waypoint-1.5-1B model card](https://huggingface.co/Overworld/Waypoint-1.5-1B) states 720p at 56 FPS on one RTX 5090; [Dreamer 4](https://arxiv.org/abs/2509.24527) Table 1 gives 640×360 at 21 FPS on one H100. Resolutions and GPU counts differ, so these cannot be ranked directly.
 
 ## Genie's recipe: learning "key presses" without action labels
+
+<!-- path:step -->
 
 The web holds huge amounts of gameplay video but almost no record of which keys players pressed. [Genie](https://arxiv.org/abs/2402.15391) (Google DeepMind, February 2024, ICML 2024 Best Paper) learns its own set of discrete "actions" from the change between consecutive frames. Section 2.1 of the paper splits the model into 3 parts, all built from spatiotemporal (ST) Transformer blocks:
 
@@ -95,6 +101,8 @@ On scale, §3 of the paper filters 30k hours (6.8M 16-second clips at 10 FPS, 16
 
 ## From Genie to Genie 3, and other systems of the same period
 
+<!-- path:optional -->
+
 | Date | System (organisation) | What the releasing organisation made public |
 | --- | --- | --- |
 | 2024-08 | [GameNGen](https://arxiv.org/abs/2408.14837) (Google) | Stable Diffusion v1.4 fine-tuned into a real-time DOOM engine, 20 FPS on one TPU |
@@ -123,6 +131,8 @@ Other players of the same period (frame rates and resolutions are self-reported 
 
 ## What to ask of an interactive world-model demo
 
+<!-- path:optional -->
+
 | Ask first | Why | Example from this note |
 | --- | --- | --- |
 | On what hardware were frame rate and resolution measured? | Eight GPUs plus one and a single consumer card are different things | Matrix-Game 3.0's 40 FPS uses eight GPUs plus one; Waypoint-1.5-1B states an RTX 5090 |
@@ -133,6 +143,8 @@ Other players of the same period (frame rates and resolutions are self-reported 
 | How open is it? | A video-only demo cannot be reproduced or tested by others | Genie 3 has no paper and no API; Matrix-Game, Waypoint and HY-WorldPlay have open weights |
 
 ## Limits: memory, physics and drift
+
+<!-- path:step -->
 
 **Memory.** Published numbers are growing, but none is long: Genie 1 remembers 16 frames; Genie 2 about a minute; Google DeepMind says Genie 3 recalls visual details from about a minute earlier and stays consistent for a few minutes; Dreamer 4's context is 9.6 seconds. Several 2026 benchmarks ask finer questions:
 

@@ -12,6 +12,8 @@ Keep patching separate from understanding. After this note, [CLIP](clip.en.md) s
 
 ## First count the tokens
 
+<!-- path:step -->
+
 Assume a $224\times224$ RGB image, $16\times16$ non-overlapping patches, and no padding:
 
 $$N=\frac{224}{16}\frac{224}{16}=196,\qquad P^2C=16^2\times3=768.$$
@@ -20,7 +22,11 @@ $$N=\frac{224}{16}\frac{224}{16}=196,\qquad P^2C=16^2\times3=768.$$
 
 <span id="timetable-patches"></span>
 
-Suppose a stroke in **22:40** lands at row 112, column 160 in the resized photo. Starting at zero, divide both coordinates by 16 and round down: the stroke belongs to patch (7, 10). There are 14 patches across, so its patch index is **7 × 14 + 10 = 108**.
+Suppose a stroke in **22:40** lands at row 112, column 160 in the resized photo. Starting at zero, divide both coordinates by 16 and round down: the stroke belongs to patch (7, 10).
+
+<!-- path:result -->
+
+There are 14 patches across, so its patch index is **7 × 14 + 10 = 108**.
 
 <!-- widget:timetable-case -->
 
@@ -39,6 +45,8 @@ Move one pixel down and right to (113, 161). Rounding down still gives patch (7,
 **Projection need not compress.** $D$ is the hidden width: 768 preserves the dimension, while 1024 increases it. The projection learns useful pixel combinations; it does not look up an image in a vocabulary of word IDs.
 
 ## Walk through a 4 × 4 image
+
+<!-- path:step -->
 
 This is an invented single-channel example, not a trained-model result. Flatten each $2\times2$ patch by rows, then order patches from top left to bottom right.
 
@@ -84,11 +92,15 @@ A convolution with kernel size and stride equal to patch size commonly implement
 
 ## CLS is not a label, and positions are not decoration
 
+<!-- path:step -->
+
 CLS starts as a learned vector, not the answer “this image is a car.” Attention can let it summarize the patches; a classification head then predicts a class. Global average pooling is another possible readout, so CLS is not mandatory in every vision model.
 
 Position information addresses a different issue: rearranging the same patches can change the image. Original ViT adds learned position vectors to content vectors, rather than appending coordinate columns. Attention still considers all patches; position embeddings do not turn it into a local convolution. [Original paper, §3](https://arxiv.org/abs/2010.11929)
 
 ## What one block does
+
+<!-- path:step -->
 
 Ignoring dropout and writing the full sequence as $X$, a Pre-LN block is:
 
@@ -100,6 +112,8 @@ Attention exchanges information across positions, the MLP transforms features at
 This is still an encoder: patches communicate bidirectionally rather than hiding future tokens as in text generation. Calling an encoder layer a block does not make it a different architecture category.
 
 ## Resolution and patch size change different things
+
+<!-- path:step -->
 
 Hold hidden width and layer count fixed. Count patch tokens only, excluding CLS:
 
@@ -114,6 +128,8 @@ Row 2 retains finer spatial sampling but uses 4 times as many tokens and 16 time
 This is not a whole-network memory or runtime prediction. MLPs, projections, batch size, and whether the kernel materializes scores all matter. Higher resolution also requires handling positions: original ViT interpolates the patch grid in two dimensions during fine-tuning, handling CLS separately. Compatible shapes do not guarantee unchanged accuracy at a new resolution.
 
 ## Fine-tuning the backbone is not a linear probe
+
+<!-- path:optional -->
 
 | Setup | What changes | What it mainly measures |
 | --- | --- | --- |

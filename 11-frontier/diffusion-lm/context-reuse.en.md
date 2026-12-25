@@ -10,6 +10,8 @@ This note follows that data flow: first the conditions for exact reuse, then the
 
 ## Does fixed KV mean a fixed attention output?
 
+<!-- path:step -->
+
 No. Tokens in the active block change, and their queries can change with them. A query matches against historical keys to determine attention weights, which are then used to sum the values. Even with identical historical keys and values, the output can differ:
 
 $$
@@ -23,7 +25,11 @@ Consider a one-dimensional example with two historical positions: $K=[0,1]$, $V=
 | $q=0$ | $[1,1]$ | 2 | 5 |
 | $q=\log3$ | $[1,3]$ | 4 | 7.5 |
 
-Nothing in the history changed, yet the output moved from 5 to 7.5 because the query changed. Reusing the historical **KV** can be exact. Reusing the previous **attention output** requires additional conditions and is generally approximate.
+<!-- path:result -->
+
+Nothing in the history changed, yet the output moved from 5 to 7.5 because the query changed.
+
+Reusing the historical **KV** can be exact. Reusing the previous **attention output** requires additional conditions and is generally approximate.
 
 ```text
 Completed prefix → cached K, V ──┐
@@ -36,6 +42,8 @@ Active block → current query ────┘
 Exact prefix KV reuse still assumes that block-causal attention isolates the prefix from updates in the active block. It does not follow for an ordinary fully bidirectional model; see the [prefix-cache example](ar-and-diffusion.en.md).
 
 ## Three methods, three different changes
+
+<!-- path:step -->
 
 | Method and version | Reused object | Remaining work |
 | --- | --- | --- |
@@ -53,6 +61,8 @@ MAGE caches **where to look**, not the answer returned by attention. Indices are
 
 ## Why averaging two attention outputs is wrong
 
+<!-- path:step -->
+
 Split the keys into history and the active block. Each partial output has already been normalized over its own keys, but those two sets need not receive equal total weight.
 
 For one query, layer, and head, call the outputs $A_{\mathrm{hist}}$ and $A_{\mathrm{block}}$, with softmax denominators $Z_{\mathrm{hist}}$ and $Z_{\mathrm{block}}$. The correct merge is:
@@ -67,6 +77,8 @@ Reuse the new query from the earlier example: historical attention returns 7.5 w
 $$
 A=\frac{4\times7.5+1\times2}{4+1}=6.4.
 $$
+
+<!-- path:result -->
 
 A plain average gives $(7.5+2)/2=4.75$, which is wrong. Reusing both the old historical output and its denominator gives $(2\times5+1\times2)/3=4$, also different from the current full computation.
 
@@ -84,6 +96,8 @@ The merge is exact when both sets of statistics come from the **current query**.
 
 ## Faster history access is not the same as faster generation
 
+<!-- path:step -->
+
 Suppose generating a block takes 100 ms: 60 ms for reading history and computing attention, and 40 ms for projections, FFNs, sampling, and other operations. Accelerating the first part by three times gives:
 
 $$
@@ -91,11 +105,17 @@ T_{\mathrm{new}}=60/3+40=60\text{ ms},\qquad
 S=100/60\approx1.67.
 $$
 
-If selection, refresh, and merging add 8 ms, the total becomes 68 ms: about $1.47\times$ faster. This teaching example assumes no overlap between operations; it is not a paper's measurement.
+<!-- path:result -->
+
+If selection, refresh, and merging add 8 ms, the total becomes 68 ms: about $1.47\times$ faster.
+
+This teaching example assumes no overlap between operations; it is not a paper's measurement.
 
 Short contexts may offer little historical access to save. With only a few denoising steps, the initial selection cost is harder to amortize too. Measure complete block latency rather than just the accelerated kernel, and record peak memory separately: less access does not automatically mean less storage.
 
 ## Separate sources of error before testing a reuse scheme
+
+<!-- path:optional -->
 
 Suppose a model extracts an amount from a long contract, then explains its penalty conditions. An average score can hide a specific failure: the amount is correct, but the penalty requires reading a different passage, and stale attention outputs or indices fail to follow the change.
 

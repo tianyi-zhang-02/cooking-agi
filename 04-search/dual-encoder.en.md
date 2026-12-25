@@ -12,7 +12,9 @@ A **dual encoder** reads the two sides separately. Encode the passages when they
 
 A vector dot product is enough background for this note. For a calculation, jump to [one training step](#training-step); if you already use a vector store, start with [model–index compatibility](#index-version). All numbers are teaching examples.
 
-## 1. What does separate encoding buy?
+## What does separate encoding buy? {#1-what-does-separate-encoding-buy}
+
+<!-- path:step -->
 
 A query encoder produces $\mathbf q=f_\theta(x)$ and a document encoder produces $\mathbf d=g_\phi(y)$. They may share parameters or use different ones. “Dual encoder” describes the computation paths, not necessarily two independently parameterized models.
 
@@ -50,7 +52,9 @@ We saved the cost of re-encoding the documents. Scanning $N$ vectors of dimensio
 
 [DPR](https://arxiv.org/abs/2004.04906) is a classic learned dual encoder. [ColBERT](https://arxiv.org/abs/2004.12832) illustrates late interaction: document tokens are not all collapsed into one vector before a single dot product.
 
-## 2. How does similarity get learned?
+## How does similarity get learned? {#2-how-does-similarity-get-learned}
+
+<!-- path:step -->
 
 Mean pooling alone won't necessarily put D ahead of C. How do we teach the encoder to distinguish a working fix from a passage on the same topic? Both B and D work, so let's start with a question that has just one good answer in the batch.
 
@@ -98,9 +102,13 @@ A loss receives targets and predictions. It does not know whether a person suppl
 
 All three can use cross-entropy. Self-supervision still has targets; InfoNCE still needs a positive-pair rule. Sampling defines the comparison set, and CE computes the loss within it. A large vocabulary does not force a language model to use InfoNCE. Cost depends on the output layer, sampling, and implementation, not just the loss's name. See [cross-entropy step by step](../00-foundations/pytorch/cross-entropy.en.md).
 
-## 3. Work through one training step {#training-step}
+## Work through one training step {#training-step}
+
+<!-- path:step -->
 
 Go back to the three passages. The code puts the positive at index 0, so $[s^+,s_1^-,s_2^-]$ lists the scores for the RNN, learning rate, and checkpoint passages, in that order. Use $[2,1,0]$ at temperature 1. These are general scores, not dot products constrained to unit vectors as in the opening example.
+
+<!-- path:result -->
 
 The denominator is $Z=e^2+e+1\approx11.107$. The RNN passage gets $p_0=e^2/Z\approx0.665$, and the full softmax gives approximately $[0.665,0.245,0.090]$. The positive already ranks first, but the loss is still $-\log p_0\approx0.408$.
 
@@ -170,7 +178,9 @@ Positive-pair distances and representation concentration can help with diagnosis
 
 </details>
 
-## 4. Multiple positives and hard negatives
+## Multiple positives and hard negatives {#4-multiple-positives-and-hard-negatives}
+
+<!-- path:optional -->
 
 Back to the mask error. Suppose only B is labeled as a fix, and D is the positive for another query in the batch. Reusing D as an **in-batch negative** costs almost no extra encoding work. The trouble is that D fixes our problem too.
 
@@ -192,7 +202,9 @@ Harder negatives are not always better. A high-scoring “negative” might expo
 
 Evaluation also needs a fixed candidate pool and labeling protocol. Adding negatives or changing the sampling method changes task difficulty; the resulting loss or Recall change cannot be attributed entirely to model quality.
 
-## 5. Why can a model upgrade break search? {#index-version}
+## Why can a model upgrade break search? {#index-version}
+
+<!-- path:optional -->
 
 Suppose training updates both encoders, but deployment updates only the query encoder while retaining old document vectors. Dimensions and APIs still match, but the two spaces may no longer align. Unless compatibility with the old space was explicitly enforced, “both are 768-dimensional” is not enough. A two-dimensional rotation example, and the version information to store beside an index, are in [why a model swap needs a new index](embedding-models.en.md#index-swap).
 
@@ -203,7 +215,9 @@ Replay known queries and check the model versions, templates and normalization o
 
 The ANN recall in step 2 only measures how well approximate search recovers exact neighbors; it is not relevant-document Recall. The difference is covered in [vector indexes](vector-indexes.en.md#ann-vs-task-recall).
 
-## 6. Before adding more vectors
+## Before adding more vectors {#6-before-adding-more-vectors}
+
+<!-- path:optional -->
 
 A query asking for both beginner-friendly explanation and mathematical detail may lose one constraint in a single vector. Try keyword support, query reformulation, or reranking a small pool before adding more vectors. The evidence for multi-vector retrieval is useful content missed by the single-vector baseline, not simply a larger query budget.
 

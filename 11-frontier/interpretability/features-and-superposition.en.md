@@ -10,6 +10,8 @@ The idea that a concept corresponds to a direction in activation space is a usef
 
 ## Is a feature a direction? The linear representation hypothesis
 
+<!-- path:step -->
+
 At a given layer and token position, the model's state is a vector $h$ in the residual stream (see [Residual connections](../../00-foundations/core/residual-connections.en.md)). The linear representation hypothesis says:
 
 $$
@@ -25,6 +27,8 @@ But it is a working assumption, not a theorem. [Engels et al. (May 2024)](https:
 <!-- paper-figure:circular-features -->
 
 ## Probes: what accuracy does and does not show
+
+<!-- path:step -->
 
 A linear probe ([Alain & Bengio, 2016](https://arxiv.org/abs/1610.01644)) freezes the model and trains only a logistic regression on the activations:
 
@@ -58,6 +62,8 @@ The MLP probe is only 0.1 points better than the linear one, yet it also reaches
 | Intervene along the probe direction | Whether the output changes as expected | That this direction is the model's only mechanism |
 
 ## Superposition: why neurons mean several things
+
+<!-- path:step -->
 
 If each concept had its own neuron, reading a model would be easy. In practice many neurons are polysemantic: in a one-layer model Anthropic studied, one neuron responds to academic citations, English dialogue, HTTP requests and Korean text all at once ([Bricken et al., October 2023](https://transformer-circuits.pub/2023/monosemantic-features/index.html)). The explanation offered by [Elhage et al. (September 2022)](https://transformer-circuits.pub/2022/toy_model/index.html) is superposition: a network that wants to represent more features than it has dimensions lets feature directions be not quite orthogonal and tolerates a little interference.
 
@@ -100,6 +106,8 @@ Remove ReLU but keep the weights fixed. The column just before ReLU now gives th
 | 2 | 0.027 | 0.5 | $0.5+(-1)^2=1.5$ |
 | 3 | 0.001 | 3 | 3 |
 
+<!-- path:result -->
+
 Weight the last column by its probabilities: $0.243\times0.5+0.027\times1.5+0.001\times3=0.165$. Dropping the third feature costs just 0.1. The single-feature case alone accounts for 0.1215. **ReLU helps most on the most common nonempty input.**
 
 With these weights, ReLU removes the negative interference. This helps explain why the linear model in the paper learns only the top $m$ features. The paper also defines a per-feature "dimensionality"; here it is $1/(1+0.25+0.25)=2/3$, exactly the value of the triangle line in the paper.
@@ -107,6 +115,8 @@ With these weights, ReLU removes the negative interference. This helps explain w
 The example fixes the geometry instead of training it and assumes the features are independent; the paper also finds that anti-correlated features prefer to sit in opposite directions. It is meant to show one thing only: **the sparser the features, the more superposition pays**. For someone reading a model, this means that looking neuron by neuron shows a jumble of meanings, and what you need to find is directions. [The next note, on sparse autoencoders](sparse-autoencoders.en.md), is about exactly that.
 
 ## Activation steering: pushing along a direction
+
+<!-- path:step -->
 
 If concepts correspond to directions, adding or subtracting along a direction should change behaviour. The most common way to get a direction is difference-in-means: average the activations over two contrasting sets of inputs and subtract. You can then add it, or erase it entirely:
 
@@ -127,6 +137,8 @@ Other public examples: ActAdd builds a steering vector from the activation diffe
 Three things to watch. The strength has to be tuned by hand, and too much of it hurts capability; the rise in ITI's cross-entropy is that cost. "It moves the behaviour" is not the same as "this is the concept the model uses": [Makelov et al. (November 2023)](https://arxiv.org/abs/2311.17030) construct, and observe in IOI and in factual recall, cases where patching a subspace works by activating a parallel pathway that is normally dormant, giving the illusion that the feature was changed. Finally, compare against prompting: [AxBench (January 2025)](https://arxiv.org/abs/2501.17148) found on Gemma 2 that, for steering, simply writing a prompt beats every representation-based method.
 
 ## What each kind of evidence shows
+
+<!-- path:step -->
 
 | Evidence | Shows | Does not show | Example |
 | --- | --- | --- | --- |

@@ -10,6 +10,8 @@ With multiple candidates, the model needs to produce a correct answer and the se
 
 ## What test-time compute means
 
+<!-- path:step -->
+
 Once training is done the weights stay fixed; any extra computation spent answering a question is test-time compute (also called inference-time compute). Generating one token costs roughly $2N$ floating-point operations ($N$ is the parameter count, attention not included), so extra compute is mostly extra generated tokens; [Snell et al. (2024-08)](https://arxiv.org/abs/2408.03314) count it as $2N$ times the number of inference tokens. There are four ways to spend it, and real systems often combine them:
 
 | Way to spend | Where the extra compute goes | What it needs | Examples | Typical failure |
@@ -23,6 +25,8 @@ Once training is done the weights stay fixed; any extra computation spent answer
 
 ## Two axes: parallel and sequential
 
+<!-- path:step -->
+
 Parallel means generating N independent answers at once and picking one by vote or verifier. As long as the server has room, latency barely grows with N while cost grows linearly. Sequential means thinking longer within one chain, or revising each version after looking at the previous one: later steps can use earlier findings, at the price of latency that grows with length.
 
 On PaLM 2-S* and the MATH dataset, Snell et al. found that the effectiveness of each approach "critically varies depending on the difficulty of the prompt" ([abstract](https://arxiv.org/abs/2408.03314)), and that the two axes suit different problems: easy problems gain more from sequential revision, while on hard problems the best budget is a mix of both. Most systems today use both. DeepSeekMath-V2 (2025-11) starts each problem with 64 proofs, verifies each one 64 times, then revises the high scorers for up to 16 rounds; OpenAI's GPT-5 system card (2025-08) says gpt-5-thinking-pro in ChatGPT uses a "parallel test time compute" setting; Google DeepMind says the Gemini Deep Think that reached a gold-medal score at IMO 2025 explores and combines several candidate solutions at once. The last two did not publish the details.
@@ -32,6 +36,8 @@ On PaLM 2-S* and the MATH dataset, Snell et al. found that the effectiveness of 
 This series uses one teaching example throughout: **a math problem whose answer can be checked, where the model answers correctly with probability $p$ on a single try.** Note 1 asks how many samples to draw and how to pick; note 2 asks how one chain gets trained to be longer and how its length is controlled; note 3 asks how to compare the numbers in release posts.
 
 ## Timeline
+
+<!-- path:optional -->
 
 | Date | Event | Organisation | In one line |
 | --- | --- | --- | --- |
@@ -55,6 +61,8 @@ This series uses one teaching example throughout: **a math problem whose answer 
 | September 2026 | [Navier–Stokes proof](https://openai.com/index/navier-stokes-solution/) | OpenAI | Self-reported: about 10,000 concurrent agents for about 88 hours, with a Lean formalisation; what it settles is disputed ([Scientific American, 2026-09-21](https://www.scientificamerican.com/article/did-openai-solve-the-wrong-navier-stokes-problem/)) |
 
 ## What has settled and what is still moving
+
+<!-- path:step -->
 
 Each cell points to a dated public record. The "signals" column says what kind of result would change the picture; it is not a prediction that it will happen.
 

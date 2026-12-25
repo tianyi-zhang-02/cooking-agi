@@ -12,6 +12,8 @@
 
 ## 它想回答什么：行为评估之外的那一步
 
+<!-- path:step -->
+
 行为评估问的是“在这些输入上，输出对不对”。可解释性问的是“模型内部哪个中间量产生了这个输出；如果改掉它，输出会不会按预期变化”。
 
 举个例子。两个模型都能把 “Fact: the capital of the state containing Dallas is” 补成 Austin。一个可能先在内部得出 Texas，再从 Texas 走到 Austin；另一个可能直接记住了 Dallas 和 Austin 的搭配。准确率一样，行为评估分不出来。Anthropic 在 Claude 3.5 Haiku 里找到的是两者都有：一条经过 “Texas” 特征的两步路径，外加一条从 Dallas 直接到 “say Austin” 的捷径；抑制 “Dallas” 特征后，“Texas” 特征和下游跟着变弱（[Lindsey 等，2025-03](https://transformer-circuits.pub/2025/attribution-graphs/biology.html)）。换一批城市、或者模型认为自己正在被测试时，这类区别就可能变得要紧。
@@ -32,6 +34,8 @@
 
 ## 主要工具
 
+<!-- path:step -->
+
 | 工具 | 做什么 | 给出的证据 | 主要的坑 | 在哪篇 |
 | --- | --- | --- | --- | --- |
 | 线性探针 | 在冻结的激活上训练一个线性分类器 | 信息读得出来 | 可能是探针自己学会了任务；读得出不等于在用 | 第 1 篇 |
@@ -43,6 +47,8 @@
 | 自然语言读出 | 让模型把激活翻译成文字 | 直接可读的假设 | 会编造细节；说不清依据是激活的哪一部分 | 第 2、3 篇 |
 
 ## 一条时间线
+
+<!-- path:optional -->
 
 - **2020-03** [Zoom In](https://distill.pub/2020/circuits/zoom-in/)（Olah 等，Distill）：在视觉模型里提出用“特征”和“电路”来描述网络。
 - **2021-12** [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)（Anthropic）：把 Transformer 写成各层对残差流的读写，在两层纯注意力小模型里找到 induction head。
@@ -60,12 +66,16 @@
 
 ## 截至 2026 年 10 月
 
+<!-- path:step -->
+
 - **可解释性进了实验室的部署前审计，但证据多是实验室自报的案例。** Sonnet 4.5 系统卡（Anthropic，2025-09）报告：抑制几个与“这是测试”相关的方向后，在 100 条合成蜜罐提示上，模型口头说出“这是测试”的比例下降，不当行为从 0 条升到最多 8–9%。NLA 论文（Anthropic，2026-05-07）说，在 Claude Opus 4.6 的部署前审计里，NLA 帮助找出了模型心里认为在被测试、却没有说出口的情况。
 - **SAE 的地位降了，简单基线的地位升了。** Google DeepMind 团队 2025-03 暂缓基础 SAE 研究，2025-12 主张先试提示、引导、探针这类简单方法，不够用再加复杂度；[AxBench](https://arxiv.org/abs/2501.17148)（2025-01）发现，在引导任务上提示词胜过所有基于表示的方法。2026 年仍有预印本为 SAE 辩护（[Jørgensen & Hansen，2026-05](https://arxiv.org/abs/2605.31183)）。
 - **开放工具多了。** Gemma Scope 2 覆盖 Gemma 3 的 270M 到 27B 全部尺寸，Google DeepMind 自报存储了约 110 PB 数据、训练了超过 1 万亿参数；circuit-tracer 加 Neuronpedia 让外部研究者能在开源模型上画归因图。
 - **新的读出方式是“翻译成文字”。** NLA 一类方法把激活解释成自然语言，好读，但作者自己列出了会编造、缺少机制依据、训练和推理成本高等局限。
 
 ## 哪些已经比较确定，哪些还在变
+
+<!-- path:step -->
 
 每格都对应一条带日期的公开记录；“接下来看”一栏写的是什么样的结果会改变判断，不是预测它会发生。
 

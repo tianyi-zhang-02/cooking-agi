@@ -10,7 +10,9 @@ Separate three decisions: **which model to use, where it runs, and how much comp
 
 For a practical starting point, read [the comparison](#several-dimensions-at-once) and [the checklist](#an-order-of-questions). For automatic thinking, start with [who decides](#thinking-control). The [four-request example](#routing-example) is small enough to check by hand.
 
-## 1. Start with whether the task gets done {#first-check-the-capability}
+## Start with whether the task gets done {#first-check-the-capability}
+
+<!-- path:step -->
 
 Consider a notes-review assistant. One model may polish prose well but miss a sign error in an equation. Another calculates correctly but keeps rewriting passages the user wanted left alone. An aggregate benchmark score can hide both differences.
 
@@ -29,7 +31,9 @@ Real difficulty changes, errors correlate, and recovery may be possible. This mo
 
 </details>
 
-## 2. What work comes with each deployment choice? {#several-dimensions-at-once}
+## What work comes with each deployment choice? {#several-dimensions-at-once}
+
+<!-- path:step -->
 
 | Dimension | Hosted API | Self-hosted open weights |
 | --- | --- | --- |
@@ -42,7 +46,9 @@ Real difficulty changes, errors correlate, and recovery may be possible. This mo
 
 A small team might establish a baseline with an API that meets its data requirements rather than build serving first. A team with spare compute, deployment constraints, or steady traffic may start elsewhere. There is no universal request count at which self-hosting becomes the right choice.
 
-## 3. Who decides whether to reason longer? {#thinking-control}
+## Who decides whether to reason longer? {#thinking-control}
+
+<!-- path:step -->
 
 When a model offers a thinking mode, ask whether the caller selects it or the model chooses during generation. Both can be useful, but they are different capabilities. Why reasoning models get more answers right when they think longer, and when longer thinking stops helping, is covered in [Reasoning models and test-time compute](../11-frontier/test-time-compute/README.en.md).
 
@@ -69,7 +75,9 @@ In adaptive mode, "give date extraction a short budget" becomes "give these requ
 
 **External routing.** The application estimates which model suits a request; neither candidate needs a thinking switch. [Adaptive depth](../00-foundations/looped/adaptive-depth.en.md) instead concerns internal layers or iterations. Hidden-state computation is not the same as generating more text.
 
-## 4. Routing and cascading decide at different times {#not-a-choice-of-one-mixing-them}
+## Routing and cascading decide at different times {#not-a-choice-of-one-mixing-them}
+
+<!-- path:step -->
 
 | Approach | Decision point | Costs involved | Typical failure |
 | --- | --- | --- | --- |
@@ -82,7 +90,9 @@ In adaptive mode, "give date extraction a short budget" becomes "give these requ
 
 A wrong routing decision can be caught by output checks or fallback. Include those costs and delays in evaluation. Distillation can complement the serving strategies; it is not a fourth per-request allocation rule.
 
-## 5. Four requests: how routing changes the result {#routing-example}
+## Four requests: how routing changes the result {#routing-example}
+
+<!-- path:step -->
 
 Everything below is **constructed**, not a model benchmark. Each A call costs 1 unit, each B call costs 5, and routing adds 0.1 per request. B intentionally fails the fourth task to illustrate complementary strengths.
 
@@ -108,7 +118,11 @@ Everything below is **constructed**, not a model benchmark. Each A call costs 1 
 
 </div>
 
-Both allocations call B once and cost the same. The mistaken one completes no more tasks than always using A. The challenge is not merely reducing expensive calls; it is spending them where they help.
+<!-- path:result -->
+
+Both allocations call B once and cost the same. The mistaken one completes no more tasks than always using A.
+
+The challenge is not merely reducing expensive calls; it is spending them where they help.
 
 The useful allocation was chosen after inspecting both outcomes. It is an idealized comparison, not information available at serving time. A real router must use information available before the call; outcome labels or future feedback would create an undeployable result.
 
@@ -150,7 +164,9 @@ This figure uses different assumptions, not measurements extending the four requ
 
 </details>
 
-## 6. Count failed requests too {#how-to-count-the-cost}
+## Count failed requests too {#how-to-count-the-cost}
+
+<!-- path:step -->
 
 Log every input, output, tool call, and retry. Include money spent on failed tasks: averaging only successful requests hides expensive attempts that never finished.
 
@@ -176,7 +192,9 @@ Set the output price to USD 5 per million tokens and leave the other defaults al
 
 </details>
 
-## 7. Waiting, context, and versions also matter {#three-things-cost-does-not-cover}
+## Waiting, context, and versions also matter {#three-things-cost-does-not-cover}
+
+<!-- path:optional -->
 
 **Users wait for the whole task.** Independent concurrent calls should not simply be summed; dependent calls sit on the critical path. Record queues, time to first token, generation, tools, and end-to-end median and tail latency. API clients can still adjust context, concurrency, timeouts, and output length.
 
@@ -190,7 +208,9 @@ For $b=1000,a=200,k=4$, the inputs contain 1000, 1200, 1400, and 1600 tokens: 52
 
 **Pin more than a model name.** Weights, tokenizer, chat template, tool schemas, sampling, and serving versions can all affect results. After an upgrade, rerun representative tasks rather than only checking that the endpoint returns text.
 
-## 8. What self-hosting estimates often miss {#what-self-hosting-actually-costs}
+## What self-hosting estimates often miss {#what-self-hosting-actually-costs}
+
+<!-- path:optional -->
 
 - **Idle and peak capacity.** Machines provisioned for peaks may keep billing through quiet periods. High average utilization can also mean requests are waiting.
 - **Prefill, decode, and KV cache.** Long inputs, long outputs, and many concurrent requests stress different resources. Test the actual length distribution.
@@ -200,7 +220,9 @@ PagedAttention primarily improves KV memory management; RadixAttention focuses o
 
 For deeper systems implementation, also see [Awesome-ML-SYS-Tutorial](https://github.com/zhaochenyang20/Awesome-ML-SYS-Tutorial). This chapter establishes the questions; a cost figure alone is not a deployment design.
 
-## 9. A practical order of checks {#an-order-of-questions}
+## A practical order of checks {#an-order-of-questions}
+
+<!-- path:step -->
 
 1. **Define the task and boundaries.** Which data is allowed, which actions need approval, and what failures are acceptable?
 2. **Establish a single-model baseline.** Keep independent evaluation tasks before adding routing.

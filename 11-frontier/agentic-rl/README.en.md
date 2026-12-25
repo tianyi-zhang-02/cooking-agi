@@ -12,6 +12,8 @@ Choosing a loss is only part of the work. We also need reliable environments and
 
 ## From single answers to multi-step tasks: what changes
 
+<!-- path:step -->
+
 | | Single-turn RLVR | Multi-turn agent RL | Where it is covered |
 | --- | --- | --- | --- |
 | One sample | A prompt plus one answer | A prompt plus several turns of (action, observation) | Note 2 |
@@ -37,11 +39,17 @@ $$
 \nabla_\theta J(\theta)=\mathbb E_{\tau}\Big[R(\tau)\sum_{k=1}^{T}\nabla_\theta\log\pi_\theta(a_k\mid h_k)\Big]
 $$
 
-Consider a two-turn trajectory: the policy picks $a_1$ with probability 0.5, the tool returns $o_1$ with probability 0.9, the policy picks $a_2$ with probability 0.2, and $o_2$ is deterministic. The whole trajectory has probability $0.5\times0.9\times0.2\times1=0.09$. Changing $\theta$ can only change the 0.5 and the 0.2; the 0.9 is determined by the environment.
+Consider a two-turn trajectory: the policy picks $a_1$ with probability 0.5, the tool returns $o_1$ with probability 0.9, the policy picks $a_2$ with probability 0.2, and $o_2$ is deterministic.
+
+<!-- path:result -->
+
+The whole trajectory has probability $0.5\times0.9\times0.2\times1=0.09$. Changing $\theta$ can only change the 0.5 and the 0.2; the 0.9 is determined by the environment.
 
 This assumes the environment does not use the same weights. If subagents run on the model being trained, their outputs do depend on $\theta$. Kimi K2.5 (2026-02) freezes its subagents and treats their outputs as observations. In the implementation, this means masking tool-output tokens out of the loss. Real training replaces $R(\tau)$ with a baseline-subtracted advantage and adds probability ratios and clipping; see [The LLM bridge](../../05-post-training/deep-rl/llm-bridge.en.md).
 
 ## Timeline
+
+<!-- path:optional -->
 
 Only events that can be checked against a primary source. Every score a team reports is self-reported, under its own evaluation settings.
 
@@ -69,6 +77,8 @@ Only events that can be checked against a primary source. Every score a team rep
 What the labs publish differs a lot. OpenAI's product announcements state that agents are trained with RL but give no algorithmic or environment detail. Anthropic's system cards do not describe training algorithms, but they keep reporting hacking in training environments and the defences against it: from Claude 3.7 Sonnet's special-casing to Claude Opus 5.5 (2026-09-22) screening training episodes with classifiers. Google DeepMind's [Gemini 2.5 technical report](https://arxiv.org/abs/2507.06261) (2025-07) says its RL environments added tasks that need multi-step actions and tool use. Algorithms, environment counts and infrastructure details come mainly from teams releasing open-weight models (Moonshot AI, DeepSeek, Qwen, Z.ai) and from open projects such as Agentica.
 
 ## What is settled, what is still moving
+
+<!-- path:step -->
 
 Each cell rests on a dated public record; the "what to watch" column says which kind of result would change the judgement, not a prediction that it will happen.
 

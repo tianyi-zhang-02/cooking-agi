@@ -12,6 +12,8 @@ COCO AP 汇总的是整条 precision–recall 曲线，而不是某个分数阈�
 
 ## 检测器输出什么，IoU 怎么算
 
+<!-- path:step -->
+
 前置知识是 [ViT](../../03-multimodal-learning/vit.md) 和 [CLIP](../../03-multimodal-learning/clip.md)：现在的检测器多用 Transformer 骨干，开放词表检测靠图文对齐。
 
 一个检测器对每张图输出一组预测：框 $(x_1,y_1,x_2,y_2)$、类别和分数。实例分割再给每个实例一张掩码，视频模型再给一个跨帧的 ID。框和真值重合得好不好，用 IoU（intersection over union）衡量：
@@ -20,9 +22,13 @@ $$
 \mathrm{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}.
 $$
 
+<!-- path:result -->
+
 例如真值 G1 = (0, 0, 10, 10)，预测 P1 = (1, 0, 11, 10)：交集是 x 方向 [1, 10]、y 方向 [0, 10]，面积 $9\times10=90$；并集 $100+100-90=110$；IoU $=0.818$。
 
 ## 手算 AP：3 个真值、5 个预测
+
+<!-- path:step -->
 
 教学数据：一张图、一个类别、3 个真值，模型给了 5 个预测。
 
@@ -66,7 +72,11 @@ COCO 的主指标 AP 还要在 10 个 IoU 阈值 0.50, 0.55, …, 0.95 上再平
 | 0.75、0.80 | P1 | 0.333 |
 | 0.85、0.90、0.95 | 无 | 0 |
 
-10 个数平均是 0.358（101 点版本 0.359）。P3 在 0.5 时算命中，但在 10 个阈值里只占 2 个：AP@[.5:.95] 奖励框得准。cocoeval.py 的默认设置还有：每张图最多算 100 个预测，并按面积分小（< 32² 像素）、中（32²–96²）、大（> 96²）三档另报。每次只改一个条件再算（我用一个按 cocoeval.py 逻辑写的小脚本复算过）：
+<!-- path:result -->
+
+10 个数平均是 0.358（101 点版本 0.359）。
+
+P3 在 0.5 时算命中，但在 10 个阈值里只占 2 个：AP@[.5:.95] 奖励框得准。cocoeval.py 的默认设置还有：每张图最多算 100 个预测，并按面积分小（< 32² 像素）、中（32²–96²）、大（> 96²）三档另报。每次只改一个条件再算（我用一个按 cocoeval.py 逻辑写的小脚本复算过）：
 
 | 改一个条件 | 结果 | 说明什么 | 不能据此推出 |
 | --- | --- | --- | --- |
@@ -78,7 +88,13 @@ COCO 的主指标 AP 还要在 10 个 IoU 阈值 0.50, 0.55, …, 0.95 上再平
 
 ## 重复框：NMS 还是一对一匹配
 
-传统检测器会对同一个物体给出好几个框。非极大值抑制（NMS）在推理后处理：按分数排序，保留最高的，删掉和它 IoU 超过阈值（例如 0.5）的其他框，再重复。P1 和 P2 的 IoU 是 0.681，P2 被删，AP50 从 0.756 升到 0.917。
+<!-- path:step -->
+
+传统检测器会对同一个物体给出好几个框。非极大值抑制（NMS）在推理后处理：按分数排序，保留最高的，删掉和它 IoU 超过阈值（例如 0.5）的其他框，再重复。
+
+<!-- path:result -->
+
+P1 和 P2 的 IoU 是 0.681，P2 被删，AP50 从 0.756 升到 0.917。
 
 NMS 的问题也在这里：如果 P2 其实框的是站在 G1 身后、和它 IoU 0.68 的另一个人，NMS 就删掉了一个真阳性。阈值是手调的，拥挤场景里很难两头顾。
 
@@ -98,6 +114,8 @@ $c_i$ 是真值类别，$\hat p_{\sigma(i)}(c_i)$ 是配上的那个槽位给这
 YOLO 这条线在 2026 年也有了不需要 NMS 的推理路径。[YOLO26 论文（2026-06-02）](https://arxiv.org/abs/2606.03748)用双头：一对多的头提供密集监督，一对一的头直接输出、不需要 NMS；训练中损失权重逐步移向一对一的头。双头分配的做法沿用自 YOLOv10。论文把一对一的头当默认；但 2026-10 读到的 [Ultralytics 文档](https://docs.ultralytics.com/models/yolo26/)写的是，预测和验证默认走一对多的头再做 NMS（精度略高），要 NMS-free 得设 `nms=False`。部署前先确认自己跑的是哪个头。
 
 ## 闭集实时、开放词表、可提示：三类怎么选
+
+<!-- path:step -->
 
 | 类别 | 输入 | 输出 | 代表（作者报告） | 适合什么 |
 | --- | --- | --- | --- | --- |
@@ -121,6 +139,8 @@ YOLO 这条线在 2026 年也有了不需要 NMS 的推理路径。[YOLO26 论�
 
 ## Benchmark 现在各管什么
 
+<!-- path:optional -->
+
 | Benchmark | 测什么 | 2025–2026 的角色 |
 | --- | --- | --- |
 | [COCO（2014）](https://arxiv.org/abs/1405.0312) | 80 类检测和分割，AP@[.5:.95] | 每篇检测论文仍然报，但只是其中一列；RF-DETR 论文认为专用检测器在架构、学习率调度和数据增强上对 COCO 隐式过拟合 |
@@ -134,6 +154,8 @@ YOLO 这条线在 2026 年也有了不需要 NMS 的推理路径。[YOLO26 论�
 排行榜也变了。Papers with Code 据报道在 2025 年 7 月停止服务，2026-10-15 访问 paperswithcode.com 会被重定向到 Hugging Face 的 Trending Papers；据报道，原来的 SOTA 榜没有被继承。同一天，Hugging Face 的 49 个 [“official benchmark” 数据集](https://huggingface.co/api/datasets?filter=benchmark:official)里没有一个是检测 benchmark。Roboflow 维护一个 COCO val 排行榜，会自己重跑各家模型推理，但它也是 RF-DETR 的出品方（[方法说明](https://leaderboard.roboflow.com/methodology/)）。结论：别指望一张公共榜替你选型，在自己的数据上量。
 
 ## 能不能商用：常见 checkpoint 的许可证
+
+<!-- path:step -->
 
 下表是 2026-10-15 读到的仓库或 Hugging Face 许可证，只是阅读记录，不是法律意见。代码和权重的许可证可能不同，训练数据还有自己的条款。
 
@@ -156,6 +178,8 @@ YOLO 这条线在 2026 年也有了不需要 NMS 的推理路径。[YOLO26 论�
 各行出处：[SAM](https://github.com/facebookresearch/segment-anything)、[SAM 2](https://github.com/facebookresearch/sam2)、[SAM 3](https://github.com/facebookresearch/sam3)、[RF-DETR](https://github.com/roboflow/rf-detr)、[YOLO26 文档](https://docs.ultralytics.com/models/yolo26/)、[YOLO11 文档](https://docs.ultralytics.com/models/yolo11/)、[YOLOv12](https://arxiv.org/abs/2502.12524)、[D-FINE](https://github.com/Peterande/D-FINE)、[DEIMv2](https://github.com/Intellindust-AI-Lab/DEIMv2)、[Grounding DINO 1.5 API](https://github.com/IDEA-Research/Grounding-DINO-1.5-API)、[DINO-X API](https://github.com/IDEA-Research/DINO-X-API)、[Florence-2](https://arxiv.org/abs/2311.06242)、[DINOv3](https://github.com/facebookresearch/dinov3)。
 
 ## 截至 2026-10
+
+<!-- path:optional -->
 
 - **YOLO27 还只是预告。** Ultralytics 文档写明“no launch date has been set”，权重和代码未公开，初步数字可能变（[文档](https://docs.ultralytics.com/models/yolo27/)，公司自报）。YOLO26 的文档模型表后来加了语义分割和深度头，论文摘要里没有。
 - **SAM 3.1（2026-03-27）** 加入多目标联合跟踪，见[跟踪那篇](tracking.md)。2026-10-15 检索没有找到 “SAM 4”，也可能只是还没被索引。

@@ -10,11 +10,15 @@ To understand a system, follow one proposed change. What changes? Who proposes a
 
 ## Where the idea comes from
 
+<!-- path:step -->
+
 In a 1965 paper (the volume is often dated 1966), I. J. Good imagined that a machine smarter than people could design even better machines, setting off an "intelligence explosion" ([DOI](https://doi.org/10.1016/S0065-2458%2808%2960418-0)). Schmidhuber's 2003 [Gödel Machine](https://arxiv.org/abs/cs/0309048) put a strict gate on self-rewriting: the system changes its own code only after it finds a formal proof that the rewrite helps under a given utility function. In [LOGI (2007)](https://intelligence.org/files/LOGI.pdf), Yudkowsky described a seed AI as a system designed to understand and modify itself, and stressed that recursive self-improvement is a consequence of seed AI, not a cheap way to build AI.
 
 In 2026, Favaro and Clark of the Anthropic Institute gave a more concrete definition in [When AI builds itself](https://www.anthropic.com/institute/recursive-self-improvement): "an AI system capable of fully autonomously designing and developing its own successor". What these accounts share is that the improvement acts on the thing doing the improving, so the next round might go faster. Where they differ is how far the loop has actually closed today.
 
 ## Four things people call "self-improvement"
+
+<!-- path:step -->
 
 The split below is an operational definition for teaching (each example is cited). It is not an industry standard.
 
@@ -33,6 +37,8 @@ This series uses one teaching example throughout: **a model that writes Python f
 
 ## Where things stand as of October 2026
 
+<!-- path:step -->
+
 - **Self-reported acceleration in labs.** On 2026-09-06 OpenAI [announced](https://openai.com/index/research-acceleration-view-inside-openai/) that it had met its self-set "automated research intern" goal, self-reporting 3.1 agent-workdays per human workday in its research organisation in mid-August 2026; the same post states that over half of successful 4-8 hour tasks involved at least one human intervention, and that available compute also grew significantly. Anthropic's August 2026 [risk report](https://www.anthropic.com/aug-2026-risk-report) self-reports that Claude authors most of the code merged into its production codebases and that internal R&D is clearly faster, but not yet by a factor of 2. Google DeepMind's 2026-10-13 [Gemini 4 Argon safety report](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf) finds, by its own measurement, no significant end-to-end acceleration of AI R&D.
 - **Determinations against formal thresholds.** As of 2026-10-15, no lab has declared a model over its formal AI-R&D or self-improvement threshold. The wording has grown more cautious: Anthropic said of Claude Opus 4.5 (2025-11) that ruling out the threshold was becoming increasingly difficult, and of Claude Mythos Preview (2026-04-07) that it held the verdict with less confidence than for any prior model. Details are in [note 3](measuring.en.md).
 - **Checkable results in published research.** Agents that rewrite their own scaffolds score much higher with frozen weights (DGM, 2025-05: SWE-bench 20.0% → 50.0%). Evolutionary code search improved the infrastructure that trains the next model (AlphaEvolve, 2025-05: 1% less Gemini training time). Training on self-generated data can also improve scores. The key question is who grades the answers and what evidence they use.
@@ -41,6 +47,8 @@ This series uses one teaching example throughout: **a model that writes Python f
 What follows are statements and predictions, not measurements. Dario Amodei wrote in January 2026 that we may be only 1-2 years from the current generation of AI autonomously building the next ([essay](https://darioamodei.com/essay/the-adolescence-of-technology)). Jack Clark put the chance of no-human-involved AI R&D by the end of 2028 at 60% or more on 2026-05-04 ([Import AI 455](https://importai.substack.com/p/import-ai-455-automating-ai-research)). OpenAI's Chris Lehane said on 2026-09-09 that fully autonomous recursive self-improvement is not happening today and should not be pursued until it can be done safely ([post](https://openai.com/index/ai-policy-window/)).
 
 ## Timeline
+
+<!-- path:optional -->
 
 | Date | Event | Org / author | One line |
 | --- | --- | --- | --- |
@@ -60,6 +68,8 @@ What follows are statements and predictions, not measurements. Dario Amodei wrot
 | 2026-10-13 | [Gemini 4 Argon safety report](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf) | Google DeepMind | ML R&D thresholds not reached; no significant end-to-end acceleration |
 
 ## What has settled and what is still moving
+
+<!-- path:step -->
 
 **The same 0 or 1 can come from very different checks.** On MATH, ReST-EM compares the model's answer with a reference answer. On APPS, it runs the generated code against tests. R-Zero instead uses the solver's most frequent answer as a pseudo-label and rewards subsequent answers that match it. If 6 of 10 solutions give the same wrong answer, that answer wins. Agreement is not proof of correctness.
 

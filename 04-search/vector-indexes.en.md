@@ -10,7 +10,9 @@ Run an exact search for comparison. If the reset page wins but disappears when w
 
 **Approximate nearest-neighbor search (ANN)** can save time or space at the risk of missing some exact neighbors. See [dual encoders](dual-encoder.en.md) for how we got the vectors. The numbers here are teaching examples, not benchmarks.
 
-## 1. Start with memory and a consistent comparison
+## Start with memory and a consistent comparison {#1-start-with-memory-and-a-consistent-comparison}
+
+<!-- path:step -->
 
 At four bytes per float32, one vector takes $768\times4=3072$ bytes. For the whole collection, the vectors alone take:
 
@@ -28,7 +30,9 @@ $$
 
 Maximum inner product and minimum squared L2 then give the same ranking. Handle zero vectors separately. If vector norms carry information in the training objective, do not silently remove it to use cosine search. [Faiss metric documentation](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances)
 
-## 2. IVF: choose regions before searching their contents
+## IVF: choose regions before searching their contents {#2-ivf-choose-regions-before-searching-their-contents}
+
+<!-- path:step -->
 
 First, try computing fewer distances. An inverted file index (IVF) groups vectors into clusters and keeps a list for each one. Compare the query with the cluster centers, then scan only the lists you select. `nlist` counts all clusters; `nprobe` controls how many you search. [Faiss index documentation](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes)
 
@@ -51,7 +55,9 @@ In the diagram, the query $(252,128)$ is about 104 units from the center of A an
 
 Suppose the point in B is the reset page. No amount of precision inside A will find it. Raise `nprobe` from 1 to 2 and the reset page wins, at the cost of scanning one more list. IVF-Flat still stores all 3,072 bytes per 768-dimensional float32 vector. Can we save space too?
 
-## 3. PQ: store IDs, but do not measure distances between IDs
+## PQ: store IDs, but do not measure distances between IDs {#3-pq-store-ids-but-do-not-measure-distances-between-ids}
+
+<!-- path:step -->
 
 With **product quantization (PQ)**, split 768 dimensions into 64 parts of 12 dimensions each. From training samples, learn a separate codebook of 256 representative vectors (codewords) for each part. Store only the nearest codeword's ID. Each ID takes 8 bits, so 64 IDs fit in 64 bytes. The $3072/64=48$-fold reduction applies only to the vectors.
 
@@ -101,7 +107,9 @@ The second part contributes 1 both times. Compute it once. In the diagram we spl
 
 **The IDs themselves carry no geometry.** Relabel a codebook and update the stored IDs consistently: reconstructions and ADC distances stay unchanged, while Hamming distances between the binary IDs may change. [Polysemous Codes](https://arxiv.org/abs/1609.01882) specifically learns a code assignment suitable for Hamming prefiltering. Ordinary PQ IDs do not acquire that property automatically.
 
-## 4. IVF-PQ introduces two sources of approximation
+## IVF-PQ introduces two sources of approximation {#4-ivf-pq-introduces-two-sources-of-approximation}
+
+<!-- path:step -->
 
 Scan the same ten lists in the million-vector collection. For those 10,000 vectors of 768 dimensions, IVF-Flat stores $10{,}000\times3072$ bytes, about 29.3 MiB. IVF-PQ stores $10{,}000\times64=640{,}000$ bytes, or 625 KiB, of codes. These are sizes, not measured memory traffic. They exclude IDs, codebooks, and lookup tables.
 
@@ -115,7 +123,9 @@ A common IVFADC design uses the cluster center twice. For a vector $x$ in a clus
 
 In the second case, keep both pages and rescore the original vectors. The reset page wins again. Keep only the profile page and there's nothing to reorder. A larger shortlist costs work, and the originals need storage and reads. Recomputing a distance is different from having a [cross-encoder read the query and document together](hybrid-and-reranking.en.md).
 
-## 5. Choosing between Flat, HNSW, and IVF-PQ
+## Choosing between Flat, HNSW, and IVF-PQ {#5-choosing-between-flat-hnsw-and-ivf-pq}
+
+<!-- path:step -->
 
 [HNSW](https://arxiv.org/abs/1603.09320) searches a layered neighbor graph, navigating sparse upper layers before exploring more densely below. It does not require PQ compression, and its graph has its own memory cost.
 
@@ -134,9 +144,13 @@ These are starting points for experiments, not mandatory transitions at a partic
 
 <span id="6-ann-recall-is-not-task-relevance-recall"></span>
 
-## 6. ANN recall is not task relevance recall {#ann-vs-task-recall}
+## ANN recall is not task relevance recall {#ann-vs-task-recall}
+
+<!-- path:step -->
 
 Score the same results twice. Here A and B denote result sets, not clusters: A is the exact top ten and B the approximate top ten. ANN recall is `|A ∩ B| / 10`. For a nonempty set R of documents labeled relevant, relevance Recall@10 is `|R ∩ B| / |R|`.
+
+<!-- path:result -->
 
 Suppose only one page explains how to reset a password. It ranks tenth in exact search, but approximate search replaces it with the profile page. The other nine match, so ANN recall is $9/10=90\%$. We lost the one useful page. Relevance Recall@10 is $0/1=0$.
 

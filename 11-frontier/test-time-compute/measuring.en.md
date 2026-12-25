@@ -10,6 +10,8 @@ Before comparing reasoning models, establish four things: the compute spent per 
 
 ## One score, several definitions
 
+<!-- path:step -->
+
 | Metric | How it is computed | Usable in deployment? | What it measures |
 | --- | --- | --- | --- |
 | pass@1 (greedy) | One generation at temperature 0 | Yes | A single output; long-chain models tend to repeat under greedy decoding |
@@ -41,6 +43,8 @@ The plug-in version is low on average, because $1-(1-x)^k$ is concave. Yue et al
 
 ## Comparing at equal compute
 
+<!-- path:step -->
+
 "Model A thinks for 20,000 tokens and scores 78%; model B thinks for 2,000 and scores 70%" does not yet say A is stronger. Compute has at least four units:
 
 - **Output tokens**: the easiest to obtain, and what APIs bill (thinking tokens count as output).
@@ -53,6 +57,8 @@ Work it once with teaching numbers. Model A has 8 billion parameters and thinks 
 An example from the public record: on 2024-12-20 ARC Prize tested o3 on the ARC-AGI-1 semi-private set, scoring 75.7% in a high-efficiency configuration (6 samples) and 87.5% in a low-efficiency one (1024 samples, about 172 times the compute); the same model differed by 12 points, which is why ARC Prize publishes cost per task alongside scores. The same post states that the tested version had been trained on 75% of the public training set; its 2025-04 update adds that OpenAI confirmed this version differs from the o3 released later. [FEval-TTC (2025-11)](https://arxiv.org/abs/2511.01203) proposes an evaluation protocol with fixed few-shot prompts, answer extraction and a cost model, comparing test-time methods in both tokens and dollars. For converting FLOPs and inference load into "can test-time compute stand in for a larger model", see Snell et al.'s table in note 1.
 
 ## Does RL only "sharpen"? The pass@k debate
+
+<!-- path:step -->
 
 [Yue et al. (2025-04, NeurIPS 2025 oral)](https://arxiv.org/abs/2504.13837) compared base models with the same models after RL with verifiable rewards on math, code and visual reasoning: at small $k$ (for example 1) the RL models are better; at large $k$ the base models overtake them, and the longer the training, the fewer problems remain solvable. The abstract concludes that "the current training setup does not elicit fundamentally new reasoning patterns". They use perplexity to argue that the RL models' reasoning paths were already within the base model's sampling distribution; six RLVR algorithms performed similarly and remained far from using the base model's potential fully; distillation, by contrast, brings in the teacher's new reasoning patterns and stays above the base model at every $k$. To rule out lucky guesses they checked chains of thought on hard problems by hand: among AIME 2024 problems with average accuracy below 5%, the base model solved 7, and of the 6 that were not ambiguous, 5 had at least one correct chain; the RL model solved 6, of which 4 did.
 
@@ -69,7 +75,11 @@ A teaching example. Two problems; the base model's single-try accuracy is (0.5, 
 | 4 | 0.508 | 0.500 |
 | 100 | 0.934 | 0.500 |
 
-At $k=1$ RL almost doubles the score; by $k=4$ it has already been overtaken; at $k=100$ the base model covers even the hard problem with probability $1-0.98^{100}\approx0.867$. Average pass@1 rising while average pass@k falls can both be true at once; [alignment tax](../../05-post-training/alignment-tax.en.md#how-to-measure-it-no-single-score-will-show-you) discusses the same situation from the angle of diversity.
+<!-- path:result -->
+
+At $k=1$ RL almost doubles the score; by $k=4$ it has already been overtaken; at $k=100$ the base model covers even the hard problem with probability $1-0.98^{100}\approx0.867$.
+
+Average pass@1 rising while average pass@k falls can both be true at once; [alignment tax](../../05-post-training/alignment-tax.en.md#how-to-measure-it-no-single-score-will-show-you) discusses the same situation from the angle of diversity.
 
 ### The other side, and additions
 
@@ -84,6 +94,8 @@ At $k=1$ RL almost doubles the score; by $k=4$ it has already been overtaken; at
 As of October 2026 the debate has no consensus, and every side's conclusion depends on conditions: what the base model can already do, how long training runs, which domains the problems cover, how large $k$ is, and whether reasoning is checked. When reading such a paper, find these first.
 
 ## Has the model seen the problems? Contamination and saturation
+
+<!-- path:step -->
 
 ### The number of problems limits what you can distinguish
 
@@ -104,6 +116,8 @@ AIME has two exams a year with 15 problems each, 30 in total, so one problem is 
 - ARC-AGI is on its third generation: on ARC-AGI-1, o3 reached 87.5% with 1024 samples (2024-12-20); in the [ARC-AGI-2 paper](https://arxiv.org/abs/2505.11831) (2025-05), o3 (medium) scored only 3.0%, and the authors say scores below 5% are mostly noise; [ARC-AGI-3](https://arcprize.org/blog/arc-agi-3-launch) (2026-03-25) switched to interactive game environments with no instructions at all, launching with humans at 100% and frontier AI at 0.51%. Later leaderboard figures contradict each other in secondary sources, so none are listed here.
 
 ## When you read a claim, ask these first
+
+<!-- path:step -->
 
 | The claim you read | Ask first | Example from this series |
 | --- | --- | --- |

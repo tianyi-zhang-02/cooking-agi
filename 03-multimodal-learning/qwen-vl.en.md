@@ -10,6 +10,8 @@ We start with the architectural changes, then calculate token counts for a few i
 
 ## What changed between versions?
 
+<!-- path:step -->
+
 | Version | Main question | Design change |
 | --- | --- | --- |
 | Qwen-VL | How can images connect to Qwen? | 256 learned queries read visual features through cross-attention |
@@ -22,6 +24,8 @@ Sources: [Qwen-VL](https://arxiv.org/abs/2308.12966), [Qwen2-VL](https://qwenlm.
 <!-- paper-figure:qwen25vl-framework -->
 
 ## Fixed queries and dynamic tokens are different budgets
+
+<!-- path:step -->
 
 Qwen-VL's learned queries read a visual sequence into a fixed number of vectors. That does not mean the preceding vision encoder processes only 256 patches. [Qwen-VL §2](https://arxiv.org/html/2308.12966v3)
 
@@ -57,6 +61,8 @@ Dynamic resolution does not mean untouched pixels. Grid alignment and minimum/ma
 
 ## M-RoPE: which relationships belong in positions?
 
+<!-- path:step -->
+
 Text needs order; images need rows and columns; video also needs time. M-RoPE assigns temporal, height, and width positions to different rotary channels. [Qwen2-VL architecture](https://qwenlm.github.io/blog/qwen2-vl/)
 
 For a teaching example, let an image start at position 7 with a merged grid of two rows and three columns:
@@ -76,13 +82,21 @@ Consider frames at two and four seconds. Changing sampling FPS can change frame 
 
 ## Which computation does window attention save?
 
-With $N$ visual tokens and at most $w$ per window, global attention uses roughly $N^2$ scores per layer, versus $Nw$ for fixed windows. At $N=1024,w=64$, these are 1,048,576 and 65,536.
+<!-- path:step -->
+
+With $N$ visual tokens and at most $w$ per window, global attention uses roughly $N^2$ scores per layer, versus $Nw$ for fixed windows.
+
+<!-- path:result -->
+
+At $N=1024,w=64$, these are 1,048,576 and 65,536.
 
 However, Qwen2.5-VL's vision encoder still keeps a few global-attention layers (it also switched to RMSNorm and SwiGLU to match the LLM), so neither the encoder nor the whole VLM has linear complexity. [Official visual-encoder description](https://qwenlm.github.io/blog/qwen2.5-vl/)
 
 Local windows preserve local interactions but do not directly connect distant regions. Global layers provide that exchange. The resulting sequence still consumes LLM context and KV cache.
 
 ## DeepStack: more than adding tokens at the input
+
+<!-- path:step -->
 
 Qwen3-VL projects intermediate ViT features through dedicated mergers and adds them at visual positions in early LLM layers. These residual additions preserve positions rather than repeatedly concatenating another full sequence. [Qwen3-VL §2.2](https://arxiv.org/abs/2511.21631)
 
@@ -98,6 +112,8 @@ Only two injections are drawn to illustrate the route, not a layer configuration
 
 ## 2026: vision also enters the general-purpose model line
 
+<!-- path:optional -->
+
 Qwen3.5's public model card describes early vision–language fusion alongside a hybrid language backbone combining Gated DeltaNet and attention. Visual capability is no longer confined to separately named VL releases. The specific example here is the public 397B-A17B checkpoint, not a configuration for every size. [Official model card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B)
 
 As of October 2026, the newer [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (dated August 2026 on its model card) puts the same idea into a 27B dense model: it is a native vision-language model whose 64 layers repeat a pattern of three Gated DeltaNet layers and one Gated Attention layer, with a native context of 262,144 tokens. This too is one checkpoint's configuration; how the Qwen3.8 checkpoints differ is covered in [Qwen family](../00-foundations/model-families/qwen.en.md#2026-update-qwen38-is-not-one-uniform-architecture).
@@ -107,6 +123,8 @@ Model selection therefore involves more than comparing vision encoders. Ask how 
 The earlier patch=14 and merge=2 example belongs to the Qwen2 series, not every later release. Recalculate the input budget from the new checkpoint's processor configuration. A documented context limit also does not establish useful performance at that length for every visual task.
 
 ## Separate architecture comparisons from data changes
+
+<!-- path:optional -->
 
 To test dynamic resolution, fix data, output length, and decoding while sweeping visual budgets. To test DeepStack, keep the encoder and training budget matched where possible. Two checkpoints differing in data, size, and objectives cannot isolate the effect of one module.
 

@@ -10,6 +10,8 @@ Splitting is more useful when subquestions are independent and mostly involve re
 
 ## What multi-agent actually changes
 
+<!-- path:step -->
+
 [Common building blocks](patterns.en.md) already lists orchestrator-workers, parallelization and related structures, so this note does not repeat them. It asks one question: when the same task moves from "one agent finishes it in one context" to "a coordinator plus several subagents", what concretely changes?
 
 | Change | What it may buy | New cost or risk |
@@ -23,6 +25,8 @@ What does not change matters as well. Subagents usually run on the same model an
 
 ## The cost is not only tokens
 
+<!-- path:step -->
+
 The example below calculates token usage and latency: every context carries its own fixed prompt, and planning and synthesis can only run serially. First, consider four costs that are harder to quantify:
 
 - **Hand-off loss.** A subagent compresses more than ten thousand tokens of raw results into a 1k summary, and the fact the coordinator needs may be in the part that was cut.
@@ -31,6 +35,8 @@ The example below calculates token usage and latency: every context carries its 
 - **Harder evaluation and debugging.** The same input can take a different path each run; when the final answer is wrong, you first have to work out which agent made the mistake, and at which step.
 
 ## What the primary sources say
+
+<!-- path:optional -->
 
 ### Anthropic's Research system (2025-06-13)
 
@@ -66,6 +72,8 @@ Taken together, the most consistent conclusion is: **when a task splits into ind
 
 ## Work it through: three subquestions, split or not
 
+<!-- path:step -->
+
 All numbers below are teaching assumptions for seeing the mechanism, not measurements of any system.
 
 Task: find this year's holiday opening rules for three libraries, A, B and C (reusing the library example from [Deep Research](deep-research.en.md)). The three subquestions are independent.
@@ -81,6 +89,8 @@ Task: find this year's holiday opening rules for three libraries, A, B and C (re
 | Wall-clock time | 12×10+10 = 130 s | 10+4×10+10 = 60 s |
 | Tokens | 3+12×4+2 = 53k | coordinator 3+1.5+3+2 = 9.5k, subagents 3×(3+0.5+16+1) = 61.5k, total 71k |
 | Longest single context | 53k | 20.5k |
+
+<!-- path:result -->
 
 Time drops to 60 seconds, but not to a third: planning and synthesis cannot run in parallel. Tokens rise by about 34%, from the repeated fixed prompts, the briefs and the summaries.
 
@@ -112,6 +122,8 @@ Change a different condition: the three subquestions are independent again, but 
 
 ## How to choose: start from the shape of the task
 
+<!-- path:step -->
+
 | Task shape | Recommendation | What to measure |
 | --- | --- | --- |
 | Independent, read-heavy subquestions that do not fit in one context (breadth-first research) | Coordinator plus parallel read-only subagents; briefs state the objective, output format, sources and boundaries | Wall-clock time, tokens per successful task, share of duplicated searches, retention of key facts after hand-off |
@@ -131,6 +143,8 @@ The basis for each row:
 - The evidence for the sixth row is mixed: MAST finds that systems with explicit verifiers fail less overall, but many verifiers only do surface checks (such as whether code compiles); Kim et al. measure error amplification of 17.2× for independent agents versus 4.4× for a centralised design, but in their regression that controls for other metrics, the amplification factor itself is not significant.
 
 ## How to evaluate: equal budget, inspect hand-offs, follow traces
+
+<!-- path:step -->
 
 **Align the budget first.** At minimum, fix total tokens (input and output recorded separately), the number of tool calls and a wall-clock limit, then compare success; ideally compare at several budget points and plot a curve. If the multi-agent version lets each subagent search twice as much (8 calls per branch), it takes about 100 seconds and about 119k tokens; then give the single agent the same 24 calls (about 250 seconds, 101k tokens) before comparing, or the gain may simply be extra spending. Record actual consumption, not the requested budget; Tran and Kiela found that the two can disagree.
 
@@ -154,6 +168,8 @@ lead.synthesize      ← summary_A..C
 The [paper's abstract](https://proceedings.mlr.press/v267/zhang25cq.html) reports best attribution accuracies of 53.5% for the responsible agent and 14.2% for the failing step. Treat an LLM's attribution as a lead; confirm the cause with a controlled replay, for example by swapping one subagent's summary for a correct version and checking whether the final answer becomes correct.
 
 ## What you can and cannot conclude
+
+<!-- path:optional -->
 
 | Evidence | Supports | Does not show |
 | --- | --- | --- |

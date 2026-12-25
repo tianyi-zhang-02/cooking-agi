@@ -12,6 +12,8 @@ This note starts with the training objective. Follow the [two-sentence MDLM exam
 
 ## The forward process: each token is masked with probability t
 
+<!-- path:step -->
+
 Write an original sequence of length $L$ as $x_0=(x_0^1,\dots,x_0^L)$. Masked diffusion (also called absorbing-state discrete diffusion: once a position becomes `[M]` it never changes back) has a forward process with a single rule: at time $t\in[0,1]$, each position is independently replaced by `[M]` with probability $t$ and kept with probability $1-t$, giving $x_t$. At $t=0$ you have the original text; at $t=1$ every position is blank. [D3PM](https://arxiv.org/abs/2107.03006) (Austin et al., 2021-07) lists this absorbing-state transition as one kind of discrete diffusion and points out its connection to mask-based generative models; [MDLM](https://arxiv.org/abs/2406.07524) (Sahoo et al., 2024-06, NeurIPS 2024) and [LLaDA](https://arxiv.org/abs/2502.09992) (Nie et al., 2025-02) both use this form.
 
 Reuse the sentence from [the BERT note](../../00-foundations/core/bert.en.md), `the tea is cold` ($L=4$). The number of masked positions follows a binomial distribution:
@@ -24,6 +26,8 @@ Reuse the sentence from [the BERT note](../../00-foundations/core/bert.en.md), `
 On average $tL$ positions are masked: 1 at $t=0.25$, 2 at $t=0.5$. There is no continuous noise level here as in image diffusion; "how much noise" simply means "how many blanks". For how continuous diffusion moves step by step in a latent space, see [flow matching in the Qwen-Image note](../../03-multimodal-learning/image-generation.en.md).
 
 ## The objective: cross-entropy on masked positions only, times 1/t
+
+<!-- path:step -->
 
 LLaDA §2.1, Eq. (3), writes it as:
 
@@ -46,6 +50,8 @@ Other monotone masking schedules can represent the same objective if they preser
 
 ## How it differs from BERT
 
+<!-- path:step -->
+
 | | BERT's masked language modeling (MLM) | Masked diffusion (MDLM, LLaDA) | Autoregressive |
 | --- | --- | --- | --- |
 | How much is masked | A fixed ~15%, with an 80/10/10 corruption of selected positions | Each example draws $t\sim U(0,1]$, from almost nothing to everything | Nothing; a causal mask hides the right side |
@@ -62,6 +68,8 @@ MDLM §3.5 writes the diffusion objective as a "weighted average" of MLM losses 
 
 ## By hand: with two tokens, the objective is the average of two orders
 
+<!-- path:step -->
+
 Take the two-token sequence `hot tea`. The model is only ever asked four kinds of question (the probabilities are teaching numbers again):
 
 | Question the model answers | Teaching probability | Cross-entropy (nats) |
@@ -77,7 +85,11 @@ $$
 \int_0^1\frac{1}{t}\Big[t^2(\ell_1+\ell_2)+t(1-t)\,\ell_{1\mid2}+t(1-t)\,\ell_{2\mid1}\Big]dt=\tfrac12\big(\ell_1+\ell_{2\mid1}\big)+\tfrac12\big(\ell_2+\ell_{1\mid2}\big)
 $$
 
-The $1/t$ cancels one factor of $t$, and the remaining $\int_0^1 t\,dt$ and $\int_0^1(1-t)\,dt$ are both $1/2$. The first bracket on the right is the AR loss written left to right: first `hot`, then `tea` after `hot`, $1.609+0.223=1.833$. The second is right to left: $2.303+0.693=2.996$. Their average, 2.414, is the diffusion objective on this sequence. **With the $1/t$, the objective is exactly the average loss over the two generation orders.** Removing $1/t$ while keeping the sampling scheme unchanged gives $(\ell_1+\ell_2)/3+(\ell_{1\mid2}+\ell_{2\mid1})/6=1.457$. This is no longer the uniform-order average in this example, but it remains a conditional cross-entropy objective.
+<!-- path:result -->
+
+The $1/t$ cancels one factor of $t$, and the remaining $\int_0^1 t\,dt$ and $\int_0^1(1-t)\,dt$ are both $1/2$. The first bracket on the right is the AR loss written left to right: first `hot`, then `tea` after `hot`, $1.609+0.223=1.833$. The second is right to left: $2.303+0.693=2.996$. Their average, 2.414, is the diffusion objective on this sequence. **With the $1/t$, the objective is exactly the average loss over the two generation orders.**
+
+Removing $1/t$ while keeping the sampling scheme unchanged gives $(\ell_1+\ell_2)/3+(\ell_{1\mid2}+\ell_{2\mid1})/6=1.457$. This is no longer the uniform-order average in this example, but it remains a conditional cross-entropy objective.
 
 Why is it an upper bound? The continuous-time sampler here fills each position at an independent, uniformly distributed moment, which is the same as generating in a random order. This model generates `hot tea` with probability $\tfrac12(0.2\times0.8)+\tfrac12(0.1\times0.5)=0.105$, a negative log-likelihood of 2.254, below 2.414. The unweighted value, 1.457, is even below 2.254, so it cannot upper-bound this generator's NLL. The original 0.16-nat gap comes from the two orders disagreeing; if the four conditional probabilities came from one joint distribution, both orders would give the same number and the bound would be tight. An AR model trains only the left-to-right order, with loss 1.833.
 
@@ -96,6 +108,8 @@ The same holds at any length. With a fully masked endpoint, independent masking 
 
 ## What "any order" means, and what it costs
 
+<!-- path:step -->
+
 The phrase has two meanings. In training, the objective averages over all orders; in the example above each order gets half the weight. At inference, blanks can be filled in any order: the most confident position first, using content already known on the right, or filling a gap in the middle. Choosing positions by confidence or filling several in parallel over finitely many steps can change the generated distribution, so the random-order likelihood bound above does not automatically apply to those samplers.
 
 Published results show both the benefits and the costs of this flexibility:
@@ -110,6 +124,8 @@ When data is scarce, learning every order becomes an advantage. [Prabhudesai et 
 
 ## LLaDA: scaling the objective to 8B
 
+<!-- path:optional -->
+
 LLaDA (submitted 2025-02, updated to v3 in 2025-10) trained an 8B model from scratch: 2.3T tokens, 0.13M H800 GPU hours, sequence length 4096, with 1% of the data cut to a random length between 1 and 4096 (§2.2). Because AR-style exact KV caching does not carry over directly (see [decoding and speed](decoding-and-speed.en.md)), the authors used plain multi-head attention instead of GQA and reduced the FFN dimension to keep the parameter count. SFT uses 4.5 million prompt-response pairs and masks only the response (Eq. 5); short examples are padded with EOS, which is trained as an ordinary token, so the model learns where to stop.
 
 **Check what the scalability claim compares.** The authors trained AR baselines of similar size on the same data (the 8B point is compared with a 7B AR model), from $10^{20}$ to $10^{23}$ FLOPs, compared them on six downstream tasks, and concluded that the overall trend is competitive with AR models and stronger on MMLU and GSM8K (§3.1). This is the authors' own experiment and compares downstream scores. Nie et al.'s "about 16 times" compares validation loss, at a much smaller scale. The two results do not contradict each other, but neither alone answers "for the same money, which is better".
@@ -119,6 +135,8 @@ LLaDA (submitted 2025-02, updated to v3 in 2025-10) trained an 8B model from scr
 As of October 2026, most later large models are converted from AR weights: [Dream 7B](https://arxiv.org/abs/2508.15487) (2025-08) is initialized from an AR model; [LLaDA2.0](https://arxiv.org/abs/2512.15745) (2025-12) converts Ling-mini-2.0 and Ling-flash-2.0 into 16B and 100B MoE models, growing the training block size step by step from 1 to 4096 (the whole sequence) and then shrinking it step by step to 32, and self-reports average scores of 64.34 versus 65.77 for the original model (16B) and 73.18 versus 72.15 (100B); the [DiffusionGemma model card](https://ai.google.dev/gemma/docs/diffusiongemma/model_card), released by Google on 2026-06-10, says it is based on the 26B A4B MoE Gemma 4 architecture and lists it below the same-size Gemma 4 on most benchmarks, for example AIME 2026 at 69.1% versus 88.3% and MMLU Pro at 77.6% versus 82.6%.
 
 ## Alternatives: where the noise goes
+
+<!-- path:optional -->
 
 | Approach | Where the noise goes | What the model learns | Examples | Main cost |
 | --- | --- | --- | --- | --- |
@@ -133,6 +151,8 @@ Uniform-state diffusion has no `[M]` in its input: every position holds a real w
 **Which kind is DiffusionGemma?** Google's [developer guide](https://developers.googleblog.com/diffusiongemma-the-developer-guide/) (2026-06-10) says it starts from a span of random placeholder tokens and uses Uniform State Diffusion, and that a token whose confidence drops can be renoised and replaced; the model card says only that tokens not selected are "fully" renoised. The third-party Asaria et al. (2026-06-12) call it masked discrete diffusion in their abstract. This site follows the official description and files it under uniform-state. Google has not published a technical report, and the exact noise distribution is not public.
 
 ## What to check when you try it
+
+<!-- path:optional -->
 
 | Try first | What to observe | What you can NOT conclude |
 | --- | --- | --- |

@@ -10,6 +10,8 @@ This note builds on [decoding and speed](decoding-and-speed.en.md): which tasks 
 
 ## An advantage at what?
 
+<!-- path:step -->
+
 | Goal | What diffusion offers | What the comparison still needs |
 | --- | --- | --- |
 | Single-request latency | Several positions can be committed per forward pass | Cost per pass, extra commit passes, answer quality |
@@ -17,7 +19,11 @@ This note builds on [decoding and speed](decoding-and-speed.en.md): which tasks 
 | Data reuse | Different masks produce different prediction tasks | A distinction between saving fresh data and saving compute |
 | Order | More certain positions can be filled first | Checks for inconsistent parallel choices; whether the sampler can revise committed tokens |
 
-Consider six output tokens. If ordinary AR decoding takes 1 ms per step, it needs 6 ms. Diffusion might need only three steps, but at 3 ms per whole-block pass it takes 9 ms. **Half as many steps, more time.** At 1.5 ms per pass, it would instead take 4.5 ms. These are teaching numbers, not measurements; they omit prefill, EOS and scheduling overhead.
+<!-- path:result -->
+
+Consider six output tokens. If ordinary AR decoding takes 1 ms per step, it needs 6 ms. Diffusion might need only three steps, but at 3 ms per whole-block pass it takes 9 ms. **Half as many steps, more time.**
+
+At 1.5 ms per pass, it would instead take 4.5 ms. These are teaching numbers, not measurements; they omit prefill, EOS and scheduling overhead.
 
 Nor should every AR baseline be limited to one token per forward pass. [Speculative decoding](../../00-foundations/deep-dives/dflash.en.md) can verify several draft tokens together. Deployment decisions should compare usable implementations, not just the simplest decoding loops.
 
@@ -28,6 +34,8 @@ Data efficiency is conditional too. [Prabhudesai et al.](https://arxiv.org/abs/2
 <a id="block-cache"></a>
 
 ## After splitting into blocks, what can we reuse?
+
+<!-- path:step -->
 
 [Block Diffusion](https://arxiv.org/html/2503.09573v2) combines two orders: left to right across blocks, bidirectional denoising within the current block. Sequential dependencies remain, but their unit is a block rather than one token.
 
@@ -66,6 +74,8 @@ Smaller blocks generally make prefix reuse easier but leave fewer positions to d
 
 ## Let AR plan and diffusion write
 
+<!-- path:step -->
+
 Another hybrid chooses the parts of an answer before generating them, rather than cutting the answer into fixed-length blocks.
 
 Suppose the task is to describe two cities and recommend one. The descriptions can be developed separately; the recommendation depends on the comparison and can wait. This is a teaching example, not an output reported in a paper.
@@ -90,6 +100,8 @@ Prepending an AR-generated prompt to an existing dLLM is a different experiment.
 
 ## Similar names, different mechanisms
 
+<!-- path:optional -->
+
 | Method | Roles of AR and diffusion | Important distinction |
 | --- | --- | --- |
 | Block Diffusion | Autoregressive across blocks, denoising within each | Fixed blocks are not semantic plans |
@@ -100,6 +112,8 @@ Prepending an AR-generated prompt to an existing dLLM is a different experiment.
 Blocks organize computation. To identify the actual method, ask which conditional distribution is learned, what gets generated first, and which outputs still need verification.
 
 ## Reading the recent results
+
+<!-- path:optional -->
 
 These works affect the comparisons above; this is not a leaderboard. Numerical results below are reported by the authors and have not been reproduced for this site.
 
@@ -122,6 +136,8 @@ With encoder–decoder block models, the authors report about 7.8× at block siz
 <a id="fair-test"></a>
 
 ## What to compare in a small experiment
+
+<!-- path:optional -->
 
 Suppose the goal is reliable answers with less waiting. Before building a large system, compare these setups on a fixed test set:
 

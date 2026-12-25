@@ -6,11 +6,15 @@
 
 ## The smallest unit: an augmented model
 
+<!-- path:step -->
+
 Start with a concrete task: “Find the latest cancellation policy and tell me whether I can cancel tomorrow morning's booking.” Is one search sufficient, or must the system inspect versions, check exceptions, and ask for the exact time? The distinction is who chooses the next step, not how many models are involved.
 
 A model can use retrieval, tools, and memory without every agent requiring all three. Workflows generally follow paths specified in code; agents let the model select subsequent steps using execution feedback. This is a useful design distinction, not the only definition of every product. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
 
 ## Five workflows and one agent
+
+<!-- path:step -->
 
 | Structure | How it works | When to use it |
 | --- | --- | --- |
@@ -31,6 +35,8 @@ Voting, selecting a candidate with a verifier, and revising an answer after feed
 
 ## Follow one execution before memorizing pattern names
 
+<!-- path:step -->
+
 Continue with the booking policy. This is an action record for developers, not a request for a lengthy disclosure of internal reasoning:
 
 | Step | Proposed action | Application responsibility | Observation |
@@ -46,6 +52,8 @@ Continue with the booking policy. This is an action record for developers, not a
 
 ## What do function calling and MCP each do?
 
+<!-- path:optional -->
+
 A model's tool-call output proposes a tool name and arguments; it does not grant permission to execute. The application's executor validates and makes the call, and must prevent tool-returned text from being treated as system instructions. MCP connects external tools at the protocol layer. It does not choose the plan, grant permissions, or establish that an answer is correct. The [tools, MCP, and skills](tools-and-skills.en.md#three-layers) guide lays out these three layers in a table using one running example.
 
 Read-only search and booking cancellation also carry different risks. One retrieves information; the other changes external state. A cancellation tool should require confirmation and use an idempotency key so a retry after a timeout does not duplicate the operation. Remembering an action mentioned in history does not authorize executing it.
@@ -53,6 +61,8 @@ Read-only search and booking cancellation also carry different risks. One retrie
 For a complete example, see [tools, MCP, and skills](tools-and-skills.en.md): follow a review-only request and separate task instructions, tool protocols, and execution permissions.
 
 ## Deep research adds more than report length
+
+<!-- path:optional -->
 
 Change the question to “How have these policies changed, and which exceptions still apply?” One retrieval may not suffice. Track unanswered questions, search for missing evidence, reconcile conflicts, then write conclusions. A small evidence table helps:
 
@@ -66,11 +76,15 @@ The [research-workflow guide](deep-research.en.md) explains when questions can r
 
 ## How to choose
 
+<!-- path:step -->
+
 - Try a single call with a good prompt and retrieval first; many problems stop here;
 - if it can be a workflow, make it a workflow: each step can be tested and changed on its own;
 - switch to an agent only when the path truly cannot be fixed in advance, and give it a clear stopping condition and a budget.
 
 ## A framework, or the API directly
+
+<!-- path:optional -->
 
 Start with a small direct implementation to understand state and failure paths, then decide whether a framework's persistence, recovery, and tracing are useful. Frameworks can save substantial work; you should still be able to inspect inputs, tool arguments, and execution results.
 

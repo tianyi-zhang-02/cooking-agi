@@ -10,6 +10,8 @@ This note covers [MDLM](https://arxiv.org/abs/2406.07524), the Masked Diffusion 
 
 ## A tiny language with two sentences
 
+<!-- path:step -->
+
 Suppose the training data contains only these two sentences, each with probability one half. Treat each word and the comma as one token, ignoring real tokenizer behavior.
 
 ```text
@@ -30,6 +32,8 @@ Compare two ways to generate sentence A. Autoregressive (AR) generation appends 
 This compares **generation**. AR training already has the complete sentence and can compute next-token losses in parallel with a causal mask; it need not run word by word. An MDLM training example also typically uses just one masked input. The multiple rounds occur during generation.
 
 ## One training update does not unroll the whole trajectory
+
+<!-- path:step -->
 
 Choose sentence A and sample a time $t$. Under a linear masking schedule, replace each token with `[M]` independently with probability $t$. At $t=0.5$, each position has a half chance of being masked; the sequence need not have exactly three masks.
 
@@ -59,6 +63,8 @@ Averaging over all six positions gives about $0.2284$. Do not silently divide by
 
 ## Where the 1/t weight comes from
 
+<!-- path:step -->
+
 Consider position 3. It is currently `[M]`, and its original token is `dogs`. Moving from time $t$ to a cleaner time $s<t$, the conditional probability of revealing it under the linear schedule is:
 
 $$
@@ -78,6 +84,8 @@ $$
 Summing small time steps and taking the continuous-time limit gives the $1/t$ weight. It follows from the reverse process rather than an arbitrary difficulty adjustment. The full objective is a variational upper bound on negative log-likelihood, not the exact NLL. [MDLM §3](https://arxiv.org/html/2406.07524v2#S3)
 
 ## Predicting a word does not mean revealing it yet
+
+<!-- path:step -->
 
 MDLM's SUBS, or substitution-based parameterization, imposes two constraints: the **clean-token prediction** assigns no mass to `[M]`, and revealed tokens are carried over unchanged. Keep these two distributions separate:
 
@@ -99,7 +107,13 @@ The original MDLM ancestral sampler reveals positions randomly according to the 
 
 ## Why not fill every position at once?
 
-With an all-mask input, a perfect model's marginal distribution at positions 1, 3, and 5 assigns one half to `cats` and one half to `dogs`: considered separately, each position is equally likely to contain either word. Independent sampling at these three positions gives $2^3=8$ equally likely combinations, only two of which belong to our dataset. **Perfect per-position probabilities still give only $2/8=25\%$ valid sentences when sampled independently in one step.**
+<!-- path:step -->
+
+With an all-mask input, a perfect model's marginal distribution at positions 1, 3, and 5 assigns one half to `cats` and one half to `dogs`: considered separately, each position is equally likely to contain either word. Independent sampling at these three positions gives $2^3=8$ equally likely combinations, only two of which belong to our dataset.
+
+<!-- path:result -->
+
+**Perfect per-position probabilities still give only $2/8=25\%$ valid sentences when sampled independently in one step.**
 
 If position 1 is revealed as `cats` first, the next step has new information. We now need the conditional distribution given that choice: in this tiny dataset, positions 3 and 5 must both be `dogs`. A perfect model can fill both correctly.
 
@@ -115,6 +129,8 @@ This is one possible random trajectory, not a prescribed order. The endpoint $s=
 Bidirectional attention shares the current context across positions. Within one forward pass, however, no position knows what the others will **actually sample afterward**. Multiple rounds expose those realized choices to later predictions; they need not proceed left to right.
 
 ## If nothing is revealed, one network call may be unnecessary
+
+<!-- path:step -->
 
 Sometimes a sampling step reveals no new positions. The input is unchanged. If the network is also independent of time, its clean-token predictions are unchanged too. Reuse them and update only the reveal probability.
 

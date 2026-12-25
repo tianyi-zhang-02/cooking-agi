@@ -10,6 +10,8 @@ Suppose a photo contains a bicycle, a rider, and a speed-limit sign. Retrieving 
 
 ## BLIP: three objectives, not three names for one score
 
+<!-- path:step -->
+
 BLIP's MED (multimodal mixture of encoder-decoder) architecture can run as a unimodal encoder, an image-grounded text encoder, or an image-grounded text decoder. The invented street scene below illustrates the objectives; it is not a model measurement.
 
 | Objective | What the model does | Street-scene example | What it may miss alone |
@@ -35,7 +37,11 @@ Take four invented image–caption pairs with filter scores `0.9, 0.8, 0.6, 0.4`
 | 0.5 | 3 | 2/3 | 3/4 | 2/3 |
 | 0.85 | 1 | 1 | 1/4 | 1/3 |
 
-Raising the threshold from 0.5 to 0.85 lifts precision from 2/3 to 1 but drops one more correct description (the 0.6 one), leaving 1 of the 3 correct descriptions. If discarded examples disproportionately contain rare scenes, long descriptions, or small text, the data becomes cleaner and narrower. Inspect content slices rather than selecting a flattering average.
+<!-- path:result -->
+
+Raising the threshold from 0.5 to 0.85 lifts precision from 2/3 to 1 but drops one more correct description (the 0.6 one), leaving 1 of the 3 correct descriptions.
+
+If discarded examples disproportionately contain rare scenes, long descriptions, or small text, the data becomes cleaner and narrower. Inspect content slices rather than selecting a flattering average.
 
 ```python
 def filter_report(scores, verified, threshold):
@@ -64,6 +70,8 @@ The code only calculates filtering metrics; it does not train BLIP. Whether more
 
 ## BLIP-2: what is missing between two good models?
 
+<!-- path:step -->
+
 A vision encoder extracts features and an LLM generates text, but they do not share an input convention. BLIP-2 trains a Q-Former between them: learned queries extract a fixed set of vectors from visual features. Pretraining first learns vision–language representations, then connects to a frozen LLM for generation; the image encoder stays frozen in both stages. [BLIP-2, §3](https://arxiv.org/abs/2301.12597)
 
 ```mermaid
@@ -84,6 +92,8 @@ A query here is a learned parameter, not the question you typed. Nothing guarant
 
 ## A 32-vector interface cannot promise to retain everything
 
+<!-- path:step -->
+
 The paper uses 32 queries of width 768, not a universal connector requirement. With $257\times1024$ visual features and $32\times768$ query outputs, projection produces $32\times D_{\text{LM}}$ inputs. Projection changes width; query count sets visual-prefix length. [BLIP-2, §3.1](https://arxiv.org/abs/2301.12597)
 
 Now do a shape calculation: add 20 text tokens. Passing 257 visual tokens gives a 277-token prefix; passing 32 gives 52. One full prefill attention-score matrix has $277^2=76{,}729$ versus $52^2=2{,}704$ entries. **Their ratio is not whole-model speedup**: vision encoding and Q-Former work still occur, and decoding has different costs.
@@ -92,13 +102,19 @@ Now do a shape calculation: add 20 text tokens. Passing 257 visual tokens gives 
 
 <!-- widget:timetable-case -->
 
-Passing every patch gives $196+20=216$ positions. With 32 queries we get $32+20=52$. Counting the same full square as above, that’s $46{,}656$ entries versus $2{,}704$. We didn’t throw away 164 patches. Each query can draw on many patches. **32 counts the vectors we pass on**, not the patches we keep.
+<!-- path:result -->
+
+Passing every patch gives $196+20=216$ positions. With 32 queries we get $32+20=52$. Counting the same full square as above, that’s $46{,}656$ entries versus $2{,}704$.
+
+We didn’t throw away 164 patches. Each query can draw on many patches. **32 counts the vectors we pass on**, not the patches we keep.
 
 A shorter prefix doesn’t settle the cropping question. Hold the 32 queries and the wording fixed. Compare the full photo with a crop that keeps both “Last” and its time. A correct answer on the crop is a reason to check small print. It doesn’t prove we need more queries: cropping also changes the size of the digits and removes distractions.
 
 A summary might retain “person cycling” but lose small digits on the sign. To locate the bottleneck, separately vary resolution, query count, and local crops while holding the remaining model fixed. Changing all three at once cannot isolate the effect of query count.
 
 ## The same queries, three visibility rules
+
+<!-- path:optional -->
 
 Stage 1 needs more than summing three losses. Query–text visibility determines whether information can leak:
 
@@ -152,6 +168,8 @@ Multiple queries also need a scoring rule. The [official implementation](https:/
 
 ## InstructBLIP: tell the connector what to look for
 
+<!-- path:step -->
+
 “Describe the scene” and “read the sign” emphasize different details in the same photo. InstructBLIP supplies instructions to both Q-Former and LLM so feature extraction can depend on the task. It instruction-tunes a pretrained BLIP-2 model rather than repeating both pretraining stages for every new task. [InstructBLIP, §2](https://arxiv.org/abs/2305.06500)
 
 ```mermaid
@@ -193,6 +211,8 @@ This is an implementable ablation plan, not training results produced for these 
 
 ## Frozen weights do not remove the backward path
 
+<!-- path:optional -->
+
 The [InstructBLIP Vicuna implementation](https://github.com/salesforce/LAVIS/blob/main/lavis/models/blip2_models/blip2_vicuna_instruct.py) freezes the vision backbone and LLM while training the connector, including queries, Q-Former, and LLM projection. Inspect the trainable-parameter list rather than taking “only train Q-Former” as an exact parameter inventory.
 
 Let the visual prefix be $z=g_\theta(I)$ and the frozen LLM be $f_\phi$:
@@ -205,6 +225,8 @@ $\phi$ does not update, but $\partial f_\phi/\partial z$ is still needed. Wrappi
 Reduce this to a scalar: $z=\theta x$, $f(z)=az$, and $L=(az-y)^2$. With fixed $a=2,x=3,y=1$ and $\theta=0.5$, $\partial L/\partial\theta=2(3-1)\times2\times3=24$. The downstream coefficient stays fixed, yet gradients must pass through it. Few trainable parameters need not mean little training memory.
 
 ## Check whether the information actually gets used
+
+<!-- path:optional -->
 
 The [multimodal overview's comparison table](README.en.md#modality-checks) explains the uses and limits of removing or shuffling images and changing only a critical digit or action. For the connector, add two checks:
 

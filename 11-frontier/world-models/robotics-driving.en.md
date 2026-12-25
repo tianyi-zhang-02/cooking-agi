@@ -10,6 +10,8 @@ In robotics and autonomous driving, world models have three different uses: gene
 
 ## One model, three jobs
 
+<!-- path:step -->
+
 The [Cosmos paper](https://arxiv.org/abs/2501.03575) (NVIDIA, January 2025) writes a world foundation model $\mathcal W$ as predicting the next state from past observations and a current "perturbation" (Fig. 3).
 
 $$
@@ -27,6 +29,8 @@ $x_{0:t}$ are the observations up to time $t$, usually video frames; $c_t$ is th
 [WorldArena](https://arxiv.org/abs/2602.08971) (Shang et al., February 2026 paper) tested 14 embodied world models in exactly these three uses, data engine, policy evaluator and planner, and concluded in the abstract that "high visual quality does not necessarily translate into strong embodied task capability"; the authors call it a perception–functionality gap. [World-in-World](https://arxiv.org/abs/2510.18135) (October 2025, ICLR 2026 Oral) also reports that closed-loop task success depends more on controllability than on visual quality.
 
 ## Job one: generating data
+
+<!-- path:step -->
 
 The abstract of [DreamGen](https://arxiv.org/abs/2505.12705) (NVIDIA GEAR et al., May 2025 paper) describes the pipeline: adapt an image-to-video model to the target robot, then generate videos of familiar or new tasks in varied scenes; the videos have no action labels, so pseudo-actions are inferred with a latent action model or an inverse dynamics model (IDM). This is the same idea as Genie's latent actions in the [interactive video note](interactive-video.en.md). The paper calls this synthetic data neural trajectories, and reports that a humanoid learned 22 new behaviours from teleoperation data for a single pick-and-place task in a single environment.
 
@@ -51,6 +55,8 @@ NVIDIA's own two statements of Cosmos 3's size disagree: the [developer blog](ht
 Another cost data point: in the [V-JEPA 2 paper](https://arxiv.org/abs/2506.09985) (June 2025), Meta placed Cosmos as the world model inside the same CEM planner, and it needed 4 minutes per action with 0% pick-and-place success, against 16 seconds per action for V-JEPA 2-AC. This is Meta's measurement and only shows that the Cosmos used in that experiment did not suit the core of such a planner; it says nothing against Cosmos as a data engine. Details are in the [JEPA note](jepa.en.md).
 
 ## Job two: evaluating policies
+
+<!-- path:step -->
 
 Estimating a new policy's performance without deploying it is called off-policy evaluation in RL; see [RL from a fixed dataset](../../05-post-training/deep-rl/offline-and-ope.en.md). World models offer another route: let the policy act inside the model and count successes. Below are several works that use a world model as an evaluator; where numbers exist, each was measured by its authors on policies and tasks they chose:
 
@@ -92,7 +98,11 @@ Five cup-pushing policies, with invented numbers:
 - **Spearman**: only D and E swap ranks, the sum of squared rank differences is $\sum d^2=2$, and $\rho=1-6\sum d^2/(n(n^2-1))=1-12/120=0.9$.
 - **MMRV**: only the pair (D, E) is misordered, with a real gap of 0.10; D and E each record 0.10 and the rest record 0, so $\text{MMRV}=0.2/5=0.04$.
 
-All three metrics look good, yet the best policy by the model is D, while on the real robot E is 10 percentage points higher. The correlation is held up mainly by the large gap between weak policies like A and B and the good ones. Look only at the three you actually choose among, C, D and E, and Spearman becomes $1-6\times2/(3\times8)=0.5$.
+<!-- path:result -->
+
+All three metrics look good, yet the best policy by the model is D, while on the real robot E is 10 percentage points higher.
+
+The correlation is held up mainly by the large gap between weak policies like A and B and the good ones. Look only at the three you actually choose among, C, D and E, and Spearman becomes $1-6\times2/(3\times8)=0.5$.
 
 <!-- widget:step-evaluator-rank -->
 
@@ -114,6 +124,8 @@ The [model-based RL note](../../05-post-training/deep-rl/model-based.en.md) show
 
 ## Job three: acting as the policy (world action models)
 
+<!-- path:step -->
+
 The idea is to first "imagine" inside the model what the next few seconds should look like, then read actions off the imagined frames; or to have the model generate video and actions together.
 
 ```text
@@ -126,9 +138,15 @@ Route B (DreamZero, Cosmos Policy): current view + task → one model jointly ge
 - **1X world model as NEO's policy** (1X, 2026-01-12 [blog](https://www.1x.tech/discover/world-model-self-learning)): a 14B video backbone mid-trained on 900 hours of egocentric human video and fine-tuned on 70 hours of NEO data; generating 5 seconds of video takes 11 seconds, plus about 1 second for the IDM. Pull-tissue success is 30% with one generation and 45% with 8 parallel generations. Limitations 1X lists itself: generated videos are over-optimistic about task completion, 3D grounding is weak, and evaluation was not blind.
 - **Runway Praxis-1** (2026-09-30 [announcement](https://runway.com/research/introducing-praxis-1)): announced as an open-weight world action model; as of 2026-10-15 we could check only the announcement.
 
-Now the timing: 7 Hz means about $1000/7\approx143$ ms per control step. 1X needs 11 seconds to generate 5 seconds of future, $11/5=2.2$ times slower than real time, and about 12 seconds including the IDM before a stretch of actions is ready. Our inference: this suits slow tasks that can wait, not scenes that need an immediate reaction. The Cosmos Policy comparison is a reminder that "video models as policies generalise better" depends on conditions: it wins in distribution and loses out of distribution. Separately, Physical Intelligence mentioned on 2026-04-16, introducing [π0.7](https://www.pi.website/blog/pi07), that it uses a "lightweight world model" to generate visual subgoals, without details.
+<!-- path:result -->
+
+Now the timing: 7 Hz means about $1000/7\approx143$ ms per control step. 1X needs 11 seconds to generate 5 seconds of future, $11/5=2.2$ times slower than real time, and about 12 seconds including the IDM before a stretch of actions is ready.
+
+Our inference: this suits slow tasks that can wait, not scenes that need an immediate reaction. The Cosmos Policy comparison is a reminder that "video models as policies generalise better" depends on conditions: it wins in distribution and loses out of distribution. Separately, Physical Intelligence mentioned on 2026-04-16, introducing [π0.7](https://www.pi.website/blog/pi07), that it uses a "lightweight world model" to generate visual subgoals, without details.
 
 ## Driving: GAIA and the Waymo World Model
+
+<!-- path:optional -->
 
 In driving, first separate open loop from closed loop. Open loop replays recorded sensor data and looks at what the policy would do at each frame; once the policy drives differently from the recording, the following frames no longer match. Closed loop lets the policy's actions drive the world model's next sensor frames, and the policy decides again from the new view; only then can you see what happens after a deviation.
 
@@ -144,6 +162,8 @@ In driving, first separate open loop from closed loop. Open loop replays recorde
 As of 2026-10-15, we found no published correlation with real outcomes for GAIA-3/4, the Waymo World Model or the 1X evaluator. Tesla described its own "neural world simulator" for closed-loop evaluation in talks at ICCV 2025 and CVPR 2026 ([talk video](https://www.youtube.com/watch?v=2V0ddkF1Svo); content taken from the video's auto-generated captions), but has published no paper and no comparison with real outcomes; see the [end-to-end note in the driving series](../../13-embodied/driving/end-to-end.en.md).
 
 ## Risk checklist
+
+<!-- path:optional -->
 
 | Risk | What goes wrong | Example | How to check |
 | --- | --- | --- | --- |

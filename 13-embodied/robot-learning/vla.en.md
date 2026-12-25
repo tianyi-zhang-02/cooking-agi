@@ -12,6 +12,8 @@ Read first: [Learning actions from demonstrations](imitation.en.md) (multimodal 
 
 ## How actions are written: four designs
 
+<!-- path:step -->
+
 The term VLA (vision-language-action) comes from [RT-2](https://arxiv.org/abs/2307.15818v1) (Google DeepMind, 2023-07). To tell VLAs apart, first ask where the action comes out of the model and in what form.
 
 **1. Actions as text tokens.** RT-2's action is 8 numbers: the end effector's 6-DoF translation and rotation, gripper extension, and a "terminate" flag; the continuous dimensions are split uniformly into 256 bins, the whole action is written as a string of integer tokens, and the model is co-fine-tuned together with web visual question-answering data (§3.2). The 55B version runs on a multi-TPU cloud service at 1–3 Hz, the 5B version at about 5 Hz (§3.3). [OpenVLA](https://arxiv.org/abs/2406.09246v1) (Stanford-led, 2024-06) follows the same idea: Llama 2 7B with DINOv2 and SigLIP visual features; 7-D actions, each dimension split into 256 bins between the 1st and 99th percentile of the training data, taking over the 256 least-used tokens in the Llama vocabulary; about 6 Hz on one RTX 4090 (without compilation or speculative decoding).
@@ -39,6 +41,8 @@ Attaching a randomly initialized continuous action expert to a VLM can, however,
 
 ## Worked example: how long one chunk takes (teaching numbers)
 
+<!-- path:step -->
+
 The per-step costs below are **teaching assumptions** chosen so the orders of magnitude can be computed by hand; they are not measurements of any model:
 
 - Prefix: images, instruction and robot state through the VLM once, $T_{\rm prefix}=40$ ms, the same for all three designs;
@@ -59,7 +63,11 @@ $N_{\rm tok}$ is the number of tokens generated sequentially and $K$ the number 
 | FAST (assume 40 tokens) | $N_{\rm tok}=40$ | $40+40\times10=440$ ms | Keeps up on average, but each chunk takes almost half a second |
 | Flow-matching expert | $K=10$ | $40+10\times3=70$ ms | Plenty of margin |
 
-Per-dimension tokens are about $3540/70\approx51$ times slower than flow, FAST about $440/70\approx6$ times. If per-dimension tokens skip chunking and output one step at a time, it takes $40+7\times10=110$ ms, at most about 9 Hz, the same single-digit-Hz range that RT-2 (1–3 Hz) and OpenVLA (about 6 Hz) measured.
+<!-- path:result -->
+
+Per-dimension tokens are about $3540/70\approx51$ times slower than flow, FAST about $440/70\approx6$ times.
+
+If per-dimension tokens skip chunking and output one step at a time, it takes $40+7\times10=110$ ms, at most about 9 Hz, the same single-digit-Hz range that RT-2 (1–3 Hz) and OpenVLA (about 6 Hz) measured.
 
 Now compare with real measurements. The π0 paper ([v1 Appendix D, Table I](https://arxiv.org/abs/2410.24164v1)) measured on an RTX 4090 with 3 cameras: image encoders 14 ms, prefix forward pass 32 ms, 10 flow steps 27 ms in total, 73 ms on board; for a mobile robot running inference off board over WiFi, network latency adds 13 ms. The FAST paper (§VI-E) reports that, also on an RTX 4090, the diffusion π0 produces a 1-second chunk in under 100 ms while π0-FAST needs about 750 ms per chunk, because it decodes 30–60 tokens and each one goes through the full 2B-parameter backbone rather than a 300M expert. The authors also say this latency did not hurt performance on the static manipulation tasks they tested.
 
@@ -74,6 +82,8 @@ What this example does **not** tell you:
 
 ## Slow and fast layers: why humanoids split into two or three
 
+<!-- path:step -->
+
 Balancing and grasping need feedback within milliseconds, while the meaning of "put the cup in the sink" changes only every few seconds. A 200 Hz loop needs a control update every 5 ms. Whether a model with billions of parameters can handle that loop on its own depends on onboard hardware, image and state inputs, numerical precision and inference implementation, not parameter count alone. In Helix's published dual-embedded-GPU configuration, shown below, the 7B vision-language layer updates at 7–9 Hz while the fast layer runs at 200 Hz. This split lets the slow layer interpret the scene and instruction while the fast layer combines that information with the latest observation to produce joint commands.
 
 | System (date) | Slow layer | Fast layer(s) | Notes |
@@ -84,9 +94,15 @@ Balancing and grasping need feedback within milliseconds, while the meaning of "
 | Google DeepMind [Gemini Robotics 2](https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/) (2026-07-30) | ER 2: plans tasks lasting several minutes; its [model card](https://deepmind.google/models/model-cards/gemini-robotics-er-2/) says it is built on Gemini 3.5 Flash | The same VLA checkpoint runs whole-body control on Apptronik Apollo 2 and also controls the two-arm Franka Duo | The 11 success rates in the blog range from 32% to 92%, e.g. unscrewing a bulb 92%, using a dustpan 32% (self-reported); DeepMind itself says speed needs work and multi-finger dexterity is still hard |
 | [π0.5](https://arxiv.org/abs/2504.16054v1) (2025-04) | The same model first predicts a subtask as text | Then the action expert outputs a 50-step chunk | Two stages inside one model, not two models |
 
-The rhythm between layers: take S2 at 8 Hz, updating every 125 ms; meanwhile S1 at 200 Hz runs $125/5=25$ times, and S0 at 1 kHz runs 5 times within each S1 step, 125 times in total. The cost: when the slow layer misreads the scene, the error persists for a whole slow cycle, and what passes between layers (a latent vector, a text subtask or joint targets) is rarely described in detail.
+<!-- path:result -->
+
+The rhythm between layers: take S2 at 8 Hz, updating every 125 ms; meanwhile S1 at 200 Hz runs $125/5=25$ times, and S0 at 1 kHz runs 5 times within each S1 step, 125 times in total.
+
+The cost: when the slow layer misreads the scene, the error persists for a whole slow cycle, and what passes between layers (a latent vector, a text subtask or joint targets) is rarely described in detail.
 
 ## RL on top of VLAs: learning what demonstrations lack
+
+<!-- path:optional -->
 
 Pure behavior cloning fits demonstrated actions; its objective does not directly reward completing the task faster or more reliably than the demonstrations. The data also shapes the learned timing and state coverage. That does not make the demonstrator's skill or speed an unbreakable mathematical ceiling: action-fitting error and task return are different measures, so the training objective alone establishes no such performance bound. Demonstrations also rarely show how to carry on after a slip or a jam. In 2025–26 Physical Intelligence began running RL on VLAs with the robot's own experience (all self-reported):
 
@@ -98,6 +114,8 @@ For legged or whole-body controllers trained in simulation, common RL algorithms
 
 ## Evaluation: after scores reach 97%
 
+<!-- path:optional -->
+
 - **[LIBERO](https://arxiv.org/abs/2306.03310v1) (UT Austin and others, 2023-06)**: 130 simulated manipulation tasks in total. VLA papers usually evaluate on 4 suites (Spatial, Object, Goal, Long) of 10 tasks each; OpenVLA-OFT's 97.1% is the average over these 40 tasks. With scores this high, strong methods are hard to separate; "LIBERO is near its ceiling" is our judgement, not a conclusion of any paper.
 - **[SIMPLER](https://arxiv.org/abs/2405.05941v1) (2024-05)**: recreates real tabletops and robots in simulation to evaluate policies trained on real-robot data; the authors report strong correlation between simulated and real results.
 - **[RoboArena](https://arxiv.org/abs/2506.18123v1) (2025-06)**: distributed, double-blind pairwise real-robot comparisons on the DROID platform, with 7 academic institutions, 600+ pairwise episodes and 7 policies.
@@ -107,6 +125,8 @@ Why the top of the scale is hard to compare, by hand. OFT's protocol runs 500 tr
 Using world models instead of real robots as evaluators is a separate route, covered in [world models as evaluators for robots and cars](../../11-frontier/world-models/robotics-driving.en.md).
 
 ## Sim-to-real: where the gap comes from and how to close it
+
+<!-- path:step -->
 
 Simulation is cheap, parallel and safe to crash in, but friction, mass, latency and images all differ from the real robot. A hand-computable example shows three ways to close the gap.
 
@@ -133,6 +153,8 @@ As of October 2026, simulators are converging on GPU parallelism:
 
 ## Which models can you download? (as of 2026-10-15)
 
+<!-- path:optional -->
+
 | Model | Weights | Licence and conditions | Source |
 | --- | --- | --- | --- |
 | OpenVLA | Open | Code MIT; the README says the models fall under the Llama 2 Community License, while the Hugging Face model card is tagged MIT | [GitHub](https://github.com/openvla/openvla) |
@@ -149,6 +171,8 @@ As of October 2026, simulators are converging on GPU parallelism:
 GR00T N1.6's backbone is also disputed: NVIDIA's research page names an internal Cosmos-2B variant, while the GitHub repo and the developer page name Eagle.
 
 ## Humanoid robots: what the companies have said (as of 2026-10-15)
+
+<!-- path:optional -->
 
 For Tesla Optimus, only Tesla's own quarterly update letters (the Exhibit 99.1 copies filed with the SEC):
 

@@ -8,6 +8,8 @@
 
 ## Different tasks need different outputs
 
+<!-- path:step -->
+
 | Task | Input | Output | An easily missed requirement |
 | --- | --- | --- | --- |
 | Visual question answering | Image and question | Text tokens | The image must support the answer |
@@ -33,6 +35,8 @@ This diagram describes editing. Pure text-to-image generation has no source-imag
 
 ## What flow matching learns
 
+<!-- path:step -->
+
 Start with a simple straight path, not a checkpoint's full scheduler. Let the clean image latent be $z$, the noise be $\epsilon$, and time run from noise at 0 to data at 1:
 
 $$
@@ -47,7 +51,11 @@ $$
 
 This is velocity regression, not cross-entropy over text tokens. Papers and implementations may reverse the time convention; the velocity sign must change consistently.
 
-For a scalar example, take noise 2 and target 10. At $t=0.25$, the position is 4 and target velocity is 8. A predicted velocity of 6 gives squared error 4. One Euler step of size 0.1 moves the position to 4.6. Real models operate on high-dimensional tensors, with predictions that vary with position and time.
+<!-- path:result -->
+
+For a scalar example, take noise 2 and target 10. At $t=0.25$, the position is 4 and target velocity is 8. A predicted velocity of 6 gives squared error 4. One Euler step of size 0.1 moves the position to 4.6.
+
+Real models operate on high-dimensional tensors, with predictions that vary with position and time.
 
 <!-- widget:step-flow-matching -->
 
@@ -68,6 +76,8 @@ Background: [Flow Matching](https://arxiv.org/abs/2210.02747). This code checks 
 
 ## Separate the 2026 releases from the original design
 
+<!-- path:optional -->
+
 | Version / source | Change checked in this review | Old assumption to reconsider |
 | --- | --- | --- |
 | Original Qwen-Image, August 2025 | VLM conditioning, VAE, and MMDiT; generation and editing tasks | A chat model is not directly predicting RGB values |
@@ -78,9 +88,15 @@ Background: [Flow Matching](https://arxiv.org/abs/2210.02747). This code checks 
 
 Sources: [2.0 report](https://arxiv.org/abs/2605.10730), [2.0-RL report](https://arxiv.org/abs/2606.27608), [2.1 announcement](https://qwen.ai/blog?id=qwen-image-2.1), [2.1 model card](https://huggingface.co/Qwen/Qwen-Image-2.1), [Model Studio image model list](https://www.alibabacloud.com/help/en/model-studio/image-model) (3.0, checked 2026-10-21). Reports and release announcements provide different levels of evidence; their performance results are not reproduced here.
 
-Check the spatial arithmetic: a 1024 × 1024 image compressed by 8 along each axis has 128 × 128 positions; compression by 16 gives 64 × 64, one quarter as many. **That does not promise one-quarter the memory.** Channels, patchification, model width, and reconstruction quality may also change.
+<!-- path:result -->
+
+Check the spatial arithmetic: a 1024 × 1024 image compressed by 8 along each axis has 128 × 128 positions; compression by 16 gives 64 × 64, one quarter as many.
+
+**That does not promise one-quarter the memory.** Channels, patchification, model width, and reconstruction quality may also change.
 
 ## Why post-training still matters
+
+<!-- path:step -->
 
 Lower training error does not necessarily mean a more useful image. Correct letters in an ugly layout and an attractive poster with the wrong date are different failures.
 
@@ -93,6 +109,8 @@ Consider two hypothetical outputs. A writes “Saturday” correctly but changes
 Randomness also needs care. A deterministic ODE solver follows a fixed trajectory given the same initial noise; changing the seed can still change the output. An SDE adds randomness along the path. It is not the case that ODE generation has no source of randomness at all.
 
 ## A small, useful evaluation set
+
+<!-- path:optional -->
 
 | Slice | Made-up example | Check |
 | --- | --- | --- |

@@ -10,6 +10,8 @@ Imitation learning on robots faces three difficulties: one image can admit sever
 
 ## What changes on a real robot
 
+<!-- path:step -->
+
 The behavior cloning (BC) objective, why errors can accumulate as $O(T^2\epsilon)$ in the worst case, how DAgger asks the expert about states the learner itself reaches, and causal confusion are all covered in [Imitation and rewards](../../05-post-training/deep-rl/imitation-and-rewards.en.md). "One-step mean squared error averages two paths into a wall" appears in [Model-based RL](../../05-post-training/deep-rl/model-based.en.md) for state prediction; the same logic holds for action prediction. This note does not repeat them. It looks at three things that change on a real robot:
 
 | What changes on a robot | Concretely | Section in this note |
@@ -22,6 +24,8 @@ The dimension and frequency examples come from [OpenVLA](https://arxiv.org/abs/2
 
 ## Worked example: why mean squared error drives into the obstacle
 
+<!-- path:step -->
+
 Teaching setup: look at a single number. The action $a$ is the arm's sideways offset in front of the cup: $+1$ means pass on the left, $-1$ pass on the right, $0$ means straight at the cup. Half the demonstrations do each, and the image alone does not say which side this episode should take.
 
 If the policy outputs one number $c$, the expected squared error is:
@@ -30,7 +34,11 @@ $$
 \mathbb E[(c-a)^2]=\tfrac12(c-1)^2+\tfrac12(c+1)^2=c^2+1 .
 $$
 
-The loss is smallest at $c=0$, where it equals 1; predicting $+1$ instead gives a loss of 2. **Getting closer to this training objective's optimum makes the policy choose 0, straight into the cup.** L1 does not avoid the problem either: $\tfrac12|c-1|+\tfrac12|c+1|$ equals 1 everywhere on $[-1,1]$, so 0 is still one of the optima and the model has no reason to prefer a side.
+<!-- path:result -->
+
+The loss is smallest at $c=0$, where it equals 1; predicting $+1$ instead gives a loss of 2.
+
+**Getting closer to this training objective's optimum makes the policy choose 0, straight into the cup.** L1 does not avoid the problem either: $\tfrac12|c-1|+\tfrac12|c+1|$ equals 1 everywhere on $[-1,1]$, so 0 is still one of the optima and the model has no reason to prefer a side.
 
 | Output | What it gives in this example | What happens |
 | --- | --- | --- |
@@ -43,6 +51,8 @@ The loss is smallest at $c=0$, where it equals 1; predicting $+1$ instead gives 
 The example is deliberately extreme. Real demonstrations are rarely exactly 50/50, and the region between two modes is not always an obstacle; when demonstrations follow essentially one strategy, regression is often enough (see the table at the end).
 
 ## Generative action heads: let the noise pick the side
+
+<!-- path:step -->
 
 [Diffusion Policy](https://arxiv.org/abs/2303.04137v1) (Columbia, TRI, MIT, 2023-03) writes the policy as conditional denoising: starting from noise, it denoises a sequence of actions conditioned on the observation. The paper's T-block pushing example shows a state from which the block can be approached on the left or on the right; the policy learned both and commits to one of them in each rollout (§IV-A, Fig. 4). The authors report an average improvement of 46.9% over the previous best methods across 11 tasks from 4 benchmarks.
 
@@ -85,6 +95,8 @@ Diffusion-type models are not the only heads that can represent "several answers
 
 ## Action chunking: decide a stretch at once
 
+<!-- path:step -->
+
 [ACT](https://arxiv.org/abs/2304.13705v1) (Action Chunking with Transformers, Stanford, 2023-04) reads an observation every $k$ steps and outputs the next $k$ actions at once. The paper's reason: the number of decisions drops to $1/k$, which shortens the task's effective horizon $k$-fold and directly targets compounding error (§IV-A). Diffusion Policy adds a second reason: if each step is sampled independently from a multimodal distribution, consecutive steps can come from different modes and the motion jitters between two valid routes (§IV-C).
 
 <!-- paper-figure:act-chunking -->
@@ -105,7 +117,11 @@ Setup: 50 Hz control, 20 ms per step. During the first 4 steps in front of the c
 | 25 | 1 | 12 | 240 / 480 ms |
 | 50 | 1 | 24.5 | 490 / 980 ms |
 
-In this example, increasing the chunk length from 1 to 4 eliminates side-switching. Longer chunks offer no further benefit on that measure but slow the response to disturbances. The table's times apply only to the discrete-boundary convention above. If disturbances instead arrive uniformly in continuous time throughout a chunk, including the unfinished portion of the current action gives a mean wait of $k/2$ control periods until the next observation and a worst case approaching $k$ periods. Even $k=1$ no longer gives zero delay. The example ignores inference time and assumes every action in the chunk is correct; longer chunks also mean longer sequences to predict, which are harder to learn accurately.
+<!-- path:result -->
+
+In this example, increasing the chunk length from 1 to 4 eliminates side-switching. Longer chunks offer no further benefit on that measure but slow the response to disturbances.
+
+The table's times apply only to the discrete-boundary convention above. If disturbances instead arrive uniformly in continuous time throughout a chunk, including the unfinished portion of the current action gives a mean wait of $k/2$ control periods until the next observation and a worst case approaching $k$ periods. Even $k=1$ no longer gives zero delay. The example ignores inference time and assumes every action in the chunk is correct; longer chunks also mean longer sequences to predict, which are harder to learn accurately.
 
 How real systems handle this tension:
 
@@ -117,6 +133,8 @@ How real systems handle this tension:
 ACT finds temporal ensembling important and π0 finds it harmful; the two papers differ in model, action head and tasks, so this does not settle which is right. Our inference: if chunks come from a multimodal sampler, averaging one chunk that chose left with one that chose right brings you back to 0, while ACT decodes deterministically at test time, so its chunks are more likely to agree. Neither paper tests this directly.
 
 ## Where the data comes from
+
+<!-- path:step -->
 
 | Date | Dataset / tool | How it is collected | Scale (as reported by each) | Notes |
 | --- | --- | --- | --- | --- |

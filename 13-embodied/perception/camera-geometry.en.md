@@ -8,6 +8,8 @@ In the front camera, a pedestrian's foot lands on pixel (860, 690). How far away
 
 ## Which frames does a point pass through?
 
+<!-- path:step -->
+
 A point passes through three coordinate frames:
 
 - **World frame** (here, the vehicle frame): x forward, y left, z up, in metres.
@@ -27,6 +29,8 @@ $R$ rotates the world axes onto the camera axes; $t=-RC$, where $C$ is the optic
 
 ## Work it once by hand: from vehicle frame to pixel
 
+<!-- path:step -->
+
 Mount the camera at $C=(2,0,1.5)$ in the vehicle frame: 2 m ahead of the rear axle, 1.5 m above the ground, optical axis pointing straight ahead. The image is 1920×1080, $f_x=f_y=1000$, $(c_x,c_y)=(960,540)$, $s=0$. These are teaching values, not any real car.
 
 The vehicle's "forward, left, up" must become the camera's "right, down, forward": camera x = −vehicle y, camera y = −vehicle z, camera z = vehicle x. So
@@ -42,7 +46,11 @@ The pedestrian's foot is at $X_w=(12,1,0)$ in the vehicle frame: 12 m ahead, 1 m
 2. Divide by depth: $(X_c/Z_c,\;Y_c/Z_c)=(-0.1,\;0.15)$. These are normalised coordinates.
 3. Intrinsics: $u=1000\times(-0.1)+960=860$, $v=1000\times0.15+540=690$.
 
-The pixel is (860, 690). Now change one condition at a time:
+<!-- path:result -->
+
+The pixel is (860, 690).
+
+Now change one condition at a time:
 
 | Change one condition | Pixel becomes | What it shows | What you can NOT conclude |
 | --- | --- | --- | --- |
@@ -52,6 +60,8 @@ The pixel is (860, 690). Now change one condition at a time:
 | Camera pitch changes by 1° (say, over a speed bump) | v about 672 or 708 | A small extrinsic error moves the pixel by about 18 px | Calibrating once at the factory is enough |
 
 ## Backwards: a pixel gives only a ray
+
+<!-- path:step -->
 
 Back-projection first removes the intrinsics with $K^{-1}$:
 
@@ -72,6 +82,8 @@ The 1° pitch change from the table turns 10 m into about 8.9 m or 11.3 m under 
 
 ## Lens distortion: worse towards the edges
 
+<!-- path:step -->
+
 Real lenses are not ideal pinholes. Zhang 2000, Section 3.3, keeps only the first two radial-distortion terms, applied to normalised coordinates:
 
 $$
@@ -85,6 +97,8 @@ So undistort first, then apply the pinhole equations. Wide-angle and fisheye len
 Calibration means estimating $K$, the distortion coefficients and the extrinsics. Zhang's method only needs the camera to see a planar pattern from at least two different orientations; it solves in closed form, then refines by maximum-likelihood nonlinear optimisation. Multiple sensors also need their time offsets calibrated: at 20 m/s, a 10 ms offset is a 0.2 m position error. [Furgale et al. 2013](https://doi.org/10.1109/IROS.2013.6696514) calibrate time and space together.
 
 ## Two views: the epipolar constraint turns a 2D search into a line
+
+<!-- path:step -->
 
 Add a second camera with the same $K$, shifted 0.5 m to the right and not rotated: a stereo pair. In the first camera's frame, the second camera has $R=I$ and $t=(-0.5,0,0)$. The same point is $(-1.5,\,1.5,\,10)$ in its frame, at pixel (810, 690).
 
@@ -106,6 +120,8 @@ In practice $E$ or $F$ is estimated from matched points. Each match gives one li
 
 ## Triangulation: getting depth back
 
+<!-- path:step -->
+
 First check the units. We removed the intrinsics to get $\hat x$ in the previous section. Now we're back in pixel coordinates, with the last entry set to 1. The left image gives $x=(860,690,1)^\top$ and the right gives $x'=(810,690,1)^\top$. Why is the only change a horizontal shift of 50 pixels?
 
 The 3D point is where the two rays meet. A stereo pair with identical intrinsics and only a horizontal shift is the easiest case: depth is the same in both cameras, so the homogeneous relation in HZ eq. 9.6 becomes the ordinary equality $x'=x+Kt/Z$. Here $t=(-0.5,0,0)^\top$, so $Kt=(-500,0,0)^\top$. At depth $Z=10$ the horizontal coordinate drops by exactly 50. To work backward, call the baseline $b$. Substituting $t=(-b,0,0)$ gives
@@ -113,6 +129,8 @@ The 3D point is where the two rays meet. A stereo pair with identical intrinsics
 $$
 d=u-u'=\frac{f\,b}{Z}\quad\Longrightarrow\quad Z=\frac{f\,b}{d}.
 $$
+
+<!-- path:result -->
 
 Our point has disparity $d=860-810=50$ px, so $Z=1000\times0.5/50=10$ m, matching where we started.
 
@@ -123,6 +141,8 @@ Now the error. Differentiating $Z=fb/d$ with respect to $d$ gives $|\partial Z/\
 The general case (rotation, more than two views) has no formula this tidy. With noise the two rays do not meet. The usual approach is a linear method for a first estimate, then minimising reprojection error: the 3D point should project back as close as possible to the observed pixel in every image. Putting the camera poses into the same least-squares problem is bundle adjustment (Barfoot, 2nd ed., Section 10.1), where [note 5](reconstruction.en.md) picks up.
 
 ## When one homography is enough
+
+<!-- path:optional -->
 
 HZ eq. 9.7 expresses the second image's homogeneous pixel coordinates as two terms. The scale convention matters: if $x=(u,v,1)^\top$ and $x'=(u',v',1)^\top$ both have third component 1, and the point has depths $Z,Z'$ in the two cameras, then
 
@@ -142,6 +162,8 @@ Here $\sim$ means equality up to a nonzero scale. To recover $x'$ with third com
 The ground-plane ranging above uses the first row: points on the ground map one-to-one to pixels, and the mapping breaks as soon as a point leaves the ground.
 
 ## As of October 2026: the geometry has not aged, only who computes it
+
+<!-- path:optional -->
 
 In 2025–2026, feed-forward 3D models output camera intrinsics and extrinsics, depth and pointmaps in a single forward pass. [VGGT](https://arxiv.org/abs/2503.11651) won the CVPR 2025 Best Paper, and its authors report reconstruction in under one second; the CVPR 2026 Best Paper went to [D4RT](https://arxiv.org/abs/2512.08924), which reconstructs dynamic scenes in 4D ([CVPR 2026 closing page](https://cvpr.thecvf.com/Conferences/2026/News/Closing)). What these models output is still this note's $K$, $[R\mid t]$ and depth; reading, checking and using those outputs still takes this note's geometry. Details are in [note 4](foundation-models.en.md).
 

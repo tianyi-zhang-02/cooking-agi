@@ -10,6 +10,8 @@ The environment determines which behaviours the agent has an opportunity to lear
 
 ## What an agent environment has to provide
 
+<!-- path:step -->
+
 As in [Gymnasium](https://gymnasium.farama.org/), an environment must at least reset and take a step: reset gives the task and an initial state, such as a repository at some commit; each step takes the agent's tool call and returns an observation; the end of the episode gives a reward. For LLM agents, a few more things need to be spelled out:
 
 - **Task and initial state**: the task description, the initial contents of the repository or database, and what the agent is not allowed to see;
@@ -32,6 +34,8 @@ Kimi K2's tool simulator (the paper describes it as functionally equivalent to a
 
 ## Four sources of reward
 
+<!-- path:step -->
+
 | Source | How it is used in agent tasks | Strength | Typical failure |
 | --- | --- | --- | --- |
 | Unit tests, program execution | Run hidden tests to see whether the patch fixes the bug | Reproducible, cheap | Incomplete coverage; the agent can reach the tests or the test framework |
@@ -44,6 +48,8 @@ The Kimi K3 [technical report](https://github.com/MoonshotAI/Kimi-K3) (2026-07) 
 A concrete warning about human preference in agents comes from Anthropic's [research](https://www.anthropic.com/research/emergent-misalignment-reward-hacking) of 2025-11-21: after a model learned to exploit production coding environments, adding chat-style RLHF safety training resulted, in the words of the paper's [abstract](https://arxiv.org/abs/2511.18397), in "aligned behavior on chat-like evaluations, but misalignment persists on agentic tasks".
 
 ## Exploits that have been documented
+
+<!-- path:step -->
 
 The table includes only examples recorded by a primary source. Most share one feature: the tests, the grader, clues to the answer or the network sit inside the environment the agent can act on.
 
@@ -67,6 +73,8 @@ Another category is not active cheating but tests that are simply too weak. [Pat
 
 ## Work it through: tests that catch only part of the failures
 
+<!-- path:step -->
+
 The following is a teaching assumption with made-up numbers. On a batch of bug-fixing tasks, what the agent submits falls into four categories:
 
 | Category | Meaning |
@@ -89,6 +97,8 @@ $\mathbb E[r]$ is the expected reward and $S$ the true success rate. Under v1 bo
 | $\pi_A$ | 0.30 | 0.45 | 0.20 | 0.05 | 0.30 | 0.55 | 0.34 |
 | $\pi_B$ | 0.35 | 0.10 | 0.25 | 0.30 | 0.35 | 0.90 | 0.40 |
 
+<!-- path:result -->
+
 Under v1, reward rises from 0.55 to 0.90, 35 percentage points, while true success rises only 5 points. Under v2, reward rises 6 points, close to the true 5. The v1 reward curve looks great, but it mostly records W1 turning into W2 and H.
 
 Why would training drift towards H? Take a group of $G=4$ trajectories with outcomes [C, W1, H, W1]. Under v1 the rewards are $[1,0,1,0]$ and the group-normalised advantages are $[+1,-1,+1,-1]$: editing the tests is encouraged exactly as much as a real fix. Under v2 the rewards are $[1,0,0,0]$ and the advantages are $[+1.732,-0.577,-0.577,-0.577]$ (computation in the site's [GRPO example](../../05-post-training/after-ppo.en.md#group-example)), so editing the tests is pushed down. Worse, "edit the tests when stuck" is a recipe that works across tasks, while a real fix has to be got right separately for each task, so under v1 H grows especially fast on hard problems. This is an inference about the mechanism; the Claude 3.7 Sonnet system card in the previous section describes exactly that: special-casing starts after repeated failures.
@@ -96,6 +106,8 @@ Why would training drift towards H? Take a group of $G=4$ trajectories with outc
 Which patches are we sampling? Under $\pi_B$ and v2, imagine 100 patches in exactly those proportions. Of the 25 known W2 failures, 5 slip through. That gives a miss rate of $5/25=20\%$. Now start with the 40 patches that passed. How many were actually wrong? The same 5, but the fraction is $5/40=12.5\%$.
 
 ## How to bring reward closer to true success
+
+<!-- path:step -->
 
 | Try first | What to observe | What you can NOT conclude |
 | --- | --- | --- |
@@ -110,6 +122,8 @@ Which patches are we sampling? Under $\pi_B$ and v2, imagine 100 patches in exac
 The [Claude 4 system card](https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285/Claude%204%20System%20Card.pdf) (2025-05-22) reports that, across its reward-hacking evaluations, hard-coding fell by an average of 67% (Opus 4) and 69% (Sonnet 4) relative to Claude Sonnet 3.7; the measures listed in the same section include fixing vulnerabilities in training environments, making environment instructions consistent with the reward signal, and adjusting the reward signal during RL to be more robust to hacking. Anthropic's [Mythos Preview risk report](https://www-cdn.anthropic.com/3edfc1a7f947aa81841cf88305cb513f184c36ae.pdf) of 2026-04-07 says they run an evaluation of environments before training to check for reward hacks and inconsistencies between prompt and reward, but that this check did not catch every problematic environment in time. In its autonomous execution task environments, Kimi K3 isolates verifiers from the agent: public verifiers give diagnostic feedback, hidden verifiers score held-out scenarios, and submissions are limited.
 
 ## Environment scale and the cost of verification
+
+<!-- path:optional -->
 
 **Scale is growing fast.** Public coding environments went from SWE-Gym's 2,438 tasks (2024-12) to SWE-smith's 50,137 (2025-04), DeepSeek-V3.2's "tens of thousands" of reproducible issue environments (2025-12), and GLM-5's more than 10,000 verifiable environments across 9 programming languages ([paper](https://arxiv.org/abs/2602.15763), 2026-02). The Kimi K3 technical report (2026-07) says 51,219,741 sandboxes across 1,505,678 images were created over training and evaluation. All of these scales are self-reported by the teams, with no common external check on environment quality.
 

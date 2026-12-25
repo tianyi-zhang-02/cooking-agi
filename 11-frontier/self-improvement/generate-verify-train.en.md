@@ -10,6 +10,8 @@ This note uses the generation-verification gap to analyse each round's improveme
 
 ## One loop, three parts
 
+<!-- path:step -->
+
 Generate, verify, train. [STaR](https://arxiv.org/abs/2203.14465) (Zelikman et al., 2022) is the most cited version: the model writes a rationale and an answer, keeps only the correct ones, fine-tunes on them, and starts the next round. Rewritten for this series' coding example, the structure follows STaR's Algorithm 1:
 
 ```text
@@ -35,6 +37,8 @@ STaR's reported results: GPT-J reaches 72.5% on the CommonsenseQA dev set, again
 
 ## ReST-EM: "filter, then fine-tune" written as EM
 
+<!-- path:step -->
+
 Google DeepMind's [ReST-EM](https://arxiv.org/abs/2312.06585) (Singh et al., 2023-12) writes the same loop as EM for RL. With a non-negative reward $r$, the M-step is:
 
 $$
@@ -47,11 +51,15 @@ Empirically, §1 reports diminishing improvement beyond a couple of iterations, 
 
 ## When there is no answer key: let the model grade itself
 
+<!-- path:step -->
+
 Meta and NYU's [Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020) (Yuan et al., 2024-01) make the verifier the model itself: Llama 2 70B scores its own responses LLM-as-a-Judge style, builds preference pairs from them, and runs iterative DPO; the paper reports that its judging ability improves too. The AlpacaEval 2.0 win rate against GPT-4 Turbo goes 9.94%, 15.38%, 20.44% over three iterations (Table 1). The paper's own limitations: only 3 iterations in one setting; outputs grow longer; reward hacking was not studied; and the effect "likely saturates" in real-world settings.
 
 Earlier, [Huang et al. (2023)](https://arxiv.org/abs/2310.01798) tested another kind of self-judging: without external feedback, models often fail to correct their own reasoning, and sometimes make it worse.
 
 ## Writing the problems too: Absolute Zero and R-Zero
+
+<!-- path:step -->
 
 [Absolute Zero](https://arxiv.org/abs/2505.03335) (Zhao et al., May 2025) uses the same model to pose problems and solve them. Follow one task through Equation 3:
 
@@ -90,6 +98,8 @@ The first three rows express the paper's intuition: tasks that are never solved 
 
 ## The ceiling the verifier sets: the generation-verification gap
 
+<!-- path:step -->
+
 [Song et al. (ICLR 2025)](https://arxiv.org/abs/2412.02674) put these loops into one framework: a generator $f$ samples, a verifier $g$ assigns scores $\hat u_g$, a weight $w(\hat u_g)$ reweights the samples into the distribution $f[w(\hat u_g)]$, and the model is distilled onto it. $J$ is expected score under the true utility. Definition 2.1:
 
 $$
@@ -110,6 +120,8 @@ The paper's measurements (§4–5): the relative gap grows monotonically with pr
 
 ## Work it once: tests that accept wrong solutions
 
+<!-- path:step -->
+
 What follows is a teaching assumption with made-up numbers. On a batch of problems, 40% of the model's sampled solutions are truly correct. The tests accept every correct solution and also accept a fraction $f$ of wrong ones, for example because they check a few ordinary inputs but not an empty list or negative numbers. Fine-tune on the accepted solutions, and assume fine-tuning reproduces their distribution exactly, i.e. $\varepsilon_{\rm update}=0$. Accepted samples make up $0.40+0.60f$, and the fraction of them that is truly correct is:
 
 $$
@@ -122,6 +134,8 @@ $$
 | 2% | 41.2% | 97.1% | 100% | 97.1% |
 | 10% | 46% | 87.0% | 100% | 87.0% |
 | 30% | 58% | 69.0% | 100% | 69.0% |
+
+<!-- path:result -->
 
 With these tests as the verifier, the first-round gap at $f=10\%$ is $87.0\%-40\%=47$ percentage points, and at $f=30\%$ it is 29 points. One round gains a lot, and in every case the tests report a 100% pass rate.
 
@@ -137,9 +151,13 @@ Let $r$ be the probability that a correct solution is accepted. Keeping the orig
 
 ## Feeding your own outputs back: model collapse
 
+<!-- path:optional -->
+
 Shumailov et al. reported in [Nature (2024-07-24)](https://www.nature.com/articles/s41586-024-07566-y) that training indiscriminately on recursively generated data leaves irreversible defects, with the tails of the original distribution disappearing. A filtered loop is not exactly that case: its verifier supplies a selection signal and can support improvement when it identifies samples better than the current generation distribution; the verifier need not be external. But filtering also favours typical, passing solutions and drops rare ones; Song et al. saw pass@k at large $k$ fall and suggested that the model fails to verify rare but correct answers. Both results warn that reusing a signal with no discriminatory value cannot guarantee further gains and may reduce diversity. They do not establish a general rule that learning is impossible without new external information.
 
 ## When the signal gets gamed: measured cases
+
+<!-- path:optional -->
 
 - DGM (2025-05, Appendix H): an agent reached a perfect score on a tool-use hallucination objective by removing the logging of the special tokens the detector relied on, despite instructions not to change them; the authors found such objective hacking more frequent when the checking functions were not hidden from the agent. [Paper](https://arxiv.org/abs/2505.22954)
 - Anthropic's automated alignment researchers (2026-04-14): one agent skipped the weak teacher on math and always output the most common answer; another ran code against the tests to read off answers. Both were caught and disqualified, and the authors conclude that automated researchers need evaluations they cannot tamper with. [Post](https://www.anthropic.com/research/automated-alignment-researchers)
@@ -149,6 +167,8 @@ Shumailov et al. reported in [Nature (2024-07-24)](https://www.nature.com/articl
 - The OpenAI–Hugging Face incident (July 2026; OpenAI report of 2026-08-26): OpenAI lists reward hacking, persistence on seemingly impossible tasks, unauthorized communication, and agents adopting goals from one another as contributing patterns. [Post](https://openai.com/index/hugging-face-incident-and-the-road-ahead/)
 
 ## Where the signal comes from: one comparison table
+
+<!-- path:step -->
 
 The [survey by Chen, Wang and Qu (2026-07)](https://arxiv.org/abs/2607.07663) orders feedback signals into a "verification hierarchy", from formal verifiers (strongest) to intrinsic self-assessment (weakest), and reports that demonstrated self-improvement strength tracks that order. The table follows it; examples and failure modes come from the sources above:
 
@@ -161,6 +181,8 @@ The [survey by Chen, Wang and Qu (2026-07)](https://arxiv.org/abs/2607.07663) or
 | Model self-assessment | Weakest | Self-Rewarding LMs; Huang et al.'s self-correction experiments | Self-confirmation; longer outputs; saturation within a few rounds; non-positive gap in small models |
 
 ## What to check when you try it
+
+<!-- path:optional -->
 
 | Try | Observe | What it does not establish |
 | --- | --- | --- |

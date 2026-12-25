@@ -10,11 +10,15 @@
 
 ## 为什么多数演示改的是代码
 
+<!-- path:step -->
+
 改一次代码，跑一遍 benchmark 就知道好坏，坏的直接丢掉，好的留档，随时能回退；改权重则意味着每评估一个候选都要训练一次。[Darwin Gödel Machine](https://arxiv.org/abs/2505.22954)（DGM）的作者说得很直接（§1）：他们的框架设想 agent 能改写自己的训练脚本，甚至训练新的底座模型（FM），但训练 FM 计算量大、会引入大量额外复杂度，所以留作未来工作，论文只改进冻结 FM 的 agent 设计。
 
 [AlphaEvolve](https://arxiv.org/abs/2506.13131) 也是改程序。它和下一代 Gemini 的联系是间接的：找到更快的 kernel，让训练更省时间。按导读的分法，DGM 属于 (b)，AlphaEvolve 属于 (c)。
 
 ## AlphaEvolve：让评估器挑程序
+
+<!-- path:step -->
 
 下面按白皮书 Fig. 2 的控制循环改写，并补上 §2.1–2.5 的几个设置：
 
@@ -59,6 +63,8 @@ AlphaEvolve 不会改写 $h$。如果测试漏掉了空输入，更快但遇到�
 
 ## Darwin Gödel Machine：agent 改自己的代码仓库
 
+<!-- path:step -->
+
 DGM（Zhang、Hu、Lu、Lange、Clune；UBC、Vector、Sakana AI；ICLR 2026）把 Gödel Machine“证明有益才改”的门槛换成了实验：改完在 benchmark 上测，并把所有还能工作的 agent 都留在一个 archive 里。按论文 Algorithm 1（附录 C.4）改写：
 
 ```text
@@ -98,7 +104,11 @@ $\alpha_i$ 是 agent $i$ 的 benchmark 得分，$n_i$ 是它还能编辑代码�
 | B | 0.45 | 0 | 0.378 | 1 | 0.378 | 0.661 |
 | C | 0.60 | 4 | 0.731 | 0.20 | 0.146 | 0.256 |
 
-以 C 为例：$s_C=1/(1+e^{-10\times0.10})=1/(1+0.368)=0.731$，$h_C=1/(1+4)=0.20$，$w_C=0.146$。三者的 $w$ 加起来是 0.571，除一下得到 $p$。分最高的 C 已经有 4 个子代，所以被抽中最多的是 B。最弱的 A 也还有 8.3% 的概率；抽 $k=2$ 次时，A 至少被抽中一次的概率是 $1-(1-0.083)^2\approx0.16$。
+以 C 为例：$s_C=1/(1+e^{-10\times0.10})=1/(1+0.368)=0.731$，$h_C=1/(1+4)=0.20$，$w_C=0.146$。三者的 $w$ 加起来是 0.571，除一下得到 $p$。
+
+<!-- path:result -->
+
+分最高的 C 已经有 4 个子代，所以被抽中最多的是 B。最弱的 A 也还有 8.3% 的概率；抽 $k=2$ 次时，A 至少被抽中一次的概率是 $1-(1-0.083)^2\approx0.16$。
 
 只改一个条件：假设 C 还没有子代，$w_C=0.731$，总和变成 1.156，三者的 $p$ 变成 0.041、0.327、0.632。子代数和得分一样能左右选择。注意这个规则只看子代的数量，不看子代改得好不好；后面的 HGM 正是从这一点提出批评。
 
@@ -111,6 +121,8 @@ $\alpha_i$ 是 agent $i$ 的 benchmark 得分，$n_i$ 是它还能编辑代码�
 
 ## 后来的几种做法：SICA、HGM、AIDE²
 
+<!-- path:optional -->
+
 [SICA](https://arxiv.org/abs/2504.15228)（Bristol 大学与 iGent AI，2025-04）更简单：不维护 archive，总是由目前最好的 agent 当 meta-agent 去改代码库。它的效用把分数、成本和时间合在一起，$U=w_{\rm score}\,p_{\rm score}+w_{\rm cost}\,(1-\min(1,p_{\rm cost}/\$10))+w_{\rm time}\,(1-\min(1,p_{\rm time}/300\,{\rm s}))$。在 SWE-bench Verified 随机抽的 50 题子集上，从 17% 到 53%，15 轮花费约 7,000 美元。论文也记录了“agent framework saturation”：底座模型本来就强的推理类任务上，改 scaffold 几乎没有收益。
 
 [Huxley-Gödel Machine](https://arxiv.org/abs/2510.21614)（KAUST，2025-10）指出 DGM 式选择的一个问题，称为 metaproductivity–performance mismatch：一个 agent 自己的 benchmark 分数，不能很好地预测它的后代会有多好。HGM 改用 CMP（clade-metaproductivity），把一个 agent 所有后代的表现汇总起来估计，再用 Thompson sampling 决定扩展哪一支。摘要报告它在 SWE-bench Verified 和 Polyglot 上用更少的 CPU 小时超过此前的自我改进 agent 方法，并且一个在 GPT-5-mini 上优化出的 agent 换用 GPT-5 运行时，在 SWE-bench Lite 上追平了作者核对过的最好的人工设计 agent。
@@ -118,6 +130,8 @@ $\alpha_i$ 是 agent $i$ 的 benchmark 得分，$n_i$ 是它还能编辑代码�
 [AIDE²](https://arxiv.org/abs/2609.26457)（Weco AI，2026-09-22）把同样的思路用在一个生产中的 ML 研究 agent 上：外层回路改写内层 agent 的搜索策略、记忆和上下文压缩代码，改动只有在被改 agent 看不到的留出数据上提升，才被接受。一次 8 天的运行有 99 个改写提议，接受了 7 个，grade 从 0.703 升到 0.778（人工设计的 AIDE_human 是 0.749）；另外两次完整运行分别接受了 2 个和 4 个。最强的 agent 在 4 个从未参与选择的外部 benchmark 上追平或超过 AIDE_human，其中包括分布外的 WeatherBench 2；在另一个留出任务族上，reward hacking 率从 55% 降到 32%（AIDE_human 是 39%）。作者还做了一个“ignition test”：让改出来的 agent 去当外层优化器，看它是否比创造它的 agent 更会改进 agent。结论是它仍能产出被接受的改进，但由于两层回路的噪声叠加、再多跑种子成本太高，效果无法与强基线明确区分。
 
 ## 放在一起比
+
+<!-- path:step -->
 
 | 系统 | 改什么 | 评估器 | 测到了什么 | 什么保持不变 |
 | --- | --- | --- | --- | --- |
@@ -131,6 +145,8 @@ $\alpha_i$ 是 agent $i$ 的 benchmark 得分，$n_i$ 是它还能编辑代码�
 前五行的共同点：评估器是人写的、改动是可执行的代码、底座模型不动。它们表明，在评估器可信的范围内，系统能持续找到改进；还没有表明的是，改进会不会越改越快。
 
 ## 要变成“模型改自己的权重”，还差什么
+
+<!-- path:step -->
 
 对照导读的三个问题，下面是我们的分析，不是任何论文的结论：
 

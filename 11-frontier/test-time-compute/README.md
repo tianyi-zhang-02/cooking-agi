@@ -10,6 +10,8 @@
 
 ## 测试时计算指什么
 
+<!-- path:step -->
+
 权重训练完就不再改，回答一个问题时多花的计算都算测试时计算（test-time compute，也叫 inference-time compute）。生成一个 token 大约要 $2N$ 次浮点运算（$N$ 是参数量，不计 attention），所以多花的计算基本就是多生成的 token；[Snell 等（2024-08）](https://arxiv.org/abs/2408.03314)就按 $2N$ 乘以推理 token 数来记账。花法有四种，实际系统常常组合使用：
 
 | 花法 | 多花在哪里 | 需要什么 | 例子 | 典型失效 |
@@ -23,6 +25,8 @@
 
 ## 两条轴：并行和串行
 
+<!-- path:step -->
+
 并行是同时生成 N 份互不依赖的回答，再用投票或验证器挑一份。只要服务端放得下，延迟几乎不随 N 增加，费用随 N 线性增加。串行是在一条链里多想，或者看着上一版改下一版：后面的步骤能用上前面的发现，代价是延迟跟着长度涨。
 
 Snell 等在 PaLM 2-S* 和 MATH 数据集上发现，各种方法的效果“critically varies depending on the difficulty of the prompt”（[摘要](https://arxiv.org/abs/2408.03314)），即很大程度上取决于题目难度，两条轴适合的题也不一样：简单题从串行修改里得到的收益更多，难题上最好在两边之间找一个比例。今天的系统多半两条都用。DeepSeekMath-V2（2025-11）每题先生成 64 份证明、每份验证 64 次，再挑高分的修改，最多迭代 16 轮；OpenAI 的 GPT-5 system card（2025-08）说 ChatGPT 里的 gpt-5-thinking-pro 用的是“并行测试时计算”设置；Google DeepMind 说在 IMO 2025 拿到金牌分数的 Gemini Deep Think 会同时探索并组合多个候选解。后两者没有公开具体做法。
@@ -32,6 +36,8 @@ Snell 等在 PaLM 2-S* 和 MATH 数据集上发现，各种方法的效果“cri
 本系列用同一个教学例子：**一道答案可以核对的数学题，模型单次答对的概率是 $p$。** 第 1 篇看采样多少次、怎么挑；第 2 篇看一条链怎么被训练得更长，长度又怎么控制；第 3 篇看发布里的数字该怎么比较。
 
 ## 时间线
+
+<!-- path:optional -->
 
 | 日期 | 事件 | 机构 | 一句话 |
 | --- | --- | --- | --- |
@@ -55,6 +61,8 @@ Snell 等在 PaLM 2-S* 和 MATH 数据集上发现，各种方法的效果“cri
 | 2026 年 9 月 | [Navier–Stokes 相关证明](https://openai.com/index/navier-stokes-solution/) | OpenAI | 自报约 1 万个并发 agent 跑约 88 小时，附 Lean 形式化；结论范围有争议（[Scientific American，2026-09-21](https://www.scientificamerican.com/article/did-openai-solve-the-wrong-navier-stokes-problem/)） |
 
 ## 哪些已经比较确定，哪些还在变
+
+<!-- path:step -->
 
 每格都对应一条带日期的公开记录；“接下来看什么”写的是什么样的结果会改变判断，不是预测它会发生。
 

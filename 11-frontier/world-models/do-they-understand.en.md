@@ -10,6 +10,8 @@ Reading state out of a model, changing that state and seeing the output change, 
 
 ## First, what "having a world model" means
 
+<!-- path:step -->
+
 [Chen et al.](https://arxiv.org/abs/2607.06401), in a July 2026 perspective paper, say plainly in the abstract that "there is no consensus on what a world model fundamentally is". What several primary sources say:
 
 | Source | What it says a world model is |
@@ -31,6 +33,8 @@ To discuss the evidence separately, this note uses a working framework. It is ou
 
 ## A theorem: competence at multi-step goals implies a world model inside the policy
 
+<!-- path:step -->
+
 [Richens et al.](https://arxiv.org/abs/2506.01622) (Google DeepMind, ICML 2025) titled v1 "...need world models"; it is now "General agents contain world models". The abstract's central claim is that "any agent capable of generalizing to multi-step goal-directed tasks must have learned a predictive model …" of its environment. We read the paper; the conditions are:
 
 - **Environment**: a controlled Markov process, i.e. an MDP without rewards; finite, communicating, stationary, and fully observed by the agent (§2.2, §2.4).
@@ -41,6 +45,8 @@ To discuss the evidence separately, this note uses a working framework. It is ou
 In the cup example: from the choices of an agent that reliably achieves arbitrary combinations of goals like "push the cup to 1 cm from the edge, then pull it back to the centre", you could back out how far each push moves the cup and how likely the cup is to fall. But the theorem does not say the agent "thought with" that model, and it does not cover camera-only settings where state is not fully visible, which is exactly where video models live.
 
 ## Probes say "yes"
+
+<!-- path:step -->
 
 A probe is a small classifier or regressor trained on a frozen model's activations to see whether some environment variable can be read out. Representative results:
 
@@ -67,11 +73,17 @@ Imagine a model that watches cup-pushing videos and predicts "falls or not" (all
 - **Intervention**: setting $h_1$ to "1 cm from the edge" in 200 test videos changes the "falls or not" output 0 times; changing $h_2$ changes it 180 times (90%).
 - **Behaviour**: start the cup 1 cm from the edge and push 2 cm. In the real world it falls; the model says it does not, because 2 < 4.
 
-Readable (level 1) holds, used (level 2) does not, and behavioural consistency (level 3) fails at a new starting point. Othello-GPT did run interventions, which goes further than probing alone; but some interpretability work argues it may be running "a bag of heuristics" rather than one coherent algorithm, and that [Alignment Forum post](https://www.alignmentforum.org/posts/gcpNuEZnxAPayaKBY) is not peer reviewed.
+<!-- path:result -->
+
+Readable (level 1) holds, used (level 2) does not, and behavioural consistency (level 3) fails at a new starting point.
+
+Othello-GPT did run interventions, which goes further than probing alone; but some interpretability work argues it may be running "a bag of heuristics" rather than one coherent algorithm, and that [Alignment Forum post](https://www.alignmentforum.org/posts/gcpNuEZnxAPayaKBY) is not peer reviewed.
 
 <!-- paper-figure:othello-intervention -->
 
 ## Behavioural tests say "often inconsistent"
+
+<!-- path:step -->
 
 [Vafa et al. 2024](https://arxiv.org/abs/2406.03689) (NeurIPS 2024) borrow the idea of the Myhill–Nerode theorem: in a deterministic finite automaton, two histories that reach the same state must allow exactly the same continuations. In a **minimal DFA**, histories reaching distinct states must be distinguishable by some continuation (§2.3 and Appendix C of the paper). A general DFA may contain redundant, behaviourally equivalent states, so different state labels alone do not justify requiring a distinction. This gives two tests: does the model treat different histories of the same state the same way (compression), and can it distinguish states from different continuation-equivalence classes (distinction)?
 
@@ -89,6 +101,8 @@ More results of the same kind:
 - [AutumnBench / WorldTest](https://arxiv.org/abs/2510.19788) (October 2025): learning world models through interaction in 43 grid worlds, humans are far ahead of frontier models.
 
 ## Video models sit a physics exam
+
+<!-- path:step -->
 
 **Physics-IQ.** [Motamed et al.](https://arxiv.org/abs/2501.09038) (Google DeepMind and INSAIT, January 2025) built a physics benchmark from real video; the best score in the original paper was 29.5% (VideoPoet, multiframe), and they found physical understanding unrelated to visual realism. [Physics-IQ Verified](https://arxiv.org/abs/2606.18943) (Rädsch et al., 2026-06-17) audited the benchmark, refined 57.6% of samples, moved to sample-level scoring, and saw model rankings change moderately (Kendall τ = 0.46).
 
@@ -108,11 +122,17 @@ $$
 \mathbb E\big[(p-Y)^2\big]=q\,(1-p)^2+(1-q)\,p^2
 $$
 
-A ($p=1$): $0.3\times0+0.7\times1=0.70$. B ($p=0$): $0.3\times1+0=0.30$. C ($p=0.3$): $0.3\times0.49+0.7\times0.09=0.21$, the best. B beats A only because falling is the rarer outcome. Use B to evaluate a cup-pushing robot policy and it will never report "dangerous".
+<!-- path:result -->
+
+A ($p=1$): $0.3\times0+0.7\times1=0.70$. B ($p=0$): $0.3\times1+0=0.30$. C ($p=0.3$): $0.3\times0.49+0.7\times0.09=0.21$, the best.
+
+B beats A only because falling is the rarer outcome. Use B to evaluate a cup-pushing robot policy and it will never report "dangerous".
 
 [CaliBench](https://odyssey.systems/introducing-calibench), released by Odyssey on 2026-08-10, tests exactly this: it reports that six frontier image-to-video models mostly mode-collapse, and that Veo 3.1 rolled the same die face on every seed. This is a vendor-built benchmark from a company that also builds world models, so the finding needs third-party replication. OpenAI's Sora 2 launch page (2025-09-30) likewise argued that a useful simulator must model failure.
 
 ## What each kind of evidence shows
+
+<!-- path:step -->
 
 | Evidence type | Shows | Cannot show | Examples |
 | --- | --- | --- | --- |

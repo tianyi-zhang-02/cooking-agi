@@ -12,6 +12,8 @@
 
 ## 动作写成什么：四种接法
 
+<!-- path:step -->
+
 VLA（vision-language-action）这个词出自 [RT-2](https://arxiv.org/abs/2307.15818v1)（Google DeepMind，2023-07）。区别各家 VLA，先看动作从模型的哪里出来、写成什么。
 
 **1. 动作当文本 token。** RT-2 的动作是 8 个数：末端 6 个自由度的位移和转动、夹爪开合、一个“结束”标志；连续的维度均匀切成 256 个 bin，整条动作写成一串整数 token，再和网页上的看图问答数据混在一起微调（§3.2）。55B 的版本放在多 TPU 的云服务上，控制频率 1–3 Hz，5B 版本约 5 Hz（§3.3）。[OpenVLA](https://arxiv.org/abs/2406.09246v1)（Stanford 等，2024-06）沿用这个思路：Llama 2 7B 加 DINOv2 和 SigLIP 两路视觉特征；7 维动作，每维在训练数据 1%–99% 分位之间切 256 个 bin，占用 Llama 词表里最少用的 256 个 token；在一张 RTX 4090 上约 6 Hz（没做编译和投机解码）。
@@ -39,6 +41,8 @@ NVIDIA 的 [GR00T N1](https://arxiv.org/abs/2503.14734v1)（2025-03）将 VLM（
 
 ## 算一次：一块动作要等多久（教学数字）
 
+<!-- path:step -->
+
 下面的单步耗时都是**教学假设**，只为让量级能手算，不是任何模型的实测：
 
 - 前缀：图像、指令和机器人状态过一遍 VLM，$T_{\rm prefix}=40$ ms，三种接法相同；
@@ -59,7 +63,11 @@ $N_{\rm tok}$ 是要串行生成的 token 数，$K$ 是 flow 的积分步数。�
 | FAST（设 40 个 token） | $N_{\rm tok}=40$ | $40+40\times10=440$ ms | 平均跟得上，但每块要等近半秒 |
 | flow-matching 专家 | $K=10$ | $40+10\times3=70$ ms | 余量很大 |
 
-逐维 token 比 flow 慢约 $3540/70\approx51$ 倍，FAST 慢约 $440/70\approx6$ 倍。如果逐维 token 不做动作块、每次只出一步，$40+7\times10=110$ ms，最多约 9 Hz，和 RT-2（1–3 Hz）、OpenVLA（约 6 Hz）实测的个位数 Hz 在同一个量级。
+<!-- path:result -->
+
+逐维 token 比 flow 慢约 $3540/70\approx51$ 倍，FAST 慢约 $440/70\approx6$ 倍。
+
+如果逐维 token 不做动作块、每次只出一步，$40+7\times10=110$ ms，最多约 9 Hz，和 RT-2（1–3 Hz）、OpenVLA（约 6 Hz）实测的个位数 Hz 在同一个量级。
 
 再对照真实测量。π0 论文（[v1 附录 D，表 I](https://arxiv.org/abs/2410.24164v1)）在 RTX 4090、3 路相机下测得：图像编码 14 ms，前缀前向 32 ms，10 步 flow 共 27 ms，机载合计 73 ms；移动机器人经 WiFi 放到机外推理时再加 13 ms 网络。FAST 论文（§VI-E）报告：同样在 RTX 4090 上，扩散版 π0 出 1 秒动作块在 100 ms 以内，π0-FAST 每块约 750 ms，因为要解码 30–60 个 token，而且每个 token 都要过 20 亿参数的完整主干，不是 3 亿参数的专家。作者也说，在他们测的静态操作任务上，这个延迟没有拖累表现。
 
@@ -74,6 +82,8 @@ $N_{\rm tok}$ 是要串行生成的 token 数，$K$ 是 flow 的积分步数。�
 
 ## 快慢分层：为什么人形机器人拆成两三层
 
+<!-- path:step -->
+
 站稳和抓握要毫秒级的反馈，“把杯子放进水槽”这句话的含义却几秒才变一次。200 Hz 意味着每 5 ms 就要更新一次控制；几十亿参数的模型能否独自承担这个闭环，要看机载硬件、图像和状态输入、精度及推理实现，不能只凭参数量判断。以下表 Helix 公开的双嵌入式 GPU 配置为例，7B 视觉语言慢层以 7–9 Hz 更新，快层以 200 Hz 运行。这样的分层让慢层负责理解场景和指令，快层结合最新观测，把它变成关节指令。
 
 | 系统（时间） | 慢层 | 快层 | 备注 |
@@ -84,9 +94,15 @@ $N_{\rm tok}$ 是要串行生成的 token 数，$K$ 是 flow 的积分步数。�
 | Google DeepMind [Gemini Robotics 2](https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/)（2026-07-30） | ER 2：规划几分钟长的任务；[模型卡](https://deepmind.google/models/model-cards/gemini-robotics-er-2/)写明基于 Gemini 3.5 Flash | 同一个 VLA checkpoint 既做 Apptronik Apollo 2 的全身控制，也控制双臂的 Franka Duo | 博客给的 11 个成功率在 32%–92% 之间，如拧下灯泡 92%、用簸箕 32%（公司自报）；DeepMind 自己说速度还要改进，多指灵巧操作仍难 |
 | [π0.5](https://arxiv.org/abs/2504.16054v1)（2025-04） | 同一个模型先用文字预测子任务 | 再由动作专家出 50 步动作块 | 一个模型里的两步，不是两个模型 |
 
-算一下层间节奏：S2 取 8 Hz，每 125 ms 更新一次；这期间 200 Hz 的 S1 跑 $125/5=25$ 次，1 kHz 的 S0 在 S1 的每一步里再跑 5 次，合计 125 次。代价是：慢层看错了，错误会持续整整一个慢周期；层与层之间传什么（隐向量、文字子任务还是关节目标），各家公开得都不多。
+<!-- path:result -->
+
+算一下层间节奏：S2 取 8 Hz，每 125 ms 更新一次；这期间 200 Hz 的 S1 跑 $125/5=25$ 次，1 kHz 的 S0 在 S1 的每一步里再跑 5 次，合计 125 次。
+
+代价是：慢层看错了，错误会持续整整一个慢周期；层与层之间传什么（隐向量、文字子任务还是关节目标），各家公开得都不多。
 
 ## 在 VLA 上接 RL：学示范里没有的东西
+
+<!-- path:optional -->
 
 纯行为克隆的目标是拟合示范动作，本身没有直接奖励“比示范做得更快、更可靠”；学到的动作节奏和状态覆盖也受示范数据影响。但这不是说示范者的水平或速度构成不可突破的数学上限：拟合误差和实际任务回报是不同指标，不能把训练目标当成这样的性能定理。摔了、卡住之后怎么接着干，示范里也很少有。2025–26 年，Physical Intelligence 开始在 VLA 上用机器人自己的经验做 RL（以下均为公司自报）：
 
@@ -98,6 +114,8 @@ $N_{\rm tok}$ 是要串行生成的 token 数，$K$ 是 flow 的积分步数。�
 
 ## 评测：分数到 97% 以后
 
+<!-- path:optional -->
+
 - **[LIBERO](https://arxiv.org/abs/2306.03310v1)（UT Austin 等，2023-06）**：共 130 个仿真操作任务。VLA 论文常用其中 4 个评测套件（Spatial、Object、Goal、Long），各 10 个任务；OpenVLA-OFT 报告的 97.1% 是这 40 个任务的平均。分数挤到这么高，强方法之间已经很难拉开差距；“LIBERO 接近天花板”是我们的判断，不是哪篇论文的结论。
 - **[SIMPLER](https://arxiv.org/abs/2405.05941v1)（2024-05）**：在仿真里复刻真实的桌面和机器人，用来评测在真机数据上训出的策略；作者报告仿真和真机结果强相关。
 - **[RoboArena](https://arxiv.org/abs/2506.18123v1)（2025-06）**：在 DROID 平台上做分布式、双盲的真机成对比较，7 家学术机构、600 多个成对 episode、7 个策略。
@@ -107,6 +125,8 @@ $N_{\rm tok}$ 是要串行生成的 token 数，$K$ 是 flow 的积分步数。�
 用世界模型代替真机来评测，是另一条路，单独在[世界模型给机器人和汽车当评测器](../../11-frontier/world-models/robotics-driving.md)一篇里讲。
 
 ## 仿真到现实：差距从哪来，怎么补
+
+<!-- path:step -->
 
 仿真便宜、能并行、不怕摔，但摩擦、质量、延迟、画面都和真机不一样。先用一个能手算的例子看三种补法。
 
@@ -133,6 +153,8 @@ $N_{\rm tok}$ 是要串行生成的 token 数，$K$ 是 flow 的积分步数。�
 
 ## 哪些模型能下载（截至 2026-10-15）
 
+<!-- path:optional -->
+
 | 模型 | 权重 | 许可与条件 | 来源 |
 | --- | --- | --- | --- |
 | OpenVLA | 开放 | 代码 MIT；README 说模型沿用 Llama 2 Community License，Hugging Face 模型卡却标 MIT | [GitHub](https://github.com/openvla/openvla) |
@@ -149,6 +171,8 @@ $N_{\rm tok}$ 是要串行生成的 token 数，$K$ 是 flow 的积分步数。�
 GR00T N1.6 的骨干也有冲突：NVIDIA 研究页写的是内部的 Cosmos-2B 变体，GitHub 仓库和开发者页面写的是 Eagle。
 
 ## 人形机器人：官方说了什么（截至 2026-10-15）
+
+<!-- path:optional -->
 
 Tesla Optimus 只看 Tesla 自己的季度致股东信（SEC 存档的 Exhibit 99.1）：
 

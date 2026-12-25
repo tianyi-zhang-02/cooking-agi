@@ -8,9 +8,13 @@ For a concrete example, start with [scheduling preferences during a trip](memory
 
 ## Storing more is not always remembering better
 
+<!-- path:step -->
+
 Storing a conversation is easy. The harder part is finding **applicable information with clear provenance**, and updating it when a user changes their mind rather than treating old statements as permanent facts.
 
 ## Why one user needs several kinds of memory
+
+<!-- path:step -->
 
 Six months ago a user said they do not drink coffee. Today they start researching pour-over.
 
@@ -32,12 +36,16 @@ For an assistant used over time, **user state needs to be revisable**. An old ju
 
 ## How representation and memory differ
 
+<!-- path:step -->
+
 - **Representation**: how information is encoded, right now, into a form the model can use.
 - **Memory**: which information persists across time, and how it is later read, updated, and forgotten.
 
 Representation concerns how information is encoded. Memory also concerns what to keep, when to retrieve it, and how to update it later.
 
 ## Memory can be split into layers
+
+<!-- path:step -->
 
 These categories separate uses, not necessarily storage systems: they can overlap, and do not require five databases. [CoALA §4.1](https://arxiv.org/html/2309.02427v3#S4.SS1) discusses working, episodic, semantic, and procedural memory. We also list preferences and goals separately to examine personal assistants.
 
@@ -63,6 +71,8 @@ Reusable procedures or skills: for expense reports, extract dates and amounts, c
 
 ## The four operations a memory system has to get right
 
+<!-- path:step -->
+
 ### Write
 
 Not every sentence deserves to become long-term memory. The system has to judge whether the information is stable, whether it bears on future tasks, whether the user has confirmed it, and whether storing it is appropriate.
@@ -81,6 +91,8 @@ Stale information can be downweighted or excluded from retrieval; incorrect info
 
 ## Why one vector may not be enough
 
+<!-- path:step -->
+
 One person may like machine learning, travel, rock music, and animals all at once. Compress the whole history into one vector and the mainstream interests may drown out niche but real needs.
 
 Work through the smallest case. Of a user's last 10 interactions, 8 are about machine learning (ML) and 2 about jazz. Reduce the two kinds of content to the directions $(1,0)$ and $(0,1)$, score by dot product, and keep only the top 2 each time:
@@ -91,7 +103,11 @@ Work through the smallest case. Of a user's last 10 interactions, 8 are about ma
 | Popular item touching both $(0.6,0.6)$ | 0.6 | 0.6 |
 | Jazz album $(0,1)$ | 0.2 | 1 |
 
-With one vector, the top 2 are the ML tutorial and the popular item; the jazz album comes third and is left out. With two interest vectors it returns to the top 2. [MIND (Li et al., 2019)](https://arxiv.org/abs/1904.08030) learns several interest vectors per user for exactly this retrieval stage. The table also shows the cost: the two vectors count equally, so if those 2 jazz interactions were a gift for a friend, they are inflated into an interest as strong as ML, and retrieval runs once more. Interest vectors should therefore carry counts, time, and provenance, and be weighted by the task at read time.
+<!-- path:result -->
+
+With one vector, the top 2 are the ML tutorial and the popular item; the jazz album comes third and is left out. With two interest vectors it returns to the top 2.
+
+[MIND (Li et al., 2019)](https://arxiv.org/abs/1904.08030) learns several interest vectors per user for exactly this retrieval stage. The table also shows the cost: the two vectors count equally, so if those 2 jazz interactions were a gift for a friend, they are inflated into an interest as strong as ML, and retrieval runs once more. Interest vectors should therefore carry counts, time, and provenance, and be weighted by the task at read time.
 
 So it is worth considering:
 
@@ -103,6 +119,8 @@ So it is worth considering:
 Compare whether these designs retrieve less frequent interests more reliably, mistake temporary behavior for lasting preferences, or add too much retrieval cost. Multiple vectors can preserve more distinctions, but those distinctions still need to help with the task at hand.
 
 ## How to tell whether memory is working
+
+<!-- path:step -->
 
 Testing “did it recall past information” is not enough. Also check:
 

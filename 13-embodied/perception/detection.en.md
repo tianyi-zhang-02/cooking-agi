@@ -12,6 +12,8 @@ Model selection also involves comparing closed-set real-time models with open-vo
 
 ## What a detector outputs, and how IoU is computed
 
+<!-- path:step -->
+
 Prerequisites: [ViT](../../03-multimodal-learning/vit.en.md) and [CLIP](../../03-multimodal-learning/clip.en.md). Most current detectors use Transformer backbones, and open-vocabulary detection relies on image–text alignment.
 
 For each image a detector outputs a set of predictions: a box $(x_1,y_1,x_2,y_2)$, a class and a score. Instance segmentation adds a mask per instance, and video models add an ID that persists across frames. How well a box overlaps the ground truth is measured by IoU (intersection over union):
@@ -20,9 +22,13 @@ $$
 \mathrm{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}.
 $$
 
+<!-- path:result -->
+
 For example, ground truth G1 = (0, 0, 10, 10) and prediction P1 = (1, 0, 11, 10): the intersection spans [1, 10] in x and [0, 10] in y, area $9\times10=90$; the union is $100+100-90=110$; IoU $=0.818$.
 
 ## AP by hand: 3 ground-truth boxes, 5 predictions
+
+<!-- path:step -->
 
 Teaching data: one image, one class, 3 ground-truth boxes, and 5 predictions from the model.
 
@@ -66,7 +72,11 @@ COCO's headline AP then averages over 10 IoU thresholds, 0.50, 0.55, …, 0.95, 
 | 0.75, 0.80 | P1 | 0.333 |
 | 0.85, 0.90, 0.95 | none | 0 |
 
-The mean of the 10 values is 0.358 (0.359 with the 101-point version). P3 is a hit at 0.5 but counts at only 2 of the 10 thresholds: AP@[.5:.95] rewards tight boxes. cocoeval.py's defaults also count at most 100 predictions per image and report small (< 32² pixels), medium (32²–96²) and large (> 96²) objects separately. Now change one condition at a time (I recomputed each row with a small script that follows cocoeval.py's logic):
+<!-- path:result -->
+
+The mean of the 10 values is 0.358 (0.359 with the 101-point version).
+
+P3 is a hit at 0.5 but counts at only 2 of the 10 thresholds: AP@[.5:.95] rewards tight boxes. cocoeval.py's defaults also count at most 100 predictions per image and report small (< 32² pixels), medium (32²–96²) and large (> 96²) objects separately. Now change one condition at a time (I recomputed each row with a small script that follows cocoeval.py's logic):
 
 | Change one condition | Result | What it shows | What you can NOT conclude |
 | --- | --- | --- | --- |
@@ -78,7 +88,13 @@ The mean of the 10 values is 0.358 (0.359 with the 101-point version). P3 is a h
 
 ## Duplicate boxes: NMS or one-to-one matching
 
-Classic detectors produce several boxes for one object. Non-maximum suppression (NMS) post-processes the output: sort by score, keep the top box, delete other boxes whose IoU with it exceeds a threshold (say 0.5), and repeat. P1 and P2 have IoU 0.681, so P2 is deleted and AP50 rises from 0.756 to 0.917.
+<!-- path:step -->
+
+Classic detectors produce several boxes for one object. Non-maximum suppression (NMS) post-processes the output: sort by score, keep the top box, delete other boxes whose IoU with it exceeds a threshold (say 0.5), and repeat.
+
+<!-- path:result -->
+
+P1 and P2 have IoU 0.681, so P2 is deleted and AP50 rises from 0.756 to 0.917.
 
 That is also where NMS fails: if P2 were actually a box around a second person standing behind G1 at IoU 0.68, NMS would delete a true positive. In crowded scenes, a hand-tuned threshold can make it difficult to remove duplicates without also removing valid detections.
 
@@ -98,6 +114,8 @@ The paper's ablation shows the same thing: NMS helps the output of the first dec
 The YOLO line also gained an NMS-free inference path in 2026. The [YOLO26 paper (2026-06-02)](https://arxiv.org/abs/2606.03748) uses two heads: a one-to-many head gives dense supervision, and a one-to-one head produces the output directly with no NMS; during training the loss weight shifts progressively towards the one-to-one head. The dual-assignment idea comes from YOLOv10. The paper treats the one-to-one head as the default, but the [Ultralytics docs](https://docs.ultralytics.com/models/yolo26/), read in October 2026, say prediction and validation default to the one-to-many head followed by NMS (slightly more accurate), and NMS-free inference needs `nms=False`. Before deploying, check which head you are actually running.
 
 ## Closed-set real-time, open-vocabulary, promptable: which to pick
+
+<!-- path:step -->
 
 | Kind | Input | Output | Examples (author-reported) | Good for |
 | --- | --- | --- | --- | --- |
@@ -121,6 +139,8 @@ How to choose. The following are design trade-offs, not the conclusion of any pa
 
 ## What each benchmark is for now
 
+<!-- path:optional -->
+
 | Benchmark | What it measures | Role in 2025–2026 |
 | --- | --- | --- |
 | [COCO (2014)](https://arxiv.org/abs/1405.0312) | 80-class detection and segmentation, AP@[.5:.95] | Still reported by every detection paper, but as one column; the RF-DETR paper argues that specialist detectors implicitly overfit COCO through architecture, learning-rate schedules and augmentation |
@@ -134,6 +154,8 @@ Note that RF-DETR and RF100-VL both come from Roboflow and collaborators, and th
 Leaderboards changed too. Papers with Code reportedly shut down in July 2025; on 2026-10-15, paperswithcode.com redirects to Hugging Face's Trending Papers, and reportedly the old SOTA leaderboards were not carried over. On the same day, none of Hugging Face's 49 ["official benchmark" datasets](https://huggingface.co/api/datasets?filter=benchmark:official) was a detection benchmark. Roboflow runs a COCO val leaderboard and re-runs each model's inference itself, but it is also the maker of RF-DETR ([methodology](https://leaderboard.roboflow.com/methodology/)). Bottom line: do not expect a public leaderboard to pick your model; measure on your own data.
 
 ## Can you ship it: licences of common checkpoints
+
+<!-- path:step -->
 
 The table records the repository or Hugging Face licences read on 2026-10-15. It is a reading log, not legal advice. Code and weights may carry different licences, and training data has its own terms.
 
@@ -156,6 +178,8 @@ The table records the repository or Hugging Face licences read on 2026-10-15. It
 Sources per row: [SAM](https://github.com/facebookresearch/segment-anything), [SAM 2](https://github.com/facebookresearch/sam2), [SAM 3](https://github.com/facebookresearch/sam3), [RF-DETR](https://github.com/roboflow/rf-detr), [YOLO26 docs](https://docs.ultralytics.com/models/yolo26/), [YOLO11 docs](https://docs.ultralytics.com/models/yolo11/), [YOLOv12](https://arxiv.org/abs/2502.12524), [D-FINE](https://github.com/Peterande/D-FINE), [DEIMv2](https://github.com/Intellindust-AI-Lab/DEIMv2), [Grounding DINO 1.5 API](https://github.com/IDEA-Research/Grounding-DINO-1.5-API), [DINO-X API](https://github.com/IDEA-Research/DINO-X-API), [Florence-2](https://arxiv.org/abs/2311.06242), [DINOv3](https://github.com/facebookresearch/dinov3).
 
 ## As of October 2026
+
+<!-- path:optional -->
 
 - **YOLO27 is only a preview.** Ultralytics' docs say "no launch date has been set", weights and code are not public, and preliminary numbers may change ([docs](https://docs.ultralytics.com/models/yolo27/), vendor-reported). The YOLO26 docs' model table later added semantic-segmentation and depth heads, which the paper abstract does not mention.
 - **SAM 3.1 (2026-03-27)** adds joint multi-object tracking; see the [tracking note](tracking.en.md). A search on 2026-10-15 found no "SAM 4", though it may simply not be indexed yet.

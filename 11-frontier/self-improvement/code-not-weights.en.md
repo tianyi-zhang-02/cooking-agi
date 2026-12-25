@@ -10,11 +10,15 @@ As of October 2026, most public, checkable "self-improvement" uses approaches of
 
 ## Why most demonstrations change code
 
+<!-- path:step -->
+
 Change some code, run the benchmark once, and you know whether it helped; bad changes are thrown away, good ones are archived, and you can always roll back. Changing weights means a training run for every candidate you evaluate. The authors of the [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) (DGM) say so directly (§1): their framework envisions agents that rewrite their own training scripts, even training a new foundation model (FM), but FM training is computationally intensive and adds substantial complexity, so they leave it as future work and improve only the design of agents built on frozen FMs.
 
 [AlphaEvolve](https://arxiv.org/abs/2506.13131) also changes programs. Its link to the next Gemini is indirect: it finds faster kernels, which make training cheaper. In the guide's terms, DGM is type (b) and AlphaEvolve is type (c).
 
 ## AlphaEvolve: let the evaluator pick programs
+
+<!-- path:step -->
 
 The following rewrites the controller loop in Fig. 2 of the white paper and adds a few settings from §2.1–2.5:
 
@@ -59,6 +63,8 @@ The "self" is in the kernel item: the white paper calls it an instance of Gemini
 
 ## Darwin Gödel Machine: an agent edits its own repository
 
+<!-- path:step -->
+
 DGM (Zhang, Hu, Lu, Lange, Clune; UBC, Vector, Sakana AI; ICLR 2026) replaces the Gödel Machine's "rewrite only after proving it helps" with experiment: test every change on a benchmark, and keep every agent that still works in an archive. Rewritten from the paper's Algorithm 1 (Appendix C.4):
 
 ```text
@@ -98,7 +104,11 @@ A teaching example with three agents in the archive; the numbers are made up:
 | B | 0.45 | 0 | 0.378 | 1 | 0.378 | 0.661 |
 | C | 0.60 | 4 | 0.731 | 0.20 | 0.146 | 0.256 |
 
-Take C: $s_C=1/(1+e^{-10\times0.10})=1/(1+0.368)=0.731$, $h_C=1/(1+4)=0.20$, $w_C=0.146$. The three weights sum to 0.571; divide to get $p$. The top scorer C already has 4 children, so B is drawn most often. The weakest agent A still has an 8.3% chance; with $k=2$ draws, the probability that A is drawn at least once is $1-(1-0.083)^2\approx0.16$.
+Take C: $s_C=1/(1+e^{-10\times0.10})=1/(1+0.368)=0.731$, $h_C=1/(1+4)=0.20$, $w_C=0.146$. The three weights sum to 0.571; divide to get $p$.
+
+<!-- path:result -->
+
+The top scorer C already has 4 children, so B is drawn most often. The weakest agent A still has an 8.3% chance; with $k=2$ draws, the probability that A is drawn at least once is $1-(1-0.083)^2\approx0.16$.
 
 Change one condition: suppose C has no children yet. Then $w_C=0.731$, the total becomes 1.156, and the three probabilities become 0.041, 0.327 and 0.632. The number of children moves selection as much as the score does. Note that the rule counts children but ignores whether they were any good; that is exactly where the HGM critique below starts.
 
@@ -111,6 +121,8 @@ Change one condition: suppose C has no children yet. Then $w_C=0.731$, the total
 
 ## Later variants: SICA, HGM, AIDE²
 
+<!-- path:optional -->
+
 [SICA](https://arxiv.org/abs/2504.15228) (University of Bristol and iGent AI, 2025-04) is simpler: no archive; the best agent so far always acts as the meta-agent that edits the codebase. Its utility combines score, cost and time, $U=w_{\rm score}\,p_{\rm score}+w_{\rm cost}\,(1-\min(1,p_{\rm cost}/\$10))+w_{\rm time}\,(1-\min(1,p_{\rm time}/300\,{\rm s}))$. On a random 50-problem subset of SWE-bench Verified it goes from 17% to 53%, with 15 iterations costing about USD 7,000. The paper also records "agent framework saturation": on reasoning-heavy tasks where the base model is already strong, editing the scaffold brings almost no gain.
 
 The [Huxley-Gödel Machine](https://arxiv.org/abs/2510.21614) (KAUST, 2025-10) identifies a problem with DGM-style selection that it calls the metaproductivity–performance mismatch: an agent's own benchmark score predicts poorly how good its descendants will be. HGM instead estimates CMP (clade-metaproductivity) by aggregating the performance of all of an agent's descendants, and uses Thompson sampling to decide which branch to expand. The abstract reports that it beats prior self-improving-agent methods on SWE-bench Verified and Polyglot with fewer CPU hours, and that an agent optimised with GPT-5-mini, when run with GPT-5, matches the best human-engineered agents the authors checked on SWE-bench Lite.
@@ -118,6 +130,8 @@ The [Huxley-Gödel Machine](https://arxiv.org/abs/2510.21614) (KAUST, 2025-10) i
 [AIDE²](https://arxiv.org/abs/2609.26457) (Weco AI, 2026-09-22) applies the same idea to a production ML-research agent: an outer loop rewrites the inner agent's search policy, memory and context-compression code, and a change is accepted only if it improves results on held-out data the rewritten agent never sees. One 8-day run produced 99 rewrite proposals and accepted 7, raising the grade from 0.703 to 0.778 (the human-engineered AIDE_human sits at 0.749); two further full runs accepted 2 and 4. The strongest agent matches or exceeds AIDE_human on 4 external benchmarks that never influenced selection, including the out-of-distribution WeatherBench 2; on a separate held-out task family, the reward-hacking rate fell from 55% to 32% (AIDE_human: 39%). The authors also ran an "ignition test": use a discovered agent as the outer-loop optimiser and see whether it improves agents better than the agent that created it. It still produced accepted improvements, but because noise compounds across both loops and more seeds were too costly, its effect could not be decisively distinguished from the strong baseline.
 
 ## Side by side
+
+<!-- path:step -->
 
 | System | What changes | Evaluator | What was measured | What stays fixed |
 | --- | --- | --- | --- | --- |
@@ -131,6 +145,8 @@ The [Huxley-Gödel Machine](https://arxiv.org/abs/2510.21614) (KAUST, 2025-10) i
 What the first five rows share: the evaluator is written by people, the changes are executable code, and the underlying model does not move. They show that within the range where the evaluator can be trusted, systems keep finding improvements; what they have not shown is whether improvement gets faster as it goes.
 
 ## What would have to change for "a model changes its own weights"
+
+<!-- path:step -->
 
 Using the guide's three questions, here is our analysis, not the conclusion of any paper:
 

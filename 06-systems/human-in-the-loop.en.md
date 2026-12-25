@@ -8,9 +8,13 @@
 
 ## HITL is a risk-control policy {#hitl-is-a-risk-control-policy}
 
+<!-- path:step -->
+
 Human-in-the-Loop does not mean “hand everything to a person whenever the model cannot do it.” It means having the system actively request confirmation, correction, or takeover when **risk is high, evidence is insufficient, the task is novel, or the action cannot be undone**.
 
 ## First, a scenario that needs escalation to a human {#first-a-scenario-that-needs-escalation-to-a-human}
+
+<!-- path:step -->
 
 Asking a model to “write an email for me” and to “send this email for me directly” look very similar, but the risk is completely different.
 
@@ -21,6 +25,8 @@ Asking a model to “write an email for me” and to “send this email for me d
 The key to HITL is not asking a human whenever model confidence is low. It is looking at **the probability of error, the size of the impact, and whether the action is reversible**, all together.
 
 ## What roles can a human play in the system {#what-roles-can-a-human-play-in-the-system}
+
+<!-- path:optional -->
 
 | Role | What they do |
 | --- | --- |
@@ -33,11 +39,17 @@ The key to HITL is not asking a human whenever model confidence is low. It is lo
 
 ## When is escalation to a human worth it {#when-is-escalation-to-a-human-worth-it}
 
+<!-- path:step -->
+
 To decide whether an additional review is worthwhile, a useful accounting rule is:
 
 > **Net benefit of review ≈ expected loss without review − residual expected loss after review − review cost**
 
-For a teaching example, assign an error a cost of 100. If the automated error rate is 5%, review leaves a 1% error rate, and reviewing costs 1, the net benefit is `0.05 × 100 − 0.01 × 100 − 1 = 3`. Humans make mistakes too, so residual risk after review is not zero. Estimate those probabilities from observed data rather than substituting a model's self-reported confidence.
+<!-- path:result -->
+
+For a teaching example, assign an error a cost of 100. If the automated error rate is 5%, review leaves a 1% error rate, and reviewing costs 1, the net benefit is `0.05 × 100 − 0.01 × 100 − 1 = 3`.
+
+Humans make mistakes too, so residual risk after review is not zero. Estimate those probabilities from observed data rather than substituting a model's self-reported confidence.
 
 Change one condition at a time and the answer can flip:
 
@@ -62,6 +74,8 @@ Common triggers include:
 
 ## Who takes the handoff, and how soon? {#review-capacity}
 
+<!-- path:step -->
+
 “Escalate when uncertain” leaves out capacity. Suppose there are 600 tasks an hour, 8% require review, and each review takes 2 minutes on average. Two reviewers work exclusively on this queue, ignoring breaks and other duties for now. This teaching calculation uses average rates; it does not predict waiting time.
 
 | Quantity | Calculation | Result |
@@ -71,11 +85,17 @@ Common triggers include:
 | Combined capacity | `2 × 30` | 60 per hour |
 | Average load relative to capacity | `48 / 60` | 80% |
 
-If an update raises escalation to 12%, arrivals become 72 an hour. The same two reviewers can process 60, so sustained traffic adds 12 queued cases each hour. Even the original 80% load does not guarantee immediate service: arrivals bunch up, difficult cases take longer, and people need breaks and handovers.
+<!-- path:result -->
+
+If an update raises escalation to 12%, arrivals become 72 an hour. The same two reviewers can process 60, so sustained traffic adds 12 queued cases each hour.
+
+Even the original 80% load does not guarantee immediate service: arrivals bunch up, difficult cases take longer, and people need breaks and handovers.
 
 Track queue wait, oldest pending task, actual review time, and expirations, not just the escalation rate. Add capacity, limit new admissions, or offer read-only help where appropriate; a full queue does not waive required authorization. Define priorities without starving lower-priority cases. This calculation checks long-run capacity, not p95 waiting time, which requires arrival and service-time distributions or direct measurement.
 
 ## Give the reviewer enough to take over {#handoff-packet}
+
+<!-- path:step -->
 
 In the quote-email example, the review screen needs more than approve and reject buttons. A person should be able to see the following without rereading the whole conversation.
 
@@ -92,6 +112,8 @@ Do not turn every human edit straight into a training target. Correcting a wrong
 
 ## Keep the evidence behind human feedback {#human-feedback-cannot-be-stored-as-just-a-label}
 
+<!-- path:step -->
+
 “Agree / disagree” can be a useful training label, but it usually does not explain where the failure began. Preserve evidence or a reason for the correction where feasible.
 
 A useful human intervention should, as far as possible, preserve:
@@ -104,6 +126,8 @@ A useful human intervention should, as far as possible, preserve:
 - whether this case should update tests, rules, the policy, or the training data.
 
 ## Three timings for intervention {#three-timings-for-intervention}
+
+<!-- path:step -->
 
 ### Real-time confirmation {#real-time-confirmation}
 
@@ -145,6 +169,8 @@ As models and tasks change, re-examine the rubric, escalation thresholds, permis
 
 ## Common mistakes {#common-mistakes}
 
+<!-- path:optional -->
+
 - **Treating the human as a fallback API:** no context is provided, yet a quick decision is demanded.
 - **Looking only at the final answer:** search, tools, side effects, and state updates are ignored.
 - **Collecting labels but not reasons:** it is harder to work out what needs improving.
@@ -153,6 +179,8 @@ As models and tasks change, re-examine the rubric, escalation thresholds, permis
 - **Automation bias:** the more confident the model sounds, the more readily people accept it without thinking.
 
 ## What good HITL should ultimately reduce {#what-good-hitl-should-ultimately-reduce}
+
+<!-- path:step -->
 
 HITL should put decisions in the right hands, not simply minimize manual involvement. As a service expands or risk rises, more human review may be appropriate. Reduce repeated investigation, unnecessary confirmations, and recurring mistakes instead. Decisions collected during review can inform:
 
