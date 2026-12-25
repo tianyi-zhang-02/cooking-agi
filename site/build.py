@@ -42,6 +42,7 @@ from pathlib import Path
 import markdown
 import home_shelf
 import notes_list
+import note_path
 import agent_api
 import collaboration
 import curriculum
@@ -2057,6 +2058,7 @@ class Page:
         self.position = 1
         self.section_count = 1
         self.read_minutes = 1
+        self.path = None           # the author's path through the note (note_path.py)
         self.reviewed = ""
         self.previous = None
         self.next = None
@@ -2201,6 +2203,7 @@ class NotFoundPage(Page):
         self.root = nav["site"]["base_url"].rstrip("/") + "/" + (f"pr-preview/pr-{PREVIEW}/" if PREVIEW else "")
         self.toc, self.text, self.updated, self.reviewed = [], "", "", ""
         self.position = self.section_count = self.read_minutes = 1
+        self.path = None
         self.previous = self.next = None
         self.sibling = BY_SRC["README.md"]["zh"]   # one way only: no hreflang pair
 
@@ -2803,6 +2806,13 @@ def build_page(page: Page, terms, repo: str, known: set):
     # the same count as the note's row on its topic page (0: the note says it has no fixed length)
     source = page.src.read_text(encoding="utf-8")
     page.read_minutes = 0 if self_paced(source) else reading_minutes(source)
+    # the author's path through the note (note_path.py): after search has read the plain body, so
+    # excerpts never carry the path's labels
+    try:
+        lines = {key: glance_text(value) for key, value in glance_of(page).get("lines", {}).items()}
+        page.body, page.path = note_path.shape(page.body, page.lang, source, reading_minutes, search_prose, lines)
+    except note_path.PathError as error:
+        raise SystemExit(f"{page.src}: {error}")
     page.glossary = used
     return page
 
@@ -3347,14 +3357,21 @@ def toc_html(page, lines=True):
     `lines`, each section's one-line summary under it (the outlines). The right rail lists headings only."""
     if not page.toc:
         return ""
+    rail = not lines
     lines = glance_of(page).get("lines", {}) if lines else {}
+    # the rail follows the note's path (note_path.py): its steps get a mark, its optional sections a label
+    path = getattr(page, "path", None)
+    marks = note_path.toc_marks(path, page.lang) if rail else {}
+    first_optional = path["rest"][0] if rail and path and path["rest"] else None
     li = []
     for t in page.toc:
         short = toc_label(t["name"])
         title = f' title="{html.escape(t["name"], quote=True)}"' if short != t["name"].strip() else ""
         line = lines.get(t["id"]) if t["level"] == 2 else None
         text = f'<b>{html.escape(short)}</b><span>{glance_text(line)}</span>' if line else html.escape(short)
-        li.append(f'<li{" class=has-line" if line else ""}><a href="#{t["id"]}"{title}>{text}</a></li>')
+        if t["id"] == first_optional:
+            li.append(f'<li class="toc-label">{note_path.TEXT[page.lang]["label"]}</li>')
+        li.append(f'<li{" class=has-line" if line else marks.get(t["id"], "")}><a href="#{t["id"]}"{title}>{text}</a></li>')
     return f'<ul>{"".join(li)}</ul>'
 
 
@@ -3486,11 +3503,15 @@ def page_header_html(page):
         kicker = "练习册" if zh else "Practice book"
         title = (f'<div class="edition-jacket"><div class="edition-copy"><span class="edition-kicker">{kicker}</span>{title}</div>'
                  f'{study_edition.illustration()}<p class="edition-intro">{getattr(page, "edition_intro", "")}</p></div>')
+    road = note_path.road_html(getattr(page, "path", None), page.lang)
+    if road:
+        road += note_path.bar_html(page.path, nav_label(page))
     return f"""
 <header class="article-head">
   {crumbs}
   {title}
   {line}
+  {road}
   {intro}
 </header>"""
 
@@ -3940,6 +3961,8 @@ def assemble(page, sections, nav, built, template):
         page_class += " page-study-route"
     if has_route_lab:
         page_class += " page-route-focus"
+    if getattr(page, "path", None):
+        page_class += " page-path"
     if is_retrieval_note(page):
         page_class += " page-retrieval-note"
     elif note_source(page) == "topics/agents.md":

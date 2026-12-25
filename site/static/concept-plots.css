@@ -46,11 +46,11 @@
 .value-mix span:first-child, .value-mix span:nth-child(2) { padding-bottom: 3px; border-bottom: 2px solid var(--ember); }
 .value-mix span:nth-child(2) { border-bottom-color: var(--sea, var(--ink)); }
 .value-mix span:last-child { font-weight: 600; }
-:root:root .page-reading .article-body > details.plot-table {
+:root:root .page-reading :is(.article-body, .path-body) > details.plot-table {
   margin-block: 12px 22px; border: 0; border-radius: 0; background: none; padding: 0;
 }
-:root:root .page-reading .article-body > .concept-plot:has(+ details.plot-table) { margin-bottom: 0; padding-bottom: 10px; }
-:root:root .page-reading .article-body > details.plot-table > summary {
+:root:root .page-reading :is(.article-body, .path-body) > .concept-plot:has(+ details.plot-table) { margin-bottom: 0; padding-bottom: 10px; }
+:root:root .page-reading :is(.article-body, .path-body) > details.plot-table > summary {
   min-height: 44px; align-content: center; color: var(--ember); padding: 6px 0; font: 500 14px/1.5 var(--body);
 }
 :root .prose figure.concept-plot {

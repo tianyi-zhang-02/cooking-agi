@@ -6,6 +6,8 @@ The customer has typed “two iced.” Maybe the next word is “lattes.” Mayb
 
 ## At “iced,” keep “lattes” out of sight {#coffee-order}
 
+<!-- path:step -->
+
 Take the split from [the tokenizer example](tokenization.en.md): `two | iced | lattes`. Training gives the model the whole order, but at “iced” it has to hide “lattes.” **Two attention heads can read the same two positions and give them different weights.**
 
 <figure class="head-split">
@@ -16,9 +18,13 @@ Take the split from [the tokenizer example](tokenization.en.md): `two | iced | l
 
 Remember the two rows we looked up? We got `[1, 0]` for “two” and `[0, 1]` for “iced.” Turn each row into one number: multiply the first entry by 2 and the second by 4, then add. For “two” we get `1 × 2 + 0 × 4 = 2`. For “iced” we get `0 × 2 + 1 × 4 = 4`. These are the **values** the heads will mix.
 
-Using the weights in the diagram, head A gets `0.75 × 2 + 0.25 × 4 = 2.5`. **Will head B land closer to 2 or to 4?**
+<!-- path:result -->
 
-<!-- widget:coffee-receipt -->
+Using the weights in the diagram, head A gets `0.75 × 2 + 0.25 × 4 = 2.5`.
+
+<!-- path:turn -->
+
+**Will head B land closer to 2 or to 4?**
 
 <details markdown="1">
 <summary>Check both heads. What does that 75% mean?</summary>
@@ -30,6 +36,8 @@ We used the vectors we looked up, not the IDs 12 and 7. Both heads used the same
 The 75% tells you how much weight one head gave one position. To get the probability of “lattes,” the model still has to score the whole vocabulary at the output.
 
 </details>
+
+<!-- widget:coffee-receipt -->
 
 Can you explain why “lattes” gets zero attention even though it’s the word we want to predict? [Next, score that prediction.](../deep-dives/training-step.en.md) Or stay here to work out where the 75% comes from. We’ll use two numbers per token instead of one.
 
@@ -43,7 +51,11 @@ Take three tokens again: “Cats / love / naps.” Just like “iced,” “love
 
 ## Reading the row for “love” {#the-core-computation-match-and-aggregate-information}
 
+<!-- path:step -->
+
 Start with head A. Suppose the value vectors are `[2, 0]` for “Cats” and `[0, 4]` for “love.” Weight each vector by its share of the bar:
+
+<!-- path:result -->
 
 <p class="value-mix"><span>0.75 × [2, 0]</span> + <span>0.25 × [0, 4]</span> <span>= [1.5, 1]</span></p>
 
@@ -52,6 +64,8 @@ The 1.5 comes entirely from “Cats.” The 1 comes entirely from “love.” To
 That 75% tells us **how much weight head A gives “Cats.”** It says nothing directly about the probability of predicting “naps.” Where does the split come from?
 
 ## From three scores to two head outputs {#what-the-attention-matrix-represents}
+
+<!-- path:step -->
 
 In self-attention, three learned linear projections turn the same input $X$ into $Q$, $K$, and $V$:
 
@@ -238,6 +252,8 @@ To implement this, trace [one row of scores](#1-compute-one-scalar-score-for-eve
 
 ## Can one head produce any vector? {#what-a-single-head-computes}
 
+<!-- path:step -->
+
 Combine the three operations for one head and you get the familiar equation. For the moment, leave out the mask so all positions are visible:
 
 $$
@@ -263,6 +279,8 @@ Could we get `[2, 4]` at “love” just by changing the weights? As long as “
 Plot the two outputs `[1.5, 1]` and `[0.5, 3]`. Both lie on the line segment from `[2, 0]` to `[0, 4]`. This is a **convex combination**: the weights vary with the input but stay nonnegative and sum to one. That guarantee applies to a single head without attention dropout, before the output projection. It doesn't extend to a whole Transformer block with projections and residual connections.
 
 ## Why divide by $\sqrt{d_k}$ {#why-divide-by-sqrtd_k}
+
+<!-- path:step -->
 
 Head A gave “Cats” 75% of the weight. Skip the division by $\sqrt 2$ and the gap between visible scores grows from $\ln 3$ to $\sqrt 2\ln 3$. The weight on “Cats” rises to $3^{\sqrt 2}/(3^{\sqrt 2}+1)$, about **82.5%**, even though the words and dot products haven't changed.
 
@@ -371,6 +389,8 @@ The second check is easy to remember: if the loss sums all weights, it is always
 
 ## Can one wider head replace two? {#why-use-multiple-heads-the-goal-is-not-more-dimensions}
 
+<!-- path:step -->
+
 Both coordinates of head A use a 75/25 split. Give it four coordinates and all four still have to use that same split. Two heads can use 3:1 for the first pair and 1:3 for the second.
 
 $$
@@ -461,6 +481,8 @@ Suppose one head attends strongly to “Apple” in a story about a phone. That 
 
 ## MHA, GQA and MQA: which heads share keys and values? {#compare-heads}
 
+<!-- path:optional -->
+
 Back in “Cats love naps,” we gave both heads the same key and value numbers. Their different queries produced different weights. Could we deliberately share one set of keys and values and cache it only once?
 
 One decoder layer has read four tokens and is about to read a fifth. It has eight query heads; each key and each value is 64 elements wide. Change only which heads share K/V. How much does one more token add to the cache?
@@ -484,6 +506,8 @@ Now change a different rule. With a three-token **sliding window** that includes
 
 ## The six places a from-scratch implementation goes wrong {#the-six-places-a-from-scratch-implementation-goes-wrong}
 
+<!-- path:optional -->
+
 If head A doesn't match the diagram, print the second row. Does “naps” have zero weight? Do the other two weights sum to one? Use those clues to narrow down which step went wrong.
 
 | # | Trap | Correct |
@@ -502,6 +526,8 @@ If head A doesn't match the diagram, print the second row. Does “naps” have 
 On the site, the from-scratch and framework code below carries the same numbers next to these six places.
 
 ## Does our implementation match the library? {#experiment-verify-three-equivalent-implementations}
+
+<!-- path:optional -->
 
 Try the diagram's numbers with the NumPy function below. Pass only the query at “love,” but all three keys and values. One query needs just one row of the mask. Check that row before debugging how the whole layer splits and joins heads.
 
@@ -667,6 +693,8 @@ The same attention, changed a few lines at a time: causal, GQA and MLA, each che
 
 ## Where does the causal mask start with a KV cache? {#cached-causal-mask}
 
+<!-- path:optional -->
+
 Suppose “Cats” is already cached and we feed in only “love.” We have just one query, but it still needs to see both words. Head A should return `[1.5, 1]`. Treat that query as the first position of the entire sentence and it can see only “Cats,” giving the wrong answer, `[2, 0]`.
 
 Now append two tokens at a time. Switching to zero-based indices to match the code, positions 0, 1, 2 are cached and positions 3 and 4 are new. We compute just two queries against five keys.
@@ -726,6 +754,8 @@ If only position 4 is new and all five supplied keys are valid, there is no futu
 This example isolates the mask, not an entire decoder. A full model also needs correct RoPE positions, cache identity, and matching logits with and without caching. Continue in [KV cache](../deep-dives/kv-cache-and-inference.en.md).
 
 ## Common questions {#common-interview-questions}
+
+<!-- path:optional -->
 
 <details class="interview" markdown="1">
 <summary>How many parameters does multi-head attention have? <span class="qa-given">Given: The model has width $d$ and $h$ heads of width $d/h$. Count the query, key, value and output weights, excluding biases.</span></summary>

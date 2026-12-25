@@ -43,7 +43,7 @@
 :root .page-reading .article-body { color: var(--ink-soft); }
 /* note text only: a lab sets its own sizes and colours */
 :root .page-reading .article-body :is(p, li, dd):not(.widget *) { line-height: var(--body-lh); color: var(--ink-soft); }
-:root .page-reading .article-body > p { margin: 0 0 1em; text-wrap: pretty; }
+:root .page-reading :is(.article-body, .path-body) > p { margin: 0 0 1em; text-wrap: pretty; }
 :root .page-reading .article-body :is(strong, b) { font-weight: 600; color: inherit; }
 :root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > a:not([class]),
 :root .page-reading .article-body :is(p, li, td, dd, blockquote, figcaption) > :is(strong, b, em) > a:not([class]) {
@@ -124,7 +124,7 @@
 :root .page-reading .prose pre { margin: 0; padding: 16px 20px; border: 0; border-radius: var(--r-6); background: var(--code-bg); box-shadow: none;
   font-size: calc(14px * var(--text-scale, 1)); line-height: 1.75; }
 :root .page-reading .prose pre code { font-size: inherit; line-height: inherit; }
-:root .page-reading .article-body > pre { margin-block: var(--block-gap); }
+:root .page-reading :is(.article-body, .path-body) > pre { margin-block: var(--block-gap); }
 /* quotes and formulas */
 :root .page-reading .article-body blockquote { padding: 0 0 0 18px; border: 0; border-left: 2px solid var(--rule); border-radius: 0; background: none; color: var(--ink-soft); }
 :root .page-reading .article-body .katex-display { margin: 26px 0; padding: .2rem 0; border-radius: 0; background: none; }

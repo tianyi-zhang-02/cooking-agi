@@ -10,6 +10,8 @@ With a residual connection, it sees `[2.1, 2.8]`. The sublayer tells us **what t
 
 ## The residual path provides an identity map {#the-residual-path-provides-an-identity-map}
 
+<!-- path:step -->
+
 Call the input $x$ and the update $f(x)$. Passing on just $f(x)$ would replace the input. A residual connection keeps a direct path for $x$:
 
 $$y = x + f(x)$$
@@ -18,11 +20,17 @@ If $f$ is zero, the layer is the identity. An added layer can learn what needs c
 
 ## Why the gradient gets through {#why-the-gradient-gets-through}
 
+<!-- path:step -->
+
 Trace a gradient of 1 back through a scalar residual layer. The skip path sends back 1. The other path contributes the slope of the branch, $f'(x)$.
 
 <!-- widget:sketch-skip -->
 
-A slope of $-0.2$ gives an input gradient of $1-0.2=0.8$. This is a **derivative**. The $-0.2$ in the opening example was an update, not a slope. For a vector, the 1 becomes the identity matrix $I$, and the slope becomes a Jacobian:
+<!-- path:result -->
+
+A slope of $-0.2$ gives an input gradient of $1-0.2=0.8$.
+
+This is a **derivative**. The $-0.2$ in the opening example was an update, not a slope. For a vector, the 1 becomes the identity matrix $I$, and the slope becomes a Jacobian:
 
 $$\frac{\partial y}{\partial x} = I + \frac{\partial f}{\partial x}$$
 
@@ -40,6 +48,8 @@ Residuals have counterexamples too: $f(x)=-x$ gives $y=0$ and derivative $1-1=0$
 
 ## How gradients change without residual paths {#how-gradients-change-without-residual-paths}
 
+<!-- path:step -->
+
 A small check uses a 40-layer, width-64 tanh MLP with weight standard deviation $0.8/\sqrt{64}$. Both variants use the same seed, weights, and input; only residual addition changes. The objective is the mean final activation, so both variants receive the same upstream gradient at the last layer:
 
 ![gradient norm by depth, with and without residual](../assets/residual-gradient.en.svg)
@@ -49,6 +59,8 @@ The graph shows activation-gradient norms, not parameter updates. In this settin
 There is no optimizer update: only one forward and backward pass. This checks propagation for one input, initialization, and objective—not convergence or generalization—and does not establish a universal tanh “critical gain.” The numbers come from [`make_norm_figures.py`](../code/make_norm_figures.py); changing its parameters changes the graph.
 
 ## Three common misreadings {#three-common-misreadings}
+
+<!-- path:optional -->
 
 **"Its main purpose is preventing overfitting."** That was not the original motivation. [ResNet](https://arxiv.org/abs/1512.03385) addresses ordinary networks whose training error can increase with depth. Residuals primarily help optimization; any generalization benefit still needs validation, and the two are not mutually exclusive.
 
@@ -69,6 +81,8 @@ The actual computation still visits the layers sequentially. This interpretation
 
 ## The full sublayer also has a Dropout {#the-full-sublayer-also-has-a-dropout}
 
+<!-- path:optional -->
+
 The formulas above were simplified to keep the residual in focus. The 2017 sublayer is really:
 
 $$\text{LayerNorm}\big(x + \text{Dropout}(f(x))\big)$$
@@ -85,6 +99,8 @@ Whether to use dropout, where to put it, and which rate to use depend on the mod
 
 ## How it interacts with normalization {#how-it-interacts-with-normalisation}
 
+<!-- path:step -->
+
 Residuals, dropout, and normalization solve different problems, but their **relative placement** matters:
 
 $$\underbrace{\text{Norm}(x + \text{Dropout}(f(x)))}_{\text{post-norm, 2017}} \qquad\text{vs}\qquad \underbrace{x + \text{Dropout}(f(\text{Norm}(x)))}_{\text{pre-norm, inside branch}}$$
@@ -96,6 +112,8 @@ Go back to the opening numbers. Turn dropout off and choose a branch that gives 
 | Post-Norm | `[2, 3]` | `[0.1, -0.2]` | Normalize `[2.1, 2.8]` to get `[-1, 1]` |
 | Pre-Norm | `[-1, 1]` | `[-0.2, -0.4]` | Add to the original `[2, 3]` to get `[1.8, 2.6]` |
 
+<!-- path:result -->
+
 Both rows use the same $f$. Moving the normalization changes what the branch sees, so even the update is different.
 
 Post-norm multiplies each layer's gradient by the normalization Jacobian, so the skip is no longer a pure identity. The Jacobian derivation, and how far the warmup result of [On Layer Normalization](https://arxiv.org/abs/2002.04745) carries, are in question 3 of [normalization](normalization.en.md#four-concepts-answer-first-then-go-deeper).
@@ -105,6 +123,8 @@ Pre-norm moves normalization inside the branch and preserves the identity path. 
 ![post-norm versus pre-norm residual paths](../assets/transformer-block.en.svg)
 
 ## Common questions {#common-interview-questions}
+
+<!-- path:optional -->
 
 <details class="interview" markdown="1">
 <summary>What problem do residual connections solve?</summary>
