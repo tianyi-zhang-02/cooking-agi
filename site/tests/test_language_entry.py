@@ -67,7 +67,7 @@ class LanguageEntryTests(unittest.TestCase):
                                      'class': 'lang-' + language}), elements)
             switches = [attrs for tag, attrs in elements if tag == 'a' and attrs.get('class') == 'lang-btn']
             self.assertEqual([attrs['href'] for attrs in switches], [target])
-            self.assertEqual(len(re.findall(r'<li><a href="topics/[^"]+\.html">', page.body)), len(build.topic_tree()))
+            self.assertEqual(len(re.findall(r'<li><a href="topics/index[^"]*\.html#topic-[\w-]+">', page.body)), len(build.topic_tree()))
             self.assertIn('<span id="start-here"></span>', output)
             self.assertNotIn('class="home-start-link"', output)
             self.assertNotIn('{{', output)
@@ -157,13 +157,16 @@ class LanguageEntryTests(unittest.TestCase):
             with self.subTest(language=language):
                 page, output = self.home_output(language)
                 self.assertEqual(build.page_nav_html(page), '')
-                # the first screen starts the first plan; the plan card (with the old start anchors) starts its first note
+                # the first screen starts the first plan; the plan's card (with the old start anchors) starts its first note
                 actions = re.search(r'<nav class="shelf-actions".*?</nav>', output, re.S).group()
                 self.assertEqual(re.findall(r'<a [^>]*href="([^"]+)"', actions)[0],
                                  'learn/plans/core-75' + ('.html' if language == 'en' else '.zh.html'))
-                start = re.search(r'<div class="home-plan" data-study-plan="core-75"><span id="_1"></span><span id="home-start-title">'
-                                  r'</span><span id="start-here"></span>.*?<div class="home-plan-rows" hidden>', output, re.S).group()
-                self.assertEqual(re.findall(r'<a class="home-button" href="([^"]+)" data-plan-go', start), [first])
+                start = re.search(r'<article class="way way-plan"><span id="_1"></span><span id="home-start-title">'
+                                  r'</span><span id="start-here"></span>.*?</article>', output, re.S).group()
+                self.assertEqual(re.findall(r'<a class="home-button way-start" href="([^"]+)"', start), [first])
+                # a returning reader's plan link starts at the same note until library.js knows the next one
+                back = re.search(r'<div class="back-plan" data-study-plan="core-75">.*?</div></div>', output, re.S).group()
+                self.assertEqual(re.findall(r'<a class="back-plan-next" href="([^"]+)" data-plan-go', back), [first])
                 guide = build.BY_SRC["learn/start-small.md"][language]
                 build.build_page(guide, [], self.nav['site']['repo'], self.known)
                 self.assertNotIn('class="sec-line"', guide.body)
@@ -201,7 +204,7 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertNotIn('.github/media/', page.body)
             self.assertNotIn('static/readme-', page.body)  # the cards are for GitHub; the site has the real pages
             intro = re.search(r'<nav class="shelf-actions".*?</nav>', page.body, re.S).group()
-            self.assertEqual(intro.count('<a '), 3)
+            self.assertEqual(intro.count('<a '), 2)
             self.assertNotIn('href="https://', intro)
             self.assertIn('Bilingual' if language == 'en' else '中英双语', repository_block)
             # contributors, joining, running locally, why and the changelog stay on GitHub only
@@ -235,11 +238,15 @@ class LanguageEntryTests(unittest.TestCase):
                 build.build_page(page, [], self.nav['site']['repo'], self.known)
                 heads = [html.unescape(re.sub(r'<[^>]+>', '', heading)) for heading in
                          re.findall(r'<h2 id="[^"]+">(.*?)</h2>', page.body)]
-                # the card beside the title, then the study plans, saved notes, every topic and the latest changes
-                expected = [data['example']['label_' + language]] + (['学习计划', '收藏', '全部专题'] if language == 'zh'
-                                                                    else ['Study plans', 'Saved', 'All topics'])
-                expected.append(data['updates'][language])
+                # a returning reader's progress card and reading lists, a first visit's card and three ways, then every
+                # topic, a returning reader's other ways in and the latest changes (each first screen hides the other's)
+                back, ways = data['back'], data['ways']
+                expected = [back['progress_' + language], back['reading_' + language], data['example']['label_' + language],
+                            ways['title_' + language], ways['topics_' + language], ways['strip_' + language], data['updates'][language]]
                 self.assertEqual(heads, expected)
+                self.assertEqual(page.body.count('class="home-hero home-first"'), 1)
+                self.assertEqual(page.body.count('class="home-ways home-first"'), 1)
+                self.assertEqual(page.body.count('class="home-back home-returning"'), 1)
                 self.assertNotIn('class="bookplate"', page.body)
                 self.assertNotIn('route-choices', page.body)   # no tabs: every path is visible
                 self.assertNotIn('<details class="shelf-group"', page.body)   # no folded topics
@@ -247,25 +254,23 @@ class LanguageEntryTests(unittest.TestCase):
                                  ['prepare-mle', 'prepare-llm', 'prepare-serving', 'start-here'])
                 for route in data['routes']:
                     guide = build.BY_SRC[route['guide']][language]
-                    if route['id'] == 'start-here':     # Starting out opens Core 75; its anchor sits on the plan card
+                    if route['id'] == 'start-here':     # Starting out opens Core 75; its anchor sits on the plan's card
                         self.assertIn('<span id="start-here"></span>', page.body)
                         continue
-                    self.assertIn(f'<span id="{route["id"]}"></span><a href="{guide.url}"><span class="practice-text">'
-                                  f'<span class="practice-name">{html.escape(route[language])}</span><span class="practice-line">'
-                                  f'{html.escape(route["line_" + language])}</span>', page.body)
+                    self.assertRegex(page.body, rf'<span id="{route["id"]}"></span><a href="{re.escape(guide.url)}"><span class="guide-art">'
+                                                rf'.*?<span class="guide-name">{re.escape(html.escape(route[language]))}</span>')
                     self.assertNotIn('steps', route)
                 self.assertNotIn('class="home-demo"', page.body)       # the first calculation is the card beside the title
                 self.assertEqual(page.body.count('id="first-calculation"'), 1)
                 for topic in build.topic_tree():
-                    count = topic['count']
-                    meta = f'{count} 篇' if language == 'zh' else f'{count} note' + ('' if count == 1 else 's')
-                    self.assertIn(f'<span class="row-line">{html.escape(topic["summary_" + language])}</span>'
-                                  f'<span class="row-meta">{meta}</span>', page.body)
+                    self.assertIn(f'<span class="topic-name">{html.escape(topic["short_" + language])}</span>'
+                                  f'<span class="topic-count">{topic["count"]}</span>', page.body)
                 self.assertEqual(page.body.count('href="#recently-updated"'), 1)
                 self.assertNotIn('interview-coach" aria', page.body)
-                paths = re.findall(r'<li><a href="(topics/[^"]+\.html)">', page.body)
+                # each topic opens the All notes list on that topic
+                paths = re.findall(r'<li><a href="(topics/[^"]+)"><span class="topic-tile">', page.body)
                 suffix = '.html' if language == 'en' else '.zh.html'
-                self.assertEqual(paths, ['topics/' + topic + suffix for group in data['shelf'] for topic in group['topics']])
+                self.assertEqual(paths, ['topics/index' + suffix + '#topic-' + topic for group in data['shelf'] for topic in group['topics']])
                 self.assertEqual(len(set(paths)), len(build.topic_tree()))
                 items = data['updates']['item']
                 self.assertEqual([item['date'] for item in items], sorted((item['date'] for item in items), reverse=True))

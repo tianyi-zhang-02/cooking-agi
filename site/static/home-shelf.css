@@ -16,8 +16,10 @@
   --blue:var(--link); --soft-tone:var(--muted); --small-tone:var(--muted); --hairline:var(--rule-soft);
 }
 /* ---------------------------------------------------------------- the home page (site/home_shelf.py)
-   Top to bottom: the first screen with its card, the study plans, saved notes, every topic, the latest changes
-   and the footer. Colours are the site's tokens; line heights stay on the 5px grid; radii are 6 (buttons, fields),
+   Two first screens, one shown by the reader-back class on <html> (template.html sets it before painting when this
+   browser has reading records): a first visit's title, search box and card, then the three ways to read on a band;
+   a returning reader's note to continue and progress card, then recently opened and saved. Both then get every topic
+   in light columns, the latest changes and the footer. The page goes from heavy to light on the way down. Colours are the site's tokens; line heights stay on the 5px grid; radii are 6 (buttons, fields),
    12 (cards, the list box) and 16 (the card beside the title). */
 :root:root .page-home .shell {display:block;max-width:none}
 @media(min-width:1081px){:root:root .page-home #side{display:none}}
@@ -41,6 +43,28 @@
   background:var(--link);color:var(--paper);font:500 15px/20px var(--body);transition:background-color .15s;
 }
 :root:root .prose .shelf-home .home-button:hover {background:color-mix(in srgb,var(--link) 86%,var(--ink));color:var(--paper)}
+
+/* which first screen: a returning reader (reader-back) or a first visit; without scripts it is a first visit */
+:root:root.reader-back .prose .shelf-home .home-first, :root:root:not(.reader-back) .prose .shelf-home .home-returning {display:none}
+/* one colour per topic group, as on the All notes list (checked for colour-blind readers; words always beside it) */
+.page-home {--g-models:#2C6BA6;--g-systems:#23784E;--g-applications:#C2801A;--g:var(--link);--hook-good:#1E7B4A;--hook-good-bg:#E8F3EC;--hook-bad:#C0392B;--hook-bad-bg:#FBEDEB}
+:root[data-theme="dark"] .page-home {--g-models:#5D94D6;--g-systems:#2B8C5C;--g-applications:#CF8E2E;--hook-good:#5BBE86;--hook-good-bg:#1D2C24;--hook-bad:#F07A6A;--hook-bad-bg:#33211F}
+.page-home [data-group="models"] {--g:var(--g-models)}
+.page-home [data-group="systems"] {--g:var(--g-systems)}
+.page-home [data-group="applications"] {--g:var(--g-applications)}
+:root:root .prose .shelf-home .home-bar {display:block;height:5px;border-radius:999px;background:linear-gradient(var(--g),var(--g)) 0 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--g) 16%,var(--surface))}
+:root:root .prose .shelf-home .home-legend {display:flex;flex-wrap:wrap;gap:5px 14px;color:var(--ink-soft);font-size:13px;line-height:20px}
+:root:root .prose .shelf-home .home-legend li {display:inline-flex;align-items:center;gap:6px}
+:root:root .prose .shelf-home .home-legend i {width:9px;height:9px;border-radius:2px;background:var(--g)}
+:root:root .prose .shelf-home .home-legend li > span {color:var(--muted)}
+:root:root .prose .shelf-home :is(.way-squares,.back-squares) {display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;aspect-ratio:var(--columns) / 7}
+:root:root .prose .shelf-home :is(.way-squares,.back-squares) i {display:block;aspect-ratio:1;border-radius:1.5px;background:color-mix(in srgb,var(--g) 20%,var(--surface))}
+:root[data-theme="dark"]:root .prose .shelf-home :is(.way-squares,.back-squares) i {background:color-mix(in srgb,var(--g) 28%,var(--surface))}
+:root:root .prose .shelf-home .way-squares i.g-models {--g:var(--g-models)}
+:root:root .prose .shelf-home .way-squares i.g-systems {--g:var(--g-systems)}
+:root:root .prose .shelf-home .way-squares i.g-applications {--g:var(--g-applications)}
+:root:root .prose .shelf-home .back-squares i.is-half {background:color-mix(in srgb,var(--g) 55%,var(--surface))}
+:root:root .prose .shelf-home .back-squares i.is-done {background:var(--g)}
 
 /* ---------------------------------------------------------------- the first screen */
 :root:root .prose .home-hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:50px;align-items:center;padding:30px 0 0}
@@ -68,14 +92,6 @@
 :root:root .prose .shelf-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:20px}
 :root:root .prose .shelf-actions .hero-browse {display:inline-flex;align-items:center;min-height:44px;color:var(--link);font:500 15px/20px var(--body)}
 :root:root .prose .shelf-actions .hero-browse:hover {text-decoration:underline;text-underline-offset:3px}
-:root:root .prose .shelf-actions #shelf-resume {display:none}
-:root:root .prose .shelf-actions #shelf-resume.has-position {
-  display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;flex-basis:100%;min-width:0;min-height:44px;
-  color:var(--link);font:500 15px/20px var(--body);
-}
-:root:root .prose .shelf-actions #shelf-resume .resume-title {overflow:hidden;color:var(--muted);font:400 15px/20px var(--body);text-overflow:ellipsis;white-space:nowrap}
-:root:root .prose .shelf-actions #shelf-resume:hover .resume-title {color:var(--ink)}
-
 /* the card beside the title: one step of the first calculation, with the learning rate to pick */
 :root:root .prose .home-hook {
   padding:20px 22px 15px;border:1px solid var(--rule-soft);border-radius:16px;background:var(--surface);
@@ -109,6 +125,25 @@
 :root:root .prose .hook-answer {margin-top:5px;color:var(--ink-soft);font-size:15px;line-height:25px;text-wrap:pretty}
 :root:root .prose .hook-more {display:inline-flex;align-items:center;gap:5px;min-height:40px;color:var(--link);font:500 14px/20px var(--body)}
 :root:root .prose .hook-more:hover {text-decoration:underline;text-underline-offset:3px}
+/* each answer is a verdict, green when the loss falls and red when it rises; the jump on the curve takes its colour.
+   Nothing here sets display: the radio buttons decide which answer shows (below) */
+:root:root .prose .hook-answers .hook-answer {position:relative;margin-top:10px;padding:12px 14px 12px 66px;border-radius:10px;color:var(--ink);font-size:15px;line-height:25px}
+:root:root .prose .hook-answer.is-good {background:var(--hook-good-bg);box-shadow:inset 3px 0 var(--hook-good)}
+:root:root .prose .hook-answer.is-bad {background:var(--hook-bad-bg);box-shadow:inset 3px 0 var(--hook-bad)}
+:root:root .prose .hook-verdict {position:absolute;top:12px;left:14px;min-width:40px;padding:0 9px;border-radius:999px;color:#fff;font:700 13px/25px var(--body);text-align:center}
+:root[data-theme="dark"]:root .prose .hook-verdict {color:#141516}
+:root:root .prose .is-good .hook-verdict {background:var(--hook-good)}
+:root:root .prose .is-bad .hook-verdict {background:var(--hook-bad)}
+:root:root .prose .hook-colon {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root:root .prose .hook-why b {font-weight:700}
+:root:root .prose .is-good .hook-why b {color:var(--hook-good)}
+:root:root .prose .is-bad .hook-why b {color:var(--hook-bad)}
+.hook-plot g.is-good .hook-jump {stroke:var(--hook-good)}
+.hook-plot g.is-bad .hook-jump {stroke:var(--hook-bad)}
+.hook-plot g.is-good .hook-end, .hook-plot marker.is-good path {fill:var(--hook-good)}
+.hook-plot g.is-bad .hook-end, .hook-plot marker.is-bad path {fill:var(--hook-bad)}
+.hook-plot g.is-good text.hook-value {fill:var(--hook-good);font-weight:700}
+.hook-plot g.is-bad text.hook-value {fill:var(--hook-bad);font-weight:700}
 /* the radio buttons pick which step shows; without :has() the first-picked one stays and the picker hides */
 :root:root .prose .home-hook [data-step] {display:none}
 :root:root .prose .home-hook:has([data-pick="0"]:checked) [data-step="0"],
@@ -119,92 +154,155 @@
 }
 
 /* ---------------------------------------------------------------- section heads */
-:root:root .prose .shelf-home :is(.home-plans,.home-saved,.home-topics,.home-updates) {margin-top:60px}
+:root:root .prose .shelf-home :is(.home-reading,.home-topics,.home-strip,.home-updates) {margin-top:60px}
 :root:root .prose .home-section-head {display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:15px}
-:root:root .prose .shelf-home .home-section-head h2,
-:root:root .prose .shelf-home :is(#home-saved-title,#recently-updated) {margin:0;color:var(--ink);font:600 24px/30px var(--body);letter-spacing:-.012em}
-:root:root .prose .shelf-home #home-saved-title, :root:root .prose .shelf-home #recently-updated {margin-bottom:15px}
-:root:root .prose .shelf-home #recently-updated a {display:inline-block;margin-block:-7px;padding-block:7px;color:inherit}   /* a 44px target, same line */
+:root:root .prose .shelf-home .home-section-head h2 {margin:0;color:var(--ink);font:600 24px/30px var(--body);letter-spacing:-.012em}
+/* the page gets lighter on the way down: the band's head largest, then the topics, then the plain latest changes */
+:root:root .prose .shelf-home #home-ways-title {font-size:28px;line-height:35px}
+:root:root .prose .shelf-home #home-topics-title {font-size:21px;line-height:25px}
+:root:root .prose .shelf-home #recently-updated, :root:root .prose .shelf-home #home-strip-title {margin:0 0 10px;color:var(--ink);font:600 17px/25px var(--body);letter-spacing:0}
+:root:root .prose .shelf-home #recently-updated a {display:inline-block;margin-block:-10px;padding-block:10px;color:inherit}   /* a 44px target, same line */
 :root:root .prose .home-section-head > a {flex:none;color:var(--link);font:500 14px/20px var(--body)}
 :root:root .prose .home-section-head > a:hover {text-decoration:underline;text-underline-offset:3px}
 
-/* ---------------------------------------------------------------- the study plans */
-:root:root .prose .home-shelf {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-:root:root .prose .home-plan {display:flex;flex-direction:column;min-width:0;padding:25px;border-radius:12px;background:var(--panel);container:home-plan / inline-size}
-/* the route names its middle stops only where they fit beside each other */
-@container home-plan (max-width:490px) {
-  :root:root .prose .home-plan .plan-route-label:not(.is-first, .is-last) {display:none}
-}
-:root:root .prose .home-plan-kicker {color:var(--muted);font-size:13px;line-height:20px}
-:root:root .prose .shelf-home .home-plan h3 {margin-top:5px;font:600 24px/30px var(--body);letter-spacing:-.012em}
-:root:root .prose .shelf-home .home-plan h3 a {color:var(--ink)}
-:root:root .prose .shelf-home .home-plan h3 a:hover {color:var(--link)}
-:root:root .prose .home-plan-line {margin-top:5px;color:var(--ink-soft);font-size:15px;line-height:25px;text-wrap:pretty}
-:root:root .prose .article-body .home-plan .plan-route {margin:22px 6px 0}
-:root:root .prose .home-plan .plan-route-line i, :root:root .prose .home-plan .plan-stop.is-done {background:var(--link);border-color:var(--link)}
-:root:root .prose .home-plan .plan-stop {background:var(--panel)}
-:root:root .prose .home-plan .plan-stop.is-current {border-color:var(--link);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 16%,transparent)}
-:root:root .prose .home-plan:not(.has-history) .plan-route-line + .plan-stop {border-color:var(--link);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 16%,transparent)}
-:root:root .prose .home-plan-sections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
-:root:root .prose .home-plan-sections a {display:flex;align-items:baseline;gap:8px;min-height:30px;padding:5px 0;color:var(--ink-soft);font-size:14px;line-height:20px}
-:root:root .prose .home-plan-sections a:hover .home-plan-section {color:var(--link);text-decoration:underline;text-underline-offset:3px}
-:root:root .prose .home-plan-sections .plan-n {flex:none;width:18px;color:var(--muted)}
-:root:root .prose .home-plan-sections .home-plan-section {flex:1;min-width:0}
-:root:root .prose .home-plan-sections .home-plan-count {flex:none;color:var(--muted);font-size:13px}
-:root:root .prose .home-plan-sections a.is-done .plan-n {color:var(--link)}
-:root:root .prose .home-plan-sections a.is-current .home-plan-section {color:var(--ink);font-weight:600}
-:root:root .prose .home-plan-go {display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:auto;padding-top:20px}
-:root:root .prose .home-plan-go .home-button {max-width:100%}
-:root:root .prose .home-plan-go .home-button [data-plan-go-label] {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:root:root .prose .home-plan-all {display:inline-flex;align-items:center;min-height:44px;color:var(--link);font:500 14px/20px var(--body)}
-:root:root .prose .home-plan-all:hover {text-decoration:underline;text-underline-offset:3px}
-
-/* the worked guides beside the plan */
-:root:root .prose .home-practice {display:grid;grid-template-rows:repeat(3,1fr);gap:10px;min-width:0}
-:root:root .prose .home-practice li {display:grid;min-width:0}
-:root:root .prose .home-practice li > span[id] {display:block;height:0}
-:root:root .prose .home-practice a {
-  display:flex;align-items:center;justify-content:space-between;gap:15px;min-width:0;padding:15px 18px 15px 20px;border-radius:12px;
-  background:var(--panel);color:var(--ink);transition:background-color .15s;
-}
-:root:root .prose .home-practice a:hover {background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
-:root:root .prose .practice-text {display:flex;flex-direction:column;min-width:0}
-:root:root .prose .practice-name {color:var(--ink);font-size:16px;line-height:20px;font-weight:600}
-:root:root .prose .home-practice a:hover .practice-name {color:var(--link)}
-:root:root .prose .practice-line {display:-webkit-box;margin-top:5px;overflow:hidden;color:var(--muted);font-size:14px;line-height:20px;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-:root:root .prose .practice-meta {margin-top:5px;color:var(--muted);font-size:12px;line-height:15px}
-:root:root .prose .practice-art {flex:none;width:64px;height:48px;border-radius:8px;background:var(--surface)}
+/* ---------------------------------------------------------------- a first visit: the three ways to read
+   On a band the width of the window: the first plan as the large card (its button is this screen's one button),
+   the guides and all notes as small cards beside it. */
+:root:root .prose .home-ways {position:relative;isolation:isolate;margin-top:80px;padding:45px 0 50px}
+:root:root .prose .home-ways::before {content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:var(--panel);border-block:1px solid var(--rule-soft)}
+:root:root .page-home {overflow-x:clip}
+:root:root .prose .ways-grid {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto;gap:20px;margin-top:20px}
+:root:root .prose .way {display:flex;flex-direction:column;min-width:0;padding:20px 22px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);transition:border-color .18s,box-shadow .18s,transform .18s}
+:root:root .prose .way:hover {border-color:color-mix(in srgb,var(--link) 55%,var(--rule));box-shadow:0 14px 30px -18px rgb(20 40 60 / .35);transform:translateY(-2px)}
+:root:root .prose .way-plan {grid-row:1/3;padding:30px 32px 28px;box-shadow:0 1px 2px rgb(0 0 0 / .04),0 18px 40px -24px rgb(20 40 60 / .3)}
+:root:root .prose .way > span[id] {display:block;height:0}
+:root:root .prose .way-kicker {color:var(--muted);font-size:13px;line-height:20px}
+:root:root .prose .shelf-home .way h3 {margin:5px 0 0;color:var(--ink);font:700 19px/25px var(--body);letter-spacing:-.01em}
+:root:root .prose .shelf-home .way-plan h3 {font-size:30px;line-height:35px;letter-spacing:-.015em}
+:root:root .prose .shelf-home .way h3 a {color:inherit}
+:root:root .prose .shelf-home .way h3 a:hover {color:var(--link)}
+:root:root .prose .way-line {margin-top:5px;color:var(--muted);font-size:14px;line-height:20px}
+:root:root .prose .way-plan .way-line {font-size:16px;line-height:25px}
+:root:root .prose .way-route {position:relative;display:flex;justify-content:space-between;align-items:center;height:20px;margin-top:25px}
+:root:root .prose .way-route span {position:absolute;top:50%;right:5px;left:5px;height:2px;background:var(--rule)}
+:root:root .prose .way-route i {position:relative;width:11px;height:11px;border:2px solid var(--rule);border-radius:50%;background:var(--surface)}
+:root:root .prose .way-route i:first-of-type {border-color:var(--link)}
+:root:root .prose .way-sections {margin-top:15px}
+:root:root .prose .way-sections li + li a {border-top:1px solid var(--rule-soft)}
+:root:root .prose .way-sections a {display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;min-height:36px;margin:0 -8px;padding:5px 8px;border-radius:6px;color:var(--ink-soft);font-size:14px;line-height:20px;transition:background-color .15s}
+:root:root .prose .way-sections b {display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600;transition:background-color .15s,color .15s}
+:root:root .prose .way-count {color:var(--faint)}
+:root:root .prose .way-sections a:hover {background:color-mix(in srgb,var(--link) 9%,var(--surface));color:var(--ink)}
+:root:root .prose .way-sections a:hover b {background:var(--link);color:var(--surface)}
+:root:root .prose .way-more {margin-top:8px;color:var(--muted);font-size:13px;line-height:20px}
+:root:root .prose .way-first-title {margin-top:22px;color:var(--muted);font-size:13px;line-height:20px;font-weight:600}
+:root:root .prose .way-first {display:grid;gap:6px;margin-top:8px}
+:root:root .prose .way-first a {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:10px 12px;border:1px solid var(--rule-soft);border-radius:10px;background:color-mix(in srgb,var(--panel) 40%,var(--surface));transition:border-color .15s,background-color .15s}
+:root:root .prose .way-first a:hover {border-color:color-mix(in srgb,var(--link) 45%,var(--rule));background:color-mix(in srgb,var(--link) 6%,var(--surface))}
+:root:root .prose .first-name {color:var(--ink);font-size:15px;line-height:20px;font-weight:600}
+:root:root .prose .way-first a:hover .first-name {color:var(--link)}
+:root:root .prose .first-question {grid-column:1;color:var(--muted);font-size:13px;line-height:20px}
+:root:root .prose .first-minutes {grid-column:2;grid-row:1/3;align-self:center;color:var(--muted);font-size:13px;white-space:nowrap}
+:root:root .prose .shelf-home .way-start {align-self:flex-start;max-width:100%;margin-top:24px}
+:root:root .prose .way-guides {margin-top:12px}
+:root:root .prose .way-guides li > span[id] {display:block;height:0}
+:root:root .prose .way-guides li + li a {border-top:1px solid var(--rule-soft)}
+:root:root .prose .way-guides a {display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:50px;margin:0 -8px;padding:5px 8px;border-radius:8px;color:var(--ink);transition:background-color .15s}
+:root:root .prose .way-guides a:hover {background:color-mix(in srgb,var(--link) 8%,var(--surface))}
+:root:root .prose .guide-art {display:grid;place-items:center;width:44px;height:34px;border-radius:6px;background:var(--panel);transition:box-shadow .15s}
+:root:root .prose .way-guides a:hover .guide-art {box-shadow:0 0 0 1.5px var(--link)}
+:root:root .prose .guide-art .practice-art {width:40px;height:30px}
+:root:root .prose .guide-name {color:var(--ink);font-size:15px;line-height:20px;font-weight:600}
+:root:root .prose .guide-steps {color:var(--muted);font-size:13px;line-height:20px}
 .practice-art rect {fill:color-mix(in srgb,var(--link) 32%,var(--surface))}
 .practice-art rect.on {fill:var(--link)}
 .practice-art rect.past {fill:color-mix(in srgb,var(--link) 60%,var(--surface))}
 .practice-art rect.off {fill:var(--surface);stroke:var(--rule)}
 .practice-art .tick {fill:none;stroke:var(--link);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root:root .prose .way-notes .way-squares {margin-top:12px}
+:root:root .prose .way-notes .home-legend {margin-top:10px}
+:root:root .prose .way-go {display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;padding-top:10px;color:var(--link);font:600 15px/20px var(--body)}
+:root:root .prose .shelf-home :is(.way-go,.topic-open,.back-plan-next) .home-arrow {transition:transform .18s}
+:root:root .prose .shelf-home :is(.way-go,.topic-open,.back-plan-next):hover .home-arrow {transform:translateX(3px)}
 
-/* ---------------------------------------------------------------- every topic, in one list box */
-:root:root .prose .home-box {overflow:hidden;border:1px solid var(--rule-soft);border-radius:12px;background:var(--surface)}
-:root[data-theme="dark"]:root .prose .home-box {border-color:var(--rule)}
-:root:root .prose .shelf-home .home-group {font:600 13px/20px var(--body);letter-spacing:0}
-:root:root .prose .home-group a {
-  display:flex;align-items:baseline;justify-content:space-between;gap:15px;padding:15px 20px 10px;border-top:1px solid var(--rule-soft);
-  background:var(--paper);color:var(--muted);
-}
-:root:root .prose .home-box > .home-group:first-child a {border-top:0}
-:root:root .prose .home-group a:hover {color:var(--link)}
-:root:root .prose .home-group-meta {font-weight:400}
-:root:root .prose .home-list li {border-top:1px solid var(--rule-soft)}
-:root:root .prose .home-list li > span[id] {display:block;height:0}
-:root:root .prose .home-list a {
-  display:grid;grid-template-columns:30px minmax(0,320px) minmax(0,1fr) auto;align-items:center;column-gap:20px;
-  min-height:52px;padding:11px 20px;color:var(--ink);transition:background-color .15s;
-}
-:root:root .prose .home-list a:hover {background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
-:root:root .prose .home-list a:focus-visible {outline-offset:-2px;border-radius:0}
-:root:root .prose .row-glyph {display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--link) 10%,var(--surface));color:var(--link)}
-:root:root .prose .row-glyph svg {width:18px;height:18px}
-:root:root .prose .row-name {color:var(--ink);font-size:16px;line-height:20px;font-weight:500}
-:root:root .prose .home-list a:hover .row-name {color:var(--link)}
-:root:root .prose .row-line {overflow:hidden;color:var(--muted);font-size:15px;line-height:20px;text-overflow:ellipsis;white-space:nowrap}
-:root:root .prose .row-meta {color:var(--muted);font-size:13px;line-height:20px;text-align:right;white-space:nowrap}
+/* ---------------------------------------------------------------- both: every topic, in light columns
+   No boxes: a coloured rule over each group; a row lights up in its group's colour under the pointer. */
+:root:root .prose .shelf-home .home-topics {margin-top:70px}
+:root:root .prose .topic-columns {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;align-items:start}
+:root:root .prose .topic-column {border-top:3px solid var(--g);border-radius:2px}
+:root:root .prose .shelf-home .topic-column .home-group {display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0;padding:15px 0 6px;color:var(--ink);font:650 16px/25px var(--body);letter-spacing:0}
+:root:root .prose .topic-column .home-group-meta {color:var(--muted);font-size:13px;font-weight:400;white-space:nowrap}
+:root:root .prose .topic-column li + li a {box-shadow:0 -1px var(--rule-soft)}
+:root:root .prose .topic-column li a {position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;margin:0 -10px;padding:4px 10px;border-radius:8px;color:var(--ink);transition:background-color .15s}
+:root:root .prose .topic-column li a:hover {background:color-mix(in srgb,var(--g) 9%,var(--surface));box-shadow:none}
+:root:root .prose .topic-column li a:hover::before {content:"";position:absolute;inset:8px auto 8px 0;width:3px;border-radius:0 3px 3px 0;background:var(--g)}
+:root:root .prose .topic-tile {display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--g) 14%,var(--surface));color:var(--g);transition:background-color .15s,color .15s}
+:root:root .prose .topic-column li a:hover .topic-tile {background:var(--g);color:var(--surface)}
+:root:root .prose .topic-name {font-size:15px;line-height:20px;font-weight:500}
+:root:root .prose .topic-column li a:hover .topic-name {font-weight:600}
+:root:root .prose .topic-count, :root:root .prose .topic-read {color:var(--muted);font-size:13px;line-height:20px;white-space:nowrap}
+:root:root .prose .topic-read {display:inline-flex;align-items:center;gap:8px}
+:root:root .prose .topic-read .home-bar {width:44px}
+:root:root.reader-back .prose .shelf-home .topic-count, :root:root:not(.reader-back) .prose .shelf-home .topic-read {display:none}
+:root:root .prose .topic-open {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--link);font:600 14px/20px var(--body)}
+
+/* ---------------------------------------------------------------- a returning reader: the first screen */
+:root:root .prose .home-back {display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"note card" "search card";gap:20px 40px;align-items:start;padding-top:10px}
+:root:root .prose .back-continue {grid-area:note;position:relative;overflow:hidden;padding:30px 32px;border:1px solid var(--rule);border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgb(0 0 0 / .04),0 12px 30px -12px rgb(0 0 0 / .08)}
+:root:root .prose .back-continue::before {content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--g)}
+:root:root .prose .shelf-home h1.back-label {margin:0;color:var(--muted);font:600 15px/20px var(--body);letter-spacing:0}
+:root:root .prose .back-topic {display:flex;align-items:center;gap:8px;min-height:24px;margin-top:20px;color:var(--ink-soft);font-size:14px;line-height:20px}
+:root:root .prose .back-tile {display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:color-mix(in srgb,var(--g) 14%,var(--surface));color:var(--g)}
+:root:root .prose .back-tile:empty {display:none}
+:root:root .prose .back-tile svg {width:16px;height:16px}
+:root:root .prose .shelf-home h2.back-title {margin:10px 0 0;color:var(--ink);font:700 32px/40px var(--body);letter-spacing:-.015em;text-wrap:balance}
+:root:root .prose .shelf-home h2.back-title a {color:inherit}
+:root:root .prose .shelf-home h2.back-title a:hover {color:var(--link)}
+:root:root .prose .back-progress {display:grid;gap:10px;margin-top:25px}
+:root:root .prose .back-progress .back-bar {height:6px}
+:root:root .prose .back-at {overflow:hidden;color:var(--ink-soft);font-size:14px;line-height:20px;text-overflow:ellipsis;white-space:nowrap}
+:root:root .prose .back-actions {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:25px}
+:root:root .prose .back-top {display:inline-flex;align-items:center;min-height:44px;color:var(--link);font:500 15px/20px var(--body)}
+:root:root .prose .back-top:hover {text-decoration:underline;text-underline-offset:3px}
+:root:root .prose .back-search {grid-area:search;margin-top:0}
+:root:root .prose .back-card {grid-area:card;display:grid;gap:15px;padding:20px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+:root:root .prose .shelf-home .back-card h2 {margin:0;color:var(--ink);font:600 15px/20px var(--body);letter-spacing:0}
+:root:root .prose .back-big {display:flex;align-items:baseline;gap:8px;margin-top:-5px;color:var(--muted);font-size:15px;line-height:20px}
+:root:root .prose .back-big strong {color:var(--ink);font:700 40px/45px var(--body);letter-spacing:-.02em}
+:root:root .prose .back-sub {margin-top:-10px;color:var(--muted);font-size:14px;line-height:20px}
+:root:root .prose .back-plan {display:grid;gap:8px;margin:0 -20px -20px;padding:15px 20px 18px;border-top:1px solid var(--rule-soft)}
+:root:root .prose .back-plan-name {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:15px;line-height:20px}
+:root:root .prose .back-plan-name a {color:var(--ink);font-weight:600}
+:root:root .prose .back-plan-name a:hover {color:var(--link)}
+:root:root .prose .back-plan-name span {color:var(--muted);font-size:14px}
+:root:root .prose .back-plan .home-bar {--g:var(--link)}
+:root:root .prose .back-plan-next {display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-block:-8px;color:var(--link);font:600 14px/20px var(--body)}
+
+/* recently opened and saved: the sidebar's rows (library.js item()), one size up */
+:root:root .prose .reading-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+:root:root .prose .reading-box {overflow:hidden;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+:root:root .prose .shelf-home .reading-box h3 {margin:0;padding:14px 20px;border-bottom:1px solid var(--rule-soft);color:var(--ink);font:600 15px/20px var(--body)}
+:root:root .prose .reading-box .lib-item {position:relative;display:flex;align-items:center;gap:14px;min-height:56px;margin:0;padding:8px 20px;border-radius:0;color:var(--ink);transition:background-color .15s}
+:root:root .prose .reading-box .lib-item + .lib-item {border-top:1px solid var(--rule-soft)}
+:root:root .prose .reading-box .lib-item:hover {background:color-mix(in srgb,var(--link) 7%,var(--surface))}
+:root:root .prose .reading-box .lib-item:hover::before {content:"";position:absolute;inset:6px auto 6px 0;width:3px;border-radius:0 3px 3px 0;background:var(--link)}
+:root:root .prose .reading-box .lib-item .lib-mark {width:18px;height:18px;margin:0}
+:root:root .prose .reading-box .lib-item-text strong {color:var(--ink);font-size:15px;line-height:20px;font-weight:600}
+:root:root .prose .reading-box .lib-item:hover .lib-item-text strong {color:var(--link)}
+:root:root .prose .reading-box .lib-item-text small {color:var(--muted);font-size:13px;line-height:20px}
+:root:root .prose .reading-box .lib-item time {color:var(--muted);font-size:13px}
+:root:root .prose .reading-empty {padding:20px;color:var(--muted);font-size:14px;line-height:20px}
+
+/* the other ways in, after the topics */
+:root:root .prose .home-strip ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+:root:root .prose .home-strip a {display:grid;grid-template-columns:36px minmax(0,1fr) 16px;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);transition:border-color .15s,background-color .15s}
+:root:root .prose .home-strip a:hover {border-color:color-mix(in srgb,var(--link) 50%,var(--rule));background:color-mix(in srgb,var(--link) 5%,var(--surface))}
+:root:root .prose .strip-tile {display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:color-mix(in srgb,var(--link) 10%,var(--surface));color:var(--link)}
+:root:root .prose .strip-text {display:grid;min-width:0}
+:root:root .prose .strip-text b {font-size:15px;line-height:20px;font-weight:600}
+:root:root .prose .strip-text span {overflow:hidden;color:var(--muted);font-size:13px;line-height:20px;text-overflow:ellipsis;white-space:nowrap}
+:root:root .prose .home-strip .home-arrow {color:var(--faint);transition:transform .15s,color .15s}
+:root:root .prose .home-strip a:hover .home-arrow {color:var(--link);transform:translateX(3px)}
 
 /* ---------------------------------------------------------------- saved, the latest changes, the footer */
 :root:root .prose .home-updates li {border-top:1px solid var(--rule-soft);border-bottom:0}
@@ -227,15 +325,21 @@
   :root:root .page-home #content {padding:30px 30px 50px}
   :root:root .prose .home-hero {grid-template-columns:minmax(0,1fr);gap:30px;padding-top:10px}
   :root:root .prose .home-hook {max-width:560px}
+  :root:root .prose .ways-grid {grid-template-columns:minmax(0,1fr)}
+  :root:root .prose .way-plan {grid-row:auto}
+  :root:root .prose .home-back {grid-template-columns:minmax(0,1fr);grid-template-areas:"note" "search" "card"}
+  :root:root .prose .back-card {grid-template-columns:minmax(0,220px) minmax(0,1fr);column-gap:30px;align-items:center}
+  :root:root .prose .back-card > :is(h2,.back-big,.back-sub) {grid-column:1}
+  :root:root .prose .back-squares {grid-column:2;grid-row:1/4;max-width:460px}
+  :root:root .prose .back-card .home-legend, :root:root .prose .back-plan {grid-column:1/-1}
+  :root:root .prose .topic-columns {gap:0 24px}
 }
 @media(max-width:900px){
-  :root:root .prose .home-shelf {grid-template-columns:minmax(0,1fr)}
-  :root:root .prose .home-practice {grid-template-rows:none}
-  :root:root .prose .home-list a {grid-template-columns:30px minmax(0,1fr) auto;column-gap:15px}
-  :root:root .prose .row-line {display:none}
   :root:root .prose .shelf-home .home-update-link {grid-template-columns:minmax(0,1fr) auto;row-gap:5px}
   :root:root .prose .home-update-link span {grid-column:1/-1;grid-row:2}
   :root:root .prose .home-update-link time {grid-column:2;grid-row:1}
+  :root:root .prose .topic-columns, :root:root .prose .reading-grid {grid-template-columns:minmax(0,1fr);gap:20px}
+  :root:root .prose .home-strip ul {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:720px){
   :root:root .page-home #content {padding:20px 18px 40px}
@@ -251,21 +355,26 @@
   :root:root .prose .shelf-actions .hero-browse {display:none}
   :root:root .prose .home-hook {max-width:none;padding:15px 16px 10px}
   :root:root .prose .hook-question {font-size:15px}
-  :root:root .prose .shelf-home :is(.home-plans,.home-saved,.home-topics,.home-updates) {margin-top:40px}
-  :root:root .prose .shelf-home .home-section-head h2,
-  :root:root .prose .shelf-home :is(#home-saved-title,#recently-updated) {font-size:20px;line-height:25px}
+  :root:root .prose .shelf-home :is(.home-reading,.home-topics,.home-strip,.home-updates) {margin-top:45px}
+  :root:root .prose .shelf-home .home-section-head h2 {font-size:20px;line-height:25px}
+  :root:root .prose .shelf-home #home-ways-title {font-size:24px;line-height:30px}
   :root:root .prose .shelf-home #recently-updated a {margin-block:-10px;padding-block:10px}
-  :root:root .prose .home-plan {padding:20px}
-  :root:root .prose .shelf-home .home-plan h3 {font-size:22px}
-  :root:root .prose .home-plan-sections, :root:root .prose .home-plan-all {display:none}
-  :root:root .prose .home-plan-go .home-button {flex:1;justify-content:center}
-  :root:root .prose .home-practice {gap:8px}
-  :root:root .prose .home-practice a {padding:13px 16px}
-  :root:root .prose .practice-line {display:none}
-  :root:root .prose .practice-art {width:60px;height:45px}
-  :root:root .prose .home-group a {padding:13px 16px 8px}
-  :root:root .prose .home-list a {padding:10px 16px}
+  :root:root .prose .home-ways {margin-top:50px;padding:30px 0 35px}
+  :root:root .prose .way-plan {padding:22px 20px}
+  :root:root .prose .shelf-home .way-plan h3 {font-size:25px;line-height:30px}
+  :root:root .prose .shelf-home .way-start {align-self:stretch;justify-content:center}
+  :root:root .prose .back-continue {padding:22px 20px 20px 24px;border-radius:14px}
+  :root:root .prose .shelf-home h2.back-title {font-size:25px;line-height:30px}
+  :root:root .prose .back-actions .home-button {flex:1 1 100%;justify-content:center}
+  :root:root .prose .back-card {grid-template-columns:minmax(0,1fr);gap:12px;padding:15px}
+  :root:root .prose .back-card > *, :root:root .prose .back-squares {grid-column:1;grid-row:auto}
+  :root:root .prose .shelf-home .back-card h2, :root:root .prose .back-card .home-legend {display:none}
+  :root:root .prose .back-big strong {font-size:30px;line-height:35px}
+  :root:root .prose .back-plan {margin:0 -15px -15px;padding:12px 15px 15px}
 }
 @media(max-width:370px){
   :root:root .prose .hook-rates legend {display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  :root:root .prose .shelf-home :is(.way,.way-sections a,.way-first a,.way-guides a,.topic-column li a,.reading-box .lib-item,.home-strip a,.home-arrow) {transition:none;transform:none}
 }

@@ -50,8 +50,15 @@ class FirstCalculationTests(unittest.TestCase):
                 self.assertEqual(card.count('type="radio"'), 2)
                 self.assertEqual(card.count(' checked'), 1)
                 self.assertRegex(card, r'value="1" data-pick="1" checked')    # the step that goes uphill shows first
-                self.assertEqual(len(re.findall(r'<g data-step="\d"', card)), 2)
-                self.assertEqual(len(re.findall(r'<p class="hook-answer" data-step="\d"', card)), 2)
+                # each step is coloured by its outcome, and each answer is a verdict, then why, its numbers in bold
+                self.assertEqual(re.findall(r'<g class="is-(good|bad)" data-step="\d"', card), ["good", "bad"])
+                self.assertEqual(re.findall(r'<p class="hook-answer is-(good|bad)" data-step="\d"', card), ["good", "bad"])
+                self.assertEqual(re.findall(r'marker-end="url\(#home-hook-(good|bad)\)"', card), ["good", "bad"])
+                words = self.example
+                self.assertEqual(re.findall(r'<span class="hook-verdict">([^<]+)<span class="hook-colon">', card),
+                                 [words["yes_" + language], words["no_" + language]])
+                self.assertIn("<b>0.625</b>", card)
+                self.assertIn("<b>40</b>", card)
                 self.assertIn('aria-live="polite"', card)
                 self.assertNotIn("<script", card)
                 for value in ("0.625", "40", "1.5", "2.5"):          # both results, computed from [example]
@@ -68,13 +75,21 @@ class FirstCalculationTests(unittest.TestCase):
         self.assertNotIn("home-example.js", template)
         self.assertFalse((build.SITE / "static/home-example.js").exists())
 
-    def test_the_card_sits_beside_the_title_above_the_plans(self):
+    def test_the_card_sits_beside_the_title_above_the_three_ways(self):
         for language, page in self.home.items():
             with self.subTest(language=language):
                 home = build.home_html(page)
                 self.assertLess(home.index('id="home-title"'), home.index('class="home-hook"'))
-                self.assertLess(home.index('class="home-hook"'), home.index('id="home-plans-title"'))
+                self.assertLess(home.index('class="home-hook"'), home.index('id="home-ways-title"'))
                 self.assertEqual(home.count('id="first-calculation"'), 1)
+
+    def test_the_card_keeps_its_answer_colours_apart_from_the_group_colours(self):
+        styles = (build.SITE / "static/home-shelf.css").read_text(encoding="utf-8")
+        for name in ("--hook-good", "--hook-bad", "--g-models", "--g-systems", "--g-applications"):
+            self.assertEqual(len(re.findall(rf"{name}:#[0-9A-Fa-f]{{6}}", styles)), 2, name)    # light and dark
+        # the answer box never sets display: the radio buttons decide which answer shows
+        block = re.search(r"\.hook-answers \.hook-answer \{[^}]*\}", styles).group()
+        self.assertNotIn("display", block)
 
 
 class TypeScaleTests(unittest.TestCase):

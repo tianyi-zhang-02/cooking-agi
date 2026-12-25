@@ -9,9 +9,17 @@ async function checkPage(browser, base, language, width) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const home = new URL(language === 'zh' ? 'index.zh.html' : 'index.html', base);
+    // a first visit: no reading records (opening a note writes one, and then the home greets a returning reader).
+    // Cleared on the home itself: a note writes where it was read as it is left.
+    const firstVisit = async () => {
+      await page.goto(home.href);
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('reader-back')), false);
+    };
     await page.goto(home.href);
-    // every worked guide is a visible card beside the first plan: no tabs to pick first
-    assert.equal(await page.locator('.home-practice a:visible').count(), 3);
+    // every worked guide is a visible row on the three ways' band: no tabs to pick first
+    assert.equal(await page.locator('.way-guides a:visible').count(), 3);
     const suffix = language === 'zh' ? '.zh.html' : '.html';
     const paths = [
       ['prepare-mle', 'mle-interview'],
@@ -21,11 +29,11 @@ async function checkPage(browser, base, language, width) {
     ];
     let starterId;
     for (const [id, slug] of paths) {
-      // Starting out is the first note of Core 75: the plan card's button opens it
-      const guide = page.locator(id === 'start-here' ? '.home-plan:has(#start-here) [data-plan-go]' : '.home-practice li:has(#' + id + ') > a');
+      await firstVisit();
+      // Starting out is the first note of Core 75: the plan's card's button opens it
+      const guide = page.locator(id === 'start-here' ? '.way-plan:has(#start-here) .way-start' : '.way-guides li:has(#' + id + ') > a');
       assert.equal(await guide.count(), 1);
       const target = 'learn/' + slug + suffix;
-      // compared as addresses: library.js points the plan button at the note's full URL
       assert.equal(new URL(await guide.getAttribute('href'), home).href, new URL(target, home).href);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (phone) await guide.tap();
@@ -85,16 +93,18 @@ async function checkPage(browser, base, language, width) {
         }
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await page.goBack();
-      await guide.waitFor();
     }
+    await firstVisit();
     assert.equal(await page.locator('.home-start-link').count(), 0);
-    // every topic is a visible row with its note count: nothing folded
-    const topics = page.locator('.home-topics .home-list a');
+    // every topic is a visible row with its note count, under its group: nothing folded
+    const topics = page.locator('.topic-column li a');
     assert.equal(await topics.count(), 11);
-    assert.equal(await page.locator('.home-topics .home-list a:visible').count(), 11);
-    for (const meta of await topics.locator('.row-meta').allTextContents()) assert.match(meta, /^\d+ (篇|notes?)$/);
-    // the card beside the title: the uphill step shows first, the other rate is one tap away, no script needed
+    assert.equal(await page.locator('.topic-column li a:visible').count(), 11);
+    for (const meta of await topics.locator('.topic-count').allTextContents()) assert.match(meta, /^\d+$/);
+    assert.equal(await page.locator('.topic-read:visible').count(), 0);
+    assert.ok(await topics.evaluateAll(links => links.every(link => link.offsetHeight >= 44)));
+    // the card beside the title: the uphill step shows first, the other rate is one tap away, no script needed;
+    // each answer is a verdict (No when the loss rises, Yes when it falls)
     const calculation = page.locator('#first-calculation');
     const shown = () => calculation.locator('.hook-answer:visible').allTextContents();
     assert.equal(await page.locator('.home-demo').count(), 0);
@@ -106,11 +116,12 @@ async function checkPage(browser, base, language, width) {
       const answers = await shown();
       assert.equal(answers.length, 1);
       assert.ok(answers[0].includes(value), answers[0]);
+      assert.equal(await calculation.locator('.hook-answer:visible').getAttribute('class'), 'hook-answer ' + (index ? 'is-bad' : 'is-good'));
       assert.equal(await calculation.locator('g[data-step]:visible').count(), 1);
     }
     assert.ok((await calculation.boundingBox()).width <= width);
     // old links still land on their place: the first plan (Starting out), the card, the topic list
-    for (const [anchor, shown] of [['start-here', '.home-plan-kicker'], ['first-calculation', '.hook-top'], ['whats-inside', '#home-topics-title']]) {
+    for (const [anchor, shown] of [['start-here', '.way-plan .way-kicker'], ['first-calculation', '.hook-top'], ['whats-inside', '#home-topics-title']]) {
       await page.goto(new URL('#' + anchor, page.url()).href);
       await page.locator('#' + anchor).waitFor({state: 'attached'});
       await page.waitForFunction(selector => {
