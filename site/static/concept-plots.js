@@ -78,18 +78,20 @@
         label('', vector(value)), label('plot-number', vector(scaled)));
     });
     const result = box('plot-mix-result', label('', say('加起来', 'Sum')), label('plot-number', vector(output)));
-    const puff = say('泡芙', 'Puff');
-    const [pose, name, explanation] = {
-      A: ['plot-puff', puff, say('我把「睡觉」遮住了。猜猜看，拿掉遮罩，它会分走多少权重？',
-        'I hid “naps.” How much weight do you think it’ll get if we take the mask off?')],
-      B: ['plot-pencil', puff, say('「爱」还是 [0, 4]。这次它占了 75%，所以第二个数从 1 变成了 3。',
-        '“Love” still contributes [0, 4] before weighting. Now it gets 75%, so the second number goes from 1 to 3.')],
-      open: ['plot-surprise', puff, say('哎，看到答案了！「睡觉」拿走了一半。把它的分数改成 0 试试？',
-        'Oops, we peeked! “Naps” took half the weight. What if we set its score to zero?')],
-      zero: ['plot-puffer', say('蒙眼河豚', 'Pufferfish'), say('我还能偷看！0 分也有一份，因为 e⁰ = 1。「睡觉」拿到 1 / (3 + 1 + 1) = 20%。换成 −∞ 才能遮住它。',
-        'I can still peek! Since e⁰ = 1, “naps” gets 1 / (3 + 1 + 1) = 20%. Use −∞ to block it.')]
+    // the pufferfish sits only beside the score-0 case (it can still peek); the other cases read as plain text
+    if (mode === 'zero') {
+      return [grid, result, guide('plot-puffer', say('蒙眼河豚', 'Pufferfish'), say('我还能偷看！0 分也有一份，因为 e⁰ = 1。「睡觉」拿到 1 / (3 + 1 + 1) = 20%。换成 −∞ 才能遮住它。',
+        'I can still peek! Since e⁰ = 1, “naps” gets 1 / (3 + 1 + 1) = 20%. Use −∞ to block it.'))];
+    }
+    const explanation = {
+      A: say('「睡觉」被遮住了。拿掉遮罩，它会分走多少权重？',
+        '“Naps” is masked. How much weight would it get without the mask?'),
+      B: say('「爱」还是 [0, 4]。这次它占了 75%，所以第二个数从 1 变成了 3。',
+        '“Love” still contributes [0, 4] before weighting. Now it gets 75%, so the second number goes from 1 to 3.'),
+      open: say('不遮住时，「睡觉」拿走了一半权重。把它的分数改成 0 试试？',
+        'Without the mask, “naps” takes half the weight. What if we set its score to zero?')
     }[mode];
-    return [grid, result, guide(pose, name, explanation)];
+    return [grid, result, box('plot-readout', explanation)];
   }
 
   function rescale(stage) {
@@ -148,7 +150,7 @@
     const hint = batch ? say('竖着看。1 比这列的均值 0.5 大，所以结果是正的。', 'Read down. The 1 is above the column mean of 0.5, so the result is positive.')
       : rms ? say('还是看第一行。这次没减均值，所以 1 除完还是正的。', 'Same row, but no subtraction. Dividing by the root mean square keeps the sign.')
         : say('横着看。1 比这行的均值 2 小，所以结果是负的。', 'Read across. The 1 is below the row mean of 2, so the result is negative.');
-    return [grid, result, guide('plot-pencil', say('泡芙', 'Puff'), hint)];
+    return [grid, result, box('plot-readout', hint)];
   }
 
   function skip(slope) {

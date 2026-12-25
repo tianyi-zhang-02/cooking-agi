@@ -48,7 +48,7 @@ async function checkHeads(page, suffix) {
   await row.waitFor();
   const weights = row.locator('.plot-share .plot-number');
   const result = row.locator('.plot-mix-result .plot-number');
-  assert.ok(await row.getByRole('img', {name: english ? 'Puff' : '泡芙'}).isVisible());
+  assert.equal(await row.locator('.plot-portrait').count(), 0);
   assert.deepEqual(await weights.allTextContents(), ['75%', '25%', '0%']);
   assert.equal(await result.innerText(), '[1.5, 1]');
   await row.getByRole('button', {name: english ? 'Head B' : '头 B', exact: true}).click();

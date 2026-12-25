@@ -84,14 +84,8 @@
   color: var(--plot-ink, var(--ink)); font-size: 15px; line-height: 1.7; text-wrap: pretty;
 }
 .plot-guide .plot-portrait {
-  flex: none; width: clamp(62px, 19cqi, 86px); aspect-ratio: 1;
-  background: url(plot-puff.webp) no-repeat 0 0 / 200% 200%;
-}
-.plot-guide .plot-pencil { background-position: 100% 0; }
-.plot-guide .plot-surprise { background-position: 0 100%; }
-.plot-guide :is(.plot-puffer, .plot-octopus, .plot-otter, .plot-ray) {
-  width: clamp(48px, 14cqi, 62px); border-radius: 50%;
-  background-image: url(plot-pins.webp); background-size: 333.913% 222.695%;
+  flex: none; width: clamp(48px, 14cqi, 62px); aspect-ratio: 1; border-radius: 50%;
+  background: url(plot-pins.webp) no-repeat 0 0 / 333.913% 222.695%;
 }
 .plot-guide .plot-puffer { background-position: 49.8% 5.3%; }
 .plot-guide .plot-octopus { background-position: 96.1% 5.3%; }
