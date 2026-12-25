@@ -60,6 +60,7 @@ SAMPLE = """<p>Intro.</p>
 <p>b</p>
 <h3 id="c">Aside</h3>
 <p>c</p>
+<p><span id="old"></span></p>
 <a id="interview"></a><h2 id="side">Side</h2>
 <!-- path:optional -->
 <p>z</p>
@@ -83,8 +84,7 @@ class MarkerTests(unittest.TestCase):
         self.assertIn('<div class="path-result"><span class="path-label">Result</span><p>Head A gets <code>2.5</code>.</p></div>', body)
         turn = re.search(r'<div class="path-turn">.*?</details></div>', body, re.S).group(0)
         self.assertIn('<p class="path-question">Will head B land closer to 2 or to 4?</p>', turn)
-        self.assertIn("Show the answer", turn)
-        self.assertNotIn("Check both heads", turn)
+        self.assertIn('<summary>Check both heads<span class="path-chev"', turn)     # the author's own label
         self.assertIn("<p>3.5, closer to 4.</p>", turn)
 
     def test_numbered_headings_become_a_stepper_that_ends_at_an_unnumbered_one(self):
@@ -100,6 +100,7 @@ class MarkerTests(unittest.TestCase):
                          r'<summary>(.*?)</summary><div class="path-opt-body path-body">(.*?)</div></details>', body, re.S)
         self.assertIsNotNone(fold)
         self.assertIn('<a id="interview"></a>', fold.group(1))
+        self.assertIn('<span id="old"></span>', fold.group(1))     # an old anchor above the heading opens with it
         self.assertIn('<h2 id="side">Side</h2>', fold.group(1))
         self.assertIn("Optional · 1 min", fold.group(1))
         self.assertIn("<p>z</p>", fold.group(2))
@@ -142,8 +143,8 @@ class PathNoteTests(unittest.TestCase):
         marked = sorted(str(path.relative_to(ROOT)) for path in ROOT.rglob("*.md")
                         if ".git" not in path.parts and "_site" not in path.parts and not path.name.endswith(".en.md")
                         and re.search(r"(?m)^<!--\s*path:", path.read_text(encoding="utf-8")))
-        self.assertEqual(marked, sorted(NOTES))
-        for source in NOTES:
+        self.assertLessEqual(set(NOTES), set(marked))
+        for source in marked:
             with self.subTest(source=source):
                 zh = (ROOT / source).read_text(encoding="utf-8")
                 en = (ROOT / english(source)).read_text(encoding="utf-8")
@@ -178,13 +179,16 @@ class PathNoteTests(unittest.TestCase):
         page = build.BY_SRC[NOTES[0]]["en"]
         build.build_page(page, [], self.nav["site"]["repo"], self.known)
         text = " ".join(section[2] for section in page.search_sections)
-        for label in ("Step 1 / 6", "Show the answer", "Main path done", "Optional ·"):
+        for label in ("Step 1 / 6", "Your turn", "Main path done", "Optional ·"):
             self.assertNotIn(label, text)
         self.assertIn("Will head B land closer to 2 or to 4?", text)
 
     def test_other_notes_load_none_of_it(self):
         template = (ROOT / "site/template.html").read_text(encoding="utf-8")
-        page = build.BY_SRC["00-foundations/core/normalization.md"]["en"]
+        unmarked = next(source for source in sorted(build.BY_SRC) if source.startswith("00-foundations/")
+                        and source.endswith(".md") and "en" in build.BY_SRC[source]
+                        and not re.search(r"(?m)^<!--\s*path:", (ROOT / source).read_text(encoding="utf-8")))
+        page = build.BY_SRC[unmarked]["en"]
         build.build_page(page, [], self.nav["site"]["repo"], self.known)
         output = build.assemble(page, self.sections, self.nav, "test", template)
         self.assertIsNone(page.path)

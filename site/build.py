@@ -2810,9 +2810,14 @@ def build_page(page: Page, terms, repo: str, known: set):
     # excerpts never carry the path's labels
     try:
         lines = {key: glance_text(value) for key, value in glance_of(page).get("lines", {}).items()}
-        page.body, page.path = note_path.shape(page.body, page.lang, source, reading_minutes, search_prose, lines)
+        ids = [t["id"] for t in toc if t["level"] == 2]
+        page.body, page.path = note_path.shape(page.body, page.lang, source, reading_minutes, search_prose, lines, ids)
     except note_path.PathError as error:
         raise SystemExit(f"{page.src}: {error}")
+    if page.path and learning_views.supports(page, ROOT):     # its sections sit in a view that starts hidden
+        raise SystemExit(f"{page.src}: a note with learning views cannot carry a path")
+    if page.path and is_study_route(page):     # a practice route is already numbered steps, each with its answer
+        raise SystemExit(f"{page.src}: a practice route cannot carry a path")
     page.glossary = used
     return page
 

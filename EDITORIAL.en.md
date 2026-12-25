@@ -93,12 +93,12 @@ Code in a note should come from a script in the repository that runs, with a tes
 
 A long note can mark its main path in the Markdown. The markers are HTML comments: GitHub hides them, and the site acts on them.
 
-- Put `<!-- path:step -->` on the line under the `##` heading of each section on the main path. The site numbers those sections (Step 1 / 6), draws the path at the top of the note, and shows a slim progress bar while the reader is in the text. Mark at least two; a marked section's heading needs a `{#id}`, so links survive a reworded heading.
+- Put `<!-- path:step -->` on the line under the `##` heading of each section on the main path. The site numbers those sections (Step 1 / 6), draws the path at the top of the note, and shows a slim progress bar while the reader is in the text. Mark at least two. If you reword a heading, give it its old `{#id}` so existing links still land.
 - Mark a section the reader can skip for now with `<!-- path:optional -->`. The site folds it into a card with its reading time; the ones after the main path come after "Main path done". Fold only what is truly optional, such as comparisons, implementation details and common questions, never a key explanation.
-- Put `<!-- path:result -->` on the line before a paragraph that states a worked result, and `<!-- path:turn -->` before a question for the reader; a `<details>` right after the question becomes its "Show the answer". A result box holds a number or conclusion the reader can check. It does not replace the key point, and it is not for emphasising an ordinary sentence.
+- Put `<!-- path:result -->` on the line before a paragraph that states a worked result, and `<!-- path:turn -->` before a question for the reader; a `<details>` right after the question goes behind a button labelled with its own `<summary>`. A result box holds a number or conclusion the reader can check. It does not replace the key point, and it is not for emphasising an ordinary sentence.
 - Consecutive numbered subheadings in a section (`### 1.`, `### 2.`) are drawn as a vertical stepper.
 
-Mark both languages in the same places. A misplaced marker fails the build.
+Mark both languages in the same places. A misplaced marker fails the build. A note with quick and lab views (only the KV cache note so far) keeps its full text hidden at first, so it carries no markers; nor do the home page's 6-step practice routes, which are already numbered steps.
 
 ## Bilingual reading contract
 
