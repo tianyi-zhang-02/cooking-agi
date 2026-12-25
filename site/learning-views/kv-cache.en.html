@@ -8,10 +8,9 @@
               <div>Tokens with cached K/V<div class="mini-tokens"></div></div>
               <div>Just predicted<span class="mini-new"></span></div>
             </div>
-            <div class="plot-guide">
-              <span class="plot-portrait plot-otter" role="img" aria-label="Sea otter"></span>
-              <div><div id="kv-otter-line" aria-live="polite"></div>
-                <button type="button" class="text-link" id="kv-feed-token"></button></div>
+            <div class="cache-note">
+              <div id="kv-preview-line" aria-live="polite"></div>
+              <button type="button" class="text-link" id="kv-feed-token"></button>
             </div>
           </div>
           <div class="explanation"><span class="number">01</span><div><h3>Keep the earlier keys and values</h3><p>The keys and values for A, B, C have already been computed. Cache those vectors at each layer—not just the text that was generated.</p></div></div>
