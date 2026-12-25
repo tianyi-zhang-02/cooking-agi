@@ -5,7 +5,7 @@
     python3 site/paritycheck.py --strict   # 有缺口就返回非零（给 CI 用）
 
 它不比较措辞，只比较**结构**：有没有英文版、标题数、代码块、公式块、表格行、
-折叠块、交互 widget、图片。中文笔记里概念卡的英文背面不算结构（那是翻译）。结构对得上，不代表翻译得好；结构对不上，几乎一定
+折叠块、交互 widget、主线标记、图片。中文笔记里概念卡的英文背面不算结构（那是翻译）。结构对得上，不代表翻译得好；结构对不上，几乎一定
 是某一边少了内容。规范见 EDITORIAL.md 的“双语阅读原则”。
 """
 import re
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 COUNTERS = {
     "h2": r"(?m)^## ", "h3": r"(?m)^### ", "code": r"(?m)^```", "math": r"(?s)(?<!\\)\$\$.*?(?<!\\)\$\$",
-    "table rows": r"(?m)^\|", "details": r"<details", "widgets": r"<!--\s*widget:", "images": r"!\[|<img ",
+    "table rows": r"(?m)^\|", "details": r"<details", "widgets": r"<!--\s*widget:", "path markers": r"<!--\s*path:", "images": r"!\[|<img ",
 }
 
 

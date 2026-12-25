@@ -12,6 +12,8 @@
 
 ## 残差路径提供恒等映射 {#_2}
 
+<!-- path:step -->
+
 把原输入记作 $x$，子层给出的改动量记作 $f(x)$。直接把 $f(x)$ 交给下一层，就丢掉了原来那条路；残差连接把它保留下来：
 
 $$y = x + f(x)$$
@@ -20,11 +22,17 @@ $$y = x + f(x)$$
 
 ## 梯度为什么能穿过去 {#_3}
 
+<!-- path:step -->
+
 反过来看。假设只有一个数，损失对输出的梯度是 1。沿直通的路传回 1，沿分支传回多少，取决于分支在这里的斜率 $f'(x)$。
 
 <!-- widget:sketch-skip -->
 
-如果斜率是 $-0.2$，传到输入的梯度就是 $1-0.2=0.8$。这里用的是**导数**，和开头向量里恰好也是 $-0.2$ 的改动量没有关系。换回向量，直通的 1 变成单位矩阵 $I$，分支的斜率变成雅可比矩阵（Jacobian）：
+<!-- path:result -->
+
+如果斜率是 $-0.2$，传到输入的梯度就是 $1-0.2=0.8$。
+
+这里用的是**导数**，和开头向量里恰好也是 $-0.2$ 的改动量没有关系。换回向量，直通的 1 变成单位矩阵 $I$，分支的斜率变成雅可比矩阵（Jacobian）：
 
 $$\frac{\partial y}{\partial x} = I + \frac{\partial f}{\partial x}$$
 
@@ -42,6 +50,8 @@ $$\frac{\partial y_L}{\partial x_0} = \prod_{l=1}^{L}\left(I + \frac{\partial f_
 
 ## 没有残差时梯度如何变化 {#_4}
 
+<!-- path:step -->
+
 用 40 层、宽度 64 的 tanh MLP 做一个小检查。权重标准差设为 $0.8/\sqrt{64}$，两组使用同一随机种子、权重和输入，只改变残差相加。目标取末层激活的平均值，因此两组末层收到相同的上游梯度：
 
 ![有无残差时梯度随深度的变化](../assets/residual-gradient.svg)
@@ -53,6 +63,8 @@ $$\frac{\partial y_L}{\partial x_0} = \prod_{l=1}^{L}\left(I + \frac{\partial f_
 数字来自 [`../code/make_norm_figures.py`](../code/make_norm_figures.py)，改参数重跑图会跟着变。
 
 ## 常见误解 {#_5}
+
+<!-- path:optional -->
 
 **「残差主要是为了防止过拟合」** —— 这不是最初的出发点。[ResNet](https://arxiv.org/abs/1512.03385)关注的现象是普通网络变深后，连训练误差都可能更高。它首先改善优化；是否改善泛化仍要看验证数据，二者并不互斥。
 
@@ -73,6 +85,8 @@ $$\frac{\partial y_L}{\partial x_0} = \prod_{l=1}^{L}\left(I + \frac{\partial f_
 
 ## 完整的子层还有一个 Dropout {#dropout}
 
+<!-- path:optional -->
+
 前面为了把残差讲透，式子是简化过的。2017 原版的子层实际长这样：
 
 $$\text{LayerNorm}\big(x + \text{Dropout}(f(x))\big)$$
@@ -89,6 +103,8 @@ Dropout 放到 $x$ 上时，直接通路的 Jacobian 从 $I$ 变成随机对角�
 
 ## 和归一化怎么配合 {#_6}
 
+<!-- path:step -->
+
 残差、dropout 和归一化解决的是不同问题，但三者的**相对位置**会改变梯度路径：
 
 $$\underbrace{\text{Norm}(x + \text{Dropout}(f(x)))}_{\text{post-norm，2017 原版}} \qquad\text{vs}\qquad \underbrace{x + \text{Dropout}(f(\text{Norm}(x)))}_{\text{pre-norm，分支内归一化}}$$
@@ -100,6 +116,8 @@ $$\underbrace{\text{Norm}(x + \text{Dropout}(f(x)))}_{\text{post-norm，2017 原
 | Post-Norm | `[2, 3]` | `[0.1, -0.2]` | 把 `[2.1, 2.8]` 归一化，得 `[-1, 1]` |
 | Pre-Norm | `[-1, 1]` | `[-0.2, -0.4]` | 加回原输入 `[2, 3]`，得 `[1.8, 2.6]` |
 
+<!-- path:result -->
+
 两行用的都是同一个 $f$。挪动归一化的位置，连分支算出的改动量也变了。
 
 Post-norm 的梯度每层都要再乘一次 Norm 的 Jacobian，不再是纯恒等 skip。Jacobian 推导，以及 [On Layer Normalization](https://arxiv.org/abs/2002.04745) 对 warmup 的结论适用到哪里，放在[归一化](normalization.md#_3)的第 3 问。
@@ -109,6 +127,8 @@ pre-norm 把 norm 挪进分支里，保留恒等通路。各层更新仍会不�
 ![post-norm 与 pre-norm 的残差通路](../assets/transformer-block.svg)
 
 ## 常见问题 {#_7}
+
+<!-- path:optional -->
 
 <details class="interview" markdown="1">
 <summary>残差连接解决了什么问题？</summary>

@@ -6,6 +6,8 @@
 
 ## 读到「冰」，先把「拿铁」遮住 {#coffee-order}
 
+<!-- path:step -->
+
 沿用[分词那一篇](tokenization.md)的切法，训练时给模型整张小票 `两杯 | 冰 | 拿铁`。读到「冰」时，得先遮住「拿铁」。**两个注意力头（attention heads）看的是同样两个位置，却可以各有各的读法。**
 
 <figure class="head-split">
@@ -16,9 +18,13 @@
 
 还记得上篇查到的两行数吗？「两杯」是 `[1, 0]`，「冰」是 `[0, 1]`。先把每行变成一个数：第一项乘 2，第二项乘 4，再相加。这样「两杯」就得到 `1 × 2 + 0 × 4 = 2`，「冰」得到 `0 × 2 + 1 × 4 = 4`。这就是接下来要按比例混合的**值**（value）。
 
-按图里的比例，头 A 算出 `0.75 × 2 + 0.25 × 4 = 2.5`。**换成头 B，结果更靠近 2 还是 4？**
+<!-- path:result -->
 
-<!-- widget:coffee-receipt -->
+按图里的比例，头 A 算出 `0.75 × 2 + 0.25 × 4 = 2.5`。
+
+<!-- path:turn -->
+
+**换成头 B，结果更靠近 2 还是 4？**
 
 <details markdown="1">
 <summary>算完两个头，再看看 75% 到底指什么</summary>
@@ -30,6 +36,8 @@
 75% 只说某个头给了哪个位置多少权重。要知道「拿铁」的概率，还得用模型最后的输出给整个词表打分。
 
 </details>
+
+<!-- widget:coffee-receipt -->
 
 如果能解释为什么「拿铁」分到的注意力是 0，却正是模型要猜的词，可以接着看[猜完以后怎么打分](../deep-dives/training-step.md)。想知道 75% 从哪儿来，下面把一个数换成一对数，逐步算出这些比例。
 
@@ -45,7 +53,11 @@
 
 ## 「爱」这一行怎么读？ {#_2}
 
+<!-- path:step -->
+
 先看头 A。假设「小猫」和「爱」的值向量（value vectors）分别是 `[2, 0]` 和 `[0, 4]`。按图里的比例加起来：
+
+<!-- path:result -->
 
 <p class="value-mix"><span>0.75 × [2, 0]</span> + <span>0.25 × [0, 4]</span> <span>= [1.5, 1]</span></p>
 
@@ -54,6 +66,8 @@
 所以，75% 说的是头 A 在算这个向量时给了「小猫」多少权重。至于下一个词是不是「睡觉」，还得等后面的网络算完才知道。那 75% 是怎么来的？
 
 ## 从三个分数算到两个头的输出 {#attention-matrix}
+
+<!-- path:step -->
 
 刚才把每个词当作一个 token。现在把三个位置的输入向量排成三行，记作 $X$。在自注意力（self-attention）里，模型用三组学出来的投影矩阵，把同一个 $X$ 变成三张表：
 
@@ -240,6 +254,8 @@ $$
 
 ## 一个头能算出任意向量吗？ {#_3}
 
+<!-- path:step -->
+
 先把一个头的三步合成常见的公式。这里暂时不加遮罩，相当于所有位置都可见：
 
 $$
@@ -265,6 +281,8 @@ $$
 画在平面上，`[1.5, 1]` 和 `[0.5, 3]` 都落在 `[2, 0]` 与 `[0, 4]` 之间的线段上。这就是**凸组合（convex combination）**：权重随输入变化，但始终非负、和为 1。这个结论说的是没有注意力 dropout 时、输出投影之前的单个头，不能直接套到经过投影和残差相加的整个 Transformer 层。
 
 ## 为什么除以 $\sqrt{d_k}$ {#sqrtd_k}
+
+<!-- path:step -->
 
 刚才头 A 给「小猫」分了 75%。如果点积后不除以 $\sqrt 2$，两个可见位置的分数差就从 $\ln 3$ 变成了 $\sqrt 2\ln 3$。「小猫」的权重会变成 $3^{\sqrt 2}/(3^{\sqrt 2}+1)$，约 **82.5%**。词没换，点积也没换，比例却更悬殊了。
 
@@ -372,6 +390,8 @@ assert np.allclose(softmax_backward(probabilities, np.ones(2)), [0.0, 0.0])
 </details>
 
 ## 把一个头加宽，能代替两个头吗？ {#_4}
+
+<!-- path:step -->
 
 头 A 的两个分量都得按 75% 和 25% 混合。即使把它加宽到四维，后两个分量也得照这个比例来。换成两个头，前两维可以按 3:1 取，后两维可以按 1:3 取。
 
@@ -565,6 +585,8 @@ Suppose one head attends strongly to “Apple” in a story about a phone. That 
 
 ## MHA、GQA、MQA：哪些头可以共用 K 和 V？ {#compare-heads}
 
+<!-- path:optional -->
+
 回到「小猫爱睡觉」。我们特意让两个头的 K 和 V 取了相同的数，头 A 和头 B 照样给出了不同的权重。既然如此，能不能直接让几个头共用一份 K 和 V，解码时就少存几份？
 
 解码器已经读了 4 个 token，正要读第 5 个。这一层有 8 个查询头，每个键（key）和值（value）都是 64 维。如果几个头共用一对 K/V，第 5 个 token 能省下多少缓存？
@@ -588,6 +610,8 @@ Suppose one head attends strongly to “Apple” in a story about a phone. That 
 
 ## 从零实现时最容易错的六处 {#_5}
 
+<!-- path:optional -->
+
 如果手写的头 A 算出来跟图里不一样，可以先打印第二行。看「睡觉」的权重是不是 0，前两项加起来是不是 1，再回头查是哪一步出错了。
 
 | # | 坑 | 正确做法 |
@@ -606,6 +630,8 @@ Suppose one head attends strongly to “Apple” in a story about a phone. That 
 网页版会在下面「从零实现」和「调包」的代码旁，用同样的编号标出这六处。
 
 ## 手写的结果和库函数对得上吗？ {#_6}
+
+<!-- path:optional -->
 
 把图里的数放进下面的 NumPy 函数，`q` 只传「爱」这一个位置，`k` 和 `v` 各传三个位置。因为只算这一行，遮罩也只需要一行。先核对它，再去查整层的拆头和合头。
 
@@ -771,6 +797,8 @@ output = F.scaled_dot_product_attention(
 
 ## 接上 KV cache，mask 要从哪里开始？ {#cached-causal-mask}
 
+<!-- path:optional -->
+
 假设「小猫」已经存在缓存里，现在只输入「爱」。虽然只有一行 query，它仍然要读「小猫」和「爱」两个位置，所以头 A 还应该输出 `[1.5, 1]`。如果把这唯一的一行当成整句话的第一行，只允许它看第一个 key，就会误算成 `[2, 0]`。
 
 再看一次追加两个 token 的情形。从这里开始按代码习惯从 0 编号。缓存里已有位置 0、1、2，新来的是位置 3、4。我们只算两个新 query，却要读五个 key。
@@ -830,6 +858,8 @@ print(aligned.flatten().tolist(), upper_left.flatten().tolist())
 上面的数字只检验 mask，不是完整 decoder。完整模型还要检查 RoPE 位置、缓存身份，以及缓存前后的 logits 是否一致，见 [KV cache](../deep-dives/kv-cache-and-inference.md)。
 
 ## 常见问题 {#_7}
+
+<!-- path:optional -->
 
 <details class="interview" markdown="1">
 <summary>多头注意力有多少参数？ <span class="qa-given">题设：模型宽度为 $d$，有 $h$ 个头，每头宽 $d/h$。只算 Q、K、V 和输出投影的权重，不计偏置。</span></summary>

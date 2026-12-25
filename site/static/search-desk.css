@@ -460,10 +460,10 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
 }
 :root:root .page-reading .article-body{--body-lh:1.77}
 :root:root .page-reading .article-body:lang(zh){--body-lh:1.9}
-:root:root .page-reading .article-body>p:not(.sec-line){text-wrap:pretty;margin-block:0 1em}
+:root:root .page-reading :is(.article-body,.path-body)>p:not(.sec-line){text-wrap:pretty;margin-block:0 1em}
 :root:root .page-reading .article-body>h2{letter-spacing:-.018em;line-height:1.42;text-wrap:pretty}
 :root:root .page-reading .article-body>h2:not(:first-child){margin-top:2em}
-:root:root .page-reading .article-body>h3{margin-top:1.6em}
+:root:root .page-reading :is(.article-body,.path-body)>h3{margin-top:1.6em}
 :root:root .page-reading .prose .article-body p.sec-line{
   background:none;color:var(--body-tone);border-inline-start:2px solid var(--blue);
   border-radius:0;padding:2px 0 2px 15px;margin-block:13px 23px;line-height:1.75

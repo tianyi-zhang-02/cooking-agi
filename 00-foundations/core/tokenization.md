@@ -8,6 +8,8 @@
 
 ## 先把小票上的字换成编号 {#coffee-order}
 
+<!-- path:step -->
+
 假设店里只卖几种饮品。我们自己编一本小词表，每个片段占一行。分词器（tokenizer）负责把文字切成片段，每一片叫一个 **token**。每片有个编号，叫 **token ID**。
 
 <div class="compact-table" markdown="1">
@@ -21,11 +23,15 @@
 
 </div>
 
-「两杯冰拿铁」切成 `两杯 | 冰 | 拿铁`，对应 `[12, 7, 31]`。留意，「两杯」的编号是 12，可顾客没点十二杯。**编号只是行号**。模型拿着它去嵌入表（embedding table）里查，查到的一排数叫向量（vector）。模型用这些数做运算。
+<!-- path:result -->
+
+「两杯冰拿铁」切成 `两杯 | 冰 | 拿铁`，对应 `[12, 7, 31]`。
+
+留意，「两杯」的编号是 12，可顾客没点十二杯。**编号只是行号**。模型拿着它去嵌入表（embedding table）里查，查到的一排数叫向量（vector）。模型用这些数做运算。
+
+<!-- path:turn -->
 
 **把冰的换成热的。** 哪个编号变了？三行向量里哪一行要重查？
-
-<!-- widget:coffee-receipt -->
 
 <details markdown="1">
 <summary>对一下「两杯热拿铁」</summary>
@@ -36,13 +42,19 @@
 
 </details>
 
+<!-- widget:coffee-receipt -->
+
 **再试一次：** 假如把「两杯」拆成「两」和「杯」，嵌入表里每行还是两个数，这张小票要查几行？如果你算出四行，接着看[读到「冰」时，注意力能看见什么](multi-head-attention.md)。想知道分词器为什么会这么切，下面用英语单词再试一次。
 
 ## 切成几段，模型就要读几个位置 {#token-id}
 
+<!-- path:step -->
+
 比如 `playing`，整个词只用一个 ID，就只查一行。拆成 `play` 和 `ing`，两个 ID 就要查两行。即使屏幕上的字一模一样，模型也得多处理一个位置。用 KV cache 的解码器还要为它多存一份键和值（key 和 value）。
 
-## 第一步：文本怎样被分成 Token {#token}
+## 文本怎样被分成 Token {#token}
+
+<!-- path:step -->
 
 下面的切分和 ID 仅作示意，不对应某个真实 tokenizer：
 
@@ -56,7 +68,9 @@ $$x_t = E[\text{token\_id}_t], \qquad E \in \mathbb{R}^{|V| \times d}$$
 
 $|V|$ 是词表大小，$d$ 是模型维度。Tokenizer 决定序列有多长，embedding 决定每个离散符号从哪个连续向量开始。
 
-## 第二步：为什么不直接按单词切分 {#_1}
+## 为什么不直接按单词切分 {#_1}
+
+<!-- path:step -->
 
 按单词切分很直观，但很难把所有可能出现的词都列出来：新名字、拼写变化、代码、emoji，以及不同语言，都需要处理。反过来，如果每个字符都是一个 token，序列又会变长；没收进基础字符表的字符，仍然可能是未知输入。
 
@@ -69,7 +83,9 @@ Subword tokenizer 在两者之间折中：高频片段保留为整体，低频�
 | byte | 完整字节表可以表示任意 UTF-8 文本 | 基础单位不等于一个字符，序列可能更长 |
 | subword | 词表与长度较平衡 | 切分依赖语料，边界不一定符合人类直觉 |
 
-## 第三步：BPE 怎样合并常见片段 {#bpe}
+## BPE 怎样合并常见片段 {#bpe}
+
+<!-- path:step -->
 
 Byte Pair Encoding 不懂词根，也不知道语法。它只是反复问：**哪两个相邻符号最常一起出现？** 然后把它们粘起来。
 
@@ -96,6 +112,8 @@ l o w e r </w>
 
 ## 四个容易混淆的对象 {#_2}
 
+<!-- path:optional -->
+
 1. **Vocabulary**：token 与 ID 的静态映射。
 2. **Merge rules / model**：怎样把原始符号组合成 token。
 3. **Normalizer / pre-tokenizer**：大小写、Unicode、空格等进入模型前怎样处理。
@@ -104,6 +122,8 @@ l o w e r </w>
 `decode(encode(text))` 通常应该复原文本，但 normalization 可能使它不是逐字节可逆。PAD 只负责批处理对齐，不应该被模型当作内容；EOS 则是真正的生成终止信号。
 
 ## 对话怎样变成模型能读的一串 ID {#id}
+
+<!-- path:step -->
 
 <div class="bilingual-note bilingual-intro">
   <span>逐概念双语 · CONCEPT-BY-CONCEPT</span>
@@ -269,6 +289,8 @@ Avoid duplicating special tokens in actual code. In Transformers v5.20.0 (checke
 
 ## 把输出形状接到神经网络 {#_3}
 
+<!-- path:step -->
+
 假设 batch 中有 4 条文本，padding 后长度 12，模型维度 768：
 
 ```text
@@ -277,9 +299,13 @@ attention_mask  (B, T)    = (4, 12)
 embeddings      (B, T, d) = (4, 12, 768)
 ```
 
+<!-- path:result -->
+
 Tokenizer 结束于 `(B, T)`；神经网络从 `(B, T, d)` 开始。
 
 ## 实验：比较不同分词结果 {#_4}
+
+<!-- path:optional -->
 
 运行 [`../code/tokenizer_from_scratch.py`](../code/tokenizer_from_scratch.py)。它只用 Python 标准库训练一个迷你 BPE，不需要额外依赖。可以修改训练语料，直接观察同一句话为什么会在另一份语料上被切成完全不同的 token。
 

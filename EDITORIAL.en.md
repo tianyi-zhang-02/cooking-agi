@@ -89,6 +89,17 @@ Code blocks stay ordinary Markdown and read normally on GitHub. On the site, blo
 
 Code in a note should come from a script in the repository that runs, with a test that keeps the two in sync, as `learn/ml-exercises/attention-ladder.en.md` does with `00-foundations/code/attention_ladder.py`.
 
+## Marking a long note's main path
+
+A long note can mark its main path in the Markdown. The markers are HTML comments: GitHub hides them, and the site acts on them.
+
+- Put `<!-- path:step -->` on the line under the `##` heading of each section on the main path. The site numbers those sections (Step 1 / 6), draws the path at the top of the note, and shows a slim progress bar while the reader is in the text. Mark at least two; a marked section's heading needs a `{#id}`, so links survive a reworded heading.
+- Mark a section the reader can skip for now with `<!-- path:optional -->`. The site folds it into a card with its reading time; the ones after the main path come after "Main path done". Fold only what is truly optional, such as comparisons, implementation details and common questions, never a key explanation.
+- Put `<!-- path:result -->` on the line before a paragraph that states a worked result, and `<!-- path:turn -->` before a question for the reader; a `<details>` right after the question becomes its "Show the answer". A result box holds a number or conclusion the reader can check. It does not replace the key point, and it is not for emphasising an ordinary sentence.
+- Consecutive numbered subheadings in a section (`### 1.`, `### 2.`) are drawn as a vertical stepper.
+
+Mark both languages in the same places. A misplaced marker fails the build.
+
 ## Bilingual reading contract
 
 Preferred reading language and familiar terminology are separate choices. Some readers use only Chinese, some learned the subject in English but enjoy Chinese explanations, and others read only English. Do not infer a preference from nationality, education, or browser language.

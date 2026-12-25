@@ -46,7 +46,7 @@ html.figure-is-open { overflow: hidden; }
   .prose .article-head { margin-bottom: 1.4rem; padding-block: .5rem 1rem; }
   .prose .article-head h1 { overflow-wrap: anywhere; }
   html.lang-zh .prose .article-head h1 { line-height: 1.45; letter-spacing: 0; }
-  html.lang-zh .article-body > :is(p, ul, ol, blockquote) { line-height: 1.85; }
+  html.lang-zh :is(.article-body, .path-body) > :is(p, ul, ol, blockquote) { line-height: 1.85; }
   .article-body :is(p, li, td, figcaption) { overflow-wrap: anywhere; }
   .article-body .term-en { white-space: normal; word-break: normal; }
   .prose .mobile-toc a { min-height: 44px; padding-block: .65rem; }

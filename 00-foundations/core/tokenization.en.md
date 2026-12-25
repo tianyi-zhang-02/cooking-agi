@@ -8,6 +8,8 @@ The café’s wait-time model took a number: how many cups? Now we want to autoc
 
 ## Look up the words on the receipt {#coffee-order}
 
+<!-- path:step -->
+
 Imagine a very short menu. A **tokenizer** splits the text into pieces called **tokens**. Give each piece an integer, its **token ID**. Here’s a tiny vocabulary with a pair of numbers for each entry.
 
 <div class="compact-table" markdown="1">
@@ -21,11 +23,15 @@ Imagine a very short menu. A **tokenizer** splits the text into pieces called **
 
 </div>
 
-Split the order into `two | iced | lattes`. The IDs are `[12, 7, 31]`. The ID for “two” is 12, but nobody ordered twelve coffees. **An ID is just a row number.** The model looks up that row in an **embedding table** and does arithmetic on the list of numbers it finds there, called a **vector**.
+<!-- path:result -->
+
+Split the order into `two | iced | lattes`. The IDs are `[12, 7, 31]`.
+
+The ID for “two” is 12, but nobody ordered twelve coffees. **An ID is just a row number.** The model looks up that row in an **embedding table** and does arithmetic on the list of numbers it finds there, called a **vector**.
+
+<!-- path:turn -->
 
 **Make those lattes hot instead.** Which ID changes? Which of the three vectors do you have to look up again?
-
-<!-- widget:coffee-receipt -->
 
 <details markdown="1">
 <summary>Check the order for “two hot lattes”</summary>
@@ -36,13 +42,19 @@ We made up the split, IDs and numbers for this exercise, leaving spaces implicit
 
 </details>
 
+<!-- widget:coffee-receipt -->
+
 **Try a different split.** Suppose “lattes” becomes “lat” and “tes.” Each row still holds two numbers. How many rows do you need now? If you got four, [see what attention can read at “iced”](multi-head-attention.en.md). To find out why a tokenizer might split a word, keep reading.
 
 ## Each token takes up a position {#the-model-receives-token-ids}
 
+<!-- path:step -->
+
 Keep `playing` whole and you get one ID, so you look up one row. Split it into `play` and `ing` and you look up two. The word on the screen hasn’t changed, but the model has an extra position to process. A decoder with a KV cache also has another set of keys and values to store.
 
-## Step 1: how text is split into tokens {#step-1-how-text-is-split-into-tokens}
+## How text is split into tokens {#step-1-how-text-is-split-into-tokens}
+
+<!-- path:step -->
 
 The segmentation and IDs below are illustrative, not output from a particular tokenizer:
 
@@ -56,7 +68,9 @@ $$x_t = E[\text{token\_id}_t], \qquad E \in \mathbb{R}^{|V| \times d}$$
 
 $|V|$ is the vocabulary size and $d$ is the model dimension. The tokenizer decides how long the sequence is; the embedding decides which continuous vector each discrete symbol starts from.
 
-## Step 2: why not just split on words {#step-2-why-not-just-split-on-words}
+## Why not just split on words {#step-2-why-not-just-split-on-words}
+
+<!-- path:step -->
 
 The intuition is reasonable, but a real-world word list has no end: new names, spelling variants, code, emoji, and other languages cannot all be listed. Making every character a token can produce longer sequences; characters absent from the base alphabet can still be unknown inputs.
 
@@ -69,7 +83,9 @@ A subword tokenizer is the compromise between the two: frequent fragments stay w
 | byte | a complete byte alphabet can represent any UTF-8 text | a base unit is not necessarily a character; sequences can be longer |
 | subword | vocabulary size and sequence length reasonably balanced | segmentation depends on the corpus; boundaries do not always match human intuition |
 
-## Step 3: how BPE merges common fragments {#step-3-how-bpe-merges-common-fragments}
+## How BPE merges common fragments {#step-3-how-bpe-merges-common-fragments}
+
+<!-- path:step -->
 
 Byte Pair Encoding knows nothing about word roots and nothing about grammar. It just keeps asking: **which two adjacent symbols appear together most often?** Then it glues them together.
 
@@ -96,6 +112,8 @@ So the tokenizer is not inconsequential preprocessing; it defines the basic unit
 
 ## Four objects that are easy to confuse {#four-objects-that-are-easy-to-confuse}
 
+<!-- path:optional -->
+
 1. **Vocabulary**: the static mapping between tokens and IDs.
 2. **Merge rules / model**: how raw symbols are combined into tokens.
 3. **Normalizer / pre-tokenizer**: how case, Unicode, whitespace, and the like are handled before text reaches the model.
@@ -104,6 +122,8 @@ So the tokenizer is not inconsequential preprocessing; it defines the basic unit
 `decode(encode(text))` should normally recover the text, but normalization can make the round trip not byte-for-byte reversible. PAD exists only to align sequences within a batch and should not be treated as content by the model; EOS is the real signal that generation should stop.
 
 ## How a conversation becomes a string of IDs the model can read {#how-a-conversation-becomes-a-string-of-ids-the-model-can-read}
+
+<!-- path:step -->
 
 ### 1. Chat templates serialize role structure {#1-chat-templates-serialize-role-structure}
 
@@ -176,6 +196,8 @@ Avoid duplicating special tokens in actual code. In Transformers v5.20.0 (checke
 
 ## Connecting the output shapes to the neural network {#connecting-the-output-shapes-to-the-neural-network}
 
+<!-- path:step -->
+
 Suppose a batch holds 4 texts, the padded length is 12, and the model dimension is 768:
 
 ```text
@@ -184,9 +206,13 @@ attention_mask  (B, T)    = (4, 12)
 embeddings      (B, T, d) = (4, 12, 768)
 ```
 
+<!-- path:result -->
+
 The tokenizer ends at `(B, T)`; the neural network begins at `(B, T, d)`.
 
 ## Experiment: compare different tokenizations {#experiment-compare-different-tokenizations}
+
+<!-- path:optional -->
 
 Run [`../code/tokenizer_from_scratch.py`](../code/tokenizer_from_scratch.py). It trains a miniature BPE using only the Python standard library, with no extra dependencies. Change the training corpus and you can watch directly why the same sentence gets split into completely different tokens under another corpus.
 

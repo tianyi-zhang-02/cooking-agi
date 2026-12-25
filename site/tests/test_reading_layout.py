@@ -50,7 +50,8 @@ class ReadingLayoutTests(unittest.TestCase):
     def test_reading_pages_are_marked_and_the_cover_is_not(self):
         for language in ("zh", "en"):
             with self.subTest(language=language):
-                self.assertRegex(self.output["note", language], r'<body class="page-article page-reading">')
+                # the attention note also carries its author's path (note_path.py)
+                self.assertRegex(self.output["note", language], r'<body class="page-article page-reading page-path">')
                 self.assertNotIn("page-reading", self.output["home", language])
 
     def test_reading_styles_load_last_and_stay_scoped(self):
