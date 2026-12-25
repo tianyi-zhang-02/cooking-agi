@@ -8,6 +8,8 @@
 
 ## 猜「拿铁」时，应该看哪一行？ {#coffee-order}
 
+<!-- path:step -->
+
 假设完整订单是 `两杯 | 冰 | 拿铁 | 外带`。每一段算一个 token。「两杯冰」是顾客已经输入的部分，我们只给后面两次补全打分。拿张纸把「拿铁」和「外带」都盖住，先猜第一个词。
 
 <!-- widget:coffee-receipt -->
@@ -56,6 +58,8 @@ $$
 
 ## 先把预测位置对齐
 
+<!-- path:step -->
+
 把刚才的「两杯冰」换成一个问题，把要补的内容缩成一个答案。再加上开头（BOS）、分隔符（SEP）、结束（EOS）和补齐位置（PAD）。这次连结束符也计分，模型才有机会练习在哪里停。
 
 用虚构序列 `[BOS, 问题, SEP, 答案, EOS, PAD]`，这里只把每个词当成一个教学 token。位置 2 的 `SEP` 处输出预测位置 3 的 `答案`，不是预测它自己。
@@ -72,6 +76,8 @@ $$
 
 ## 三种 mask 不做同一件事
 
+<!-- path:step -->
+
 - **Causal mask**：每个位置只能看自己和前面的 token，不能看后面的。
 - **Padding mask**：无效的补齐位置不应作为有效上下文。
 - **Loss mask**：哪些目标位置计入训练目标。
@@ -81,6 +87,8 @@ $$
 将独立样本 pack 在同一序列里时，还要决定是否隔离样本间的 attention。EOS 是一个 token，本身不等于隔离墙；如果要求样本互不影响，必须显式设置边界。
 
 ## 一个 batch 经过的 5 步
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TD
@@ -101,11 +109,17 @@ $$L=\frac{1}{M}\sum_{b,t}m_{b,t}\left[-\log p_\theta(x_{b,t}\mid x_{b,<t})\right
 
 ## Batch 变大，究竟哪里变了
 
+<!-- path:step -->
+
+<!-- path:result -->
+
 假设两个 microbatch 分别有 2 和 8 个有效 token，平均 loss 分别是 1 和 3。直接平均两个数得 2；按全部 token 平均是 $(2\times1+8\times3)/10=2.6$。它们不是同一个训练目标。
 
 因此 gradient accumulation 不只是在循环里多调几次 backward。如果想等价于大 batch 的 token 平均，要按有效 token 总数归一化；框架或分布式实现还可能做额外的平均，需要一起核对。`backward()` 累加梯度，`optimizer.step()` 才更新参数，不要把前者次数当成更新次数。
 
 ## 同一条计算链，怎样区分 pretraining 和 SFT
+
+<!-- path:optional -->
 
 | 设置 | 数据与计分方式 | 不能直接推出 |
 | --- | --- | --- |
@@ -116,6 +130,8 @@ $$L=\frac{1}{M}\sum_{b,t}m_{b,t}\left[-\log p_\theta(x_{b,t}\mid x_{b,<t})\right
 比较的是训练设置，不是三种互斥的网络结构。SFT 也可以选择 full-sequence loss，关键是把实际目标写清楚。
 
 ## 先做这些小检查
+
+<!-- path:optional -->
 
 配套[实验文件](../code/multimodal_math.py)实现了纯 Python 的 masked next-token loss；测试会检查 padding 不改变结果、shift 是否正确，以及可选的 PyTorch 结果一致性。
 

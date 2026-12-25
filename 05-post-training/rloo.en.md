@@ -10,6 +10,8 @@ Sample three answers to one question and assign rewards of 1, 0, and 0.5. Is the
 
 ## Three answers, three baselines {#worked-group}
 
+<!-- path:step -->
+
 Suppose a task has two requirements, worth 0.5 points each. Independently sample three responses to the same input:
 
 | Answer | Reward $R_i$ | Other answers' average $b_i$ | Advantage $A_i=R_i-b_i$ |
@@ -30,6 +32,8 @@ $$
 Each answer takes a turn as the sample being evaluated; the others supply its baseline. [Ahmadian et al., §2.2–2.3](https://arxiv.org/html/2402.14740v1#S2.SS3) apply this estimator to language-model preference training. The multi-sample leave-one-out estimator predates that paper, which attributes it to [Kool, van Hoof and Welling (2019)](https://openreview.net/forum?id=r1lgTGL5DE).
 
 ## Why exclude the answer's own reward? {#why-leave-one-out}
+
+<!-- path:step -->
 
 Fix the prompt. Assume rewards do not depend on the parameters being updated, responses $y_i$ are i.i.d. samples from $\pi_\theta(\cdot\mid x)$, and differentiation can pass through the expectation. Write $g_i=\nabla_\theta\log\pi_\theta(y_i\mid x)$. Then
 
@@ -54,13 +58,23 @@ $$
 R_i-\bar R=\frac{K-1}{K}(R_i-b_i).
 $$
 
-Our example becomes `[0.5, −0.5, 0]`, exactly $2/3$ of the leave-one-out advantages. Under the sampling assumptions above, the naive group-mean estimator also scales the expected gradient by $(K-1)/K$. This is a common scale factor for fixed $K$, but not if different prompts use different group sizes. With clipping, an optimizer, gradient clipping, or additional losses, changing the learning rate alone need not reproduce the same updates.
+<!-- path:result -->
 
-Try a question with a binary reward: 1 for a correct answer and 0 otherwise. Let $p=\sigma(\theta)=0.3$ be the probability of success. The expected reward is $p$, so its derivative with respect to the logit $\theta$ is $p(1-p)=0.21$. Three independent attempts give eight ordered outcomes. For “right, wrong, wrong”, the advantages are $[1,-0.5,-0.5]$ and the scores $g_i$ are $[0.7,-0.3,-0.3]$. The gradient estimate for this group is $(0.7+0.15+0.15)/3=1/3$. Weight all eight estimates by their probabilities and add them up: 0.21 with leave-one-out, 0.14 with the inclusive mean. **An unbiased estimate need not equal 0.21 on any particular draw.**
+Our example becomes `[0.5, −0.5, 0]`, exactly $2/3$ of the leave-one-out advantages.
+
+Under the sampling assumptions above, the naive group-mean estimator also scales the expected gradient by $(K-1)/K$. This is a common scale factor for fixed $K$, but not if different prompts use different group sizes. With clipping, an optimizer, gradient clipping, or additional losses, changing the learning rate alone need not reproduce the same updates.
+
+Try a question with a binary reward: 1 for a correct answer and 0 otherwise. Let $p=\sigma(\theta)=0.3$ be the probability of success. The expected reward is $p$, so its derivative with respect to the logit $\theta$ is $p(1-p)=0.21$. Three independent attempts give eight ordered outcomes. For “right, wrong, wrong”, the advantages are $[1,-0.5,-0.5]$ and the scores $g_i$ are $[0.7,-0.3,-0.3]$. The gradient estimate for this group is $(0.7+0.15+0.15)/3=1/3$.
+
+<!-- path:result -->
+
+Weight all eight estimates by their probabilities and add them up: 0.21 with leave-one-out, 0.14 with the inclusive mean. **An unbiased estimate need not equal 0.21 on any particular draw.**
 
 Independent samples need not have distinct text: two independent draws can happen to match. Conversely, generating a large pool and retaining only its best answers changes the sampling distribution. The proof no longer applies unchanged.
 
 ## How does one reward update every token? {#sequence-gradient}
+
+<!-- path:step -->
 
 For one on-policy update without KL, minimize the sample loss
 
@@ -74,6 +88,8 @@ The inner operation is a **sum, not a mean over response length**. A sequence pr
 The same $A_i$ weights every sampled action in a response. It does not identify token 7 as the source of an error or learn a separate value for each prefix. Avoiding Critic training also gives up that per-step estimate. Compare [Actor–Critic and GAE](deep-rl/actor-critic-gae.en.md) when stepwise credit assignment matters.
 
 ## Which differences from GRPO matter? {#comparison}
+
+<!-- path:step -->
 
 | Choice | REINFORCE with a leave-one-out baseline | Common group-relative training |
 | --- | --- | --- |
@@ -90,6 +106,8 @@ The baseline need not come from other samples either. [ReMax (Li et al., 2023), 
 
 ## Adding KL requires another check {#kl}
 
+<!-- path:optional -->
+
 One approach constructs a modified score at sampling time:
 
 $$
@@ -105,6 +123,8 @@ The bracketed quantity is a sampled log-ratio and may be negative. Its expectati
 The earlier proof assumed parameter-independent rewards. For the exact on-policy objective with $R-\beta\log(\pi_\theta/\pi_{\mathrm{ref}})$, direct differentiation contributes an additional $-\beta\mathbb E[g]$, which is zero. Holding that score fixed in the score-function estimator therefore still gives the objective's gradient. Old samples, repeated updates, clipping, or a different KL estimator require a new check rather than an automatic extension of this result. See [KL estimators](rlhf/kl-estimators.en.md).
 
 ## When is it worth trying? {#checks}
+
+<!-- path:optional -->
 
 RLOO is a manageable starting point when same-prompt rewards vary, terminal rewards are useful, and Critic training is expensive. Sampling still costs time. Doubling $K$ may be less useful than covering more prompts.
 

@@ -10,6 +10,8 @@
 
 ## 为什么远距离依赖难学？ {#_2}
 
+<!-- path:step -->
+
 普通 RNN 的状态更新是 $h_t=f(a_t)$，其中 $a_t=W_hh_{t-1}+W_xx_t+b$。一个早期状态怎样影响很晚的 loss，取决于 Jacobian 连乘：
 
 $$J_k=\frac{\partial h_k}{\partial h_{k-1}}=\operatorname{diag}\!\big(f'(a_k)\big)W_h,
@@ -20,6 +22,8 @@ $$J_k=\frac{\partial h_k}{\partial h_{k-1}}=\operatorname{diag}\!\big(f'(a_k)\bi
 若每一步 Jacobian 的算子范数都有统一上界 $c<1$，乘积范数不超过 $c^{T-t}$，也就是至少按这个速度衰减。某一步最大奇异值大于 1 却不保证爆炸，还要看梯度方向和后续矩阵。因此远距离依赖不只涉及表示容量，也涉及很长的优化路径。权重会共享，Jacobian 则随着输入和状态变化，不能当成同一个固定矩阵。
 
 ## BPTT 是时间展开后的链式法则 {#bptt_1}
+
+<!-- path:step -->
 
 Backpropagation Through Time 只是把共享参数的 recurrent cell 展开，再按普通反向传播累计每个时间步对同一参数的梯度：
 
@@ -72,6 +76,8 @@ assert recurrence_gradient(True) == (0.125, 0.0078125, 0.03125)
 
 ## LSTM 的关键是那条加法通路 {#lstm}
 
+<!-- path:step -->
+
 cell state 的核心更新：
 
 $$c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t$$
@@ -84,6 +90,8 @@ $$\left.\frac{\partial c_t}{\partial c_{t-1}}\right|_{\text{fixed gates}}
 模型可以把 $f_t$ 学到接近 1，这条通路就接近恒等，梯度不必每步穿过一个饱和的 $\tanh(W_hh)$，每步衰减更少。但要穿过的时间步数并没有变短。门不是神秘记忆模块，而是**可学习的梯度与信息流控制器**。
 
 ## GRU：少一个状态，不是直接删掉 LSTM 的一扇门 {#gru}
+
+<!-- path:optional -->
 
 GRU 只有隐藏状态 $h_t$，通常用 reset gate $r_t$ 影响候选状态，用 update gate $z_t$ 混合旧状态和新候选。按 PyTorch 约定：
 
@@ -98,6 +106,8 @@ h_t=(1-z_t)\odot n_t+z_t\odot h_{t-1}.$$
 
 ## 训练排查：优先检查这些问题 {#_3}
 
+<!-- path:optional -->
+
 - gradient clipping 处理爆炸，不解决消失：它只把过大的范数缩小，不能把已经接近 0 的梯度放大回来；
 - orthogonal initialization 可以让 recurrent 权重矩阵保范数，但乘上激活导数后，完整 Jacobian 不一定保范数；
 - forget-gate bias 设为正值，鼓励训练初期先保留记忆；
@@ -109,6 +119,8 @@ h_t=(1-z_t)\odot n_t+z_t\odot h_{t-1}.$$
 <span id="self-check"></span>
 
 ## 证据：怎么证明它真的在记，而不是碰巧猜对 {#_4}
+
+<!-- path:optional -->
 
 1. 把依赖距离从 8 增加到 64，准确率如何变化？
 2. 记录每个时间步 hidden-state gradient norm，是否随距离指数下降？

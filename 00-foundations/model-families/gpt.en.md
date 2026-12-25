@@ -10,6 +10,8 @@ The useful thread through GPT is not a list of model sizes. It is this distincti
 
 ## Put four kinds of “learning” side by side
 
+<!-- path:step -->
+
 | Approach | What the data looks like | Parameter updates? | Common confusion |
 | --- | --- | --- | --- |
 | Pretraining | Text prefixes predicting subsequent tokens | Yes | Continuing text is not the same as following instructions |
@@ -20,6 +22,8 @@ The useful thread through GPT is not a list of model sizes. It is this distincti
 A useful check: **does this step include a backward pass and an optimizer step?** If not, do not describe it as another update to model weights. Activations and KV-cache contents change with context, but they are not parameters.
 
 ## GPT-1: read text first, then adapt to a task
+
+<!-- path:step -->
 
 GPT uses a causal mask to avoid peeking at future tokens during training. In a sequence A B C, the position at B predicts C using only A and B. In BERT, a masked B can use both A and C as clues.
 
@@ -39,6 +43,8 @@ The transferable idea is to identify what must change for a task before deciding
 
 ## GPT-2: a task can also be expressed in text
 
+<!-- path:step -->
+
 GPT-2 trains a language model on WebText and examines task performance without task-specific fine-tuning. It does not attach a classifier for every task or alternate between an explicit set of supervised task losses. [GPT-2 report, §2](https://cdn.openai.com/better-language-models/language-models.pdf)
 
 Consider this message:
@@ -50,6 +56,8 @@ Following it with “French translation:” should produce a different continuat
 That does not make pretraining text a clean instruction dataset. Webpages contain mistakes, quotations, and contradictory views. Learning their distribution and knowing which response is appropriate are different problems.
 
 ## GPT-3: examples in context, weights unchanged
+
+<!-- path:step -->
 
 GPT-3's few-shot evaluations put instructions and demonstrations into context without gradient updates on the evaluation task. Few-shot means a small set of demonstrations, not one mandatory example count. [GPT-3 paper](https://arxiv.org/abs/2005.14165)
 
@@ -71,6 +79,8 @@ This is a proposed test, not a reproduced GPT-3 experiment or a promise that any
 
 ## InstructGPT: fluent continuation is not enough
 
+<!-- path:step -->
+
 InstructGPT uses demonstrations for SFT, comparison data for a reward model, and PPO to update the policy. It is based on GPT-3. Do not draw one supposedly known training recipe for InstructGPT, the original ChatGPT, and every subsequent GPT. [InstructGPT paper](https://arxiv.org/abs/2203.02155)
 
 ```mermaid
@@ -90,6 +100,8 @@ But a scorer may also favor length or unwarranted confidence. **Optimizing rewar
 A reference policy anchors a distribution comparison; it is not a reference answer. A reward model is also different from a critic estimating future return. See the [RLHF model roles](../../05-post-training/rlhf/README.en.md) for the computations.
 
 ## gpt-oss: which public details are worth calculating?
+
+<!-- path:optional -->
 
 Released in 2025, gpt-oss is an open-weight, text-only MoE family. Its model card describes GQA, alternating local/global attention, and a learned softmax sink per head. These are its own disclosed choices, not evidence of GPT-4 or GPT-5 internals. [Model card, §2](https://deploymentsafety.openai.com/gpt-oss)
 
@@ -161,7 +173,11 @@ Fix the checkpoint, precision, chat template, sampling, output cap, and timeout 
 
 ### Are the extra successes worth the wait?
 
-Consider four invented questions. A solves the first three in `[1, 1, 1, 1]` seconds; B solves all four in `[2, 3, 2, 3]` seconds. B gains one success for six additional total seconds. Success per question improves, while successes per summed second fall from `3/4` to `4/10`. Both statements can be true.
+Consider four invented questions. A solves the first three in `[1, 1, 1, 1]` seconds; B solves all four in `[2, 3, 2, 3]` seconds.
+
+<!-- path:result -->
+
+B gains one success for six additional total seconds. Success per question improves, while successes per summed second fall from `3/4` to `4/10`. Both statements can be true.
 
 ```python
 import math
@@ -188,6 +204,8 @@ This is not a throughput benchmark: concurrency, batching, and queueing matter i
 Extra latency may be acceptable when errors are very costly; simple interactive classification may not need high effort. Choose for the task rather than assuming longer answers are better. Continue with [evaluation protocols](../../07-evaluation/benchmark-protocols.en.md).
 
 ## GPT-4 to GPT-6: architecture and training details are still not public
+
+<!-- path:optional -->
 
 Neither GPT-4 nor GPT-5 has a fully public architecture and training specification. GPT-4's technical report explicitly omits details such as parameter count, training compute, and dataset construction. GPT-5's system card describes the system's components, capability evaluations, and safety testing, but not the complete architecture or training configuration. [GPT-4 technical report](https://arxiv.org/abs/2303.08774), [GPT-5 system card](https://openai.com/index/gpt-5-system-card/)
 

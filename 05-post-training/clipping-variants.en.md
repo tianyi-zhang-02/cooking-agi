@@ -10,6 +10,8 @@ For the main distinction, read the table and three examples. Expand the equation
 
 ## Find the operation being clipped {#where-to-clip}
 
+<!-- path:step -->
+
 Hold a sampled response and its prefixes fixed. Write $\rho=\pi_\theta(a\mid s)/\pi_b(a\mid s)$, where $\pi_b$ generated the data; it is not the Reference. Treat advantage $A$ as fixed for this derivative.
 
 | Method | Main change | Look for in code |
@@ -24,6 +26,8 @@ Hold a sampled response and its prefixes fixed. Write $\rho=\pi_\theta(a\mid s)/
 [DAPO](dapo.en.md) and [GSPO](policy-ratios.en.md) have their own worked examples. Here we fill in three other mechanisms; these are alternatives to investigate, not successive upgrades everyone must adopt.
 
 ## Dual-clip: limit an extreme negative contribution {#dual-clip}
+
+<!-- path:step -->
 
 Suppose an action had probability 2% under the behavior policy and now has probability 10%. Then $\rho=5$. With $A=-1$, ordinary PPO retains a contribution of $-5$, pushing that probability down. Large ratios can make this correction large too.
 
@@ -49,6 +53,8 @@ This addresses one extreme-weight behavior, not bad rewards or arbitrarily stale
 
 ## CISPO: the weight stops growing, but the gradient remains {#cispo}
 
+<!-- path:step -->
+
 Take one token with old probability 0.5, current probability 0.7, and $A=1$. Its ratio is 1.4. PPO with upper threshold 1.2 is already flat. CISPO in [MiniMax-M1 §3.1](https://arxiv.org/html/2506.13585v1#S3.SS1) instead multiplies current log-probability by a detached, clipped weight.
 
 For this comparison, **we choose an upper cap of 1.2 and no effective lower cap**. The objective's derivative with respect to current log-probability is still $+1.2$, not zero. Further probability growth no longer increases that weight, but crossing the cap does not turn off the update.
@@ -70,6 +76,8 @@ This is one local term, not a CISPO trainer; the paper also uses group-relative 
 
 ## SAPO: reduce the contribution smoothly {#sapo}
 
+<!-- path:step -->
+
 Here SAPO means [Soft Adaptive Policy Optimization v2](https://arxiv.org/html/2511.20347v2#S3). It replaces hard clipping with a smooth function and allows different $\tau$ values for positive and negative advantages. This $\tau$ controls update attenuation, **not generation temperature**.
 
 <details markdown="1">
@@ -88,9 +96,15 @@ $w$ equals 1 at $\rho=1$ and decreases away from it. **The gate $w$ is not the f
 
 </details>
 
-With teaching parameters $\tau=2$ and $A=1$, the log-probability derivative is 1 at $\rho=1$ and about 1.1979 at $\rho=1.4$. It is smaller than the unattenuated 1.4, without abruptly becoming zero at 1.2. Floating-point sigmoid can still saturate at extreme ratios. Smoothness guarantees neither a usable gradient everywhere nor a hard KL bound.
+<!-- path:result -->
+
+With teaching parameters $\tau=2$ and $A=1$, the log-probability derivative is 1 at $\rho=1$ and about 1.1979 at $\rho=1.4$. It is smaller than the unattenuated 1.4, without abruptly becoming zero at 1.2.
+
+Floating-point sigmoid can still saturate at extreme ratios. Smoothness guarantees neither a usable gradient everywhere nor a hard KL bound.
 
 ## Check the same input under each objective {#gradient-check}
+
+<!-- path:step -->
 
 We compare **local derivatives of maximization objectives with respect to the selected log-probability**. Negate them for a minimization loss, then backpropagate through log-softmax and the model. Raw loss values from different objectives are not comparable quality scores.
 
@@ -149,6 +163,8 @@ To try a negative advantage, change current probability to 0.1, old probability 
 </details>
 
 ## What to record before changing the algorithm {#diagnostics}
+
+<!-- path:optional -->
 
 - Separate positive and negative advantages. Which has a longer ratio tail? Which terms actually reach a plateau?
 - Record update-coefficient distributions, not just whether something was clipped. CISPO's weight-cap fraction is not PPO's zero-gradient fraction.

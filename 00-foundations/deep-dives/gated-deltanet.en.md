@@ -8,6 +8,8 @@ A KV cache retains records for historical tokens. A recurrent model instead upda
 
 ## Treat the state as a small associative memory
 
+<!-- path:step -->
+
 Let $S\in\mathbb R^{d_v\times d_k}$, with key $k$ and query $q$ as $d_k$-dimensional columns and value $v$ as a $d_v$-dimensional column. Reading means computing $Sq$.
 
 An additive write uses $S_t=S_{t-1}+v_tk_t^\top$. Repeated keys accumulate rather than replace their old values. In a scalar example, writing 2 and then 6 returns 8, not the latest value 6.
@@ -28,6 +30,8 @@ This interpolates between old and new values. At $\beta=1$, the value along that
 
 ## Why add forgetting?
 
+<!-- path:step -->
+
 Correcting only the current key cannot quickly clear other stale information. Gated DeltaNet first decays the state with $\alpha_t$, then corrects the prediction made by that decayed state:
 
 $$
@@ -47,6 +51,8 @@ There is also an optimization interpretation: starting from $\bar S_t$, take one
 
 ## Work through a two-slot state
 
+<!-- path:step -->
+
 Take $d_v=1$ and $d_k=2$, so $S=[2,10]$ is a single row; let $k=[1,0]^\top$, new value $v=6$, and gates $\alpha=0.5,\beta=0.25$.
 
 | Step | Result |
@@ -56,6 +62,8 @@ Take $d_v=1$ and $d_k=2$, so $S=[2,10]$ is a single row; let $k=[1,0]^\top$, new
 | Prediction error | $6-1=5$ |
 | Write along the key | $0.25\times5[1,0]=[1.25,0]$ |
 | New state | $[2.25,5]$ |
+
+<!-- path:result -->
 
 The second slot receives no delta correction but still decays. Using the pre-decay value 2 in the error incorrectly produces `[2,5]`.
 
@@ -89,6 +97,8 @@ This reproduces only the recurrence; it omits input projections, short convoluti
 
 ## Decode is recurrent; training does not need a per-token Python loop
 
+<!-- path:optional -->
+
 Each step is $S_t=S_{t-1}A_t+B_t$. Combining two steps gives:
 
 $$
@@ -100,6 +110,10 @@ Composition is ordered; the matrices cannot be freely swapped. The paper uses ch
 Check agreement among single-step recurrence, chunked prefill, and save-state/resume execution. Reset between independent samples, but retain state when continuing the same request. Incorrect boundaries leak across samples or erase the prefix.
 
 ## What does fixed state actually save?
+
+<!-- path:step -->
+
+<!-- path:result -->
 
 A hypothetical layer with 16 heads, each retaining a $128\times128$ FP32 state, uses 1 MiB regardless of prefix length. Another hypothetical attention layer with 16 KV heads, dimension 128, storing BF16 K and V for 8,192 positions uses 64 MiB.
 

@@ -8,9 +8,13 @@ When generating “It is raining,” the model needs the prefix before choosing 
 
 ## Everything goes into one sequence {#everything-goes-into-one-sequence}
 
+<!-- path:step -->
+
 The instruction, context, and answer form one token sequence. Each position predicts the next token, and a causal mask restricts it to the current and earlier positions. Instead of encoding the input and decoding the output in separate modules, the model processes the whole sequence with the same architecture.
 
 ## A sequence is its own training data {#a-sequence-is-its-own-training-data}
+
+<!-- path:step -->
 
 Given a token sequence $x_1,\ldots,x_T$ (in the example below, $x_1$ is BOS):
 
@@ -29,6 +33,8 @@ Every position supplies one unit of supervision, so large-scale unlabeled text n
 
 ## Why the encoder can be dropped {#why-the-encoder-can-be-dropped}
 
+<!-- path:step -->
+
 Just chain the “input” and the “output” into the same sequence:
 
 ```text
@@ -40,6 +46,8 @@ Answer tokens can see the prompt to their left through self-attention; prompt to
 This does not mean encoders have no value. Bidirectional representations, classification, and some retrieval tasks still commonly use an encoder. The advantage of decoder-only is that **one objective unifies pre-training, conditional generation, and dialogue**.
 
 ## From messages to single-turn or multi-turn generation {#from-messages-to-single-turn-or-multi-turn-generation}
+
+<!-- path:step -->
 
 ### 1. Inference: the final assistant marker is the generation boundary {#1-inference-the-final-assistant-marker-is-the-generation-boundary}
 
@@ -76,6 +84,8 @@ recomputation. It does not turn one session into a cross-session knowledge base 
 which history deserves long-term retention.
 
 ## The modern decoder block: what actually changed {#the-modern-decoder-block-what-actually-changed}
+
+<!-- path:optional -->
 
 ### 1. The modern block at a glance {#1-the-modern-block-at-a-glance}
 
@@ -223,6 +233,8 @@ optimizes the attention kernel; and MoE replaces the FFN.
 
 ## Prefill and decode: process the prefix, then generate step by step {#prefill-is-fast-decode-is-long}
 
+<!-- path:step -->
+
 ### Prefill {#prefill}
 
 The whole prompt is known, so all positions can be computed in parallel and each layer's K/V are saved. The first generated token is selected from the logits at the last valid prompt position in this pass.
@@ -249,13 +261,19 @@ Counting once shows where the two phases differ. The prompt has 5 tokens, and we
 | Decode 1 | Position 6, the token just generated | 6 | New token 2 |
 | Decode 2 | Position 7 | 7 | New token 3 |
 
-With the cache, the model processes only $5+1+1=7$ positions in total. Without it, recomputing the whole prefix at every step processes $5+6+7=18$, and the gap widens as sequences grow. For a single request through a conventional dense, full-attention model, each decode step computes one new position. When weights and the KV cache cannot stay in fast on-chip memory, the main projection and FFN weights still have to be read from GPU memory, along with the visible history's K/V. Small-batch decode is therefore often bandwidth-limited, leaving compute units underused; [§2.4.1 of the MQA paper](https://arxiv.org/abs/1911.02150) analyzes the memory traffic from projection weights and K/V separately.
+<!-- path:result -->
+
+With the cache, the model processes only $5+1+1=7$ positions in total. Without it, recomputing the whole prefix at every step processes $5+6+7=18$, and the gap widens as sequences grow.
+
+For a single request through a conventional dense, full-attention model, each decode step computes one new position. When weights and the KV cache cannot stay in fast on-chip memory, the main projection and FFN weights still have to be read from GPU memory, along with the visible history's K/V. Small-batch decode is therefore often bandwidth-limited, leaving compute units underused; [§2.4.1 of the MQA paper](https://arxiv.org/abs/1911.02150) analyzes the memory traffic from projection weights and K/V separately.
 
 This does not mean every architecture reads “all weights and the entire historical KV cache” at each step: a token in an MoE uses only the selected experts, while a fixed-state layer does not maintain a KV cache that grows token by token with the history. Analyze hybrid models by layer type. Batch size, cache hits, and the particular kernel also affect the bottleneck, which ultimately needs to be measured with a profiler.
 
 <!-- widget:step-prefill-decode -->
 
 ## Why batched generation often uses left padding {#left-padding}
+
+<!-- path:optional -->
 
 Prompts of different lengths need padding to fit a rectangular tensor. Suppose one has 3 tokens and another has 5. Here `·` means padding, and the letters stand for tokens:
 
@@ -332,6 +350,8 @@ See the [Transformers generation guide](https://huggingface.co/docs/transformers
 
 ## The model gives scores; sampling decides how to choose {#the-model-gives-scores-sampling-decides-how-to-choose}
 
+<!-- path:step -->
+
 The last layer's hidden state passes through a linear layer to give a logit for every token in the vocabulary:
 
 $$
@@ -350,6 +370,8 @@ Sampling decides how a token is chosen from the probability distribution the mod
 
 ## How post-training acts on the same architecture {#how-post-training-acts-on-the-same-architecture}
 
+<!-- path:step -->
+
 | Stage | What the data tells the model | Common objective |
 | --- | --- | --- |
 | pre-training | language, knowledge, and patterns | next-token cross-entropy |
@@ -367,6 +389,8 @@ A training example contains both the prompt and the response, but the goal is us
 </details>
 
 ## Experiment: verify the training and generation paths {#experiment-verify-the-training-and-generation-paths}
+
+<!-- path:optional -->
 
 [`../code/model.py`](../code/model.py) is a hand-written modern decoder-only model; [`../code/test_model.py`](../code/test_model.py) verifies the causal mask, RoPE, GQA, and the KV cache; [`../code/train.py`](../code/train.py) has the model learn a task that requires copying across positions.
 

@@ -8,6 +8,8 @@ Try lowering the estimate to 1.8 minutes per cup. Three coffees now come out to 
 
 ## Count the extra cups separately {#coffee-order}
 
+<!-- path:step -->
+
 Going from one cup to two added 2 minutes. Going from two to three added just 1. A straight line can only add the same amount for every extra cup. Even a fixed allowance for setup won’t change that.
 
 Add a column to each receipt: how many cups are there **beyond the first two**? Write 0 for the first two orders and 1 for the third. Start at 2 minutes per cup, then subtract a minute for every cup in that new column.
@@ -21,6 +23,8 @@ Add a column to each receipt: how many cups are there **beyond the first two**? 
 | 3 | 6 | 1 | 5 |
 
 </div>
+
+<!-- path:turn -->
 
 **What would you quote for four coffees?** Write out the fourth row before you look.
 
@@ -74,6 +78,8 @@ Ready to move on? [Next, give the model the words “two iced lattes.”](core/t
 
 ## What does each layer do? {#a-linear-models-decision-boundary-is-always-a-hyperplane}
 
+<!-- path:step -->
+
 For the three-coffee order, the hidden layer reported “three cups total, one extra.” Feed those same two numbers into different output layers and you can answer different questions.
 
 - “How many minutes will it take?” calls for a number. That’s **regression**. Our weighted sum gave us 5 minutes.
@@ -82,6 +88,8 @@ For the three-coffee order, the hidden layer reported “three cups total, one e
 We’ll work out the regression fit first, then see why classification calls for a different loss. Both the logistic regression and the two-layer network have NumPy implementations below.
 
 ## What can a straight line fit? {#linear-regression-the-decision-boundary-can-only-be-a-hyperplane}
+
+<!-- path:step -->
 
 Allow $b$ minutes for setup and $w$ minutes per coffee. The estimate is $wx+b$, where $b$ is the **bias**. If you also know how many of the coffees are lattes, give that count its own weight. Collect the $n$ inputs in a column $\mathbf{x}$ and the matching weights in $\mathbf{w}$. Here $\hat y$ stands for the estimated wait:
 
@@ -127,6 +135,8 @@ A line predicts the same change for every extra cup. Threshold a linear score an
 
 ## Is it still linear once you add interaction terms? {#is-it-still-linear-once-you-add-interaction-terms}
 
+<!-- path:step -->
+
 A barista might steam milk for several lattes at once. An extra cup might then take a different amount of time for lattes than for black coffee. Let $x_1$ be the cup count and let $x_2$ be 1 for an all-latte order and 0 for black coffee. Give the model a third input, $x_1x_2$:
 
 $$\hat{y} = w_1 x_1 + w_2 x_2 + w_3 \underbrace{x_1 x_2}_{\text{interaction term}} + b$$
@@ -145,6 +155,8 @@ In these three coordinates the boundary is a plane. Substitute the product back 
 We came up with both “extra cups” and “cup count times drink type” ourselves. Can a model learn useful combinations? First let’s see how far we get by changing only the output.
 
 ## Does turning a score into a probability move the boundary? {#sigmoid-changes-the-form-of-the-output-not-the-expressive-power}
+
+<!-- path:step -->
 
 Compute the same linear score first, then squash it into a probability:
 
@@ -209,6 +221,8 @@ def fit_logistic(X, y, lr=0.1, steps=2000):
 ```
 
 ## Where do the four functions belong? {#four-common-functions-all-of-them-transform-numbers-but-their-roles-are-entirely-different}
+
+<!-- path:optional -->
 
 $$
 \boxed{
@@ -337,6 +351,8 @@ Sigmoid compresses each input independently, Softmax normalizes a set of scores 
 
 ## How does a hidden layer learn features? {#what-a-neural-network-really-adds-learning-phi}
 
+<!-- path:step -->
+
 In the classifier above we chose the input features ourselves. Now let the network transform those inputs before we fit a classifier:
 
 $$\mathbf{h} = \phi(W_1 \mathbf{x} + \mathbf{b}_1), \qquad \hat{y} = \sigma(\mathbf{w}_2^\top \mathbf{h} + b_2)$$
@@ -409,6 +425,8 @@ The full runnable versions are in [`code/why_nonlinear.py`](code/why_nonlinear.p
 
 ## Testing expressive power with XOR {#testing-expressive-power-with-xor}
 
+<!-- path:step -->
+
 We’ve worked with four centers. Now scatter points around each center with Gaussian noise, keeping the labels of opposite corners the same. A single perceptron can’t even separate the four centers.
 
 Three models, same data and same training configuration:
@@ -440,6 +458,8 @@ Pass a square grid in the input space through the hidden layer to see how its co
 
 ## One table: from linear models to the Transformer {#from-linear-models-all-the-way-to-the-transformer}
 
+<!-- path:step -->
+
 | | Feature map $\phi$ | Final step | Boundary shape |
 | --- | --- | --- | --- |
 | Linear regression | none | $\mathbf{w}^\top\mathbf{x}$ | hyperplane |
@@ -450,6 +470,8 @@ Pass a square grid in the input space through the hidden layer to see how its co
 | Transformer | learned, $N$ layers of attention + FFN | linear classifier | same as above |
 
 ## The Transformer's last layer is a linear classifier too {#connecting-to-the-transformer}
+
+<!-- path:step -->
 
 $$\mathbf{h} = \text{TransformerBlocks}\big(\text{Embed}(\mathbf{x})\big), \qquad \text{logits} = W_{\text{head}}\, \mathbf{h}$$
 
@@ -475,9 +497,15 @@ Changing any score $z_i$ affects the second term. By the chain rule, its derivat
 
 </details>
 
-If the receipt says “lattes” and the model gave that word a probability of 0.50, the gradient for its score is $0.50-1=-0.50$. We’ll use that number in [one training step](deep-dives/training-step.en.md). The final `lm_head` scores each vocabulary item using the features the earlier layers built from the context.
+<!-- path:result -->
+
+If the receipt says “lattes” and the model gave that word a probability of 0.50, the gradient for its score is $0.50-1=-0.50$.
+
+We’ll use that number in [one training step](deep-dives/training-step.en.md). The final `lm_head` scores each vocabulary item using the features the earlier layers built from the context.
 
 ## Are they all function approximators in the end? {#are-they-all-function-approximators-in-the-end}
+
+<!-- path:optional -->
 
 In the broad sense, yes. Every supervised model searches a parameterized function family for a function $f_\theta$ that approximates the unknown true mapping $f^*$, or the true conditional distribution $p^*$:
 
@@ -528,6 +556,8 @@ this complete map contains attention, Softmax, MLP activations, and many compose
 
 ## Representing, learning, and generalizing are different
 
+<!-- path:optional -->
+
 Our café model had one bend at two cups. If we add more of those units, how closely can we trace a curve?
 
 Approximate $f(x)=x^2$ with line segments. The endpoint interpolant on $[a,b]$ is $s(x)=(a+b)x-ab$, giving
@@ -562,6 +592,8 @@ Now consider data sufficiency: with observations only at $x=0,1$, both $x^2$ and
 Empirical risk minimization selects parameters using samples; it does not establish the true relationship. With noisy labels, the population squared-loss optimum is $\mathbb E[Y\mid X=x]$ under suitable conditions, not perfect prediction of every random fluctuation.
 
 ## When should a simpler method come first?
+
+<!-- path:optional -->
 
 | Setting | Baseline worth comparing | Main checks |
 | --- | --- | --- |

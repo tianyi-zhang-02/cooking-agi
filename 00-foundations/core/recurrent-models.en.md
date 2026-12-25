@@ -10,9 +10,13 @@ We will follow these state updates, then use numerical examples to compare how m
 
 ## How the hidden state carries information {#how-the-hidden-state-carries-information}
 
+<!-- path:step -->
+
 An RNN updates a fixed-size hidden state rather than storing every token it has read. An LSTM maintains two vectors: a cell state for memory and a hidden state used for the current output and the next step's gates. Keeping these states separate makes the gate equations easier to follow.
 
 ## The state update of a vanilla RNN {#the-state-update-of-a-vanilla-rnn}
+
+<!-- path:step -->
 
 $$h_t = \tanh(W_x x_t + W_h h_{t-1} + b), \qquad y_t = W_y h_t$$
 
@@ -31,6 +35,8 @@ flowchart LR
 
 ## Why early information gradually disappears {#why-early-information-gradually-disappears}
 
+<!-- path:step -->
+
 During training, gradients to earlier states pass through a sequence of Jacobians: the derivative matrices $\partial h_t/\partial h_{t-1}$ of each state with respect to the previous one. The weights are shared, but each Jacobian also depends on the current inputs, hidden state, and tanh derivative. Repeated contraction along a direction can shrink the gradient toward zero; repeated expansion can make it explode. Gating changes this propagation path rather than merely adding parameters.
 
 Start with a one-dimensional RNN to see the scale: $h_t=\tanh(w\,h_{t-1}+u\,x_t)$ with $w=0.9$, and assume the state stays near $h_t\approx0.5$. Each step's derivative is $w\,(1-h_t^2)=0.9\times0.75=0.675$. Ten steps apart, the product is about $0.675^{10}\approx0.020$; fifty steps apart, only about $2.9\times10^{-9}$. Each step shrinks the signal by only a third, yet after 50 steps almost nothing gets back. Treating every step as the same number is only for seeing the scale of the product; in a real network each step's Jacobian differs and is a matrix. The derivation is in [BPTT and gates](../deep-dives/recurrent-dynamics.en.md).
@@ -38,6 +44,8 @@ Start with a one-dimensional RNN to see the scale: $h_t=\tanh(w\,h_{t-1}+u\,x_t)
 There are two related difficulties here. Earlier information must fit into a fixed-size state, while training signals must pass back through many state updates. More parameters may increase representation capacity, but they do not automatically prevent gradients from vanishing or exploding along that chain.
 
 ## LSTM manages information with gates {#lstm-manages-information-with-gates}
+
+<!-- path:step -->
 
 An LSTM splits the state into a short-term output $h_t$ and a more direct memory path $c_t$:
 
@@ -61,6 +69,8 @@ Watch the two different uses of 0.9. In the RNN, 0.9 is a weight. Multiply by th
 | LSTM, forget = 0.9 | 0.35 | 0.0052 |
 | LSTM, forget = 0.99 | 0.90 | 0.61 |
 
+<!-- path:result -->
+
 In this fixed-gate example, multiplying by 0.9 for 50 steps leaves only about half a percent of the gradient. Preserving a stronger gradient along this path requires a forget gate close to 1. LSTM permits that behavior; whether it occurs depends on the gate values learned during training.
 
 ### Trace the three gates with one number {#gate-example}
@@ -80,6 +90,8 @@ A small output gate does not erase the cell state. A forget gate near 1 does not
 
 ## What limits does an LSTM still have? {#what-limits-does-an-lstm-still-have}
 
+<!-- path:step -->
+
 1. **No parallelism over time**: $h_t$ depends on $h_{t-1}$.
 2. **Single-state bottleneck**: the information in a long sequence keeps being squeezed into a fixed-size vector.
 3. **Paths are too long**: for the first token to influence the last one takes $T$ updates.
@@ -96,6 +108,8 @@ Fixed-size recurrent state has also returned to large models: as of October 2026
 </details>
 
 ## Experiment: verify long-range dependencies {#experiment-verify-long-range-dependencies}
+
+<!-- path:optional -->
 
 [`../code/sequence_numpy.py`](../code/sequence_numpy.py) unrolls the RNN and LSTM forward computation in NumPy; [`../code/sequence_torch.py`](../code/sequence_torch.py) has both learn a delayed-copy task and compares their error under long dependencies.
 

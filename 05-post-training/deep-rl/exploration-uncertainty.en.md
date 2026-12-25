@@ -10,6 +10,8 @@ Exploration is more than adding noise to an action. We will use these small coun
 
 ## Start with a bandit {#bandit}
 
+<!-- path:step -->
+
 In a multi-armed bandit, an agent chooses one action per round and observes only that action's outcome. Unlike an MDP, the action does not move the agent into a state that changes future opportunities. Here each action has a fixed unknown success probability, and rewards are either zero or one.
 
 | Action | Successes | Failures | Empirical success rate |
@@ -29,6 +31,8 @@ This compares means, not whether one particular trial happened to fail. Because 
 
 ## UCB: give an underexplored choice a chance {#ucb}
 
+<!-- path:step -->
+
 An upper confidence bound (UCB) adds an allowance that shrinks with sample count. In a common UCB1 convention, after $t$ observations and at least one trial of each action, choose:
 
 $$
@@ -42,6 +46,8 @@ Our data have $t=12$:
 | A | 0.8 | $\sqrt{2\log12/10}\approx0.7050$ | About 1.5050 |
 | B | 0.5 | $\sqrt{2\log12/2}\approx1.5764$ | About 2.0764 |
 
+<!-- path:result -->
+
 UCB chooses B this time, not because B has been established as better, but because its estimate is less settled. An index above one is not a contradiction: this is an upper-bound-style decision index, not a predicted success probability.
 
 Why the $1/\sqrt N$ dependence? For independent bounded rewards, a Hoeffding bound gives a tail such as $P(\mu_a-\hat\mu_a>b)\le e^{-2N_ab^2}$. At a fixed sample count, setting the right side to $\delta$ gives $b=\sqrt{\log(1/\delta)/(2N_a)}$. UCB1 tightens its confidence level over time. A full regret proof must also handle adaptive action choices and the possible sample counts; this fixed-sample tail bound alone is not that proof.
@@ -49,6 +55,8 @@ Why the $1/\sqrt N$ dependence? For independent bounded rewards, a Hoeffding bou
 [Auer et al. (2002)](https://doi.org/10.1023/A:1013689704352) establish guarantees under the relevant bounded, stationary bandit assumptions. Adding a heuristic bonus to a neural-network output does not automatically inherit them.
 
 ## Thompson sampling: draw a plausible model, then act on it {#thompson}
+
+<!-- path:step -->
 
 Posterior sampling, also called Thompson sampling, maintains a distribution over possible success probabilities rather than adding a fixed allowance.
 
@@ -61,6 +69,8 @@ p(\theta\mid\mathcal D)
 \theta\mid\mathcal D\sim\operatorname{Beta}(1+s,1+f).
 $$
 
+<!-- path:result -->
+
 A's posterior is therefore $\operatorname{Beta}(9,3)$; B's is $\operatorname{Beta}(2,2)$. Their posterior means are 0.75 and 0.5. A's mean is no longer exactly 0.8 because the prior contributes to the update.
 
 At each round, draw a success probability from each posterior and select the action with the larger draw. For example, draws of 0.68 for A and 0.81 for B select B. These are illustrative sample values, not newly calculated posterior means. After observing B's result, update the posterior supported by that observation. Here the action parameters have independent priors, so observing B does not also update A.
@@ -68,6 +78,8 @@ At each round, draw a success probability from each posterior and select the act
 Comparing posterior means alone would still be greedy. Thompson sampling explores through posterior uncertainty; a badly misspecified prior or likelihood can also discourage trying a genuinely good action. The [authors' tutorial, §§3, 6, and 8](https://arxiv.org/html/1707.02038v3) covers the algorithm, modeling choices, and limitations.
 
 ## Information gain: how much will an observation teach us? {#information-gain}
+
+<!-- path:step -->
 
 Different uncertainties need different treatment. A machine's fixed but unknown state can be learned from observations. A screen that independently flickers at random remains unpredictable even if its rule is perfectly known. The first involves epistemic uncertainty; the second contains irreducible aleatoric randomness.
 
@@ -90,6 +102,8 @@ Large prediction error is therefore not the same as a useful learning opportunit
 
 ## What does a visit count mean when pixels rarely repeat? {#pseudo-count}
 
+<!-- path:step -->
+
 A small lighting change can create a new image. Counting exact images may therefore call every frame novel. Pseudo-counts let a density model share information across related observations.
 
 Suppose the model assigns observation $x$ probability $p$ before an update and $p'$ after learning from one more occurrence of $x$. Ask what counts would explain this change if it came from a counting model. Let the local pseudo-count be $\hat N(x)$ and its corresponding total be $\hat n$:
@@ -108,13 +122,19 @@ $$
 \end{aligned}
 $$
 
-With $p=0.20$ and $p'=0.25$, we obtain $\hat n=15$ and $\hat N(x)=3$. Substitution checks both equations: $3/15=0.20$ before the update and $4/16=0.25$ afterward. **The total and the local count differ by a factor of $p$; they are not the same number.** Tabular counts recover actual frequencies. A neural density model supplies an equivalent count tied to its updates, not evidence of exactly three real visits.
+<!-- path:result -->
+
+With $p=0.20$ and $p'=0.25$, we obtain $\hat n=15$ and $\hat N(x)=3$. Substitution checks both equations: $3/15=0.20$ before the update and $4/16=0.25$ afterward.
+
+**The total and the local count differ by a factor of $p$; they are not the same number.** Tabular counts recover actual frequencies. A neural density model supplies an equivalent count tied to its updates, not evidence of exactly three real visits.
 
 [Bellemare et al. (2016), §3.1](https://arxiv.org/html/1606.01868v2#S3.SS1) derive this construction and its conditions. We use $0<p<p'<1$ to avoid degenerate cases. If learning makes $p'<p$, the formula becomes negative and cannot be used naively as a visit count. If $p'=p$, the model may simply have failed to learn; that is not automatically evidence of complete knowledge.
 
 A bonus might then take a form such as $\beta/\sqrt{\hat N(x)+c}$, with $c>0$ avoiding a zero denominator. Features, the density model, and update size all affect the result. A low pseudo-count is not a calibrated estimate of danger or task value; track original task success separately.
 
 ## Long trajectories also need consistency over time {#deep-exploration}
+
+<!-- path:step -->
 
 Moving from bandits to MDPs requires more than independent randomization at each step. [Bootstrapped DQN, §3](https://arxiv.org/html/1602.04621v3#S3) maintains several Q estimates, chooses one Q head at the start of an episode, and acts according to that head for the episode. Different estimates supply different exploration directions that can persist over time.
 

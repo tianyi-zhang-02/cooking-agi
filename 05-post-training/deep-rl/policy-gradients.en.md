@@ -8,6 +8,8 @@ Q-learning estimates which action is valuable and then takes an argmax. Another 
 
 ## Differentiate trajectory probability, not the environment
 
+<!-- path:step -->
+
 Start with a finite episode of length $T$ and an undiscounted objective $J(\theta)=\mathbb E_{\tau\sim p_\theta}[R(\tau)]$. Assume environment transitions and the initial distribution do not depend on $\theta$:
 
 $$
@@ -26,6 +28,8 @@ No environment derivative is required. We change the probability of seeing such 
 
 ## Why reward-to-go and a baseline are allowed
 
+<!-- path:step -->
+
 An action cannot change rewards already received, so replace the whole-episode return with reward-to-go $G_t=\sum_{k=t}^{T-1}r_k$. Then subtract a state-only baseline $b(s_t)$:
 
 $$
@@ -41,6 +45,8 @@ Keep discount conventions consistent. If the objective is $\mathbb E[\sum_t\gamm
 
 ## A two-action calculation
 
+<!-- path:step -->
+
 Rewards are 1 and 3, with initial action probabilities 0.5 each. The expected reward is 2. For the two softmax logits:
 
 $$
@@ -48,9 +54,13 @@ $$
 \nabla_z J=[-0.5,\ 0.5].
 $$
 
+<!-- path:result -->
+
 Gradient ascent lowers the first logit and raises the second. Reward 1 is positive, but it is below the mean of 2. Positive raw reward does not mean an action's probability should always increase.
 
 ## Why the mean return need not minimize variance {#variance-optimal-baseline}
+
+<!-- path:optional -->
 
 Consider one gradient term at a fixed state $s$. Write its score vector as $z=\nabla_\theta\log\pi_\theta(a\mid s)$, its sampled return as $G$, and its estimator as $g_b=z(G-b)$. Fix the baseline before sampling the current action. Since $\mathbb E[z\mid s]=0$, changing $b$ leaves the mean unchanged. Minimizing the sum of coordinate variances therefore reduces to minimizing a second moment:
 
@@ -87,6 +97,8 @@ Every mean equals the true gradient $p(1-p)(3-1)=0.32$. Zero variance relies on 
 
 ## A minimal PyTorch update
 
+<!-- path:optional -->
+
 This is the loss for one on-policy update, not a complete trainer. `log_prob` contains the current policy's log-probabilities of sampled actions; `advantage` is a fixed learning signal. Both are matching one-dimensional tensors. This example uses the undiscounted objective above and no padding. A finite-trajectory discounted objective also needs the outer $\gamma^t$ weights discussed earlier; variable-length trajectories require an explicit per-step or per-trajectory reduction convention.
 
 ```python
@@ -100,6 +112,8 @@ The minus sign turns gradient ascent into optimizer descent. Detaching means thi
 
 ## Why old trajectories cannot simply be replayed
 
+<!-- path:optional -->
+
 Samples from behavior policy $\mu$ do not follow the current distribution $\pi$. In principle, importance sampling can correct this:
 
 $$
@@ -109,6 +123,8 @@ $$
 Target trajectories must have support under the behavior distribution. Long products can have enormous variance. A ratio for only the current action does not automatically correct shifted state visitation. PPO's short reuse window and clipping are pragmatic compromises, not exact correction for arbitrarily old data.
 
 ## Why can past rewards be removed?
+
+<!-- path:optional -->
 
 Condition on the history $h_t$ before the action. Past reward $R_{<t}$ is now constant. Averaging over the next sampled action gives:
 
@@ -122,6 +138,8 @@ Removing past rewards preserves the expected gradient while dropping randomness 
 Now add 100 to both rewards in the $[1,3]$ bandit. The best action stays unchanged, but raw returns can produce large positive sample updates for either action. Subtract the equally shifted expected return and advantages remain $[-1,1]$. Relative quality is preserved while removing an unhelpful scale contribution. This does not mean every reward transformation preserves the optimal policy.
 
 ## One rollout, several updates: when does the assumption change?
+
+<!-- path:optional -->
 
 Data comes from $\pi_{\rm old}$. After the first update, parameters have changed. Treating the same samples as fresh current-policy data is no longer the original on-policy estimator.
 

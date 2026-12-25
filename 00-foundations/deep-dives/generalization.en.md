@@ -10,6 +10,8 @@ This chapter separates overfitting, underfitting, leakage, and distribution shif
 
 ## First Make the Comparison Meaningful
 
+<!-- path:step -->
+
 These classification error rates are teaching examples, not measured results:
 
 | Case | Training error | Validation error | First thing to investigate |
@@ -25,6 +27,8 @@ Compare task metrics under matched weighting, preprocessing, and model modes; re
 
 ## Overfitting, Underfitting, or Unsuccessful Optimization?
 
+<!-- path:step -->
+
 Overfitting means adaptation to the training sample fails to transfer adequately to new samples from the intended distribution. Underfitting means the model or training setup has not learned the available pattern well. These are not synonyms for large and small models.
 
 A useful debugging order:
@@ -38,6 +42,8 @@ Memorizing a tiny batch checks the training path, not generalization. More rows 
 
 ## Validation Selects; Test Data Checks the Final Choice
 
+<!-- path:step -->
+
 Early stopping selects a checkpoint using validation performance. Cross-validation estimates performance across splits and supports hyperparameter selection. Rotating which fold is held out does not automatically improve a single model.
 
 If every disappointing test result causes another design change, the test set has become part of selection (for the same problem on public benchmarks, see [contamination and saturation in test-time compute](../../11-frontier/test-time-compute/measuring.en.md)). Reserve independent final evaluation, and when samples are dependent use group or time splits rather than mechanically shuffling them into K random folds.
@@ -45,6 +51,8 @@ If every disappointing test result causes another design change, the test set ha
 Preprocessing is also learned. With training values `[0, 2]`, the mean is 1. Include a future observation of `100`, and it becomes 34. No label was accessed, but future distribution information entered training. Fit preprocessing only on training data, then apply that transform to validation and test. Each cross-validation fold needs its own fitted preprocessing. See the [scikit-learn leakage guidance](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage).
 
 ## L1 and L2 Through One Parameter
+
+<!-- path:step -->
 
 Take a data loss of $\frac12(w-a)^2$, where $a$ is the unregularized optimum.
 
@@ -58,7 +66,11 @@ For an L1 penalty $\lambda|w|$, the subgradient condition at zero gives soft thr
 
 $$w_{L1}=\operatorname{sign}(a)\max(|a|-\lambda,0).$$
 
-With $a=0.4,\lambda=0.5$, L1 gives 0 while squared L2 gives about 0.267. This explains exact zeros; it does not prove a discarded feature is irrelevant. Correlated features may substitute for one another.
+<!-- path:result -->
+
+With $a=0.4,\lambda=0.5$, L1 gives 0 while squared L2 gives about 0.267.
+
+This explains exact zeros; it does not prove a discarded feature is irrelevant. Correlated features may substitute for one another.
 
 <!-- widget:step-l1-l2 -->
 
@@ -79,17 +91,25 @@ Units affect the penalty: multiplying a feature by 100 allows its coefficient to
 
 ## Dropout Preserves an Expectation, Not Every Output
 
+<!-- path:step -->
+
 Inverted dropout draws $m\sim\operatorname{Bernoulli}(1-p)$ and uses
 
 $$\tilde h=\frac{mh}{1-p},\qquad 0\le p<1.$$
 
 For $h=4,p=0.5$, training outputs 0 or 8 with equal probability, retaining mean 4. Evaluation uses 4 directly, without another retention multiplier. This is the convention in [PyTorch Dropout](https://docs.pytorch.org/docs/main/generated/torch.nn.Dropout.html).
 
-Now apply a square afterward. The training expectation is $(0^2+8^2)/2=32$, while evaluation gives $4^2=16$. Preserving activation expectations does not make a nonlinear evaluation network the exact average of all subnetworks. Dropout is training noise and a constraint, not an exactly equivalent ensemble for free.
+<!-- path:result -->
+
+Now apply a square afterward. The training expectation is $(0^2+8^2)/2=32$, while evaluation gives $4^2=16$.
+
+Preserving activation expectations does not make a nonlinear evaluation network the exact average of all subnetworks. Dropout is training noise and a constraint, not an exactly equivalent ensemble for free.
 
 Units are not permanently removed; masks are resampled during training. Stronger Dropout is not always better. Its interaction with small-data SFT and the pretrained distribution needs validation.
 
 ## Preprocessing Is Not the Same as Network Normalization
+
+<!-- path:optional -->
 
 | Operation | Source of statistics | Important qualification |
 | --- | --- | --- |
@@ -101,6 +121,8 @@ Units are not permanently removed; masks are resampled during training. Stronger
 A nondegenerate fixed affine transformation can preserve a one-dimensional distribution's shape, but changes its values, mean, and variance. Calling the distribution unchanged is misleading. Network normalization also uses input-dependent statistics. See [normalization](../core/normalization.en.md) for axes and formulas.
 
 ## Turn the Diagnosis into an Experiment
+
+<!-- path:step -->
 
 Do not apply every remedy at once. Fix a sensible split and metric, then compare baseline, more data only, different regularization only, and more capacity only. Record training and validation performance, computational cost, and variability.
 

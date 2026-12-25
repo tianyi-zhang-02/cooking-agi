@@ -8,6 +8,8 @@
 
 ## 先分清 3 个策略
 
+<!-- path:step -->
+
 | 角色 | 这次用来做什么 | 为什么要分开 |
 | --- | --- | --- |
 | 当前策略 $\pi_\theta$ | 正在求梯度的模型 | 随 optimizer step 改变 |
@@ -23,6 +25,8 @@ $$
 两个模型必须看到相同的 prefix。拿当前模型自由生成的另一个回答来相除，没有这个含义。prompt、工具返回和 padding 也不能不加区分地算成模型动作。
 
 ## GSPO：先把概率变化汇总到回答级别
+
+<!-- path:step -->
 
 [GSPO 论文](https://arxiv.org/html/2507.18071v2)使用长度归一化的序列比值，再做序列级 clipping。一个回答的 token 共享组内 advantage $A$：
 
@@ -83,6 +87,8 @@ assert clipped_surrogate(0.5, -1) == -0.8
 
 ## ASPO：正 advantage 的权重，反过来算
 
+<!-- path:step -->
+
 [ASPO 论文](https://arxiv.org/html/2510.06062v2)（2026-05-15 的 v2 改题为 “When Importance Sampling Misallocates Credit: Asymmetric Ratios for Outcome-Supervised RL”，方法在 §6）讨论的是 token-level 更新：保留按 advantage 方向的 mask，对正 advantage 使用倒数权重，对负 advantage 保留原比值，并约束极端权重。它的动机是让已经涨得很多与仍落后的 token 不再沿用同一种放大方式。
 
 最容易写错的是梯度。令 $\ell=\log p_\theta$，采样概率为 $p_b$。正 advantage 分支写成：
@@ -99,7 +105,11 @@ $\operatorname{sg}$ 是 stop-gradient。若直接写可微的 `1 / ratio`，导�
 
 ### 算一次局部更新
 
-假设采样时概率 0.2，现在是 0.1，$A=1$。普通比值是 0.5；ASPO 正分支的权重是 2。在没有触发 mask 或权重上限的情况下，它们乘在 $\nabla\log p_\theta$ 前的系数分别为 0.5 和 2。
+假设采样时概率 0.2，现在是 0.1，$A=1$。普通比值是 0.5；ASPO 正分支的权重是 2。
+
+<!-- path:result -->
+
+在没有触发 mask 或权重上限的情况下，它们乘在 $\nabla\log p_\theta$ 前的系数分别为 0.5 和 2。
 
 下面只验证 stop-gradient 的局部含义：求导时固定分母，不是每次扰动后都重新计算分母。
 
@@ -125,6 +135,8 @@ assert math.isclose(derivative, 2.0, rel_tol=1e-6)
 没有 mask、dual clipping 和 loss reduction 的这几行，不能叫完整 ASPO 实现。[作者代码](https://github.com/wizard-III/Archer2.0)适合继续对照。论文 v1 的 token-masking 条件把正 advantage 的上界印成了 $1-\epsilon_{high}$；v2 §6 已改为与 PPO 一致的 $1+\epsilon_{high}$。接入训练前仍应核对具体实现，而不是把论文里的句子直接复制成条件判断。
 
 ## 怎么判断哪种改法值得试
+
+<!-- path:optional -->
 
 先记录同一批 rollout 的 reward、长度、比值分布和有效 token 数，再换 loss。尽量保持数据、生成预算、初始化与评估相同。
 

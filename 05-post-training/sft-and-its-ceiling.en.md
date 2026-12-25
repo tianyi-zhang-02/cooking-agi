@@ -6,6 +6,8 @@
 
 ## SFT learns a conditional distribution {#sft-learns-a-conditional-distribution}
 
+<!-- path:step -->
+
 Give a model support conversations that demonstrate citing a return policy and asking for an order number, and it can learn similar behavior. If every example answers immediately and none asks for missing information, it may learn that habit too.
 
 Training on these demonstrations is supervised fine-tuning (SFT). When preparing the data, consider both how many examples it contains and what behavior they teach. The model may apply what it learns to new situations and acquire new knowledge. Testing on unseen tasks tells us how far those improvements extend.
@@ -16,6 +18,8 @@ First follow one conversation through training, then consider what the data can 
 
 ## What it does {#what-it-does}
 
+<!-- path:step -->
+
 Given demonstrations of an input and its target response, training increases the likelihood of that response conditioned on the input. Let $x$ be the input, $y_t$ the target token at position $t$, and $y_{<t}$ the target text before it. The token-level cross-entropy is:
 
 $$\mathcal{L}_{\text{SFT}} = -\sum_{t} \log \pi_\theta(y_t \mid x, y_{<t})$$
@@ -25,6 +29,8 @@ Ordinary offline SFT updates use demonstrations selected in advance, without gen
 SFT is commonly used to learn task formats, follow instructions, imitate expert behavior, or prepare a starting point for reinforcement learning (RL). Task-level tests still determine whether it is sufficient.
 
 ## How one conversation sample actually enters SFT {#how-one-conversation-sample-actually-enters-sft}
+
+<!-- path:step -->
 
 ### 1. Pre-training and SFT: similar equations, different supervision {#1-pre-training-and-sft-similar-equations-different-supervision}
 
@@ -79,6 +85,8 @@ configuration.
 The system still needs a length limit to prevent unbounded generation. Reaching that limit forces a cutoff; learning to stop means assigning the ending token a high probability when the answer is complete.
 
 ## Follow the mask and the shift {#mask-example}
+
+<!-- path:step -->
 
 The user asks “What is 2 + 3?” and the demonstration answers “5.” To make alignment easy to see, represent the whole sequence with six symbols:
 
@@ -144,6 +152,8 @@ If the first sampled token is different, the next prediction sees a different pr
 
 We don’t ask the model to predict “answer:”. Once it reads that token, though, it’s time to predict “Thu”. Ignore the **label** at position 6, but keep the **output**. With teacher forcing, even if the model guesses “Fri”, position 7 still sees “Thu” from the example and uses it to predict “6”.
 
+<!-- path:result -->
+
 Suppose the three target probabilities are 0.5, 0.25 and 0.5 given their respective prefixes. The answer has probability $1/16$ and mean cross-entropy $\ln(16)/3\approx0.924$. Drop the first target and the mean becomes $\ln(8)/2\approx1.040$. Both the sum and the count changed, so the two losses aren’t directly comparable.
 
 Print the first pair of positions that contributes to the loss. Here it should be **6 → 7**. If the training API shifts labels internally and you shift them again, position 6 skips “Thu” and tries to predict “6”.
@@ -178,19 +188,27 @@ Check truncation too: does the example retain an answer, or only its prompt? Was
 
 ## Test cases the demonstrations did not cover {#limit-one-only-whats-in-the-data}
 
+<!-- path:step -->
+
 Training covers routine returns, but evaluation includes cross-border orders and opened products. The model may generalize using prior knowledge and related examples, or apply the wrong rule. Missing coverage does not guarantee failure, but a lower training loss does not establish success.
 
 Hold out different phrasings, combinations, and exceptions. These tests help distinguish learning a task rule from relying on familiar answers.
 
 ## Lower loss, better answers? {#limit-two-cross-entropy-barely-notices-individual-tokens}
 
+<!-- path:step -->
+
 “Refund allowed” and “refund not allowed” differ by one word but have opposite consequences. Cross-entropy does penalize the wrong token, potentially strongly. Ordinary token weighting just does not know which position matters most to the task.
+
+<!-- path:result -->
 
 If the target-token probability falls from 0.9 to 0.1, its negative log-likelihood rises from about 0.105 to 2.303. Averaged over 200 tokens with other terms unchanged, the reported loss rises by only about 0.011. Check the refund decision as well as average loss.
 
 More targeted demonstrations, sample or token weighting, and task-level checks can help. RL is one option, not the only remedy.
 
 ## Did the examples show when to ask a question? {#limit-three-it-forces-an-answer}
+
+<!-- path:step -->
 
 If every demonstration answers confidently, the model gets little practice asking questions, abstaining, or admitting uncertainty. SFT can teach those behaviors: include examples such as “Please provide the order number” or “There is not enough evidence to tell.”
 
@@ -199,6 +217,8 @@ The challenge is matching behavior to available information. Answer when evidenc
 Preference training or RL can compare the costs of different choices, but still depends on suitable rewards. No training method, by itself, guarantees honesty.
 
 ## How do you check whether knowledge was learned? {#a-corollary-when-the-knowledge-in-the-demonstrations-isnt-in-the-model-sft-teaches-tone}
+
+<!-- path:step -->
 
 SFT can store new facts in model parameters, but does not guarantee reliable learning from one occurrence or successful recall under a different question. Fluent expert wording is not a substitute for fact checking.
 
@@ -210,6 +230,8 @@ In a [2024 closed-book QA study](https://arxiv.org/html/2405.05904v3), Gekhman a
 
 ## So when is SFT enough {#so-when-is-sft-enough}
 
+<!-- path:step -->
+
 If these checks already pass, a more elaborate training pipeline may not be necessary:
 
 - **Both format and task quality meet requirements.** For extraction, check field correctness and missing information, not just parsable JSON.
@@ -217,6 +239,8 @@ If these checks already pass, a more elaborate training pipeline may not be nece
 - **The main problem is eliciting an existing capability.** Try a small set of useful demonstrations, then check whether improvements transfer to unseen inputs before reaching for a heavier method.
 
 ## The division of labor between SFT and RL {#the-division-of-labor-between-sft-and-rl}
+
+<!-- path:step -->
 
 Start with the reliable signal you can obtain. If you can provide useful demonstrations, try SFT. If the desired process is hard to write down but attempted outcomes can be evaluated, RL may be useful. A workflow can also alternate the two.
 
@@ -231,6 +255,8 @@ Start with the reliable signal you can obtain. If you can provide useful demonst
 Compare under the same task and evaluation budget. More elaborate training does not automatically produce a better result.
 
 ## When is it worth trying RL? {#rl-readiness}
+
+<!-- path:optional -->
 
 There is no universal “start below loss 0.5” rule. Tokenizers, response lengths, masks, and reductions all change that number. A more useful check is to generate answers from several checkpoints on the same held-out tasks and inspect their failures.
 

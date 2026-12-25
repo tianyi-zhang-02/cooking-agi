@@ -8,6 +8,8 @@ A high-scoring trajectory does not make every action in it good. Actor–Critic 
 
 ## What each network receives
 
+<!-- path:step -->
+
 | Component | Input | Output | Training signal |
 | --- | --- | --- | --- |
 | Actor $\pi_\theta$ | Current state | Action distribution | A detached advantage |
@@ -22,6 +24,8 @@ The networks can share an encoder, but then their losses interact through shared
 </div>
 
 ## From a TD residual to advantage
+
+<!-- path:step -->
 
 The advantage $A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$ measures how much better this action is than the policy's average choice at that state. If the Critic were exactly $V^\pi$, the expected one-step TD residual conditional on $(s_t,a_t)$ would equal $A^\pi(s_t,a_t)$:
 
@@ -40,6 +44,8 @@ $$
 At $\lambda=0$, only one step contributes. At $\lambda=1$, a complete terminated trajectory telescopes to $G_t-V(s_t)$. A truncated rollout retains its bootstrap tail and is not full MC. Intermediate values trade value-estimation error against sampling noise; no $\lambda$ is universally best.
 
 ## Why GAE has these weights
+
+<!-- path:step -->
 
 Sum $n$ discounted residuals. Intermediate value terms cancel, leaving:
 
@@ -68,6 +74,8 @@ The endpoints become intuitive: $\lambda=0$ selects one step; $\lambda=1$ select
 
 ## Calculate a trace, then move the slider
 
+<!-- path:step -->
+
 For $\delta=[1,2,-1]$, $\gamma=0.9$, and $\lambda=0.8$:
 
 $$
@@ -79,6 +87,8 @@ $$
 The residuals are fixed teaching data. Moving the slider does not retrain a Critic; it changes only the estimator.
 
 ## Keep the two masks separate
+
+<!-- path:optional -->
 
 One mask asks **whether the next state has future value**. The other asks **whether later residuals belong to this trajectory**. True termination disables both. External truncation can bootstrap, but the GAE recurrence must not cross a reset into another episode.
 
@@ -115,11 +125,15 @@ Each next_values entry must use that transition's final observation, not a reset
 
 ## How does Critic error reach the Actor?
 
+<!-- path:optional -->
+
 Write $V_\phi(s)=V^\pi(s)+e(s)$. The expected one-step residual becomes:
 
 $$
 \mathbb E[\delta_t\mid s,a]=A^\pi(s,a)+\gamma\mathbb E[e(s')\mid s,a]-e(s).
 $$
+
+<!-- path:result -->
 
 If the current state is overestimated by 2 and the successor of a particular action underestimated by 3 on average, with $\gamma=0.9$, that action's advantage estimate has error $0.9(-3)-2=-4.7$. This may change a single sampled update's direction.
 
@@ -130,6 +144,10 @@ Increasing $\lambda$ reduces dependence on intermediate short-horizon estimates 
 Even on complete on-policy terminated trajectories, $\lambda=1$ gives $\mathbb E[\hat A_t\mid s,a]=A^\pi(s,a)-e(s)$, not necessarily an unbiased advantage estimate. If the Critic was fixed before sampling, however, $-e(s)$ cancels in the expected policy gradient. A baseline can therefore leave the policy-gradient estimate unbiased even when it biases the advantage estimate. Discounted objectives still require the previous chapter's $\gamma^t$ weighting convention.
 
 ## Padding and averaging change the objective too
+
+<!-- path:optional -->
+
+<!-- path:result -->
 
 Suppose trajectory A contributes valid token losses $[1,1,1]$ and B contributes one loss of 9. Token averaging gives 3; averaging each trajectory and then trajectories gives 5. Both are definable, but weight trajectories differently.
 
@@ -143,6 +161,8 @@ Suppose trajectory A contributes valid token losses $[1,1,1]$ and B contributes 
 Centering $[1,2]$ gives $[-0.5,0.5]$. This is a within-batch relative transformation, not the true $Q-V$ of each action. It may help optimization, but it changes the numbers, so do not treat it as a harmless identity transformation.
 
 ## Separate the Actor and Critic updates
+
+<!-- path:step -->
 
 The Actor minimizes $-\log\pi_\theta(a_t\mid s_t)\,\mathrm{stopgrad}(\hat A_t)$. The Critic often fits $\mathrm{stopgrad}(\hat A_t+V_{\rm old}(s_t))$. Fix this target before optimization rather than letting it drift with the value being trained.
 

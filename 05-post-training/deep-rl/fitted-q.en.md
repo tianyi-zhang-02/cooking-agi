@@ -8,6 +8,8 @@ The [Bellman chapter](mdp-bellman.en.md) established convergence for exact tabul
 
 ## Fitted Q-iteration makes labels, then fits them
 
+<!-- path:step -->
+
 Fix transitions $\mathcal D=\{(s_i,a_i,r_i,s'_i,d_i)\}$, where $d_i$ means true termination. At each iteration, construct labels with the previous function:
 
 $$
@@ -24,6 +26,8 @@ This is fitted Q-iteration (FQI). Labels remain fixed within a regression round 
 
 ## The extra operation is a projection
 
+<!-- path:step -->
+
 Temporarily ignore finite-sample and optimization errors. Write regression as a projection $\Pi_\mu$, where $\mu$ is the fitting distribution:
 
 $$
@@ -35,6 +39,8 @@ The Bellman operator $\mathcal T$ is a $\gamma$-contraction in the maximum norm 
 With a nonconvex neural function class, projection may also be nonunique and optimization may miss its optimum. Even the ideal linear-projection properties no longer apply automatically. This does not mean all function approximation diverges: specific function classes, distributions, and algorithms can still admit convergence guarantees, such as [LSTD](ope-estimators.en.md) with linear features.
 
 ## A two-state counterexample
+
+<!-- path:step -->
 
 Consider a value-iteration counterexample that follows Tsitsiklis and Van Roy's classic construction (with $\varepsilon=0$; Example 11.1 in §11.2 of [Sutton & Barto, 2nd edition](http://incompleteideas.net/book/the-book-2nd.html) also covers it): both states transition deterministically to state 2, all rewards are zero, and $\gamma=0.9$. There is one action per state, so Q and V are equivalent and the true values are both zero.
 
@@ -54,6 +60,8 @@ Starting at $\theta_0=1$, multiplying by 1.08 each round moves away from zero. T
 | 1 | 1.08 | [1.08, 2.16] |
 | 2 | 1.1664 | [1.1664, 2.3328] |
 
+<!-- path:result -->
+
 In the first regression, mean squared error against **the same old labels** falls from 0.34 to 0.324. The inner fit really improves. But labels change next round, so this is not progress toward the true value function.
 
 The fixed uniform fitting distribution is not this Markov process's stationary distribution, which concentrates on state 2. This example does not show that all on-policy TD diverges. It refutes unconditional inheritance of tabular convergence for arbitrary sampling distributions and projections.
@@ -69,11 +77,15 @@ The general recurrence is $\theta_{k+1}=1.2\gamma\theta_k$. At $\gamma=0.5$, the
 
 ## Gradient descent on which objective?
 
+<!-- path:step -->
+
 FQI may use gradient descent to fit each fixed set of labels. Q-learning's semi-gradient is also the gradient against its current fixed target. The outer targets change with Q, however: **neither is full gradient descent on one permanently fixed overall Bellman residual.**
 
 Differentiating $\mathbb E[(Q-\mathcal TQ)^2]$ fully introduces estimation of products of conditional expectations under stochastic transitions. Reusing one next-state sample for both terms is generally insufficient. This double-sampling issue is different from Double DQN's separation of action selection and evaluation.
 
 ## Why can one next-state sample miss the full gradient?
+
+<!-- path:optional -->
 
 Set aside the RL notation. Let $Y_\theta$ be a random target and $c_\theta$ the current prediction. The intended squared residual against the expected target is:
 
@@ -94,6 +106,8 @@ A full Bellman-residual gradient contains a product involving conditional expect
 
 ## Which error decreased when the loss fell?
 
+<!-- path:step -->
+
 | Error | Question | Diagnostic |
 | --- | --- | --- |
 | Optimization | Did the network fit this round’s fixed targets? | Freeze a tiny batch and its targets |
@@ -103,6 +117,8 @@ A full Bellman-residual gradient contains a product involving conditional expect
 A larger model mainly changes representation capacity, not missing data. More gradient steps mainly improve the current regression, not necessarily the outer iteration. The two-state example diverges even with exact inner fitting, separating these concerns.
 
 ## Each stabilization component addresses one problem
+
+<!-- path:optional -->
 
 | Component | Main issue it addresses | What it does not guarantee |
 | --- | --- | --- |

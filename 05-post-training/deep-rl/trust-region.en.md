@@ -10,6 +10,8 @@ Read [policy gradients](policy-gradients.en.md) and [GAE](actor-critic-gae.en.md
 
 ## Why old data is useful locally
 
+<!-- path:step -->
+
 Freeze states and actions collected by the old policy and define a surrogate objective:
 
 $$
@@ -22,6 +24,8 @@ Here $d_{\rm old}$ is the normalized discounted state-visitation distribution; a
 The ratio corrects **action probabilities at a given state**. It does not transform old states into those visited by the new policy. Support is also necessary: dividing by a zero old probability cannot recover an action the behavior policy never sampled.
 
 ## Measure policy change rather than parameter distance
+
+<!-- path:step -->
 
 Consider average KL from the old policy to the new one:
 
@@ -42,6 +46,8 @@ $F$ is the Fisher information matrix. Parameter directions that strongly change 
 
 ## Solve for direction and scale together
 
+<!-- path:step -->
+
 Let $g=\nabla L(\theta_{\rm old})$ and solve the local approximation:
 
 $$
@@ -59,6 +65,8 @@ This is the natural-gradient direction scaled by a KL budget. Implementations av
 
 ## Work through a coin policy
 
+<!-- path:step -->
+
 Action 1 earns 1 and action 0 earns 0, with $p=\pi(1)=\sigma(\theta)$. Start at $\theta=0$:
 
 | Quantity | Value | Reason |
@@ -69,6 +77,8 @@ Action 1 earns 1 and action 0 earns 0, with $p=\pi(1)=\sigma(\theta)$. Start at 
 | KL budget $\delta$ | 0.01 | Chosen for this example |
 | Proposed step $\Delta$ | 0.28284 | In one dimension the general form is $\sqrt{2\delta F/g^2}\cdot g/F$; here $g=F$, so it reduces to $\sqrt{2\delta/F}$ |
 | Updated $p$ | 0.57024 | $\sigma(0.28284)$ |
+
+<!-- path:result -->
 
 The exact Bernoulli KL is approximately 0.009967. It is close to 0.01 here, but a local quadratic approximation does not guarantee every step satisfies the exact KL budget.
 
@@ -83,6 +93,8 @@ The new probability is about 0.8808, apparently a larger improvement, but the ex
 
 ## TRPO and PPO offer different controls
 
+<!-- path:step -->
+
 TRPO uses the local objective and KL constraint to propose an update, then backtracks to check sampled improvement and measured KL. The practical algorithm uses average KL, finite data, and approximate solves; its theoretical monotonic-improvement result is not a guarantee for every training update.
 
 PPO-Clip instead uses a cheaper first-order objective. Write the probability ratio as $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$, avoiding $r_t$, which denotes immediate reward in these notes:
@@ -95,6 +107,8 @@ $$
 It stops rewarding large ratio changes in certain directions. **It does not hard-constrain every probability ratio to the clipping interval**, nor impose a strict KL bound. Shared parameters, other samples, and other losses can still move ratios farther. Monitor KL, clip fraction, entropy, and actual task performance. See the [PPO clipping visualization](../rlhf/ppo-clipping.en.md).
 
 ## Calculate all four PPO cases
+
+<!-- path:step -->
 
 Take $\epsilon=0.2$. The table shows the per-sample objective to maximize; negate it for gradient descent.
 
@@ -109,6 +123,8 @@ A ratio outside the interval does not always give zero gradient. Clipping remove
 
 ## Why track KL and data freshness?
 
+<!-- path:optional -->
+
 Under old-policy sampling, the mean of $\log\pi_{\rm old}(a\mid s)-\log\pi_\theta(a\mid s)$ estimates the KL defined above, $D_{\rm KL}(\pi_{\rm old}\,\|\,\pi_\theta)$. Its expectation is nonnegative, but a finite-sample estimate can be negative. Distinguish it from exact enumeration over actions.
 
 Clip fraction is the share of ratios outside the interval. It is neither the share of samples with zero gradient nor a measure of policy distance. Read it alongside KL, entropy, and actual return.
@@ -116,6 +132,8 @@ Clip fraction is the share of ratios outside the interval. It is neither the sha
 More epochs reuse costly data but move the policy farther from its collection version. Measured-KL early stopping and fewer updates are practical controls, not strict guarantees. Asynchronous sampling also needs policy-version tracking: older-policy trajectories are not fresh data from the current rollout batch.
 
 ## Implementation checks before tuning
+
+<!-- path:optional -->
 
 - Freeze old log-probabilities throughout updates on a collected batch; do not redefine them after each optimizer step.
 - Detach advantages from Actor gradients; compute ratios by exponentiating log-probability differences.

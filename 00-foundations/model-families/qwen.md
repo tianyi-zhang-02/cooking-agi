@@ -17,6 +17,8 @@
 
 ## 一句话定位
 
+<!-- path:step -->
+
 规模、稀疏和推理预算这三样，Qwen 都给了可以对照的版本，所以适合用来练习把它们分开算。
 
 这里的模式切换主要指初版 Qwen3 的 hybrid checkpoints。家族名不能代替型号：例如 [Qwen3-235B-A22B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507) 只支持 non-thinking，而 [Thinking-2507](https://huggingface.co/Qwen/Qwen3-235B-A22B-Thinking-2507) 只支持 thinking。这是两份不同权重，不是同一个 checkpoint 的两种请求设置。
@@ -50,6 +52,8 @@
 
 ## 先把三种“省计算”分开
 
+<!-- path:step -->
+
 <figure class="worked-update" id="qwen-compute-choices" lang="zh-CN">
   <figcaption>三个选择，不是三个先后执行的步骤</figcaption>
   <ol>
@@ -67,11 +71,15 @@
 
 ## 真正值得抓住的三件事
 
+<!-- path:step -->
+
 1. **不同版本面向不同任务，不只是参数量不同。** 小 dense 模型适合低成本部署，大 MoE 提高容量，thinking mode 把额外计算留给复杂问题。
 2. **初版 hybrid checkpoints 可以切换 thinking。** 这是具体 checkpoint 的接口，不是整个家族的永久承诺；评价时必须分别报告质量、长度与延迟。
 3. **大模型也可以帮助训练小模型。** 通过蒸馏，小模型能学习大模型的输出和推理过程，不必完全独立地学习这些能力。
 
 ## 取舍表
+
+<!-- path:step -->
 
 | 选择 | 得到什么 | 付出什么 |
 | --- | --- | --- |
@@ -81,6 +89,8 @@
 | 家族内蒸馏 | 小模型继承大模型部分能力 | 监督的覆盖范围与偏差受 teacher 和蒸馏数据影响，并非学生性能有固定上限 |
 
 ## 后训练不是所有型号都走同一条线
+
+<!-- path:step -->
 
 [Qwen3 报告 §4](https://arxiv.org/html/2505.09388v1#S4)把大模型路线分成四步：long-CoT cold start、reasoning RL、thinking mode fusion、general RL。小模型使用 strong-to-weak distillation，不能把它简单写成所有模型的“第五步”。
 
@@ -92,6 +102,8 @@
 
 ## Qwen3.5：线性状态与完整历史各负责什么？
 
+<!-- path:optional -->
+
 以 [Qwen3.5-397B-A17B 的官方配置](https://huggingface.co/Qwen/Qwen3.5-397B-A17B)为例：每组 3 层 Gated DeltaNet 后接 1 层 Gated Attention，另有视觉编码器；MoE 使用 512 个 routed experts，每 token 激活 10 个，加 1 个 shared expert。这些数字属于这个型号，不要套到所有 Qwen3.5。[配置文件](https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/main/config.json)把语言模型放在 `text_config` 下；完整注意力的 Q/KV heads 与 DeltaNet 的 linear heads 也是不同字段，不能用一个顶层 head 数替代。
 
 它支持通过 `enable_thinking` 关闭 thinking，但不应沿用初版的斜杠软指令。自托管示例用 `chat_template_kwargs` 包裹该参数，官方托管示例则直接传参数；“兼容同一种 API”不保证额外字段的嵌套位置一致。
@@ -101,6 +113,8 @@
 “按 key 修正记忆”同样不等于毫无干扰地删掉一条记录。两个 key 很接近时，改动一个方向可能影响另一个方向。[Gated DeltaNet 的推导与数值例子](../deep-dives/gated-deltanet.md)解释了这个限制，也区分了训练参数与 forward 里的快速状态。
 
 ## 2026 更新：Qwen3.8 不是一种统一结构
+
+<!-- path:optional -->
 
 Qwen3.5 和 3.8 之间还有 Qwen3.6：据 [Qwen 的 GitHub 发布记录](https://github.com/QwenLM/Qwen3.8)，MoE 的 Qwen3.6-35B-A3B 发布于 2026-04-16，dense 的 Qwen3.6-27B 发布于 2026-04-22，两者都沿用 3:1 的 DeltaNet / attention 布局并带视觉编码器。
 
@@ -147,7 +161,11 @@ assert decode_fraction == 1 / 16
 assert abs(prefill_fraction - 0.121092) < 1e-6
 ```
 
-在这个理想化的 token-budget 算例里，整段比例约为 0.121092（12.11%），不是 6.25%。它忽略 micro-block 对齐、实际选块、indexer 和 kernel 实现，因此不是对 QSA 实际执行量的测量。无论哪个比例，都不是整模型加速比：MoE、状态更新和其他计算仍在。
+<!-- path:result -->
+
+在这个理想化的 token-budget 算例里，整段比例约为 0.121092（12.11%），不是 6.25%。
+
+它忽略 micro-block 对齐、实际选块、indexer 和 kernel 实现，因此不是对 QSA 实际执行量的测量。无论哪个比例，都不是整模型加速比：MoE、状态更新和其他计算仍在。
 
 同样，其深度门控不能直接写成 [Block AttnRes](../deep-dives/attention-residuals.md)，n-gram 方案不能只因用了 hash 就等同于 [Engram](../deep-dives/engram.md)。相似动机不意味着同一实现。
 
@@ -158,6 +176,8 @@ assert abs(prefill_fraction - 0.121092) < 1e-6
 更实用的比较是固定一个自己的任务集，同时记录成功率、失败类别、总生成 token、工具调用和延迟。公开架构能帮助预测成本在哪，却不能代替这个测量。本页没有重跑上述型号的性能实验，也不把模型卡当作公开了全部训练数据和 recipe。
 
 ## 我会怎样使用这个家族
+
+<!-- path:step -->
 
 如果研究问题包含**动态计算预算**，Qwen 是很好的对象：同一个任务可以比较 dense / MoE；对确实支持双模式的 checkpoint，还能固定权重比较 thinking / non-thinking。关键是别只报最终准确率；至少同时记录生成 token、延迟、激活参数与失败类型。
 

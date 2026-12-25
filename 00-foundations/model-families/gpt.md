@@ -10,6 +10,8 @@
 
 ## 先把四种“学习”放在一起
 
+<!-- path:step -->
+
 | 做法 | 数据长什么样 | 会更新参数吗？ | 最容易混淆的地方 |
 | --- | --- | --- | --- |
 | 预训练（pretraining） | 连续文本，前面的 token 预测后面的 token | 会 | 会续写不等于会按要求回答 |
@@ -20,6 +22,8 @@
 给自己做一个简单检查：**这一步有没有 backward 和 optimizer step？** 没有的话，先别说模型权重“又学了一遍”。上下文里的激活和 KV cache 会变化，但它们不等于参数。
 
 ## GPT-1：先读文本，再适应具体任务
+
+<!-- path:step -->
 
 GPT 训练时一次读入整句话，怎么防止它看见未来？靠因果掩码（causal mask）。比如输入 A B C，B 位置要预测 C，只能看 A、B。BERT 做掩码预测时则不同：遮住 B，左右两边的 A、C 都能用。
 
@@ -39,6 +43,8 @@ $$
 
 ## GPT-2：任务也可以藏在文本里
 
+<!-- path:step -->
+
 GPT-2 在 WebText 上训练语言模型，考察不做任务专属微调时，能否通过合适的输入完成不同任务。不是为每个任务接一个分类头，也不是轮流优化一套显式的任务 loss。[GPT-2 报告 §2](https://cdn.openai.com/better-language-models/language-models.pdf)
 
 想想同一句话：
@@ -50,6 +56,8 @@ GPT-2 在 WebText 上训练语言模型，考察不做任务专属微调时，�
 这不意味着预训练文本就是一份干净的 instruction dataset。网页里也有错误、引用、互相矛盾的立场。学会它们的分布，和知道什么时候该采用哪一种回答，是两回事。
 
 ## GPT-3：示范放在上下文里，权重不动
+
+<!-- path:step -->
 
 GPT-3 的 few-shot 评估把任务说明与示例放入上下文，不在评估任务上更新梯度。few-shot 指少量示范，不是固定等于某个数量。[GPT-3 论文](https://arxiv.org/abs/2005.14165)
 
@@ -71,6 +79,8 @@ GPT-3 的 few-shot 评估把任务说明与示例放入上下文，不在评估�
 
 ## InstructGPT：会续写之后，还得学会怎样回答
 
+<!-- path:step -->
+
 InstructGPT 用示范做 SFT，用比较数据训练 reward model，再用 PPO 调整策略。它基于 GPT-3；不要把 InstructGPT、最初的 ChatGPT 和后续所有 GPT 的训练流程画成同一张已知配方。[InstructGPT 论文](https://arxiv.org/abs/2203.02155)
 
 ```mermaid
@@ -90,6 +100,8 @@ flowchart TD
 reference 是比较策略分布的基准，不是一条“参考答案”；reward model 也不是估计后续回报的 critic。四个角色的具体计算见 [RLHF 的模型分工](../../05-post-training/rlhf/README.md)。
 
 ## gpt-oss：公开结构里，哪些细节值得动手算？
+
+<!-- path:optional -->
 
 2025 年发布的 gpt-oss 是公开权重的文本 MoE 模型。模型卡说明了 GQA、交替的局部 / 全局 attention，以及每头可学习的 softmax sink。这些是它自己的公开设计，不能据此反推 GPT-4 或 GPT-5。[模型卡 §2](https://deploymentsafety.openai.com/gpt-oss)
 
@@ -161,7 +173,11 @@ assert math.isclose(output, 4.0)
 
 ### 多答对几题，值不值多出的等待？
 
-用自拟的 4 道题说明：A 答对前 3 道，用时 `[1, 1, 1, 1]` 秒；B 全答对，用时 `[2, 3, 2, 3]` 秒。B 多解决 1 题，总耗时多 6 秒；逐题成功率升高，但按总用时算，每秒答对的题数从 `3/4` 降到 `4/10`。这两个判断并不矛盾。
+用自拟的 4 道题说明：A 答对前 3 道，用时 `[1, 1, 1, 1]` 秒；B 全答对，用时 `[2, 3, 2, 3]` 秒。
+
+<!-- path:result -->
+
+B 多解决 1 题，总耗时多 6 秒；逐题成功率升高，但按总用时算，每秒答对的题数从 `3/4` 降到 `4/10`。这两个判断并不矛盾。
 
 ```python
 import math
@@ -188,6 +204,8 @@ assert compare_runs(baseline, candidate) == (1, 0, 6)
 如果任务必须极少出错，增加等待可能值得；如果是交互里的简单分类，未必需要高 effort。决策取决于任务，而不是默认最长回答最好。协议与统计检查见 [Benchmark 评估](../../07-evaluation/benchmark-protocols.md)。
 
 ## GPT-4 到 GPT-6：架构与训练细节仍未公开
+
+<!-- path:optional -->
 
 GPT-4 和 GPT-5 都没有公开完整的模型架构和训练细节。GPT-4 的技术报告明确省略了参数量、训练算力和数据集构建等信息；GPT-5 的 system card 介绍了系统组成、能力评估与安全测试，但没有给出完整的架构和训练配置。[GPT-4 技术报告](https://arxiv.org/abs/2303.08774)、[GPT-5 system card](https://openai.com/index/gpt-5-system-card/)
 

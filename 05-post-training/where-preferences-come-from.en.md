@@ -6,17 +6,23 @@
 
 ## Preference data provides relative order {#preference-data-provides-relative-order}
 
+<!-- path:step -->
+
 A user asks how to fix an error. Response A gives a working fix; B gives a lengthy explanation without resolving it. Choosing A records a preference between these two answers to this prompt.
 
 That choice does not give A an objective quality score or establish what a different user would prefer. A reward model (RM) learns patterns across many comparisons and uses them to score new answers. The way those comparisons were collected shapes what the score means.
 
 ## Why comparisons instead of scores {#why-comparisons-instead-of-scores}
 
+<!-- path:step -->
+
 Two annotators may mean different things by a score of 8 out of 10. Asking them to compare answers to the same prompt against a stated criterion can make their judgments easier to align. A common record contains a prompt $x$, the preferred response $y_w$, and the response not selected, $y_l$.
 
 Pairwise comparisons are not automatically reliable. Both answers may be poor, each may have different strengths, or annotators may have different priorities. Rather than forcing a winner, it can help to record ties, mark both answers as unacceptable, and retain reasons for disagreement.
 
 ## Bradley-Terry: turning comparisons into a score {#bradley-terry-turning-comparisons-into-a-score}
+
+<!-- path:step -->
 
 Learning a scoring function from pairwise comparisons requires a relationship between **scalar scores** and **preference order**. Bradley–Terry uses the difference between two scores to model the probability that one response is preferred:
 
@@ -38,6 +44,8 @@ With three or four responses per prompt, further choices arise: weight prompts o
 
 ## Score offsets and scale {#a-consequence-the-reward-model-learns-order-not-scale}
 
+<!-- path:step -->
+
 Suppose rewards for A and B are 2 and 1. Bradley–Terry gives A a preference probability of $\sigma(1)\approx0.731$. Adding 10 to both rewards gives 12 and 11 without changing the probability.
 
 Multiplying both by 2 is different: the gap becomes 2 and the probability becomes $\sigma(2)\approx0.881$. **Adding the same constant leaves the probability unchanged; scaling generally does not.** Depending only on differences does not make the scale arbitrary.
@@ -47,6 +55,8 @@ Multiplying both by 2 is different: the gap becomes 2 and the probability become
 Scores still are not universal units of utility shared across reward models. In reinforcement learning (RL), reward scale can affect advantages—how much better a response is than a baseline—along with gradients and the balance between the reward term and a Kullback–Leibler (KL) divergence penalty. That penalty discourages deviation from a reference policy. Advantage standardization can cancel some effects of rescaling, so whether to normalize depends on the objective and implementation.
 
 ## Stronger preferences: a weight or a larger margin? {#preference-strength-margin}
+
+<!-- path:optional -->
 
 Choosing A can mean that it is slightly better or substantially better. If annotations preserve that strength, how can the loss use it? [Llama 2 (2023, v2 §3.2.2 and Appendix A.3.3)](https://arxiv.org/html/2307.09288v2) maps discrete preference-strength categories to margins; it does not simply subtract separate 1–5 ratings for the two responses.
 
@@ -76,6 +86,8 @@ First check what the annotation means. “A is much better” expresses preferen
 
 ## Four traps in preference data {#four-traps-in-preference-data}
 
+<!-- path:step -->
+
 Start with a small sample and four concrete checks:
 
 | Check | How to test it | What to distinguish |
@@ -89,6 +101,8 @@ Inter-annotator agreement is not a universal upper bound on reward-model accurac
 
 ## Reward models can become stale {#the-one-people-miss-reward-models-expire}
 
+<!-- path:step -->
+
 A reward model may have seen only outputs from an older policy. Updating the policy—the model that generates answers—can change the kinds of responses it produces. An RM that still performs well on its old validation set can misjudge these new outputs.
 
 For example, detailed explanations may have been useful in the old data, while the new policy learns to repeat itself for a higher score. Reward increases without helping the user. Inspect current-policy samples rather than relying only on the old validation set.
@@ -96,6 +110,8 @@ For example, detailed explanations may have been useful in the old data, while t
 A KL penalty discourages drift from a reference policy; it does not guarantee that the RM can still judge new answers reliably. Independent human review, task checks, and evaluation on new outputs are still needed.
 
 ## Labels and scores can also come from models {#ai-feedback-and-rubrics}
+
+<!-- path:optional -->
 
 So far, people have supplied the comparisons and a scalar output head has produced the scores. Either part can be replaced. The question is what each replacement changes, and what still needs checking.
 

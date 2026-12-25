@@ -8,6 +8,8 @@ Discrete actions can be enumerated; steering angles cannot. DDPG learns an addit
 
 ## The Actor outputs coordinates, not a category
 
+<!-- path:step -->
+
 The Critic maps $(s,a)$ to scalar Q. The Actor maps $s$ to a bounded continuous action. Its objective encourages actions the Critic values:
 
 $$
@@ -21,6 +23,8 @@ This is the practical replay-state update. Writing it as a gradient does not eli
 For $Q(s,a)=-(a-0.7)^2$ and current action 0.2, the slope is $-2(0.2-0.7)=1$, pushing toward 0.7. If that high value is a Critic approximation error, the Actor still moves toward it, exploiting the error.
 
 ## One DDPG update
+
+<!-- path:step -->
 
 Sample replay data and form $y=r+\gamma(1-d)Q_{\bar\phi}(s',\mu_{\bar\theta}(s'))$, where $d$ denotes true termination only. Fit the current Critic to this target. Then update the Actor with $-Q_\phi(s,\mu_\theta(s))$ and slowly synchronize target parameters.
 
@@ -36,6 +40,8 @@ Behavior collection adds noise to deterministic actions. This exploration noise 
 Replay stores the executed action, including exploration noise and boundary clipping. An external time-limit truncation, unlike task termination, still bootstraps from the final pre-reset $s'$, not the new reset state. This boundary applies to both DDPG and TD3.
 
 ## Why TD3 combines 3 changes
+
+<!-- path:step -->
 
 | Change | Mechanism | Main issue addressed |
 | --- | --- | --- |
@@ -55,6 +61,8 @@ Here $d$ denotes true termination, $\epsilon\sim\mathcal N(0,\sigma^2I)$ is smoo
 
 ## Follow the Actor gradient back to parameters
 
+<!-- path:step -->
+
 Keep $Q(a)=-(a-0.7)^2$ and let the Actor output $a=\tanh\theta$. At $a=0.2$:
 
 $$
@@ -68,6 +76,8 @@ Freezing Critic parameters does not mean freezing Q as a function of the action.
 
 ## Can the minimum of two Q estimates be too conservative?
 
+<!-- path:optional -->
+
 Yes. Give two estimates of the same true zero-valued action independent, equally likely ±1 errors. The four minima are $[-1,-1,-1,1]$, averaging −0.5. Suppressing optimism can introduce pessimism. Real Critics have correlated errors, but the example disproves the intuition that the smaller estimate must be more accurate.
 
 For smoothing, consider a quadratic peak $Q(a)=-(a-a^*)^2$ and zero-mean noise with variance $\sigma^2$, temporarily ignoring boundary clipping:
@@ -79,6 +89,8 @@ $$
 Smoothing evaluates a neighborhood, not just a point. For a peak $Q(a)=-k(a-a^*)^2$, smoothing subtracts $k\sigma^2$: the sharper the peak (larger $k$), the larger the penalty, so narrow spikes are less able to dominate the target. Neural-network peaks can have more complex shapes; noise truncation and action clipping change the distribution. Interpret noise relative to action range rather than copying a scale between environments.
 
 ## Can you take the max over continuous actions without training an actor?
+
+<!-- path:optional -->
 
 DDPG's Actor is essentially an "approximate argmax function": in each state it finds a high-scoring action on the Critic's behalf. For the $\max_{a'}Q(s',a')$ in a Q-learning target, there are two other options that train no separate network.
 
@@ -115,6 +127,8 @@ The example illustrates mechanisms, not performance: none of the methods automat
 
 ## Trace one update round
 
+<!-- path:step -->
+
 Make the update switches explicit. For illustration, update the Actor once every 2 Critic steps:
 
 | Branch | Networks used | Gradient destination | Timing |
@@ -125,6 +139,8 @@ Make the update switches explicit. For illustration, update the Actor once every
 | Slow synchronization | Current parameters → target parameters | Not an optimizer gradient | Usually with delayed Actor updates |
 
 Initialize each target network by copying its current network's parameters. A common synchronization convention is $\bar\phi\leftarrow(1-\tau)\bar\phi+\tau\phi$, with the same update for the target Actor. Other code uses $\rho$ for the old-parameter weight, equal to $1-\tau$. A coefficient close to 1 therefore does not necessarily mean fast synchronization.
+
+<!-- path:result -->
 
 Work a target by hand: $r=1,\gamma=0.9$, and the same smoothed next action receives target-Q estimates 4 and 6. A nonterminal target is $y=1+0.9\times4=4.6$; a terminal target is 1. If current Q estimates are 3 and 5, squared errors against the frozen target are 2.56 and 0.16. No Actor update has happened yet.
 

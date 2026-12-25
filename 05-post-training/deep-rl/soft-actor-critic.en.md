@@ -8,6 +8,8 @@ A deterministic Actor can commit too early to one route. SAC does more than add 
 
 ## What entropy encourages
 
+<!-- path:step -->
+
 A maximum-entropy objective is commonly written as:
 
 $$
@@ -23,6 +25,8 @@ Continuous actions use differential entropy. It can be negative and depends on c
 
 ## Why does softmax emerge from the entropy objective?
 
+<!-- path:step -->
+
 Fix a state and action values $Q_a$, and optimize a discrete distribution $p$. Set $Z=\sum_a\exp(Q_a/\alpha)$ and $p^*_a=\exp(Q_a/\alpha)/Z$. Then:
 
 $$
@@ -32,17 +36,23 @@ $$
 
 Nonnegative KL makes $p=p^*$ optimal. Softmax is the solution to the entropy-regularized problem, not an arbitrary insertion. The corresponding soft value is $\alpha\log\sum_a\exp(Q_a/\alpha)$.
 
+<!-- path:result -->
+
 For Q values $[0,1]$ and $\alpha=0.5$, the better action has probability about 0.8808, expected Q is about 0.8808, entropy is about 0.3653, and soft value is about 1.0635. Exceeding the maximum Q of 1 reflects the entropy bonus, not an action with reward above 1.
 
 With continuous actions, the sum becomes an integral and normalization may be intractable. SAC uses a parameterized policy for approximate improvement rather than enumerating continuous actions in a giant softmax.
 
 ## Check automatic temperature with its update direction
 
+<!-- path:optional -->
+
 For an average entropy floor $H_{\rm target}$, hold the policy fixed and consider minimizing $L_\alpha=\alpha(H-H_{\rm target})$ over $\alpha\ge0$. Below-target entropy gives a negative derivative, increasing $\alpha$ and the incentive for randomness. Above-target entropy does the opposite. This constrains the average, not every state's entropy to the same value.
 
 Let $\eta=\log\alpha$, estimate entropy with $\hat H=-\log\pi(a\mid s)$, and set $g=\operatorname{stopgrad}(\hat H-H_{\rm target})$. Direct substitution gives $L_\eta=e^\eta g$ with gradient $\alpha g$; the common surrogate $\tilde L_\eta=\eta g$ instead has gradient $g$. The directions agree, but these are different losses with different gradient scales. Continuous differential-entropy targets may be negative: $\hat H=-2,H_{\rm target}=-1$ still means insufficient entropy, so either descent update raises the temperature.
 
 ## The common twin-Q formulation
+
+<!-- path:step -->
 
 We use the common SAC variant without a separate V-network; the original paper's network arrangement differs. Sample the next action from the current stochastic policy and use slowly updated target Q parameters, with $d$ denoting true termination:
 
@@ -62,6 +72,8 @@ $$
 The first term discourages premature concentration; the second favors valuable actions. States here come from replay: this is the practical policy-improvement objective, not an exact gradient of the opening $J(\pi)$ under true state visitation. Multiplying every reward by 100 without changing $\alpha$ also changes the two terms' balance.
 
 ## Reparameterization and the missing tanh correction
+
+<!-- path:step -->
 
 Reparameterization writes a random action as fixed noise passed through a differentiable transform. Trace the data flow before the change of variables:
 
@@ -90,11 +102,15 @@ At $u=0$, it is zero. For large $u$, directly computing $1-\tanh^2u$ can round t
 
 ## Check 3 updates with one transition
 
+<!-- path:step -->
+
 Let $r=1,\gamma=0.9,\alpha=0.2$, sampled next-action log-probability be -0.7, and the smaller target Q be 4. For a nonterminal transition:
 
 $$
 y=1+0.9\left[4-0.2(-0.7)\right]=4.726.
 $$
+
+<!-- path:result -->
 
 The extra 0.126 comes from the soft-value definition, not additional task reward. It also does not show SAC outperforming TD3.
 
@@ -110,6 +126,8 @@ The policy-gradient chapter's update, which multiplies $\nabla\log\pi$ by a retu
 
 ## Automatic temperature still involves choices
 
+<!-- path:optional -->
+
 Automatic $\alpha$ tuning aims for a specified target entropy. You still choose that target, action scale, and reward scale, and must check update signs. Inspecting $\alpha$, log probabilities, action saturation, and Critic magnitudes often reveals more than one return curve.
 
 | Choice | Benefit | Cost |
@@ -119,6 +137,8 @@ Automatic $\alpha$ tuning aims for a specified target entropy. You still choose 
 | Minimum of twin Critics | Reduces some overestimation | Can also be pessimistically biased |
 
 ## Where it fits, and where it does not
+
+<!-- path:optional -->
 
 SAC is often useful for continuous control with reusable data. It is not a universal RL upgrade. Huge discrete token spaces need different designs, entropy need not solve sparse-reward exploration, and real systems may prohibit random experimentation.
 

@@ -16,6 +16,8 @@ This page compares the methods. For worked calculations, continue with:
 
 ## Four parameter-adaptation mechanisms {#four-parameter-adaptation-mechanisms}
 
+<!-- path:step -->
+
 ### Full fine-tuning: every model weight may move {#full-fine-tuning-every-model-weight-may-move}
 
 Full-parameter fine-tuning computes gradients for all parameters:
@@ -106,6 +108,8 @@ Soft prompts pass through the frozen model like ordinary input embeddings, produ
 
 ## Guaranteeing valid classification output {#guaranteeing-valid-classification-output}
 
+<!-- path:step -->
+
 Even when the correct label becomes more likely, the model may add an explanation or use a category name the application does not recognize. A soft prompt **cannot guarantee the required output format**. Label scoring, constrained decoding, and classification heads offer ways to restrict the output.
 
 ### Score a fixed label set {#score-a-fixed-label-set}
@@ -125,6 +129,8 @@ $$
 =\sum_j\log P(c_j\mid P,x,c_{<j})
 +\log P(\mathrm{EOS}\mid P,x,c).
 $$
+
+<!-- path:result -->
 
 Suppose the labels are `a` and `a b`. The first token is always `a`. Next the model stops with probability 0.1 or produces `b` with probability 0.9, then always stops. Scoring prefixes favors `a` by 1 to 0.9. Scoring complete answers favors `a b` by 0.9 to 0.1.
 
@@ -194,6 +200,8 @@ For a fixed classification-only task, this is often more direct than free-form g
 
 ## Distillation: supervision comes from a Teacher {#distillation-supervision-comes-from-a-teacher}
 
+<!-- path:step -->
+
 Knowledge distillation trains a student model using a teacher's outputs or distributions. The teacher is usually more capable or expensive to run; the student is the model we want to train and deploy. Distillation specifies where supervision comes from, not which student parameters may change.
 
 Three forms are common:
@@ -212,6 +220,8 @@ For worked examples and the details of temperature and top-k, see [distillation]
 The student can use full fine-tuning, LoRA, or another parameter-adaptation method. The teacher usually stays frozen and supplies supervision; the student updates from that signal.
 
 ## Choosing a method {#choosing-a-method}
+
+<!-- path:step -->
 
 | Goal | Natural starting point | Why |
 | --- | --- | --- |

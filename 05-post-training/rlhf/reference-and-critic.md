@@ -8,7 +8,9 @@
 
 这一篇用典型的 PPO-style RLHF 作例子，不把它当成所有后训练方法必须照搬的模板。想先算一遍，可以直接看[两种回答的小例子](#kl-example)。
 
-## 1. 先分清五个角色，不要急着数模型
+## 先分清五个角色，不要急着数模型 {#1}
+
+<!-- path:step -->
 
 | 角色 | 它回答什么 | 典型 PPO-style RLHF 中怎样更新 |
 | --- | --- | --- |
@@ -24,7 +26,9 @@
 
 <span id="reference"></span>
 
-## 2. Reference KL：给高奖励加一个“偏离代价”
+## Reference KL：给高奖励加一个“偏离代价” {#2-reference-kl}
+
+<!-- path:step -->
 
 固定 prompt $x$，让 $y$ 表示完整回答。一个常见目标是：
 
@@ -54,7 +58,9 @@ $$
 
 想看训练代码里常见的 $k_1$、$k_2$、$k_3$ 怎么选，读 [KL 的三种估计](kl-estimators.md)：同一组两 token 算例，分别核对数值、采样和梯度。
 
-## 3. 两种回答，算一次就能看出差别 {#kl-example}
+## 两种回答，算一次就能看出差别 {#kl-example}
+
+<!-- path:step -->
 
 假设只有 A、B 两个完整回答。Reference 各给 0.5，Actor 给 0.8、0.2。为隔离 KL 的作用，假设两条的奖励都为 1，$\beta=0.2$。这些全是教学数字。
 
@@ -62,6 +68,8 @@ $$
 | --- | --- | --- | --- |
 | A | 0.8 | 0.4700 | 0.9060 |
 | B | 0.2 | −0.9163 | 1.1833 |
+
+<!-- path:result -->
 
 B 的单条回报反而被加了一点，因为 Actor 给它的概率比参照更低。按 Actor 概率加权后，KL 约为 0.1927，总目标约为 0.9615，仍低于未惩罚的 1。
 
@@ -90,7 +98,9 @@ print(round(divergence, 4), round(objective, 4))
 
 <span id="critic"></span>
 
-## 4. Critic：同样拿 1 分，含义可能完全不同
+## Critic：同样拿 1 分，含义可能完全不同 {#4-critic-1}
+
+<!-- path:step -->
 
 一道容易的题，原本平均就能拿 0.9；一道困难的题，平均只能拿 0.1。两次都拿到 1，减去基线后是 0.1 和 0.9。我们想区分的是“比当时的预期好多少”，不是给分数换个名字。
 
@@ -105,7 +115,9 @@ $$
 
 合适的基线可以降方差，但任意基线不保证都有帮助，REINFORCE 也不是没有 Critic 就无法训练。使用 GAE 和不精确的 value bootstrap 时，还涉及偏差与方差的取舍，不能用上面的零期望等式包办所有情况。详见 [GAE 原论文](https://arxiv.org/abs/1506.02438)和[本站逐步计算](../deep-rl/actor-critic-gae.md)。
 
-## 5. PPO clipping 管的是另一件事
+## PPO clipping 管的是另一件事 {#5-ppo-clipping}
+
+<!-- path:step -->
 
 PPO 的比值是当前策略除以**这批数据的采样策略**，不是除以 Reference：
 
@@ -118,7 +130,9 @@ $$
 
 [OpenAI Spinning Up 的 PPO 教学实现](https://spinningup.openai.com/en/latest/algorithms/ppo.html)明确提醒：clipping 后策略仍可能走得过远，所以还会监控 KL 并提前停止更新。不要把 PPO-Clip 说成严格执行了 TRPO 的 KL 约束。
 
-## 6. 真正实现时，我会先检查这些
+## 真正实现时，我会先检查这些 {#6}
+
+<!-- path:optional -->
 
 | 检查项 | 容易发生的错误 | 怎么查 |
 | --- | --- | --- |

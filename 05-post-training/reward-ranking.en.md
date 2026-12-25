@@ -10,6 +10,8 @@ We will follow one ranking through three decisions: how to compute the loss, how
 
 ## More comparisons can change a prompt's weight {#prompt-weighting}
 
+<!-- path:step -->
+
 Suppose prompt A has two candidates, producing one pair. Prompt B has four candidates, producing $\binom42=6$ pairs. Flatten the seven pairs and average their losses, and B gets $6/7$ of the weight.
 
 Let A's pair loss be 0.2 and all six of B's pair losses be 0.8:
@@ -34,6 +36,8 @@ Here $\operatorname{softplus}(z)=\log(1+e^z)$ expresses the Bradley–Terry nega
 [InstructGPT (2022), §3.5](https://arxiv.org/html/2203.02155v1#S3.SS5) reports overfitting when related comparisons were shuffled apart, and groups all comparisons from a prompt into one batch element. Its reward-model loss (Equation 1) also divides by $\binom K2$ within each prompt: the prompt-weighted row of the table above. That does not mean an entire batch must contain only one prompt, or that the whole dataset is processed at once. Grouping also lets several comparisons reuse one reward forward pass per candidate. The reported improvement belongs to that experiment, not a guarantee for every reward model.
 
 ## Calculating a probability for a complete ranking {#listwise}
+
+<!-- path:step -->
 
 A debugging prompt has three responses, labeled $A\succ B\succ C$. Suppose the reward model currently outputs
 
@@ -67,11 +71,15 @@ This is a **ranking probability conditional on the candidate set**, not the prob
 
 ## All pairs are not the same objective as a full ranking {#pairs-versus-ranking}
 
+<!-- path:step -->
+
 The same ranking supplies A over B, A over C, and B over C. Their pairwise probabilities are
 
 $$
 \frac46,\quad \frac45,\quad \frac23.
 $$
+
+<!-- path:result -->
 
 Their product is $16/45\approx0.355556$, with negative log 1.034074—not the PL loss 0.965081. Averaging over the three pairs gives 0.344691, changing the normalization again.
 
@@ -93,6 +101,8 @@ Under these conditions, as the number of independent rankings grows, both full-r
 
 ## How one ranking moves three scores {#gradient}
 
+<!-- path:step -->
+
 Write the PL loss in a numerically stable form:
 
 $$
@@ -109,6 +119,8 @@ At each stage, the gradient is the softmax over remaining candidates minus the o
 | $r_A$ | $4/7-1$ | 0 | $-3/7$ |
 | $r_B$ | $2/7$ | $2/3-1$ | $-1/21$ |
 | $r_C$ | $1/7$ | $1/3$ | $10/21$ |
+
+<!-- path:result -->
 
 Gradient descent on three independently adjustable scores raises A, raises B slightly, and lowers C. B loses to A but beats C; not every response below first place must be pushed down.
 
@@ -133,6 +145,8 @@ print(ranking_loss([math.log(4), math.log(2), 0]))
 
 ## Do not invent labels the annotation never supplied {#partial-rankings}
 
+<!-- path:step -->
+
 | Actual annotation | Available supervision | Avoid |
 | --- | --- | --- |
 | Only A is selected as best | A over the other displayed candidates, or PL's first-choice term | Inventing an order between B and C |
@@ -151,6 +165,8 @@ This marginalizes an unobserved order; it does not model the process that genera
 
 ## Why raw rewards need not compare across prompts {#score-offsets}
 
+<!-- path:step -->
+
 Two responses to prompt A score 2 and 1. Two responses to prompt B score 102 and 101. Both prompts predict a $\sigma(1)\approx0.731$ chance that their preferred response wins. Yet global top-score selection among the four responses would retain only B's responses.
 
 Adding any prompt-specific offset leaves BT and PL probabilities unchanged:
@@ -164,6 +180,8 @@ The labels therefore do not determine a cross-prompt score origin. Shared parame
 Likewise, if one prompt only has A/B and C/D comparisons, its labels do not establish whether A beats C. Connecting previously disconnected candidate groups can be more informative than repeating an existing comparison.
 
 ## Store annotations before deriving training pairs {#data-and-eval}
+
+<!-- path:optional -->
 
 Preserve the original ranking task, then derive pairs from it. For example:
 

@@ -10,6 +10,8 @@
 
 ## 先看一条压缩后的表示
 
+<!-- path:step -->
+
 先省略位置编码和多头，使用列向量。把某个位置的 hidden state 压成 $c_j=W_{\mathrm{down}}h_j$，再定义
 
 <!-- paper-figure:deepseekv2-attention -->
@@ -30,9 +32,15 @@ q=[1,2,-1]^\top.
 \end{gathered}
 $$
 
-直接点积 $q^\top k=-3$。另一种算法先算 $U_K^\top q=[0,3]^\top$，再与 $c$ 点积，还是 -3。没有必要为了这一项分数先还原出三维 key。
+<!-- path:result -->
+
+直接点积 $q^\top k=-3$。另一种算法先算 $U_K^\top q=[0,3]^\top$，再与 $c$ 点积，还是 -3。
+
+没有必要为了这一项分数先还原出三维 key。
 
 ## “吸收矩阵”是交换线性计算的顺序
+
+<!-- path:step -->
 
 对一个 head 的内容分数：
 
@@ -66,6 +74,8 @@ assert direct_score == latent_score == -3.0
 这段代码只检查线性恒等式，省略了 softmax 的缩放与位置分支，不是完整 MLA。[DeepSeek-V2](https://arxiv.org/abs/2405.04434)给出了 MLA 的联合 KV 压缩及推理时的投影处理。
 
 ## 为什么 RoPE 要单独处理？
+
+<!-- path:step -->
 
 <span id="rope-absorption"></span>
 
@@ -127,11 +137,17 @@ $$
 
 内容分支可以保留投影重排；缓存里额外留下较小的位置 key。也可以选择缓存完整旋转 key，计算仍然正确，但省缓存的收益会变。具体 kernel 如何处理，不能只看公式就宣布速度更快。
 
-一组**自拟配置**：8 个 heads、每 head 的 K/V 各 64 维，MHA 每 token 每层存 1024 个标量；若 latent 为 128 维、共享位置 key 为 32 维，则需存 160 个标量。这里不含其他缓存、对齐与并行复制。数字只比较状态大小，不代表速度或质量提升。
+<!-- path:result -->
+
+一组**自拟配置**：8 个 heads、每 head 的 K/V 各 64 维，MHA 每 token 每层存 1024 个标量；若 latent 为 128 维、共享位置 key 为 32 维，则需存 160 个标量。
+
+这里不含其他缓存、对齐与并行复制。数字只比较状态大小，不代表速度或质量提升。
 
 MLA 也不是 GQA 的另一个名字。GQA 让多个 queries 共享 KV heads；MLA 改变 KV 的低维表示及计算方式。实际是否更快还取决于 kernel、batch 和硬件。
 
 ## Decode 时，哪些东西真要留下来？
+
+<!-- path:step -->
 
 按 DeepSeek-V2 的分支关系画出来，会比一句“压缩 KV”清楚：
 
@@ -158,6 +174,8 @@ MLA 也不是 GQA 的另一个名字。GQA 让多个 queries 共享 KV heads；M
 
 ## 稀疏注意力：某些位置根本不参与
 
+<!-- path:step -->
+
 设当前 query 原本能看 8 个历史位置。全注意力对它们全部归一化；稀疏方案只选择集合 $\mathcal S$：
 
 $$
@@ -167,7 +185,11 @@ $$
 
 这通常改变了计算结果，不像 FlashAttention 那样只是重新组织同一个 dense attention。
 
-取所有分数为 0，只有第 2 个位置的 value 为 8，其他为 0。全注意力输出为 1；如果选出的集合漏掉第 2 个位置，输出就是 0。哪怕读取过程快了很多，丢失的证据也不会自动回来。
+<!-- path:result -->
+
+取所有分数为 0，只有第 2 个位置的 value 为 8，其他为 0。全注意力输出为 1；如果选出的集合漏掉第 2 个位置，输出就是 0。
+
+哪怕读取过程快了很多，丢失的证据也不会自动回来。
 
 | 选择方式 | 为什么可能有效 | 容易漏什么 |
 | --- | --- | --- |
@@ -179,6 +201,8 @@ $$
 不能先完整算出所有 dense scores，再称 top-k 省掉了这部分计算。选择器本身也有开销，而且不规则的小读取可能不利于 GPU。
 
 ## NSA 的设计可以怎样理解？
+
+<!-- path:step -->
 
 [Native Sparse Attention](https://arxiv.org/abs/2502.11089)组合压缩、选择和局部窗口路径，强调训练方式与块状硬件计算配合。它不是“只保留最大的几个 attention 权重”那么简单。
 
@@ -277,6 +301,8 @@ $$
 
 ## DSA：先用便宜的 indexer 选位置
 
+<!-- path:step -->
+
 DeepSeek-V3.2 的 [DeepSeek Sparse Attention](https://arxiv.org/abs/2512.02556) 在 MLA 旁边增加了 lightning indexer。它不是先算完整 MLA attention 再删掉小权重，而是用较便宜的打分选出 top-k 位置，然后主 attention 才读取被选中的 latent K/V。
 
 简化记号下，query 位置 $t$ 对历史位置 $s$ 的 index 分数是：
@@ -333,6 +359,8 @@ assert sparse_output == 0
 后续版本确实改了：截至 2026-10，[DeepSeek-V4 报告 §2.3](https://arxiv.org/html/2606.19348v1#S2.SS3)把注意力层分成两类交错使用。CSA 先沿序列把每 m 个 token 的 KV 压成一个条目，再在压缩条目上做 DSA 式选择；HCA 压得更重，不做稀疏选择，读全部压缩条目。两类层都另外保留近处的局部窗口。CSA 层选择的对象因此从逐 token 的 KV 变成了压缩条目，详见 [DeepSeek-V4 笔记](../model-families/deepseek-v4.md)。
 
 ## 怎样比较才不容易自我误导？
+
+<!-- path:step -->
 
 MLA 要测 latent 维度、质量、KV 大小和 decode 速度；稀疏注意力还要专门测远距离证据、少数关键 token、选择开销与端到端速度。
 

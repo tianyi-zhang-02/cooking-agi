@@ -15,11 +15,15 @@
 
 ## 先分清 Gemma 3 的几个尺寸 {#_1}
 
+<!-- path:step -->
+
 Gemma 3 的一个关键选择是：多数层只读取附近的 token，少数层读取完整历史。这样可以减少长上下文的缓存需求，但仍有存储和计算开销。图像支持也要按型号区分。
 
 先认准型号：[官方型号列表](https://ai.google.dev/gemma/docs/get_started)中的 Gemma 3 270M / 1B 是文本模型；4B / 12B / 27B 支持图文输入。前两者的上下文为 32K，后三者为 128K；输入和生成内容共用这份长度预算。[Gemma 3 model card](https://ai.google.dev/gemma/docs/core/model_card_3)
 
 ## 先看长上下文的账 {#_2}
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TB
@@ -91,6 +95,8 @@ assert mixed_cache_mib(512) == 12
 
 ## 结构之外，还要看什么 {#_3}
 
+<!-- path:step -->
+
 1. **窗口限制的是直接读取范围。** 多层仍能传播信息，全局层提供更直接的远距离通路；不要把“少看一些历史”写成“和全局 attention 一样，只是更便宜”。
 2. **图像也要花预算。** Gemma 3 的视觉编码器把一个图像视图压成 256 个视觉 token；Pan & Scan 可以增加裁剪视图。读整页小字时，缩图可能丢掉线索，多看裁剪又会增加工作量。[报告 §2.1、§5.5](https://arxiv.org/html/2503.19786v1#S2.SS1)
 3. **蒸馏不是必须等预训练结束才做。** 报告的预训练就使用 teacher 分布，后训练也使用蒸馏信号。teacher 的偏差可能被继承，但没有一般定理保证 student 每项能力都不超过 teacher。[报告 §2.2、§3](https://arxiv.org/html/2503.19786v1#S2.SS2)
@@ -98,6 +104,8 @@ assert mixed_cache_mib(512) == 12
 <span id="newer-variants"></span>
 
 ## 再看 Gemma 3n 和 4：哪些不能照搬？
+
+<!-- path:optional -->
 
 截至 2026-10-10，不能再把 Gemma 3 的配置当作这个家族的完整介绍。下面是阅读较新型号时最有用的区别，不是所有衍生版本的目录。
 
@@ -117,6 +125,8 @@ Gemma 4 的 E2B / E4B 还在层间共享 KV cache，报告给出的共享比例�
 
 ## 取舍表 {#_4}
 
+<!-- path:step -->
+
 | 选择 | 得到什么 | 付出什么 |
 | --- | --- | --- |
 | 较多 local attention | 在窗口缓存 / kernel 正确实现时，减少长上下文开销 | 跨窗口信息传播更间接 |
@@ -125,6 +135,8 @@ Gemma 4 的 E2B / E4B 还在层间共享 KV cache，报告给出的共享比例�
 | 蒸馏 | 学到 teacher 对多个候选的相对偏好 | teacher 覆盖不足或有偏差，仍需独立评估 |
 
 ## 拿一个实际任务试试 {#_5}
+
+<!-- path:optional -->
 
 例如做一个“从设备说明书找出正确接线方法”的助手，先别只问它能否放进整份 PDF。可以按下面的顺序做一组小实验：
 

@@ -12,6 +12,8 @@ It helps to read [one training step](../deep-dives/training-step.en.md) and [fro
 
 ## Batch size: when bigger stops paying
 
+<!-- path:step -->
+
 Changing the number of tokens per update affects both the step count and the total data needed to reach a target loss. In the simple model of [McCandlish et al. (2018-12)](https://arxiv.org/abs/1812.06162), batch size $B$, steps $S$, and examples processed $E=BS$ satisfy
 
 $$
@@ -30,7 +32,11 @@ Teaching numbers: $S_{\min}=10{,}000$ steps and $B_{\rm crit}=2\text{M}$ tokens,
 | 4M | 15,000 | 60B | 1.5x | 3.0x |
 | 16M | 11,250 | 180B | 1.1x | 9.0x |
 
-Doubling the batch nearly halves the steps with little extra data only when the batch is **far below** $B_{\rm crit}$. In the example above, 0.9M and 1.8M are both below 2M. Yet doubling from 0.9M to 1.8M cuts the step count from about 32,222 to 21,111, just 34.5% fewer steps. Tokens processed rise from 29B to 38B, about 31% more.
+Doubling the batch nearly halves the steps with little extra data only when the batch is **far below** $B_{\rm crit}$.
+
+<!-- path:result -->
+
+In the example above, 0.9M and 1.8M are both below 2M. Yet doubling from 0.9M to 1.8M cuts the step count from about 32,222 to 21,111, just 34.5% fewer steps. Tokens processed rise from 29B to 38B, about 31% more.
 
 Exactly at $B_{\rm crit}$, both steps and data are twice their minimums. Above it, going from 4M to 16M saves only 25% of the steps but costs 3 times the data. **Step count is not wall-clock time.** Time per step also varies with batch size and communication overhead, so measure the actual time saved.
 
@@ -39,6 +45,8 @@ $B_{\rm crit}$ is not a constant. Kaplan et al. fit $B_{\rm crit}(L)\approx2\tim
 What does it mostly depend on? [Zhang et al. (2024-10, ICLR 2025)](https://arxiv.org/abs/2410.21676) trained 85M to 1.2B models on C4, defined the critical batch as the batch where steps exceed linear scaling by 20%, and then separated model size from data size: scaling both together at Chinchilla ratios, the critical batch grows roughly as $D^{0.47}$; fixing the data and growing only the model, the exponent drops to 0.087; fixing a 302M model and adding only data, the critical batch still grows. So the growth comes mainly from the amount of training data $D$, not from model size. [Bergsma et al. (2025-05, NeurIPS 2025)](https://arxiv.org/abs/2505.13738) reach a similar conclusion: the optimal batch scales roughly as $D^{0.4}$ and the critical batch roughly as $D^{0.5}$, independent of model size. How a batch is split across GPUs is covered in [multi-GPU training](../../06-systems/distributed-training.en.md).
 
 ## Learning rate: change it with batch size and scale
+
+<!-- path:step -->
 
 When the batch changes, the learning rate usually has to change too. Two common conversion rules:
 
@@ -64,9 +72,15 @@ $$
 \frac{B_{\rm new}/B_{\rm old}}{\eta_{\rm new}/\eta_{\rm old}}.
 $$
 
-For the example above, batch ×4 and learning rate ×2 call for weight decay ×2, not ×4. This preserves the stated timescale; it does not prove that the new configuration is optimal. When changing model or data size, the paper fits the optimal $\tau$ roughly as $(D/N)^{-0.5}$, rather than keeping it fixed. The Qwen3 report (2025-05) also says it fitted scaling laws to predict the learning-rate schedule and batch size for each pretraining stage, without publishing the coefficients.
+<!-- path:result -->
+
+For the example above, batch ×4 and learning rate ×2 call for weight decay ×2, not ×4.
+
+This preserves the stated timescale; it does not prove that the new configuration is optimal. When changing model or data size, the paper fits the optimal $\tau$ roughly as $(D/N)^{-0.5}$, rather than keeping it fixed. The Qwen3 report (2025-05) also says it fitted scaling laws to predict the learning-rate schedule and batch size for each pretraining stage, without publishing the coefficients.
 
 ## Schedule: cosine needs the length up front, WSD can decide it last
+
+<!-- path:step -->
 
 Cosine is the most common shape: after warmup, the learning rate follows
 
@@ -85,7 +99,11 @@ WSD's advantage is that the training length can be decided at the end. Teaching 
 | Cosine | One run per length | 25 + 50 + 100 = 175B |
 | WSD, 20% cooldown | One constant-learning-rate trunk to 80B, branching at 20B, 40B and 80B with decays of 5B, 10B and 20B | 80 + 5 + 10 + 20 = 115B |
 
-That saves about a third, and the more lengths you compare, the more it saves. Hägele et al. estimate that reusing runs with cooldowns would have cut the compute of Chinchilla's sweep from about $5.59\times10^{23}$ to $2.36\times10^{23}$ FLOPs.
+<!-- path:result -->
+
+That saves about a third, and the more lengths you compare, the more it saves.
+
+Hägele et al. estimate that reusing runs with cooldowns would have cut the compute of Chinchilla's sweep from about $5.59\times10^{23}$ to $2.36\times10^{23}$ FLOPs.
 
 Recipes used for large models mostly sit between the two:
 
@@ -98,6 +116,8 @@ Recipes used for large models mostly sit between the two:
 | OLMo 2 | After warmup, cosine to 10% of peak (truncated at 4T tokens for 7B), then linear decay to 0 during mid-training | 2024-12 report |
 
 ## µP: making the learning rate transferable across width
+
+<!-- path:step -->
 
 Under the standard parametrization (SP: the framework's default initialization and one learning rate for all layers), the optimal learning rate moves with width. [Tensor Programs V (Yang et al., 2022-03; TP5 below)](https://arxiv.org/abs/2203.03466) trained MLPs on CIFAR-10 with SGD and saw the optimal learning rate shift by roughly an order of magnitude as width went from 256 to 8192; using the narrowest model's optimum on the widest model performed very badly or diverged. Transformers behave the same way.
 

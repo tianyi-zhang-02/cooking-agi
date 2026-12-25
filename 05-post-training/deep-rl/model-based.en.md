@@ -8,6 +8,8 @@ When trial and error is expensive, can we learn an environment model and test ac
 
 ## Separate 3 objects
 
+<!-- path:step -->
+
 A dynamics model predicts what happens after an action. A planner searches action sequences. A policy maps states directly to actions. A model and planner need not include a separately trained policy. Planning with known physics is not automatically learned RL.
 
 A simple model predicts state differences rather than the entire next state:
@@ -20,6 +22,8 @@ $$
 This is a modeling convenience, not a theorem. Stochastic environments may require distributions; pixel observations may need latent state rather than uniformly weighted pixel MSE. [Which model to learn](model-types.en.md) compares the information lost when predicting the next frame or a latent state. For imagining and learning entirely in latent state, see [Dreamer](../../11-frontier/world-models/dreamer.en.md).
 
 ## MPC plans a sequence and executes one action
+
+<!-- path:step -->
 
 Model predictive control searches a length-$H$ action sequence from the current real state:
 
@@ -42,6 +46,8 @@ CEM, the cross-entropy method, repeatedly samples sequences, selects elites, and
 
 ## Watch a model think it has arrived
 
+<!-- path:step -->
+
 Start a cart at $x=3$ with goal 0. The real system is $x_{t+1}=x_t+a_t$, but the model assumes $\hat x_{t+1}=\hat x_t+\hat b a_t$. Available actions are -1, 0, and 1. Planning minimizes:
 
 $$
@@ -63,6 +69,8 @@ Both methods execute $H$ real steps, but MPC searches another $H$ steps ahead at
 
 ## Is the world random, or does the model not know?
 
+<!-- path:step -->
+
 | Uncertainty | Meaning | Intuition | Response |
 | --- | --- | --- | --- |
 | Aleatoric | Outcomes remain variable given current information | Random gusts affect the same action | Predict distributions and plan for risk, not only the mean |
@@ -78,9 +86,13 @@ $$
 +\operatorname{Var}_M(\mathbb E[X'\mid M]).
 $$
 
+<!-- path:result -->
+
 Two equally weighted models with means 0 and 2 and variance 1 each yield mixture variance $1+1=2$. The first term is within-member variation; the second is between-member variation. This is an exact decomposition of the mixture. Interpreting the second term as true epistemic uncertainty requires modeling and calibration assumptions.
 
 ## How long should a particle keep the same model? {#particle-model-identity}
+
+<!-- path:optional -->
 
 Matching one-step predictive distributions does not imply matching multistep distributions. [PETS, §5.1](https://arxiv.org/abs/1805.12114) distinguishes TS1, which resamples an ensemble member at every step, from TS∞, which keeps one member per particle trajectory while still sampling transition noise within that member. The latter preserves a consistent dynamics hypothesis along the rollout.
 
@@ -91,11 +103,15 @@ Consider an original two-step calibration task: $x_0=0$, the action stays at 1, 
 | Draw $B$ once per trajectory | $-2,+2$, each with probability $1/2$ | 0 | 4 |
 | Draw $B$ independently each step | $-2,0,+2$, with probabilities $1/4,1/2,1/4$ | 0 | 2 |
 
+<!-- path:result -->
+
 In the first row, $x_2=2B$, so its variance is 4. In the second, $x_2=B_0+B_1$ and independent variances add to 2. For a constraint $|x_2|<1$, the predicted satisfaction probabilities are respectively 0 and $1/2$, despite identical one-step marginals. **Resampling turns persistent model error into noise that can cancel itself in this example.**
 
 This is not a universal argument for TS∞. If $B$ really changes independently every step, the second rule is appropriate. Nor are ensemble members automatically calibrated posterior samples. First decide whether uncertainty represents a fixed unknown parameter, stepwise noise, or changing dynamics; then choose how to propagate it.
 
 ## Why rollout errors compound
+
+<!-- path:step -->
 
 Fix the same initial state and action sequence for deterministic true dynamics $f$ and model $\hat f$. Assume their one-step difference is uniformly bounded by $\epsilon$ over the region visited, and that $f$ is $L$-Lipschitz in state. With $e_k=\|s_k-\hat s_k\|$:
 
@@ -110,6 +126,8 @@ If the model underestimates collision risk near obstacles, its optimal route may
 
 ## Low one-step MSE can average two paths into a wall
 
+<!-- path:step -->
+
 Suppose the same input leads equally often to positions −1 and +1. The optimal squared-error point prediction is their mean, 0, although the system never actually reaches 0. If that represents an impassable location, planning with the average state can fail.
 
 A distributional model can represent uncertainty beyond one mean. A Gaussian negative log-likelihood includes:
@@ -121,6 +139,8 @@ $$
 Variance explains randomness, but the log-variance term penalizes unlimited inflation. One Gaussian may still miss separated modes; mixtures, latent variables, or other models may be appropriate. An ensemble does not automatically fix an inadequate distribution family shared by all members.
 
 ## Close predictions can have opposite action derivatives {#model-jacobian-check}
+
+<!-- path:optional -->
 
 Sampling-based planning mainly queries predicted outcomes. Backpropagating through a model also queries derivatives with respect to actions and states. [Stochastic Value Gradients (Heess et al., 2015), §4.3](https://arxiv.org/abs/1510.09142) notes that model-Jacobian errors can compound backward, just as prediction errors compound forward. Low one-step loss does not certify those derivatives.
 
@@ -144,6 +164,8 @@ For models used in backpropagation, supplement held-out transition loss with loc
 
 ## Why can harder planning exploit more model errors?
 
+<!-- path:step -->
+
 Two routes have predicted returns 3 and 10 but actual returns 3 and −5. Choosing the second is not weak search: the planner optimized the incorrect prediction successfully. Additional search may simply find the same flaw more reliably.
 
 Hold the model fixed and increase search budget, comparing predicted and real returns. If predictions improve while real outcomes worsen, inspect exploited regions before tuning search further. Then hold the planner fixed, add real data from those regions, and check whether the gap closes.
@@ -151,6 +173,8 @@ Hold the model fixed and increase search budget, comparing predicted and real re
 Short rollouts, disagreement penalties, and constraints can reduce some risks but have costs. Short horizons miss distant gains; pessimism may reject genuinely good routes; an incorrect constraint model gives no safety guarantee. Compare with model-free baselines and an oracle model, not only the learned model’s own scores.
 
 ## Planning-budget trade-offs
+
+<!-- path:optional -->
 
 | Choice | Benefit | Risk |
 | --- | --- | --- |
@@ -162,6 +186,8 @@ Short rollouts, disagreement penalties, and constraints can reduce some risks bu
 PETS combines probabilistic models and ensembles with sampling-based planning. MCTS instead allocates search effort in a discrete action tree. Both need predictive structure, but organize search differently. A complete tree-search implementation is outside this chapter; [combining planning and learning](planning-and-learning.en.md) works through a two-action tree by hand.
 
 ## Report more than model loss
+
+<!-- path:optional -->
 
 | Check | Hold fixed | Inspect |
 | --- | --- | --- |

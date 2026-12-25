@@ -17,6 +17,8 @@
 
 ## 结构图：一个 block，很多家族
 
+<!-- path:step -->
+
 先看最常见的自回归 Transformer：把 token 变成向量，经过多层 block，预测下一个 token。这里的“重复”指结构相似，不是每层共用同一组参数。标准 block 里，attention 在 token **之间**传递信息，FFN 对每个 token **单独**做变换，两条分支都有残差连接。混合架构也可能把部分 attention 换成循环状态更新，不能把这张图当成所有 LLM 的统一结构。
 
 先比较几处最容易看见的差别：norm 放在哪、位置怎么编码、K/V head 怎么共享、FFN 是 dense 还是 MoE。选一个家族，看哪里动了；右侧带圆点的行，就是相对上一个选择发生变化的地方。数据、训练目标和推理配置不在这张结构图里，却同样影响效果。
@@ -29,19 +31,27 @@
 
 ## Self-attention：一步一步算
 
+<!-- path:step -->
+
 每个 token 产生三个向量：**query**（我在找什么）、**key**（我能提供什么）和 **value**（我要传递什么）。先算 query 和各个 key 的点积，除以 $\sqrt{d_k}$，再加上掩码（mask）$M$。逐行做 softmax，就得到了各个 value 的权重：
 
 $$
 \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.
 $$
 
-打开因果掩码（causal mask）后，第 $i$ 行只能看到前 $i$ 个位置：$j\le i$ 时 $M_{ij}=0$，$j>i$ 时 $M_{ij}=-\infty$。假设两个位置的分数都为 0，值分别是 0 和 2。第一行遮住第二个位置，输出就是 0；关掉掩码，两边各占一半，输出变成 1。
+打开因果掩码（causal mask）后，第 $i$ 行只能看到前 $i$ 个位置：$j\le i$ 时 $M_{ij}=0$，$j>i$ 时 $M_{ij}=-\infty$。
+
+<!-- path:result -->
+
+假设两个位置的分数都为 0，值分别是 0 和 2。第一行遮住第二个位置，输出就是 0；关掉掩码，两边各占一半，输出变成 1。
 
 <!-- widget:tx-attention -->
 
 这是一个玩具例子：6 个 token、$d_k=4$，权重是手工设定的（不是训练出来的），方便逐步核对。把鼠标放到某一行，可以跟着这个 token 走完整个计算；关掉 causal mask，就能看到双向 attention，但这还不是完整的 BERT：训练目标和其他层也不同。为什么要除以 $\sqrt{d_k}$、三个投影矩阵各自的含义，见 [Transformer 架构](transformer.md)。
 
 ## 为什么解码离不开 KV cache
+
+<!-- path:step -->
 
 生成是一个 token 一个 token 来的。如果每次都完整重算长度为 $t$ 的前缀，单层每个 head 要重算 $t$ 个 key、$t$ 个 value，以及 $t(t+1)/2$ 个有效 causal 分数。模型权重、前缀和位置配置不变，且关闭 dropout 时，过去的 K/V 可以复用；每步只需算新 token 的 K/V 和一行 attention 分数。修改前缀、权重或位置处理后，旧 cache 不一定还能用。
 
@@ -50,6 +60,8 @@ $$
 切到“没有 cache”再看一遍，注意两条累计柱的差距。在层数和维度固定时，attention 的单步工作量从 $O(t^2)$ 降到 $O(t)$，代价是 cache 随长度增长。小 batch 解码常受读取权重和 KV 的带宽限制（batch 变大后怎样变化，见[推理性能](../12-infra/performance.md#decode-batching)）；大 batch、不同 kernel 或硬件下，瓶颈可能不同。下一节只比较 KV 存储，不据此保证吞吐量。
 
 ## 压缩 cache：MHA → GQA → MQA → MLA
+
+<!-- path:step -->
 
 每层每个 token 的 cache 大小是
 
@@ -71,6 +83,8 @@ $$
 
 ## 不是每个 token 都要看到所有 token
 
+<!-- path:step -->
+
 完整的 causal attention 是 $O(n^2)$。**Sliding-window attention** 让每个 token 只看最近的 $w$ 个 token：计算量变成 $O(n\,w)$，cache 也封顶在 $w$。信息仍然能传得更远，因为每多一层，可达范围就再多一个窗口——$L$ 层之后大约是 $L\,(w-1)+1$ 个 token。
 
 <!-- widget:tx-windows -->
@@ -82,6 +96,8 @@ $$
 
 ## RoPE：把位置变成旋转
 
+<!-- path:step -->
+
 RoPE 不往 embedding 上加位置向量，而是旋转 $q$ 和 $k$ 的成对维度，每对使用不同频率。**固定内容向量**后，位置对点积的影响取决于相对距离 $m-n$；真实 attention 分数仍然依赖内容，不是只看距离。
 
 <!-- widget:tx-rope -->
@@ -89,6 +105,8 @@ RoPE 不往 embedding 上加位置向量，而是旋转 $q$ 和 $k$ 的成对维
 点播放：同时移动两个位置，分数不变。再拖动距离 $\Delta$，会看到曲线起伏，**不是逐点单调下降**。单个旋转平面就能说明：把两个内容向量都设为 $(1,0)$，点积随相位差是 $\cos\Delta$；从 $\pi$ 到 $2\pi$，它反而从 -1 升到 1。调大 base 会减慢部分维度的旋转，但仅改这个数不保证长上下文好用，还要结合训练和评估。推导见 [Transformer 架构 · RoPE](transformer.md)。
 
 ## MoE：参数更多，不必每次都算完 {#moe-token}
+
+<!-- path:step -->
 
 MoE 把一个 FFN 换成多个 expert，再由 router 为每个 token 选其中 $k$ 个。固定每个 expert 的大小和 $k$ 时，增加 expert 总数不增加被选中 FFN 的算术量。但 router、通信和负载不均仍有成本；选 2 个同样大的 expert，也不能说和原来 1 个 dense FFN 一样便宜。
 
@@ -100,6 +118,8 @@ MoE 把一个 FFN 换成多个 expert，再由 router 为每个 token 选其中 
 
 ## FlashAttention：数学不变，少搬显存
 
+<!-- path:step -->
+
 朴素 attention 会把完整的 $n\times n$ 分数和概率矩阵写到 HBM，来回读写可能很贵。FlashAttention 用分块和 online softmax 累积输出，不需要把这两张完整矩阵存到 HBM。它不靠稀疏化来近似 attention，但浮点计算顺序不同，结果不保证逐位相同。省下多少时间仍取决于形状、硬件和 kernel，不能一概说 attention 总是访存瓶颈。
 
 <!-- widget:tx-flash -->
@@ -109,6 +129,8 @@ MoE 把一个 FFN 换成多个 expert，再由 router 为每个 token 选其中 
 切到“标准 attention”，看 S 和 P 两个 $n\times n$ 矩阵怎样被完整写进 HBM；再切回来，注意右上角整块被 causal mask 直接跳过的 block。
 
 ## 模型家族速览
+
+<!-- path:optional -->
 
 下面保留的是这些**具体历史版本**，不是各家最新型号的排行榜。数字来自对应报告和 config；后续版本见[模型家族精读](model-families/README.md)。
 

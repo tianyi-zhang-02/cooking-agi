@@ -12,6 +12,8 @@ Set $\epsilon$ aside and leave out the learned scale and shift. Across the first
 
 ## Which values belong together? {#the-core-difference-normalization-axes}
 
+<!-- path:step -->
+
 The 1 is below the mean of its row but above the mean of its column. BatchNorm compares the same feature across samples. LayerNorm compares features within a sample.
 
 RMSNorm uses the same row as LayerNorm but skips the subtraction. The root mean square of the first row is $\sqrt{(1^2+3^2)/2}=\sqrt5$, so the 1 becomes $1/\sqrt5\approx0.447$. The diagram shows which values go into each calculation for a larger batch.
@@ -23,6 +25,8 @@ Each row in the figure is one feature vector. For a sequence shaped `[B,T,d]`, t
 What happens to the first sample if we replace the second one? For BatchNorm, it depends on whether we use the current batch or stored statistics. After the formulas, we'll try switching modes without changing the input, then consider variable lengths, batches of one, and autoregressive decoding.
 
 ## Three formulas {#three-formulas}
+
+<!-- path:step -->
 
 **BatchNorm** (for each feature $j$, statistics over the batch dimension):
 
@@ -40,9 +44,15 @@ $$y_{ij} = \gamma_j\,\frac{x_{ij}}{\sqrt{\frac{1}{d}\sum_{k} x_{ik}^2+\epsilon}}
 
 The learned $\gamma$, and $\beta$ where present, run **per feature**, with length $d$. BatchNorm and LayerNorm differ in their reduction axes. LayerNorm and RMSNorm use the same feature axis but different statistics: variance versus the raw second moment. RMSNorm is not LayerNorm assuming that the mean is already zero.
 
-Add 10 to the opening example: `[1, 3]` becomes `[11, 13]`. Ignoring epsilon, LayerNorm still returns `[-1, 1]`; the RMSNorm denominator changes from $\sqrt{5}$ to $\sqrt{145}$, so its output changes too. It does not remove the shift. **Pre-Norm versus Post-Norm is a separate choice** about placement, not the normalization formula. The [RMSNorm paper](https://arxiv.org/abs/1910.07467) investigates scale normalization without re-centering.
+<!-- path:result -->
+
+Add 10 to the opening example: `[1, 3]` becomes `[11, 13]`. Ignoring epsilon, LayerNorm still returns `[-1, 1]`; the RMSNorm denominator changes from $\sqrt{5}$ to $\sqrt{145}$, so its output changes too. It does not remove the shift.
+
+**Pre-Norm versus Post-Norm is a separate choice** about placement, not the normalization formula. The [RMSNorm paper](https://arxiv.org/abs/1910.07467) investigates scale normalization without re-centering.
 
 ## Why can train and eval differ on the same batch? {#train-eval-statistics}
+
+<!-- path:step -->
 
 The BatchNorm formula above uses a two-dimensional input. On `[N,C,L]`, `BatchNorm1d` reduces over `N,L` per channel. By default, training uses current-input statistics and eval uses accumulated running statistics. With `track_running_stats=False`, eval uses the current input too. These are statistical state, not optimizer-trained parameters such as gamma / beta. See [PyTorch 2.14](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BatchNorm1d.html) (checked October 2026).
 
@@ -100,6 +110,8 @@ The first row uses sample variance $104/3$. Each microbatch in the second row ha
 One more distinction: `torch.no_grad()` disables gradient recording; it does not switch BN modes. A training-mode module still updates running statistics. Validation commonly uses both `.eval()` and `no_grad()` because they control different behaviors. [Autograd documentation](https://docs.pytorch.org/docs/2.14/notes/autograd.html#evaluation-mode-nn-module-eval)
 
 ## Where does normalization go, and why? {#four-concepts-answer-first-then-go-deeper}
+
+<!-- path:step -->
 
 For input-feature min–max and Z-score scaling, see [preprocessing versus network normalization](../deep-dives/generalization.en.md).
 
@@ -290,6 +302,8 @@ RMSNorm's engineering gain is one fewer mean reduction and less associated synch
 
 ## Where modern LLMs add more norms: QK-norm and pre + post norm {#qk-norm}
 
+<!-- path:optional -->
+
 Pre-LN controls the $x$ that enters each sublayer, but attention has another quantity that can grow on its own: the logit $q\cdot k/\sqrt{d_k}$. The input $x$ is normalized, yet the lengths of $q=xW_Q$ and $k=xW_K$ still follow the projection weights.
 
 To isolate the effect of scaling the projections, use **raw dot products** for both softmax calculations. Dividing by $\sqrt{d_k}$ later will change the probabilities. With $q=[2,1]$ and keys $[1,0]$ and $[0,1]$, the scores are 2 and 1 and the softmax is about `[0.731, 0.269]`.
@@ -322,6 +336,8 @@ and the FFN does the same. This post-norm acts only on the **branch output**; no
 
 ## How to choose a normalization method {#how-to-choose-a-normalization-method}
 
+<!-- path:step -->
+
 | Situation | Use | Why |
 | --- | --- | --- |
 | CNN classification, sufficient statistical samples | **BatchNorm** is a common baseline | Per-channel samples include spatial positions, not just batch members |
@@ -347,6 +363,8 @@ A useful property needs its conditions: ignoring epsilon, with nonzero statistic
 </details>
 
 ## Verify it {#verify-it}
+
+<!-- path:optional -->
 
 [`../code/norm_compare.py`](../code/norm_compare.py) compares reduction axes and three distinct cases: BatchNorm training on `[1,C]` raises an error; evaluation with running statistics works; training on `[1,C,L]` also works when `L>1`, but its statistics span time. These are not all the same “small-batch problem.”
 

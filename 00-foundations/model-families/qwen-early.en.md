@@ -6,6 +6,8 @@ Early Qwen releases provide a useful exercise: when a generation improves, separ
 
 ## Identify the exact version first
 
+<!-- path:step -->
+
 | Version | Main change examined here | What does not follow |
 | --- | --- | --- |
 | Qwen | Large vocabulary, decoder, RoPE/RMSNorm/SwiGLU, separate base/chat models | Every chat behavior comes from pretraining |
@@ -19,6 +21,8 @@ For orientation, [Qwen1.5](https://qwenlm.github.io/blog/qwen1.5/) launched on *
 
 ## Qwen: follow the input through to the loss
 
+<!-- path:step -->
+
 Byte-level BPE produces IDs, embeddings enter a causal decoder, attention and FFNs transform representations, and an output projection predicts the next token. RoPE handles positions, RMSNorm representation scale, and SwiGLU the FFN activation. They are not interchangeable attention optimizations.
 
 The original report uses untied input embeddings and output projections. With hypothetical vocabulary $V=150000$ and hidden size $d=4096$, one matrix has $Vd=614400000$ parameters. An additional BF16 copy costs roughly 1.14 GiB before gradients or optimizer state. This is a teaching budget, not a particular Qwen configuration.
@@ -28,6 +32,8 @@ The original report uses untied input embeddings and output projections. With hy
 A larger vocabulary may shorten tokenized text but increases embedding and output-classification costs. When comparing Chinese and English throughput, record characters, tokens, batch size, and generated length. More tokens per second need not mean more source text per second.
 
 ## Qwen1.5: interfaces are part of the experiment
+
+<!-- path:step -->
 
 This generation moved toward standard Transformers interfaces, using tokenizer chat templates and `generate` rather than assuming an earlier model-specific `chat` method. The useful lesson is not memorizing historical dependency versions: **the same messages can become different model inputs**.
 
@@ -44,6 +50,8 @@ An implementation class is not a release label. Qwen1.5-7B already uses `Qwen2Fo
 These are diagnostic possibilities, not reported model defects. A base checkpoint should not be evaluated as if it already learned the chat protocol.
 
 ## Qwen2: calculate GQA's savings separately
+
+<!-- path:step -->
 
 GQA lets several query heads share K/V heads. The report's 7B model has 28 query heads and four KV heads. Holding everything else fixed, raw KV storage is $4/28=1/7$ of a 28-KV-head variant. That cache ratio is not a sevenfold whole-model speedup: the 28 query paths and the FFN do no less work, for the same reason as in the [Llama GQA example](llama.en.md#gqa-cache).
 
@@ -74,11 +82,17 @@ assert qwen2_gqa == 448 * 2**20
 assert qwen2_mha == 7 * qwen2_gqa
 ```
 
-The result is 448 MiB, versus 3,136 MiB for a hypothetical 28-KV-head variant. This counts only the KV tensors and assumes shared KV is not physically expanded into 28 copies; weights, activations and framework overhead are excluded.
+<!-- path:result -->
+
+The result is 448 MiB, versus 3,136 MiB for a hypothetical 28-KV-head variant.
+
+This counts only the KV tensors and assumes shared KV is not physically expanded into 28 copies; weights, activations and framework overhead are excluded.
 
 Qwen2 includes a 57B-A14B MoE alongside dense models. Record total parameters, activated experts, and shared experts separately before accounting for communication and resident weights. Its long-context methods include DCA/YaRN; see [positions and context](../deep-dives/position-and-context.en.md). Extending context is not simply changing a maximum-length constant.
 
 ## Qwen2.5: similar architecture still leaves substantial training choices
+
+<!-- path:step -->
 
 The public dense models retain the GQA, SwiGLU, RoPE, and RMSNorm core. Pretraining data scale, filtering, and mixtures change; the report separately describes SFT, offline DPO, and online GRPO. “It uses RL” hides these distinctions.
 
@@ -92,6 +106,8 @@ The public dense models retain the GQA, SwiGLU, RoPE, and RMSNorm core. Pretrain
 This tracks learning signals, not an identical recipe for every size, API, and specialist model. Coder, Math, VL, and later 1M releases are not merely one checkpoint with different context settings.
 
 ## A small experiment that keeps factors separate
+
+<!-- path:optional -->
 
 Suppose structured extraction improves after an upgrade. Fix 50–100 original or authorized examples spanning Chinese, English, mixed-language, short, and long inputs. Keep the output schema fixed; test field correctness and uncertainty handling, not just JSON parsing.
 

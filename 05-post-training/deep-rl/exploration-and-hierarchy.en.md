@@ -8,11 +8,15 @@ A maze rewards only reaching the exit. More random movement may not help when su
 
 ## Why epsilon and entropy may be insufficient
 
+<!-- path:step -->
+
 $\epsilon$-greedy occasionally picks a random action; an entropy bonus keeps action distributions spread out. If success requires 20 consecutive correct decisions, independent randomness may repeatedly interrupt a promising route. Exploration may need temporal consistency, not just more variation per step.
 
 Possible approaches include state coverage, diverse policies, meaningful skills, and predictive uncertainty. The most unexplored region need not matter to the task, and real systems impose safety constraints.
 
 ## Why can twenty consecutive steps defeat randomness?
+
+<!-- path:step -->
 
 Consider a toy task that rewards twenty consecutive right moves; any left move resets progress. With independent equally likely left/right actions, a twenty-step attempt succeeds with probability $2^{-20}$, roughly one in a million.
 
@@ -21,6 +25,8 @@ If the agent already has “move right for twenty steps” and “move left for 
 Inspect sustained progress, useful state coverage, and cost, not just action entropy. A toy maze without safety constraints is not a direct model of real-robot or online-product exploration.
 
 ## Intrinsic reward scores novelty
+
+<!-- path:step -->
 
 Random Network Distillation (RND) uses a fixed random network $f$ and a learned predictor $\hat f_\psi$. Error in predicting features of the current observation provides an intrinsic reward:
 
@@ -35,6 +41,8 @@ Unfamiliar still does not mean useful. Features, finite data, and optimization e
 
 ## Shaping rewards without silently changing the goal
 
+<!-- path:step -->
+
 Arbitrarily rewarding movement toward a goal can invite reward-farming loops. Potential-based shaping uses:
 
 $$
@@ -45,6 +53,8 @@ The discounted sum telescopes, leaving the original return plus $-\Phi(s_0)+\gam
 
 ## Calculate the shaping cancellation explicitly
 
+<!-- path:step -->
+
 A three-step trajectory has zero original rewards, $\gamma=0.9$, and potentials $[-3,-2,-1,0]$ at its four states. Added rewards are:
 
 | Step | Added reward $\gamma\Phi(s')-\Phi(s)$ | Discounted contribution |
@@ -52,6 +62,8 @@ A three-step trajectory has zero original rewards, $\gamma=0.9$, and potentials 
 | 0 | $0.9(-2)-(-3)=1.2$ | 1.2 |
 | 1 | $0.9(-1)-(-2)=1.1$ | 0.99 |
 | 2 | $0.9(0)-(-1)=1$ | 0.81 |
+
+<!-- path:result -->
 
 The sum is 3, exactly $-\Phi(s_0)$. Other trajectories from the same starting state with zero terminal potential receive the same constant addition, preserving their original ordering. Shaping redistributes feedback across steps rather than arbitrarily paying extra for a shorter route.
 
@@ -62,11 +74,15 @@ Now calculate the reward-farming loop mentioned above. A corridor has cells 0, 1
 | Go straight 0→1→2 | 0.9 | $1+0.9\times(1+1)=2.8$ | $1.1+0.9\times2=2.9$ |
 | Shuttle between 0 and 1, never finishing | 0 | $1/(1-0.81)\approx5.26$ | $(1.1-0.9\times0.8)/(1-0.81)=2$ |
 
+<!-- path:result -->
+
 The ad hoc bonus makes shuttling (5.26) worth more than finishing the task (2.8): stepping back costs nothing, so the same stretch of corridor pays out again and again. In the potential version, a step back costs $0.9\times(-2)-(-1)=-0.8$, both routes gain only $-\Phi(s_0)=2$, and the ranking matches the original 0.9 versus 0.
 
 RND bonuses generally lack this telescoping structure and change the objective. An agent can prefer novelty after adding the bonus even though external rewards are unchanged. Preserve original task return as a separate evaluation measure.
 
 ## An option selects a chunk of behavior
+
+<!-- path:step -->
 
 An option usually specifies an initiation set, an internal policy, and a termination rule. A high-level controller selects “walk to the doorway,” and lower-level actions run for a variable duration $\tau$. Its target must account for time:
 

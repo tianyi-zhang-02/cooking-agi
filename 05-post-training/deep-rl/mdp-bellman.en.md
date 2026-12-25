@@ -18,6 +18,8 @@ Suppose a point earned one step later is worth nine tenths of a point now. We wr
 
 ## Specify what the environment provides
 
+<!-- path:step -->
+
 The robot hasn't moved while charging. If the state says only “at the station,” how can we tell whether it can make the delivery?
 
 In a **Markov decision process (MDP)**, action $a$ in state $s$ earns reward $r$ and leads to $s'$ with probability $P(s'\mid s,a)$. The discount $\gamma$ sets the weight of future rewards. The Markov property means that given $s,a$, more history tells us nothing new about the joint distribution of reward and next state. Here the state needs to include the battery level.
@@ -39,6 +41,8 @@ The **action value** $Q^\pi(s,a)$ fixes the first action and follows $\pi$ there
 
 ## Bellman decomposes the same objective
 
+<!-- path:step -->
+
 In $0+0.9\times4$, charging pays 0 and the return starting one step later is 4. For any trip length, $G_t=r_t+\gamma G_{t+1}$.
 
 Given $(s,a,s')$, the reward may still be random. Write its conditional mean as $r(s,a,s')$. The expected return from $s'$ under $\pi$ is $V^\pi(s')$. Average over actions and next states using the law of total expectation:
@@ -58,6 +62,8 @@ If the payout is random, the robot must decide before seeing it. Replacing $\max
 
 ## Two value-iteration steps by hand
 
+<!-- path:step -->
+
 What does the robot choose before the 4 appears in its table? Call arrival at the station “start.” Set both “start” and “charged” to zero. Each round of value iteration reads only from the previous table:
 
 | Iteration | Charged | Start, $\gamma=0.9$ | Start, $\gamma=0.4$ |
@@ -72,7 +78,13 @@ In round one, “start” still reads the old 0. The 4 reaches it in round two. 
 
 ## Why the tabular update converges
 
-Suppose two tables put the value of a full battery at 4 and 3. At $\gamma=0.9$ the next update gives 3.6 and 2.7 at the start. The original gap of 1 has shrunk to 0.9.
+<!-- path:step -->
+
+Suppose two tables put the value of a full battery at 4 and 3. At $\gamma=0.9$ the next update gives 3.6 and 2.7 at the start.
+
+<!-- path:result -->
+
+The original gap of 1 has shrunk to 0.9.
 
 Let $T$ now denote one full Bellman update rather than the endpoint of a trip. The infinity norm $\|V-W\|_\infty$ measures the largest absolute difference between matching entries. With finite states and actions, bounded rewards, and $0\le\gamma<1$, the optimal Bellman operator is a contraction in this norm:
 
@@ -86,6 +98,8 @@ At $\gamma=1$, finite-horizon tasks still allow backward induction, but the boun
 
 ## Policy iteration: evaluate, then improve
 
+<!-- path:step -->
+
 Value iteration applies the optimal Bellman backup each round. Policy iteration first evaluates $V^\pi$ exactly, then chooses the action maximizing $Q^\pi(s,a)$ at each state to get $\pi'$. At the station, we would first value the coin flip at 2.8, then replace it with a decision to always charge.
 
 Let $T_{\pi'}$ denote a backup under the new policy. Even if we change only the first decision and follow the old policy thereafter, the maximum cannot fall below the old average:
@@ -98,11 +112,15 @@ By monotonicity of the Bellman operator, repeated application of $T_{\pi'}$ cann
 
 ## What happens when the system has a loop?
 
+<!-- path:step -->
+
 The charging example ends after two steps. Now fix a policy: state A gives reward 1, then stays in A with probability one half or moves to B with probability one half. B gives reward 2, then returns to A. With $\gamma=0.5$:
 
 $$
 V_A=1+0.5(0.5V_A+0.5V_B),\qquad V_B=2+0.5V_A.
 $$
+
+<!-- path:result -->
 
 Substituting the second equation into the first gives $0.625V_A=1.5$, so $V_A=2.4,V_B=3.2$. This evaluates a fixed policy; there is no maximization over actions.
 
@@ -118,6 +136,8 @@ In matrix notation, $V=r+\gamma P_\pi V$, or $(I-\gamma P_\pi)V=r$. Solving this
 
 ## What does a small residual guarantee?
 
+<!-- path:optional -->
+
 Even without $V^*$ we can measure the largest change after one more update. If this Bellman residual satisfies $\|TV-V\|_\infty\le\varepsilon$, use $TV^*=V^*$, the triangle inequality and contraction:
 
 $$
@@ -130,6 +150,8 @@ Rearranging yields $\|V-V^*\|_\infty\le\varepsilon/(1-\gamma)$. A residual of 0.
 This needs the true Bellman residual over the entire state space. A small minibatch MSE does not establish that uniform bound: sampling noise and uncovered states matter.
 
 ## Visitation is not the stationary distribution {#discounted-occupancy}
+
+<!-- path:optional -->
 
 A stationary policy does not imply identical state distributions at every step. Let $\rho_0$ be the initial distribution and $p_t^\pi$ the state distribution at time $t$. Using row vectors, $p_{t+1}^\pi=p_t^\pi P_\pi$, where $P_\pi(s,s')=\sum_a\pi(a\mid s)P(s'\mid s,a)$.
 

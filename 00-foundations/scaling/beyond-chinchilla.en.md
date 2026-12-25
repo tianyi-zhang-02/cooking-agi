@@ -10,6 +10,8 @@ In the cost model below, including inference tokens in total FLOPs shifts the op
 
 ## Put inference on the same bill
 
+<!-- path:step -->
+
 The LLaMA 1 authors (Touvron et al., 2023-02) say it plainly in their introduction: for a target level of performance, the model to choose is not the fastest to train but the fastest at inference; they also observed that a 7B model kept improving after 1T tokens ([arXiv](https://arxiv.org/abs/2302.13971)).
 
 [Sardana et al. (2023-12, ICML 2024)](https://arxiv.org/abs/2401.00448) turned this into an optimization problem. Fix a target loss $\ell$ and minimize total training plus inference FLOPs:
@@ -32,13 +34,19 @@ Keep the previous note's teaching surface (Besiroglu et al.'s refit of the Chinc
 | $10^{13}$ | 2.8B | 1.49T | 536 | $2.48\times10^{22}$ | $8.03\times10^{22}$ | 58% |
 | $10^{14}$ | 2.0B | 6.41T | 3211 | $7.68\times10^{22}$ | $4.76\times10^{23}$ | 74% |
 
-$10^{12}$ inference tokens is not extreme: a million requests a day at 1,000 tokens each for 1,000 days. The optimal model is then half the Chinchilla answer; training costs 24% more compute, and the total bill falls by 23%. The last two rows are already outside the fitted surface: as the next section shows, at hundreds to thousands of tokens per parameter the real loss is higher than this surface predicts, so 58% and 74% are optimistic upper bounds.
+<!-- path:result -->
+
+$10^{12}$ inference tokens is not extreme: a million requests a day at 1,000 tokens each for 1,000 days. The optimal model is then half the Chinchilla answer; training costs 24% more compute, and the total bill falls by 23%.
+
+The last two rows are already outside the fitted surface: as the next section shows, at hundreds to thousands of tokens per parameter the real loss is higher than this surface predicts, so 58% and 74% are optimistic upper bounds.
 
 With the original Chinchilla coefficients ($\alpha=0.336$, $\beta=0.283$), Sardana et al. report that to match a Chinchilla-style 30B model while serving $10^{13}$ inference tokens, the optimum is 13.6B parameters on 2.84 times the data, with 28% fewer total FLOPs (we recomputed with their coefficients and got the same numbers). They also convert FLOPs to dollars: training and prompt processing at 50% MFU, token-by-token generation at only 1% MFU, which pushes the answer further toward small models. Why generation runs at low utilization is covered in [performance](../../12-infra/performance.en.md#decode-batching).
 
 There is another way to spend more compute at inference: let the model think longer when it answers. In [the test-time compute note](../../11-frontier/test-time-compute/parallel-and-verify.en.md), Snell et al. use the same $6N$ / $2N$ accounting to compare scaling pretraining with sampling more at inference; the answer depends on problem difficulty and inference load, and the two do not trade 1:1.
 
 ## Does loss keep falling far past 20?
+
+<!-- path:step -->
 
 It does, but more slowly than the formula predicts. Sardana et al. trained 47 models. For a 150M-parameter model, loss continued to fall even at 10,000 tokens per parameter. Larger models were tested up to 1,000 tokens per parameter (the 2.5B model up to 500), without reaching a plateau either. But a curve fitted only on typical ratios (under 100 tokens per parameter) overestimates the gain from extra data at extreme ratios. Including the extreme-ratio points in the fit produces noticeably flatter curves. They also found that none of the parametric curves fit the long runs of the 150M model well.
 
@@ -47,6 +55,8 @@ It does, but more slowly than the formula predicts. Sardana et al. trained 47 mo
 Taken together: over-training is predictable, but fit close to the ratio you are aiming for rather than extrapolating from 20 tokens per parameter all the way to 2,000.
 
 ## Not enough data: how many times can the same data be repeated
+
+<!-- path:step -->
 
 Put the previous note's 9B model in a different situation: you have only 100B non-repeated tokens but want to train on 184B. What is the repeated part worth?
 
@@ -68,13 +78,19 @@ With $U_D=100$B:
 | 16 | 1.6T | 1.06T | 0.66 |
 | 40 | 4T | 1.52T | 0.38 |
 
-The 2nd pass is worth about 0.97 of a fresh pass, the 5th about 0.80, and the 16th only about 0.39. The paper's conclusion: at a fixed compute budget, repeating up to about 4 times gives nearly the same loss as all-new data (an 8.7B model trained for 4 epochs ended with a validation loss only about 0.5% higher than with 1 epoch); beyond that, the value of extra compute decays toward zero, and models trained for 44 epochs even saw the loss rise midway through training. Back to the example: 184B tokens is 1.84 passes, worth about 182B of effective data, so almost nothing is lost.
+The 2nd pass is worth about 0.97 of a fresh pass, the 5th about 0.80, and the 16th only about 0.39. The paper's conclusion: at a fixed compute budget, repeating up to about 4 times gives nearly the same loss as all-new data (an 8.7B model trained for 4 epochs ended with a validation loss only about 0.5% higher than with 1 epoch); beyond that, the value of extra compute decays toward zero, and models trained for 44 epochs even saw the loss rise midway through training.
+
+<!-- path:result -->
+
+Back to the example: 184B tokens is 1.84 passes, worth about 182B of effective data, so almost nothing is lost.
 
 They also fitted a decay constant for "excess parameters", $R_N^{*}\approx5.3$, smaller than $R_D^{*}$: surplus parameters lose value faster than repeated data. So when data is limited, extra compute is better spent on more passes than on a bigger model, and the optimal model is smaller and trained for more epochs than Chinchilla suggests.
 
 Real recipes already repeat data. In Chinchilla's training set, Wikipedia was seen 3.4 times and MassiveWeb 1.24 times (Appendix Table A1); LLaMA 1 saw Wikipedia 2.45 times and Books 2.23 times (Table 1). How to account for oversampling by source is covered in [the pretraining pipeline](../deep-dives/pretraining-pipeline.en.md).
 
 ## What current open models actually do
+
+<!-- path:step -->
 
 The table lists only numbers from official reports or model cards, ordered by the month the cited report or model card appeared (weights were sometimes released earlier), as of October 2026. "Tokens per parameter" is our own division of the numbers in the table: where the report gives a parameter count we use it (6.7B for LLaMA 1), otherwise the nominal size in the model name (Qwen3-8B is about 8.2B, counted as 8B); MoE models are divided by activated parameters, with DeepSeek-V3 also shown per total parameter.
 
@@ -101,6 +117,8 @@ Several cautions when reading this table:
 - **Training volume is not quality.** The table shows only how much each model was trained, not whether that ratio was optimal for it; most reports do not publish the matching IsoFLOP data.
 
 ## Where these corrections stop working
+
+<!-- path:optional -->
 
 | Correction | What it assumes | When it fails |
 | --- | --- | --- |

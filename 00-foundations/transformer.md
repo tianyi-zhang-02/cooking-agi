@@ -17,6 +17,8 @@
 
 ## Attention 汇聚上下文，FFN 逐位置变换 {#attention-ffn}
 
+<!-- path:step -->
+
 Transformer 就是[上一页](from-linear-to-neural.md)那个「学出来的坐标变换 $\phi$」的一种具体做法：**注意力负责跨位置搬运信息，FFN 负责在单个位置上加工**，两者交替堆叠，最后仍然是一个线性分类器读出答案。
 
 - **注意力**：让每个位置根据相关性读取其他位置的信息。
@@ -27,6 +29,8 @@ Transformer 就是[上一页](from-linear-to-neural.md)那个「学出来的坐�
 这一页把这些部件串起来；详细推导分别放在对应章节：缩放、mask 和 Q/K/V 见[多头注意力](core/multi-head-attention.md)，norm 的位置见[归一化](core/normalization.md)，SwiGLU 见 [FFN 与门控](core/ffn-and-gates.md)。本页重点讲 Q/K/V 的三种用法、RoPE 的代码、Noam 调度中的一个常见错误，以及怎样用测试检查从零实现。
 
 ## 核心公式：缩放点积注意力 {#_2}
+
+<!-- path:step -->
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
 
@@ -73,6 +77,8 @@ $$Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V.$$
 
 ## 同一模块的三种用法：改变 Q/K/V 的来源 {#qkv}
 
+<!-- path:step -->
+
 这是原论文（2017）的 encoder-decoder 结构里最该盯住的地方。`self_attn(x, x, x)` 和 `cross_attn(x, memory, memory)` 是同一个类，只是喂进去的三个张量不同：
 
 | 用法 | Q 来自 | K, V 来自 | mask | 注意力形状 |
@@ -104,6 +110,8 @@ $$Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V.$$
 
 ## 多头注意力：为什么不是一个大注意力 {#_4}
 
+<!-- path:step -->
+
 $$\text{MultiHead}(Q,K,V) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O, \quad \text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
 
 上式沿用原论文的接口记号，Q/K/V 指**投影前的三组输入**，self-attention 中都等于 X，不是在本页开头的投影结果上再投影一次。
@@ -111,6 +119,8 @@ $$\text{MultiHead}(Q,K,V) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W
 一个头只有一套 softmax 权重；固定总宽度切成 $h$ 个头，就能在相近的投影成本下同时得到 $h$ 套注意力关系。实现上不需要 $h$ 组小矩阵：用一个 $(d_{\text{model}}, d_{\text{model}})$ 的投影再 reshape 成 $h$ 个头，只做一次 GEMM。reshape 的顺序是从零实现最常见的错，为什么多头不是“把维度做大”，都见[多头注意力](core/multi-head-attention.md)。
 
 ## 训练稳定性：post-norm 为什么依赖 warmup {#post-norm-warmup}
+
+<!-- path:optional -->
 
 论文写的是
 
@@ -133,6 +143,8 @@ $$\text{lr}(t) = d_{\text{model}}^{-0.5} \cdot \min\big(t^{-0.5},\; t \cdot t_{\
 > 实测提醒：`LambdaLR` 是拿 **base_lr 乘** lambda 的。把 Adam 的 `lr` 设成 0 再挂 Noam 调度，学习率会永远是 0，而 loss 因为 dropout 噪声看起来还在动。这个坑很常见。
 
 ## 位置编码从正弦到 RoPE {#rope}
+
+<!-- path:step -->
 
 没有位置编码和顺序相关 mask 时，self-attention 对置换是**等变**的：输入调换，输出跟着调换。Causal mask 已经提供前后约束，位置编码则进一步表示位置与距离；不要把整个因果模型说成“一袋词”。
 
@@ -177,6 +189,8 @@ def apply_rope(x, cos, sin):
 
 ## 现代 Decoder-only 还改了什么 {#decoder-only}
 
+<!-- path:step -->
+
 这里对照的是本页教学代码采用的一组常见选择，不是所有现代模型的统一配置。
 
 | | vanilla (2017) | 本页 decoder-only 实现 |
@@ -197,9 +211,13 @@ def apply_rope(x, cos, sin):
 
 $$2 \cdot n_{\text{layer}} \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot T \cdot \text{sizeof(dtype)}$$
 
+<!-- path:result -->
+
 其他条件不变，把 $n_{\text{kv}}$ 从 32 降到 8，会把 **KV cache 本体**缩到原来的四分之一，不是整个模型的显存或延迟都缩小四倍。完整例子见 [KV cache 与推理成本](deep-dives/kv-cache-and-inference.md)。
 
 ## 动手：从零实现，并检查常见错误 {#_6}
+
+<!-- path:step -->
 
 [`code/`](code/) 里两版实现都不调 `nn.MultiheadAttention` 和 `F.scaled_dot_product_attention`，只用 `nn.Linear` 和裸张量运算：
 

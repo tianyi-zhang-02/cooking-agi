@@ -8,6 +8,8 @@ You receive a click log to train a recommender. Marking clicks as 1 and everythi
 
 ## Separate different kinds of absence
 
+<!-- path:step -->
+
 | Observation | What it supports | What it doesn't establish |
 | --- | --- | --- |
 | No exposure record | No observed encounter | The user rejected the item |
@@ -31,12 +33,16 @@ Existing logs may not let us separate these effects. [Recommendations as Treatme
 
 ## Work through it: more clicks need not mean stronger preference
 
+<!-- path:step -->
+
 Call those articles category B and add a popular category A. Each has 100 opportunities to appear. To keep the calculation simple, assume random exposure within each category, identical positions, and complete feedback. Click counts below are expected counts.
 
 | Category | Exposure probability | Exposures | Click probability given exposure | Clicks |
 | --- | --- | --- | --- | --- |
 | A: popular topic | 0.9 | 90 | 0.2 | 18 |
 | B: niche topic | 0.1 | 10 | 0.6 | 6 |
+
+<!-- path:result -->
 
 A gets three times as many clicks as B, but nine times as many impressions. Per impression, A's click rate of $18/90=20\%$ is actually lower than B's $6/10=60\%$.
 
@@ -51,6 +57,8 @@ This still measures clicks, not satisfaction. Even with equal opportunities, an 
 
 ## Why does inverse propensity weighting help, and when does it fail?
 
+<!-- path:step -->
+
 Can we estimate that 0.4 from a log so heavily tilted toward A? If we also know the exposure probabilities and the number of target opportunities, we can let each rare impression stand in for more opportunities like it. That's the idea behind inverse propensity weighting (IPW).
 
 Let $E_j$ indicate whether opportunity $j$ is observed, $Y_j$ its feedback under the specified exposure conditions, and $e_j$ its observation probability:
@@ -60,6 +68,8 @@ $$
 $$
 
 Start with B. An unshown item has $E_j=0$, and an impression without a click has $Y_j=0$. Only the six clicks contribute to the weighted sum. Each gets weight $1/0.1=10$, for a total of $6/0.1=60$. That's an estimate of how many clicks B would get if shown on all 100 opportunities. The same calculation gives $18/0.9=20$ for A.
+
+<!-- path:result -->
 
 The denominator $N$ counts **target opportunities, not logged impressions**. Each category has 100 opportunities, exactly half the total, giving $(18/0.9+6/0.1)/200=0.4$.
 
@@ -127,6 +137,8 @@ The last assertion caps the weight at 4 instead of 10. Variance falls to 1.44, b
 
 ## Define what each label means {#make-labels-a-checkable-contract}
 
+<!-- path:step -->
+
 Suppose the goal is learning which technical articles people want to finish. Specify at least:
 
 - **Unit:** one user–item encounter, or a week's aggregated behavior?
@@ -147,6 +159,8 @@ flowchart TD
 
 ## Multiple signals are not just an OR
 
+<!-- path:step -->
+
 When behaviors differ greatly in frequency, combining them into one positive label can let the common behavior dominate. One option is a shared encoder with separate prediction tasks:
 
 $$
@@ -158,6 +172,8 @@ Here $L_{\mathrm{retrieval}}$ is the shared encoder's main retrieval objective, 
 A sampled contrastive negative is also a training construction. It asks the model to distinguish positives within a candidate set; it does not establish that every unlabeled candidate is irrelevant. A hard negative is difficult for the current model; it isn't necessarily a verified negative.
 
 ## What happens to missing labels in multi-task training?
+
+<!-- path:step -->
 
 Suppose examples can have click, save, and explicit-rejection labels. Some exposures have confirmed absence of a save; other logging paths never collected save events. The latter should not silently become zero.
 
@@ -172,6 +188,8 @@ Test two otherwise identical examples. The first has an unknown save label, so $
 Skip a task when the batch has no labels for it. In distributed training, aggregate numerators and valid counts as intended. Per-task normalization prevents missing labels alone from diluting that task, but does not automatically balance gradients. Task weights, noise, and interference still need inspection.
 
 ## A runnable check
+
+<!-- path:optional -->
 
 This checks a data convention, not true preferences.
 
@@ -193,6 +211,8 @@ assert [observed_label(event) for event in events] == [1, 0, None]
 Zero means exposed-but-unclicked, not disliked. Treating it as a negative requires an explicit approximation and scope.
 
 ## Test whether the signal helps
+
+<!-- path:step -->
 
 Hold the model, candidate set, and compute budget fixed when changing labels or sampling; hold the data fixed when comparing architectures. This helps identify where an improvement came from. Evaluate both the overall result and predefined user groups, using independent human labels or behavioral feedback as a reference. If the same teacher generates training labels and judges the result, a higher score may only show closer agreement with that teacher's preferences.
 

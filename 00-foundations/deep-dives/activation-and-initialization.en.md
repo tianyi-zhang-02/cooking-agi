@@ -10,6 +10,8 @@ Start with a confident wrong prediction, follow its gradient backward, then exam
 
 ## Hidden Layers and Output Layers Need Different Things
 
+<!-- path:step -->
+
 | Function | Computation / range | Useful role | Qualification |
 | --- | --- | --- | --- |
 | Sigmoid | $\sigma(z)=1/(1+e^{-z})$; `(0,1)` | Binary / independent multilabel probabilities, gates | Saturates at large magnitudes; bounded does not mean calibrated |
@@ -22,6 +24,8 @@ Start with a confident wrong prediction, follow its gradient backward, then exam
 Composed linear layers remain affine. Activations change the function family; see the [XOR example](../from-linear-to-neural.en.md). Continue to [FFN / SwiGLU](../core/ffn-and-gates.en.md) for modern gated blocks. A fashionable hidden activation does not replace the constraints required at an output.
 
 ## Does a Confident Wrong Answer Have a Vanishing Gradient?
+
+<!-- path:step -->
 
 For binary classification, let $p=\sigma(z)$ and $y\in\{0,1\}$. Binary cross-entropy gives
 
@@ -58,6 +62,8 @@ Adding one common constant to all logits changes neither result. Relative differ
 
 ## Deep Gradients Depend on the Whole Chain
 
+<!-- path:step -->
+
 For $h_\ell=\phi(W_\ell h_{\ell-1}+b_\ell)$, the local Jacobian is
 
 $$J_\ell=\operatorname{diag}(\phi'(u_\ell))W_\ell,\qquad u_\ell=W_\ell h_{\ell-1}+b_\ell.$$
@@ -81,6 +87,8 @@ Inspect pre-activations, activations, and gradients by layer before blaming the 
 
 ## Xavier: Weight Scale Must Account for Width
 
+<!-- path:step -->
+
 Assume independent zero-mean weights with variance $s^2$, independent of inputs. For $z=\sum_{j=1}^{n}w_jh_j$ and common input second moment $q=\mathbb E[h_j^2]$, cross terms vanish and
 
 $$\mathbb E[z^2]=n s^2q.$$
@@ -93,11 +101,17 @@ The normal-distribution standard deviation is its square root; the uniform bound
 
 ## He: The Second Moment Halves, Not Necessarily the Variance
 
+<!-- path:step -->
+
 For symmetric $z$ and $r=\max(0,z)$,
 
 $$\mathbb E[r^2]=\tfrac12\mathbb E[z^2].$$
 
-However, $r$ generally has positive mean, so $\operatorname{Var}(r)=\mathbb E[r^2]-\mathbb E[r]^2$. If $z$ is equally likely to be `-1` or `1`, its variance is 1. ReLU produces `0` or `1`: second moment 0.5, but **variance 0.25**.
+However, $r$ generally has positive mean, so $\operatorname{Var}(r)=\mathbb E[r^2]-\mathbb E[r]^2$.
+
+<!-- path:result -->
+
+If $z$ is equally likely to be `-1` or `1`, its variance is 1. ReLU produces `0` or `1`: second moment 0.5, but **variance 0.25**.
 
 Combining this second-moment relation with the next layer's independent zero-mean weights gives the usual He fan-in variance $2/n_{in}$. For Leaky ReLU with fixed negative slope $a$,
 
@@ -146,7 +160,11 @@ assert 5e-4 < xavier < 2e-3
 assert 0.5 < he < 2
 ```
 
-On PyTorch 2.8 / CPU, seed 0 gives about $1.1\times10^{-16}$, $9.2\times10^{-4}$, and 0.94; other seeds land in the same range. Xavier comes out small here because its derivation uses a linear approximation and does not account for ReLU zeroing half the inputs. This checks the moment of initialization only, not gradients later in training.
+<!-- path:result -->
+
+On PyTorch 2.8 / CPU, seed 0 gives about $1.1\times10^{-16}$, $9.2\times10^{-4}$, and 0.94; other seeds land in the same range.
+
+Xavier comes out small here because its derivation uses a linear approximation and does not account for ReLU zeroing half the inputs. This checks the moment of initialization only, not gradients later in training.
 
 He only controls whether one layer preserves scale. Each Transformer or ResNet block also adds its branch back to a residual: $h_\ell=h_{\ell-1}+F_\ell(h_{\ell-1})$. If every branch preserves its input's second moment and is uncorrelated with the residual, the second moment doubles at every block: $2^{10}=1024$ times after 10 blocks, about 32 times in RMS. [Fixup §2](https://arxiv.org/abs/1901.09321) also shows that with standard initialization and no normalization, the output variance of such residual networks grows exponentially with depth. Two common fixes:
 
@@ -156,6 +174,8 @@ He only controls whether one layer preserves scale. Each Transformer or ResNet b
 So in a deep network with residual paths, He alone is not enough: you also need to decide where normalization goes and how large the residual branches start.
 
 ## Checks Before a Real Run
+
+<!-- path:optional -->
 
 - `Linear` weights usually have layout `[out_features, in_features]`. If your manual multiplication uses another convention, verify how the initializer determines fan-in / fan-out.
 - Zero hidden weights preserve symmetry; zero biases usually do not create the same problem. Not every parameter must be random.

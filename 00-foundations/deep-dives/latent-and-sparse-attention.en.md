@@ -10,6 +10,8 @@ Long histories increase both stored state and the work of reading that state for
 
 ## Start with a compressed representation
 
+<!-- path:step -->
+
 Temporarily omit positions and multiple heads, using column vectors. Compress a hidden state into $c_j=W_{\mathrm{down}}h_j$, then define
 
 <!-- paper-figure:deepseekv2-attention -->
@@ -30,9 +32,15 @@ q=[1,2,-1]^\top.
 \end{gathered}
 $$
 
-The direct dot product is $q^\top k=-3$. Alternatively, compute $U_K^\top q=[0,3]^\top$ and dot it with $c$, again obtaining -3. This score does not require reconstructing the three-dimensional key first.
+<!-- path:result -->
+
+The direct dot product is $q^\top k=-3$. Alternatively, compute $U_K^\top q=[0,3]^\top$ and dot it with $c$, again obtaining -3.
+
+This score does not require reconstructing the three-dimensional key first.
 
 ## Matrix absorption reorders linear computation
+
+<!-- path:step -->
 
 For one head's content score,
 
@@ -66,6 +74,8 @@ assert direct_score == latent_score == -3.0
 This verifies a linear identity, omitting softmax scaling and positional branches; it is not a full MLA implementation. [DeepSeek-V2](https://arxiv.org/abs/2405.04434) presents joint KV compression and the inference projections.
 
 ## Why separate the RoPE branch?
+
+<!-- path:step -->
 
 <span id="rope-absorption"></span>
 
@@ -127,11 +137,17 @@ Here $q_t^R$ and $k_j^R$ have already been rotated. **Add the two terms before t
 
 The content projection can still be reordered; the cache also retains the smaller positional key. Caching full rotated keys is another mathematically valid choice, but it changes the memory savings. The equations alone do not establish which kernel will be faster.
 
-In a **fictional configuration**, eight heads with 64-dimensional K and V require 1,024 cached scalars per token per layer for MHA. A 128-dimensional latent plus a 32-dimensional shared positional key requires 160. This excludes other caches, alignment, and parallel replication. It compares state sizes, not measured quality or speed.
+<!-- path:result -->
+
+In a **fictional configuration**, eight heads with 64-dimensional K and V require 1,024 cached scalars per token per layer for MHA. A 128-dimensional latent plus a 32-dimensional shared positional key requires 160.
+
+This excludes other caches, alignment, and parallel replication. It compares state sizes, not measured quality or speed.
 
 MLA is not another name for GQA. GQA shares KV heads across queries; MLA changes KV representation and computation. Kernel, batch, and hardware determine actual speed.
 
 ## What actually survives a decode step?
+
+<!-- path:step -->
 
 The DeepSeek-V2 branches make “compressed KV” more concrete:
 
@@ -158,6 +174,8 @@ For a tiny counterexample, average values 2 and -2 equally. ReLU after averaging
 
 ## Sparse attention excludes positions from the computation
 
+<!-- path:step -->
+
 Suppose a query could attend to eight history positions. Dense attention normalizes over all eight; a sparse scheme selects $\mathcal S$:
 
 $$
@@ -167,7 +185,11 @@ $$
 
 This generally changes the result, unlike reorganizing the same dense operation with FlashAttention.
 
-Set every score to zero and only the second value to 8. Dense attention outputs 1. A selected set that omits that position outputs 0. Faster reading does not recover omitted evidence.
+<!-- path:result -->
+
+Set every score to zero and only the second value to 8. Dense attention outputs 1. A selected set that omits that position outputs 0.
+
+Faster reading does not recover omitted evidence.
 
 | Selection | Potential benefit | Likely blind spot |
 | --- | --- | --- |
@@ -179,6 +201,8 @@ Set every score to zero and only the second value to 8. Dense attention outputs 
 Computing every dense score before taking top-k does not save that score computation. Selection has its own cost, and irregular small reads may use GPUs poorly.
 
 ## How should we read NSA?
+
+<!-- path:step -->
 
 [Native Sparse Attention](https://arxiv.org/abs/2502.11089) combines compressed, selected, and local-window paths with training and block-oriented hardware considerations. It is not simply retaining a few largest dense attention weights.
 
@@ -277,6 +301,8 @@ After separate branch attention, the output is $g_c o_c+g_s o_s+g_w o_w$. Invent
 
 ## DSA: use a cheaper indexer to choose positions
 
+<!-- path:step -->
+
 DeepSeek-V3.2's [DeepSeek Sparse Attention](https://arxiv.org/abs/2512.02556) adds a lightning indexer alongside MLA. It does not compute full MLA attention and discard small weights afterward. A cheaper scorer selects top-k positions before the main attention reads their latent K/V entries.
 
 In simplified notation, query position $t$ scores historical position $s$ as:
@@ -333,6 +359,8 @@ Test causal selection, top-k boundaries, cache behavior, and position encodings.
 A later version did change it: as of October 2026, the [DeepSeek-V4 report §2.3](https://arxiv.org/html/2606.19348v1#S2.SS3) interleaves two kinds of attention layer. CSA first compresses the KV of every m tokens along the sequence into one entry, then applies DSA-style selection over the compressed entries; HCA compresses more heavily and skips sparse selection, reading all compressed entries. Both kinds also keep a local window of recent positions. In CSA layers, selection therefore operates on compressed entries rather than per-token KV; see the [DeepSeek-V4 note](../model-families/deepseek-v4.en.md).
 
 ## Compare costs and failures separately
+
+<!-- path:step -->
 
 For MLA, measure latent dimension, quality, cache size, and decode speed. Sparse methods additionally need tests of distant evidence, rare crucial tokens, selection overhead, and end-to-end speed.
 

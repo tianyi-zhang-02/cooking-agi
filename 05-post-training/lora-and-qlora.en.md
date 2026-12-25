@@ -10,11 +10,15 @@ LoRA saves training memory by freezing the original weights. Only the small set 
 
 ## SFT and LoRA answer different questions
 
+<!-- path:step -->
+
 SFT describes training on example responses; LoRA determines which parameters can change. The relevant comparison is **full-parameter SFT versus SFT with LoRA**, not “LoRA versus SFT.” LoRA also works with other training objectives.
 
 If the only problem is occasional invalid formatting, consider output validation or constrained decoding first. Retrieval may be a better fit for missing facts that change frequently. Choose a parameter-update method once you have established that training is needed to change the model's behavior.
 
 ## Replace one large update with two small matrices
+
+<!-- path:step -->
 
 A linear layer originally computes $y=W_0x$. LoRA freezes $W_0$ and learns a small additional branch:
 
@@ -43,6 +47,8 @@ which is **0.390625%** of the original matrix's parameter count. This ratio appl
 
 ## Follow one small input
 
+<!-- path:step -->
+
 Set $s=1$ and examine only the update branch:
 
 $$
@@ -50,6 +56,8 @@ A=\begin{bmatrix}1&0&-1\end{bmatrix},\quad
 B=\begin{bmatrix}2\\-1\end{bmatrix},\quad
 x=\begin{bmatrix}3\\1\\1\end{bmatrix}.
 $$
+
+<!-- path:result -->
 
 First $Ax=2$, then $B(Ax)=[4,-2]^\top$. Add this vector to the original output $W_0x$.
 
@@ -63,6 +71,8 @@ The correction depends on the input; it is not a fixed offset added to every exa
 
 ## Why not initialize both A and B to zero?
 
+<!-- path:step -->
+
 Let $\mathcal L$ be the loss and $g=\partial\mathcal L/\partial y$ its gradient with respect to the output. For one example, the two parameter gradients are:
 
 $$
@@ -75,6 +85,8 @@ With $A=B=0$, both gradients are zero, so the branch cannot start learning. A co
 Freezing a layer's weights does not necessarily eliminate its backward computation. Training an earlier LoRA module may still require gradients to pass through intervening frozen layers. Freezing usually means neither updating those weights nor storing their parameter gradients. Wrapping the entire computation in `no_grad()` can cut a gradient path that training needs.
 
 ## Where does memory go?
+
+<!-- path:step -->
 
 Break memory use down by component rather than relying on the trainable parameter count:
 
@@ -91,6 +103,8 @@ When activations dominate, reducing the number of examples processed in each for
 
 ## What does QLoRA save next?
 
+<!-- path:step -->
+
 QLoRA adds quantization to LoRA: it stores the frozen base weights at low bit width while training higher-precision LoRA parameters. Writing the quantized weights as $W_q$ and dequantization as $\operatorname{dequant}$ gives:
 
 <!-- paper-figure:qlora-memory -->
@@ -101,7 +115,11 @@ $$
 
 Not every training tensor becomes 4-bit. Storage, computation, gradients, and optimizer states can use different data types. Matrix operations typically use higher-precision approximations reconstructed from the quantized weights. The original [QLoRA paper (2023)](https://arxiv.org/abs/2305.14314) uses 4-bit NormalFloat (NF4), double quantization, and paged optimizers to address weight representation, quantization constants, and memory spikes, respectively.
 
-For an idealized estimate, seven billion (7B) weights at 2 bytes each take about 14 GB. At exactly 4 bits each, the raw codes take about 3.5 GB, using decimal GB. **3.5 GB is not total training memory.** Quantization metadata, unquantized layers, LoRA parameters, activations, and workspaces still take up space. Smaller storage requirements do not guarantee faster training, either.
+<!-- path:result -->
+
+For an idealized estimate, seven billion (7B) weights at 2 bytes each take about 14 GB. At exactly 4 bits each, the raw codes take about 3.5 GB, using decimal GB.
+
+**3.5 GB is not total training memory.** Quantization metadata, unquantized layers, LoRA parameters, activations, and workspaces still take up space. Smaller storage requirements do not guarantee faster training, either.
 
 ### What do NF4, double quantization, and paging each save?
 
@@ -119,6 +137,8 @@ See [QLoRA Section 3](https://arxiv.org/html/2305.14314v1#S3). Whether training 
 
 ## Can the adapter be merged for deployment?
 
+<!-- path:optional -->
+
 Lower training memory with QLoRA does not guarantee faster inference. Reading fewer weight bytes can help when bandwidth is the bottleneck, but dequantization and a separate adapter branch take time too. Compare time to first token and inter-token latency on the same requests and target hardware.
 
 For ordinary linear LoRA at inference time, with training dropout disabled, form $W_{merged}=W_0+sBA$ and run a conventional linear layer. In real arithmetic, this is equivalent to computing the two branches separately and adding their outputs; floating-point rounding can introduce numerical differences. Keeping LoRA parameters separate may be more convenient when switching tasks.
@@ -128,6 +148,8 @@ Quantization adds another source of error: dequantizing, adding the update, and 
 To check the result after merging, disable dropout and feed both models identical tokens. Compare the logits at each position, check task quality on held-out examples, then measure peak memory and latency on the serving backend. Matching generated text alone does not establish that the distributions match.
 
 ## Design an experiment you can interpret
+
+<!-- path:optional -->
 
 Start with a few controlled comparisons rather than dozens of configurations. Fix the dataset, train/validation split, input/output template, positions included in the loss, and total training-token budget. When comparing the best tuned performance of different methods, give each the same tuning budget rather than forcing them to share a learning rate.
 

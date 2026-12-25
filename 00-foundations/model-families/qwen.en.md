@@ -17,6 +17,8 @@ The original Qwen3 is the baseline here, compared with specific Qwen3-2507, Qwen
 
 ## One-sentence position
 
+<!-- path:step -->
+
 Qwen offers comparable versions along all three axes—scale, sparsity, and inference budget—so it is good practice for accounting for them separately.
 
 Mode switching here refers primarily to the original Qwen3 hybrid checkpoints. [Qwen3-235B-A22B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507) is non-thinking-only, whereas [Thinking-2507](https://huggingface.co/Qwen/Qwen3-235B-A22B-Thinking-2507) is thinking-only. These are different weights, not two request settings for one checkpoint.
@@ -50,6 +52,8 @@ Later models add two more controls (as of October 2026). The [Qwen3.8-27B model 
 
 ## Separate three ways to spend less compute
 
+<!-- path:step -->
+
 <figure class="worked-update" id="qwen-compute-choices" lang="en">
   <figcaption>Three choices, not three sequential steps</figcaption>
   <ol>
@@ -67,11 +71,15 @@ Mixing the three makes “larger,” “sparser,” and “thinking longer” al
 
 ## Three ideas worth keeping
 
+<!-- path:step -->
+
 1. **Variants serve different workloads as well as different model sizes.** Small dense models target low-cost deployment, large MoEs add capacity, and thinking mode reserves extra compute for hard problems.
 2. **Original hybrid checkpoints support mode switching.** This is a checkpoint-specific interface, not a permanent promise for every family member. Report quality, length, and latency separately by mode.
 3. **Larger models can help train smaller ones.** Through distillation, smaller models can learn from larger models' outputs and reasoning traces rather than learning these capabilities entirely on their own.
 
 ## Trade-offs
+
+<!-- path:step -->
 
 | Choice | What it buys | What it costs |
 | --- | --- | --- |
@@ -81,6 +89,8 @@ Mixing the three makes “larger,” “sparser,” and “thinking longer” al
 | In-family distillation | Small models inherit part of large-model capability | Supervision coverage and biases depend on the teacher and data; this is not a fixed ceiling on student performance |
 
 ## Not every size follows the same training route
+
+<!-- path:step -->
 
 The [Qwen3 report, §4](https://arxiv.org/html/2505.09388v1#S4), describes four large-model stages: long-CoT cold start, reasoning RL, thinking-mode fusion, and general RL. Smaller models use strong-to-weak distillation, not a universal fifth stage.
 
@@ -92,6 +102,8 @@ Suppose the student has generated an imperfect prefix. Imitating a prewritten te
 
 ## Qwen3.5: recurrent state versus full history
 
+<!-- path:optional -->
+
 For [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B), the official layout repeats three Gated DeltaNet layers and one Gated Attention layer, with a vision encoder. Its MoE has 512 routed experts, activating ten plus one shared expert per token. These are model-specific numbers. The [config](https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/main/config.json) nests the language model under `text_config`; full-attention Q/KV heads and DeltaNet linear heads are separate fields, not one interchangeable top-level count.
 
 This model supports disabling thinking through `enable_thinking`, but the original slash-command interface should not be carried over. Its self-hosted examples wrap the setting in `chat_template_kwargs`; the official hosted examples pass it directly. API compatibility does not establish identical nesting for extension fields.
@@ -101,6 +113,8 @@ A recurrent state compresses history into a fixed-shape matrix; full attention s
 Updating memory along a key direction is not interference-free record deletion. Similar keys can be affected together. The [Gated DeltaNet derivation and numerical example](../deep-dives/gated-deltanet.en.md) works through this limitation and separates model parameters from forward-pass state.
 
 ## 2026 update: Qwen3.8 is not one uniform architecture
+
+<!-- path:optional -->
 
 Qwen3.6 sits between Qwen3.5 and 3.8. According to [Qwen's GitHub release log](https://github.com/QwenLM/Qwen3.8), the MoE Qwen3.6-35B-A3B was released on 2026-04-16 and the dense Qwen3.6-27B on 2026-04-22; both keep the 3:1 DeltaNet / attention layout and include a vision encoder.
 
@@ -147,7 +161,11 @@ assert decode_fraction == 1 / 16
 assert abs(prefill_fraction - 0.121092) < 1e-6
 ```
 
-This token-budget example gives a prefill fraction of approximately 0.121092 (12.11%), not 6.25%. It excludes micro-block alignment, actual block selection, indexing, and kernel details, so it does not measure QSA's executed workload. Neither fraction is a whole-model speedup: MoE, recurrent updates, and other computations remain.
+<!-- path:result -->
+
+This token-budget example gives a prefill fraction of approximately 0.121092 (12.11%), not 6.25%.
+
+It excludes micro-block alignment, actual block selection, indexing, and kernel details, so it does not measure QSA's executed workload. Neither fraction is a whole-model speedup: MoE, recurrent updates, and other computations remain.
 
 Likewise, its depth gating is not automatically [Block AttnRes](../deep-dives/attention-residuals.en.md), nor is every hashed n-gram scheme [Engram](../deep-dives/engram.en.md). Similar motivations do not establish identical implementations.
 
@@ -158,6 +176,8 @@ Align harness, tool permissions, context, output budget, sample count, and bench
 For a useful local comparison, fix a task set and record success, failure categories, total generated tokens, tool calls, and latency. Architecture helps explain costs but cannot replace measurement. We have not rerun these model benchmarks, and model cards do not disclose every training datum or recipe.
 
 ## How I would use the family
+
+<!-- path:step -->
 
 Qwen is useful when the research question includes a **dynamic compute budget**. The same task can compare dense against MoE; a checkpoint that actually supports both modes also permits a fixed-weight thinking/non-thinking comparison. The discipline is not to report accuracy alone: also record generated tokens, latency, active parameters, and failure types.
 

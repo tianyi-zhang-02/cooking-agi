@@ -13,9 +13,13 @@
 
 ## 一句话定位
 
+<!-- path:step -->
+
 读 DeepSeek，值得留意的是架构、训练方法和系统实现怎样配合，也就是 **co-design**：MLA 减少 KV cache，MoE 增大 FFN 的总容量，训练与通信的优化让这套架构能高效运行；R1 则进一步研究推理能力的后训练。只记住“用了 MoE”，会漏掉很多关键设计。
 
 ## 先把两条线分开
+
+<!-- path:step -->
 
 <figure class="worked-update" id="deepseek-architecture" lang="zh-CN">
   <figcaption>先看 V3 怎么计算和训练</figcaption>
@@ -50,6 +54,8 @@ V3 和 V4 之间还有两次更新，本文不展开。2025-08-21 的 [V3.1](htt
 
 ## 真正值得抓住的三件事
 
+<!-- path:step -->
+
 1. **MLA 少存的是每个 token 的 KV，不是把整段历史合成一个向量。** 每来一个 token，仍要追加低维 latent 和解耦的位置 key。历史从 1,000 个 token 变成 2,000 个，缓存条目也随之增长。部分投影可在推理时吸收，不一定先展开完整 K/V。[V2 §2.1](https://arxiv.org/html/2405.04434v5#S2.SS1)
 2. **MoE 分开了总容量与每 token 的计算。** 多个 routed experts 提供容量，token 只调用少数；shared expert 的设计目的是承接可复用的模式，不保证自然学出清晰的领域分工。还要付路由、通信和存储成本。
 3. **R1 研究的是后训练能改变什么。** R1-Zero 从已经预训练的 V3-Base 开始做 RL，不是从随机权重出发。它不能证明预训练不重要，也不能把奖励之外的所有能力一并归功于 RL。
@@ -78,9 +84,15 @@ def mla_cache_bytes(batch, tokens, layers, latent_width, rope_width, bytes_per_e
 assert mla_cache_bytes(1, 8192, 61, 512, 64, 2) == 549 * 2**20
 ```
 
-用 V3 配置的 `61` 层、`512 + 64` 维，假设缓存用 BF16（2 bytes/element），单请求 8,192 token 得到 **549 MiB**（1 MiB = $2^{20}$ bytes）。这是推导的载荷，不是实测显存；不含权重、MTP、分页空位、量化元数据、临时张量或并行副本，也不代表所有运行时都采用紧凑存法。MLA 本身仍会关注可见历史，并没有因缓存变窄就变成稀疏选 token。
+<!-- path:result -->
+
+用 V3 配置的 `61` 层、`512 + 64` 维，假设缓存用 BF16（2 bytes/element），单请求 8,192 token 得到 **549 MiB**（1 MiB = $2^{20}$ bytes）。
+
+这是推导的载荷，不是实测显存；不含权重、MTP、分页空位、量化元数据、临时张量或并行副本，也不代表所有运行时都采用紧凑存法。MLA 本身仍会关注可见历史，并没有因缓存变窄就变成稀疏选 token。
 
 ## V3 的负载均衡：选谁和给多少权重，不是同一个分数
+
+<!-- path:step -->
 
 V3 用原始 affinity 加负载 bias 来选 routed expert，但混合输出仍使用选中 expert 的原始 affinity，再归一化。过载会降低 bias，欠载会提高它。论文还保留很小的 sequence-wise balance loss，所以“auxiliary-loss-free”不能读成全模型没有任何均衡辅助项。[V3 §2.1.2](https://arxiv.org/html/2412.19437v2#S2.SS1.SSS2)
 
@@ -91,6 +103,8 @@ V3 用原始 affinity 加负载 bias 来选 routed expert，但混合输出仍�
 | 选择分数 | `[0.6, 0.3, 0.5]` | 选第 1、3 个 expert |
 | 混合权重 | 原始的 `0.6` 和 `0.1` 归一化 | `6/7` 和 `1/7` |
 | 错误做法 | 把选择分数直接当混合权重 | 变成 `6/11` 和 `5/11` |
+
+<!-- path:result -->
 
 如果两个选中 expert 的输出分别是 2 和 10，正确混合为 `22/7`，错误混合为 `62/11`。一次看似无关紧要的“复用分数”，改变了模型的前向结果。
 
@@ -143,6 +157,8 @@ assert mtp_training_rows(["A", "B", "C", "D"]) == [
 
 ## R1 的四个阶段，不要把蒸馏算进去
 
+<!-- path:step -->
+
 按 [R1 原始报告 §2.3–2.4](https://arxiv.org/html/2501.12948v1#S2.SS3)读，会清楚很多：
 
 | 阶段 | 主要作用 |
@@ -168,11 +184,15 @@ R1-Zero 的规则奖励检查答案准确性和格式；R1 后续不同阶段还
 
 ## 接着读 V4：压缩的对象变了
 
+<!-- path:optional -->
+
 [V4 专篇](deepseek-v4.md)继续拆 CSA / HCA 混合注意力、mHC 与后训练。几个词不能混用：序列压缩不同于 MLA 的通道压缩；mHC 的残差映射约束不同于 Muon 的更新矩阵正交化；局部窗口大小固定，也不代表整个模型的历史缓存恒定。
 
 报告中的实现与性能还需要分开看。压缩比不是无损保证，正交化不是收敛保证，某个长度下的 FLOPs 比例也不是所有请求的延迟比例。V4 之后的 V4.1-Flash 换了结构，部分旧 API 名称也已转到新权重，但不能一概而论：截至 2026-10-21，官方模型表与 9 月公告对 `deepseek-v4-pro` 的对应版本仍有不同说法。具体见 V4 专篇开头的说明，以及[官方模型表](https://api-docs.deepseek.com/quick_start/pricing/)与[9 月公告](https://api-docs.deepseek.com/news/news260910)。
 
 ## 取舍表
+
+<!-- path:step -->
 
 | 选择 | 得到什么 | 付出什么 |
 | --- | --- | --- |
@@ -182,6 +202,8 @@ R1-Zero 的规则奖励检查答案准确性和格式；R1 后续不同阶段还
 | Reasoning RL | 用奖励优化任务表现；长链不等于正确 | rollout 成本、reward 边界与行为退化风险 |
 
 ## 我会怎样使用这个家族
+
+<!-- path:step -->
 
 读 DeepSeek 时，我会特别注意不要把不同来源的提升混为一谈。分析任何结果时，我会先问：这是 cache / compute 的系统收益，expert capacity 的架构收益，预训练数据收益，还是 reasoning post-training 的行为收益？如果消融实验还不足以区分，就先不急着下结论。
 

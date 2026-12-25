@@ -12,6 +12,8 @@ For a first pass, read the first two sections and the [dispatch example](#dispat
 
 ## A common router starts with a linear layer
 
+<!-- path:step -->
+
 A simple router produces one score per expert from the token's hidden state $x$, not its token ID. The same word can therefore choose different experts in different contexts. Multiplying $x$ by an $N \times d$ matrix gives $N$ scores: $s = W_r x$, where $N$ is the expert count and $d$ is the hidden width.
 
 Row $i$ of $W_r$ scores expert $i$; it is not that expert's FFN weights. The router learns which experts to use, while each expert learns a feature transformation. They have separate parameters.
@@ -22,13 +24,19 @@ $$g_i = \frac{e^{s_i}}{\sum_{j \in \mathrm{TopK}} e^{s_j}}, \qquad i \in \mathrm
 
 This is the same as a softmax over all $N$ followed by renormalizing over the ones kept. Mixtral and gpt-oss do exactly this; DeepSeek-V3 scores with a sigmoid instead and normalizes over the selected experts.
 
-For scores `[2, 1, 0]`, keeping and renormalizing the top two gives weights about `[0.731, 0.269]`. This is not universal: top-1 in [Switch Transformer](https://www.jmlr.org/papers/v23/21-0998.html) keeps the selected probability from the full softmax rather than renormalizing it to 1. That gate preserves a task-gradient path to the router. The figure illustrates renormalization over selected experts.
+<!-- path:result -->
+
+For scores `[2, 1, 0]`, keeping and renormalizing the top two gives weights about `[0.731, 0.269]`.
+
+This is not universal: top-1 in [Switch Transformer](https://www.jmlr.org/papers/v23/21-0998.html) keeps the selected probability from the full softmax rather than renormalizing it to 1. That gate preserves a task-gradient path to the router. The figure illustrates renormalization over selected experts.
 
 These values are often called probabilities, but **top-k is not a random draw**. Without noise or ties, the same scores select the same experts deterministically. The gate values then weight their outputs.
 
 <!-- widget:tx-moe-router -->
 
 ## Top-1, top-2, or top-8
+
+<!-- path:step -->
 
 - **Top-1**: Switch Transformer. One expert per token, using less expert compute when other factors are equal.
 - **Top-2**: GShard, Mixtral. Two expert outputs can contribute, providing another path at additional cost.
@@ -39,6 +47,8 @@ These values are often called probabilities, but **top-k is not a random draw**.
 At fixed expert width, larger $k$ usually means more expert compute; cross-device traffic also depends on placement. Across models, top-8 with small experts need not cost more than top-2 with wide experts, or be more stable.
 
 ## Why early MoE added noise
+
+<!-- path:optional -->
 
 The first sparsely-gated MoE (Shazeer et al., 2017) added Gaussian noise with a learned scale to the scores before taking the top k:
 
@@ -54,11 +64,15 @@ $\sigma_i$ sets the noise scale, $\epsilon_i$ is the current draw, and $H_i$ is 
 
 ## Top-k has no gradient: how does the router learn?
 
+<!-- path:step -->
+
 Ordinary top-k implementations do not backpropagate through the selected indices. Gradients reach the router through selected gate weights $g_i$. Unselected expert **parameters** usually receive no task gradient from that token; unselected router logits may still receive gradients through normalization or auxiliary objectives. Full-softmax denominators involve other logits, whereas renormalizing over selected experts changes that relationship.
 
 One possible feedback loop is that experts receiving more tokens early get more training and then get selected more often. The next note covers detecting and mitigating that imbalance, rather than assuming it must occur.
 
 ## Dispatch the inputs, then put the outputs back {#dispatch-example}
+
+<!-- path:step -->
 
 Start on one device with two tokens and three experts. The outputs below are made-up numbers for tracing the computation, not model measurements:
 
@@ -116,6 +130,8 @@ This is a **dropless, single-device teaching implementation** with no capacity c
 
 ## Check the gradients, not just the shapes {#routing-gradients}
 
+<!-- path:optional -->
+
 Build a slow reference: run every expert on every token, set the gates of unselected experts to zero, and sum. For deterministic experts without cross-token coupling, this **dense oracle** and sparse dispatch should agree mathematically on outputs and task gradients. Test two things separately:
 
 1. **Compare gradients.** Start with `zero_grad(set_to_none=True)`. If no token in the batch selects an expert with its own parameters, sparse dispatch skips it and leaves its parameters’ `.grad` as `None`. The dense version computes the output and multiplies it by zero, giving a zero gradient tensor. Treat `None` as zero for this comparison only after confirming the expert was never selected.
@@ -135,6 +151,8 @@ Keep finite-difference checks away from ties and selection boundaries. If the se
 
 ## Why distributed routing may choose groups first {#group-limited-routing}
 
+<!-- path:optional -->
+
 If top-2 selects experts on two devices, the token representation has two destinations. Restricting candidates to fewer device groups can reduce destinations, at the cost of excluding higher-scoring experts elsewhere.
 
 Take group A with scores `[0.90, 0.10]` and group B with `[0.80, 0.79]`. Unrestricted top-2 selects `0.90` and `0.80`. Selecting one group by its maximum first chooses A, leaving `0.90` and `0.10`. One fewer group is the benefit; losing the `0.80` expert is the tradeoff. Reduced communication alone does not establish unchanged quality.
@@ -152,6 +170,8 @@ python3 00-foundations/code/moe_routing.py
 Continue to [load balancing](load-balancing.en.md#sequence-balance): choosing the same number of experts per token does not give every expert the same amount of work.
 
 ## Tokens choose experts, or experts choose tokens
+
+<!-- path:optional -->
 
 Everything above has tokens choose experts. [Expert Choice](https://arxiv.org/abs/2202.09368) reverses that: each expert selects a fixed number of tokens from the batch. With enough candidates, assignment counts can balance by construction, though device runtimes need not. A token can be selected several times or not at all. Reported convergence gains apply to the paper's training settings, not arbitrary serving workloads.
 

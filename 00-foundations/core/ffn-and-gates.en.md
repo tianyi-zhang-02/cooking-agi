@@ -10,6 +10,8 @@ We will use one token and column vectors, omitting batch dimensions, biases, and
 
 ## Why expand and contract the representation?
 
+<!-- path:step -->
+
 A two-layer FFN is
 
 $$
@@ -34,6 +36,8 @@ Tokens share FFN weights but do not directly exchange information inside an ordi
 
 ## SwiGLU adds an input-dependent multiplicative branch
 
+<!-- path:step -->
+
 A bias-free formulation is
 
 $$
@@ -52,12 +56,16 @@ Two projections create a gate branch and a content branch, which interact elemen
 
 ## Work through two intermediate features
 
+<!-- path:step -->
+
 Isolate the gate with projected vectors $g=[0,1]$ and $u=[3,2]$:
 
 | Dimension | Gate branch | SiLU | Content branch | Product |
 | --- | ---: | ---: | ---: | ---: |
 | 1 | 0 | 0 | 3 | 0 |
 | 2 | 1 | 0.7311 | 2 | 1.4621 |
+
+<!-- path:result -->
 
 With $W_d=[1,-1]$, the scalar output is approximately -1.4621. We use output dimension one for this calculation; an actual block returns to $d$.
 
@@ -95,17 +103,23 @@ Since $\operatorname{SiLU}'(0)=1/2$, setting $u=3,\delta=1$ gives gate gradient 
 
 ## Compare three matrices at a matched budget
 
+<!-- path:step -->
+
 Ignoring biases, an ordinary FFN has $2dh$ parameters; SwiGLU has $3dh_g$. Matching an ordinary width of $4d$ gives
 
 $$
 2d(4d)=3dh_g\quad\Rightarrow\quad h_g=\frac83d.
 $$
 
+<!-- path:result -->
+
 For $d=12$, ordinary width 48 and gated width 32 both give 1,152 parameters. Real implementations may round widths for hardware alignment.
 
 Three matrices do not necessarily increase total parameters. Keeping the intermediate width unchanged, however, does cost more. Report width, parameter count, and compute when comparing structures, so extra compute is not mistaken for an architectural advantage.
 
 ## What changes again when an FFN becomes MoE?
+
+<!-- path:optional -->
 
 SwiGLU continuously modulates feature channels. An MoE router chooses which expert FFNs process a token; those experts can themselves use SwiGLU. These are different levels of selection.
 

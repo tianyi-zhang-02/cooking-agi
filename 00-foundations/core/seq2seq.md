@@ -10,9 +10,13 @@
 
 ## 先建立整体结构 {#_1}
 
+<!-- path:step -->
+
 输入（source）和输出（target）长度不必相同。编码器读完原文，解码器根据原文的表示和已经写出的内容，一次预测一个 token，直到生成结束符或达到长度上限。翻译、摘要和问答都可以这样做。
 
 ## 固定长度向量形成信息瓶颈 {#_2}
+
+<!-- path:step -->
 
 $$h_1,\ldots,h_S = \text{Encoder}(x_1,\ldots,x_S), \qquad c = h_S$$
 
@@ -25,6 +29,8 @@ $$s_t = \text{Decoder}(y_{t-1}, s_{t-1}, c), \qquad p(y_t)=\text{softmax}(W s_t)
 固定向量的限制在于：生成开始后，decoder 不能再单独读取某个输入位置。这会增加保留细节的难度，但不是说固定向量遇到长句就一定失败。[Sutskever 等（2014），§2](https://arxiv.org/html/1409.3215v3)介绍了经典 LSTM encoder–decoder；具体效果仍取决于训练和任务。
 
 ## Attention 按需读取 Encoder states {#attention-encoder-states}
+
+<!-- path:step -->
 
 不必只把最后一个状态交给 decoder。保存各个输入位置的 encoder state，生成每个 token 时，重新算一组读取权重：
 
@@ -54,6 +60,8 @@ flowchart TB
 
 ## 训练技巧：Teacher forcing {#teacher-forcing}
 
+<!-- path:step -->
+
 训练第 $t$ 步时，decoder 输入真实的 $y_{t-1}$；生成时，它只能输入自己刚预测的 $\hat y_{t-1}$。
 
 训练损失是：
@@ -75,6 +83,8 @@ $$\mathcal{L} = -\sum_{t=1}^{T}\log p_\theta(y_t \mid y_{<t}, x)$$
 
 ## 训练与生成的输入分布不同 {#_3}
 
+<!-- path:step -->
+
 | 概念 | 训练 | 推理 |
 | --- | --- | --- |
 | decoder 输入 | 真实前缀右移一位 | 自己生成的前缀 |
@@ -85,6 +95,8 @@ Beam search 只改变推理时怎样保留候选序列，不改变模型训练�
 
 ## 仍未解决的问题：递归计算无法并行 {#_4}
 
+<!-- path:step -->
+
 - encoder / decoder 里的 RNN 无法按时间并行；
 - 任意两位置之间的信息路径仍可能很长；
 - attention 提供了动态读取，但 recurrent state 仍限制时间维的并行。
@@ -92,6 +104,8 @@ Beam search 只改变推理时怎样保留候选序列，不改变模型训练�
 Attention 在 Transformer 之前就已经用于 Seq2Seq。原始 Transformer 不再依靠 RNN 的逐步状态更新，而是用 attention 在位置之间交换信息，配合逐位置计算。
 
 ## 实验：学习序列反转 {#_5}
+
+<!-- path:optional -->
 
 运行 [`../code/sequence_torch.py`](../code/sequence_torch.py) 的 `--task reverse`，先看**不带 attention** 的基线：encoder 的最终状态初始化 decoder，生成过程中不再读取 encoder 的逐位置状态。
 

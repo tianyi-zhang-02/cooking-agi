@@ -10,6 +10,8 @@ We will start with an update over 3 tokens, then look at group comparisons, Crit
 
 ## Start with a mapping
 
+<!-- path:step -->
+
 | Classical RL | One text-generation counterpart | Important caveat |
 | --- | --- | --- |
 | State / observation | Prompt and current context | Hidden environmental state may be absent from text |
@@ -22,6 +24,8 @@ In ordinary generation, the state transition of appending a token is determinist
 
 ## What PPO and GRPO estimate
 
+<!-- path:step -->
+
 PPO estimates advantages from rollout-policy trajectories, then uses probability ratios and clipping to stop rewarding excessive changes in certain directions; it does not hard-bound those ratios. A reference-model KL penalty is different: it penalizes drift from a fixed anchor, while PPO clipping modifies the local optimization objective for the collected batch.
 
 <!-- paper-figure:grpo-vs-ppo -->
@@ -32,13 +36,19 @@ If advantages and probability ratios are still unfamiliar, start with [PPO clipp
 
 ## Follow three tokens through an update
 
+<!-- path:step -->
+
 Suppose a prompt produces three tokens, ending in EOS, and the completed answer earns reward 1. The process breaks down into these steps:
 
 <div class="drl-flow drl-sequence" aria-label="Text generation and reward attribution">
 <span>Prompt<small>Not this rollout’s action</small></span><b>→</b><span>Tokens 1, 2<small>Save per-step log-prob</small></span><b>→</b><span>EOS<small>Score the full answer</small></span><b>→</b><span>Update<small>Credit valid actions</small></span>
 </div>
 
-For the sampled tokens, suppose old conditional probabilities are $[0.5,0.25,0.5]$ and new probabilities are $[0.6,0.2,0.6]$. Token ratios are $[1.2,0.8,1.2]$, while the sequence ratio is their product, 1.152. Token-level PPO must not interchange them; long-sequence products have different scale and variance.
+For the sampled tokens, suppose old conditional probabilities are $[0.5,0.25,0.5]$ and new probabilities are $[0.6,0.2,0.6]$.
+
+<!-- path:result -->
+
+Token ratios are $[1.2,0.8,1.2]$, while the sequence ratio is their product, 1.152. Token-level PPO must not interchange them; long-sequence products have different scale and variance.
 
 A terminal score can provide learning signals to earlier actions. That does not mean each reasoning step was independently verified. Process rewards add intermediate feedback but can introduce their own bias; denser feedback is not automatically more accurate.
 
@@ -64,6 +74,8 @@ Hold the sampled response and reward fixed while retaining gradients through its
 | A | 0.3 | 2 | 0.7 | 1.4 |
 | B | 0.7 | −1 | −0.3 | 0.3 |
 
+<!-- path:result -->
+
 The expected ascent direction is $0.3\times1.4+0.7\times0.3=0.63$. Direct differentiation agrees: expected reward is $2p-(1-p)=3p-1$, whose derivative is $3p(1-p)=0.63$. Sampling the low-reward B can also increase A's probability, without differentiating through the evaluator.
 
 In contrast, suppose we neither score nor filter the model's samples and simply use them all as equally weighted SFT targets. **At the starting point where the sampling and trainable policies match**, the expected log-likelihood ascent direction is $0.3\times0.7+0.7\times(-0.3)=0$. A finite batch can still produce an update, and repeated fitting to that batch can change the distribution. Zero expectation does not mean training never moves; it means this initial self-imitation update adds no signal distinguishing good answers from bad ones. Filtered SFT changes the target data distribution, as explained in [rejection sampling](../rejection-sampling.en.md#filtered-sft), and is not the unfiltered case here.
@@ -73,6 +85,8 @@ An implementation must also put gradients on the right positions. Prompt tokens,
 <span id="when-does-grpos-within-group-signal-disappear"></span>
 
 ## When does GRPO’s within-group signal disappear? {#group-signal}
+
+<!-- path:step -->
 
 Take four responses to the same prompt with rewards $[0,0,1,1]$. Under the population-standard-deviation convention, mean and standard deviation are both 0.5, giving normalized advantages $[-1,-1,1,1]$. Responses above the group mean are encouraged; those below are discouraged.
 
@@ -130,6 +144,8 @@ These are not mutually exclusive choices on one axis. Verifiable rewards work wi
 
 ## Old policy, reference model, and reward model are different roles
 
+<!-- path:step -->
+
 In the simplest synchronous PPO setup, the old policy generated this batch of actions, and its saved log-probabilities stay fixed during the batch's updates. That assumption needs checking in asynchronous training: the actual behavior policy may be older, while temperature and inference-backend differences can change sampling probabilities. Record the behavior probabilities separately from the old-policy anchor used for the update; see [where rollout data comes from](../post-training-infrastructure.en.md).
 
 A reference model has a different job. It is usually a steadier anchor for constraints such as KL—not a reference answer, and not necessarily the old policy. A reward model or verifier scores the result. These roles need separate accounting even when they use similar model architectures.
@@ -140,6 +156,8 @@ These examples explain shared mechanisms, not a universal PPO/GRPO loss. Compare
 
 ## Long tasks: what memory changes
 
+<!-- path:step -->
+
 Two kinds of length are worth separating. **Long context** concerns how much input the model can read at once. **Long horizon** concerns how many decisions it must make and how long their consequences take to appear. Reading a large report and answering once can require substantial context without repeated interaction. Debugging for dozens of turns, seeing only a few logs each time, can involve a long decision chain with a modest context. If a step means one token, the two are related again. State whether your experiment counts tokens, tool calls, or interaction turns.
 
 As history grows, something has to be retained or discarded. A summary that says “tests failed” but drops “already tried approach A; the error is at the input boundary” may send the agent back down the same dead end. The missing ingredient is decision-relevant information, not another reward. Memory can help, but a summary need not contain the full environment state or restore the Markov property.
@@ -147,6 +165,8 @@ As history grows, something has to be retained or discarded. A summary that says
 Task failure, service timeout, cancellation, and budget exhaustion can all stop a rollout. Decide how to record, resume, and score each one before increasing concurrency. Otherwise a faster collector may just produce incorrectly labeled data faster.
 
 ## Does a long trajectory require replacing GRPO with PPO?
+
+<!-- path:step -->
 
 <span id="long-horizon-choice"></span>
 
@@ -240,6 +260,8 @@ Then inspect two kinds of evidence. During training, how often are group rewards
 Audit cheating separately. Editing the tests or reading protected answers should not count as solving a coding task. GLM-5.2's public description also treats anti-hacking as part of long-task training; documented reward hacks are collected in [environments and rewards for agent RL](../../11-frontier/agentic-rl/environments-and-rewards.en.md). Our examples check calculations only; they do not train a model or establish a winning algorithm.
 
 ## Multiple agents make the environment nonstationary
+
+<!-- path:optional -->
 
 If other agents learn too, your transition and reward distributions change with them. Centralized training with decentralized execution can give a Critic joint information during training while each Actor uses only permitted local information at execution.
 

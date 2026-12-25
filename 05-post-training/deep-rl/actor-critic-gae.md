@@ -8,6 +8,8 @@
 
 ## 两个网络分别接收什么
 
+<!-- path:step -->
+
 | 部件 | 输入 | 输出 | 更新信号 |
 | --- | --- | --- | --- |
 | Actor $\pi_\theta$ | 当前状态 | 动作分布 | 停止梯度的 advantage |
@@ -22,6 +24,8 @@
 </div>
 
 ## 从 TD residual 到 advantage
+
+<!-- path:step -->
 
 优势函数 $A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$ 比较的是：这个动作比在该状态按策略选择的平均预期好多少。若 Critic 恰好是 $V^\pi$，在 $(s_t,a_t)$ 条件下，一步 TD 误差的期望就是 $A^\pi(s_t,a_t)$：
 
@@ -40,6 +44,8 @@ $$
 $\lambda=0$ 只用一步；$\lambda=1$ 时，完整终止轨迹中间的 value 项逐项抵消，最后剩下 $G_t-V(s_t)$。若采样片段被截断，尾部仍保留估值，不是完整 MC。中间值是在权衡估值误差与采样噪声，不存在永远最好的 $\lambda$。
 
 ## GAE 为什么会长成这个加权和
+
+<!-- path:step -->
 
 先把 $n$ 步 residual 加起来。中间的 value 一正一负抵消，留下：
 
@@ -68,6 +74,8 @@ $$
 
 ## 手算一段，再试试滑块
 
+<!-- path:step -->
+
 取 $\delta=[1,2,-1]$，$\gamma=0.9,\lambda=0.8$：
 
 $$
@@ -79,6 +87,8 @@ $$
 这里的 residual 是固定的教学数据，不会随着滑块重训 Critic。改变 $\lambda$ 只改变这次估计方式。
 
 ## 为什么需要两个 mask
+
+<!-- path:optional -->
 
 一个 mask 决定**是否继续使用下一状态的估值**；另一个决定**后面的 TD 误差是否属于同一段轨迹**。真正终止时两者都关闭。外部截断可以 bootstrap，但 GAE 不能跨过 reset，把下一局的奖励算到这一局里。
 
@@ -115,11 +125,15 @@ next_values 必须来自对应 transition 的 final observation，不是 reset �
 
 ## Critic 的误差怎样进入 Actor？
 
+<!-- path:optional -->
+
 写成 $V_\phi(s)=V^\pi(s)+e(s)$，一步 residual 的期望就能拆开：
 
 $$
 \mathbb E[\delta_t\mid s,a]=A^\pi(s,a)+\gamma\mathbb E[e(s')\mid s,a]-e(s).
 $$
+
+<!-- path:result -->
 
 假设当前状态高估 2，某个动作到达的下一状态平均低估 3，$\gamma=0.9$，这个动作的 advantage 估计就差了 $0.9(-3)-2=-4.7$。单次更新的方向可能因此改变。
 
@@ -130,6 +144,10 @@ $$
 即使是完整 on-policy 终止轨迹，$\lambda=1$ 时也有 $\mathbb E[\hat A_t\mid s,a]=A^\pi(s,a)-e(s)$，不一定是 advantage 的无偏估计。但若 Critic 在本次采样前已固定，$-e(s)$ 会在期望策略梯度中抵消。因此，基线可以不引入策略梯度偏差，同时仍使 advantage 估计带有偏差。折扣目标仍须遵守上一篇的 $\gamma^t$ 加权约定。
 
 ## Padding 和平均方式也会改变目标
+
+<!-- path:optional -->
+
+<!-- path:result -->
 
 两条轨迹中，A 的有效 token loss 为 $[1,1,1]$，B 只有一个 loss 9。按 token 平均是 3，先按轨迹平均再平均是 5。两种都能定义，但给轨迹的权重不一样。
 
@@ -143,6 +161,8 @@ $$
 比如 $[1,2]$ 减均值变成 $[-0.5,0.5]$。这是一种 batch 内的相对处理，标准化后的数不能再直接当成真实 $Q-V$。它可能帮助优化，但数值已经变了，不能当成什么都没改的恒等变换。
 
 ## Actor 与 Critic 怎样各改各的
+
+<!-- path:step -->
 
 Actor 最小化 $-\log\pi_\theta(a_t\mid s_t)\,\mathrm{stopgrad}(\hat A_t)$；Critic 常拟合 $\mathrm{stopgrad}(\hat A_t+V_{\rm old}(s_t))$。这个 target 要在更新前固定，不能每次随着正在训练的 value 偷偷漂移。
 

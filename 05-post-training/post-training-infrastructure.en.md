@@ -6,11 +6,15 @@
 
 ## Follow one response into training {#infrastructure-decides-whether-the-algorithm-runs-as-intended}
 
+<!-- path:step -->
+
 A model receives a multiplication question, calls a calculator, reads the result, and answers. That gives us an execution trace, but not necessarily a training-ready example. Which tokens did the model choose? Which weights generated them? Did the task finish, or did a length limit stop collection?
 
 These are not optional debugging logs. Without them, we may not even know where to apply the loss. Start with the rollout record, follow the dependencies between generation, scoring, and updates, then check log-probabilities and context. All numerical examples below are teaching assumptions, not framework benchmarks.
 
 ## A rollout need not be a complete answer {#why-this-layer-gets-ignored}
+
+<!-- path:step -->
 
 **A rollout runs a policy and collects actions, observations, and outcomes.** It can run one task or a batch, and collect a whole task or a fragment. The term alone specifies neither the newest policy nor a learned reward model.
 
@@ -43,7 +47,11 @@ Break the calculator interaction into the following spans. Their invented length
 | Assistant final answer | 5 | Yes | The model's generated answer |
 | Padding | 2 | No | Batch alignment only |
 
-There are 20 input positions but only 9 valid actions. If the objective averages policy loss over valid actions, the denominator is 9; dividing by 20 would change its scale. Tool results still condition later actions even though they receive no direct policy loss. Excluding their loss does not mean deleting them from context. Whether role or control markers are sampled actions depends on the generation protocol, not their appearance in a decoded string.
+<!-- path:result -->
+
+There are 20 input positions but only 9 valid actions. If the objective averages policy loss over valid actions, the denominator is 9; dividing by 20 would change its scale.
+
+Tool results still condition later actions even though they receive no direct policy loss. Excluding their loss does not mean deleting them from context. Whether role or control markers are sampled actions depends on the generation protocol, not their appearance in a decoded string.
 
 A record needs the following kinds of information; field names vary by implementation:
 
@@ -92,6 +100,8 @@ Bootstrap from the interrupted trajectory's final observation, not the first obs
 
 ## Find out where sampling time goes {#one-sampling-throughput-rls-real-cost-center}
 
+<!-- path:step -->
+
 A batch can pass through generation, tool waits, scoring, training, and weight synchronization. GPU utilization alone can make “waiting for a tool” look like “the model is too small.” As NVML defines it, the utilization in `nvidia-smi` is only the fraction of the sample period during which some kernel was running; it says nothing about how much compute is used. See [Performance: the roofline, arithmetic intensity, and MFU](../12-infra/performance.en.md). Before adding machines, inspect the dependencies to see which waits can actually be removed.
 
 ### Within one batch, what has to wait? {#generation-to-update}
@@ -123,9 +133,15 @@ Track generated tokens/s, loss-bearing tokens/s, queue-wait quantiles, policy-ve
 
 ## Identical weights can still produce different log-probs {#two-numerical-agreement-a-silent-crack}
 
+<!-- path:step -->
+
 Version records tell us how old the data is, but not whether its probabilities agree with the trainer's. Separate the raw model distribution, the sampling distribution after temperature / top-p processing, and the distribution recomputed by the trainer. These may or may not coincide. A field named `logprob` does not establish which one it represents.
 
-For example, raw probabilities `[0.8, 0.2]` become `[2/3, 1/3]` under temperature 2. If the new model gives the second action probability 0.25, its ratio to actual behavior is `0.25 / (1/3) = 0.75`. Using the raw 0.2 denominator instead gives 1.25—even reversing whether that action has become more likely. Top-p truncation also changes support; ordinary importance sampling cannot recover actions that collection never sampled.
+<!-- path:result -->
+
+For example, raw probabilities `[0.8, 0.2]` become `[2/3, 1/3]` under temperature 2. If the new model gives the second action probability 0.25, its ratio to actual behavior is `0.25 / (1/3) = 0.75`. Using the raw 0.2 denominator instead gives 1.25—even reversing whether that action has become more likely.
+
+Top-p truncation also changes support; ordinary importance sampling cannot recover actions that collection never sampled.
 
 <!-- widget:step-behavior-ratio -->
 
@@ -158,6 +174,8 @@ Also distinguish what you monitor: a raw ratio outside the clipping interval doe
 
 ## Removed context is information the policy no longer has {#three-context-management-so-long-tasks-can-finish}
 
+<!-- path:step -->
+
 Probability agreement is not enough; also check what the model could see. Return to the tool task. The user initially says “do not modify the original file.” Several turns later, the system removes that sentence to fit the context window. If the model then changes the file, reward design is not the only issue: the constraint was missing when it made the decision. For how truncation and compression affect scoring and the loss in multi-turn agent training, see the section “When episodes get long” in the frontier draft on [agent credit assignment and training](../11-frontier/agentic-rl/credit-and-training.en.md).
 
 | Approach | Benefit | What to validate |
@@ -169,6 +187,8 @@ Probability agreement is not enough; also check what the model could see. Return
 These choices affect completion, answer quality, and latency—not just whether context fits. Changing compression changes the policy's observations, not necessarily the underlying environment transitions. Losing necessary history can also make observations non-Markov. Version templates, summarizers / retrievers, raw tool records, and external state so experiments can be compared and tasks resumed.
 
 ## Trace a small batch before scaling up {#what-the-three-have-in-common}
+
+<!-- path:step -->
 
 You do not need the most elaborate asynchronous system first. Fix a small set of tasks and trace sampling through loss: reconcile action counts, explain stop reasons, verify rewards, and track generation and update versions before optimizing waits. The point is not that algorithms matter less than engineering; it is to rule out code that does not implement the objective you think it does.
 

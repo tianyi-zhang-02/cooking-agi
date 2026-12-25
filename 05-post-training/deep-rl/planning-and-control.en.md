@@ -8,6 +8,8 @@ Model-based RL is not one fixed algorithm. First ask: **does computation happen 
 
 ## CEM searches without derivatives
 
+<!-- path:step -->
+
 Suppose a plan contains 5 scalar actions. Initialize a mean and standard deviation for each coordinate, sample 100 sequences, predict and score them with the model, retain the best 10, and refit the distribution. Repeat for a few rounds. These are illustrative numbers, not recommended defaults.
 
 CEM parallelizes easily and does not require differentiability, but dimensionality and horizon enlarge the search space rapidly. Too few elites or premature variance collapse can miss another useful route. After MPC executes the first action, the remaining sequence can be shifted to warm-start the next search.
@@ -31,6 +33,8 @@ Differentiating gives $2(2+u)+0.2u=0$, hence $u=-2/1.1\approx-1.8182$. Neither t
 </details>
 
 ## LQR is a solvable special case
+
+<!-- path:step -->
 
 Assume known linear dynamics $x_{t+1}=Ax_t+Bu_t$ and quadratic cost, with positive-semidefinite $Q,Q_f$, positive-definite $R$, and no additional action constraints. In control notation, $x$ is the state, $u$ the action, and $Q,Q_f,R$ are cost matrices, not the action values Q of earlier chapters:
 
@@ -57,6 +61,8 @@ For the final single step, take $A=B=Q=R=Q_f=1$ and $x=2$. Minimize $4+u^2+(2+u)
 
 ## One more step reveals the feedback gains
 
+<!-- path:step -->
+
 Keep $A=B=Q=R=Q_f=1$ but allow two actions. Start from terminal $P_2=1$ and work backward:
 
 | Time | Next $P$ | Current gain $K$ | Current $P$ |
@@ -64,17 +70,23 @@ Keep $A=B=Q=R=Q_f=1$ but allow two actions. Start from terminal $P_2=1$ and work
 | $t=1$ | 1 | $1/(1+1)=0.5$ | $1+1-1\times0.5=1.5$ |
 | $t=0$ | 1.5 | $1.5/(1+1.5)=0.6$ | $1+1.5-1.5\times0.6=1.6$ |
 
+<!-- path:result -->
+
 At $x_0=2$, action $u_0=-1.2$ gives $x_1=0.8$; then $u_1=-0.4$ gives $x_2=0.4$. Total cost is $4+1.44+0.64+0.16+0.16=6.4$, equal to $P_0x_0^2=1.6\times4$.
 
 This is not worse control than the one-stage cost of 6: the objectives include different numbers of stage costs. Interpret values with their horizon. Feedback also recomputes actions from observed states; after a disturbance, the original numeric action sequence is no longer equivalent to feedback control.
 
 ## Constraints are not an afterthought clip
 
+<!-- path:step -->
+
 Clipping an unconstrained LQR action makes its value legal but does not generally solve the constrained trajectory problem optimally. An unavailable large action today changes tomorrow’s state and remaining choices. Include the constraint in planning.
 
 Likewise, heavily penalizing a collision in CEM differs from requiring every candidate to satisfy a safety constraint. A finite penalty may still be traded for enough reward. If no feasible candidate is found, specify a failure response rather than labeling the least-bad violating sequence a success.
 
 ## iLQR, shooting, and collocation
+
+<!-- path:step -->
 
 iLQR locally linearizes dynamics and quadratizes cost around the current trajectory, solves backward for a local control correction, then rolls forward with a line search. It reuses LQR's structure but **solves local approximations**, not a guaranteed global optimum.
 
@@ -91,11 +103,15 @@ MPC is the execution scheme of replanning after new observations, not a fifth op
 
 ## Models can train policies rather than search online
 
+<!-- path:step -->
+
 MPC spends its computation on a search at every decision; a model can instead produce training data before deployment. Dyna / MBPO run short rollouts branched from real data to train a policy or Q. [Dreamer](../../11-frontier/world-models/dreamer.en.md)-style methods imagine trajectories in latent state to train an Actor / Critic. Planner distillation trains a fast policy to imitate the planner.
 
 All three skip online search at deployment and mostly need only policy inference; latent-state methods also encode the observation first. [Combining planning and learning](planning-and-learning.en.md) examines their costs and failure modes. Two cautions also apply here: attractive reconstructions cannot recover control-relevant information discarded by the latent state, and training inside a model does not verify deployment safety.
 
 ## Backpropagation needs more than a differentiable sample path {#pathwise-gradient-conditions}
+
+<!-- path:optional -->
 
 For policy learning, write actions as $a_t=g_\theta(s_t,\epsilon_t)$ and stochastic transitions as $s_{t+1}=f(s_t,a_t,\xi_t)$, with noise distributions independent of $\theta$. Differentiate the rollout while holding its sampled noise fixed, then average those derivatives: this is a pathwise gradient estimator. It is still Monte Carlo; automatic differentiation does not remove sampling variance.
 
@@ -120,6 +136,8 @@ It recovers the boundary contribution, although individual estimates fluctuate. 
 
 ## Short backpropagation with a terminal critic: freeze weights, not state derivatives {#short-horizon-actor-gradient}
 
+<!-- path:optional -->
+
 [SHAC (Xu et al., 2022), §3.3 and Appendix A.1](https://arxiv.org/abs/2204.07137) trains an actor through short differentiable-simulator windows and uses a terminal critic for subsequent rewards. Omitting batch normalization constants, the maximization objective is:
 
 $$
@@ -137,6 +155,8 @@ Detaching $s_1$ or the entire terminal value makes this gradient zero: the actor
 A short window reduces the Jacobian chain but delegates long-range information to the critic's **state derivative**. Accurate values need not imply accurate slopes. Jumps within the window, model errors, and distribution shift remain, so the gradient need not be unbiased for the original full-horizon objective. Simulator gradients and learned-world-model gradients also require separate checks: the latter additionally depend on learning local changes correctly.
 
 ## Choose a practical starting point
+
+<!-- path:step -->
 
 With low-dimensional continuous state and a known linear approximation, begin with an interpretable control baseline. A black-box model with cheap evaluations can support sampling-based planning. Tight decision latency may favor moving computation into training. Always report real interactions, model-training effort, and per-action search budget together.
 

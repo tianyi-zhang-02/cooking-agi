@@ -10,6 +10,8 @@
 
 ## 缩窄的是哪一段？ {#paths}
 
+<!-- path:step -->
+
 <figure class="worked-update worked-update--pairs" aria-label="LatentMoE 的完整宽度与低维路径">
   <figcaption><strong>同一个输入，走两条路</strong><span>用 128 → 64 → 128 的教学尺寸看数据怎么走。</span></figcaption>
   <ol>
@@ -63,6 +65,8 @@ assert routed_example((1, 2)) == (1, 1, (-1, -1))
 
 ## 别把三种“变小”混在一起 {#three-widths}
 
+<!-- path:step -->
+
 | 改动 | 缩小什么 | 其他条件固定时，直接改变什么 |
 | --- | --- | --- |
 | 细粒度专家 | FFN 中间宽度 $f$ | 每个 expert 的内部计算；输入输出仍可保持 $d$ |
@@ -73,6 +77,8 @@ assert routed_example((1, 2)) == (1, 1, (-1, -1))
 
 ## 省下来的预算，真的够多开几个专家吗？ {#budget}
 
+<!-- path:step -->
+
 用一组小尺寸，把省掉和新增的开销算清楚：$d=128,f=256$，8 个 SwiGLU 专家，每个 token 选 2 个。忽略 bias，专家权重数是 $3df$；LatentMoE 改成 $3\ell f$，另外有 $2d\ell$ 个上下投影权重。
 
 | 教学方案 | Routed experts | $\ell$ | 专家与投影总参数 | 每 token 主要 MAC |
@@ -81,7 +87,11 @@ assert routed_example((1, 2)) == (1, 1, (-1, -1))
 | 只缩窄接口 | 8 选 2 | 64 | 409,600 | 114,688 |
 | 再增加专家 | 16 选 4 | 64 | 802,816 | 212,992 |
 
-第三行的**专家部分**与第一行预算相同，但两次投影仍要付钱。总参数约多 2.1%，主要 MAC 约多 8.3%，不能写成“完全免费地翻倍”。表中未计 router、shared experts、归一化、激活函数或 attention；1 MAC 按乘和加分开计约为 2 FLOPs。
+<!-- path:result -->
+
+第三行的**专家部分**与第一行预算相同，但两次投影仍要付钱。总参数约多 2.1%，主要 MAC 约多 8.3%，不能写成“完全免费地翻倍”。
+
+表中未计 router、shared experts、归一化、激活函数或 attention；1 MAC 按乘和加分开计约为 2 FLOPs。
 
 <details markdown="1">
 <summary>用 Python 重算参数、MAC 和分发字节</summary>
@@ -117,6 +127,8 @@ assert [row["slot_bytes"] for row in (base, small, more)] == [32768, 16384, 3276
 
 ## Kimi K3：缩窄以后，还要处理什么？ {#kimi-k3}
 
+<!-- path:optional -->
+
 K3 使用 896 个 routed experts、每 token 选 16 个。[官方发布说明](https://www.kimi.com/news/kimi-k3-open-source)把这一设计称为 Stable LatentMoE。对照 [报告 §2.3](https://arxiv.org/html/2607.24653v1#S2.SS3)，主干宽度为 7168，routed path 为 3584，2 个 shared experts 保持完整宽度；router 从完整输入打分。不要把“分发 3584 维向量”误写成“router 必须读 3584 维”。
 
 它在聚合结果与上投影之间加入 RMSNorm，并用 SiTU-GLU 控制专家内部激活范围；负载调节则用 Quantile Balancing。下面分开看：怎样控制输出尺度，以及怎样让专家都有活可做。
@@ -135,6 +147,8 @@ K3 使用 896 个 routed experts、每 token 选 16 个。[官方发布说明](h
 SiTU 的直觉也不复杂：两个很大的数相乘，更容易出现极端激活；先对两条支路做平滑限幅，再相乘。它不是把所有中间量强行裁成常数，也不保证整个网络永不溢出。可学习的投影仍能放大输出；饱和区的梯度也可能变小。
 
 ## Quantile Balancing：这次统计，下次使用 {#quantile-balancing}
+
+<!-- path:optional -->
 
 6 个 token、3 个专家、top-1，一共只有 6 次分配，平均目标就是每专家 2 次。把分数直方图或平均负载看一眼，还不够说明该怎么调 bias：我们还得知道，每个专家离被选中差多少。
 
@@ -170,6 +184,8 @@ assert sum(margin + bias > 0 for margin in margins) == 2
 </details>
 
 ## 该怎么验证它值不值得用？ {#validation}
+
+<!-- path:optional -->
 
 先确定是在修哪个瓶颈。少量 token 的 decode 可能主要在读权重；大批量、跨多卡时，也可能等在 all-to-all 或忙碌的专家上。不能只靠 top-k 和参数量判断。
 

@@ -10,6 +10,8 @@ MoE reduces per-token computation while adding communication and weight-storage 
 
 ## Expert parallelism and two all-to-alls
 
+<!-- path:step -->
+
 In a large model the experts live on different GPUs. The forward pass of one MoE layer then takes three steps (as in GShard):
 
 1. **dispatch**: one all-to-all sends each token to the GPUs that hold the experts it chose;
@@ -36,13 +38,19 @@ That is before merging sends to the same node, and combine sends the results bac
 
 ## Limit how many machines a token touches
 
+<!-- path:step -->
+
 Bandwidth between machines is far lower than inside one: for the V3 report's H800 cluster, 160 GB/s for NVLink within a node and 50 GB/s for cross-node IB, about 3.2× apart. For NVLink domain sizes and bandwidth by GPU generation, see [NVIDIA generations](../../12-infra/nvidia-generations.en.md). DeepSeek-V3 uses node-limited routing: each token may go to at most 4 nodes, chosen by the sum of the highest expert scores on each node. That keeps top-8 routing while capping cross-node traffic.
 
 ## Memory: sparsity only helps once it fits
 
+<!-- path:step -->
+
 Full GPU residency needs storage for all weights, not just active parameters. DeepSeek-V3's main model has 671B parameters; released weights including MTP add roughly 14B. gpt-oss expert weights use MXFP4 at about 4.25 bits per parameter, but not all tensors use that precision. Offloading can move some weights to CPUs, putting bandwidth and cache hits into the latency calculation. Sources for these models are in the [report list](review.en.md).
 
 ## When decoding, batch size changes the arithmetic
+
+<!-- path:step -->
 
 Small-batch decoding is often bandwidth-limited (for why a larger batch moves decoding toward compute-bound, see [Performance: decode batching](../../12-infra/performance.en.md#decode-batching)), but long-context KV reads, cross-device communication, or larger matrix operations can dominate too. Confirm the bottleneck with a profiler.
 
@@ -76,9 +84,15 @@ assert round(experts_touched(256, 8, 32), 3) == 0.638
 assert round(experts_touched(256, 8, 128), 3) == 0.983
 ```
 
-A single request reads only about 3% of each layer's expert weights per step; at a batch of 128 almost every expert is read, but each weight is now shared by more tokens. Skewed routing touches fewer experts than this uniform estimate. So MoE's "each token computes only a small part" pays off differently at different batch sizes, and with the all-to-alls on top, real throughput depends on the deployment.
+<!-- path:result -->
+
+A single request reads only about 3% of each layer's expert weights per step; at a batch of 128 almost every expert is read, but each weight is now shared by more tokens.
+
+Skewed routing touches fewer experts than this uniform estimate. So MoE's "each token computes only a small part" pays off differently at different batch sizes, and with the all-to-alls on top, real throughput depends on the deployment.
 
 ## Numerical precision
+
+<!-- path:optional -->
 
 A small score gap can decide which expert a token gets, and low precision can erase exactly that gap. BF16 keeps only 8 significant bits, so the smallest gap it can represent grows with the value: $1/64\approx0.0156$ near 2, and already $1/16=0.0625$ near 10.
 
@@ -88,6 +102,8 @@ Take two experts whose logits differ by 0.03 in both cases:
 | --- | --- | --- |
 | `[2.00, 2.03]` | `[2.0, 2.03125]` | Order kept; the second expert still scores higher |
 | `[10.00, 10.03]` | `[10.0, 10.0]` | Now a tie; the choice depends on tie-breaking, not on the router |
+
+<!-- path:result -->
 
 In FP32 both pairs give softmax values of about `[0.4925, 0.5075]`; only the second pair loses that difference in BF16.
 

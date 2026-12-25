@@ -14,6 +14,8 @@
 
 ## 为什么少数 expert 可能越来越忙 {#_1}
 
+<!-- path:step -->
+
 某个 expert 碰巧多分到一些 token，训练机会更多，之后又更容易被选中；其他 expert 很少被用到，就可能越来越难追上。这是一种可能出现的正反馈，不是每个 MoE 都必然塌缩。没被选中的 expert 参数通常拿不到这个 token 的任务梯度，但 router 的梯度还取决于门值归一化和辅助目标，不能把两者混为一谈。
 
 下面是个玩具模拟，切换三种做法，看负载怎么变：
@@ -21,6 +23,8 @@
 <!-- widget:tx-moe-balance -->
 
 ## Capacity factor：每个 expert 最多收多少 token
+
+<!-- path:step -->
 
 回到开头的 6 : 2。按 [Switch Transformer 的 top-1 路由](https://www.jmlr.org/papers/volume23/21-0998/21-0998.pdf#page=5)，每个专家的容量取决于平均负载和容量因子（capacity factor，CF）：
 
@@ -38,6 +42,8 @@ Switch 的溢出处理跳过对应 expert 分支，token 本身仍走残差路�
 
 ## 辅助 loss：把不均衡直接写进损失
 
+<!-- path:step -->
+
 Switch Transformer 的辅助 loss：
 
 $$\mathcal L_{\text{aux}} = \alpha \cdot N \cdot \sum_{i=1}^{N} f_i P_i$$
@@ -50,6 +56,8 @@ $$\mathcal L_{\text{aux}} = \alpha \cdot N \cdot \sum_{i=1}^{N} f_i P_i$$
 
 ## 整个 batch 均衡，为什么单条序列还可能不均衡？ {#sequence-balance}
 
+<!-- path:step -->
+
 两条序列，各有 4 个有效 token，使用两个专家、top-1 路由。为了便于手算，先把辅助 loss 的系数 $\alpha$ 设为 1：
 
 | 统计范围 | 每个 token 的专家概率 | 分配次数 | 平均概率 |
@@ -57,6 +65,8 @@ $$\mathcal L_{\text{aux}} = \alpha \cdot N \cdot \sum_{i=1}^{N} f_i P_i$$
 | 序列 A | `[0.9, 0.1]` | `[4, 0]` | `[0.9, 0.1]` |
 | 序列 B | `[0.1, 0.9]` | `[0, 4]` | `[0.1, 0.9]` |
 | 合并后的 batch | 两种各 4 个 | `[4, 4]` | `[0.5, 0.5]` |
+
+<!-- path:result -->
 
 合起来，两边各分到一半，平均概率也都是 0.5，损失是 $2(0.5^2+0.5^2)=1.0$。单独看 A，四次都选专家 0，损失是 $2(1\times0.9+0\times0.1)=1.8$。B 只是把两个专家对调，还是 1.8。
 
@@ -125,6 +135,8 @@ assert abs(batch_loss.item() - 1.0) < 1e-7
 
 ## Router z-loss：管数值，不管均衡
 
+<!-- path:optional -->
+
 ST-MoE 另加 router z-loss，把每个 token 的 log-sum-exp 往 0 拉：
 
 $$L_z = \frac{1}{B}\sum_{i=1}^{B}\Big(\log \sum_{j=1}^{N} e^{x^{(i)}_j}\Big)^2$$
@@ -132,6 +144,8 @@ $$L_z = \frac{1}{B}\sum_{i=1}^{B}\Big(\log \sum_{j=1}^{N} e^{x^{(i)}_j}\Big)^2$$
 论文设置系数 $c_z=0.001$。这里 B 是参与计算的 token 数，不是序列数。它约束的是 log-normalizer，不是每个 logit 的绝对值：概率 `[0.9, 0.1]` 的对数作为 logits 时，z-loss 就为 0，但路由仍可能很偏。因此它不能替代负载均衡目标。见 [ST-MoE](https://arxiv.org/abs/2202.08906)。
 
 ## 不加辅助 loss：只调 bias
+
+<!-- path:step -->
 
 辅助 loss 和语言模型 loss 都会更新 router 分数，想推动的方向却不一定相同。DeepSeek-V3 换了个办法：
 
@@ -149,6 +163,8 @@ Qwen3 走的是另一条路：global-batch balance loss，在全局 batch 上算
 
 ## 不进门值公式，为什么还会改变输出？ {#bias-example}
 
+<!-- path:step -->
+
 看一个只用于说明的 top-2 例子，忽略分组路由和额外缩放：
 
 | Expert | 原始 affinity | 均衡 bias | 用来选人的分数 |
@@ -157,7 +173,11 @@ Qwen3 走的是另一条路：global-batch balance loss，在全局 batch 上算
 | 1 | 0.7 | 0 | 0.7 |
 | 2 | 0.2 | 0.5 | 0.7 |
 
-没有 bias 时选 0、1；加上以后选 1、2。后者的权重仍来自 0.7 和 0.2，归一化后约为 0.778、0.222，而不是根据两个 0.7 得到各 0.5。选的人都变了，输出当然可能变。这正是 [DeepSeek-V3](https://arxiv.org/abs/2412.19437) 中“选择分数”和“门值”要分开看的原因。
+<!-- path:result -->
+
+没有 bias 时选 0、1；加上以后选 1、2。后者的权重仍来自 0.7 和 0.2，归一化后约为 0.778、0.222，而不是根据两个 0.7 得到各 0.5。
+
+选的人都变了，输出当然可能变。这正是 [DeepSeek-V3](https://arxiv.org/abs/2412.19437) 中“选择分数”和“门值”要分开看的原因。
 
 ```python
 def route_with_bias(affinities, biases, top_k):
@@ -176,6 +196,8 @@ assert abs(weights[0] - 7 / 9) < 1e-12
 ```
 
 ## Expert 均衡与卡间均衡，是两张表
+
+<!-- path:step -->
 
 假设 4 个 experts，前两个在卡 A，后两个在卡 B；这里只数分配次数，暂不考虑每次计算的差异。
 

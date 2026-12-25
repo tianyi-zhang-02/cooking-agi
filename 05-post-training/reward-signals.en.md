@@ -10,6 +10,8 @@ When reading reward-model code, first locate **the source of the labels, the pos
 
 ## Start with the supervision, not the output head {#labels}
 
+<!-- path:step -->
+
 | Question being answered | Common name | What a training example supplies | What the score does not establish |
 | --- | --- | --- | --- |
 | Which of two same-prompt responses is preferred? | Preference reward model | Responses and a comparison label | An individual score is not a correctness probability; both responses may be wrong |
@@ -30,6 +32,8 @@ When someone says an ORM must score every token, or a PRM must have three classe
 
 ## A correct answer can still contain invalid reasoning {#same-answer}
 
+<!-- path:step -->
+
 The task is to calculate $6\times7$. Both solutions finish with 42:
 
 | Solution A | Solution B |
@@ -45,6 +49,8 @@ The converse matters too: a wrong final calculation should not automatically tur
 “This step is valid” also differs from “every step so far is valid.” Under the latter rule, labels may remain negative after the first error; under the former, later steps require judgment under the stated rubric. Mixing these rules can produce conflicting supervision for the same kind of text.
 
 ## From labels to loss: work out the mask first {#masked-loss}
+
+<!-- path:step -->
 
 Start with a binary implementation. At an included position $i$, the model produces logit $z_i$, prediction $p_i=\sigma(z_i)$, and target $y_i\in[0,1]$. Binary cross-entropy has the stable form:
 
@@ -79,6 +85,8 @@ A classifier can use the hidden state after reading the current step; do not mec
 
 ## Copying outcome labels to prefixes is not process supervision {#prefix-value}
 
+<!-- path:step -->
+
 Let $h$ be a prefix, let policy $\mu$ generate its continuation, and let $Y$ indicate final-answer correctness. If the outcome label supervises each prefix, then under ideal data and model-fitting conditions the cross-entropy optimum is:
 
 $$
@@ -96,12 +104,16 @@ This is one reason to reevaluate a scorer trained on old rollouts before applyin
 
 ## How do step scores become a response ranking? {#aggregation}
 
+<!-- path:step -->
+
 Consider two candidates:
 
 | Candidate | Two step scores | Product | Minimum |
 | --- | --- | --- | --- |
 | A | 0.70, 0.99 | 0.6930 | 0.70 |
 | B | 0.82, 0.82 | 0.6724 | 0.82 |
+
+<!-- path:result -->
 
 The product selects A; the minimum selects B. These are different rankings, not interchangeable implementations of “choose the best response with a PRM.”
 
@@ -112,6 +124,8 @@ If the model predicts eventual success from each prefix, multiplying those predi
 Record all three choices: **how steps are separated, what a score means, and how scores are combined**. Changing any one of them calls for reevaluating the correctness of the selected answers.
 
 ## Does better pairwise ranking select a better answer? {#ranking-versus-selection}
+
+<!-- path:step -->
 
 [RewardBench (NAACL 2025, §4)](https://aclanthology.org/2025.findings-naacl.96/) checks whether the chosen response scores above the rejected response in a supplied pair. [Lightman et al. (2023, §2.1)](https://arxiv.org/html/2305.20050v1#S2.SS1) instead select the highest-scoring candidate from multiple generator outputs and measure final-answer correctness. These evaluations answer different questions; one metric does not guarantee the other.
 
@@ -124,6 +138,8 @@ Consider an invented debugging task. A human rubric ranks five responses $A\succ
 | C | 3 | 2 |
 | D | 2 | 3 |
 | E | 1 | 4 |
+
+<!-- path:result -->
 
 There are $\binom52=10$ preference pairs. RM-1 reverses only A/B, getting 9 pairs right for 90% accuracy, but selects the unsuccessful B. RM-2 gets only A's four comparisons right and reverses the other six, giving 40% accuracy, yet selects A. An error at the top can matter more to the returned answer than several errors near the bottom. This is not a recommendation to choose a low-accuracy RM: **average pair accuracy does not identify where the errors occur**.
 

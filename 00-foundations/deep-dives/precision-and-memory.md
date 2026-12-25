@@ -10,6 +10,8 @@
 
 ## FP16 和 BF16 不是谁全面更精确
 
+<!-- path:step -->
+
 下面列的是存储格式，不代表每个算子的累加也使用同一精度。这里只讲 FP32、FP16 和 BF16；FP8、FP4 以及 NVFP4 这类按小块缩放的格式，见 [GPU 架构的数据类型一节](../../12-infra/gpu-architecture.md)。
 
 | 格式 | 符号 / 指数 / 尾数位 | 1 附近相邻数间隔 | 主要特点 |
@@ -17,6 +19,8 @@
 | FP32 | 1 / 8 / 23 | $2^{-23}$ | 范围大，分辨率较细 |
 | FP16 | 1 / 5 / 10 | $2^{-10}$ | 比 BF16 更细，但范围小 |
 | BF16 | 1 / 8 / 7 | $2^{-7}$ | 指数范围接近 FP32，分辨率较粗 |
+
+<!-- path:result -->
 
 例如 1.001 在 BF16 中按最近值舍入会成为 1，在 FP16 中约为 1.0009765625。相反，数值 $10^5$ 已超过 FP16 最大有限值 65504，却在 BF16 范围内。**表示范围和有效精度是两条不同的轴。**
 
@@ -74,6 +78,8 @@ assert rounded_result == 0.8984375
 
 ## Autocast 不是把模型全部转成 FP16
 
+<!-- path:step -->
+
 `model.half()` 改的是模型浮点参数与 buffer 的存储 dtype；`autocast` 则按算子选择计算精度。一次 forward 中，矩阵乘法与某些归约可能采用不同精度。Backward 也不会统一切回 FP32，每个操作沿用对应前向操作选用的类型。
 
 所以排查问题时，要分别看参数、激活、梯度与累加的 dtype。`state_dict()` 保存的是模型状态，不会因为开过 AMP 就自动把权重转换成 FP32。[PyTorch 2.8 AMP 示例](https://docs.pytorch.org/docs/2.8/notes/amp_examples.html)把 autocast 与 gradient scaling 分开使用：前者选精度，后者处理梯度的数值范围。
@@ -109,6 +115,8 @@ print(dtypes)
 
 ## Loss scaling 在救什么？
 
+<!-- path:optional -->
+
 很小的梯度在 FP16 下可能舍入为 0。把 loss 乘尺度 $s$，反向得到 $s\nabla\mathcal L$，更新前再除以 $s$，在理想算术中没有改变梯度，却有机会避免中间梯度下溢。
 
 它不能救所有情况：如果前向先产生了 Inf，后面缩放 loss 不会把它变回正确值。BF16 通常不像 FP16 那样需要 scaling，但仍可能有溢出、舍入或不稳定训练。
@@ -121,6 +129,8 @@ forward → 缩放 loss → backward（完成所有累积）
 ```
 
 不能先裁剪放大后的梯度，再按原来的阈值解释它。一个累积窗口中也不能随意改变 scale，否则累积的梯度不在同一尺度。[PyTorch 2.8 AMP 示例](https://docs.pytorch.org/docs/2.8/notes/amp_examples.html)说明了这些操作的顺序。
+
+<!-- path:result -->
 
 拿一个标量梯度算一次：真实梯度为 0.25，scale 为 8，反向得到 2；裁剪阈值为 0.5。正确顺序得到 0.25，不需要裁剪。若先把 2 裁成 0.5，再除以 8，就只剩 0.0625，无意间把更新缩小了 4 倍。
 
@@ -138,6 +148,8 @@ assert wrong_gradient == 0.0625
 这里只用一个标量说明顺序；实际 `clip_grad_norm_` 按参数梯度的整体范数缩放，不是逐元素裁剪。标准动态 `GradScaler` 遇到非有限梯度时会跳过这次参数更新并调整 scale，并不自动保证把同一批数据重新跑一遍。
 
 ## 把训练显存拆成 5 项
+
+<!-- path:step -->
 
 $$
 \begin{aligned}
@@ -253,6 +265,8 @@ assert sum(adapter_state.values()) == 2_160_000_000
 
 ## 梯度累积省的是 microbatch 激活
 
+<!-- path:step -->
+
 用梯度累积（gradient accumulation）处理 8 条序列，每次只算 2 条。每个微批次（microbatch）反向传播后就释放计算图，保留梯度，攒够 4 次才更新一次参数。这样显存里只需同时放 2 条序列的激活。
 
 权重和 Adam 的优化器状态占用不变。把序列从 2K 拉到 32K，即使一次只放一条也可能装不下。
@@ -262,6 +276,8 @@ assert sum(adapter_state.values()) == 2_160_000_000
 有效 token 数不等时，要按总有效 token 数加权，不要机械地每个 loss 除以累积次数。多卡时还要算上梯度同步的平均，见[分布式训练](../../06-systems/distributed-training.md)。
 
 ## Checkpointing：不保存的中间量，反向时重算
+
+<!-- path:step -->
 
 这里说的是 **activation checkpointing**（也常叫 gradient checkpointing），不是往磁盘保存训练进度。Q、K、V 等是中间张量；只有选定保存与重算策略后，才谈得上哪些是检查点边界，并不是每个中间量都叫 checkpoint。
 
@@ -332,7 +348,11 @@ assert tensor_mib((2, 2048, 1024)) == 8
 assert tensor_mib((2, 16, 2048, 2048)) == 256
 ```
 
-序列翻倍，前者翻倍，后者变成 4 倍。这不是每层总显存：还要看哪些中间量被保存、什么时候释放、是否融合算子。[FlashAttention](attention-kernels.md)避免把完整分数矩阵写入显存，checkpointing 则减少反向前一直保留的激活。两者能配合，但不能把各自节省的数字直接相加。
+<!-- path:result -->
+
+序列翻倍，前者翻倍，后者变成 4 倍。
+
+这不是每层总显存：还要看哪些中间量被保存、什么时候释放、是否融合算子。[FlashAttention](attention-kernels.md)避免把完整分数矩阵写入显存，checkpointing 则减少反向前一直保留的激活。两者能配合，但不能把各自节省的数字直接相加。
 
 FlashAttention 也不是“反向不需要保存任何东西”。[原论文 §3.1 / Appendix B](https://arxiv.org/html/2205.14135v2#S3.SS1)用 Q/K/V、输出和行归一化统计量重建局部注意力；带 Dropout 时还要处理 RNG。省掉的是完整的二次大小中间矩阵，不是所有训练状态。中间激活与它的 `.grad` 又是两件事：保存前向值供 backward 使用，不等于给每个非叶子张量保留梯度，详见 [autograd](../pytorch/autograd.md)。
 
@@ -357,6 +377,8 @@ FlashAttention 也不是“反向不需要保存任何东西”。[原论文 §3
 这里还没算边界输入、输出和重算时的临时量，**0 MiB 不是训练峰值为零**。这些是假设值，不是测试结果。真实依赖、融合 kernel 和共享存储会改变选择；PyTorch 的[选择性重算介绍](https://pytorch.org/blog/activation-checkpointing-techniques/#selective-activation-checkpoint-new)给出了按算子制定策略的方式。先找出峰值时仍存活的张量，再测省下的内存是否值得额外计算。
 
 ## 怎样判断一个“省显存方案”值得用？
+
+<!-- path:step -->
 
 固定模型、序列分布、有效 tokens 和 optimizer，分别记录峰值显存、每秒有效 tokens、loss/梯度偏差以及恢复训练行为。下面几种方法针对的开销不同，也可以配合使用：
 

@@ -10,6 +10,8 @@ Absolute position embeddings typically add a position vector to each input. RoPE
 
 ## Start with a two-dimensional rotation
 
+<!-- path:step -->
+
 The rotation matrix is
 
 $$
@@ -29,9 +31,15 @@ $$
 
 RoPE encodes relative position through the difference between two rotation angles. Shift both positions by ten and both angles increase by the same amount, so the dot product stays the same for fixed $q,k$. The model's hidden states still depend on context, so this doesn't make the whole model translation invariant.
 
-For illustration, take $\theta=\pi/2$ and $q=k=[1,0]$. Positions 0 and 1 have dot product zero; positions 3 and 4 also give zero. A separation of two gives -1. Rotation preserves individual norms while changing their relative orientation. This is not a real model's frequency configuration.
+<!-- path:result -->
+
+For illustration, take $\theta=\pi/2$ and $q=k=[1,0]$. Positions 0 and 1 have dot product zero; positions 3 and 4 also give zero. A separation of two gives -1.
+
+Rotation preserves individual norms while changing their relative orientation. This is not a real model's frequency configuration.
 
 ## Why use multiple frequencies?
+
+<!-- path:step -->
 
 Split the head into two-dimensional pairs with different frequencies. A common base form is
 
@@ -80,6 +88,8 @@ assert math.isclose(original, relative, abs_tol=1e-12)
 
 ## Why can extrapolation fail?
 
+<!-- path:step -->
+
 Short-distance training does not establish reliable behavior at every larger distance. Rotations are periodic: different distances can resemble one another in some dimensions. Multiple frequencies and learned representations jointly determine distinguishability.
 
 “RoPE uses relative position, so any length works” is too strong. So is “one frequency completed a rotation, so the model fails.” Computing the formula and generalizing learned behavior are different claims.
@@ -87,6 +97,8 @@ Short-distance training does not establish reliable behavior at every larger dis
 Test evidence position, distractors, and dependency span as well as total length. A conspicuous keyword near the end is a weak test of whole-document integration.
 
 ## Interpolation, frequency scaling, and continued training
+
+<!-- path:step -->
 
 Simple position interpolation replaces $p$ with $p/s$. For a fourfold extension, $s=4$ keeps the expanded positions within the range seen during training. Adjacent positions are now separated by 0.25, so the angular separation between them is also reduced.
 
@@ -100,6 +112,8 @@ Simple position interpolation replaces $p$ with $p/s$. For a fourfold extension,
 [Position Interpolation](https://arxiv.org/abs/2306.15595) and [YaRN](https://arxiv.org/abs/2309.00071) describe concrete schemes. We are comparing design purposes, not promising their reported gains for another model.
 
 ## YaRN: which frequencies should change?
+
+<!-- path:step -->
 
 For a fourfold extension, dividing every frequency by four is simple, but also changes high-frequency local relationships. YaRN uses frequency-dependent adjustments rather than learning a new frequency set for every token.
 
@@ -165,6 +179,8 @@ For a full-prefill comparison, use the same new rule from the beginning of the r
 
 ## DCA: what happens across a chunk boundary?
 
+<!-- path:optional -->
+
 [Dual Chunk Attention](https://arxiv.org/abs/2402.17463) distinguishes positions within the same chunk, the previous chunk, and more distant chunks instead of uniformly compressing every position. This is the paper's scheme, not a claim that all 2026 long-context models use it.
 
 Let the original window be $c$, chunk size $s<c$, query position $i$, and visible key position $j\le i$. Keys use $j\bmod s$; the query position depends on the relationship:
@@ -208,11 +224,19 @@ DCA is not restricted to reading a few chunks: it can still read the entire hist
 
 ## Position handling does not remove compute costs
 
-At fixed model and batch size, moving from 8K to 128K multiplies length by 16. Ordinary KV storage grows roughly 16-fold; dense prefill attention pair counts grow roughly 256-fold. Runtime need not follow those exact ratios because FFNs, kernels, parallelism, and memory access also matter.
+<!-- path:step -->
+
+<!-- path:result -->
+
+At fixed model and batch size, moving from 8K to 128K multiplies length by 16. Ordinary KV storage grows roughly 16-fold; dense prefill attention pair counts grow roughly 256-fold.
+
+Runtime need not follow those exact ratios because FFNs, kernels, parallelism, and memory access also matter.
 
 Access to a long context does not mean every task should include all available text. Retrieval is cheaper but can omit jointly necessary evidence; summarization is shorter but can lose details. The choice depends on the task.
 
 ## A useful long-context test
+
+<!-- path:step -->
 
 Fix model version, RoPE configuration, tokenizer, and decoding. Move the same evidence between beginning, middle, and end, add similar distractors, and include questions requiring two separated pieces of evidence.
 

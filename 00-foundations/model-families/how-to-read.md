@@ -6,7 +6,9 @@
 
 这篇不做模型排名。我们用一个简化 decoder 的例子，练习把文字、张量和实验连起来。
 
-## 第一步：先认准你在读哪一个模型
+## 先认准你在读哪一个模型 {#_1}
+
+<!-- path:step -->
 
 同一家族可能有不同代、不同尺寸、base / instruct，以及不同模态版本。先写下报告版本、checkpoint、公开 config 和代码 revision。不要拿一个版本的结构解释另一个版本的成绩。
 
@@ -17,7 +19,9 @@
 | 训练过程 | 数据、目标、预算、Post-training 是否同时变化？ |
 | 评估条件 | 提示词、采样次数、输出预算、工具权限是否一致？ |
 
-## 第二步：沿着一个 token 看计算
+## 沿着一个 token 看计算 {#token}
+
+<!-- path:step -->
 
 ```mermaid
 flowchart TD
@@ -32,13 +36,17 @@ flowchart TD
 
 比如 FFN 通常逐 token 计算，而 attention 汇总可见 token 的信息。把这两个作用分清，比背住它们的缩写更有用。
 
-## 第三步：用 GQA 算一次账
+## 用 GQA 算一次账 {#gqa}
+
+<!-- path:step -->
 
 假设 query 有 16 个头，KV 有 4 个头，每个头维度为 64。一个位置仍有 16 组 query，但每组 KV 由 4 个 query 头共享。再取单请求、4,096 个 token、24 层、BF16，按 $2BTLH_{\mathrm{KV}}d_hs$ 算 KV cache：16 个 KV 头是 384 MiB，4 个是 96 MiB。[GQA 原论文](https://arxiv.org/abs/2305.13245)
 
 这一步要练的是：先找出改动省的是哪一笔，再问其他开销还剩多少。KV 缓存降为四分之一，**不是把整个模型显存或请求延迟降为四分之一**。公式里每个符号的含义、可以改数字的代码，以及为什么权重、激活并不都按缓存的比例缩小，在 [Llama 的 GQA 一节](llama.md#gqa-cache)里完整算过一遍。滑动窗口、量化或特殊缓存结构要另算。
 
-## 第四步：分开看 prefill 和 decode
+## 分开看 prefill 和 decode {#prefill-decode}
+
+<!-- path:step -->
 
 - **Prefill**：处理已有 prompt。一次输入很多 token，重点看长度、batch、attention 实现和首 token 延迟。
 - **Decode**：继续生成。每轮新增 token，会读取缓存；长上下文、小 batch 等情况下，内存访问可能很重要。batch 变大以后为什么会转向算力受限，见[性能：decode 的 batch](../../12-infra/performance.md#decode-batching)。
@@ -51,6 +59,8 @@ flowchart TD
 | 第 1 个 decode 步 | 新 token 读此前的全部缓存，再追加自己的 K/V | 读 96 MiB，写 24 KiB |
 | 第 256 个 decode 步 | 缓存已经多了 255 个位置 | 读约 102 MiB，写 24 KiB |
 | 256 步合计 | — | 共读约 24.7 GiB |
+
+<!-- path:result -->
 
 Prefill 只写了一次 96 MiB；256 个 decode 步读缓存的总量却约是它的 264 倍，而且每一步还要再读一遍模型权重。所以小 batch 解码时，瓶颈常常是“搬了多少字节”，而不是“做了多少次乘法”。
 
@@ -74,7 +84,9 @@ assert round(read / written) == 264
 
 不要把“减少理论 FLOPs”直接翻译成“延迟一定更低”。并行度、带宽和 kernel 实现都可能改变结果。至少记录 workload、输入输出长度、batch 和硬件，再比较测量值。
 
-## 第五步：把结论拆成三栏
+## 把结论拆成三栏 {#_2}
+
+<!-- path:step -->
 
 | 报告观察到什么 | 可以提出的解释 | 还缺什么证据 |
 | --- | --- | --- |

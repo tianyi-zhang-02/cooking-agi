@@ -12,6 +12,8 @@ To compare MTP with DFlash, work through target alignment and acceptance rules h
 
 ## How do targets shift on one sequence?
 
+<!-- path:step -->
+
 Let A, B, C, and D denote four tokens:
 
 | Current representation | Next-token target | One further target |
@@ -46,6 +48,8 @@ There is no model forward pass here. The purpose is to verify supervision relati
 
 ## Independent heads and sequential modules differ
 
+<!-- path:step -->
+
 [Gloeckle et al.](https://arxiv.org/abs/2404.19737) study multiple prediction heads over shared representations. [DeepSeek-V3](https://arxiv.org/abs/2412.19437) uses sequential auxiliary modules preserving the causal conditioning chain.
 
 <!-- paper-figure:mtp-overview -->
@@ -66,6 +70,8 @@ The auxiliary module may observe B; the **base next-token head** must not see B 
 
 ## Combining the objectives
 
+<!-- path:step -->
+
 A useful teaching formulation is
 
 $$
@@ -75,11 +81,15 @@ $$
 
 Each auxiliary loss uses its valid positions; independent heads and sequential modules differ in conditioning inputs. Here each task uses a valid-token mean. A paper or implementation may choose different denominators, which must be made explicit.
 
+<!-- path:result -->
+
 For NTP loss 2.0, auxiliary losses 2.4 and 2.8, and $\lambda=0.1$, total loss is $2.0+0.1(2.4+2.8)/2=2.26$. Comparing that total directly against NTP-only loss 2.0 does not establish a regression.
 
 The shared trunk receives gradients from several tasks. They can improve representations or interfere. Denser supervision is not independent information or a quality guarantee. Tune $\lambda$ and evaluate the base head and downstream tasks, not only auxiliary losses.
 
 ## Training with MTP does not require using it at inference
+
+<!-- path:step -->
 
 One deployment drops auxiliary modules and generates from the base model token by token. Any quality change from training remains, but there is no automatic multi-token generation speedup.
 
@@ -88,6 +98,8 @@ Another uses auxiliary modules for speculative decoding: propose tokens, then ve
 Preserving the target sampling distribution requires correct acceptance, rejection, and resampling—not just retaining tokens both models like. [Speculative Decoding](https://arxiv.org/abs/2211.17192) develops such verification. Greedy and stochastic decoding also require distinct handling.
 
 ## What does acceptance mean? A two-token example
+
+<!-- path:step -->
 
 At one position under a fixed prefix, let $p$ be the target distribution and $q$ the draft distribution. Accept a draft token $x$ with probability $\min(1,p(x)/q(x))$; on rejection, sample from normalized $[p-q]_+$. This is the [original algorithm's](https://proceedings.mlr.press/v202/leviathan23a.html) one-step rule, not agreement between two argmaxes.
 
@@ -99,6 +111,8 @@ Suppose the next token is either “yes” or “no”:
 | --- | --- | --- | --- | --- |
 | yes | 0.6 | 0.8 | 0.6 / 0.8 = 0.75 | 0.8 × 0.75 = 0.6 |
 | no | 0.4 | 0.2 | 1 | 0.2 |
+
+<!-- path:result -->
 
 Acceptance totals 0.8, leaving rejection mass 0.2. “No” is short by exactly 0.2, so the residual distribution always selects “no.” Final probabilities are 0.6 and $0.2+0.2=0.4$, matching the target.
 
@@ -135,11 +149,17 @@ For a draft sequence, a causal target forward evaluates the conditional distribu
 
 ## Count milliseconds, not just model calls
 
+<!-- path:step -->
+
+<!-- path:result -->
+
 Use **hypothetical timings**, not benchmark results: ordinary decoding takes 10 ms per token; drafting plus verification takes 18 ms per round and emits three final tokens on average. That is 6 ms per token, about 1.67× faster. If it emits only one, it costs 18 ms per token and is slower.
 
 Count accepted drafts plus any token emitted on rejection or full acceptance. Include sampling, cache handling, and scheduling in timing. A small module forward and a longer target verification do not have equal costs, so counting both as one step, then claiming a $K/2$ speedup from “$K$ tokens per two steps,” is not justified. Verifying several positions at once can be cheap because small-batch decode mostly waits on weight reads; that slack disappears as the batch grows, see the [decode roofline example](../../12-infra/performance.en.md#decode-batching).
 
 ## Establish the benefit you actually want
+
+<!-- path:step -->
 
 | Question | Control | Measure |
 | --- | --- | --- |

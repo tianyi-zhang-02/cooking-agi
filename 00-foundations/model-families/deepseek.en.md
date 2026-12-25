@@ -13,9 +13,13 @@
 
 ## One-sentence position
 
+<!-- path:step -->
+
 DeepSeek is useful for studying **co-design**: how architecture, training methods, and systems work together. MLA reduces the KV cache, MoE expands FFN capacity, and training and communication optimizations help the architecture run efficiently. R1 then studies post-training for reasoning. Describing the family only as “using MoE” misses these other design choices.
 
 ## Separate the two lines first
+
+<!-- path:step -->
 
 <figure class="worked-update" id="deepseek-architecture" lang="en">
   <figcaption>First, separate V3's architectural and training components</figcaption>
@@ -50,6 +54,8 @@ Two updates sit between V3 and V4; this note does not cover them in depth. [V3.1
 
 ## Three ideas worth keeping
 
+<!-- path:step -->
+
 1. **MLA stores less per token, not one vector for the entire history.** Each token adds a latent and a decoupled positional key. Going from 1,000 to 2,000 tokens still increases cache entries. Projection absorption can avoid expanding full K/V during inference. [V2 §2.1](https://arxiv.org/html/2405.04434v5#S2.SS1)
 2. **MoE separates total capacity from per-token computation.** Routed experts provide capacity; each token uses a subset. Shared experts aim to capture reusable patterns, without guaranteeing neatly separated domains. Routing, communication, and storage remain costs.
 3. **R1 investigates what post-training can change.** R1-Zero applies RL to a pretrained V3-Base, not random weights. It does not establish that pretraining is unimportant or that RL explains every capability beyond the reward.
@@ -78,9 +84,15 @@ def mla_cache_bytes(batch, tokens, layers, latent_width, rope_width, bytes_per_e
 assert mla_cache_bytes(1, 8192, 61, 512, 64, 2) == 549 * 2**20
 ```
 
-Using V3's configured `61` layers and `512 + 64` dimensions, with assumed BF16 cache storage (2 bytes/element), one 8,192-token request needs **549 MiB** (1 MiB = $2^{20}$ bytes). This is derived payload, not measured device memory. It excludes weights, MTP, paging slack, quantization metadata, workspaces, and parallel replicas; runtimes need not use the compact layout. MLA alone still attends over visible history: narrower cached vectors do not imply sparse token selection.
+<!-- path:result -->
+
+Using V3's configured `61` layers and `512 + 64` dimensions, with assumed BF16 cache storage (2 bytes/element), one 8,192-token request needs **549 MiB** (1 MiB = $2^{20}$ bytes).
+
+This is derived payload, not measured device memory. It excludes weights, MTP, paging slack, quantization metadata, workspaces, and parallel replicas; runtimes need not use the compact layout. MLA alone still attends over visible history: narrower cached vectors do not imply sparse token selection.
 
 ## V3 load balance: selection scores are not mixture weights
+
+<!-- path:step -->
 
 V3 selects routed experts using affinity plus a load bias, but normalizes the selected original affinities for output mixing. Overload decreases an expert's bias; underload increases it. A small sequence-wise balance loss remains, so “auxiliary-loss-free” does not mean every balancing auxiliary term is absent. [V3 §2.1.2](https://arxiv.org/html/2412.19437v2#S2.SS1.SSS2)
 
@@ -91,6 +103,8 @@ Take three invented affinities `[0.6, 0.3, 0.1]` and select two experts. Biases 
 | Selection scores | `[0.6, 0.3, 0.5]` | Select experts 1 and 3 |
 | Mixture weights | Normalize the original `0.6` and `0.1` | `6/7` and `1/7` |
 | Incorrect shortcut | Normalize the biased selection scores | `6/11` and `5/11` |
+
+<!-- path:result -->
 
 With selected outputs 2 and 10, the correct mixture is `22/7`; the shortcut produces `62/11`. Reusing the wrong scores changes the forward computation.
 
@@ -143,6 +157,8 @@ Training adds the auxiliary objective to next-token loss. At inference, MTP can 
 
 ## R1 has four stages; distillation is separate
 
+<!-- path:step -->
+
 The [original R1 report, §2.3–2.4](https://arxiv.org/html/2501.12948v1#S2.SS3), distinguishes:
 
 | Stage | Purpose |
@@ -168,11 +184,15 @@ Rejection sampling creates another choice. Suppose four samples per question pro
 
 ## Continue to V4: the object being compressed changes
 
+<!-- path:optional -->
+
 The [V4 walkthrough](deepseek-v4.en.md) examines CSA / HCA hybrid attention, mHC, and post-training. Sequence compression is not MLA's channel compression; constraints on mHC residual mappings are not Muon's update orthogonalization; a fixed local window does not make the whole history cache constant-size.
 
 Keep mechanisms separate from measurements. Compression is not a losslessness guarantee, orthogonalization does not guarantee convergence, and a FLOPs ratio at one context length is not a universal latency ratio. V4.1-Flash changes the architecture, and some older API names now route to newer weights. That does not establish the routing for every alias: as of October 21, 2026, the official model table and September announcement still disagree on the version behind `deepseek-v4-pro`. See the note at the top of the V4 walkthrough, the [model table](https://api-docs.deepseek.com/quick_start/pricing/), and the [September announcement](https://api-docs.deepseek.com/news/news260910).
 
 ## Trade-offs
+
+<!-- path:step -->
 
 | Choice | What it buys | What it costs |
 | --- | --- | --- |
@@ -182,6 +202,8 @@ Keep mechanisms separate from measurements. Compression is not a losslessness gu
 | Reasoning RL | Reward-guided task optimization; longer reasoning need not be correct | Rollout cost, reward boundaries, and behaviour regressions |
 
 ## How I would use the family
+
+<!-- path:step -->
 
 When reading DeepSeek results, I would distinguish improvements from different sources: cache and compute optimizations, expert capacity, pretraining data, or reasoning post-training. If the ablations do not isolate their contributions, I would leave the attribution uncertain.
 

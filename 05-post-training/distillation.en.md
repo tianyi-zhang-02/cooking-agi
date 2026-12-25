@@ -12,6 +12,8 @@ Start with the supervision table and the soft-target calculation. If you are imp
 
 ## One question, three forms of supervision
 
+<!-- path:step -->
+
 Consider a fictional support classifier with three labels: refund, shipping, and product inquiry. “My package has not arrived. Can I get a refund?” is somewhat ambiguous.
 
 | Teacher provides | Student learns from | What is retained or lost? |
@@ -23,6 +25,8 @@ Consider a fictional support classifier with three labels: refund, shipping, and
 The probabilities are illustrative; we are not assuming the teacher's confidence is calibrated. A more detailed target can still be wrong. The teacher may misunderstand the question or pass its biases on to the student.
 
 ## Calculate a soft-target loss
+
+<!-- path:step -->
 
 Let the teacher distribution be $p=[0.60,0.35,0.05]$ and the student distribution be $q=[0.40,0.40,0.20]$. With both distributions defined over the same labels, forward KL is:
 
@@ -55,6 +59,8 @@ forward_kl = sum(prob * math.log(prob / pred) for prob, pred in zip(teacher, stu
 assert abs(cross_entropy - teacher_entropy - forward_kl) < 1e-12
 print(round(cross_entropy, 4), round(forward_kl, 4))
 ```
+
+<!-- path:result -->
 
 When softmax converts the student's unnormalized scores, or logits, into probabilities, soft-target cross-entropy has gradient $q-p=[-0.20,0.05,0.15]$ with respect to those logits. Keeping only the teacher's most likely label gives the target `[1, 0, 0]` and gradient `[-0.60, 0.40, 0.20]`. That hard target pushes “shipping” down more strongly. The soft target preserves the teacher's judgment that shipping remains plausible.
 
@@ -98,6 +104,8 @@ Here the expectation is under the **teacher p**. The note on [KL estimators in r
 
 ## How temperature changes the target {#temperature-changes-the-distribution-not-the-teachers-intelligence}
 
+<!-- path:step -->
+
 Divide logits by temperature $T$ before softmax:
 
 $$
@@ -128,6 +136,8 @@ The label term usually uses temperature 1; the distillation term uses the same $
 
 ## What must align in a language model?
 
+<!-- path:step -->
+
 Our classifier has three fixed labels. A language model instead predicts the next token given a prefix: the content already available to it. Tokens are the units produced by a tokenizer and need not be whole words or characters. Before comparing two distributions, check:
 
 - **The same prefix:** are teacher and student conditioned on the same generated content? Do different chat templates change its meaning?
@@ -140,6 +150,8 @@ If the teacher is a vision-language model and the student is text-only, ask what
 When an interface returns text but not full logits, response distillation is a straightforward starting point: train the student on the teacher's answers as demonstrations. That is not full-distribution KL distillation. Models with different tokenizers can still be distilled, but they need a defined method, such as learning from teacher-generated text. Arrays with matching shapes are not necessarily comparable.
 
 ## Different tokenizers: matching text is not matching a whole distribution
+
+<!-- path:optional -->
 
 Suppose, in a toy example, that the teacher encodes `bluebird` as one token while the student uses `blue` and `bird`. The teacher assigns its token a log-probability of −1.2. The student's two log-probabilities are −0.7 and −0.9, totaling −1.6. You can compare the scores of these particular token paths through the same text. You cannot directly compute tokenwise KL between one teacher prediction and two student predictions.
 
@@ -216,6 +228,8 @@ Why bytes? A token can contain only part of a Unicode character's UTF-8 encoding
 
 ## What is lost when you keep only top-k?
 
+<!-- path:optional -->
+
 Return to the three labels and keep only the teacher's two highest probabilities, or top-2: `[0.60,0.35]`, with total mass 0.95. Renormalizing them gives `[0.6316,0.3684]`. If the student is also renormalized over those entries, you are comparing **distributions conditioned on those two choices**, not the original full distributions.
 
 | Student | Renormalized within teacher top-2 | Probability on the third entry |
@@ -229,11 +243,15 @@ This counterexample applies when **both distributions are renormalized over the 
 
 ## Where does R1 data distillation fit?
 
+<!-- path:optional -->
+
 [DeepSeek-R1's public description](https://github.com/deepseek-ai/DeepSeek-R1) and [initial report, §2.4](https://arxiv.org/html/2501.12948v1#S2.SS4) describe fine-tuning Qwen and Llama students on R1-curated data. This fits the “teacher provides answers” row: the student uses its own tokenizer to read the text, with no need for tokenwise alignment of teacher logits. For the benefits and limits of distilling long reasoning traces into smaller models, see “Distillation: teaching long chains to small models” in the frontier draft on [how long chains of thought are trained](../11-frontier/test-time-compute/long-chains.en.md).
 
 Different vocabularies alone do not tell you a project's training recipe. Nor does SFT imply updating every parameter: the supervision source is separate from the choice between full-parameter updates and low-rank adaptation (LoRA). Check the model's training report for what was actually done.
 
 ## On-policy changes where prefixes come from
+
+<!-- path:step -->
 
 Consider “3 boxes, 4 pens per box: how many pens?” A demonstration says “3 × 4 = 12.” The student starts with “3 + 4 =”. Training only along the demonstration never asks the teacher what to do after that plus sign.
 
@@ -344,6 +362,8 @@ Start with a baseline trained on fixed teacher data, then compare training on st
 Report the amount of student training, generated and teacher-scored token counts, total GPU-hours, elapsed time, and independently evaluated task quality. Equal numbers of optimizer steps do not imply equal budgets. Unresolved teacher errors, missing inputs, or tokenizer mismatches can make extra sampling little more than a way to collect more unreliable supervision.
 
 ## Evaluating the distilled student {#did-the-student-improve-or-merely-resemble-the-teacher}
+
+<!-- path:step -->
 
 | Comparison | Alternative explanation to rule out |
 | --- | --- |

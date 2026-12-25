@@ -10,6 +10,8 @@ A language model predicts one token at a time, so why can it be trained with rei
 
 ## Borrow a few RL terms first {#rl-vocabulary}
 
+<!-- path:step -->
+
 In RL, an agent in **state** $s_t$ picks an **action** $a_t$ according to its **policy** $\pi_\theta$; the environment's dynamics then produce the next state $s_{t+1}$ and a **reward** $r_t$. One transition is written $(s_t,a_t,r_t,s_{t+1})$, and many steps in a row form a trajectory:
 
 $$
@@ -19,6 +21,8 @@ $$
 What the agent actually sees is an observation, which need not be the complete state; for states, observations, dynamics, and the Bellman recursion, see [MDPs and Bellman](../deep-rl/mdp-bellman.en.md). <span id="learning-layer-how-policy-behavior-is-judged"></span>Return, value, Q, and advantage are quantities constructed or estimated for learning, not feedback the environment hands over; the [next note](value-and-advantage.en.md) defines each one.
 
 ## Mapping the pieces onto a language model
+
+<!-- path:step -->
 
 Language generation can be written directly as sequential decision-making:
 
@@ -39,6 +43,8 @@ Appending that token creates the next state. In plain text generation this trans
 
 ## Walk through one small problem {#worked-episode}
 
+<!-- path:step -->
+
 The prompt is “2 + 3 =”. The model generates `5`, then the end token `<EOS>`. A correct answer earns 1, and that score arrives only when the answer ends. The probabilities below are teaching numbers:
 
 | Step $t$ | State $s_t$ | Action $a_t$ | $\pi_\theta(a_t\mid s_t)$ | Reward $r_t$ |
@@ -55,6 +61,8 @@ $$
 Now look at the reward. Step 0 picked the right token, `5`, yet received 0 on the spot; the 1 lands on the last step. The model has to learn which step deserves that point: this is the credit-assignment problem of the [next note](value-and-advantage.en.md). Conversely, if step 0 had sampled `6`, every ending would score 0: one early token can decide the outcome of the whole answer.
 
 ## Where does this mapping strain? {#where-mapping-strains}
+
+<!-- path:optional -->
 
 | Situation | What happens | Common response |
 | --- | --- | --- |

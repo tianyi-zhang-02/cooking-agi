@@ -24,6 +24,8 @@ For the position-by-position [packing diagram](#packing-is-more-than-reducing-pa
 
 ## Preserve provenance before transforming text
 
+<!-- path:step -->
+
 Suppose the sources are web pages, code, and technical documentation. Preserve source, collection time, content hash, language, and processing version before removing navigation menus, broken encodings, and repeated templates.
 
 Keeping only the final strings makes a faulty parser difficult to audit. It also hides which languages and domains a filter removed. Being able to download text is not permission to train on it: check licensing, privacy, and deletion requirements first.
@@ -41,6 +43,8 @@ Split training and validation at an appropriate source, duplicate-cluster, or te
 
 ## Mixture weights determine what gets repeated
 
+<!-- path:step -->
+
 Imagine 8 million unique web tokens, 1 million code tokens, and 1 million documentation tokens after deduplication. Proportional sampling gives 80/10/10. Changing the training mixture to 50/30/20 makes code appear more often.
 
 With a 20-million-token training budget:
@@ -56,6 +60,8 @@ Repeating code is not acquiring five million independent new code tokens. Oversa
 These are **token proportions**. Sampling documents instead changes the realized token mixture when document lengths differ.
 
 ## Packing is more than reducing padding
+
+<!-- path:step -->
 
 Two tokenized documents become:
 
@@ -86,6 +92,8 @@ Padding must not become an ordinary target. Printing tokens, labels, document ID
 
 ## What is averaged in one update?
 
+<!-- path:step -->
+
 For valid positions $\mathcal V$, the token-mean loss is
 
 $$
@@ -99,6 +107,8 @@ A typical update fixes the valid-token denominator for its accumulation window, 
 
 ## Why consider the schedule and budget together?
 
+<!-- path:step -->
+
 Warmup gradually increases the learning rate; a specified decay schedule follows. Neither repairs broken masks or poor data. Record whether the schedule advances by optimizer steps or consumed tokens, especially when changing batch sizes or resuming a run.
 
 A rough estimate for dominant dense Transformer training matrix work is $C\approx6ND$, with $N$ parameters and $D$ training tokens. Long-context attention, recomputation, communication, and hardware utilization are outside that simple estimate. FLOPs are not elapsed time; converting them into time needs an estimate of hardware utilization, see [MFU and HFU](../../12-infra/performance.en.md#mfu).
@@ -108,6 +118,8 @@ A rough estimate for dominant dense Transformer training matrix work is $C\appro
 For example, 262,144 valid targets per global update over 1,000 updates gives 262,144,000 targets. A measured one-second step time supports an estimate of the training segment's duration. A guessed step time does not establish a GPU budget.
 
 ## What makes a run reproducible?
+
+<!-- path:step -->
 
 Save model, optimizer, scheduler, random states, data recipe, and data position together; mixed precision may also require scaler state. Loading weights and restarting at “step 1,001” need not continue the same trajectory.
 

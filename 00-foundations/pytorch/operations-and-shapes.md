@@ -10,6 +10,8 @@
 
 ## 广播先对齐末尾，不理解你的 batch
 
+<!-- path:step -->
+
 Broadcasting 从最右边对齐各轴，对应长度相等或其中一个为 1 才能匹配；缺少的前导轴按长度 1 处理。
 
 ```text
@@ -39,6 +41,8 @@ assert matched_error.mean().item() == 0.0
 
 ## 省了输入复制，不一定省结果内存
 
+<!-- path:optional -->
+
 `expand` 可以用零 stride 表示重复读取，不真的复制这些输入值；`repeat` 会复制。但两个小输入广播成很大的结果，结果本身仍可能占据大量内存。
 
 比如 `[B,1,D] - [1,N,D]` 会产生 `[B,N,D]`。算两两距离时，如果只要平方距离，可以改用 `||q||² + ||k||² - 2qkᵀ` 的矩阵写法，避免显式保存三维差值；但两个相近的大数相减会产生相消误差，它不一定在所有 dtype 下都更准确。
@@ -46,6 +50,8 @@ assert matched_error.mean().item() == 0.0
 多个逻辑元素可能指向 `expand` 的同一存储位置，因此别直接往扩展视图里写值；需要可修改副本时先 `clone`。反向传播时，广播出去的多条路径会把梯度累加回原来的元素：例如把 `[D]` 的 bias 加到 `[B,D]` 上，bias 的梯度就是上游梯度沿 batch 轴求和。
 
 ## reduction：分母是什么，剩下哪些轴
+
+<!-- path:step -->
 
 对 `[B,T,D]`，`mean(dim=-1)` 得到每个 token 的特征均值，shape 为 `[B,T]`；加上 `keepdim=True` 得到 `[B,T,1]`，方便沿特征轴减回去。
 
@@ -79,6 +85,8 @@ assert sequence_average.item() == 2.0
 
 ## 矩阵乘法：最后两个轴负责什么
 
+<!-- path:step -->
+
 `*` 是逐元素乘法，可以广播；`@` / `matmul` 才是矩阵乘积。对于矩阵，`[M,K] @ [K,N] → [M,N]`，中间的 K 被求和消掉。
 
 | 入口 | 典型输入 | 区别 |
@@ -106,11 +114,17 @@ torch.testing.assert_close(summed, scores.sum(dim=0))
 
 这里一批有两条样本，每条样本 有 3 个 query、5 个 key、4 个特征；输出是每个 query 对每个 key 的分数。`einsum` 把这件事写成带字母的轴约定，便于核对，不保证比 `matmul` 更快。[addbmm](https://docs.pytorch.org/docs/2.14/generated/torch.addbmm.html)会消掉 batch 轴，不能把它当作带 bias 的普通 `bmm`。
 
-只盯住左上角的分数。第一条样本里，`[0, 1, 2, 3]` 和自己做点积，得 14；第二条里，`[12, 13, 14, 15]` 和 `[20, 21, 22, 23]` 做点积，得 1166。偏置为零时，`baddbmm` 会留下两张表，左上角分别是 14 和 1166。`addbmm` 只剩一张 `[3, 5]` 的表，左上角是 1180。
+只盯住左上角的分数。第一条样本里，`[0, 1, 2, 3]` 和自己做点积，得 14；第二条里，`[12, 13, 14, 15]` 和 `[20, 21, 22, 23]` 做点积，得 1166。
+
+<!-- path:result -->
+
+偏置为零时，`baddbmm` 会留下两张表，左上角分别是 14 和 1166。`addbmm` 只剩一张 `[3, 5]` 的表，左上角是 1180。
 
 常用的矩阵构造也有实际用途：`eye` 是单位矩阵，`diag` 可从向量构造对角矩阵或从二维矩阵取对角线；批量取对角可看 `diagonal`。`triu` / `tril` 只保留上 / 下三角，`diagonal=1` 的上三角常用于标记“未来位置”。`t()` 面向不超过二维的输入，批量转置用 `transpose(-2,-1)`，别拿整个高维 `.T` 当成只交换最后两个轴。
 
 ## 每行取一个目标值：gather
+
+<!-- path:step -->
 
 三分类任务中，每条样本的正确类别不同。`index_select` 会给所有行取同一组列；我们需要的是每行各取一个。
 
@@ -126,6 +140,8 @@ torch.testing.assert_close(loss, torch.nn.functional.cross_entropy(logits, label
 `gather` 的 index 与输入维数一致，这里是 `[B,1]`；它不替你广播 index。我们只是把标签加一个轴，选完再去掉。类别数来自任务定义，不要每个 batch 都用 `labels.unique()` 的数量重新决定输出层大小。
 
 ## 数值函数：选对写法比多留小数重要
+
+<!-- path:optional -->
 
 `exp`、`log`、`sqrt` 等是逐元素运算；`logsumexp` 则计算“指数和的对数”，不是“更精确的普通求和”。大 logits 先 `exp` 可能溢出，先 softmax 再 log 也可能碰到零概率。
 
