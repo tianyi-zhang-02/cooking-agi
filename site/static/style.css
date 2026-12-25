@@ -266,6 +266,8 @@ main { min-width: 0; padding: 2.1rem 0 4rem; }
 /* -------- figures ------------------------------------------------------ */
 .prose img { max-width: 100%; height: auto; display: block; }
 .prose p > img { margin: 1.5rem 0; }
+/* everyday-scene illustrations (assets/scene-*.svg, see EDITORIAL) are drawn on warm paper: a dark page sets them on a light card */
+:root[data-theme="dark"] .prose img[src*="/scene-"] { box-sizing: border-box; background: #f4f0e6; border-radius: 12px; padding: 8px; }
 .prose figure { margin: 1.6rem 0; }
 .prose figcaption { font-size: var(--fs-13); color: var(--muted); margin-top: .5rem; }
 

@@ -4,17 +4,25 @@
 
 > Reading time: ~17 min · Last reviewed: 2026-10
 
-Two samples, two features each: `[1, 3]` and `[0, 7]`. To normalize the **1** in the top left, do we compare it with the 3 to its right or the 0 below it?
+You and a friend both keep a running log. You ran 1 km on day 1 and 3 km on day 2. Your friend rested on day 1 and ran 7 km on day 2. **Is your 1 km on day 1 a lot or a little?**
+
+![A running log: two days for you and a friend, with your 1 km on day 1 circled](../assets/scene-running-log.en.svg)
+
+Next to your own day 2, it is a little. Next to your friend's day 1, it is a lot. The same 1 gets opposite answers depending on what we compare it with. That is the first question a normalization layer answers: **what does each number get compared with?**
+
+Write the log as a table. Each row is a person, which is one sample. Each column is a day, which is one feature. The rows are `[1, 3]` and `[0, 7]`.
 
 <!-- widget:sketch-norm -->
 
-Set $\epsilon$ aside and leave out the learned scale and shift. Across the first row, the mean is 2 and the standard deviation is 1. LayerNorm turns `[1, 3]` into `[-1, 1]`. Down the first column, the mean and standard deviation are both 0.5. BatchNorm in training mode turns that same 1 into **+1**.
+Set $\epsilon$ aside and leave out the learned scale and shift. Across the first row, comparing you with yourself, the mean is 2 and the standard deviation is 1. LayerNorm turns `[1, 3]` into `[-1, 1]`. Down the first column, comparing you with your friend on the same day, the mean and standard deviation are both 0.5. BatchNorm in training mode turns that same 1 into **+1**.
 
 ## Which values belong together? {#the-core-difference-normalization-axes}
 
 <!-- path:step -->
 
-The 1 is below the mean of its row but above the mean of its column. BatchNorm compares the same feature across samples. LayerNorm compares features within a sample.
+The 1 is below the mean of its row but above the mean of its column. BatchNorm compares the same feature across samples: the same day, different people. LayerNorm compares features within a sample: the same person, different days.
+
+> The analogy only covers what gets compared. The features in one row of a model are usually not the same kind of quantity, so they do not compare as directly as two days of running. LayerNorm still averages them together.
 
 RMSNorm uses the same row as LayerNorm but skips the subtraction. The root mean square of the first row is $\sqrt{(1^2+3^2)/2}=\sqrt5$, so the 1 becomes $1/\sqrt5\approx0.447$. The diagram shows which values go into each calculation for a larger batch.
 
@@ -22,7 +30,7 @@ RMSNorm uses the same row as LayerNorm but skips the subtraction. The root mean 
 
 Each row in the figure is one feature vector. For a sequence shaped `[B,T,d]`, token-wise normalization means `LayerNorm(d)` / `RMSNorm(d)`. Passing `(T,d)` includes time as well. **Check `normalized_shape`, not just the layer's name.** Both [LayerNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.LayerNorm.html) and [RMSNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.RMSNorm.html) allow normalization over multiple trailing dimensions.
 
-What happens to the first sample if we replace the second one? For BatchNorm, it depends on whether we use the current batch or stored statistics. After the formulas, we'll try switching modes without changing the input, then consider variable lengths, batches of one, and autoregressive decoding.
+If you compare yourself with a different friend, does your result for day 1 change? For BatchNorm, it depends on whether we use the current batch or stored statistics. After the formulas, we'll try switching modes without changing the input, then consider variable lengths, batches of one, and autoregressive decoding.
 
 ## Three formulas {#three-formulas}
 

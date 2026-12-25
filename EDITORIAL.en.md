@@ -123,6 +123,18 @@ A diagram should show something concrete: how a vector changes, where a request 
 
 The default view should be informative without interaction. Controls support comparisons and exploration, not access to essential explanations. Label illustrative numbers and cite measured results. Check narrow screens, both languages, and the rendered output of every Mermaid block. Captions should explain what the figure does and does not show, rather than offer a slogan.
 
+## Everyday scenes and illustrations
+
+A hard concept can borrow a scene readers already know, such as a running log, a grocery run or ordering at a coffee shop, with an illustration. The scene has to be natural:
+
+- The scene already asks the same question. Normalization asks what a number should be compared with; "is 1 km on day 1 a lot or a little?" asks exactly that. If an analogy needs a paragraph of explaining, leave it out.
+- Carry the note's numbers into the scene unchanged, so the formulas, widgets and tests stay as they are. The scene renames things; it does not change the arithmetic.
+- Use one scene per note and keep it going, rather than a new story in every section.
+- Say where the analogy stops in a `>` quote, for example: the features in one row of a model are usually not the same kind of quantity, so they do not compare as directly as two days of running.
+- Draw only the scene itself: a notebook, a price tag, a counter, a cup. No characters with personalities and no mascots. Lines may look slightly hand-drawn; colours are the site's blue, green and amber. Text in the drawing follows the page language, in `assets/scene-NAME.svg` and `assets/scene-NAME.en.svg`. Keep it readable on narrow screens: rest the props on the edges of the main object so that it fills the width.
+
+The first notes of Core 75 already share a coffee shop; neighbouring notes can keep using it.
+
 ## Freshness
 
 | Content | Review cadence |

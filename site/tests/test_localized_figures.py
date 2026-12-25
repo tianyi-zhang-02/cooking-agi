@@ -71,6 +71,24 @@ class LocalizedFigureTests(unittest.TestCase):
                         self.assertNotRegex(zh_label, r"[A-Za-z]{3,}\s+[A-Za-z]{3,}",
                                             "Untranslated prose in a Chinese diagram")
 
+    def test_scene_illustrations_come_in_both_languages(self):
+        # EDITORIAL "Everyday scenes": assets/scene-NAME.svg and scene-NAME.en.svg draw the same scene
+        scenes = sorted(path for path in ROOT.glob("*/assets/scene-*.svg") if not path.name.endswith(".en.svg"))
+        self.assertTrue(scenes)
+        for chinese_path in scenes:
+            with self.subTest(scene=chinese_path.name):
+                english_path = chinese_path.with_name(chinese_path.stem + ".en.svg")
+                chinese, english = (ET.parse(path).getroot() for path in (chinese_path, english_path))
+                self.assertEqual((chinese.get("lang"), english.get("lang")), ("zh-CN", "en"))
+                for attribute in ("viewBox", "width", "height"):
+                    self.assertEqual(chinese.get(attribute), english.get(attribute))
+                for root in (chinese, english):
+                    self.assertTrue(root.find("svg:title", NAMESPACE).text)
+                    self.assertTrue(root.find("svg:desc", NAMESPACE).text)
+                labels = lambda root: " ".join(node.text or "" for node in root.iter(f"{{{NAMESPACE['svg']}}}text"))
+                self.assertRegex(labels(chinese), r"[\u4e00-\u9fff]")
+                self.assertNotRegex(labels(english), r"[\u4e00-\u9fff]")
+
     def test_article_images_match_the_page_language(self):
         references = 0
         for section in ("00-foundations", "05-post-training"):
@@ -80,7 +98,7 @@ class LocalizedFigureTests(unittest.TestCase):
                         continue
                     path = (source.parent / relative).resolve()
                     root = ET.parse(path).getroot()
-                    labels = " ".join(node.text or "" for node in root.findall("svg:text", NAMESPACE))
+                    labels = " ".join(node.text or "" for node in root.findall(".//svg:text", NAMESPACE))
                     if path.name == "order-state.svg":
                         self.assertNotRegex(labels, r"[A-Za-z\u4e00-\u9fff]")
                         continue

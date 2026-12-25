@@ -123,10 +123,10 @@
   function norm(method) {
     const batch = method === 'BatchNorm';
     const rms = method === 'RMSNorm';
-    const grid = box('plot-axis', label('', ''), label('', say('特征 1', 'Feature 1')), label('', say('特征 2', 'Feature 2')));
+    const grid = box('plot-axis', label('', ''), label('', say('第一天', 'Day 1')), label('', say('第二天', 'Day 2')));
     const samples = [[1, 3], [0, 7]];
     samples.forEach((row, sample) => {
-      grid.append(label('', say('样本 ', 'Sample ') + (sample + 1)));
+      grid.append(label('', sample ? say('朋友', 'Friend') : say('你', 'You')));
       row.forEach((value, feature) => {
         const selected = (batch ? feature : sample) === 0;
         grid.append(label(selected ? 'plot-blue' : 'plot-cut', String(value)));
@@ -137,9 +137,9 @@
     const divisor = Math.hypot(pair[0] - center, pair[1] - center) / Math.SQRT2;
     const expression = rms ? '1 ÷ √5 ≈ ' : '(1 − ' + center + ') ÷ ' + decimal(divisor) + ' = ';
     const result = box('plot-mix-result', label('plot-number', expression + decimal((1 - center) / divisor)));
-    const hint = batch ? say('竖着看。1 比这列的均值 0.5 大，所以结果是正的。', 'Read down. The 1 is above the column mean of 0.5, so the result is positive.')
+    const hint = batch ? say('竖着看，跟朋友同一天比。1 比这列的均值 0.5 大，所以结果是正的。', 'Read down: you against your friend on the same day. The 1 is above the column mean of 0.5, so the result is positive.')
       : rms ? say('还是看第一行。这次没减均值，所以 1 除完还是正的。', 'Same row, but no subtraction. Dividing by the root mean square keeps the sign.')
-        : say('横着看。1 比这行的均值 2 小，所以结果是负的。', 'Read across. The 1 is below the row mean of 2, so the result is negative.');
+        : say('横着看，跟你自己比。1 比这行的均值 2 小，所以结果是负的。', 'Read across: you against yourself. The 1 is below the row mean of 2, so the result is negative.');
     return [grid, result, box('plot-readout', hint)];
   }
 
