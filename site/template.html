@@ -39,6 +39,7 @@
 <!-- if:data-study-plan|plan-catalog --><link rel="stylesheet" href="{{prefix}}static/plans.css?v={{built}}"><!-- /if -->
 <!-- if:data-notes-list --><link rel="stylesheet" href="{{prefix}}static/notes-list.css?v={{built}}"><!-- /if -->
 <!-- if:path-badge --><link rel="stylesheet" href="{{prefix}}static/note-path.css?v={{built}}"><!-- /if -->
+<!-- if:data-plan-context --><link rel="stylesheet" href="{{prefix}}static/plan-context.css?v={{built}}"><!-- /if -->
 <!-- if:math --><link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
       integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous"><!-- /if -->
@@ -59,6 +60,27 @@
       if (w && Object.keys(w).some(function (k) {
         return /^position-(zh|en)-note-/.test(k) || (/^reads-\d{8}$/.test(k) && w[k] && w[k].notes && Object.keys(w[k].notes).length > 0);
       })) document.documentElement.classList.add("reader-back");
+      // a note opened from a study plan (?plan=<id>, from the plan's own links; study_plans.py): its line and turns
+      // for that plan are marked as the parser reaches them, so plan-context.css shows them instead of the topic's
+      // and the top bar lights Study plans from the first frame. A plan this note is not in changes nothing.
+      var plan = new URLSearchParams(location.search).get("plan");
+      if (plan && /^[a-z0-9-]+$/.test(plan)) {
+        var mark = function () {
+          var mine = document.querySelectorAll('[data-plan-context="' + plan + '"]:not(.plan-on)');
+          for (var i = 0; i < mine.length; i++) mine[i].classList.add("plan-on");
+          if (!mine.length || document.documentElement.dataset.plan) return;
+          document.documentElement.dataset.plan = plan;
+          var tabs = document.querySelectorAll(".topbar-tabs a[data-tab]");
+          for (var j = 0; j < tabs.length; j++) {
+            var on = tabs[j].dataset.tab === "plans";
+            tabs[j].classList.toggle("active", on);
+            if (on) tabs[j].setAttribute("aria-current", "page"); else tabs[j].removeAttribute("aria-current");
+          }
+        };
+        var watch = new MutationObserver(mark);
+        watch.observe(document.documentElement, {childList: true, subtree: true});
+        document.addEventListener("DOMContentLoaded", function () { mark(); watch.disconnect(); });
+      }
     } catch (error) {}
   })();
 </script>

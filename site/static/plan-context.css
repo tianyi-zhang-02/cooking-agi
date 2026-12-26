@@ -1,0 +1,31 @@
+/* A note read inside a study plan (?plan=<id>, from the plan's own links; study_plans.py).
+   The first script in template.html sets <html data-plan> and marks this note's line and turns for that plan
+   (.plan-on) as the parser reaches them. The plan's line then stands where the topic line was, and the plan's
+   previous and next notes replace the topic's at the end. Without the query nothing here shows. */
+:root { --plan-acc: var(--reading-accent, var(--link)); }
+
+.plan-context, .page-turn.plan-turn { display: none; }
+:root[data-plan] .article-head .crumbs { display: none; }
+:root[data-plan] .note-end .page-turn:not(.plan-turn) { display: none; }
+:root .page-turn.plan-turn.plan-on { display: grid; }
+
+:root .plan-context.plan-on { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; color: var(--muted); font-size: 13px; line-height: 20px; }
+/* the note's own links are underlined (.prose a); the plan's line is a bar of controls, not prose */
+:root .plan-context a { text-decoration: none; }
+.plan-context-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); text-decoration: none; }
+.plan-context-name b { color: var(--plan-acc); font-weight: 600; }
+.plan-context-name:hover .plan-context-section { color: var(--plan-acc); }
+.plan-context-ticks { display: inline-flex; gap: 2px; }
+.plan-context-ticks i { width: 4px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--plan-acc) 20%, transparent); }
+.plan-context-ticks i.on { background: var(--plan-acc); }
+.plan-context-count { font-variant-numeric: tabular-nums; }
+.plan-context-steps { display: inline-flex; gap: 6px; margin-left: auto; }
+.plan-context-steps a { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink-soft); text-decoration: none; }
+.plan-context-steps a:hover { border-color: var(--plan-acc); color: var(--plan-acc); }
+.plan-context-steps a:focus-visible { outline: 2px solid var(--plan-acc); outline-offset: 2px; }
+
+@media (max-width: 620px) {
+  .plan-context-ticks, .plan-context-word { display: none; }
+  .plan-context-steps a { padding: 1px 9px; }
+}
+@media print { .plan-context.plan-on, .page-turn.plan-turn.plan-on { display: none; } :root[data-plan] .article-head .crumbs { display: flex; } }

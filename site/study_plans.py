@@ -261,3 +261,89 @@ def catalog_html(page_lang: str, plans, guides, note, link) -> str:
             f'<ul class="plan-cards">{"".join(rows)}</ul></section>'
             f'<section class="plan-group" aria-labelledby="plans-practice"><h2 id="plans-practice">{esc(words["practice"])}</h2>'
             f'<ul class="plan-cards">{"".join(practice)}</ul></section></div>')
+
+
+# --------------------------------------------------------------------------- #
+# a note read inside a plan
+# --------------------------------------------------------------------------- #
+# The plan's own links (its page, the home card, the All notes block) open a note with ?plan=<id>. The note's
+# page carries, beside its topic line and its topic's turns, a line and turns for each plan it is in; they show
+# only when the address names that plan (the first script in template.html sets <html data-plan> and marks them,
+# plan-context.css swaps them in). Without the query, or without JavaScript, the note reads as before.
+PLAN_QUERY = "plan"
+
+
+def carry(href: str, plan) -> str:
+    """A link that keeps the reader inside the plan: href with ?plan=<id>, before any #fragment."""
+    path, mark, fragment = href.partition("#")
+    joiner = "&" if "?" in path else "?"
+    return f"{path}{joiner}{PLAN_QUERY}={plan['id']}{mark}{fragment}"
+
+
+def place(plan, source: str):
+    """Where a note sits in a plan: (section number from 1, section, number from 1, previous, next) with
+    sources for previous and next (None at the ends), or None when the note is not in the plan."""
+    order = notes(plan)
+    if source not in order:
+        return None
+    at = order.index(source)
+    number, section = next((n, s) for n, s in enumerate(plan["section"], 1) if source in s["notes"])
+    return (number, section, at + 1, order[at - 1] if at else None, order[at + 1] if at + 1 < len(order) else None)
+
+
+def context_words(plan, number: int, total: int, zh: bool) -> dict:
+    name = plan["zh" if zh else "en"]
+    if zh:
+        return {"label": f"学习计划：{name}", "count": f"第 {number} / {total} 篇", "prev": "上一篇", "next": "下一篇",
+                "prev_in": f"{name}里的上一篇：", "next_in": f"{name}里的下一篇：", "all": f"全部 {total} 篇",
+                "turn": f"在{name}里继续", "turn_prev": "← 上一篇 · 第 {n} 篇", "turn_next": "→ 下一篇 · 第 {n} 篇"}
+    return {"label": f"Study plan: {name}", "count": f"{number} of {total}", "prev": "Previous", "next": "Next",
+            "prev_in": f"Previous in {name}: ", "next_in": f"Next in {name}: ", "all": f"all {total} notes",
+            "turn": f"Continue in {name}", "turn_prev": f"← Previous in {name} · {{n}}", "turn_next": f"→ Next in {name} · {{n}}"}
+
+
+def context_html(page_lang: str, plan, where, plan_href: str, step) -> str:
+    """The line above a note's title while it is read inside the plan: the plan, a tick per section up to
+    this one, the section, the note's number, and the previous and next notes. where is place(); plan_href
+    the plan page's address at this note's section; step(source) gives (href with the plan kept, title)."""
+    zh = page_lang == "zh"
+    lang = "zh" if zh else "en"
+    section_number, section, number, previous, following = where
+    words = context_words(plan, number, len(notes(plan)), zh)
+    ticks = "".join(f'<i{" class=on" if n <= section_number else ""}></i>' for n in range(1, len(plan["section"]) + 1))
+    steps = []
+    for kind, source in (("prev", previous), ("next", following)):
+        if not source:
+            continue
+        href, title = step(source)
+        arrow = f'<span aria-hidden="true">{"←" if kind == "prev" else "→"}</span>'
+        word = f'<span class="plan-context-word">{esc(words[kind])}</span>'
+        steps.append(f'<a href="{esc(href)}" data-plan-step="{kind}" title="{esc(title)}" aria-label="{esc(words[kind + "_in"] + title)}">'
+                     f'{arrow + word if kind == "prev" else word + arrow}</a>')
+    return (f'<nav class="plan-context" data-plan-context="{esc(plan["id"])}" aria-label="{esc(words["label"])}">'
+            f'<a class="plan-context-name" href="{esc(plan_href)}"><b>{esc(plan[lang])}</b>'
+            f'<span class="plan-context-ticks" aria-hidden="true">{ticks}</span>'
+            f'<span class="plan-context-section">{esc(section[lang])}</span>'
+            f'<span class="plan-context-count">{esc(words["count"])}</span></a>'
+            f'<span class="plan-context-steps">{"".join(steps)}</span></nav>')
+
+
+def turn_html(page_lang: str, plan, where, plan_href: str, step) -> str:
+    """The note's last turn while it is read inside the plan: the plan's previous and next notes instead of
+    the topic's. Arguments as for context_html."""
+    zh = page_lang == "zh"
+    lang = "zh" if zh else "en"
+    section_number, section, number, previous, following = where
+    words = context_words(plan, number, len(notes(plan)), zh)
+    items = []
+    for kind, source, n in (("prev", previous, number - 1), ("next", following, number + 1)):
+        if not source:
+            items.append('<span class="page-turn-empty"></span>')
+            continue
+        href, title = step(source)
+        items.append(f'<a class="page-turn-{kind}" href="{esc(href)}"><small>{esc(words["turn_" + kind].format(n=n))}</small>'
+                     f'<strong>{esc(title)}</strong></a>')
+    context = (f'<div class="page-turn-context"><a href="{esc(plan_href)}">{esc(plan[lang])} · {esc(section[lang])}'
+               f'<span> · {esc(words["all"])}</span></a></div>')
+    return (f'<nav class="page-turn plan-turn" data-plan-context="{esc(plan["id"])}" aria-label="{esc(words["turn"])}">'
+            f'{context}{"".join(items)}</nav>')

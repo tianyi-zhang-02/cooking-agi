@@ -45,7 +45,7 @@ async function readOnPhone(page, suffix, other, {topicName, folder, deep, steps:
   }
   await visible.first().tap();
   for (const [slug] of route.slice(1)) {
-    await page.locator('.page-turn-next').tap();
+    await page.locator('.page-turn:not(.plan-turn) .page-turn-next').tap();
     await page.waitForURL(note(slug, suffix));
   }
   await page.goto(topic(suffix));
@@ -57,7 +57,7 @@ async function readOnPhone(page, suffix, other, {topicName, folder, deep, steps:
   const top = (await child.boundingBox()).y;
   await child.locator('a').tap();
   await page.waitForURL(note(deep, suffix));
-  await page.locator('.page-turn-context a').tap();
+  await page.locator('.page-turn:not(.plan-turn) .page-turn-context a').tap();
   await page.waitForURL(topic(suffix));
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
   assert.ok(Math.abs((await child.boundingBox()).y - top) < 50);

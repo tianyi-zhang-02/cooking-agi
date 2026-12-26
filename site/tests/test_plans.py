@@ -50,8 +50,8 @@ class StudyPlanTests(unittest.TestCase):
         build.BY_SRC.update(cls.old_sources)
 
     def resolve(self, page, href):
-        """A link on a built page as the address of the page it opens (its fragment dropped)."""
-        return os.path.normpath(os.path.join(os.path.dirname(page.url), href.split("#")[0])).replace(os.sep, "/")
+        """A link on a built page as the address of the page it opens (its query and fragment dropped)."""
+        return os.path.normpath(os.path.join(os.path.dirname(page.url), re.split(r"[?#]", href)[0])).replace(os.sep, "/")
 
     def broken(self, change):
         plan = copy.deepcopy(study_plans.PLANS[0])
@@ -240,6 +240,91 @@ assert.deepEqual(planState(['', 'done', '']), {opened: true, done: 1, next: 0});
 assert.deepEqual(planState(['done', 'done']), {opened: true, done: 2, next: -1});
 """
         subprocess.run([shutil.which("node"), "-e", script, str(build.SITE / "static/library.js")], check=True)
+
+
+    # ------------------------------------------------------------------ a note read inside the plan
+    def test_the_plan_opens_its_notes_inside_it(self):
+        for language in LANGUAGES:
+            with self.subTest(language=language):
+                page = self.built["learn/plans/core-75.md", language]
+                links = [href for kind, href in HREF.findall(page.body) if kind in {"plan-row", "plan-go"}]
+                self.assertEqual(len(links), 76)
+                self.assertTrue(all(href.endswith("?plan=core-75") for href in links), links[:3])
+
+    def note(self, source, language):
+        page = build.BY_SRC[source][language]
+        build.build_page(page, [], self.nav["site"]["repo"], self.known)
+        return page, build.page_header_html(page), build.page_nav_html(page)
+
+    def test_a_note_in_the_plan_carries_its_line_and_its_turns(self):
+        plan = study_plans.plan_at("learn/plans/core-75.md")
+        listed = study_plans.notes(plan)
+        source = "00-foundations/core/multi-head-attention.md"
+        at = listed.index(source)
+        for language in LANGUAGES:
+            with self.subTest(language=language):
+                zh = language == "zh"
+                page, head, end = self.note(source, language)
+                self.assertIn('<nav class="crumbs"', head)     # the topic line stays for a reader who came another way
+                line = re.search(r'<nav class="plan-context" data-plan-context="core-75".*?</nav>', head).group(0)
+                self.assertIn(f"第 {at + 1} / 75 篇" if zh else f"{at + 1} of 75", line)
+                self.assertIn(f'<span class="plan-context-section">{html.escape(plan["section"][1][language])}</span>', line)
+                self.assertEqual(line.count("<i"), 15)
+                self.assertEqual(line.count("<i class=on>"), 2)
+                name = re.search(r'class="plan-context-name" href="([^"]+)"', line).group(1)
+                self.assertEqual(self.resolve(page, name), build.BY_SRC["learn/plans/core-75.md"][language].url)
+                self.assertTrue(name.endswith("#tokens-attention"), name)
+                steps = {kind: href for href, kind in re.findall(r'<a href="([^"]+)" data-plan-step="(prev|next)"', line)}
+                turn = re.search(r'<nav class="page-turn plan-turn" data-plan-context="core-75".*?</nav>', end).group(0)
+                turns = dict(re.findall(r'<a class="page-turn-(prev|next)" href="([^"]+)"', turn))
+                for kind, neighbour in (("prev", listed[at - 1]), ("next", listed[at + 1])):
+                    for href in (steps[kind], turns[kind]):
+                        self.assertEqual(self.resolve(page, href), build.BY_SRC[neighbour][language].url)
+                        self.assertTrue(href.endswith("?plan=core-75"), href)
+                self.assertIn(("← 上一篇 · 第 7 篇" if zh else "← Previous in Core 75 · 7"), turn)
+                self.assertEqual(end.count('<nav class="page-turn'), 2)     # the topic's turns and the plan's
+                self.assertTrue(build.page_needs("data-plan-context", page, ""))
+
+    def test_the_plan_ends_where_it_ends(self):
+        plan = study_plans.plan_at("learn/plans/core-75.md")
+        listed = study_plans.notes(plan)
+        for source, missing in ((listed[0], "prev"), (listed[-1], "next")):
+            for language in LANGUAGES:
+                with self.subTest(source=source, language=language):
+                    _, head, end = self.note(source, language)
+                    self.assertNotIn(f'data-plan-step="{missing}"', head)
+                    turn = re.search(r'<nav class="page-turn plan-turn".*?</nav>', end).group(0)
+                    self.assertNotIn(f'class="page-turn-{missing}"', turn)
+                    self.assertIn('<span class="page-turn-empty"></span>', turn)
+
+    def test_a_note_outside_the_plan_reads_as_before(self):
+        for language in LANGUAGES:
+            with self.subTest(language=language):
+                page, head, end = self.note("00-foundations/core/bert.md", language)
+                self.assertNotIn("data-plan-context", head + end)
+                self.assertFalse(build.page_needs("data-plan-context", page, ""))
+                self.assertEqual(build.plan_places(self.built["learn/plans/core-75.md", language]), [])
+
+    def test_the_first_script_marks_the_plan_before_the_first_frame(self):
+        template = (ROOT / "site/template.html").read_text()
+        head = template[:template.index("</head>")]
+        self.assertIn('new URLSearchParams(location.search).get("plan")', head)
+        self.assertIn("/^[a-z0-9-]+$/.test(plan)", head)          # only a plan id reaches a selector
+        self.assertIn('\'[data-plan-context="\' + plan + \'"]:not(.plan-on)\'', head)
+        self.assertIn('tabs[j].dataset.tab === "plans"', head)
+        self.assertIn("<!-- if:data-plan-context -->", head)
+        css = (ROOT / "site/static/plan-context.css").read_text()
+        self.assertIn(":root[data-plan] .article-head .crumbs { display: none; }", css)
+        self.assertIn(":root .plan-context.plan-on {", css)
+
+    def test_links_keep_their_query_through_the_rewrite(self):
+        for language, expected in (("en", "bert.html?plan=core-75#x"), ("zh", "bert.zh.html?plan=core-75#x")):
+            page = self.built["learn/plans/core-75.md", language]
+            rewritten = build.rewrite_links('<a href="../../00-foundations/core/bert.md?plan=core-75#x">', page, "owner/repo", self.known)
+            self.assertEqual(rewritten, f'<a href="../../00-foundations/core/{expected}">')
+        page = self.built["learn/plans/core-75.md", "zh"]           # an explicit English link keeps both
+        rewritten = build.rewrite_links('<a href="../../00-foundations/core/bert.en.md?plan=core-75">', page, "owner/repo", self.known)
+        self.assertEqual(rewritten, '<a href="../../00-foundations/core/bert.html?lang=en&plan=core-75">')
 
 
 if __name__ == "__main__":

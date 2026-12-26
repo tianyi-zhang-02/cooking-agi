@@ -47,9 +47,9 @@ async function check(page, base, path) {
       await dialog.locator('input').fill(await link.locator('strong').textContent());
       await dialog.locator('a').filter({hasText: await link.locator('strong').textContent()}).first().click();
     } else await link.click();
-    await page.locator('.page-turn-context a').waitFor();
+    await page.locator('.page-turn:not(.plan-turn) .page-turn-context a').waitFor();
     if (route.endsWith('back')) await page.goBack();
-    else await page.locator('.page-turn-context a').click();
+    else await page.locator('.page-turn:not(.plan-turn) .page-turn-context a').click();
     await row.waitFor();
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
     await page.waitForFunction(({id, top}) => {
@@ -88,7 +88,7 @@ async function check(page, base, path) {
   const translatedNote = await switcher.evaluate(node => new URL(node.href).pathname);
   await pressInPlace(page, switcher);
   await page.waitForURL(url => url.pathname === translatedNote);
-  await page.locator('.page-turn-context a').click();
+  await page.locator('.page-turn:not(.plan-turn) .page-turn-context a').click();
   // the same topic page and section; only the switch's own ?lang=en may be missing from a plain link
   await page.waitForURL(url => url.pathname + url.hash === new URL(translatedTopic).pathname + new URL(translatedTopic).hash);
   const translatedRow = page.locator(`[data-topic-row][data-progress-id="${id}"]`);

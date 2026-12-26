@@ -151,8 +151,9 @@ class LanguageEntryTests(unittest.TestCase):
         return page, build.assemble(page, self.sections, self.nav, 'test', (build.SITE / 'template.html').read_text())
 
     def test_home_cover_starts_one_way_and_names_the_language(self):
-        expected = {'en': ('learn/start-small.html', 'index.zh.html', 'topics/basics.html'),
-                    'zh': ('learn/start-small.zh.html', 'index.html?lang=en', 'topics/basics.zh.html')}
+        # the plan's links open its first note inside the plan (?plan=core-75, study_plans.carry)
+        expected = {'en': ('learn/start-small.html?plan=core-75', 'index.zh.html', 'topics/basics.html'),
+                    'zh': ('learn/start-small.zh.html?plan=core-75', 'index.html?lang=en', 'topics/basics.zh.html')}
         for language, (first, other, topic) in expected.items():
             with self.subTest(language=language):
                 page, output = self.home_output(language)
