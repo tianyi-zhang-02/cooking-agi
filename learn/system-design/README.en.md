@@ -13,6 +13,7 @@ These are **original teaching exercises**, not company interview questions or pr
 | [Recommendation feed](feed.en.md) | Retrieval, ranking, freshness, and fallbacks | Ranking cannot recover an item retrieval missed |
 | [Knowledge-base answers with citations](rag.en.md) | Indexing, retrieval, permissions, and evidence | Seeing a document doesn't make an answer supported |
 | [Editable long-term memory](memory.en.md) | Writes, conflicts, retrieval, and deletion | Superseded information can still be retrieved |
+| [Retrieval, fine-tuning or RL](choose-the-fix.en.md) | Telling a missing fact, behaviour or outcome apart, then picking the fix | A fact that changes, trained into the weights, goes stale at the next change |
 
 ## How to practice
 

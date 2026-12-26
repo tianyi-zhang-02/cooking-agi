@@ -48,6 +48,7 @@ import collaboration
 import curriculum
 import topics
 import study_plans
+import choice_case
 import figures
 import track_art
 import learning_views
@@ -1867,12 +1868,17 @@ def topic_index_html(page) -> str:
             f'<p class="topic-none" data-topic-none hidden>{"没有符合的笔记。" if zh else "No notes match."}</p></div>')
 
 
+# Design 04's case and comparison (site/choice_case.py) set their own words; no gloss chips inside
+NOGLOSS_CLASSES |= {"choice-case", "fix-map-block"}
+
 DYNAMIC_WIDGETS = {"question-bank": question_bank_md, "topic-index": topic_index_html, "topic-catalog": topic_catalog_html,
                    "starter-notes": starter_notes_html,
                    "coffee-receipt": coffee_receipt_html,
                    "feed-case": feed_case_html,
                    "event-case": event_case_html,
                    "timetable-case": event_case_html,
+                   "choice-case": lambda page: choice_case.case_html(page.lang),
+                   "fix-map": lambda page: choice_case.map_html(page.lang),
                    "study-atlas": lambda page: curriculum.study_atlas(page, NAV, NAV.get('_sections', []), BY_SRC),
                    "track-map": lambda page: curriculum.track_map(page, NAV, BY_SRC),
                    "area-index": lambda page: f'<div class="area-band">{area_index_html(page, "area-index-title")}</div>',
@@ -3938,6 +3944,10 @@ def assemble(page, sections, nav, built, template):
             styles += f'<link rel="stylesheet" href="{prefix}static/timetable-case.css?v={built}">\n'
             styles += f'<script defer blocking="render" src="{prefix}static/timetable-case.js?v={built}"></script>\n'
         template = template.replace('</head>', styles + f'<script defer blocking="render" src="{prefix}static/{case_asset}.js?v={built}"></script>\n</head>')
+    if 'data-choice-case' in content:
+        styles = '' if 'static/feed-case.css' in template else f'<link rel="stylesheet" href="{prefix}static/feed-case.css?v={built}">\n'
+        template = template.replace('</head>', styles + f'<link rel="stylesheet" href="{prefix}static/choice-case.css?v={built}">\n'
+                                    f'<script defer src="{prefix}static/choice-case.js?v={built}"></script>\n</head>')
     if 'class="coffee-slip"' in content:
         template = template.replace('</head>', f'<link rel="stylesheet" href="{prefix}static/coffee.css?v={built}">\n<script defer blocking="render" src="{prefix}static/coffee.js?v={built}"></script>\n</head>')
     if has_learning_views or 'class="concept-plot"' in content:

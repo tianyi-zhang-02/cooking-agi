@@ -1,0 +1,97 @@
+/* Design 04 (site/choice_case.py): the "Which fix" case, in the feed-case frame, and the map of where each fix lands.
+   Retrieval, fine-tuning and RL keep one colour each on the page: blue, green and amber, dark enough for text. */
+.choice-case, .fix-map-block { --fix-rag: #2C6BA6; --fix-tune: #23784E; --fix-rl: #9A5F00; }
+:root[data-theme="dark"] :is(.choice-case, .fix-map-block) { --fix-rag: #6EA4E0; --fix-tune: #4CB57E; --fix-rl: #D99A3C; }
+:is(.choice-case, .fix-map-block) [data-fix="rag"] { --fix: var(--fix-rag); }
+:is(.choice-case, .fix-map-block) [data-fix="tune"] { --fix: var(--fix-tune); }
+:is(.choice-case, .fix-map-block) [data-fix="rl"] { --fix: var(--fix-rl); }
+
+.choice-case { max-width: 36rem; }
+#choice-case { display: block; position: absolute; top: 0; }
+.choice-tickets { display: grid; gap: 6px; margin-top: 12px; }
+.choice-tickets button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 8px 11px;
+  text-align: start;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--case-line);
+  border-radius: 8px;
+  cursor: pointer;
+  font: 400 .94em/1.4 var(--body);
+}
+.choice-tickets b { font: 600 .92em var(--mono); color: var(--muted); }
+.choice-tickets button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.choice-tickets button[aria-pressed="true"] b { color: var(--ink); }
+.choice-tickets button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.choice-case .feed-case-title { margin-top: 16px; }
+.choice-case .feed-case-options button[aria-pressed="true"] { color: var(--fix); border-color: var(--fix); }
+.choice-answer { margin-block: 12px 14px; }
+:root .article-body .choice-case .choice-hint { margin: 0; color: var(--muted); font-size: .92em; }
+.choice-verdict > p {
+  margin: 0;
+  padding: 11px 13px;
+  font-size: .97em;
+  line-height: 1.55;
+  border-inline-start: 3px solid var(--fix);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--fix) 7%, var(--case-paper));
+}
+:root .article-body .choice-case .choice-verdict > p b { display: block; margin-bottom: 2px; color: var(--fix); }
+.choice-verdict[data-verdict="miss"] > p { border-inline-start-style: dashed; background: var(--case-wash); }
+.choice-costs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.choice-costs span { padding: 7px 9px; border-radius: 7px; background: var(--case-wash); font-weight: 600; font-size: .92em; line-height: 1.35; }
+.choice-costs small { display: block; margin-bottom: 2px; font-weight: 400; font-size: .86em; color: var(--muted); }
+.choice-groups-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 14px; font-size: .88em; color: var(--muted); }
+.choice-groups-label b { color: var(--ink); font-weight: 600; }
+.choice-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; margin-top: 8px; }
+.choice-group { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.choice-group i { aspect-ratio: 1; border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 3px; }
+.choice-group i.is-hit { background: var(--fix); border-color: var(--fix); }
+.choice-group.is-empty { opacity: .38; }
+@container (max-width: 420px) {
+  .choice-costs { grid-template-columns: 1fr; }
+  .choice-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* where each fix lands: a wide drawing, and a narrow one on a phone */
+.fix-map-block { container-type: inline-size; margin-block: 1.6rem; }
+.fix-map-block .fix-map { margin: 0 auto; max-width: 40rem; }
+.fix-map svg { display: block; width: 100%; height: auto; margin-inline: auto; font: 400 14px var(--body); fill: var(--ink); }
+.fix-map .map-narrow { display: none; max-width: 22rem; margin-inline: auto; }
+@container (max-width: 520px) {
+  .fix-map .map-wide { display: none; }
+  .fix-map .map-narrow { display: block; }
+}
+.fix-map rect { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+.fix-map .map-model rect { fill: var(--paper); stroke: var(--ink-soft); }
+.fix-map .map-fix rect { fill: none; stroke: var(--fix); stroke-width: 1.6; }
+.fix-map .map-fix text, .fix-map .map-note[data-fix] { fill: var(--fix); }
+.fix-map .map-strong { font-weight: 600; }
+.fix-map .map-small, .fix-map .map-note { font-size: 12.5px; fill: var(--muted); }
+.fix-map .map-arrow { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; }
+.fix-map .map-arrow[data-fix]:not([data-fix="plain"]) { stroke: var(--fix); }
+.fix-map .map-head { fill: var(--ink-soft); }
+.fix-map .map-head[data-fix]:not([data-fix="plain"]) { fill: var(--fix); }
+.fix-map .map-score { fill: none; stroke: var(--fix-rl); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.fix-map figcaption { margin-top: 8px; text-align: center; font-size: .9em; color: var(--muted); }
+
+/* the comparison: the table on a wide page, a card per fix on a phone */
+.fix-compare { margin-top: 1.4rem; }
+:root .article-body .fix-compare .table-wrap thead th[data-fix] { color: var(--fix); font-weight: 600; }
+.fix-cards { display: none; gap: 10px; }
+.fix-card { padding: 12px 14px; border: 1px solid var(--rule); border-top: 3px solid var(--fix); border-radius: 4px 4px 10px 10px; background: var(--paper); }
+:root .article-body .fix-map-block .fix-card .fix-card-name { margin: 0 0 6px; font-weight: 600; color: var(--fix); }
+.fix-card dl { display: grid; gap: 6px; margin: 0; }
+.fix-card dt { font-size: .86em; color: var(--muted); }
+.fix-card dd { margin: 0 0 4px; line-height: 1.45; }
+@container (max-width: 520px) {
+  .fix-compare .table-wrap { display: none; }
+  .fix-cards { display: grid; }
+}
+@media print {
+  .fix-map .map-narrow, .fix-cards { display: none; }
+}

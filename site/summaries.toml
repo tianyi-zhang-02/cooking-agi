@@ -1014,8 +1014,8 @@ zh = "负例只留 1/10 训练，预测 0.5 实际约 9.09%；总点击率涨，
 en = "Keep 1 in 10 negatives and a predicted 0.5 is really 9.09%; CTR up, new users down"
 
 ["learn/system-design/README.md"]
-zh = "三道自拟题：推荐 Feed、带引用的 RAG、可更正的记忆，先做简单版再改条件"
-en = "Feed, cited RAG, correctable memory: build it simply, then change one condition"
+zh = "四道自拟题：推荐 Feed、带引用的 RAG、可更正的记忆、RAG 微调 RL 怎么选"
+en = "Four exercises: feed, cited RAG, correctable memory, RAG vs fine-tuning vs RL"
 
 ["learn/system-design/feed.md"]
 zh = "100 万篇里选 20 条，p95 200 ms：多路召回、多样性重排和超时回退怎样取舍"
@@ -1024,6 +1024,10 @@ en = "20 of a million posts in 200 ms p95: trade-offs in retrieval, diversity an
 ["learn/system-design/rag.md"]
 zh = "证据须有权限、版本对、撑得住结论；用跨段落、过期、无答案、无权限四类题测"
 en = "Evidence must be authorized, current and sufficient; test four kinds of hard question"
+
+["learn/system-design/choose-the-fix.md"]
+zh = "说错日期、排法不对、换场 20 次成功 2 次：检索、微调、RL 各补哪一种缺口"
+en = "A stale date, a buried answer, 2 in 20 seat moves: RAG, fine-tuning or RL?"
 
 ["learn/system-design/memory.md"]
 zh = "“周二有空”改成“周四”再要求删除：更新、遗忘、删除各该做到哪一步"
