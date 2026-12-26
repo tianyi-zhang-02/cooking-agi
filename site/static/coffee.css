@@ -92,13 +92,14 @@
   .coffee-math { font-size: 1em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   .coffee-ratio { transition: grid-template-columns 220ms ease-out; }
   .coffee-parts > div { transition: background-color 160ms ease-out; }
   .coffee-slip { view-transition-name: coffee-paper; }
   .coffee-head { view-transition-name: coffee-order; }
   ::view-transition-group(coffee-paper), ::view-transition-group(coffee-order) { animation-duration: 200ms; animation-timing-function: ease-out; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; }
+  /* the move to the next receipt (coffee.js): a quick cross-fade under the slip, not page-transitions.css's rise */
+  html:active-view-transition-type(coffee-receipt)::view-transition-old(root) { animation: 140ms ease both vt-fade; }
+  html:active-view-transition-type(coffee-receipt)::view-transition-new(root) { animation: 140ms ease both vt-appear; }
 }
 @media (prefers-reduced-motion: reduce) {
   .coffee-slip, .coffee-slip * { transition: none !important; animation: none !important; }

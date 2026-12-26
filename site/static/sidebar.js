@@ -73,6 +73,27 @@
     });
   });
 
+  // A note opened from the wide sidebar keeps its item at the height it was clicked at, instead of the list
+  // starting again from the top (page-transitions.css holds the sidebar still while the page changes).
+  var placeKey = "cooking-agi:side-place";
+  var wide = matchMedia("(min-width: 1081px)");
+  scroll.addEventListener("click", function (event) {
+    var link = event.target.closest("a[href]");
+    if (!link || !wide.matches || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try {
+      sessionStorage.setItem(placeKey, JSON.stringify({path: new URL(link.href).pathname, top: link.getBoundingClientRect().top}));
+    } catch (error) {}
+  });
+  function keptPlace() {
+    var place = null;
+    try {
+      place = JSON.parse(sessionStorage.getItem(placeKey));
+      sessionStorage.removeItem(placeKey);
+    } catch (error) {}
+    return place && place.path === location.pathname && typeof place.top === "number" && wide.matches ? place.top : null;
+  }
+  var kept = keptPlace();
+
   function revealCurrent() {
     if (!active) return;
     var parent = active.parentElement;
@@ -83,6 +104,10 @@
     requestAnimationFrame(function () {
       var bounds = scroll.getBoundingClientRect();
       var item = active.getBoundingClientRect();
+      if (kept !== null) {
+        scroll.scrollTop += item.top - kept;
+        item = active.getBoundingClientRect();
+      }
       if (item.top < bounds.top || item.bottom > bounds.bottom) {
         scroll.scrollTop += item.top - bounds.top - bounds.height / 3;
       }
