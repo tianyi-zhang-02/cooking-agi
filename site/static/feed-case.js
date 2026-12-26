@@ -186,10 +186,31 @@
     const top = history.state?.feedCaseTop;
     if (!Number.isFinite(top) || top < 0 || top >= innerHeight || location.hash !== '#feed-case') return;
     if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
-    await document.fonts.ready;
-    requestAnimationFrame(() => {
+    // Only once: on a later return, after the reader has scrolled on, the browser's position stands.
+    history.replaceState({...history.state, feedCaseTop: null}, '');
+    const align = () => {
+      if (location.hash !== '#feed-case') return;
       const shift = anchor.getBoundingClientRect().top - top;
-      if (Math.abs(shift) > 1 && Math.abs(shift) < 120) window.scrollBy({top: shift, behavior: 'instant'});
-    });
+      if (Math.abs(shift) > 1) window.scrollBy({top: shift, behavior: 'instant'});
+    };
+    // The page above can still change height after the browser restores the scroll position: on phones,
+    // mobile-reading.js widens tables, so a browser that restored the plain offset can show the case
+    // hundreds of pixels away. Keep it in place while that settles, until the reader scrolls or taps.
+    if (typeof ResizeObserver !== 'undefined') {
+      const changes = new ResizeObserver(align);
+      const listeners = new AbortController();
+      const stop = () => {
+        changes.disconnect();
+        listeners.abort();
+      };
+      changes.observe(root.closest('article') || root.closest('.article-body') || document.body);
+      for (const type of ['pointerdown', 'wheel', 'keydown', 'touchstart', 'pagehide']) {
+        window.addEventListener(type, stop, {signal: listeners.signal, passive: true});
+      }
+      setTimeout(stop, 1800);
+      return;
+    }
+    await document.fonts.ready;
+    requestAnimationFrame(align);
   });
 })();
