@@ -12,6 +12,16 @@ async function check(browser, width, english) {
     ...(mobile ? devices['Pixel 7'] : {}),
     viewport: {width, height: mobile ? 844 : 928}, deviceScaleFactor: 1, reducedMotion: 'reduce'
   });
+  // Back can put back the old scroll offset before the page above the case has its final height (on phones,
+  // mobile-reading.js widens tables after load). Chromium does that only now and then, so do it on every
+  // Back here: the page itself has to bring the case back to where the reader left it.
+  await context.addInitScript(() => {
+    const left = sessionStorage.getItem('feed-case-left');
+    if (left === null || performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+    sessionStorage.removeItem('feed-case-left');
+    history.scrollRestoration = 'manual';
+    addEventListener('DOMContentLoaded', () => scrollTo(0, Number(left)));
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];
@@ -65,6 +75,7 @@ async function check(browser, width, english) {
       await capture(kind);
       const result = await card.locator('.feed-case-live').innerText();
       const before = await position();
+      await page.evaluate(() => sessionStorage.setItem('feed-case-left', String(scrollY)));
       const switcher = await page.locator('.topbar .lang-btn').boundingBox();
       const point = [switcher.x + switcher.width / 2, switcher.y + switcher.height / 2];
       if (mobile) await page.touchscreen.tap(...point);
