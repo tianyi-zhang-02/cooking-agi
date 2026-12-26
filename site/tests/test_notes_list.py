@@ -94,7 +94,7 @@ class NotesListTests(unittest.TestCase):
                 self.assertEqual(re.findall(r'data-plan-row data-progress-id="([^"]+)"', block),
                                  [prep_progress.identifier(note) for note in notes])
                 go = re.search(r'class="nl-plan-go" href="([^"]+)" data-plan-go', block).group(1)
-                self.assertEqual(urljoin(page.url, go), build.BY_SRC[notes[0]][lang].url)
+                self.assertEqual(urljoin(page.url, go), build.BY_SRC[notes[0]][lang].url + f'?plan={plan["id"]}')
 
     def test_the_list_draws_its_own_head_and_brings_its_own_styles(self):
         for lang, (page, markup) in self.lists.items():

@@ -33,12 +33,13 @@ async function checkPage(browser, base, language, width) {
       // Starting out is the first note of Core 75: the plan's card's button opens it
       const guide = page.locator(id === 'start-here' ? '.way-plan:has(#start-here) .way-start' : '.way-guides li:has(#' + id + ') > a');
       assert.equal(await guide.count(), 1);
-      const target = 'learn/' + slug + suffix;
+      // the plan's card opens its first note inside the plan (?plan=core-75); a guide is no plan
+      const target = 'learn/' + slug + suffix + (id === 'start-here' ? '?plan=core-75' : '');
       assert.equal(new URL(await guide.getAttribute('href'), home).href, new URL(target, home).href);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (phone) await guide.tap();
       else await guide.click();
-      await page.waitForURL('**/' + target);
+      await page.waitForURL(url => url.href === new URL(target, home).href);
       const body = page.locator('.article-body');
       assert.match(await page.locator('.head-meta').innerText(), /6 (步练习|steps)/);
       assert.equal(await body.locator('h2').count(), 6);

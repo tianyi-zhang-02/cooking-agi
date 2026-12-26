@@ -117,7 +117,8 @@ class DepthTests(unittest.TestCase):
                     parent = topics.parent_of(build.note_source(note))
                     route = notes if parent else cores
                     position = index if parent else cores.index(note)
-                    footer = build.page_nav_html(note)
+                    # the topic's own turns; a note in a study plan also carries the plan's (study_plans.turn_html)
+                    footer = re.sub(r'<nav class="page-turn plan-turn".*?</nav>', '', build.page_nav_html(note))
                     for direction, offset in (("prev", -1), ("next", 1)):
                         with self.subTest(note=note.url, direction=direction):
                             turn = re.search(fr'class="page-turn-{direction}" href="([^"]+)"><small>([^<]+)', footer)

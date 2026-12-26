@@ -475,6 +475,9 @@ def rewrite_links(html_text: str, page, repo: str, known: set) -> str:
             return m.group(0)
         path, _, frag = url.partition("#")
         frag = f"#{frag}" if frag else ""
+        kept = ""     # a query the link already carries (a study plan's ?plan=<id>) survives the rewrite
+        if "?" in path and "assets/" not in path:
+            path, _, kept = path.partition("?")
         raw = path
 
         source_path = os.path.normpath(str(here / path)).replace(os.sep, "/")
@@ -514,14 +517,14 @@ def rewrite_links(html_text: str, page, repo: str, known: set) -> str:
         if resolved not in known and not path.endswith(".zh.html"):
             zh_path = path[:-5] + ".zh.html"   # no English version yet: the Chinese page beats a GitHub blob
             if os.path.normpath(str(here / zh_path)).replace(os.sep, "/") in known:
-                return f'{attr}="{zh_path}{frag}"'
+                return f'{attr}="{zh_path}{"?" + kept if kept else ""}{frag}"'
         if resolved not in known:
             return f'{attr}="{gh(raw, "tree" if raw.endswith("/") else "blob")}{frag}"'
         # an explicit English link (the English home, or English from a Chinese page) carries ?lang=en,
         # so a browser that saved 中文 does not send it on to the Chinese edition
         english = not resolved.endswith(".zh.html")
-        query = "?lang=en" if resolved == "index.html" or (page.lang == "zh" and english) else ""
-        return f'{attr}="{path}{query}{frag}"'
+        query = "&".join(part for part in ("lang=en" if resolved == "index.html" or (page.lang == "zh" and english) else "", kept) if part)
+        return f'{attr}="{path}{"?" + query if query else ""}{frag}"'
 
     return re.sub(r'\b(href|src)="([^"]+)"', fix, html_text)
 
@@ -1498,7 +1501,7 @@ def topic_catalog_html(page) -> str:
                          "href": md_link(page, note), "title": target.title, "minutes": estimate_minutes(target.src),
                          "question": glance_of(target).get("preview") or (check and check.question) or ""})
     plan = checked_plans()[0]
-    plan_rows = {note: plan_row(page, note) for note in study_plans.notes(plan)}
+    plan_rows = {note: plan_row(page, note, plan) for note in study_plans.notes(plan)}
     block = notes_list.plan_block(lang, plan, plan_rows, lambda source: html.escape(md_link(page, source), quote=True))
     return notes_list.page(lang, shelves, topics_seen, rows, block)
 
@@ -1651,7 +1654,7 @@ def home_html(page) -> str:
               f'{"关注作者" if zh else "Follow author"}</a>')
 
     plan = checked_plans()[0]
-    rows = {note: plan_row(page, note) for note in study_plans.notes(plan)}
+    rows = {note: plan_row(page, note, plan) for note in study_plans.notes(plan)}
     guides = [(route, study_plans.steps(BY_SRC[route["guide"]][page.lang].src)) for route in data["routes"]
               if topics.topic_of(route["guide"]) is None]
     notes = sum(topic["count"] for topic in tree)
@@ -1891,15 +1894,34 @@ def coverage_rows():
 # --------------------------------------------------------------------------- #
 # study plans (site/plans.toml, drawn by site/study_plans.py): the catalog at learn/plans/ and a page per plan
 # --------------------------------------------------------------------------- #
-def plan_row(page, note: str) -> dict:
+def plan_row(page, note: str, plan=None) -> dict:
     """One note of a plan in the page's language: its title (and the part before a colon, for the button), its
     minutes as the topic pages count them, its topic's short name and its progress ID (the key of this browser's
-    reading records)."""
+    reading records). Given the plan, the link opens the note inside it (?plan=<id>, study_plans.carry)."""
     target = BY_SRC[note][page.lang]
     topic, _, _ = topic_place(target)
-    return {"href": md_link(page, note), "title": target.title, "short": toc_label(target.title),
+    href = md_link(page, note)
+    return {"href": study_plans.carry(href, plan) if plan else href, "title": target.title, "short": toc_label(target.title),
             "minutes": estimate_minutes(target.src), "topic": toc_label(topic[page.lang]),
             "id": prep_progress.identifier(note)}
+
+
+def plan_places(page) -> list:
+    """The plans this note is read in: (plan, place, the plan page's address at the note's section, step) for
+    each, where step(source) gives a neighbour's address inside the plan and its title (study_plans.context_html)."""
+    if page.kind in {"home", "reader", "notfound"} or note_source(page) in study_plans.SOURCES:
+        return []
+    places = []
+    for plan in checked_plans():
+        where = study_plans.place(plan, note_source(page))
+        if where is None:
+            continue
+        def step(source, plan=plan):
+            target = BY_SRC[source][page.lang]
+            return study_plans.carry(page.rel(target.url), plan), target.title
+        home = BY_SRC[study_plans.page_of(plan)][page.lang]
+        places.append((plan, where, page.rel(home.url) + "#" + where[1]["id"], step))
+    return places
 
 
 def checked_plans() -> list:
@@ -1921,7 +1943,7 @@ def study_plan_html(page) -> str:
     plan = study_plans.plan_at(note_source(page), checked_plans())
     if plan is None:
         raise ValueError(f"{note_source(page)}: no plan in site/plans.toml has this page")
-    return study_plans.plan_html(page.lang, plan, lambda note: plan_row(page, note), lambda source: md_link(page, source))
+    return study_plans.plan_html(page.lang, plan, lambda note: plan_row(page, note, plan), lambda source: md_link(page, source))
 
 
 def plan_catalog_html(page) -> str:
@@ -3104,7 +3126,7 @@ def tabs_html(page):
         href = page.rel(target.url)
         if key == "check" and (scope := practice_scope(page)):
             href += "#practice-" + scope
-        links.append(f'<a href="{html.escape(href, quote=True)}"{" class=active aria-current=page" if key == current else ""}>'
+        links.append(f'<a href="{html.escape(href, quote=True)}" data-tab="{key}"{" class=active aria-current=page" if key == current else ""}>'
                      f'<span>{label_zh if zh else label_en}</span></a>')
     return f'<nav class="topbar-tabs" aria-label="{"站点" if zh else "Site"}">{"".join(links)}</nav>'
 
@@ -3463,6 +3485,7 @@ def page_header_html(page):
             sub += (f'<span class="crumb-sep" aria-hidden="true">›</span><span class="crumb-deep">{"深入 · 接着" if zh else "Deep dive · after"} '
                     f'<a href="{html.escape(page.rel(core.url), quote=True)}">{html.escape(name_of_core)}</a></span>')
         crumbs = f'<nav class="crumbs" aria-label="{"所在主题" if zh else "Topic"}">{link}{sub}</nav>'
+    crumbs += "".join(study_plans.context_html(page.lang, *place) for place in plan_places(page))
     bits = []
     if is_study_route(page):
         count = sum(item["level"] == 2 for item in page.toc)
@@ -3631,8 +3654,9 @@ def page_nav_html(page):
             cols.append(f'<div class="note-related"><p class="note-end-label">{"相关笔记" if zh else "Related notes"}</p>{related}</div>')
         title = "读完以后" if zh else "After this note"
         grid = f'<div class="note-end-cols">{"".join(cols)}</div>' if cols else ""
+        turns = "".join(study_plans.turn_html(page.lang, *place) for place in plan_places(page))
         return (f'<section class="note-end" aria-label="{title}"><h2 class="note-end-title">{title}</h2>{grid}'
-                f'{extra}<nav class="page-turn" aria-label="{label}">{context}{"".join(items)}</nav></section>')
+                f'{extra}<nav class="page-turn" aria-label="{label}">{context}{"".join(items)}</nav>{turns}</section>')
     if not page.previous and not page.next:
         return ""
     items = []
@@ -3816,6 +3840,8 @@ def page_needs(condition, page, output):
     if condition == "math":
         return bool(MATH.search(NOT_PROSE.sub(" ", TEMPLATE_IF.sub(" ", output)))) or "data-widget=" in page.body \
             or re.search(r"data-[a-z-]+-lab\b", page.body) is not None
+    if condition == "data-plan-context":     # the plan's line and turns sit in the head and the end, not the body
+        return bool(plan_places(page))
     return any(marker in page.body for marker in condition.split("|"))
 
 
