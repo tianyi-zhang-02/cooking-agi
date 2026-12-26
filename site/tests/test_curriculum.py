@@ -125,7 +125,7 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(len(stops), len(set(stops)))
         tracks = [zone for zone in self.navigation['zone'] if zone.get('stops')]
         self.assertEqual(len(tracks), 14)
-        self.assertEqual(sum(len(zone['stops']) for zone in tracks), 102)   # #164 re-cut runs; 12-02 the AI Infra route page folded into its serving note
+        self.assertEqual(sum(len(zone['stops']) for zone in tracks), 103)   # #164 re-cut runs; 12-02 the AI Infra route page folded into its serving note; 12-26 Design 04
         areas = {area['id']: area for area in self.navigation['area']}
         self.assertEqual([zone['id'] for zone in tracks if zone['area'] == 'builds'], ['code', 'production', 'design'])
         self.assertTrue(all(zone['area'] in areas and not areas[zone['area']].get('shelf') for zone in tracks))

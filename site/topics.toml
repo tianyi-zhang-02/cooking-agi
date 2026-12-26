@@ -656,12 +656,12 @@ notes = [
 [[topic.group]]
 zh = "系统设计练习"
 en = "System design practice"
-line_zh = "三道设计题：不只推荐重复内容的 Feed，有据可查的 RAG，记得住也改得掉的记忆"
-line_en = "Three design problems: a feed beyond repeats, a RAG you can check, memory you can correct"
+line_zh = "四道设计题：不只推荐重复内容的 Feed，有据可查的 RAG，记得住也改得掉的记忆，检索、微调还是 RL"
+line_en = "Four design problems: a feed beyond repeats, a RAG you can check, memory you can correct, RAG or fine-tuning or RL"
 folders = ["learn/system-design"]
 notes = [
   "learn/system-design/README.md", "learn/system-design/feed.md", "learn/system-design/rag.md",
-  "learn/system-design/memory.md", "learn/system-design/reading.md"
+  "learn/system-design/memory.md", "learn/system-design/choose-the-fix.md", "learn/system-design/reading.md"
 ]
 
 [[topic]]

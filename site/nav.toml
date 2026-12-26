@@ -467,6 +467,7 @@ stops = [
   { note = "learn/system-design/feed.md", zh = "Feed", en = "Feed" },
   { note = "learn/system-design/rag.md", zh = "知识库 RAG", en = "Knowledge-base RAG" },
   { note = "learn/system-design/memory.md", zh = "记忆", en = "Memory" },
+  { note = "learn/system-design/choose-the-fix.md", zh = "RAG、微调还是 RL", en = "RAG, fine-tune or RL" },
   { note = "learn/system-design/reading.md", zh = "阅读与取舍", en = "Reading & trade-offs" },
 ]
 area = "builds"

@@ -156,6 +156,32 @@ points = ["Why saving a memory is a decision", "What update, forget and delete e
 "evaluate-a-timeline" = "Run a fictional timeline from write and correct to delete and ask again. Check the latest version is used, sources show, and deleted data stays gone."
 "challenge-the-design" = "Two questions: removing the vector entry is not deletion; on a conflict, check person, fact and validity time instead of silently overwriting."
 
+["learn/system-design/choose-the-fix.md".zh]
+answers = "模型答错时，怎样判断该用检索、微调还是 RL，以及各要付出什么。"
+points = ["事实、做法、结果三种缺口各用哪种修法", "检索的成本按请求算，RL 要先有成功的尝试", "为什么先试提示词，再分开测每种缺口"]
+
+["learn/system-design/choose-the-fix.md".zh.lines]
+"define-the-task" = "报名助手的三次出错：日期说错、截止时间埋在回复里、换场 20 次只成功 2 次。看上去都是答错，缺的东西不一样。"
+"where-each-fix-lands" = "检索改这一次请求读到的内容；微调和 RL 改参数，一个从写好的回复里学，一个从对自己尝试的打分里学。"
+"try-the-cheap-fix-first" = "先改提示词或工具再测。仍然不行时依次问：是不是会变的事实，是不是能示范的做法，是不是能检查的结果。"
+"two-numbers-that-decide-it" = "三段 400 token 的检索每次多 1,200 token；p = 0.1 时一组 8 次只有 57% 有成功，所以 RL 前先微调热身。"
+"combine-them" = "检索给事实，轻量微调教模型用证据、引用和说不知道；C 先微调教步骤，再用 RL 让它稳定做对。"
+"evaluate-each-gap" = "每种出错各留一套测试：不同时间的提问、要读的回复、事后查订座的换场任务。每次改动后三套都跑。"
+"challenge-the-design" = "三道追问：把通知都微调进去为什么不行，排法为什么不用 RL，检索对了回答仍错时缺口在哪。"
+
+["learn/system-design/choose-the-fix.md".en]
+answers = "When the model is wrong, how to tell whether retrieval, fine-tuning or RL is the fix, and what each costs."
+points = ["Facts, behaviours, outcomes: which fix suits each gap", "Retrieval is paid per request; RL needs some successes first", "Why the prompt comes first, and each gap gets its own test set"]
+
+["learn/system-design/choose-the-fix.md".en.lines]
+"define-the-task" = "Three failures from the event assistant: a wrong date, a buried deadline, and seat moves done 2 times in 20. All look wrong; each lacks something else."
+"where-each-fix-lands" = "Retrieval changes what one request reads; fine-tuning and RL change the weights, from written replies or from scores on the model's own attempts."
+"try-the-cheap-fix-first" = "Change the prompt or tools and test first. If that fails, ask in order: a changing fact, a behaviour you can show, an outcome you can check?"
+"two-numbers-that-decide-it" = "Three 400-token passages add 1,200 tokens a request; at p = 0.1 only 57% of groups of 8 hold a success, so warm up with fine-tuning before RL."
+"combine-them" = "Retrieval supplies facts and a light fine-tune teaches using, citing and declining; for C, fine-tune the steps, then RL makes them reliable."
+"evaluate-each-gap" = "Keep a test set per failure: questions at different times, replies to read, seat moves checked against bookings. Run all three after each change."
+"challenge-the-design" = "Three questions: why not fine-tune every notice, why not RL for the layout, and where the gap is when retrieval was right but the answer wasn't."
+
 ["learn/system-design/rag.md".zh]
 answers = "怎样设计一个课程资料库问答，让回答只用有权限、版本对、能支撑结论的证据。"
 points = ["权限为什么要放进检索，不能只过滤回答", "混合检索、小块检索、版本引用各付出什么", "答错时怎样分清检索、选证据和生成"]
