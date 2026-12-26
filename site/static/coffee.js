@@ -160,10 +160,22 @@
   render();
   slip.hidden = false;
 
+  // The slip carries over to the next note's slip only on that move. On any other switch it goes with the page
+  // (page-transitions.css), so it gives up its names on both sides and takes them back once the switch is done.
+  const head = slip.querySelector('.coffee-head');
+  const names = value => { slip.style.viewTransitionName = head.style.viewTransitionName = value; };
   window.addEventListener('pagereveal', event => {
-    if (event.viewTransition && location.hash === '#coffee-receipt') {
+    const transition = event.viewTransition;
+    names('');
+    if (!transition) return;
+    const type = window.navigation?.activation?.navigationType;
+    if (location.hash === '#coffee-receipt' && (type === 'push' || type === 'replace')) {
       document.getElementById('coffee-receipt').scrollIntoView({block: 'start', behavior: 'instant'});
+      transition.types?.add('coffee-receipt');
+      return;
     }
+    names('none');
+    transition.finished.then(() => names(''), () => names(''));
   });
 
   window.addEventListener('pageswap', event => {
@@ -174,7 +186,7 @@
     const bounds = slip.getBoundingClientRect();
     if (!motion.matches || !target?.endsWith('#coffee-receipt') || target !== slip.querySelector('a').href ||
         bounds.bottom <= 0 || bounds.top >= innerHeight) {
-      transition.skipTransition();
+      names('none');
     }
   });
 })();

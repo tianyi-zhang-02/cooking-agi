@@ -1,0 +1,49 @@
+/* Page switches (cross-document view transitions; page-transitions.js says what kind of move each one is).
+   The shell holds still: the top bar and, on a wide screen, the sidebar stay where they are, and only the page
+   under them changes. The old page leaves first and the new one comes in after it, so the two never overlap.
+     deeper (default)  a link opens a page: the page rises in, and a list row's title grows into the note's title
+     next / prev       a page turn: the page moves left, or right
+     back / forward    history: as prev / next
+     side / top        the sidebar and the top bar (the language switch too): a fade, nothing to point at
+   Readers who ask for less motion, and browsers without these transitions, get the plain switch. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  :root {
+    --vt-out: 90ms;
+    --vt-in: 210ms;
+    --vt-move: 300ms;
+    --vt-ease: cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .topbar { view-transition-name: topbar; }
+  ::view-transition-group(topbar), ::view-transition-group(side) { animation: none; }
+  ::view-transition-old(topbar), ::view-transition-old(side) { display: none; }
+  ::view-transition-new(topbar), ::view-transition-new(side) { animation: none; }
+  /* a sidebar on one side of the switch only (the home page has none) comes and goes with the page */
+  ::view-transition-old(side):only-child { display: block; animation: var(--vt-out) ease-in both vt-fade; }
+  ::view-transition-new(side):only-child { animation: var(--vt-in) var(--vt-ease) var(--vt-out) both vt-appear; }
+
+  ::view-transition-old(root) { animation: var(--vt-out) ease-in both vt-fade; }
+  ::view-transition-new(root) { animation: var(--vt-in) var(--vt-ease) var(--vt-out) both vt-rise; }
+  html:active-view-transition-type(next, forward)::view-transition-old(root) { animation-name: vt-to-left; }
+  html:active-view-transition-type(next, forward)::view-transition-new(root) { animation-name: vt-from-right; }
+  html:active-view-transition-type(prev, back)::view-transition-old(root) { animation-name: vt-to-right; }
+  html:active-view-transition-type(prev, back)::view-transition-new(root) { animation-name: vt-from-left; }
+  html:active-view-transition-type(side, top)::view-transition-new(root) { animation-name: vt-appear; }
+
+  ::view-transition-group(note-title) { animation-duration: var(--vt-move); animation-timing-function: var(--vt-ease); }
+  ::view-transition-old(note-title), ::view-transition-new(note-title) { animation-duration: var(--vt-move); }
+}
+/* below 1081px the sidebar is a drawer that leaves with the page */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1081px) {
+  #side { view-transition-name: side; }
+}
+
+@keyframes vt-fade { to { opacity: 0; } }
+@keyframes vt-appear { from { opacity: 0; } }
+@keyframes vt-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes vt-to-left { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes vt-from-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-to-right { to { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-from-left { from { opacity: 0; transform: translateX(-24px); } }
