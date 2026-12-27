@@ -4,9 +4,17 @@
 
 > Reading time: about 12 minutes · Last reviewed: 2026-10
 
-Training accuracy keeps improving while validation barely moves. Should you add data, change the model, or increase regularization? A curve describes the symptom; it does not identify the cause.
+You're learning to reverse into a parking bay. The instructor's trick: "When the yellow pole lines up with the back of the car in your mirror, turn the wheel all the way." On the practice lot you get in 20 times out of 20. Later, in an apartment garage, you get in 8 times out of 20. **Did you need more practice, or does what you learned stop working in a new place?**
+
+![Left, a practice lot: a yellow pole stands beside the bay and the car sits straight in it, in 20 of 20 tries. Right, an apartment garage with no pole: the car sits crooked across the line, in 8 of 20 tries](../assets/scene-parking-pole.en.svg)
+
+The garage has no yellow pole. A hundred more tries on the practice lot would not teach you to read the bay itself, because the pole is always there.
+
+Models do this too. Training accuracy keeps improving while validation barely moves. Should you add data, change the model, or increase regularization? Hold off on choosing. A curve describes the symptom; it does not identify the cause.
 
 This chapter separates overfitting, underfitting, leakage, and distribution shift, then works through what L1, L2, and Dropout actually change. Start with [linear to neural models](../from-linear-to-neural.en.md) if losses and gradients are new to you.
+
+> The analogy makes one point: a drop in performance does not say why it dropped. You know you changed places; how a model's training and validation sets differ is something you have to check, and the next section starts there.
 
 ## First Make the Comparison Meaningful
 

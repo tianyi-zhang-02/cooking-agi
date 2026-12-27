@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 300" width="560" height="300" role="img" aria-labelledby="t d">
+  <title id="t">练车场和小区车库里的倒库</title>
+  <desc id="d">左边是练车场：车位右上角外面立着一根黄黑相间的杆子，车正正地倒进了车位，20 次进 20 次。右边是小区地下车库：车位旁只有一根方柱子，没有黄杆子，车歪着压了线，20 次只进 8 次。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the labels on top stay crisp. Colours are the site's blue and amber. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+    .amber { fill: #9a5f00; }
+    .bay { fill: none; stroke-width: 5; stroke-linecap: round; }
+    .lane { fill: none; stroke: #fbf8f0; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 14 12; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- left: the practice lot, yellow bay lines, the pole the trick relies on -->
+    <rect x="14" y="20" width="254" height="236" rx="14" class="ink" style="fill:#e9e3d5"/>
+    <path d="M96 214 V80 H190 V214" class="bay" style="stroke:#e0b14a"/>
+    <path d="M30 236 H252" class="lane"/>
+    <g transform="translate(143 148)"><g class="car">
+        <rect x="-35" y="-54" width="70" height="108" rx="17" class="ink" style="fill:#e3ebf1"/>
+        <rect x="-26" y="-44" width="52" height="15" rx="5" style="fill:#5b7f99"/>
+        <rect x="-28" y="16" width="56" height="20" rx="6" style="fill:#5b7f99"/>
+        <line x1="-30" y1="-22" x2="-30" y2="10" class="ink thin"/>
+        <line x1="30" y1="-22" x2="30" y2="10" class="ink thin"/>
+      </g></g>
+    <ellipse cx="214" cy="150" rx="11" ry="4" style="fill:#cfc6b2"/>
+    <rect x="208" y="62" width="12" height="88" rx="3" class="ink" style="fill:#e8b64c"/>
+    <rect x="208" y="72" width="12" height="9" style="fill:#33414b"/>
+    <rect x="208" y="92" width="12" height="9" style="fill:#33414b"/>
+    <rect x="208" y="112" width="12" height="9" style="fill:#33414b"/>
+    <rect x="208" y="132" width="12" height="9" style="fill:#33414b"/>
+
+    <!-- right: the apartment garage, white bay lines, a pillar and no pole; the car went in crooked -->
+    <rect x="292" y="20" width="254" height="236" rx="14" class="ink" style="fill:#d9d6cf"/>
+    <path d="M374 214 V80 H468 V214" class="bay" style="stroke:#faf9f6"/>
+    <path d="M308 236 H530" class="lane"/>
+    <rect x="490" y="48" width="36" height="36" rx="2" class="ink" style="fill:#c7c4bc"/>
+    <g transform="translate(432 152) rotate(14)"><g class="car">
+        <rect x="-35" y="-54" width="70" height="108" rx="17" class="ink" style="fill:#e3ebf1"/>
+        <rect x="-26" y="-44" width="52" height="15" rx="5" style="fill:#5b7f99"/>
+        <rect x="-28" y="16" width="56" height="20" rx="6" style="fill:#5b7f99"/>
+        <line x1="-30" y1="-22" x2="-30" y2="10" class="ink thin"/>
+        <line x1="30" y1="-22" x2="30" y2="10" class="ink thin"/>
+      </g></g>
+  </g>
+
+  <!-- the labels, crisp on top -->
+  <text x="214" y="52" text-anchor="middle" class="hand amber" style="font-size:18px;font-weight:600">黄杆子</text>
+  <text x="141" y="286" text-anchor="middle" class="hand" style="font-size:22px">练车场　20 次进 20 次</text>
+  <text x="419" y="286" text-anchor="middle" class="hand" style="font-size:22px">小区车库　20 次进 8 次</text>
+</svg>
