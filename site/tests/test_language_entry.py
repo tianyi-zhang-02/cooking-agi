@@ -208,10 +208,12 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertEqual(intro.count('<a '), 2)
             self.assertNotIn('href="https://', intro)
             self.assertIn('Bilingual' if language == 'en' else '中英双语', repository_block)
-            # contributors, joining, running locally, why and the changelog stay on GitHub only
-            for marker in ('Contributors and reviewers', '贡献者与审稿人', 'python3 site/build.py', 'Changelog', '更新记录</h2>'):
+            # feedback, running locally, why and the changelog stay on GitHub only; the contributor card is gone
+            for marker in ('Feedback and fixes', '反馈与修改', 'python3 site/build.py', 'Changelog', '更新记录</h2>'):
                 self.assertNotIn(marker, page.body)
-            self.assertIn('## ' + ('Contributors and reviewers' if language == 'en' else '贡献者与审稿人'), source)
+            self.assertIn('## ' + ('Feedback and fixes' if language == 'en' else '反馈与修改'), source)
+            self.assertNotIn('readme-people', source)
+            self.assertNotIn('#contributors', source)
 
     def test_home_update_shortcut_and_github_destinations(self):
         for language in ['en', 'zh']:
@@ -284,9 +286,9 @@ class LanguageEntryTests(unittest.TestCase):
 
     def test_links_to_sections_that_moved_to_github_go_there(self):
         page = build.BY_SRC['community/README.md']['zh']
-        build.build_page(page, [], self.nav['site']['repo'], self.known)
-        self.assertIn('href="https://github.com/tianyi-zhang-02/cooking-agi/blob/main/README.zh.md#contributors"', page.body)
-        self.assertNotIn('index.zh.html#contributors', page.body)
+        linked = build.rewrite_links('<a href="../README.zh.md#contributors">x</a>', page, self.nav['site']['repo'], self.known)
+        self.assertIn('href="https://github.com/tianyi-zhang-02/cooking-agi/blob/main/README.zh.md#contributors"', linked)
+        self.assertNotIn('index.zh.html#contributors', linked)
         for language in ['en', 'zh']:   # old links from elsewhere still land on the home footer
             home = self.home[language]
             build.build_page(home, [], self.nav['site']['repo'], self.known)

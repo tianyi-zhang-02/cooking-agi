@@ -13,7 +13,7 @@
 
 免费阅读，无需登录。进度保存在浏览器里，换设备前可在[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.zh.html)导出备份。
 
-**Watch** 订阅项目更新 · [关注作者](https://github.com/tianyi-zhang-02) · <a href="#contributors">贡献者</a> · <a href="CONTRIBUTING.md">参与共建</a>
+**Watch** 订阅项目更新 · [关注作者](https://github.com/tianyi-zhang-02) · <a href="CONTRIBUTING.md">参与共建</a>
 
 <!-- /repository-only -->
 
@@ -50,28 +50,19 @@
 
 [内容覆盖](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.zh.html) · [后续计划](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.zh.html) · [更新与阅读记录](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.zh.html)
 
-<span id="contributors"></span>
-
-## 贡献者与审稿人（Contributors / Reviewers）
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-people-zh-dark.svg"><img src="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-people-zh-light.svg" width="100%" alt="按提交数排列的贡献者、各领域审稿人和读者的下一站；每天更新"></picture>
-
-提交数量不能代表贡献的全部，提问、审阅和纠错同样重要。[补充署名](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=add-me-to-the-crew.yml) · [分享下一站](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=next-stop.yml)
-
-## 加入我们！
+## 反馈与修改
 
 哪一步看不懂、哪个例子算不对，或者哪条信息过时了？直接贴出那一段就好。
 
 - **提反馈**：开一个 [issue](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=note-feedback.yml)，附上相关段落。每篇文章末尾也有反馈入口。
 - **一起改**：小改动直接提 PR；想写新文章，先开[内容提案](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml)。
-- **分享给朋友**：如果这些笔记帮到了你，欢迎把链接发给朋友。
 
 这些是一边学、一边改的笔记，不是官方课程。我们分享公开知识，不收录针对某家公司的内部资料。笔记采用 CC BY 4.0，代码采用 MIT，详见[许可条款](LICENSE.md)。
 
 <details markdown="1">
 <summary>修改、审核与隐私说明</summary>
 
-具体流程见[贡献指南](CONTRIBUTING.md)、[写作规范](EDITORIAL.md)和[板块审核人](community/README.md)。社区贡献的 PR 需要仓库所有者（CODEOWNER）批准，并通过自动检查。请使用公开资料，用自己的话解释；AI 辅助的部分需要说明并人工核对。Issue 是公开的，请不要附私人进度备份、公司资料或未脱敏的日志。
+具体流程见[贡献指南](CONTRIBUTING.md)和[写作规范](EDITORIAL.md)。社区贡献的 PR 需要仓库所有者（CODEOWNER）批准，并通过自动检查。请使用公开资料，用自己的话解释；AI 辅助的部分需要说明并人工核对。Issue 是公开的，请不要附私人进度备份、公司资料或未脱敏的日志。
 
 </details>
 
