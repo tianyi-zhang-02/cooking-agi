@@ -4,7 +4,13 @@
 
 > Last reviewed: 2026-10 · Prerequisite: [KV cache](../00-foundations/deep-dives/kv-cache-and-inference.en.md)
 
-A model that feels fast on its own can feel slow on a website. Suppose the engine takes 60 ms to process the prompt and sample the first token, but the client waits 156 ms to receive it. Where did the other 96 ms go?
+On a Sunday afternoon you buy a latte at the coffee shop on the corner. The receipt says you ordered at 14:02:00. The barista needs only 60 seconds to make one, yet the cup reaches your hand at 14:04:36, a full 156 seconds after you ordered. **Where did the other 96 seconds go?**
+
+![A coffee shop counter: the register, two cups waiting (yours last), the espresso machine and the pickup point. Below, a time bar from ordering at 14:02:00 to the cup in hand at 14:04:36: register 6 s, waiting 80 s, making 60 s, handover 10 s](assets/scene-coffee-wait.en.svg)
+
+The cashier took 6 seconds to key in the order. Two cups were ahead of yours, so it waited 80 seconds before the barista started on it. Once it was made, calling your name and handing it over took another 10 seconds. 6 + 80 + 10 is exactly 96. Only the 60 seconds in the middle went into making coffee.
+
+An LLM request works the same way. A model that feels fast on its own can feel slow on a website. Suppose the engine takes 60 ms to process the prompt and sample the first token, but the client waits 156 ms to receive it. Where did the other 96 ms go?
 
 We'll stick to ordinary autoregressive generation. Speculative decoding, hybrid-state models, and cross-machine caches introduce other execution paths.
 
@@ -43,6 +49,8 @@ The timings come from the [model service example](../15-ai-infrastructure-and-di
 <!-- path:result -->
 
 R joined the queue at 6 ms and got a turn at 86 ms. That's `86 − 6 = 80 ms` just waiting. Add 6 ms of input preparation and 10 ms to deliver D after sampling, and we've accounted for all 96 ms.
+
+> The coffee-shop analogy covers only the time sheet: 60 seconds making, 96 seconds waiting. This barista finishes one cup before starting the next. An engine computes many requests together in each round, and an answer that is not finished goes back into the next round. And the first token is only the start of the answer; the rest arrive round by round.
 
 Where did E come from? The next decode step feeds D back through the model, computes its K/V, and samples E from the output at D. The cache didn't hold a ready-made answer. If generation stops at E, the model never needs to compute E's own K/V.
 
