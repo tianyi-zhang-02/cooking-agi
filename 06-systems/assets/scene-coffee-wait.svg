@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 242" width="560" height="242" role="img" aria-labelledby="t d">
+  <title id="t">咖啡店柜台和一杯拿铁的 156 秒</title>
+  <desc id="d">咖啡店柜台从左到右：收银台；排着的两杯咖啡，你这杯在最后；正在做咖啡的咖啡机；取餐台。下面一条时间条，从下单 14:02:00 到拿到手 14:04:36，按比例分成四段：收银 6 秒、排队 80 秒、做咖啡 60 秒、递到手 10 秒。只有做咖啡那 60 秒是蓝色的。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Each station sits above its slice of the time bar, which is to scale. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g transform="translate(0 -60)">
+  <g filter="url(#wobble)">
+    <!-- the counter -->
+    <rect x="12" y="168" width="536" height="34" rx="5" class="ink" style="fill:#efe6d4"/>
+    <!-- register -->
+    <rect x="20.4" y="126" width="58" height="42" rx="4" class="ink" style="fill:#fffdf8"/>
+    <line x1="49.4" y1="118" x2="49.4" y2="126" class="ink"/>
+    <rect x="27.4" y="94" width="44" height="24" rx="3" class="ink" style="fill:#f3efe6"/>
+    <line x1="31.4" y1="140" x2="67.4" y2="140" class="ink thin" style="stroke:#a99f8a"/>
+    <line x1="31.4" y1="152" x2="67.4" y2="152" class="ink thin" style="stroke:#a99f8a"/>
+    <!-- the cups waiting: one ahead, yours last -->
+    <path d="M193.5 128 L196.5 168 L216.5 168 L219.5 128 Z" class="ink" style="fill:#fffdf8"/>
+    <rect x="191.5" y="121" width="30" height="7" rx="3" class="ink" style="fill:#fffdf8"/>
+    <rect x="198.5" y="140" width="16" height="11" rx="2" class="ink thin" style="fill:#f3efe6"/>
+    <path d="M149.5 128 L152.5 168 L172.5 168 L175.5 128 Z" class="ink" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <rect x="147.5" y="121" width="30" height="7" rx="3" class="ink" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <rect x="154.5" y="140" width="16" height="11" rx="2" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6"/>
+    <path d="M162.5 100 L162.5 114 M157.5 108 L162.5 114 L167.5 108" class="ink thin" style="stroke:#2c6ba6"/>
+    <!-- espresso machine, making the drink ahead of the one in line -->
+    <rect x="352.4" y="84" width="104" height="9" rx="3" class="ink" style="fill:#e9e3d5"/>
+    <rect x="356.4" y="93" width="96" height="75" rx="6" class="ink" style="fill:#f3efe6"/>
+    <circle cx="374.4" cy="109" r="7" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="374.4" y1="109" x2="378.4" y2="105" class="ink thin"/>
+    <rect x="391.4" y="116" width="26" height="10" rx="2" class="ink" style="fill:#e9e3d5"/>
+    <line x1="417.4" y1="123" x2="438.4" y2="127" class="ink"/>
+    <path d="M442.4 110 L442.4 138 Q442.4 144 438.4 146" class="ink thin"/>
+    <rect x="379.4" y="160" width="50" height="5" rx="2" class="ink thin" style="fill:#e9e3d5"/>
+    <path d="M391.4 136 L394.4 160 L414.4 160 L417.4 136 Z" class="ink" style="fill:#fffdf8"/>
+    <rect x="389.4" y="129" width="30" height="7" rx="3" class="ink" style="fill:#fffdf8"/>
+    <rect x="396.4" y="148" width="16" height="11" rx="2" class="ink thin" style="fill:#f3efe6"/>
+    <!-- pickup: a sign on a post, a cup waiting for its owner -->
+    <line x1="500.3" y1="126" x2="500.3" y2="168" class="ink"/>
+    <rect x="470.3" y="98" width="60" height="28" rx="4" class="ink" style="fill:#fffdf8"/>
+    <path d="M513.3 128 L516.3 168 L536.3 168 L539.3 128 Z" class="ink" style="fill:#fffdf8"/>
+    <rect x="511.3" y="121" width="30" height="7" rx="3" class="ink" style="fill:#fffdf8"/>
+    <rect x="518.3" y="140" width="16" height="11" rx="2" class="ink thin" style="fill:#f3efe6"/>
+    <!-- the time bar, to scale -->
+    <rect x="40.0" y="232" width="18.8" height="30" class="ink thin" style="fill:#e4e0d6"/>
+    <rect x="58.8" y="232" width="251.3" height="30" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="310.1" y="232" width="188.5" height="30" class="ink thin" style="fill:#cbdcea"/>
+    <rect x="498.6" y="232" width="31.4" height="30" class="ink thin" style="fill:#e4e0d6"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="162.5" y="94" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">你这杯</text>
+  <text x="500.3" y="118" text-anchor="middle" class="hand" style="font-size:18px">取餐</text>
+  <text x="40" y="224" class="hand" style="font-size:17px">下单 14:02:00</text>
+  <text x="530" y="224" text-anchor="end" class="hand" style="font-size:17px">拿到 14:04:36</text>
+  <text x="184.5" y="253" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00">排队 80 秒</text>
+  <text x="404.4" y="253" text-anchor="middle" class="hand" style="font-size:20px;fill:#1f4f7d;font-weight:600">做咖啡 60 秒</text>
+  <text x="40" y="286" class="hand" style="font-size:17px;fill:#5e6a73">收银 6 秒</text>
+  <text x="530" y="286" text-anchor="end" class="hand" style="font-size:17px;fill:#5e6a73">递到手 10 秒</text>
+  </g>
+</svg>
