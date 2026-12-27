@@ -4,9 +4,13 @@
 
 > Reading time: ~10 min · Last reviewed: 2026-10
 
-A sublayer takes `[2, 3]` and returns `[0.1, -0.2]`. What does the next layer see?
+A breakfast cart sells a bagel for 2 dollars and a coffee for 3. This week a note goes up next to the price board: bagel +0.10, coffee −0.20. **What does each cost now?**
 
-With a residual connection, it sees `[2.1, 2.8]`. The sublayer tells us **what to change**: add 0.1 to the first number and subtract 0.2 from the second. To leave the input alone, the sublayer can simply return two zeros.
+![A breakfast cart's price board, bagel 2.00 and coffee 3.00, with a note taped to it: bagel +0.10, coffee −0.20](../assets/scene-price-change.en.svg)
+
+Add the note to the board: 2.10 and 2.80. The note lists only **what changes**. The old prices stay on the board, and a week with no change needs no note, or a note of zeros.
+
+A residual connection passes numbers on the same way. A sublayer takes `[2, 3]` and returns `[0.1, -0.2]`, and the next layer sees `[2.1, 2.8]`. The sublayer tells us **what to change**: add 0.1 to the first number and subtract 0.2 from the second. To leave the input alone, the sublayer can simply return two zeros.
 
 ## The residual path provides an identity map {#the-residual-path-provides-an-identity-map}
 
@@ -17,6 +21,8 @@ Call the input $x$ and the update $f(x)$. Passing on just $f(x)$ would replace t
 $$y = x + f(x)$$
 
 If $f$ is zero, the layer is the identity. An added layer can learn what needs changing rather than relearning how to copy the input. But uncertainty does not automatically make the branch output zero; initialization and optimization still determine what it learns.
+
+> The analogy covers only what gets added. Someone else writes the price note, but a sublayer computes its change from the very numbers it changes. In training, the direct path also carries the gradient back; that is the next section.
 
 ## Why the gradient gets through {#why-the-gradient-gets-through}
 

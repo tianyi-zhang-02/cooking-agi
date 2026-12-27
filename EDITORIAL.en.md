@@ -135,6 +135,8 @@ A hard concept can borrow a scene readers already know, such as a running log, a
 
 The first notes of Core 75 already share a coffee shop; neighbouring notes can keep using it.
 
+The Chinese edition may take its scene from Shanghai life, such as a breakfast stall at the end of a lane selling the "four guardians" (flatbread, fried dough sticks, rice rolls and soy milk). A few Shanghainese words are fine; gloss each in Mandarin the first time. The English edition uses a familiar equivalent, such as a bagel and coffee cart. Every sentence must still make sense to a reader who has never been to Shanghai.
+
 ## Freshness
 
 | Content | Review cadence |
