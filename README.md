@@ -13,7 +13,7 @@
 
 Free to read, no sign-up. Progress stays in your browser. Export a backup from [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html) before switching devices.
 
-**Watch** for updates · [Follow the author](https://github.com/tianyi-zhang-02) · <a href="#contributors">Contributors</a> · <a href="CONTRIBUTING.md#english">Contribute</a>
+**Watch** for updates · [Follow the author](https://github.com/tianyi-zhang-02) · <a href="CONTRIBUTING.md#english">Contribute</a>
 
 <!-- /repository-only -->
 
@@ -54,30 +54,21 @@ Free to read, no sign-up. Progress stays in your browser. Export a backup from [
 
 [Coverage](https://tianyi-zhang-02.github.io/cooking-agi/learn/coverage.html) · [Roadmap](https://tianyi-zhang-02.github.io/cooking-agi/community/roadmap.html) · [Updates and reading history](https://tianyi-zhang-02.github.io/cooking-agi/community/updates.html)
 
-<span id="contributors"></span>
-
-## Contributors and reviewers
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-people-en-dark.svg"><img src="https://tianyi-zhang-02.github.io/cooking-agi/static/readme-people-en-light.svg" width="100%" alt="Contributors by commits, the reviewer for each area, and where readers went next; rebuilt every day"></picture>
-
-Commit counts tell only part of the story; questions, reviews, and corrections count too. [Add a contribution credit](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=add-me-to-the-crew.yml) · [Share your next stop](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=next-stop.yml)
-
 <span id="_3"></span>
 
-## Join us!
+## Feedback and fixes
 
 Found a confusing step, a wrong answer or an outdated claim? Point us to the passage.
 
 - **Feedback:** [open an issue](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=note-feedback.yml) and link the passage. Every note also has a feedback link at the end.
 - **Changes:** small fixes can go straight into a PR. For a new article, start with a [content proposal](https://github.com/tianyi-zhang-02/cooking-agi/issues/new?template=proposal.yml).
-- **Pass it on:** if the notes helped, share the link with a friend.
 
 These are working notes, not an official curriculum. We share public knowledge, never company-specific material. Notes are CC BY 4.0 and code is MIT; see the [licenses](LICENSE.md).
 
 <details markdown="1">
 <summary>Contributing, review, and privacy</summary>
 
-See the [contributing guide](CONTRIBUTING.md#english), [editorial guide](EDITORIAL.en.md), and [area reviewers](community/README.en.md). Community PRs need passing checks and approval from the repository owner (CODEOWNER). Use public sources and your own explanations; disclose and check AI-assisted work. Issues are public, so don't attach private progress backups, company material, or unredacted logs.
+See the [contributing guide](CONTRIBUTING.md#english) and the [editorial guide](EDITORIAL.en.md). Community PRs need passing checks and approval from the repository owner (CODEOWNER). Use public sources and your own explanations; disclose and check AI-assisted work. Issues are public, so don't attach private progress backups, company material, or unredacted logs.
 
 </details>
 
