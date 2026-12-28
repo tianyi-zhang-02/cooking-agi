@@ -4,7 +4,13 @@
 
 > Last reviewed: 2026-10 · Prerequisites: [Supervised fine-tuning (SFT)](sft-and-its-ceiling.en.md), [Language-model objectives](../00-foundations/deep-dives/language-model-objective.en.md)
 
-A large model answers a question correctly, and you train a smaller model on its answer. That is one form of distillation. You could also train the student to match the teacher's probabilities over possible answers, or let the student generate first and ask the teacher to evaluate continuations along that path.
+On a Saturday you go to the market for a watermelon and learn to pick one from an experienced grocer. About the same melon, the grocer can just tell you "ripe". They can say more: "60% it's fully ripe, 35% not quite there, 5% unripe." Or they can let you pick one yourself and then check what is off with your pick. **About one melon, how many kinds of things can the grocer hand over?**
+
+![A market stall with melons piled on a crate. On the right, three cards: one, just the verdict, ripe; two, how sure, in parts: ripe 60%, not quite 35%, unripe 5%; three, you pick first and the grocer checks yours](assets/scene-melon-stall.en.svg)
+
+Three, and you learn something different from each. "Ripe" is the quickest, but "it might not be quite there" gets lost. The percentages show you how the grocer weighs it up. Letting you pick first looks at melons you would actually choose, the closest thing to buying on your own later, but the grocer has to look again every time you pick.
+
+Distillation works the same way. A large model answers a question correctly, and you train a smaller model on its answer. That is one form of distillation. You could also train the student to match the teacher's probabilities over possible answers, or let the student generate first and ask the teacher to evaluate continuations along that path.
 
 Each approach requires different interfaces, data, and compute. Before choosing a Kullback–Leibler (KL) divergence to compare distributions, ask: **what can the teacher actually provide?**
 
@@ -23,6 +29,8 @@ Consider a fictional support classifier with three labels: refund, shipping, and
 | A distribution conditioned on what the student has generated so far | Teacher feedback at states the student visits | Tracks student behavior, but requires fresh teacher scores as the student changes |
 
 The probabilities are illustrative; we are not assuming the teacher's confidence is calibrated. A more detailed target can still be wrong. The teacher may misunderstand the question or pass its biases on to the student.
+
+> The melon analogy covers only what a teacher can hand over. A grocer can judge a melon with a tap; what a model teacher can hand over depends on its interface: some return only the answer text, others give the probability of every token. A grocer can also misjudge, and a teacher's bias is taught along with everything else. And a model learns a distribution over a whole vocabulary at each position, not a choice among three.
 
 ## Calculate a soft-target loss
 

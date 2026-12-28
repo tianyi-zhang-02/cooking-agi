@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 278" width="560" height="278" role="img" aria-labelledby="t d">
+  <title id="t">菜场西瓜摊和老法师的三种教法</title>
+  <desc id="d">左边一个西瓜摊：木箱上堆着西瓜，旁边插着「西瓜」的牌子。右边三张卡片，是老法师对同一只瓜能交给你的三种东西：一、只说结论：熟了；二、说清几成：熟透六成、欠点火候三成五、生的五分，按比例画成三根横条；三、你先挑一只，老法师看你挑的这只。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The bars on the middle card are to scale (0.60 / 0.35 / 0.05). -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- the stall: a sign, a crate, melons piled on it -->
+    <g transform="translate(0 50)">
+    <line x1="40" y1="58" x2="40" y2="150" class="ink"/>
+    <rect x="12" y="24" width="76" height="34" rx="3" class="ink" style="fill:#fffdf8"/>
+    <ellipse cx="85" cy="72" rx="24.8" ry="18.4" class="ink" style="fill:#cfd8c0"/>
+    <path d="M72.1 55.6 q3.7 9.2 0 18.4 t0 14.4" class="ink thin" style="stroke:#7d8b6b"/><path d="M81.3 55.6 q3.7 9.2 0 18.4 t0 14.4" class="ink thin" style="stroke:#7d8b6b"/><path d="M90.5 55.6 q3.7 9.2 0 18.4 t0 14.4" class="ink thin" style="stroke:#7d8b6b"/><path d="M99.7 55.6 q3.7 9.2 0 18.4 t0 14.4" class="ink thin" style="stroke:#7d8b6b"/>
+    <ellipse cx="139" cy="72" rx="25.6" ry="19.0" class="ink" style="fill:#cfd8c0"/>
+    <path d="M125.7 55.0 q3.8 9.5 0 19.0 t0 15.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M135.2 55.0 q3.8 9.5 0 19.0 t0 15.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M144.7 55.0 q3.8 9.5 0 19.0 t0 15.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M154.2 55.0 q3.8 9.5 0 19.0 t0 15.0" class="ink thin" style="stroke:#7d8b6b"/>
+    <ellipse cx="58" cy="96" rx="27.0" ry="20.0" class="ink" style="fill:#cfd8c0"/>
+    <path d="M44.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M54.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M64.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M74.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/>
+    <ellipse cx="112" cy="92" rx="29.2" ry="21.6" class="ink" style="fill:#cfd8c0"/>
+    <path d="M96.9 72.4 q4.3 10.8 0 21.6 t0 17.6" class="ink thin" style="stroke:#7d8b6b"/><path d="M107.7 72.4 q4.3 10.8 0 21.6 t0 17.6" class="ink thin" style="stroke:#7d8b6b"/><path d="M118.5 72.4 q4.3 10.8 0 21.6 t0 17.6" class="ink thin" style="stroke:#7d8b6b"/><path d="M129.3 72.4 q4.3 10.8 0 21.6 t0 17.6" class="ink thin" style="stroke:#7d8b6b"/>
+    <ellipse cx="166" cy="96" rx="27.0" ry="20.0" class="ink" style="fill:#cfd8c0"/>
+    <path d="M152.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M162.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M172.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/><path d="M182.0 78.0 q4.0 10.0 0 20.0 t0 16.0" class="ink thin" style="stroke:#7d8b6b"/>
+    <rect x="24" y="114" width="196" height="54" rx="2" class="ink" style="fill:#efe6d4"/>
+    <line x1="24" y1="132" x2="220" y2="132" class="ink thin"/>
+    <line x1="24" y1="150" x2="220" y2="150" class="ink thin"/>
+    <line x1="12" y1="168" x2="232" y2="168" class="ink"/>
+    </g>
+    <!-- three cards: what the grocer can hand over -->
+    <rect x="248" y="12" width="300" height="78" rx="6" class="ink" style="fill:#fffdf8"/>
+    <circle cx="266" cy="32" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <rect x="248" y="100" width="300" height="78" rx="6" class="ink" style="fill:#fffdf8"/>
+    <circle cx="266" cy="120" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <rect x="338" y="133" width="90.0" height="10" class="ink thin" style="fill:#cbdcea"/>
+    <rect x="338" y="148" width="52.5" height="10" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="338" y="163" width="7.5" height="10" class="ink thin" style="fill:#e4e0d6"/>
+    <rect x="248" y="188" width="300" height="78" rx="6" class="ink" style="fill:#fffdf8"/>
+    <circle cx="266" cy="208" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <ellipse cx="314" cy="238" rx="16.7" ry="12.4" class="ink" style="fill:#dbe8f3"/>
+    <path d="M305.3 227.6 q2.5 6.2 0 12.4 t0 8.4" class="ink thin" style="stroke:#7d8b6b"/><path d="M311.5 227.6 q2.5 6.2 0 12.4 t0 8.4" class="ink thin" style="stroke:#7d8b6b"/><path d="M317.7 227.6 q2.5 6.2 0 12.4 t0 8.4" class="ink thin" style="stroke:#7d8b6b"/><path d="M323.9 227.6 q2.5 6.2 0 12.4 t0 8.4" class="ink thin" style="stroke:#7d8b6b"/>
+    <path d="M340 240 q14 -18 30 -10" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:4 3"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="50" y="97" text-anchor="middle" class="hand" style="font-size:19px">西瓜</text>
+  <text x="266" y="37" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">1</text>
+  <text x="266" y="125" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">2</text>
+  <text x="266" y="213" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">3</text>
+  <text x="284" y="37" class="hand" style="font-size:16px;fill:#5e6a73">只说结论</text>
+  <text x="284" y="125" class="hand" style="font-size:16px;fill:#5e6a73">说清几成</text>
+  <text x="284" y="213" class="hand" style="font-size:16px;fill:#5e6a73">你先挑，老法师再看</text>
+  <text x="398" y="72" text-anchor="middle" class="hand" style="font-size:24px;fill:#1f4f7d;font-weight:600">熟了</text>
+  <text x="330" y="143" text-anchor="end" class="hand" style="font-size:15px">熟透</text>
+  <text x="434.0" y="143" class="hand" style="font-size:15px;fill:#5e6a73">六成</text>
+  <text x="330" y="158" text-anchor="end" class="hand" style="font-size:15px">欠点火候</text>
+  <text x="396.5" y="158" class="hand" style="font-size:15px;fill:#5e6a73">三成五</text>
+  <text x="330" y="173" text-anchor="end" class="hand" style="font-size:15px">生的</text>
+  <text x="351.5" y="173" class="hand" style="font-size:15px;fill:#5e6a73">五分</text>
+  <text x="314" y="262" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d">你挑的</text>
+  <text x="376" y="238" class="hand" style="font-size:16px">看你挑的这只哪里不对</text>
+</svg>
