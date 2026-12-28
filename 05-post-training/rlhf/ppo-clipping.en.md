@@ -4,9 +4,17 @@
 
 > Reading time: ~9 min · Last reviewed: 2026-10
 
-The chance of a correct answer rises from 40% to 60%. If PPO uses a clip parameter of 0.2, why didn't the probability stop at $40\%\times1.2=48\%$?
+Last week you made braised pork with five spoons of sugar, and everyone at home said it was tasty. Today you're making it again and think: sweet was good, so why not a bit more? Six spoons, seven, eight… **How many spoons can that one “tasty” justify?**
+
+![On the left, last week's pot of braised pork: five spoons of sugar, and the verdict was tasty. On the right, today's spoons: five were tasted, and the sixth is 20% more, still covered by that “tasty”. Two more are drawn dashed: they need a new pot to taste first](../assets/scene-sugar-spoons.en.svg)
+
+That “tasty” was about the pot with five spoons. It can justify six. Beyond that, the pot no longer tastes like the one everyone tried, so the verdict shouldn't count any more. That doesn't mean the pot may never hold more than six spoons. Going further needs a new reason, such as cooking another pot and letting everyone taste it.
+
+PPO training works the same way. The chance of a correct answer rises from 40% to 60%. If PPO uses a clip parameter of 0.2, why didn't the probability stop at $40\%\times1.2=48\%$?
 
 PPO can train on the same batch several times. The policy changes, but the answers in that batch still come from the old policy. How much should we keep rewarding the model for getting one question right? Clipping limits **the incentive from that sample**, as a single addition problem illustrates.
+
+> The braised-pork analogy covers one thing: how far one good verdict can justify moving in the same direction. Five to six spoons is 20% more, matching a clip parameter of 0.2. What it leaves out is the ratio itself: PPO compares the probability of the same answer now and when it was sampled. And this cap applies only to the branch with a positive advantage; with a negative advantage, the clip limits how far the probability is pushed down.
 
 ## After a correct answer, how does the probability change? {#worked-update}
 

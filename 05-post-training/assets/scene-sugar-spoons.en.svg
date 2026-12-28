@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">Braised pork: five spoons of sugar last week, and everyone liked it</title>
+  <desc id="d">On the left, last week's pot of braised pork: five spoons of sugar, and everyone at home said it was good. On the right, today's sugar in a row of spoons: the first five are what everyone tasted, a sixth is two tenths more, as far as that compliment reaches; the seventh and eighth are past it, and adding more needs a new pot to taste.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. One compliment covers a little more sugar, not any amount. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- last week's pot -->
+    <rect x="16" y="14" width="248" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M58 76 L58 132 Q58 152 80 152 L200 152 Q222 152 222 132 L222 76 Z" class="ink" style="fill:#e4e0d6"/>
+    <ellipse cx="140" cy="76" rx="82" ry="14" class="ink" style="fill:#f3efe6"/>
+    <path d="M70 76 Q140 96 210 76" class="ink thin" style="fill:#7a4a00;stroke:#7a4a00"/>
+    <rect x="86" y="66" width="20" height="14" rx="4" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00"/>
+    <rect x="120" y="70" width="22" height="14" rx="4" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00"/>
+    <rect x="158" y="66" width="20" height="14" rx="4" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00"/>
+    <path d="M58 96 L40 96 M222 96 L240 96" class="ink"/>
+    <ellipse cx="48" cy="196" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="48" y1="202" x2="48" y2="230" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="70" cy="196" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="70" y1="202" x2="70" y2="230" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="92" cy="196" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="92" y1="202" x2="92" y2="230" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="114" cy="196" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="114" y1="202" x2="114" y2="230" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="136" cy="196" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="136" y1="202" x2="136" y2="230" class="ink thin" style="stroke-width:3"/>
+    <!-- today's spoons -->
+    <rect x="280" y="14" width="264" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <ellipse cx="318" cy="132" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="318" y1="138" x2="318" y2="166" class="ink thin" style="stroke-width:3"/><ellipse cx="344" cy="132" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="344" y1="138" x2="344" y2="166" class="ink thin" style="stroke-width:3"/><ellipse cx="370" cy="132" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="370" y1="138" x2="370" y2="166" class="ink thin" style="stroke-width:3"/><ellipse cx="396" cy="132" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="396" y1="138" x2="396" y2="166" class="ink thin" style="stroke-width:3"/><ellipse cx="422" cy="132" rx="8" ry="6" class="ink thin" style="fill:#cbdcea"/><line x1="422" y1="138" x2="422" y2="166" class="ink thin" style="stroke-width:3"/><ellipse cx="448" cy="132" rx="8" ry="6" class="ink thin" style="fill:#f2dcae"/><line x1="448" y1="138" x2="448" y2="166" class="ink thin" style="stroke-width:3"/><ellipse cx="474" cy="132" rx="8" ry="6" class="ink thin" style="fill:#fffdf8;stroke-dasharray:3 3"/><line x1="474" y1="138" x2="474" y2="166" class="ink thin" style="stroke-width:3;stroke-dasharray:3 3"/><ellipse cx="500" cy="132" rx="8" ry="6" class="ink thin" style="fill:#fffdf8;stroke-dasharray:3 3"/><line x1="500" y1="138" x2="500" y2="166" class="ink thin" style="stroke-width:3;stroke-dasharray:3 3"/>
+    <path d="M308 104 L308 96 L460 96 L460 104" class="ink thin" style="stroke:#1f4f7d;stroke-width:2"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="140" y="40" text-anchor="middle" class="hand" style="font-size:16px">Last week's pot</text>
+  <text x="164" y="214" class="hand" style="font-size:15px">5 spoons</text>
+  <text x="140" y="180" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">Verdict: tasty</text>
+  <text x="412" y="44" text-anchor="middle" class="hand" style="font-size:16px">How many spoons today?</text>
+  <text x="384" y="86" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">What “tasty” covers</text>
+  <text x="370" y="190" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">tasted</text>
+  <text x="448" y="190" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">+20%</text>
+  <text x="412" y="216" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">More needs a new pot to taste</text>
+</svg>
