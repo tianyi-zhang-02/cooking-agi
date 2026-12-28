@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">弄堂口的面馆：水牌没变，多开了一个点单窗口</title>
+  <desc id="d">左边是面馆门面：墙上的水牌写着辣肉面、大排面、雪菜肉丝面，旁边原来一个点单窗口，又新开了一个。右边上面一碗面，厨师尝一碗，和以前一样；下面是排队点单要等多久：原来两分钟，现在半分钟，门口转身走掉的人少了。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The same noodles, a shorter wait; the two bars share one scale. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- the shopfront: awning, wall, menu board, two order windows -->
+    <g transform="translate(0 18)">
+    <path d="M18 46 L292 46 L292 64 Q281 74 270 64 Q259 74 248 64 Q237 74 226 64 Q215 74 204 64 Q193 74 182 64 Q171 74 160 64 Q149 74 138 64 Q127 74 116 64 Q105 74 94 64 Q83 74 72 64 Q61 74 50 64 Q39 74 28 64 Q23 69 18 64 Z" class="ink" style="fill:#f2dcae"/>
+    <rect x="26" y="72" width="258" height="136" class="ink" style="fill:#f3efe6"/>
+    <rect x="40" y="82" width="116" height="84" rx="3" class="ink" style="fill:#fffdf8"/>
+    <rect x="172" y="100" width="46" height="56" rx="3" class="ink" style="fill:#e4e0d6"/>
+    <rect x="228" y="100" width="46" height="56" rx="3" class="ink" style="fill:#dbe8f3"/>
+    <rect x="166" y="156" width="114" height="8" rx="2" class="ink thin" style="fill:#c9c3b6"/>
+    <line x1="12" y1="209" x2="300" y2="209" class="ink"/>
+    </g>
+    <!-- the tasting bowl -->
+    <rect x="318" y="14" width="226" height="80" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M336 50 Q338 80 360 82 Q382 80 384 50 Z" class="ink" style="fill:#fffdf8"/>
+    <path d="M342 56 Q348 50 354 56 T366 56 T378 56" class="ink thin" style="stroke:#7a4a00"/>
+    <path d="M344 63 Q350 57 356 63 T368 63 T376 62" class="ink thin" style="stroke:#7a4a00"/>
+    <line x1="368" y1="26" x2="352" y2="58" class="ink thin"/>
+    <line x1="376" y1="28" x2="358" y2="60" class="ink thin"/>
+    <path d="M346 42 Q342 36 346 30" class="ink thin" style="stroke:#c9c3b6"/>
+    <path d="M358 40 Q354 34 358 28" class="ink thin" style="stroke:#c9c3b6"/>
+    <path d="M517 71 L522 77 L532 64" class="ink" style="stroke:#2c6ba6;stroke-width:2.6"/>
+    <!-- the wait to order, to scale -->
+    <rect x="318" y="108" width="226" height="140" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="384" y="151" width="144" height="22" rx="4" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="384" y="185" width="36" height="22" rx="4" class="ink thin" style="fill:#cbdcea"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="98" y="122" text-anchor="middle" class="hand" style="font-size:17px">辣肉面</text>
+  <text x="98" y="146" text-anchor="middle" class="hand" style="font-size:17px">大排面</text>
+  <text x="98" y="170" text-anchor="middle" class="hand" style="font-size:17px">雪菜肉丝面</text>
+  <text x="251" y="110" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">新开</text>
+  <text x="400" y="46" class="hand" style="font-size:17px">厨师尝一碗</text>
+  <text x="400" y="76" class="hand" style="font-size:18px;fill:#1f4f7d">和以前一样</text>
+  <text x="431" y="134" text-anchor="middle" class="hand" style="font-size:18px">排队点单要等</text>
+  <text x="334" y="168" class="hand" style="font-size:17px">原来</text>
+  <text x="334" y="202" class="hand" style="font-size:17px">现在</text>
+  <text x="456" y="168" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">2 分钟</text>
+  <text x="428" y="202" class="hand" style="font-size:17px;fill:#1f4f7d">半分钟</text>
+  <text x="431" y="234" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">门口转身走掉的人，少了</text>
+</svg>
