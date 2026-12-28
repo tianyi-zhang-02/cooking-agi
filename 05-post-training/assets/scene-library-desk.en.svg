@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">A borrowed workbook: no writing in it, so the notes go on sticky notes</title>
+  <desc id="d">A desk seen from above. On the left, a thick workbook lies open; you may not write in it, so a few sticky notes stick out along its edge. Scratch paper covers the right side of the desk. Three labels: the book can't be written in but stays open; the sticky notes are all you add; the scratch paper grows with longer problems.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The sticky notes are small; the open book and the scratch paper fill the desk. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- the desk -->
+    <rect x="10" y="10" width="540" height="242" rx="10" class="ink thin" style="fill:#efe6d4"/>
+    <!-- sticky notes peeking out from under the pages -->
+    <rect x="118" y="54" width="20" height="28" rx="2" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="196" y="192" width="22" height="34" rx="2" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="232" y="192" width="22" height="34" rx="2" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="268" y="192" width="22" height="34" rx="2" class="ink thin" style="fill:#f2dcae"/>
+    <!-- the open workbook: cover, two pages, the spine -->
+    <rect x="36" y="64" width="290" height="148" rx="4" class="ink" style="fill:#c9c3b6"/>
+    <path d="M42 70 Q110 62 180 72 L180 206 Q110 196 42 204 Z" class="ink" style="fill:#fffdf8"/>
+    <path d="M180 72 Q250 62 320 70 L320 204 Q250 196 180 206 Z" class="ink" style="fill:#fffdf8"/>
+    <line x1="56" y1="84" x2="168" y2="84" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="96" x2="168" y2="96" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="108" x2="168" y2="108" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="120" x2="146" y2="120" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="132" x2="168" y2="132" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="144" x2="168" y2="144" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="156" x2="168" y2="156" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="168" x2="146" y2="168" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="180" x2="168" y2="180" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="56" y1="192" x2="168" y2="192" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="84" x2="306" y2="84" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="96" x2="306" y2="96" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="108" x2="306" y2="108" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="120" x2="284" y2="120" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="132" x2="306" y2="132" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="144" x2="306" y2="144" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="156" x2="306" y2="156" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="168" x2="284" y2="168" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="180" x2="306" y2="180" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="192" y1="192" x2="306" y2="192" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="180" y1="72" x2="180" y2="206" class="ink"/>
+    <!-- scratch paper over the rest of the desk -->
+    <g transform="rotate(-8 398 112)"><rect x="348" y="72" width="100" height="80" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M358 86 q6 -6 12 0 t12 0 t12 0 M358 100 l30 0 M358 114 q5 -5 10 0 t10 0 t10 0 t10 0 M358 128 l20 0 l6 -5 l6 10 l6 -5 M358 142 l40 0" class="ink thin" style="stroke:#5e6a73"/></g>
+    <g transform="rotate(6 486 106)"><rect x="436" y="66" width="100" height="80" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M446 80 q6 -6 12 0 t12 0 t12 0 M446 94 l30 0 M446 108 q5 -5 10 0 t10 0 t10 0 t10 0 M446 122 l20 0 l6 -5 l6 10 l6 -5 M446 136 l40 0" class="ink thin" style="stroke:#5e6a73"/></g>
+    <g transform="rotate(5 392 196)"><rect x="342" y="156" width="100" height="80" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M352 170 q6 -6 12 0 t12 0 t12 0 M352 184 l30 0 M352 198 q5 -5 10 0 t10 0 t10 0 t10 0 M352 212 l20 0 l6 -5 l6 10 l6 -5 M352 226 l40 0" class="ink thin" style="stroke:#5e6a73"/></g>
+    <g transform="rotate(-6 490 194)"><rect x="440" y="154" width="100" height="80" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M450 168 q6 -6 12 0 t12 0 t12 0 M450 182 l30 0 M450 196 q5 -5 10 0 t10 0 t10 0 t10 0 M450 210 l20 0 l6 -5 l6 10 l6 -5 M450 224 l40 0" class="ink thin" style="stroke:#5e6a73"/></g>
+    <g transform="rotate(10 446 150)"><rect x="396" y="110" width="100" height="80" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M406 124 q6 -6 12 0 t12 0 t12 0 M406 138 l30 0 M406 152 q5 -5 10 0 t10 0 t10 0 t10 0 M406 166 l20 0 l6 -5 l6 10 l6 -5 M406 180 l40 0" class="ink thin" style="stroke:#5e6a73"/></g>
+    <g transform="rotate(-3 410 158)"><rect x="360" y="118" width="100" height="80" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M370 132 q6 -6 12 0 t12 0 t12 0 M370 146 l30 0 M370 160 q5 -5 10 0 t10 0 t10 0 t10 0 M370 174 l20 0 l6 -5 l6 10 l6 -5 M370 188 l40 0" class="ink thin" style="stroke:#5e6a73"/></g>
+    <g transform="rotate(4 474 162)"><rect x="424" y="122" width="100" height="80" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M434 136 q6 -6 12 0 t12 0 t12 0 M434 150 l30 0 M434 164 q5 -5 10 0 t10 0 t10 0 t10 0 M434 178 l20 0 l6 -5 l6 10 l6 -5 M434 192 l40 0" class="ink thin" style="stroke:#5e6a73"/></g>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="152" y="42" text-anchor="middle" class="hand" style="font-size:16px">Book: no writing, but open</text>
+  <text x="243" y="246" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">Sticky notes: all you add</text>
+  <text x="446" y="34" text-anchor="middle" class="hand" style="font-size:16px">Scratch paper</text>
+  <text x="446" y="56" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d">more for long problems</text>
+</svg>
