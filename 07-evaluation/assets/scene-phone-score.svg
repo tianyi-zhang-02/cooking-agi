@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">帮爸妈挑手机：A 的跑分高出一截</title>
+  <desc id="d">左边两台手机，价钱差不多，下面是跑分：A 的条比 B 长出一截。右边是爸妈用手机最多的三件事：拍照、跟家里视频、出门一整天不充电，每一件旁边都写着跑分没测。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. One total score, and the three things it was never asked about. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- two phones and their benchmark bars -->
+    <rect x="16" y="14" width="256" height="234" rx="8" class="ink thin" style="fill:#f3efe6"/>
+    <rect x="60" y="28" width="64" height="118" rx="10" class="ink" style="fill:#5e6a73"/><rect x="66" y="36" width="52" height="102" rx="5" class="ink thin" style="fill:#fffdf8"/><rect x="72" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="88" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="104" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="72" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="88" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="104" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="72" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="88" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="104" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="164" y="28" width="64" height="118" rx="10" class="ink" style="fill:#5e6a73"/><rect x="170" y="36" width="52" height="102" rx="5" class="ink thin" style="fill:#fffdf8"/><rect x="176" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="192" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="208" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="176" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="192" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="208" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="176" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="192" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="208" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="64" y="188" width="150" height="16" rx="4" class="ink thin" style="fill:#cbdcea"/>
+    <rect x="64" y="214" width="118" height="16" rx="4" class="ink thin" style="fill:#e4e0d6"/>
+    <!-- what the parents use it for -->
+    <rect x="288" y="14" width="256" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="308" y1="120" x2="530" y2="120" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="308" y1="172" x2="530" y2="172" class="ink thin" style="stroke:#e4e0d6"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="92" y="164" text-anchor="middle" class="hand" style="font-size:18px">A</text>
+  <text x="196" y="164" text-anchor="middle" class="hand" style="font-size:18px">B</text>
+  <text x="30" y="181" class="hand" style="font-size:15px;fill:#5e6a73">跑分</text>
+  <text x="44" y="200" text-anchor="middle" class="hand" style="font-size:17px">A</text>
+  <text x="44" y="226" text-anchor="middle" class="hand" style="font-size:17px">B</text>
+  <text x="416" y="52" text-anchor="middle" class="hand" style="font-size:18px">爸妈用得最多的</text>
+    <text x="312" y="104" class="hand" style="font-size:17px">拍照</text>
+  <text x="528" y="104" text-anchor="end" class="hand" style="font-size:15px;fill:#7a4a00">跑分没测</text>
+  <text x="312" y="156" class="hand" style="font-size:17px">跟家里视频</text>
+  <text x="528" y="156" text-anchor="end" class="hand" style="font-size:15px;fill:#7a4a00">跑分没测</text>
+  <text x="312" y="208" class="hand" style="font-size:17px">出门一天不充电</text>
+  <text x="528" y="208" text-anchor="end" class="hand" style="font-size:15px;fill:#7a4a00">跑分没测</text>
+</svg>
