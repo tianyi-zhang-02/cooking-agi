@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">寻宝：一张卡片和三处藏宝的地方</title>
+  <desc id="d">左边钉着第一张卡片，上面四行字；虚线箭头从卡片指向花盆，花盆底下压着纸条，标 1；再指向书架，一本书里夹着纸条，标 2；最后指向礼物盒，标 3，是大奖。下面一条时间条按比例分成四段：等 40 秒、看卡片 60 秒、20 秒、20 秒；100 秒处标 1，120 秒处标 2，140 秒处标 3。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The time bar is to scale (40 + 60 + 20 + 20 = 140 s). -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- the first card, pinned up: four lines, all in view at once -->
+    <rect x="38" y="36" width="116" height="76" rx="4" class="ink" style="fill:#fffdf8"/>
+    <circle cx="96" cy="40" r="3.2" style="fill:#2c6ba6"/>
+    <path d="M50 54 q22 -4 44 0 t44 0" class="ink thin"/>
+    <path d="M50 68 q18 -4 36 0 t36 0" class="ink thin"/>
+    <path d="M50 82 q21 -4 42 0 t42 0" class="ink thin"/>
+    <path d="M50 96 q15 -4 30 0 t30 0" class="ink thin"/>
+    <!-- 1: a plant pot with a note under it -->
+    <path d="M236 116 L242 150 L270 150 L276 116 Z" class="ink" style="fill:#efe6d4"/>
+    <path d="M256 116 Q244 96 232 92 Q248 92 256 112 M256 116 Q258 88 268 78 Q264 98 258 114 M256 116 Q270 100 282 102 Q268 108 258 116" class="ink thin" style="fill:#dfe6d2"/>
+    <rect x="266" y="143" width="22" height="7" rx="1" class="ink thin" style="fill:#fffdf8"/>
+    <!-- 2: a bookshelf, a note in one book -->
+    <rect x="338" y="58" width="96" height="92" rx="2" class="ink" style="fill:#f7f1e6"/>
+    <line x1="338" y1="100" x2="434" y2="100" class="ink"/>
+    <rect x="346" y="70" width="10" height="30" rx="1" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="357" y="66" width="12" height="34" rx="1" class="ink thin" style="fill:#f3efe6"/>
+    <rect x="370" y="72" width="9" height="28" rx="1" class="ink thin" style="fill:#efe6d4"/>
+    <rect x="380" y="64" width="11" height="36" rx="1" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="392" y="74" width="10" height="26" rx="1" class="ink thin" style="fill:#f3efe6"/>
+    <rect x="346" y="112" width="12" height="30" rx="1" class="ink thin" style="fill:#efe6d4"/>
+    <rect x="359" y="108" width="10" height="34" rx="1" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="370" y="114" width="13" height="28" rx="1" class="ink thin" style="fill:#f3efe6"/>
+    <rect x="384" y="110" width="9" height="32" rx="1" class="ink thin" style="fill:#efe6d4"/>
+    <rect x="383" y="56" width="7" height="12" rx="1" class="ink thin" style="fill:#fffdf8"/>
+    <!-- 3: the prize -->
+    <rect x="490" y="112" width="52" height="38" rx="2" class="ink" style="fill:#dbe8f3"/>
+    <line x1="516" y1="112" x2="516" y2="150" class="ink thin" style="stroke:#2c6ba6"/>
+    <path d="M516 112 q-12 -12 -16 -4 q2 6 16 4 q12 -12 16 -4 q-2 6 -16 4" class="ink thin" style="stroke:#2c6ba6"/>
+    <!-- the trail -->
+    <path d="M158 70 Q200 60 228 96" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:5 4"/>
+    <circle cx="228" cy="96" r="2.4" style="fill:#2c6ba6"/>
+    <path d="M290 142 Q318 128 334 100" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:5 4"/>
+    <circle cx="334" cy="100" r="2.4" style="fill:#2c6ba6"/>
+    <path d="M438 96 Q466 92 486 112" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:5 4"/>
+    <circle cx="486" cy="112" r="2.4" style="fill:#2c6ba6"/>
+    <line x1="12" y1="150" x2="548" y2="150" class="ink"/>
+    <!-- the time bar, to scale -->
+    <rect x="40.0" y="200" width="140.0" height="28" class="ink thin" style="fill:#e4e0d6"/>
+    <rect x="180.0" y="200" width="210.0" height="28" class="ink thin" style="fill:#cbdcea"/>
+    <rect x="390.0" y="200" width="70.0" height="28" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="460.0" y="200" width="70.0" height="28" class="ink thin" style="fill:#f2dcae"/>
+    <circle cx="286.0" cy="92" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <circle cx="404.0" cy="46" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <circle cx="522.0" cy="92" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <circle cx="390.0" cy="184" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <circle cx="460.0" cy="184" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+    <circle cx="530.0" cy="184" r="10" class="ink thin" style="fill:#fffdf8;stroke:#2c6ba6"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="96" y="28" text-anchor="middle" class="hand" style="font-size:17px">第一张卡片</text>
+  <text x="286.0" y="97" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">1</text>
+  <text x="404.0" y="51" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">2</text>
+  <text x="522.0" y="97" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">3</text>
+  <text x="390.0" y="189" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">1</text>
+  <text x="460.0" y="189" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">2</text>
+  <text x="530.0" y="189" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d;font-weight:600">3</text>
+  <text x="110.0" y="220" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">等 40 秒</text>
+  <text x="285.0" y="220" text-anchor="middle" class="hand" style="font-size:19px;fill:#1f4f7d;font-weight:600">看卡片 60 秒</text>
+  <text x="425.0" y="220" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">20 秒</text>
+  <text x="495.0" y="220" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">20 秒</text>
+  <text x="180.0" y="248" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">40</text>
+  <text x="390.0" y="248" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">100</text>
+  <text x="460.0" y="248" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">120</text>
+  <text x="530.0" y="248" text-anchor="end" class="hand" style="font-size:17px;fill:#5e6a73">140 秒</text>
+</svg>
