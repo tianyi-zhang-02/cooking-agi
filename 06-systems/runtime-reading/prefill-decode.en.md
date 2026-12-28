@@ -2,7 +2,13 @@
 
 [中文](prefill-decode.md) · **English**
 
-Why can a model process a long input together but still generate a short answer one token at a time? The input is already known; later outputs depend on earlier results. Following a very short request makes prefill, decode, and caching easier to distinguish.
+At a birthday party when you were small, there was a treasure hunt at home. By the time the kids ahead of you finished, 40 seconds had passed. The first card was pinned to the wall, all four lines in view at once; reading them and working out where the first treasure was took 60 seconds. Under the first treasure was a note saying where the second was hidden, and in the second was a note for the next. After that, each note took 20 seconds to read and follow to the next hiding place. **You could read the four lines on the card together, so why could the treasures only be found one at a time?**
+
+![A treasure hunt: the first card pinned to the wall, four lines on it; a dashed trail from the card to a plant pot (1) with a note under it, then to a bookshelf (2) with a note in a book, then to a gift box (3), the prize. Below, a time bar to scale in four parts: wait 40 s, read the card 60 s, 20 s, 20 s; 1, 2 and 3 fall at 100, 120 and 140 s](../assets/scene-treasure-hunt.en.svg)
+
+The four lines were already written on the card, so you could take them all in at once. Where the second treasure was hidden only became clear once you had found the first, and the third waited on the second. So you knew where the first was at 40 + 60 = 100 seconds, the next two followed 20 seconds apart, and by 140 seconds all three were accounted for. The third was the prize, with no note under it to read.
+
+One generation works the same way. Why can a model process a long input together but still generate a short answer one token at a time? The input is already known; later outputs depend on earlier results. Following a very short request makes prefill, decode, and caching easier to distinguish.
 
 Start with an ordinary causal Transformer: fixed weights, no speculative decoding, no early stopping, and no multimodal encoder. Once that path is clear, we can locate its state in vLLM and SGLang.
 
@@ -36,6 +42,8 @@ Now put the same request on a clock. Suppose queueing takes 40 ms, prefill takes
 <!-- path:result -->
 
 Time to first token (TTFT) is 100 ms, both subsequent output intervals are 20 ms, and end-to-end latency is 140 ms.
+
+> The treasure-hunt analogy covers only the order of things: what is already written can be read together, and whatever depends on the last result has to wait for it. At each step a model reads not just the last note but the KV of every earlier position in its cache, and the next token is not written down in advance; it is sampled from a distribution.
 
 Shorter queueing can make E appear sooner without shortening the wait between F and G. These hypothetical timings distinguish metrics; they are not engine measurements.
 
