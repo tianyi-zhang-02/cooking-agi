@@ -2,11 +2,19 @@
 
 [中文](data-and-experiments.md) · **English**
 
-Online metrics can improve while offline scores stay flat. Suppose the same candidates appear in the same order, but the first screen loads in half a second instead of two. Replay sees no difference. More people might actually stay to see the results. The reverse can happen too: a better ranking won't help someone who leaves before it loads.
+The noodle shop on the corner opens a second order window. The noodles are the same: same toppings, same prices, same order on the menu board. Only the wait to order has gone from two minutes to half a minute. The cook tastes a bowl, and it's exactly as before. But at lunchtime, fewer people in the line give up and walk away. **The noodles haven't changed. Why is business better?**
+
+![A corner noodle shop: the menu board lists spicy pork, pork chop, and pickled greens noodles, and beside the old order window is a new one. On the right, the cook tastes a bowl, and it is the same as before; the wait to order was two minutes and is now half a minute, and fewer people walk away from the line](assets/scene-noodle-window.en.svg)
+
+Tasting a bowl tells you about the noodles, not about the two minutes at the door. Whether people stay depends on how long they wait, and someone who leaves first never tastes the noodles, however good. It works the other way too: if the noodles get better but ordering is still slow, the people who walk away still never taste them.
+
+A recommender works the same way. Online metrics can improve while offline scores stay flat. Suppose the same candidates appear in the same order, but the first screen loads in half a second instead of two. Replay sees no difference. More people might actually stay to see the results. The reverse can happen too: a better ranking won't help someone who leaves before it loads.
 
 One click can play two roles. If someone opens a post today that they saw last night, you can go back and label last night’s impression. To reconstruct this morning’s feed, though, you need to ask a different question: had the service received that click by then?
 
 This chapter continues the [recommendation request](ranking-system.en.md) with three worked examples: time, probabilities, and experiment results. All numbers are teaching examples, not production measurements.
+
+> The noodle analogy covers one thing only: tasting a bowl, like offline replay, checks what is served, not how long people waited or whether they stayed. What it leaves out is how to confirm the cause: fewer people walking away could just mean nicer weather. A recommender keeps a group of users on the old version and compares the two over the same period before crediting the faster load.
 
 ## Define one training example first {#labels}
 
