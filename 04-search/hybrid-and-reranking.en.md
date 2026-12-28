@@ -4,9 +4,17 @@
 
 > Last reviewed: 2026-10
 
-Back to `attention mask shape mismatch`. [BM25](tfidf-and-bm25.en.md#mask-keywords) puts A first: an old bug report that quotes the error. [The dual encoder](dual-encoder.en.md#mask-vectors) prefers B, the fix for the current version. If the reranker can read only two notes, should it get the winner from each list, or the top two from a combined list?
+You want a good dinner out this weekend and ask two friends for three places each. One says A, B, C; the other says B, C, D. C is a chain with a branch on every main street. D is a small place down an alley that only the second friend thought of, and listed last. You only have time to look at the menus of two places before deciding where to eat. **Which two do you check?**
+
+![Two handwritten lists: one friend wrote A, B, C; the other wrote B, C, D, where C is a chain and D a small place down an alley. On the right, two ways to choose: each friend's first pick gives A and B; merging the lists by rank gives B and C. Neither way picks D](assets/scene-two-lists.en.svg)
+
+Take each friend's first pick and you check A and B. Merge the two lists, adding points by rank, and you check B and C: C sits fairly high on both lists, so its points add up. Neither way includes D. However carefully you read the menus, you can only choose between the two you checked, and D never gets a look, however good its food.
+
+Search works the same way. Back to `attention mask shape mismatch`. [BM25](tfidf-and-bm25.en.md#mask-keywords) puts A first: an old bug report that quotes the error. [The dual encoder](dual-encoder.en.md#mask-vectors) prefers B, the fix for the current version. If the reranker can read only two notes, should it get the winner from each list, or the top two from a combined list?
 
 Before choosing, look for D. It offers another fix, and vector search has already found it. Yet neither approach gets D in front of the reranker. Where does it drop out?
+
+> The two-friends analogy covers only merging lists: the two friends are the two retrievers, three places each is each returning its top three, reading the menus is reranking, and A to D are the notes below. What it leaves out is how the lists are merged: reciprocal rank fusion (RRF), below, looks only at ranks, not scores, and that is exactly how C gets into the top two.
 
 ## What does each source miss? {#1-what-does-each-source-miss}
 

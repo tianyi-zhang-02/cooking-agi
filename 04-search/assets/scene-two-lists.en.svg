@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">Two friends each name three places; there is time to check the menus of two</title>
+  <desc id="d">On the left, two handwritten lists: one friend wrote A, B, C; the other wrote B, C, D. C is a chain; D is a small place down an alley. On the right, two ways to choose: each friend's first pick gives A and B; merging the lists by rank gives B and C. Neither way includes D.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Two short lists, two ways to choose two, and the place neither picks. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- two handwritten slips -->
+    <rect x="28" y="44" width="112" height="188" rx="3" class="ink thin" style="fill:#fffdf8" transform="rotate(-3 84.0 140)"/>
+    <rect x="150" y="44" width="112" height="188" rx="3" class="ink thin" style="fill:#fffdf8" transform="rotate(2 206.0 140)"/>
+    <path d="M92 138 C128 138 130 92 160 92" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:4 4"/><path d="M92 184 C128 184 130 138 160 138" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:4 4"/>
+    <!-- the two ways to choose -->
+    <rect x="296" y="14" width="248" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="318" y="93" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="362" y="93" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="318" y="157" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="362" y="157" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="310" y="198" width="220" height="32" rx="6" class="ink thin" style="fill:#f2dcae"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="84" y="68" text-anchor="middle" class="hand" style="font-size:15px">Friend 1</text>
+  <text x="206" y="68" text-anchor="middle" class="hand" style="font-size:15px">Friend 2</text>
+    <text x="44" y="98" class="hand" style="font-size:15px;fill:#5e6a73">1.</text>
+  <text x="68" y="98" class="hand" style="font-size:16px;fill:#33414b">A</text>
+  <text x="44" y="144" class="hand" style="font-size:15px;fill:#5e6a73">2.</text>
+  <text x="68" y="144" class="hand" style="font-size:16px;fill:#33414b">B</text>
+  <text x="44" y="190" class="hand" style="font-size:15px;fill:#5e6a73">3.</text>
+  <text x="68" y="190" class="hand" style="font-size:16px;fill:#33414b">C</text>
+  <text x="68" y="208" class="hand" style="font-size:14px;fill:#5e6a73">chain</text>
+  <text x="166" y="98" class="hand" style="font-size:15px;fill:#5e6a73">1.</text>
+  <text x="190" y="98" class="hand" style="font-size:16px;fill:#33414b">B</text>
+  <text x="166" y="144" class="hand" style="font-size:15px;fill:#5e6a73">2.</text>
+  <text x="190" y="144" class="hand" style="font-size:16px;fill:#33414b">C</text>
+  <text x="190" y="162" class="hand" style="font-size:14px;fill:#5e6a73">chain</text>
+  <text x="166" y="190" class="hand" style="font-size:15px;fill:#5e6a73">3.</text>
+  <text x="190" y="190" class="hand" style="font-size:16px;fill:#7a4a00">D</text>
+  <text x="190" y="208" class="hand" style="font-size:14px;fill:#5e6a73">alley place</text>
+  <text x="420" y="44" text-anchor="middle" class="hand" style="font-size:16px">Time to check two menus</text>
+    <text x="314" y="84" class="hand" style="font-size:15px">Each first pick</text>
+  <text x="334" y="112" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">A</text>
+  <text x="378" y="112" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">B</text>
+  <text x="314" y="148" class="hand" style="font-size:15px">Merged by rank</text>
+  <text x="334" y="176" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">B</text>
+  <text x="378" y="176" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">C</text>
+  <text x="420" y="220" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">D: picked by neither</text>
+</svg>

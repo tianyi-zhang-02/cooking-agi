@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">两个朋友各报三家馆子，只够去两家门口看菜单</title>
+  <desc id="d">左边是两张小纸条：一个朋友写了甲、乙、丙，另一个写了乙、丙、丁。丙是连锁店，丁是弄堂里的小馆子。右边是两种挑法：各拿第一，挑的是甲和乙；两张合起来按名次算，挑的是乙和丙。两种挑法里都没有丁。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Two short lists, two ways to choose two, and the place neither picks. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- two handwritten slips -->
+    <rect x="28" y="44" width="112" height="188" rx="3" class="ink thin" style="fill:#fffdf8" transform="rotate(-3 84.0 140)"/>
+    <rect x="150" y="44" width="112" height="188" rx="3" class="ink thin" style="fill:#fffdf8" transform="rotate(2 206.0 140)"/>
+    <path d="M92 138 C128 138 130 92 160 92" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:4 4"/><path d="M92 184 C128 184 130 138 160 138" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:4 4"/>
+    <!-- the two ways to choose -->
+    <rect x="296" y="14" width="248" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="318" y="93" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="362" y="93" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="318" y="157" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="362" y="157" width="32" height="26" rx="5" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="310" y="198" width="220" height="32" rx="6" class="ink thin" style="fill:#f2dcae"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="84" y="68" text-anchor="middle" class="hand" style="font-size:17px">朋友一</text>
+  <text x="206" y="68" text-anchor="middle" class="hand" style="font-size:17px">朋友二</text>
+    <text x="44" y="98" class="hand" style="font-size:17px;fill:#5e6a73">1.</text>
+  <text x="68" y="98" class="hand" style="font-size:18px;fill:#33414b">甲</text>
+  <text x="44" y="144" class="hand" style="font-size:17px;fill:#5e6a73">2.</text>
+  <text x="68" y="144" class="hand" style="font-size:18px;fill:#33414b">乙</text>
+  <text x="44" y="190" class="hand" style="font-size:17px;fill:#5e6a73">3.</text>
+  <text x="68" y="190" class="hand" style="font-size:18px;fill:#33414b">丙</text>
+  <text x="68" y="208" class="hand" style="font-size:15px;fill:#5e6a73">连锁店</text>
+  <text x="166" y="98" class="hand" style="font-size:17px;fill:#5e6a73">1.</text>
+  <text x="190" y="98" class="hand" style="font-size:18px;fill:#33414b">乙</text>
+  <text x="166" y="144" class="hand" style="font-size:17px;fill:#5e6a73">2.</text>
+  <text x="190" y="144" class="hand" style="font-size:18px;fill:#33414b">丙</text>
+  <text x="190" y="162" class="hand" style="font-size:15px;fill:#5e6a73">连锁店</text>
+  <text x="166" y="190" class="hand" style="font-size:17px;fill:#5e6a73">3.</text>
+  <text x="190" y="190" class="hand" style="font-size:18px;fill:#7a4a00">丁</text>
+  <text x="190" y="208" class="hand" style="font-size:15px;fill:#5e6a73">弄堂小馆</text>
+  <text x="420" y="44" text-anchor="middle" class="hand" style="font-size:18px">只够去两家看菜单</text>
+    <text x="314" y="84" class="hand" style="font-size:17px">各拿第一</text>
+  <text x="334" y="112" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d">甲</text>
+  <text x="378" y="112" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d">乙</text>
+  <text x="314" y="148" class="hand" style="font-size:17px">合起来按名次算</text>
+  <text x="334" y="176" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d">乙</text>
+  <text x="378" y="176" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d">丙</text>
+  <text x="420" y="220" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00;font-weight:600">丁：两种挑法都没轮到</text>
+</svg>
