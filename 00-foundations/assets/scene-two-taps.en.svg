@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">An old shower: one touchy tap, one sluggish tap</title>
+  <desc id="d">On the left, an old shower with a hot tap and a cold tap. The touchy hot tap needs only a small turn; the sluggish cold tap needs half a turn. On the right, the water temperature turn by turn: a sensible turn settles near just right, while turning too hard swings from scalding to freezing, worse each time.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Two taps that answer a turn very differently; the chart shares one scale. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- the tiled wall, the shower head, the riser and the mixer bar -->
+    <rect x="16" y="14" width="268" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="18" y1="46" x2="282" y2="46" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="18" y1="78" x2="282" y2="78" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="18" y1="110" x2="282" y2="110" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="18" y1="142" x2="282" y2="142" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="18" y1="174" x2="282" y2="174" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="18" y1="206" x2="282" y2="206" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="18" y1="238" x2="282" y2="238" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="50" y1="16" x2="50" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="82" y1="16" x2="82" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="114" y1="16" x2="114" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="146" y1="16" x2="146" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="178" y1="16" x2="178" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="210" y1="16" x2="210" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="242" y1="16" x2="242" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="274" y1="16" x2="274" y2="246" class="ink thin" style="stroke:#e4e0d6"/>
+    <path d="M250 156 L250 40 Q250 30 240 30 L160 30" class="ink" style="stroke-width:7;stroke:#c9c3b6"/>
+    <path d="M250 156 L250 40 Q250 30 240 30 L160 30" class="ink thin"/>
+    <path d="M122 50 Q122 34 147 34 Q172 34 172 50 Z" class="ink" style="fill:#e4e0d6"/>
+    <line x1="126" y1="66" x2="123" y2="78" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="140" y1="78" x2="137" y2="90" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="154" y1="64" x2="151" y2="76" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="168" y1="80" x2="165" y2="92" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="182" y1="68" x2="179" y2="80" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="133" y1="100" x2="130" y2="112" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="161" y1="104" x2="158" y2="116" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="175" y1="96" x2="172" y2="108" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="147" y1="118" x2="144" y2="130" class="ink thin" style="stroke:#2c6ba6"/>
+    <rect x="64" y="150" width="192" height="12" rx="6" class="ink" style="fill:#e4e0d6"/>
+    <rect x="72" y="151" width="48" height="10" rx="5" class="ink" style="fill:#f2dcae"/>
+    <rect x="91" y="132" width="10" height="48" rx="5" class="ink" style="fill:#f2dcae"/>
+    <circle cx="96" cy="156" r="7" class="ink" style="fill:#fffdf8"/>
+    <rect x="180" y="151" width="48" height="10" rx="5" class="ink" style="fill:#cbdcea"/>
+    <rect x="199" y="132" width="10" height="48" rx="5" class="ink" style="fill:#cbdcea"/>
+    <circle cx="204" cy="156" r="7" class="ink" style="fill:#fffdf8"/>
+    <path d="M74.8 130.7 A33 33 0 0 1 91.4 123.3" class="ink" style="stroke:#7a4a00;stroke-width:2.4"/>
+    <path d="M90.9 119.4 L97.3 122.5 L92.0 127.3 Z" class="ink thin" style="stroke:#7a4a00;fill:#7a4a00"/>
+    <path d="M187.5 184.6 A33 33 0 0 1 220.5 127.4" class="ink" style="stroke:#1f4f7d;stroke-width:2.4"/>
+    <path d="M222.5 124.0 L225.7 130.4 L218.5 130.9 Z" class="ink thin" style="stroke:#1f4f7d;fill:#1f4f7d"/>
+    <!-- the temperature, turn by turn -->
+    <rect x="296" y="14" width="248" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="340" y1="148" x2="532" y2="148" class="ink thin" style="stroke:#5e6a73;stroke-dasharray:5 5"/>
+    <path d="M344 190.0 L380 101.8 L416 198.8 L452 92.1" class="ink" style="stroke:#7a4a00"/>
+    <path d="M344 190.0 L380 169.0 L416 158.5 L452 153.2 L488 150.6 L524 149.3" class="ink" style="stroke:#2c6ba6;stroke-width:2.6"/>
+    <circle cx="344" cy="190.0" r="3.6" class="ink thin" style="fill:#f2dcae"/>
+    <circle cx="380" cy="101.8" r="3.6" class="ink thin" style="fill:#f2dcae"/>
+    <circle cx="416" cy="198.8" r="3.6" class="ink thin" style="fill:#f2dcae"/>
+    <circle cx="452" cy="92.1" r="3.6" class="ink thin" style="fill:#f2dcae"/>
+    <circle cx="344" cy="190.0" r="3.6" class="ink thin" style="fill:#cbdcea"/>
+    <circle cx="380" cy="169.0" r="3.6" class="ink thin" style="fill:#cbdcea"/>
+    <circle cx="416" cy="158.5" r="3.6" class="ink thin" style="fill:#cbdcea"/>
+    <circle cx="452" cy="153.2" r="3.6" class="ink thin" style="fill:#cbdcea"/>
+    <circle cx="488" cy="150.6" r="3.6" class="ink thin" style="fill:#cbdcea"/>
+    <circle cx="524" cy="149.3" r="3.6" class="ink thin" style="fill:#cbdcea"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="96" y="212" text-anchor="middle" class="hand" style="font-size:16px">Hot</text>
+  <text x="96" y="234" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">Touchy</text>
+  <text x="204" y="212" text-anchor="middle" class="hand" style="font-size:16px">Cold</text>
+  <text x="204" y="234" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d">Sluggish</text>
+  <text x="420" y="40" text-anchor="middle" class="hand" style="font-size:16px">Water, turn by turn</text>
+  <text x="310" y="100" class="hand" style="font-size:15px;fill:#7a4a00">Hot</text>
+  <text x="310" y="206" class="hand" style="font-size:15px;fill:#1f4f7d">Cold</text>
+  <text x="532" y="140" text-anchor="end" class="hand" style="font-size:15px;fill:#5e6a73">Comfortable</text>
+  <text x="470" y="178" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">Just right</text>
+  <text x="466" y="98" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">Too hard</text>
+</svg>

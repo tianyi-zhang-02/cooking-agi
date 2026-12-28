@@ -4,11 +4,19 @@
 
 > Reading time: about 15 minutes · Last reviewed: 2026-10
 
-**A gradient supplies a local direction; an optimizer decides how to use it.** It may remember recent directions, adapt the step to each coordinate's history, or both. Separating those choices makes the names easier to understand.
+An old bathroom has two taps for the shower, hot and cold. The hot tap is touchy: a small turn and the water scalds. The cold tap is sluggish: half a turn and the temperature barely moves. The water is too cold, so you turn the hot tap a little, wait a few seconds, test the water with your hand, and decide how much to turn next. **How much should each turn be?**
+
+![An old shower with a hot tap and a cold tap: the touchy hot tap needs only a small turn, the sluggish cold tap half a turn. On the right, the water temperature turn by turn: a sensible turn settles near comfortable, while turning too hard swings from scalding to freezing, worse each time](../assets/scene-two-taps.en.svg)
+
+Turn too little and it stays cold for ages. Turn too hard and it swings from scalding to freezing, worse each time. And the two taps shouldn't get the same turn: the touchy one needs less, the sluggish one more.
+
+Each training update works the same way. **A gradient supplies a local direction; an optimizer decides how to use it.** It may remember recent directions, adapt the step to each coordinate's history, or both. Separating those choices makes the names easier to understand.
 
 These equations cover common dense real-valued minimization settings. $t$ counts optimizer updates, not epochs, and $g_t=\nabla L_t(\theta_{t-1})$. Squares, divisions, and square roots are coordinate-wise.
 
 This chapter starts with coordinate-wise updates. For matrix optimizers, continue with [Muon](muon.en.md). It is an optional follow-up, not a prerequisite for learning the basics.
+
+> The shower analogy covers two things: how far to turn each time is the learning rate, and giving each tap its own amount is a per-coordinate step size. What it leaves out is where the feel comes from: adaptive methods don't test how touchy a tap is; they keep each coordinate's past squared gradients, as a sum or a moving average. Momentum, which remembers recent directions, has no counterpart here either.
 
 ## SGD: Start with the Learning Rate
 
