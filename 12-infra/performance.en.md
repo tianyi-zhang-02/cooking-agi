@@ -4,7 +4,13 @@
 
 > Reading time: ~13 min · Last reviewed: 2026-10
 
-`nvidia-smi` shows 100% GPU utilization, yet a 7B model generating one token at a time produces only a couple of hundred tokens per second. Is the card too slow, or is it being used badly? First look at what that 100% measures: NVML defines it as the fraction of the sample period during which at least one kernel was running ([NVML documentation](https://docs.nvidia.com/deploy/nvml-api/api/structnvmlUtilization__t.html)). It says nothing about how much compute is being used.
+In a restaurant kitchen, the cold room is at the end of the corridor. In the time a helper takes to fetch one item from it, the cook can make 295 cuts. Today there are two dishes: shredded tofu, where one block takes 2731 cuts, and smashed cucumber, one whack per cucumber. The stove has been lit all day. **For each dish, is the kitchen waiting on the cook's knife, or on the cold room?**
+
+![A kitchen: the cold room at the end of the corridor, a dashed path to the cutting board, one fetch taking as long as 295 cuts; tofu, a cucumber and a cleaver on the board; the stove lit all day. Below, two rows on one time scale: the tofu row all blue, the knife never stopping at 2731 cuts a block; the cucumber row almost all amber, one whack and then waiting for the next](assets/scene-cold-room.en.svg)
+
+The tofu waits on the knife. One block takes 2731 cuts, while a fetch takes only 295 cuts' time, so the next block arrives long before the cook is done and has to wait beside the board. The cucumber waits on the cold room. One whack and it's done; then 294 cuts' time pass before the next one arrives. A stove lit from morning to night only shows that something was always going on in the kitchen. It says nothing about how much of the knife was used.
+
+A GPU works the same way. `nvidia-smi` shows 100% GPU utilization, yet a 7B model generating one token at a time produces only a couple of hundred tokens per second. Is the card too slow, or is it being used badly? First look at what that 100% measures: NVML defines it as the fraction of the sample period during which at least one kernel was running ([NVML documentation](https://docs.nvidia.com/deploy/nvml-api/api/structnvmlUtilization__t.html)). It says nothing about how much compute is being used.
 
 A more useful question is: for every byte this operation moves from memory, how many operations does it perform? Comparing that with the card's "peak compute ÷ memory bandwidth" gives an initial indication of whether bandwidth or compute sets the roofline bound, and whether to focus on data movement or computation. Using the published specifications of one H100, this note puts a large matrix multiply, an elementwise add, and 7B-model decode on the same chart, then works out MFU and multi-GPU communication, and ends with an order for profiling.
 
@@ -56,6 +62,8 @@ $8192/3\approx2731$, far above 295. At peak it takes 1.11 ms, while moving the d
 **Elementwise add.** Each element reads two BF16 values (4 bytes), writes one (2 bytes), and does a single addition, so $I=1/6$. It does not use Tensor Cores; even against the non-Tensor Core ridge point of $133.8/3.352\approx40$, it is more than two orders of magnitude lower. Its ceiling is $3.352\times10^{12}\times1/6\approx0.56$ TFLOPS, about 0.06% of the Tensor Core peak. That is why elementwise operations such as bias and activation are fused into the epilogue of the preceding GEMM: saving one round trip to memory matters far more than making the addition faster. The [vector add in the CUDA note](cuda.en.md#vector-add) (FP32, 8 bytes read, 4 bytes written, one addition, $I=1/12$) belongs to the same class.
 
 **Decode.** When generating one token, each weight takes part in a single multiply-add (2 FLOP) but costs 2 bytes to read from memory, so $I\approx1$. A 7B model's BF16 weights are about $1.4\times10^{10}$ bytes; reading them once takes at least $[1.4\times10^{10}/(3.352\times10^{12})]\ \mathrm{s}\approx4.18\ \mathrm{ms}$, so a single request tops out at about 239 tokens/s, while the arithmetic itself needs only 0.014 ms. NVIDIA's guide gives an example of the same kind: a fully connected layer at batch size 1 is a matrix-vector product (GEMV) with arithmetic intensity below 1, making it memory-bound in this compute-and-transfer model.
+
+> The kitchen analogy covers one ledger only: how much work each fetched item gets. On a GPU, the items are bytes, the work is floating-point operations, and 295 is the H100's ridge point. What it misses is the scale of decode: every token reads all 14 billion bytes of weights once, as if every plate of smashed cucumber meant carrying out every cucumber in the cold room and whacking each one once.
 
 <!-- widget:step-roofline -->
 
