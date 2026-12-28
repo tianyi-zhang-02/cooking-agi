@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">二手车行：一辆打过蜡的车和一张验车单</title>
+  <desc id="d">左边一辆洗得锃亮、打过蜡的二手车，侧面，车身上有几处闪光。右边一张验车单：外观过、试驾过、刹车不过。验车单下面两条规则：按三项过两项，算合格；刹车必须过，不能买。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The same three judgments, two decision rules. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- the car, side view, freshly waxed -->
+    <path d="M28 190 L28 162 Q30 152 44 150 L94 146 L124 116 Q130 110 140 110 L214 110 Q224 110 230 118 L254 146 L282 152 Q292 154 292 166 L292 190 Z" class="ink" style="fill:#dbe8f3"/>
+    <path d="M136 120 L118 144 L174 144 L174 120 Z" class="ink thin" style="fill:#eef2f6"/>
+    <path d="M184 120 L184 144 L244 144 L224 120 Z" class="ink thin" style="fill:#eef2f6"/>
+    <line x1="179" y1="146" x2="179" y2="186" class="ink thin"/>
+    <rect x="192" y="154" width="14" height="4" rx="2" class="ink thin" style="fill:#c9c3b6"/>
+    <rect x="282" y="158" width="9" height="7" rx="1" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="28" y="160" width="7" height="8" rx="1" class="ink thin" style="fill:#e9b9a0"/>
+    <circle cx="82" cy="192" r="17" class="ink" style="fill:#4a5862"/>
+    <circle cx="82" cy="192" r="6" class="ink thin" style="fill:#e9e3d5"/>
+    <circle cx="240" cy="192" r="17" class="ink" style="fill:#4a5862"/>
+    <circle cx="240" cy="192" r="6" class="ink thin" style="fill:#e9e3d5"/>
+    <path d="M152 92 L152 104 M146 98 L158 98" class="ink thin" style="stroke:#2c6ba6"/>
+    <path d="M262 131 L262 141 M257 136 L267 136" class="ink thin" style="stroke:#2c6ba6"/>
+    <path d="M58 135 L58 145 M53 140 L63 140" class="ink thin" style="stroke:#2c6ba6"/>
+    <line x1="12" y1="209" x2="310" y2="209" class="ink"/>
+    <!-- the inspection sheet on a clipboard -->
+    <rect x="332" y="16" width="206" height="146" rx="6" class="ink" style="fill:#efe6d4"/>
+    <rect x="344" y="30" width="182" height="124" rx="2" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="405" y="9" width="60" height="14" rx="3" class="ink" style="fill:#c9c3b6"/>
+    <line x1="352" y1="92" x2="518" y2="92" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="352" y1="118" x2="518" y2="118" class="ink thin" style="stroke:#c9c3b6"/>
+    <path d="M499 78 L504 84 L514 71" class="ink" style="stroke:#2c6ba6;stroke-width:2.6"/>
+    <path d="M499 104 L504 110 L514 97" class="ink" style="stroke:#2c6ba6;stroke-width:2.6"/>
+    <path d="M500 124 L512 136 M512 124 L500 136" class="ink" style="stroke:#7a4a00;stroke-width:2.6"/>
+    <!-- two rules, the same three judgments -->
+    <rect x="332" y="176" width="206" height="32" rx="6" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="332" y="218" width="206" height="32" rx="6" class="ink thin" style="fill:#cbdcea"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="160" y="240" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">洗过、打过蜡</text>
+  <text x="435" y="56" text-anchor="middle" class="hand" style="font-size:19px">验车单</text>
+  <text x="360" y="84" class="hand" style="font-size:17px">外观</text>
+  <text x="360" y="110" class="hand" style="font-size:17px">试驾</text>
+  <text x="360" y="136" class="hand" style="font-size:17px">刹车</text>
+  <text x="435" y="198" text-anchor="middle" class="hand" style="font-size:18px;fill:#7a4a00">三项过两项：算合格</text>
+  <text x="435" y="240" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">刹车必须过：不能买</text>
+</svg>
