@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">Choosing a phone for your parents: A scores well ahead on the benchmark</title>
+  <desc id="d">On the left, two phones at about the same price, with their benchmark scores below: A's bar is well ahead of B's. On the right, what the parents use a phone for most: photos, video calls with family, and a full day out without charging, each marked as something the benchmark doesn't test.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. One total score, and the three things it was never asked about. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- two phones and their benchmark bars -->
+    <rect x="16" y="14" width="256" height="234" rx="8" class="ink thin" style="fill:#f3efe6"/>
+    <rect x="60" y="28" width="64" height="118" rx="10" class="ink" style="fill:#5e6a73"/><rect x="66" y="36" width="52" height="102" rx="5" class="ink thin" style="fill:#fffdf8"/><rect x="72" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="88" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="104" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="72" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="88" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="104" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="72" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="88" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="104" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="164" y="28" width="64" height="118" rx="10" class="ink" style="fill:#5e6a73"/><rect x="170" y="36" width="52" height="102" rx="5" class="ink thin" style="fill:#fffdf8"/><rect x="176" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="192" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="208" y="48" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="176" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="192" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="208" y="64" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="176" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="192" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/><rect x="208" y="80" width="10" height="10" rx="2" class="ink thin" style="fill:#dbe8f3"/>
+    <rect x="64" y="188" width="150" height="16" rx="4" class="ink thin" style="fill:#cbdcea"/>
+    <rect x="64" y="214" width="118" height="16" rx="4" class="ink thin" style="fill:#e4e0d6"/>
+    <!-- what the parents use it for -->
+    <rect x="288" y="14" width="256" height="234" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="308" y1="120" x2="530" y2="120" class="ink thin" style="stroke:#e4e0d6"/>
+    <line x1="308" y1="172" x2="530" y2="172" class="ink thin" style="stroke:#e4e0d6"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="92" y="164" text-anchor="middle" class="hand" style="font-size:16px">A</text>
+  <text x="196" y="164" text-anchor="middle" class="hand" style="font-size:16px">B</text>
+  <text x="30" y="181" class="hand" style="font-size:13px;fill:#5e6a73">Benchmark</text>
+  <text x="44" y="200" text-anchor="middle" class="hand" style="font-size:15px">A</text>
+  <text x="44" y="226" text-anchor="middle" class="hand" style="font-size:15px">B</text>
+  <text x="416" y="52" text-anchor="middle" class="hand" style="font-size:16px">What they use it for</text>
+    <text x="312" y="104" class="hand" style="font-size:15px">Photos</text>
+  <text x="528" y="104" text-anchor="end" class="hand" style="font-size:13px;fill:#7a4a00">not tested</text>
+  <text x="312" y="156" class="hand" style="font-size:15px">Video calls</text>
+  <text x="528" y="156" text-anchor="end" class="hand" style="font-size:13px;fill:#7a4a00">not tested</text>
+  <text x="312" y="208" class="hand" style="font-size:15px">A day out, no charger</text>
+  <text x="528" y="208" text-anchor="end" class="hand" style="font-size:13px;fill:#7a4a00">not tested</text>
+</svg>
