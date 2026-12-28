@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 304" width="560" height="304" role="img" aria-labelledby="t d">
+  <title id="t">三家小店和十天里的胃口</title>
+  <desc id="d">弄堂口并排三家小店：葱油拌面、小馄饨、生煎，橱窗里各摆着一碗拌面、一碗馄饨和一锅生煎。下面一条胃口条，按比例分成三段：葱油拌面六成、小馄饨三成、生煎一成；八成处有一条虚线，落在小馄饨那一段里。再下面两个括号：天天吃最想吃的，只剩拌面；只挑前两样，或凑够八成，都剩拌面和馄饨，按 2/3 对 1/3 抽。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The appetite bar is to scale; each shop wears its part's colour. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- three shops on one lane -->
+    <rect x="58" y="6" width="116" height="26" rx="3" class="ink" style="fill:#fffdf8"/>
+    <rect x="40" y="50" width="152" height="100" class="ink" style="fill:#fffdf8"/>
+    <path d="M40 32 L192 32 L192 50 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 Z" class="ink" style="fill:#cbdcea"/>
+    <rect x="54" y="64" width="124" height="66" rx="3" class="ink thin" style="fill:#f3efe6"/>
+    <line x1="54" y1="130" x2="178" y2="130" class="ink"/>
+    <path d="M92.0 99 q6 -7 12 0 t12 0 t12 0 t12 0" class="ink thin"/>
+    <path d="M92.0 94 q6 -7 12 0 t12 0 t12 0 t12 0" class="ink thin"/>
+    <line x1="102.0" y1="92" x2="105.0" y2="90" class="ink" style="stroke-width:2.6"/>
+    <line x1="113.0" y1="89" x2="116.0" y2="87" class="ink" style="stroke-width:2.6"/>
+    <line x1="125.0" y1="93" x2="128.0" y2="91" class="ink" style="stroke-width:2.6"/>
+    <line x1="133.0" y1="90" x2="136.0" y2="88" class="ink" style="stroke-width:2.6"/>
+    <path d="M86.0 100 Q88.0 122 116.0 122 Q144.0 122 146.0 100 Z" class="ink" style="fill:#fffdf8"/>
+    <rect x="106.0" y="121" width="20" height="5" rx="2" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="118.0" y1="96" x2="162.0" y2="70" class="ink"/>
+    <line x1="124.0" y1="98" x2="166.0" y2="76" class="ink"/>
+    <rect x="227" y="6" width="116" height="26" rx="3" class="ink" style="fill:#fffdf8"/>
+    <rect x="209" y="50" width="152" height="100" class="ink" style="fill:#fffdf8"/>
+    <path d="M209 32 L361 32 L361 50 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 Z" class="ink" style="fill:#f2dcae"/>
+    <rect x="223" y="64" width="124" height="66" rx="3" class="ink thin" style="fill:#f3efe6"/>
+    <line x1="223" y1="130" x2="347" y2="130" class="ink"/>
+    <path d="M255.0 100 Q257.0 122 285.0 122 Q313.0 122 315.0 100 Z" class="ink" style="fill:#fffdf8"/>
+    <rect x="275.0" y="121" width="20" height="5" rx="2" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M257.0 100 Q285.0 106 313.0 100" class="ink thin" style="stroke:#a99f8a"/>
+    <path d="M260.0 98.0 q2.0 -7.0 7.0 -6.0 q6.0 -3.0 8.0 3.0 q2.0 5.0 -4.0 6.0 q-6.0 2.0 -11.0 -3.0 z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M271.9 94.0 q2.3 -8.0 8.0 -6.9 q6.9 -3.4 9.2 3.4 q2.3 5.8 -4.6 6.9 q-6.9 2.3 -12.6 -3.4 z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M287.4 97.0 q1.9 -6.6 6.6 -5.7 q5.7 -2.8 7.6 2.8 q1.9 4.8 -3.8 5.7 q-5.7 1.9 -10.4 -2.8 z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M298.1 93.0 q1.7 -6.0 6.0 -5.1 q5.1 -2.5 6.8 2.5 q1.7 4.2 -3.4 5.1 q-5.1 1.7 -9.3 -2.5 z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M281.4 100.0 q1.6 -5.6 5.6 -4.8 q4.8 -2.4 6.4 2.4 q1.6 4.0 -3.2 4.8 q-4.8 1.6 -8.8 -2.4 z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M307.0 99 q10 -2 14 -10 l14 -16" class="ink"/>
+    <ellipse cx="310.0" cy="98" rx="7" ry="3.5" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="396" y="6" width="116" height="26" rx="3" class="ink" style="fill:#fffdf8"/>
+    <rect x="378" y="50" width="152" height="100" class="ink" style="fill:#fffdf8"/>
+    <path d="M378 32 L530 32 L530 50 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 a9.50 7.31 0 0 1 -19.00 0 Z" class="ink" style="fill:#e4e0d6"/>
+    <rect x="392" y="64" width="124" height="66" rx="3" class="ink thin" style="fill:#f3efe6"/>
+    <line x1="392" y1="130" x2="516" y2="130" class="ink"/>
+    <path d="M414.0 106 L418.0 120 L490.0 120 L494.0 106 Z" class="ink" style="fill:#e9e3d5"/>
+    <line x1="494.0" y1="110" x2="512.0" y2="104" class="ink" style="stroke-width:3.4"/>
+    <path d="M419.0 106 Q418.5 95 426.0 95 Q433.5 95 433.0 106 Z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M423.5 97.6 q2.2 -3.2 5 -0.6" class="ink thin"/>
+    <path d="M433.0 106 Q432.5 95 440.0 95 Q447.5 95 447.0 106 Z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M437.5 97.6 q2.2 -3.2 5 -0.6" class="ink thin"/>
+    <path d="M447.0 106 Q446.5 95 454.0 95 Q461.5 95 461.0 106 Z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M451.5 97.6 q2.2 -3.2 5 -0.6" class="ink thin"/>
+    <path d="M461.0 106 Q460.5 95 468.0 95 Q475.5 95 475.0 106 Z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M465.5 97.6 q2.2 -3.2 5 -0.6" class="ink thin"/>
+    <path d="M475.0 106 Q474.5 95 482.0 95 Q489.5 95 489.0 106 Z" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M479.5 97.6 q2.2 -3.2 5 -0.6" class="ink thin"/>
+    <line x1="12" y1="150" x2="548" y2="150" class="ink"/>
+    <!-- the appetite bar, to scale, with the 80% line -->
+    <rect x="40.0" y="192" width="294.0" height="28" class="ink thin" style="fill:#cbdcea"/>
+    <rect x="334.0" y="192" width="147.0" height="28" class="ink thin" style="fill:#f2dcae"/>
+    <rect x="481.0" y="192" width="49.0" height="28" class="ink thin" style="fill:#e4e0d6"/>
+    <line x1="432.0" y1="170" x2="432.0" y2="226" class="ink" style="stroke:#1f4f7d;stroke-dasharray:5 4"/>
+    <!-- what each rule keeps -->
+    <path d="M40 231 L40 238 L334.0 238 L334.0 231" class="ink thin"/>
+    <path d="M40 271 L40 278 L481.0 278 L481.0 271" class="ink thin"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="116.0" y="25" text-anchor="middle" class="hand" style="font-size:18px">葱油拌面</text>
+  <text x="285.0" y="25" text-anchor="middle" class="hand" style="font-size:18px">小馄饨</text>
+  <text x="454.0" y="25" text-anchor="middle" class="hand" style="font-size:18px">生煎</text>
+  <text x="432.0" y="165" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">八成</text>
+  <text x="46.0" y="185" class="hand" style="font-size:17px">葱油拌面</text>
+  <text x="340.0" y="185" class="hand" style="font-size:17px">小馄饨</text>
+  <text x="487.0" y="185" class="hand" style="font-size:17px;fill:#5e6a73">生煎</text>
+  <text x="187.0" y="212" text-anchor="middle" class="hand" style="font-size:19px;fill:#1f4f7d;font-weight:600">六成</text>
+  <text x="383.0" y="212" text-anchor="middle" class="hand" style="font-size:19px;fill:#7a4a00">三成</text>
+  <text x="505.5" y="212" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">一成</text>
+  <text x="40" y="259" class="hand" style="font-size:17px">天天吃最想吃的：只剩拌面</text>
+  <text x="40" y="299" class="hand" style="font-size:17px">只挑前两样，或凑够八成：拌面 2/3，馄饨 1/3</text>
+</svg>
