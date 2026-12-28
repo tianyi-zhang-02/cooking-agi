@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">Splitting the bill after a reunion dinner: four receipts, one total</title>
+  <desc id="d">On the left, four receipts on the table: dinner 862, karaoke 288, late snack 136, and a fourth, bubble tea 64, half under a plate. On the right, three ways to spend extra effort: one, add it up once in your head and say a number; two, all eight add it up and take the most common number: five say 1,286 and three say 1,350; three, go through it again yourself, which can catch a slip or add one.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. 862 + 288 + 136 + 64 = 1350; missing the 64 under the plate gives 1286. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <!-- the table, four receipts, a plate over half of the last one -->
+    <rect x="16" y="18" width="270" height="226" rx="14" class="ink" style="fill:#efe6d4"/>
+    <g transform="rotate(-6 76.0 85.0)"><path d="M40 50 L112 50 L112 120 L106 124 L100 120 L94 124 L88 120 L82 124 L76 120 L70 124 L64 120 L58 124 L52 120 L46 124 L40 120 L40 120 Z" class="ink" style="fill:#fffdf8"/><line x1="50" y1="99" x2="100" y2="99" class="ink thin" style="stroke:#c9c3b6"/><line x1="50" y1="107" x2="90" y2="107" class="ink thin" style="stroke:#c9c3b6"/></g>
+    <g transform="rotate(4 164.0 75.0)"><path d="M128 40 L200 40 L200 110 L194 114 L188 110 L182 114 L176 110 L170 114 L164 110 L158 114 L152 110 L146 114 L140 110 L134 114 L128 110 L128 110 Z" class="ink" style="fill:#fffdf8"/><line x1="138" y1="89" x2="188" y2="89" class="ink thin" style="stroke:#c9c3b6"/><line x1="138" y1="97" x2="178" y2="97" class="ink thin" style="stroke:#c9c3b6"/></g>
+    <g transform="rotate(3 96.0 167.0)"><path d="M60 132 L132 132 L132 202 L126 206 L120 202 L114 206 L108 202 L102 206 L96 202 L90 206 L84 202 L78 206 L72 202 L66 206 L60 202 L60 202 Z" class="ink" style="fill:#fffdf8"/><line x1="70" y1="181" x2="120" y2="181" class="ink thin" style="stroke:#c9c3b6"/><line x1="70" y1="189" x2="110" y2="189" class="ink thin" style="stroke:#c9c3b6"/></g>
+    <g transform="rotate(-5 206.0 185.0)"><path d="M170 150 L242 150 L242 220 L236 224 L230 220 L224 224 L218 220 L212 224 L206 220 L200 224 L194 220 L188 224 L182 220 L176 224 L170 220 L170 220 Z" class="ink" style="fill:#fffdf8"/><line x1="180" y1="199" x2="230" y2="199" class="ink thin" style="stroke:#c9c3b6"/><line x1="180" y1="207" x2="220" y2="207" class="ink thin" style="stroke:#c9c3b6"/></g>
+  </g>
+  <g transform="rotate(-6 76.0 85.0)"><text x="76.0" y="70" text-anchor="middle" class="hand" style="font-size:14px">Dinner</text><text x="76.0" y="88" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">862</text></g>
+  <g transform="rotate(4 164.0 75.0)"><text x="164.0" y="60" text-anchor="middle" class="hand" style="font-size:14px">Karaoke</text><text x="164.0" y="78" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">288</text></g>
+  <g transform="rotate(3 96.0 167.0)"><text x="96.0" y="152" text-anchor="middle" class="hand" style="font-size:14px">Snack</text><text x="96.0" y="170" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">136</text></g>
+  <g transform="rotate(-5 206.0 185.0)"><text x="194" y="170" text-anchor="middle" class="hand" style="font-size:14px">Tea</text><text x="194" y="188" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">64</text></g>
+  <g filter="url(#wobble)">
+    <ellipse cx="248" cy="192" rx="40" ry="34" class="ink" style="fill:#fffdf8"/>
+    <ellipse cx="248" cy="192" rx="26" ry="21" class="ink thin" style="stroke:#c9c3b6"/>
+    <!-- three ways to spend extra effort -->
+    <rect x="302" y="18" width="242" height="54" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="302" y="82" width="242" height="88" rx="8" class="ink thin" style="fill:#fffdf8"/>
+    <circle cx="410" cy="126" r="5" class="ink thin" style="fill:#f2dcae"/><circle cx="425" cy="126" r="5" class="ink thin" style="fill:#f2dcae"/><circle cx="440" cy="126" r="5" class="ink thin" style="fill:#f2dcae"/><circle cx="455" cy="126" r="5" class="ink thin" style="fill:#f2dcae"/><circle cx="470" cy="126" r="5" class="ink thin" style="fill:#f2dcae"/>
+    <circle cx="410" cy="152" r="5" class="ink thin" style="fill:#cbdcea"/><circle cx="425" cy="152" r="5" class="ink thin" style="fill:#cbdcea"/><circle cx="440" cy="152" r="5" class="ink thin" style="fill:#cbdcea"/>
+    <rect x="302" y="180" width="242" height="64" rx="8" class="ink thin" style="fill:#fffdf8"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="316" y="40" class="hand" style="font-size:15px">① Add it once</text>
+  <text x="338" y="62" class="hand" style="font-size:14px;fill:#5e6a73">Say one number</text>
+  <text x="316" y="104" class="hand" style="font-size:15px">② All eight add it, most common wins</text>
+  <text x="338" y="132" class="hand" style="font-size:16px;fill:#7a4a00">1,286</text>
+  <text x="338" y="158" class="hand" style="font-size:16px;fill:#1f4f7d">1,350</text>
+  <text x="316" y="204" class="hand" style="font-size:15px">③ Go through it again</text>
+  <text x="338" y="230" class="hand" style="font-size:14px;fill:#5e6a73">Catches slips, or adds one</text>
+</svg>
