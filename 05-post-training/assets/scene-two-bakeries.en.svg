@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">Two bakeries: the neighbours' scores don't match, but they agree on which is better</title>
+  <desc id="d">On the left, two neighbours score the east and west bakeries out of 10: the neighbour upstairs gives 8 and 7, the neighbour next door 6 and 4, and the two sets of scores can't be compared. On the right, asked which bakery is better, both pick the east one.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Scores on different rulers vs one shared comparison. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="274" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="308" y="20" width="232" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="164" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="170" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="176" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="182" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="163" y="58" width="26" height="7" rx="1" class="ink thin"/><rect x="165" y="65" width="22" height="15" class="ink thin" style="fill:#f3efe6"/><rect x="172" y="70" width="8" height="10" class="ink thin"/><rect x="232" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="238" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="244" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="250" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="231" y="58" width="26" height="7" rx="1" class="ink thin"/><rect x="233" y="65" width="22" height="15" class="ink thin" style="fill:#f3efe6"/><rect x="240" y="70" width="8" height="10" class="ink thin"/><rect x="424" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="430" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="436" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="442" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="423" y="58" width="26" height="7" rx="1" class="ink thin"/><rect x="425" y="65" width="22" height="15" class="ink thin" style="fill:#f3efe6"/><rect x="432" y="70" width="8" height="10" class="ink thin"/><rect x="488" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="494" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="500" y="58" width="6" height="7" style="fill:#fffdf8"/><rect x="506" y="58" width="6" height="7" style="fill:#cbdcea"/><rect x="487" y="58" width="26" height="7" rx="1" class="ink thin"/><rect x="489" y="65" width="22" height="15" class="ink thin" style="fill:#f3efe6"/><rect x="496" y="70" width="8" height="10" class="ink thin"/>
+    <line x1="36" y1="106" x2="278" y2="106" class="ink thin" style="stroke:#c9c3b6"/>
+    <line x1="324" y1="106" x2="524" y2="106" class="ink thin" style="stroke:#c9c3b6"/>
+    <rect x="151" y="113" width="50" height="38" rx="6" class="ink thin" style="fill:#f3efe6"/><rect x="219" y="113" width="50" height="38" rx="6" class="ink thin" style="fill:#f3efe6"/><rect x="151" y="163" width="50" height="38" rx="6" class="ink thin" style="fill:#f3efe6"/><rect x="219" y="163" width="50" height="38" rx="6" class="ink thin" style="fill:#f3efe6"/>
+    <rect x="404" y="113" width="64" height="38" rx="19" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><rect x="404" y="163" width="64" height="38" rx="19" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="157" y="44" text-anchor="middle" class="hand" style="font-size:16px">Each gives a score</text>
+  <text x="176" y="98" text-anchor="middle" class="hand" style="font-size:15px">East</text>
+  <text x="244" y="98" text-anchor="middle" class="hand" style="font-size:15px">West</text>
+  <text x="436" y="98" text-anchor="middle" class="hand" style="font-size:15px">East</text>
+  <text x="500" y="98" text-anchor="middle" class="hand" style="font-size:15px">West</text>
+  <text x="40" y="138" class="hand" style="font-size:15px">Upstairs</text><text x="40" y="188" class="hand" style="font-size:15px">Next door</text>
+  <text x="176" y="140" text-anchor="middle" class="hand" style="font-size:22px">8</text><text x="244" y="140" text-anchor="middle" class="hand" style="font-size:22px">7</text><text x="176" y="190" text-anchor="middle" class="hand" style="font-size:22px">6</text><text x="244" y="190" text-anchor="middle" class="hand" style="font-size:22px">4</text>
+  <text x="157" y="232" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">The scores don't line up</text>
+  <text x="424" y="44" text-anchor="middle" class="hand" style="font-size:16px">Ask: which is better?</text>
+  <text x="326" y="138" class="hand" style="font-size:15px">Upstairs</text><text x="326" y="188" class="hand" style="font-size:15px">Next door</text>
+  <text x="436" y="138" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">East</text><text x="436" y="188" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">East</text>
+  <text x="424" y="232" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">Both pick East</text>
+</svg>
