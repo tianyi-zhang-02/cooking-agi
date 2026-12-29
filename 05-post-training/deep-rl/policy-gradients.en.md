@@ -4,6 +4,12 @@
 
 > Reading time: ~9–12 min · Last reviewed: 2026-11
 
+On Sundays you go fishing by the river, at one of two usual spots: under the willow or by the bridge. You go to each about equally often, and a usual trip brings in about 2 fish. Last week you spent an afternoon under the willow and caught 1; this week you tried the bridge and caught 3. **You did catch a fish under the willow. Should you keep going there as often?**
+
+![On the left, two fishing spots by the river: 1 fish under the willow, 3 by the bridge. On the right, each catch compared with a usual trip of 2: the willow's bar is below the dashed line and says go less; the bridge's bar is above it and says go more](../assets/scene-fishing-spots.en.svg)
+
+Catching a fish doesn't mean a spot deserves more visits. Compare with a usual trip: 1 fish under the willow is below usual, so go there a little less; 3 fish by the bridge is above usual, so go there a little more. You don't need to know why the fish gather by the bridge. Policy gradient methods do exactly this.
+
 Q-learning estimates which action is valuable and then takes an argmax. Another route changes action probabilities directly: if an outcome is better than expected, make the sampled behavior more likely. But the environment may not be differentiable. Where does the gradient come from?
 
 ## Differentiate trajectory probability, not the environment
@@ -57,6 +63,8 @@ $$
 <!-- path:result -->
 
 Gradient ascent lowers the first logit and raises the second. Reward 1 is positive, but it is below the mean of 2. Positive raw reward does not mean an action's probability should always increase.
+
+> The fishing analogy covers one thing: whether to go more often depends on beating a usual trip, not on catching anything at all. 1 fish under the willow, 3 by the bridge, and 2 on a usual trip are the calculation above. It leaves out three things. One trip to each spot is mostly luck; real training averages over many trajectories. The “usual” has to be estimated too: that is the baseline, and it can't be fitted to the very trip it scores, for the reason given in the previous section. And how much each action changes is also scaled by the probability of choosing it.
 
 ## Why the mean return need not minimize variance {#variance-optimal-baseline}
 
