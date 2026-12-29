@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">礼拜天去河边钓鱼：柳树下钓到 1 条，桥洞边钓到 3 条，平常一趟 2 条</title>
+  <desc id="d">左边是一条河，两个钓位：柳树下和桥洞边。柳树下钓到 1 条，桥洞边钓到 3 条。右边把两趟画成两根柱子，虚线是平常一趟 2 条。柳树下虽然也钓到了鱼，但低于平常，下回少去一点；桥洞边高于平常，下回多去一点。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Two spots, rewards 1 and 3, compared with the usual 2. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="282" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="21" y="150" width="280" height="46" style="fill:#dbe8f3"/><line x1="21" y1="150" x2="301" y2="150" class="ink thin" style="stroke:#2c6ba6"/><path d="M40 166 q6 -4 12 0 t12 0" class="ink thin" style="stroke:#2c6ba6"/><path d="M150 182 q6 -4 12 0 t12 0" class="ink thin" style="stroke:#2c6ba6"/><path d="M58 188 q6 -4 12 0 t12 0" class="ink thin" style="stroke:#2c6ba6"/><path d="M196 170 q6 -4 12 0 t12 0" class="ink thin" style="stroke:#2c6ba6"/><path d="M262 186 q6 -4 12 0 t12 0" class="ink thin" style="stroke:#2c6ba6"/><path d="M120 172 q6 -4 12 0 t12 0" class="ink thin" style="stroke:#2c6ba6"/>
+    <path d="M82 150 q-6 -26 -2 -54" class="ink" style="stroke-width:3"/><path d="M80 96 Q58 64 36 92" class="ink thin"/><path d="M60 79 q-3 17 -2 34" class="ink thin" style="stroke:#5e6a73"/><path d="M49 81 q-3 23 -2 46" class="ink thin" style="stroke:#5e6a73"/><path d="M40 88 q-3 26 -2 52" class="ink thin" style="stroke:#5e6a73"/><path d="M80 96 Q104 62 124 90" class="ink thin"/><path d="M101 78 q3 20 2 40" class="ink thin" style="stroke:#5e6a73"/><path d="M112 79 q3 15 2 30" class="ink thin" style="stroke:#5e6a73"/><path d="M121 86 q3 22 2 44" class="ink thin" style="stroke:#5e6a73"/><path d="M80 102 Q70 80 54 84" class="ink thin"/><path d="M66 85 q-3 25 -2 50" class="ink thin" style="stroke:#5e6a73"/><path d="M56 84 q-3 19 -2 38" class="ink thin" style="stroke:#5e6a73"/><path d="M80 100 Q92 78 106 80" class="ink thin"/><path d="M95 82 q3 23 2 46" class="ink thin" style="stroke:#5e6a73"/><path d="M105 80 q3 26 2 52" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M164 132 Q230 98 296 132 L296 150 L276 150 Q230 104 184 150 L164 150 Z" class="ink" style="fill:#e4e0d6"/><path d="M172 128 Q230 96 288 128" class="ink thin" style="stroke:#c9c3b6"/>
+    <ellipse cx="118" cy="170" rx="10" ry="3" class="ink thin" style="stroke:#2c6ba6"/><line x1="118" y1="156" x2="118" y2="164" class="ink thin"/><circle cx="118" cy="166" r="4" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00"/>
+    <ellipse cx="252" cy="176" rx="10" ry="3" class="ink thin" style="stroke:#2c6ba6"/><line x1="252" y1="162" x2="252" y2="170" class="ink thin"/><circle cx="252" cy="172" r="4" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00"/>
+    <path d="M68 236 q10 -7 20 0 q-10 7 -20 0 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><path d="M88 236 l7 -5 l0 10 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/>
+    <path d="M192 236 q10 -7 20 0 q-10 7 -20 0 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><path d="M212 236 l7 -5 l0 10 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><path d="M222 236 q10 -7 20 0 q-10 7 -20 0 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><path d="M242 236 l7 -5 l0 10 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><path d="M252 236 q10 -7 20 0 q-10 7 -20 0 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><path d="M272 236 l7 -5 l0 10 z" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/>
+    <rect x="316" y="20" width="224" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="336" y1="196" x2="522" y2="196" class="ink thin"/><rect x="352" y="162" width="44" height="34" rx="3" class="ink thin" style="fill:#e4e0d6"/><rect x="448" y="94" width="44" height="102" rx="3" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><line x1="336" y1="128" x2="522" y2="128" class="ink thin" style="stroke:#7a4a00;stroke-dasharray:6 5"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="161" y="46" text-anchor="middle" class="hand" style="font-size:18px">礼拜天，河边两个钓位</text>
+  <text x="78" y="218" text-anchor="middle" class="hand" style="font-size:16px">柳树下</text>
+  <text x="232" y="218" text-anchor="middle" class="hand" style="font-size:16px">桥洞边</text>
+  <text x="428" y="46" text-anchor="middle" class="hand" style="font-size:18px">跟平常比</text>
+  <text x="374" y="154" text-anchor="middle" class="hand" style="font-size:16px">1 条</text>
+  <text x="470" y="86" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">3 条</text>
+  <text x="336" y="121" class="hand" style="font-size:16px;fill:#7a4a00">平常一趟 2 条</text>
+  <text x="374" y="216" text-anchor="middle" class="hand" style="font-size:16px">柳树下</text>
+  <text x="470" y="216" text-anchor="middle" class="hand" style="font-size:16px">桥洞边</text>
+  <text x="374" y="238" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">少去一点</text>
+  <text x="470" y="238" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d;font-weight:600">多去一点</text>
+</svg>
