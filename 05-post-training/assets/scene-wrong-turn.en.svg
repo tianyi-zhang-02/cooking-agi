@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">A wrong turn on the drive to work: 20 minutes to go before it, a 3-minute loop, 21 minutes to go after, so the turn cost 4 minutes</title>
+  <desc id="d">On the left, the route from home to work. At one junction the navigation says 20 minutes to go; a wrong turn loops for 3 minutes back to the main road, where it says 21 minutes to go. The rest of the way is green lights. On the right, that turn worked out: 3 minutes driven, plus 21 to go, minus the 20 that were to go before, is 4 minutes lost. The whole trip is still 10 minutes early.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The navigation's "minutes to go" plays the Critic: 3 + 21 - 20 = 4. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="316" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="66" y1="168" x2="288" y2="168" class="ink" style="stroke:#c9c3b6;stroke-width:9"/><line x1="66" y1="168" x2="220" y2="168" class="ink" style="stroke:#2c6ba6;stroke-width:3"/><path d="M220 168 L220 106 Q220 96 210 96 L130 96 Q120 96 120 106 L120 160" class="ink" style="stroke:#7a4a00;stroke-width:2.4;stroke-dasharray:7 5"/><path d="M114 146 L120 154 L126 146" class="ink" style="stroke:#7a4a00;stroke-width:2.4"/><path d="M214 130 L220 122 L226 130" class="ink" style="stroke:#7a4a00;stroke-width:2.4"/><line x1="220" y1="168" x2="288" y2="168" class="ink" style="stroke:#2c6ba6;stroke-width:3"/><circle cx="220" cy="168" r="4.5" class="ink thin" style="fill:#fffdf8"/><circle cx="120" cy="168" r="4.5" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M40 166 L40 148 L52 136 L64 148 L64 166 Z" class="ink thin" style="fill:#f3efe6"/><rect x="48" y="154" width="8" height="12" class="ink thin"/>
+    <rect x="291" y="112" width="26" height="54" class="ink thin" style="fill:#f3efe6"/><rect x="295" y="118" width="4" height="5" style="fill:#cbdcea"/><rect x="303" y="118" width="4" height="5" style="fill:#cbdcea"/><rect x="311" y="118" width="4" height="5" style="fill:#cbdcea"/><rect x="295" y="128" width="4" height="5" style="fill:#cbdcea"/><rect x="303" y="128" width="4" height="5" style="fill:#cbdcea"/><rect x="311" y="128" width="4" height="5" style="fill:#cbdcea"/><rect x="295" y="138" width="4" height="5" style="fill:#cbdcea"/><rect x="303" y="138" width="4" height="5" style="fill:#cbdcea"/><rect x="311" y="138" width="4" height="5" style="fill:#cbdcea"/><rect x="295" y="148" width="4" height="5" style="fill:#cbdcea"/><rect x="303" y="148" width="4" height="5" style="fill:#cbdcea"/><rect x="311" y="148" width="4" height="5" style="fill:#cbdcea"/>
+    <line x1="220" y1="174" x2="220" y2="186" class="ink thin"/><rect x="173" y="186" width="94" height="26" rx="6" class="ink thin" style="fill:#dbe8f3;stroke:#1f4f7d"/>
+    <line x1="120" y1="174" x2="120" y2="186" class="ink thin"/><rect x="73" y="186" width="94" height="26" rx="6" class="ink thin" style="fill:#dbe8f3;stroke:#1f4f7d"/>
+    <rect x="350" y="20" width="190" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="366" y1="158" x2="524" y2="158" class="ink thin"/>
+    <rect x="366" y="168" width="158" height="32" rx="6" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="178" y="46" text-anchor="middle" class="hand" style="font-size:16px">The drive to work</text>
+  <text x="52" y="128" text-anchor="middle" class="hand" style="font-size:14px">Home</text>
+  <text x="304" y="104" text-anchor="middle" class="hand" style="font-size:14px">Work</text>
+  <text x="170" y="86" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">Wrong turn: a 3-min loop</text>
+  <text x="220" y="204" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d">20 min to go</text>
+  <text x="120" y="204" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d">21 min to go</text>
+  <text x="258" y="156" text-anchor="middle" class="hand" style="font-size:14px;fill:#2c6ba6">Green lights</text>
+  <text x="445" y="46" text-anchor="middle" class="hand" style="font-size:16px">That turn, worked out</text>
+  <text x="400" y="84" text-anchor="end" class="hand" style="font-size:19px">3</text><text x="410" y="84" class="hand" style="font-size:15px">min driven</text><text x="400" y="114" text-anchor="end" class="hand" style="font-size:19px">+ 21</text><text x="410" y="114" class="hand" style="font-size:15px">to go, after</text><text x="400" y="144" text-anchor="end" class="hand" style="font-size:19px">− 20</text><text x="410" y="144" class="hand" style="font-size:15px">to go, before</text>
+  <text x="400" y="190" text-anchor="end" class="hand" style="font-size:19px;fill:#7a4a00;font-weight:600">= 4</text>
+  <text x="410" y="190" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">min lost</text>
+  <text x="445" y="232" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Whole trip: 10 min early</text>
+</svg>

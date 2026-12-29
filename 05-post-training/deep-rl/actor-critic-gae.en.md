@@ -4,7 +4,13 @@
 
 > Reading time: ~10–12 min · Last reviewed: 2026-10
 
-A high-scoring trajectory does not make every action in it good. Actor–Critic asks: **at that state, how much more expected return does this action offer than following the existing policy's action choice?** The Actor chooses actions; the Critic estimates value. Here we use a state-value Critic with a stochastic policy. TD3 and SAC later use Q Critics instead.
+You drive to work in the morning, and the navigation app keeps announcing how many minutes are left. Today you arrive 10 minutes earlier than usual. But halfway there you took a wrong turn at a junction, drove around a loop, and came back out just before that same junction. **You arrived 10 minutes early. Was every move along the way a good one?**
+
+![On the left, the drive from home to work: a wrong turn at a junction leads around a 3-minute loop back to just before it; before the turn the navigation said 20 minutes to go, after the loop 21, then green lights the rest of the way. On the right, that turn worked out: 3 minutes driven plus 21 to go, minus the 20 before, is 4 minutes lost; the whole trip was still 10 minutes early](../assets/scene-wrong-turn.en.svg)
+
+Arriving early was thanks to green lights on the second half of the drive; it doesn't mean every turn was right. To judge one move, compare what the navigation said before and after it. Before the turn it said 20 minutes to go. After 3 minutes on the loop, back before the junction, it said 21 minutes to go. The 3 minutes driven plus the 21 still to go come to 4 more than the 20 it expected before the turn (3 + 21 − 20). The navigation estimates how long the rest of the trip usually takes from here, so comparing its estimates before and after a move tells you what that move cost, without waiting to add everything up at the office.
+
+Reinforcement learning works the same way. A high-scoring trajectory does not make every action in it good. Actor–Critic asks: **at that state, how much more expected return does this action offer than following the existing policy's action choice?** The Actor chooses actions; the Critic estimates value. Here we use a state-value Critic with a stochastic policy. TD3 and SAC later use Q Critics instead.
 
 ## What each network receives
 
@@ -42,6 +48,8 @@ $$
 $$
 
 At $\lambda=0$, only one step contributes. At $\lambda=1$, a complete terminated trajectory telescopes to $G_t-V(s_t)$. A truncated rollout retains its bootstrap tail and is not full MC. Intermediate values trade value-estimation error against sampling noise; no $\lambda$ is universally best.
+
+> The driving analogy covers one thing: to judge a single step, subtract the estimate before it from the estimate after it. The navigation's minutes to go correspond to the Critic's V, the 3 minutes on the loop to this step's reward, and 3 + 21 − 20 to the TD residual: counting time as negative reward with no discount (γ = 1), δ = −3 + (−21) − (−20) = −4. It leaves out two things. The navigation's estimate comes ready-made, but the Critic is learned during training and can be wrong, and its errors pass straight into the advantage; the section on how Critic error reaches the Actor covers this. And GAE doesn't stop at one step: it adds later δ values discounted by γλ, which is how the 1.9216 worked out below arises.
 
 ## Why GAE has these weights
 
