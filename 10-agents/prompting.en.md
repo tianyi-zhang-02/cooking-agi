@@ -4,7 +4,13 @@
 
 > Last reviewed: 2026-10
 
-Suppose an application extracts dates and locations from event notices. “Organize this for me” may produce readable prose when the application needs fixed fields. A missing year may be filled in plausibly. The first problem is an incomplete task definition, not writing ability.
+Before leaving work, you ask your next-door neighbor to pick up a few things at the market, in a single text: “Pick up some groceries for me?” They come back with a bag of greens and potatoes and a box of eggs. But tonight you wanted to make cold tofu with spring onions, and all you needed were two spring onions and one block of soft tofu. **Nothing is wrong with what they bought. So why doesn't it match what you wanted?**
+
+![On the left, just one line, “pick up some groceries for me?”, and the bag that came back: greens, potatoes and eggs, fine food but not what you wanted. On the right, the message spelled out: two spring onions, one block of soft tofu, and if there's no soft tofu, none at all, no swaps; the bag holds exactly the spring onions and the soft tofu](assets/scene-grocery-errand.en.svg)
+
+Your neighbor did nothing wrong; the message didn't say enough. “Two spring onions, one block of soft tofu; if there's no soft tofu, get none, no swaps” would have brought back the right things. What, how many, and what to do if there's none: those three details help more than any amount of polite phrasing. If it's hard to describe which tofu you mean, send a photo.
+
+Writing a prompt works the same way. Suppose an application extracts dates and locations from event notices. “Organize this for me” may produce readable prose when the application needs fixed fields. A missing year may be filled in plausibly. The first problem is an incomplete task definition, not writing ability.
 
 ## 1. Define the contract before making the prompt longer
 
@@ -28,6 +34,8 @@ An expected output is:
 ```
 
 The event field summarizes; the other fields extract wording. If every field must be copied verbatim, specify that requirement. **Correctness depends on what the task actually asks.** Valid JSON does not establish factual support: check format and facts separately.
+
+> The errand analogy covers one thing: a wrong result often comes from an incompletely stated task, not from a lack of skill. “Pick up some groceries” corresponds to “Organize this for me” at the top, the shopping list to the fields to extract, and “if there's none, get none, no swaps” to using null for missing fields and not inferring a year; sending a photo is the few-shot demonstration of the next section. It leaves out two things. You can tell at a glance whether the bag holds the right things, but a model's output can be valid JSON with an invented field, so, as above, check format and facts separately. And whether a prompt change really helps can't be judged from one or two outputs; run a small experiment, as in section 4.
 
 ## 2. Few-shot demonstrations are not fine-tuning
 
