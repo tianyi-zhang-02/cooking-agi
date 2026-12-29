@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">A laundromat: each machine takes 3 minutes to load and 30 to wash; with 11 loaded in turn, the attendant is never idle</title>
+  <desc id="d">On the left, one washing machine: loading it takes the attendant 3 minutes, then it washes on its own for 30 minutes, and the attendant can't help with that part. On the right, 11 machines loaded in turn: each row is one machine, taking 3 minutes of the attendant's time in each 33-minute round. Those 3-minute slots follow one another, so the attendant's row at the bottom is busy from start to finish.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. One attendant stays busy only with enough machines running: 33 / 3 = 11. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="216" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="96" y="62" width="64" height="80" rx="5" class="ink thin" style="fill:#f3efe6"/><line x1="96" y1="78" x2="160" y2="78" class="ink thin"/><line x1="140" y1="70" x2="152" y2="70" class="ink thin"/><circle cx="128" cy="110" r="20" class="ink thin" style="fill:#dbe8f3"/><path d="M111 114 Q119.5 108 128 114 T145 114" class="ink thin" style="stroke:#2c6ba6"/>
+    <rect x="38" y="176" width="16.8" height="14" rx="2" style="fill:#2c6ba6"/><rect x="54.8" y="176" width="168.0" height="14" rx="2" style="fill:#e4e0d6"/><rect x="38" y="176" width="184.8" height="14" rx="2" class="ink thin"/>
+    <rect x="250" y="20" width="290" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="296" y="64" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="296" y="64" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="74" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="314" y="74" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="84" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="332" y="84" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="94" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="350" y="94" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="104" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="368" y="104" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="114" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="386" y="114" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="124" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="404" y="124" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="134" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="422" y="134" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="144" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="440" y="144" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="154" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="458" y="154" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="164" width="198" height="7" rx="1.5" style="fill:#e4e0d6"/><rect x="476" y="164" width="18" height="7" rx="1.5" style="fill:#2c6ba6"/><rect x="296" y="182" width="198" height="22" rx="4" style="fill:#2c6ba6;stroke:#1f4f7d;stroke-width:1.4"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="128" y="46" text-anchor="middle" class="hand" style="font-size:16px">One machine</text>
+  <text x="38" y="168" class="hand" style="font-size:13px;fill:#1f4f7d">Load: 3 min</text>
+  <text x="138.8" y="206" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">Wash: 30 min</text>
+  <text x="128" y="232" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">For 30 min, it needs no one</text>
+  <text x="395" y="46" text-anchor="middle" class="hand" style="font-size:16px">11 machines, in turn</text>
+  <text x="395.0" y="198" text-anchor="middle" class="hand" style="font-size:13px;fill:#fffdf8">Attendant: always loading</text>
+  <text x="395" y="232" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">Each row is a machine: 3 min in every 33</text>
+</svg>
