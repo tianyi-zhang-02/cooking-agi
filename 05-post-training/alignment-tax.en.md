@@ -4,11 +4,17 @@
 
 > Reading time: ~13 min · Type: chapter · Last reviewed: 2026-10
 
+After an e-bike was stolen from the housing complex, the residents' committee told the guard at the gate to tighten up: every visitor is to be stopped and signed in. A week later nothing else has gone missing, and the committee is pleased. **Nothing has gone missing. Does that mean the gate is well run?**
+
+![On the left, the gate of a housing complex: the barrier by the guard booth is down, under the rule that every visitor is stopped and signed in. On the right, who was stopped this week: strangers, who should be stopped, 3 times; couriers 5 times and visiting family 2 times, who should have been let in. Below: “nothing stolen” can't show these two rows](assets/scene-front-gate.en.svg)
+
+Keeping strangers out is the point. But couriers, and people visiting their parents, may be stopped at the gate too, and “nothing stolen” won't show it. Or nothing may have changed for them: the guard knows the familiar faces and waves them through. To find out, you have to count it on purpose: how many times this week was someone who should have been let in stopped?
+
 ## Better at one task does not settle the rest {#alignment-changes-the-distribution-of-capability}
 
 <!-- path:step -->
 
-After fine-tuning, a model might follow a format better but refuse more harmless requests. It might instead improve at coding without material regressions elsewhere. Both require measurement; alignment does not imply either inevitable degradation or a free improvement.
+Alignment training works the same way. After fine-tuning, a model might follow a format better but refuse more harmless requests. It might instead improve at coding without material regressions elsewhere. Both require measurement; alignment does not imply either inevitable degradation or a free improvement.
 
 Alignment tax generally refers to performance regressions incurred while improving other objectives. Reduced diversity is one possible cost, not the entire definition.
 
@@ -25,6 +31,8 @@ This chapter starts with possible changes, then works through the easily misread
 **Formulaic responses.** Repeated preferences for particular wording or formats can make them more common. Check whether they displace more direct, useful answers rather than treating every style change as a regression.
 
 **Over-refusal.** If data and rewards fail to distinguish harmful requests from superficially similar harmless ones, both may be refused. Test those harmless cases separately instead of treating every refusal as either a success or a failure.
+
+> The gate analogy covers one thing: no incidents doesn't mean no cost, and the people wrongly turned away have to be counted on purpose. That is the over-refusal check above: test clearly harmless questions separately and count how often the model refuses. What it leaves out is that refusal is only one kind of change: answers may grow more alike or more templated, and entropy may fall, and each needs its own measurement. Gains and costs may also land on different questions, so slice the results by difficulty and type, as in the table under succeeding once versus succeeding with several attempts.
 
 ## Falling entropy is not automatically collapse {#entropy-measurement}
 
