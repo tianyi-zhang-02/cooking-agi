@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">托人带菜：只讲一句“帮我带点菜”，带回来的不对；讲清要什么、要多少、没有怎么办，就对了</title>
+  <desc id="d">左边只讲了一句“帮我带点菜”，带回来一袋青菜、土豆、鸡蛋，东西都不差，可不是你要的。右边讲清楚了：小葱两根，嫩豆腐一块，没有嫩豆腐就空着，不要换；带回来的正好是小葱和嫩豆腐。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Say what, how many, and what to do if it isn't there. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="250" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="44" y="64" width="202" height="34" rx="10" class="ink thin" style="fill:#dbe8f3"/><path d="M62 97 L58 107 L74 97" class="ink thin" style="fill:#dbe8f3"/>
+    <path d="M45.0 152 L245.0 152 L241.0 210 L49.0 210 Z" class="ink thin" style="fill:#f3efe6"/><line x1="47.0" y1="159" x2="243.0" y2="159" class="thin" style="stroke:#c9c3b6;stroke-width:1.2"/><path d="M99 152 C99 118 191 118 191 152" class="ink thin"/>
+    <rect x="68.0" y="168" width="46.0" height="26" rx="13" class="ink thin" style="fill:#e4e0d6;stroke:#5e6a73"/><rect x="122.0" y="168" width="46.0" height="26" rx="13" class="ink thin" style="fill:#e4e0d6;stroke:#5e6a73"/><rect x="176.0" y="168" width="46.0" height="26" rx="13" class="ink thin" style="fill:#e4e0d6;stroke:#5e6a73"/>
+    <rect x="284" y="20" width="256" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="296" y="58" width="232" height="64" rx="10" class="ink thin" style="fill:#dbe8f3"/><path d="M314 121 L310 131 L326 121" class="ink thin" style="fill:#dbe8f3"/>
+    <path d="M305.0 152 L519.0 152 L515.0 210 L309.0 210 Z" class="ink thin" style="fill:#f3efe6"/><line x1="307.0" y1="159" x2="517.0" y2="159" class="thin" style="stroke:#c9c3b6;stroke-width:1.2"/><path d="M366 152 C366 118 458 118 458 152" class="ink thin"/>
+    <rect x="332.0" y="168" width="91.0" height="26" rx="13" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><rect x="431.0" y="168" width="61.0" height="26" rx="13" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="145" y="46" text-anchor="middle" class="hand" style="font-size:18px">只讲一句</text>
+  <text x="145" y="87" text-anchor="middle" class="hand" style="font-size:15px">帮我带点菜</text>
+  <text x="91.0" y="186" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">青菜</text><text x="145.0" y="186" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">土豆</text><text x="199.0" y="186" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">鸡蛋</text>
+  <text x="145" y="234" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">东西不差，可不是你要的</text>
+  <text x="412" y="46" text-anchor="middle" class="hand" style="font-size:18px">讲清楚</text>
+  <text x="306" y="80" class="hand" style="font-size:15px;fill:#33414b">小葱 两根</text><text x="306" y="98" class="hand" style="font-size:15px;fill:#33414b">嫩豆腐 一块</text><text x="306" y="116" class="hand" style="font-size:15px;fill:#7a4a00">没有嫩豆腐就空着，不要换</text>
+  <text x="377.5" y="186" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d">小葱 ×2</text><text x="461.5" y="186" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d">嫩豆腐</text>
+  <text x="412" y="234" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d">要什么、要多少、没有怎么办</text>
+</svg>

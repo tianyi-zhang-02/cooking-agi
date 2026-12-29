@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">An errand: one line, “pick up some groceries”, brings back the wrong things; saying what, how many and what if there's none brings back the right ones</title>
+  <desc id="d">On the left, one line, “pick up some groceries”, and the bag that came back: greens, potatoes and eggs, nothing wrong with them, but not what you wanted. On the right, the message spelled out: two spring onions, one block of soft tofu, and if there's no soft tofu, none at all, no swaps. The bag that came back holds exactly the spring onions and the soft tofu.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Say what, how many, and what to do if it isn't there. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="250" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="44" y="64" width="202" height="34" rx="10" class="ink thin" style="fill:#dbe8f3"/><path d="M62 97 L58 107 L74 97" class="ink thin" style="fill:#dbe8f3"/>
+    <path d="M45.0 152 L245.0 152 L241.0 210 L49.0 210 Z" class="ink thin" style="fill:#f3efe6"/><line x1="47.0" y1="159" x2="243.0" y2="159" class="thin" style="stroke:#c9c3b6;stroke-width:1.2"/><path d="M99 152 C99 118 191 118 191 152" class="ink thin"/>
+    <rect x="57.2" y="168" width="53.2" height="26" rx="13" class="ink thin" style="fill:#e4e0d6;stroke:#5e6a73"/><rect x="118.4" y="168" width="65.6" height="26" rx="13" class="ink thin" style="fill:#e4e0d6;stroke:#5e6a73"/><rect x="192.0" y="168" width="40.8" height="26" rx="13" class="ink thin" style="fill:#e4e0d6;stroke:#5e6a73"/>
+    <rect x="284" y="20" width="256" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="296" y="58" width="232" height="64" rx="10" class="ink thin" style="fill:#dbe8f3"/><path d="M314 121 L310 131 L326 121" class="ink thin" style="fill:#dbe8f3"/>
+    <path d="M305.0 152 L519.0 152 L515.0 210 L309.0 210 Z" class="ink thin" style="fill:#f3efe6"/><line x1="307.0" y1="159" x2="517.0" y2="159" class="thin" style="stroke:#c9c3b6;stroke-width:1.2"/><path d="M366 152 C366 118 458 118 458 152" class="ink thin"/>
+    <rect x="314.5" y="168" width="115.2" height="26" rx="13" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/><rect x="437.7" y="168" width="71.8" height="26" rx="13" class="ink thin" style="fill:#cbdcea;stroke:#1f4f7d"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="145" y="46" text-anchor="middle" class="hand" style="font-size:16px">Just one line</text>
+  <text x="145" y="87" text-anchor="middle" class="hand" style="font-size:14px">Pick up some groceries for me?</text>
+  <text x="83.8" y="186" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">Greens</text><text x="151.2" y="186" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">Potatoes</text><text x="212.4" y="186" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">Eggs</text>
+  <text x="145" y="234" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">Fine food, not what you wanted</text>
+  <text x="412" y="46" text-anchor="middle" class="hand" style="font-size:16px">Spelled out</text>
+  <text x="306" y="80" class="hand" style="font-size:14px;fill:#33414b">2 spring onions</text><text x="306" y="98" class="hand" style="font-size:14px;fill:#33414b">1 block of soft tofu</text><text x="306" y="116" class="hand" style="font-size:14px;fill:#7a4a00">No soft tofu? Then none, no swaps</text>
+  <text x="372.1" y="186" text-anchor="middle" class="hand" style="font-size:13px;fill:#1f4f7d">Spring onions ×2</text><text x="473.6" y="186" text-anchor="middle" class="hand" style="font-size:13px;fill:#1f4f7d">Soft tofu</text>
+  <text x="412" y="234" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d">What, how many, what if none</text>
+</svg>
