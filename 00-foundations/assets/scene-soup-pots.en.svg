@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">Gas for one pot of soup: the big pot gets half an hour and isn't done, the small pot gets two hours but holds too few bones, the middle pot is just right</title>
+  <desc id="d">On the left, a nearly empty gas canister and three pots on the stove. A pot twice as big burns gas twice as fast, so the same gas lasts half an hour for the big pot, an hour for the middle one and two hours for the small one. On the right, how the soup turns out: the big pot isn't cooked through, the small pot holds too few bones, the middle pot is just right.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Fixed gas: pot size times burning time stays the same. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="296" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <line x1="34" y1="196" x2="302" y2="196" class="ink thin"/>
+    <rect x="32" y="98" width="36" height="98" rx="10" class="ink thin" style="fill:#dbe8f3"/><rect x="43" y="86" width="14" height="13" rx="2" class="ink thin" style="fill:#e4e0d6"/><rect x="38" y="178" width="24" height="12" rx="4" style="fill:#f2dcae"/>
+    <rect x="85.0" y="126" width="74" height="50" rx="5" class="ink thin" style="fill:#e4e0d6"/><line x1="81.0" y1="126" x2="163.0" y2="126" class="ink"/><rect x="117" y="119" width="10" height="6" rx="2" class="ink thin" style="fill:#f3efe6"/><line x1="77.0" y1="136" x2="85.0" y2="136" class="ink thin"/><line x1="159.0" y1="136" x2="167.0" y2="136" class="ink thin"/><path d="M95.3 194 Q95.3 185 99.8 179.6 Q104.3 185 104.3 194 Z" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M110.1 194 Q110.1 185 114.6 179.6 Q119.1 185 119.1 194 Z" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M124.9 194 Q124.9 185 129.4 179.6 Q133.9 185 133.9 194 Z" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M139.7 194 Q139.7 185 144.2 179.6 Q148.7 185 148.7 194 Z" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><rect x="179.0" y="138" width="54" height="38" rx="5" class="ink thin" style="fill:#e4e0d6"/><line x1="175.0" y1="138" x2="237.0" y2="138" class="ink"/><rect x="201" y="131" width="10" height="6" rx="2" class="ink thin" style="fill:#f3efe6"/><line x1="171.0" y1="148" x2="179.0" y2="148" class="ink thin"/><line x1="233.0" y1="148" x2="241.0" y2="148" class="ink thin"/><path d="M192.5 194 Q192.5 185 197.0 179.6 Q201.5 185 201.5 194 Z" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M210.5 194 Q210.5 185 215.0 179.6 Q219.5 185 219.5 194 Z" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><rect x="261.0" y="148" width="38" height="28" rx="5" class="ink thin" style="fill:#e4e0d6"/><line x1="257.0" y1="148" x2="303.0" y2="148" class="ink"/><rect x="275" y="141" width="10" height="6" rx="2" class="ink thin" style="fill:#f3efe6"/><line x1="253.0" y1="158" x2="261.0" y2="158" class="ink thin"/><line x1="299.0" y1="158" x2="307.0" y2="158" class="ink thin"/><path d="M275.5 194 Q275.5 185 280.0 179.6 Q284.5 185 284.5 194 Z" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/>
+    <rect x="330" y="20" width="210" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M346 78 Q366 104 386 78 Z" class="ink thin" style="fill:#fffdf8"/><ellipse cx="366" cy="78" rx="18" ry="4" class="thin" style="fill:#f8f4ec;stroke:#c9c3b6;stroke-width:1.2"/>
+    <path d="M346 130 Q366 156 386 130 Z" class="ink thin" style="fill:#fffdf8"/><ellipse cx="366" cy="130" rx="18" ry="4" class="thin" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/>
+    <path d="M346 182 Q366 208 386 182 Z" class="ink thin" style="fill:#fffdf8"/><ellipse cx="366" cy="182" rx="18" ry="4" class="thin" style="fill:#f8f4ec;stroke:#c9c3b6;stroke-width:1.2"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="168" y="46" text-anchor="middle" class="hand" style="font-size:16px">One canister, three pots</text>
+  <text x="30" y="74" class="hand" style="font-size:14px;fill:#5e6a73">Almost empty</text>
+  <text x="122" y="100" text-anchor="middle" class="hand" style="font-size:14px">30 min</text><text x="206" y="100" text-anchor="middle" class="hand" style="font-size:14px">1 hour</text><text x="280" y="100" text-anchor="middle" class="hand" style="font-size:14px">2 hours</text>
+  <text x="168" y="226" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">Double the pot, double the burn</text>
+  <text x="435" y="46" text-anchor="middle" class="hand" style="font-size:16px">How the soup turns out</text>
+  <text x="396" y="84" class="hand" style="font-size:15px;fill:#5e6a73">Big: underdone</text><text x="396" y="136" class="hand" style="font-size:15px;fill:#7a4a00">Middle: just right</text><text x="396" y="188" class="hand" style="font-size:15px;fill:#5e6a73">Small: few bones</text>
+</svg>
