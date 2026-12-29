@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">弄堂口的剃头店：学徒看了一个月，只见过熟客坐下就剪，没见过先问一句</title>
+  <desc id="d">左边是学徒的小本子：熟客坐下，直接剪，画了五个正字；生客坐下，先问一句，一回也没见过。右边是今朝的剃头店：镜子、台面、一把空着的剃头椅，椅子上挂着生客的牌子。学徒没问，拿起剪刀就剪。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. What the demonstrations showed, and what they never showed. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="274" height="228" rx="10" class="ink thin" style="fill:#f3efe6"/>
+    <rect x="34" y="60" width="246" height="176" rx="4" class="ink thin" style="fill:#fffdf8"/><line x1="44" y1="100" x2="270" y2="100" class="ink thin" style="stroke:#e4e0d6"/><line x1="44" y1="122" x2="270" y2="122" class="ink thin" style="stroke:#e4e0d6"/><line x1="44" y1="144" x2="270" y2="144" class="ink thin" style="stroke:#e4e0d6"/><line x1="44" y1="166" x2="270" y2="166" class="ink thin" style="stroke:#e4e0d6"/><line x1="44" y1="188" x2="270" y2="188" class="ink thin" style="stroke:#e4e0d6"/><line x1="44" y1="210" x2="270" y2="210" class="ink thin" style="stroke:#e4e0d6"/><line x1="52" y1="106" x2="52" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="58" y1="106" x2="58" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="64" y1="106" x2="64" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="70" y1="106" x2="70" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="48" y1="126" x2="74" y2="110" class="ink thin" style="stroke:#1f4f7d"/><line x1="92" y1="106" x2="92" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="98" y1="106" x2="98" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="104" y1="106" x2="104" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="110" y1="106" x2="110" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="88" y1="126" x2="114" y2="110" class="ink thin" style="stroke:#1f4f7d"/><line x1="132" y1="106" x2="132" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="138" y1="106" x2="138" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="144" y1="106" x2="144" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="150" y1="106" x2="150" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="128" y1="126" x2="154" y2="110" class="ink thin" style="stroke:#1f4f7d"/><line x1="172" y1="106" x2="172" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="178" y1="106" x2="178" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="184" y1="106" x2="184" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="190" y1="106" x2="190" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="168" y1="126" x2="194" y2="110" class="ink thin" style="stroke:#1f4f7d"/><line x1="212" y1="106" x2="212" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="218" y1="106" x2="218" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="224" y1="106" x2="224" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="230" y1="106" x2="230" y2="130" class="ink thin" style="stroke:#1f4f7d"/><line x1="208" y1="126" x2="234" y2="110" class="ink thin" style="stroke:#1f4f7d"/><rect x="48" y="186" width="160" height="30" rx="4" class="ink thin" style="stroke:#7a4a00;stroke-dasharray:5 5"/>
+    <rect x="308" y="20" width="232" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="326" y="58" width="196" height="42" rx="6" class="ink" style="fill:#dbe8f3"/><path d="M344 92 l18 -26 M356 92 l12 -18" class="ink thin" style="stroke:#fffdf8"/><line x1="322" y1="110" x2="526" y2="110" class="ink"/><rect x="336" y="103" width="30" height="7" rx="1" class="ink thin" style="fill:#e4e0d6"/><path d="M339 110 v4 M343 110 v4 M347 110 v4 M351 110 v4 M355 110 v4 M359 110 v4 M363 110 v4" class="ink thin"/><rect x="494" y="92" width="14" height="18" rx="2" class="ink thin" style="fill:#e4e0d6"/><ellipse cx="420" cy="216" rx="36" ry="6" class="ink thin" style="fill:#c9c3b6"/><rect x="413" y="182" width="14" height="34" class="ink thin" style="fill:#c9c3b6"/><rect x="444" y="118" width="20" height="12" rx="4" class="ink thin" style="fill:#cbdcea"/><rect x="446" y="132" width="16" height="44" rx="5" class="ink thin" style="fill:#cbdcea"/><rect x="382" y="168" width="80" height="14" rx="5" class="ink thin" style="fill:#cbdcea"/><path d="M386 156 L448 156 M392 156 L392 168" class="ink"/><path d="M388 182 L370 204 M360 205 L380 205" class="ink"/><path d="M366 140 L388 156" class="ink thin"/><rect x="322" y="128" width="44" height="24" rx="4" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="157" y="46" text-anchor="middle" class="hand" style="font-size:18px">学徒的小本子：看了一个月</text>
+  <text x="48" y="94" class="hand" style="font-size:16px">熟客坐下：直接剪</text>
+  <text x="48" y="176" class="hand" style="font-size:16px">生客坐下：先问一句</text>
+  <text x="128" y="206" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00;font-weight:600">一回也没见过</text>
+  <text x="424" y="46" text-anchor="middle" class="hand" style="font-size:18px">今朝来了个生客</text>
+  <text x="344" y="145" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">生客</text>
+  <text x="424" y="240" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">学徒：没问，拿起剪刀就剪</text>
+</svg>
