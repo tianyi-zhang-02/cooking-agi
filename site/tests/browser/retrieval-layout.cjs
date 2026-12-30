@@ -53,18 +53,24 @@ async function checkTopic(page, suffix, phone) {
 async function checkArticle(page, suffix, phone) {
   const english = !suffix;
   const article = url('04-search/tfidf-and-bm25', suffix);
+  if (phone) {
+    // the note opens with a scene; the topic page links straight to the worked search, so the first score shows there
+    await page.goto(article + '#mask-keywords');
+    const score = page.locator('.article-body li strong').filter({hasText:'3.283'});
+    await page.waitForFunction(() => scrollY > 0);
+    const box = await score.boundingBox();
+    const bar = await page.locator('.topbar').boundingBox();
+    assert.ok(box.y >= bar.y + bar.height && box.y + box.height <= page.viewportSize().height,
+      'first score out of view from #mask-keywords: ' + JSON.stringify(box));
+    assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+    console.log(page.viewportSize().width + 'px ' + (english ? 'en' : 'zh') + ': first BM25 score at ' + Math.round(box.y) + 'px');
+  }
   await page.goto(article);
   const outline = page.locator('.retrieval-outline');
   const points = outline.locator('.brief-points');
   assert.equal(await points.isVisible(), false);
   assert.equal(await page.locator('.note-brief').count(), 1);
-  if (phone) {
-    const score = page.locator('.article-body li strong').filter({hasText:'3.283'});
-    const box = await score.boundingBox();
-    assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height, 'first score below fold: ' + JSON.stringify(box));
-    assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
-    console.log(page.viewportSize().width + 'px ' + (english ? 'en' : 'zh') + ': first BM25 score at ' + Math.round(box.y) + 'px');
-  } else {
+  if (!phone) {
     // the rail is "On this page": section headings only; the one-line summaries stay in the outline below the title
     assert.equal(await page.locator('.rail .rail-title').textContent(), english ? 'On this page' : '本页内容');
     assert.equal(await page.locator('.rail-summary-option, .rail .toc li.has-line').count(), 0);

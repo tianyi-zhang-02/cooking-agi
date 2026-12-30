@@ -4,9 +4,15 @@
 
 > Reading time: about 12 minutes · Prerequisites: counts, logarithms, weighted sums · Last reviewed: 2026-10
 
+You've left your umbrella on the subway again, so you go to the lost-and-found counter: “Black, long, plaid, with initials on it.” The clerk pulls four slips and checks them against those four words. **Which word helps most? And is the slip that matches best your umbrella?**
+
+![Four slips checked against black, long, plaid and initials. A matches all four and is the only one that says initials, but that umbrella was already returned last month; B matches two and C matches one; D says dark, straight, checked, monogram, matches nothing, and is yours](assets/scene-lost-umbrella.en.svg)
+
+“Initials” helps most. “Black”, “long” and “plaid” are each on two slips, but only A says “initials”, so that one word leaves a single slip. Yet A is last month's slip: the same umbrella, left on the subway that time too, and you already picked it up. This time a different clerk filled in the slip and wrote “dark, straight, checked, monogram”. That is D: the same umbrella, with not one word in common.
+
 <span id="mask-keywords"></span>
 
-Search for `attention mask shape mismatch`. An old bug report, A, quotes all four words. The current fix, B, explains how to broadcast a mask. Which one will BM25 put first? Strip each of four notes down to four space-separated terms:
+Keyword search checks words the same way. Search for `attention mask shape mismatch`. An old bug report, A, quotes all four words. The current fix, B, explains how to broadcast a mask. Which one will BM25 put first? Strip each of four notes down to four space-separated terms:
 
 - **A · old bug report: 3.283** — `attention mask shape mismatch`
 - **B · current fix: 1.386** — `mask shape broadcast fix`
@@ -16,6 +22,8 @@ Search for `attention mask shape mismatch`. An old bug report, A, quotes all fou
 With the [BM25 formula below](#bm25-score), every note has average length and every matched term occurs once, so each match contributes just its IDF. Two notes mention each of `attention`, `mask` and `shape`, worth 0.693 apiece. Only A mentions `mismatch`, worth 1.204 on its own. A wins on wording, not because the fix still applies. D shares no words at all. [Try the same search with vectors](dual-encoder.en.md#mask-vectors) and watch what happens to D.
 
 Before the formula, consider two changes. Repeating `cache` 20 times should not make a note 20 times more useful than an explanation of the error. And one mention of `error` in a one-line incident record may provide a different clue from one mention in an entire manual. BM25 accounts for diminishing returns from repetition and differences in document length. **It still does not understand which passage solves the problem.**
+
+> The umbrella analogy covers one thing: the more words match, and the rarer they are, the higher a slip ranks. The four slips correspond to the four notes above. “Initials” corresponds to `mismatch`, which only one note contains, worth about 1.204; “black”, “long” and “plaid” correspond to `attention`, `mask` and `shape`, each in two notes and worth about 0.693. Slip A is the old bug report, and slip D is the note that says it in other words and scores 0. It leaves out two things. All four slips are the same length, so they can't show what to do when lengths differ; and each word is written once, so they can't show how much repeating a word should add. The formula below handles both.
 
 The next four notes, about `cache error`, let us vary what we just held constant: how often a term occurs and how long each document is. To tune a search system of your own, skip to the [parameter comparison](#parameter-choice) or the [implementation](#implementation).
 
