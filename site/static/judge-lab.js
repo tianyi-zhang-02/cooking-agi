@@ -332,7 +332,7 @@
   function mountPairwise(root, titleId) {
     root.innerHTML = heading(copy('换的是位置，还是赢家？', 'Did the position change, or the winner?'),
       copy('3 个假 judge 都是固定规则。给定政策：未拆封且不超过 7 天；用户已拆封、用了 10 天。', 'Three fixed-rule judges. Policy: unopened, within 7 days. The user opened it and used it for 10 days.'), titleId) +
-      '<div class="jl-controls"><label>' + copy('让“裁判”按什么选', 'How the “judge” chooses') + '<select data-policy>' +
+      '<div class="jl-controls"><label>' + copy('让 judge 按什么选', 'How the “judge” chooses') + '<select data-policy>' +
       option('first', copy('总选第一个', 'Always choose first')) + option('longer', copy('偏爱长回答', 'Prefer the longer answer')) +
       option('policy', copy('按给定政策选', 'Follow the supplied policy')) + '</select></label>' +
       '<button type="button" class="lab-btn" data-swap>' + copy('交换显示位置', 'Swap display order') + '</button></div>' +

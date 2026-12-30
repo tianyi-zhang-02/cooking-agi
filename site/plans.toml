@@ -127,7 +127,7 @@ notes = [
 id = "evaluation"
 zh = "评测"
 en = "Evaluation"
-line_zh = "先定什么算做对，看清指标在数什么，公平地比两个模型，再让模型当裁判"
+line_zh = "先定什么算做对，看清指标在数什么，公平地比两个模型，再用 LLM-as-a-Judge 打分"
 line_en = "Define success, see what each metric counts, compare two models fairly, then use judges"
 notes = [
   "07-evaluation/README.md",
