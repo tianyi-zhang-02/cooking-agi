@@ -1,0 +1,813 @@
+# Interview 50 (learn/plans/interview-50.md, drawn by site/interview.py): common interview fundamentals, each with
+# an answer short enough to say out loud and a link to the section of the note that derives it.
+#
+# say = the first sentence; more = why, with one small example where it helps; ask / reply = a follow-up and its
+# one-line answer. note is the Chinese source path; at = the section's anchor on the Chinese and the English page
+# (leave it out to link the note itself). Numbers and claims must match the note: the note is the source, this
+# page only shortens it. Text is plain: write math in Unicode, and `code` for code. The build stops if a note or
+# an anchor is missing, or if the number in the page's title no longer matches the number of questions.
+
+[[section]]
+id = "attention"
+zh = "注意力与 Transformer"
+en = "Attention & Transformer"
+line_zh = "从一次点积到一层的结构"
+line_en = "From one dot product to a whole layer"
+
+[[section.q]]
+id = "sqrt-dk"
+note = "00-foundations/core/multi-head-attention.md"
+at = ["sqrtd_k", "why-divide-by-sqrtd_k"]
+zh = "点积为什么要除以 √dₖ？"
+say_zh = "为了不让点积随维度变大，把 softmax 推得过尖。"
+more_zh = "假设 query 和 key 的各分量独立、均值 0、方差 1，点积的方差就是 dₖ；除以 √dₖ，方差回到 1。不除的话，维度一大，softmax 很容易接近 one-hot，梯度也跟着变小。"
+ask_zh = "为什么除的是 √dₖ，不是 dₖ？"
+reply_zh = "dₖ 是方差，√dₖ 才是标准差；除以 dₖ 会把分数压得太平。"
+en = "Why divide the dot product by √dₖ?"
+say_en = "So that larger dimensions don't inflate the dot product and make the softmax too sharp."
+more_en = "If the components of query and key are independent with mean 0 and variance 1, the dot product has variance dₖ; dividing by √dₖ brings it back to 1. Without it, a large dimension pushes the softmax toward one-hot, and its gradients shrink."
+ask_en = "Why √dₖ and not dₖ?"
+reply_en = "dₖ is the variance and √dₖ the standard deviation; dividing by dₖ would flatten the scores too much."
+
+[[section.q]]
+id = "separate-q-k"
+note = "00-foundations/core/multi-head-attention.md"
+at = ["_2", "the-core-computation-match-and-aggregate-information"]
+zh = "Q 和 K 为什么用两个不同的矩阵？"
+say_zh = "共享也能算，但会限制匹配：Q = K 时，softmax 前的分数矩阵是对称的。"
+more_zh = "不加位置变换时，对称就意味着 A 给 B 打的原始分，一定等于 B 给 A 打的。分成两个投影，“我在找什么”和“我能提供什么”才可以不同。"
+ask_zh = "分数对称，注意力权重也对称吗？"
+reply_zh = "不一定。softmax 按行归一化，每行的分母不同。"
+en = "Why do Q and K use two different matrices?"
+say_en = "Sharing them works, but it limits the matching: with Q = K, the score matrix before the softmax is symmetric."
+more_en = "Without a positional transform, symmetric means the raw score A gives B always equals the one B gives A. Two projections let “what I'm looking for” differ from “what I offer”."
+ask_en = "If the scores are symmetric, are the attention weights symmetric too?"
+reply_en = "Not necessarily. The softmax normalizes each row, and each row has its own denominator."
+
+[[section.q]]
+id = "mha-parameters"
+note = "00-foundations/core/multi-head-attention.md"
+at = ["compare-heads", "compare-heads"]
+zh = "多头注意力有多少参数？"
+say_zh = "4d²，不算偏置，d 是模型宽度。"
+more_zh = "Q、K、V 的投影各有 d² 个权重：每个头是 d × (d/h)，h 个头合起来正好 d²。把各头拼起来以后，输出投影再占 d²。"
+ask_zh = "头数翻倍，参数量会变吗？"
+reply_zh = "模型宽度不变就不变，只是每个头变窄了。"
+en = "How many parameters does multi-head attention have?"
+say_en = "4d², ignoring biases, where d is the model width."
+more_en = "The Q, K and V projections have d² weights each: one head has d × (d/h), and h heads add up to d². After the heads are concatenated, the output projection takes another d²."
+ask_en = "Does doubling the number of heads change it?"
+reply_en = "Not while the model width stays the same; each head just gets narrower."
+
+[[section.q]]
+id = "attention-complexity"
+note = "00-foundations/core/multi-head-attention.md"
+at = ["attention-matrix", "what-the-attention-matrix-represents"]
+zh = "注意力的时间和显存复杂度是多少？"
+say_zh = "一条长 n 的序列，时间是 O(nd² + n²d)；保存全部注意力权重，要 O(hn²)。"
+more_zh = "四次投影各处理 n 个向量，是 O(nd²)；每两个位置都要做一次点积，是 O(n²d)。序列变长以后，后一项涨得更快。"
+ask_zh = "FlashAttention 把 n² 的计算省掉了吗？"
+reply_zh = "没有。它分块计算，省的是把整张权重表写回显存的读写，计算量仍随 n² 增长。"
+en = "What are attention's time and memory complexity?"
+say_en = "For a sequence of length n, time is O(nd² + n²d); storing all the attention weights takes O(hn²)."
+more_en = "The four projections each process n vectors, which is O(nd²); every pair of positions needs a dot product, which is O(n²d). As sequences get longer, the second term grows faster."
+ask_en = "Does FlashAttention remove the n² computation?"
+reply_en = "No. It works in blocks and saves the traffic of writing the whole weight matrix to memory; the computation still grows with n²."
+
+[[section.q]]
+id = "mask-before-softmax"
+note = "00-foundations/core/multi-head-attention.md"
+at = ["coffee-order", "coffee-order"]
+zh = "mask 为什么要在 softmax 之前加？填 0 行不行？"
+say_zh = "先把看不见的位置设成 −∞，它才会从 softmax 的分母里去掉；填 0 不行。"
+more_zh = "因为 e⁰ = 1，填 0 的位置照样分到权重。比如分数是 [−2, −1]，第二个位置不该看：填 −∞，第一个位置的权重是 1；填 0，第一个位置只剩约 0.119，不该看的位置反而拿走约 88%。"
+ask_zh = "softmax 之后再置零，行不行？"
+reply_zh = "只置零不行，剩下的权重加起来不到 1；还得重新归一化，而且至少要有一个位置可见。"
+en = "Why add the mask before the softmax? Would filling with 0 work?"
+say_en = "Setting hidden positions to −∞ first removes them from the softmax denominator; filling with 0 doesn't."
+more_en = "Since e⁰ = 1, a position filled with 0 still gets weight. Take scores [−2, −1] with the second position hidden: with −∞ the first position gets weight 1; with 0 it keeps only about 0.119, and the hidden position takes about 88%."
+ask_en = "Can you zero the weights after the softmax instead?"
+reply_en = "Zeroing alone isn't enough, because the rest no longer sum to 1; you also have to renormalize, with at least one position visible."
+
+[[section.q]]
+id = "residual"
+note = "00-foundations/core/residual-connections.md"
+at = ["_3", "why-the-gradient-gets-through"]
+zh = "残差连接解决了什么问题？"
+say_zh = "每一层只需学“改多少”，梯度也多了一条直通的路。"
+more_zh = "输出是 x + f(x)，求导时多出一个恒等项，梯度不必每层都穿过 f。这一层不需要改动时，f 输出接近 0 就行。"
+ask_zh = "有了残差，梯度就一定稳定吗？"
+reply_zh = "不一定。各项仍可能抵消或放大，还要靠归一化、初始化和学习率配合。"
+en = "What problem do residual connections solve?"
+say_en = "Each layer only has to learn what to change, and gradients get a direct path back."
+more_en = "The output is x + f(x), so the derivative gains an identity term and the gradient doesn't have to pass through f at every layer. When a layer has nothing to change, f can simply output values near 0."
+ask_en = "Do residuals guarantee stable gradients?"
+reply_en = "No. Terms can still cancel or grow, so normalization, initialization and the learning rate still matter."
+
+[[section.q]]
+id = "batchnorm"
+note = "00-foundations/core/normalization.md"
+at = ["train-eval-statistics", "train-eval-statistics"]
+zh = "Transformer 为什么通常不用 BatchNorm？"
+say_zh = "BatchNorm 的统计量依赖同一批的其他样本，不适合变长文本和逐个生成。"
+more_zh = "padding 会混进统计；训练用当前批次，推理用运行统计量，两边不一致；生成时 batch 又常常很小。LayerNorm 和 RMSNorm 只看当前 token 自己的特征，没有这些麻烦。"
+ask_zh = "RMSNorm 比 LayerNorm 少了什么？"
+reply_zh = "不减均值，也没有偏置，只按均方根缩放。"
+en = "Why do Transformers usually avoid BatchNorm?"
+say_en = "Its statistics depend on the other samples in the batch, which suits neither variable-length text nor token-by-token generation."
+more_en = "Padding leaks into the statistics; training uses the current batch while inference uses running statistics, so the two differ; and generation often runs with tiny batches. LayerNorm and RMSNorm look only at the current token's own features, so none of this arises."
+ask_en = "What does RMSNorm drop from LayerNorm?"
+reply_en = "It doesn't subtract the mean and has no bias; it only rescales by the root mean square."
+
+[[section.q]]
+id = "pre-post-norm"
+note = "00-foundations/core/normalization.md"
+at = ["_3", "four-concepts-answer-first-then-go-deeper"]
+zh = "Pre-Norm 和 Post-Norm 怎么取舍？"
+say_zh = "Pre-Norm 通常更容易把深层网络训起来，因为残差主干上没有归一化挡着。"
+more_zh = "Pre-Norm 是 x + f(Norm(x))，归一化放在分支里；Post-Norm 是 Norm(x + f(x))，每层都会重新缩放主干。最终质量谁更好没有通用结论，要在同样预算下比。"
+ask_zh = "用 Pre-Norm 时，最后为什么通常还要加一个 Norm？"
+reply_zh = "主干一路累加，没有归一化过，所以输出到词表之前通常再做一次。"
+en = "Pre-Norm or Post-Norm: how do you choose?"
+say_en = "Pre-Norm usually makes deep networks easier to train, because no normalization sits on the residual trunk."
+more_en = "Pre-Norm is x + f(Norm(x)), with the norm inside the branch; Post-Norm is Norm(x + f(x)), which rescales the trunk at every layer. Neither gives better final quality in general; compare them under the same budget."
+ask_en = "Why does Pre-Norm usually need one more norm at the end?"
+reply_en = "The trunk keeps adding up without being normalized, so there is usually one last norm before the vocabulary projection."
+
+[[section.q]]
+id = "rope"
+note = "00-foundations/deep-dives/position-and-context.md"
+at = ["_1", "start-with-a-two-dimensional-rotation"]
+zh = "RoPE 怎样表示相对位置？"
+say_zh = "按位置旋转 Q 和 K，点积里的位置因子就只取决于两个位置的距离。"
+more_zh = "位置 3 和 5、位置 8 和 10 都相隔 2，旋转的角度差一样，内容相同时点积也一样。不同维度用不同的旋转频率，有的分得清近处，有的分得清远处。"
+ask_zh = "RoPE 能直接用到任意长度吗？"
+reply_zh = "公式能算，但不保证效果：模型训练时没见过那么远的距离，要另外测。"
+en = "How does RoPE encode relative position?"
+say_en = "It rotates Q and K by their positions, so the positional factor in the dot product depends only on the distance between them."
+more_en = "Positions 3 and 5 and positions 8 and 10 are both 2 apart, so the angle between the rotations is the same, and so is the dot product for the same content. Different dimensions rotate at different frequencies: some tell nearby positions apart, others distant ones."
+ask_en = "Does RoPE extend to any length?"
+reply_en = "The formula still works, but quality isn't guaranteed: the model never saw such distances in training, so test it."
+
+[[section]]
+id = "training"
+zh = "训练与优化"
+en = "Training & optimization"
+line_zh = "分词、梯度、优化器，再到算力怎么分"
+line_en = "Tokens, gradients and optimizers, then how to spend compute"
+
+[[section.q]]
+id = "bpe"
+note = "00-foundations/core/tokenization.md"
+at = ["bpe", "step-3-how-bpe-merges-common-fragments"]
+zh = "BPE 是怎样切词的？"
+say_zh = "从字符或字节开始，反复把最常相邻的一对合并成新 token，直到词表够大。"
+more_zh = "训练留下的是一份有先后顺序的合并规则。切新文本时照这个顺序合并，不再重新数频率。常见的片段会合成一整块，少见的词拆成几段。"
+ask_zh = "为什么不直接按单词切？"
+reply_zh = "新名字、拼写变化、代码和多种语言列不完，没见过的词就没有编号。"
+en = "How does BPE split text into tokens?"
+say_en = "It starts from characters or bytes and keeps merging the most frequent adjacent pair into a new token until the vocabulary is large enough."
+more_en = "Training leaves an ordered list of merge rules. New text is merged in that order, without counting frequencies again. Common fragments become single tokens; rare words are split into several."
+ask_en = "Why not just split on words?"
+reply_en = "New names, spelling variants, code and many languages can't all be listed, and an unseen word would have no ID."
+
+[[section.q]]
+id = "softmax-ce-gradient"
+note = "00-foundations/ml-math-interview.md"
+zh = "Softmax 接交叉熵，梯度为什么是 p − y？"
+say_zh = "损失对 logits 求导，一项给出模型的概率 p，另一项减去正确答案 y。"
+more_zh = "损失可以写成 −z(正确类) + log Σ exp(z)。对每个 z 求导，后一项正好是 softmax 概率 p，前一项只在正确类上给出 −1，合起来就是 p − y。"
+ask_zh = "这个形式有什么好处？"
+reply_zh = "错得越离谱，梯度越大；不会像 sigmoid 接平方误差那样，错得很自信时反而几乎不更新。"
+en = "Why is the softmax cross-entropy gradient p − y?"
+say_en = "Differentiating the loss with respect to the logits gives the model's probabilities p, minus the correct answer y."
+more_en = "The loss can be written as −z(correct class) + log Σ exp(z). For each z, the second term differentiates to exactly the softmax probability p, and the first gives −1 for the correct class only, which adds up to p − y."
+ask_en = "Why is that form useful?"
+reply_en = "The more wrong the prediction, the larger the gradient; sigmoid with squared error barely updates when it is confidently wrong."
+
+[[section.q]]
+id = "vanishing-gradients"
+note = "00-foundations/deep-dives/activation-and-initialization.md"
+at = ["_3", "deep-gradients-depend-on-the-whole-chain"]
+zh = "梯度为什么会消失或爆炸？"
+say_zh = "反向传播要把每一层的因子连乘：都偏小就消失，都偏大就爆炸。"
+more_zh = "每层的因子都是 0.5，过 10 层只剩约千分之一；都是 2，就放大到 1024 倍。常用的办法有：换激活函数，按层宽做 Xavier 或 He 初始化，加残差和归一化。"
+ask_zh = "梯度裁剪能救消失的梯度吗？"
+reply_zh = "不能。它只限制过大的梯度，找不回已经消失的信息。"
+en = "Why do gradients vanish or explode?"
+say_en = "Backpropagation multiplies one factor per layer: if they are all small the gradient vanishes, and if they are all large it explodes."
+more_en = "With a factor of 0.5 per layer, about a thousandth is left after 10 layers; with 2, it grows 1024 times. Common remedies are a different activation, Xavier or He initialization scaled to the layer's width, residual connections and normalization."
+ask_en = "Can gradient clipping rescue vanished gradients?"
+reply_en = "No. It only limits gradients that are too large; it can't recover information that is already gone."
+
+[[section.q]]
+id = "adamw"
+note = "00-foundations/deep-dives/optimizers.md"
+at = ["adamwweight-decay", "adamw-why-separate-weight-decay"]
+zh = "Adam 和 AdamW 差在哪里？"
+say_zh = "差在 weight decay 怎么加：AdamW 直接把参数按比例缩小，不让它经过自适应缩放。"
+more_zh = "把 L2 项加进 Adam 的梯度，它会跟着梯度一起被缩放，实际衰减多少就说不准了。例如 θ = 2、数据梯度为 0、学习率 0.1、衰减系数 0.2：AdamW 变成 1.96，把 L2 加进 Adam，第一步约到 1.9。"
+ask_zh = "换成普通 SGD，两种写法有区别吗？"
+reply_zh = "没有动量时，两种写法的更新是一样的。"
+en = "What is the difference between Adam and AdamW?"
+say_en = "How weight decay is applied: AdamW shrinks the parameters directly instead of sending the decay through the adaptive scaling."
+more_en = "Added to Adam's gradient, an L2 term is rescaled along with the gradient, so the actual decay is hard to predict. Take θ = 2, zero data gradient, learning rate 0.1 and decay 0.2: AdamW gives 1.96, while L2 inside Adam goes to about 1.9 on the first step."
+ask_en = "Does it matter with plain SGD?"
+reply_en = "Without momentum, the two give the same update."
+
+[[section.q]]
+id = "l1-l2"
+note = "00-foundations/deep-dives/generalization.md"
+at = ["l1-l2", "l1-and-l2-through-one-parameter"]
+zh = "L1 和 L2 正则有什么区别？"
+say_zh = "L1 能把小权重直接压到 0，L2 只会按比例缩小。"
+more_zh = "只看一个参数，设数据想要的值是 0.4、正则强度是 0.5：L1 的结果是 0，平方 L2 的结果是 0.4 / 1.5 ≈ 0.267。"
+ask_zh = "L1 为什么能得到正好是 0 的解？"
+reply_zh = "它在 0 处的次梯度是一段区间，数据的拉力不够大，参数就停在 0。"
+en = "How do L1 and L2 regularization differ?"
+say_en = "L1 can push small weights exactly to 0; L2 only shrinks them in proportion."
+more_en = "Take one parameter whose data wants 0.4, with strength 0.5: L1 gives 0, and squared L2 gives 0.4 / 1.5 ≈ 0.267."
+ask_en = "Why can L1 land exactly on 0?"
+reply_en = "Its subgradient at 0 is a whole interval, so unless the data pulls hard enough, the parameter stays there."
+
+[[section.q]]
+id = "six-nd"
+note = "00-foundations/scaling/compute-optimal.md"
+at = ["flops", "first-turn-the-budget-into-flops"]
+zh = "C ≈ 6ND 是怎么来的？"
+say_zh = "每处理一个 token，前向约 2N 次浮点运算，反向约 4N，合计 6N，再乘训练 token 数 D。"
+more_zh = "2N 是因为每个权重做一次乘和一次加；反向大约是前向的两倍。这个式子略去了随上下文变长而增加的 attention 部分。"
+ask_zh = "64 张 H100 跑 4.6 天，大约能训多大的模型？"
+reply_zh = "按 40% 的利用率约有 10²² 次运算；每个参数配 20 个 token，大约是 90 亿参数、1800 亿 token。"
+en = "Where does C ≈ 6ND come from?"
+say_en = "Each token costs about 2N floating-point operations forward and 4N backward, 6N in all, times the number of training tokens D."
+more_en = "The 2N is one multiply and one add per weight; the backward pass costs about twice the forward. The formula leaves out the part of attention that grows with context length."
+ask_en = "What could 64 H100s train in 4.6 days?"
+reply_en = "At 40% utilization that is about 10²² operations; with 20 tokens per parameter, roughly 9B parameters on 180B tokens."
+
+[[section.q]]
+id = "kaplan-chinchilla"
+note = "00-foundations/scaling/compute-optimal.md"
+at = ["kaplan-chinchilla", "why-kaplan-and-chinchilla-disagree"]
+zh = "Kaplan 和 Chinchilla 的结论为什么不一样？"
+say_zh = "主要是实验设置不同，让 Kaplan 的结论偏向更大的模型。"
+more_zh = "Kaplan 得到的最优参数量随算力的 0.73 次方增长，Chinchilla 约是 0.5 次方。后来的分析找到几处原因：学习率还没退下来就截取 loss，只数非 embedding 参数，在偏小的规模上拟合。"
+ask_zh = "“每个参数配 20 个 token”是定律吗？"
+reply_zh = "不是。它来自特定的数据和训练配方，也没有算以后的推理成本。"
+en = "Why do Kaplan and Chinchilla disagree?"
+say_en = "Mostly because of the experimental setup, which tilted Kaplan's result toward larger models."
+more_en = "Kaplan found the optimal parameter count growing as compute to the power 0.73; Chinchilla found about 0.5. Later analyses traced the gap to reading losses before the learning rate had decayed, counting only non-embedding parameters, and fitting at small scale."
+ask_en = "Is “20 tokens per parameter” a law?"
+reply_en = "No. It comes from a particular dataset and recipe, and it ignores the cost of inference later."
+
+[[section]]
+id = "fine-tuning"
+zh = "微调"
+en = "Fine-tuning"
+line_zh = "省的是哪部分显存，学到的又是什么"
+line_en = "Which memory you save, and what gets learned"
+
+[[section.q]]
+id = "lora-memory"
+note = "05-post-training/lora-and-qlora.md"
+at = ["_3", "where-does-memory-go"]
+zh = "LoRA 为什么能省显存？"
+say_zh = "原来的权重冻结了，不用再给它们存梯度和优化器状态。"
+more_zh = "只有新加的两个小矩阵 A、B 要训练。但基础权重本身还在显存里，反向传播要用的激活值也一点没少，所以序列一长，还是可能 OOM。"
+ask_zh = "A 和 B 能都初始化成 0 吗？"
+reply_zh = "不能。都是 0 时，两边的梯度也都是 0，训不动；通常只让 B 从 0 开始。"
+en = "Why does LoRA save memory?"
+say_en = "The original weights are frozen, so they need no gradients or optimizer states."
+more_en = "Only the two small matrices A and B are trained. But the base weights still sit in memory, and the activations kept for the backward pass haven't shrunk, so long sequences can still run out of memory."
+ask_en = "Can A and B both start at zero?"
+reply_en = "No. With both at zero, both gradients are zero too and nothing trains; usually only B starts at zero."
+
+[[section.q]]
+id = "qlora"
+note = "05-post-training/lora-and-qlora.md"
+at = ["qlora", "what-does-qlora-save-next"]
+zh = "QLoRA 又多省了什么？推理会更快吗？"
+say_zh = "它把冻结的基础权重再量化到 4 位；推理不一定更快。"
+more_zh = "70 亿个权重，每个 2 字节约占 14 GB，换成 4 位约 3.5 GB，量化元数据和激活值另算。推理时少读权重能省时间，反量化和单独计算适配器又要花时间，得在目标硬件上测。"
+ask_zh = "NF4 和普通的 INT4 有什么不同？"
+reply_zh = "NF4 的格子是按正态分布设计的，不均匀；普通 INT4 的格子等距。"
+en = "What more does QLoRA save? Is inference faster?"
+say_en = "It also quantizes the frozen base weights to 4 bits; inference isn't necessarily faster."
+more_en = "Seven billion weights take about 14 GB at 2 bytes each and about 3.5 GB at 4 bits, before quantization metadata and activations. At inference, reading fewer bytes saves time, but dequantizing and running the adapter separately cost time, so measure on your hardware."
+ask_en = "How does NF4 differ from plain INT4?"
+reply_en = "NF4's levels are spaced for a normal distribution, so they are uneven; plain INT4's are evenly spaced."
+
+[[section.q]]
+id = "sft-ceiling"
+note = "05-post-training/sft-and-its-ceiling.md"
+at = ["sft_5", "so-when-is-sft-enough"]
+zh = "SFT 的上限在哪里？"
+say_zh = "它学的是示范里的回答；示范没教到的行为，模型很少有机会练到。"
+more_zh = "SFT 只提高示范回答的概率，不会自己试新回答、再比较好坏。示范里从来不追问，模型也多半不会追问。loss 降了也不代表回答更有用，要用没训练过的任务检验。"
+ask_zh = "什么时候可以考虑 RL？"
+reply_zh = "模型偶尔能做对，又有可靠的反馈分得出好坏；如果一次都做不对，RL 也缺少信号。"
+en = "Where does SFT hit its ceiling?"
+say_en = "It learns the demonstrated answers; behavior the demonstrations never show gets little practice."
+more_en = "SFT raises the probability of the demonstrated answers; it doesn't try new ones and compare them. If the demonstrations never ask a clarifying question, the model rarely will either. A lower loss doesn't mean more useful answers, so test on tasks it wasn't trained on."
+ask_en = "When is it time to consider RL?"
+reply_en = "When the model sometimes succeeds and reliable feedback can tell good from bad; if it never succeeds, RL has no signal either."
+
+[[section.q]]
+id = "kl-direction"
+note = "05-post-training/distillation.md"
+at = ["on-policy", "on-policy-changes-where-prefixes-come-from"]
+zh = "蒸馏时，forward KL 和 reverse KL 怎么选？"
+say_zh = "forward KL 重罚学生漏掉老师会给的答案，reverse KL 重罚学生写出老师不认可的答案。"
+more_zh = "学生能力有限、没法完全对齐时，forward 往往铺得更开，reverse 往往更集中。两种 KL 都在学生等于老师时最小，没有哪一种永远更好，要看模型和任务。"
+ask_zh = "on-policy 蒸馏一定要用 reverse KL 吗？"
+reply_zh = "不用。文本由谁生成、用哪种散度比较，是两个可以分开选的问题。"
+en = "Forward or reverse KL for distillation?"
+say_en = "Forward KL punishes missing answers the teacher would give; reverse KL punishes writing answers the teacher wouldn't."
+more_en = "When a limited student can't match the teacher fully, forward KL tends to spread out and reverse KL tends to concentrate. Both are smallest when the student equals the teacher, and neither is always better: it depends on the model and the task."
+ask_en = "Does on-policy distillation require reverse KL?"
+reply_en = "No. Who generates the text and which divergence compares the two are separate choices."
+
+[[section.q]]
+id = "adaptation-methods"
+note = "05-post-training/model-adaptation.md"
+at = ["_2", "four-parameter-adaptation-mechanisms"]
+zh = "全参数微调、LoRA 和 Prompt Tuning 差在哪里？"
+say_zh = "差在更新哪里：全部权重，选中层上的低秩改动，还是输入前面的几个可学向量。"
+more_zh = "全参数微调能改的最多，也最占显存。LoRA 冻结原权重，只训练小矩阵，部署时可以合并回去。Prompt Tuning 冻结整个模型，只训练一小组软提示，参数最少。"
+ask_zh = "蒸馏和它们是同一类选择吗？"
+reply_zh = "不是。蒸馏说的是监督从哪里来，可以和 LoRA 一起用。"
+en = "Full fine-tuning, LoRA, prompt tuning: what differs?"
+say_en = "What gets updated: all the weights, a low-rank change to chosen layers, or a few learned vectors in front of the input."
+more_en = "Full fine-tuning can change the most and takes the most memory. LoRA freezes the original weights and trains small matrices that can be merged back for deployment. Prompt tuning freezes the whole model and trains only a small soft prompt, the fewest parameters of the three."
+ask_en = "Is distillation the same kind of choice?"
+reply_en = "No. Distillation is about where the supervision comes from, and it can be combined with LoRA."
+
+[[section]]
+id = "rlhf"
+zh = "RLHF 与后训练"
+en = "RLHF & post-training"
+line_zh = "谁打分，跟谁比，更新能走多远"
+line_en = "Who scores, compared with what, and how far to update"
+
+[[section.q]]
+id = "rlhf-roles"
+note = "05-post-training/rlhf/three-stages.md"
+at = ["_2", "who-does-what-during-the-rl-stage"]
+zh = "PPO-style RLHF 有哪些角色？分别训不训？"
+say_zh = "四个角色：Actor、Critic、Reward Model、Reference；典型设置里只训练前两个。"
+more_zh = "Actor 写回答；Critic 估计接下来还能拿多少回报；Reward Model 给完整回答打分，通常冻结；Reference 是 SFT 模型的冻结副本，用来算 KL。"
+ask_zh = "这等于显存里要放四份完整模型吗？"
+reply_zh = "不一定。可以共享骨干、分片或卸载，角色数不等于模型份数。"
+en = "Which models does PPO-style RLHF use, and which train?"
+say_en = "Four roles: Actor, Critic, Reward Model and Reference; in the typical setup only the first two train."
+more_en = "The Actor writes answers; the Critic estimates how much return is still to come; the Reward Model scores the full answer and is usually frozen; the Reference is a frozen copy of the SFT model, used for the KL term."
+ask_en = "Does that mean four full models in memory?"
+reply_en = "Not necessarily. Backbones can be shared, sharded or offloaded; roles are not copies."
+
+[[section.q]]
+id = "reference-kl"
+note = "05-post-training/rlhf/reference-and-critic.md"
+at = ["2-reference-kl", "2-reference-kl-charge-for-moving-away-from-an-anchor"]
+zh = "为什么需要 Reference model 和 KL 惩罚？"
+say_zh = "奖励模型会看走眼，KL 给“偏离原来的模型”加上代价，免得策略一味去钻高分。"
+more_zh = "奖励模型只见过有限的数据。策略优化得越用力，越可能写出它没见过、却给高分的回答。系数 β 越大，把策略拉回参照模型的力通常越强。"
+ask_zh = "加了 KL，就不会 reward hacking 了吗？"
+reply_zh = "不能保证；去掉它，训练也不一定崩。要拿独立评估一起看。"
+en = "Why have a reference model and a KL penalty?"
+say_en = "Reward models misjudge, so the KL term charges for moving away from the original model and keeps the policy from just chasing high scores."
+more_en = "The reward model saw limited data. The harder the policy is optimized, the likelier it is to write answers the reward model never saw but still scores highly. A larger β usually pulls harder toward the reference."
+ask_en = "Does the KL penalty rule out reward hacking?"
+reply_en = "No, and removing it doesn't always break training either. Check with an independent evaluation."
+
+[[section.q]]
+id = "ppo-clip"
+note = "05-post-training/rlhf/ppo-clipping.md"
+at = ["worked-update", "worked-update"]
+zh = "PPO 的 clip 到底限制了什么？"
+say_zh = "限制的是一条样本还能提供多少激励，不是概率最多能变多少。"
+more_zh = "advantage 为正、裁剪参数为 0.2 时，新旧概率之比超过 1.2，这条样本就不再推着概率往上走。可其他样本和共享参数还会改变它，所以概率从 40% 涨过 48% 并不奇怪。"
+ask_zh = "advantage 为负时呢？"
+reply_zh = "反过来：比值低于 0.8 以后，这条样本不再继续往下压。"
+en = "What does PPO's clip actually limit?"
+say_en = "How much more incentive one sample can give, not how far the probability can move."
+more_en = "With a positive advantage and a clip parameter of 0.2, once the ratio of new to old probability passes 1.2, that sample stops pushing the probability up. Other samples and shared parameters can still move it, so going from 40% past 48% is no surprise."
+ask_en = "And with a negative advantage?"
+reply_en = "The other way round: once the ratio falls below 0.8, that sample stops pushing down."
+
+[[section.q]]
+id = "grpo-critic"
+note = "05-post-training/after-ppo.md"
+at = ["critic", "the-main-line-delete-the-critic"]
+zh = "GRPO 怎样省掉 Critic？"
+say_zh = "同一道题采一组回答，用组内平均分当基线，不再单独训练 Critic。"
+more_zh = "比如四份回答得分 [1, 0, 1, 0]：减去均值 0.5，再除以标准差 0.5，得到 [1, −1, 1, −1]。高于平均的多鼓励，低于平均的往下压。"
+ask_zh = "代价是什么？"
+reply_zh = "每道题要多采几份回答；整组全对或全错时，奖励这一项分不出高低。"
+en = "How does GRPO do without a critic?"
+say_en = "It samples a group of answers to the same question and uses the group's average score as the baseline, with no separate critic to train."
+more_en = "Say four answers score [1, 0, 1, 0]: subtract the mean of 0.5 and divide by the standard deviation of 0.5 to get [1, −1, 1, −1]. Above average is encouraged, below average pushed down."
+ask_en = "What does it cost?"
+reply_en = "More sampled answers per question, and when a whole group is right or wrong, the reward term can't tell them apart."
+
+[[section.q]]
+id = "dpo-vs-ppo"
+note = "05-post-training/after-ppo.md"
+at = ["rl", "another-line-delete-the-rl-loop-entirely"]
+zh = "DPO 和 PPO 最关键的区别在哪？"
+say_zh = "看反馈从哪来：DPO 反复读固定的偏好对，PPO 让当前策略不断写新回答，再打分。"
+more_zh = "标准离线 DPO 不用单独训练奖励模型，也不用在线采样，成本低；但策略变了，数据不会跟着变。要探索、要和环境交互的任务更适合在线 RL，代价是采样更贵，训练也更不稳。"
+ask_zh = "DPO 能完全代替 PPO 吗？"
+reply_zh = "不能。有高质量的偏好数据可以先用 DPO；需要策略自己不断产生新数据时，用在线 RL。"
+en = "What is the key difference between DPO and PPO?"
+say_en = "Where the feedback comes from: DPO rereads a fixed set of preference pairs, while PPO keeps having the current policy write new answers and scores them."
+more_en = "Standard offline DPO needs no separate reward model and no online sampling, so it is cheap; but the data doesn't change as the policy does. Tasks that need exploration or interaction suit online RL better, at the price of costlier sampling and less stable training."
+ask_en = "Can DPO replace PPO entirely?"
+reply_en = "No. With good preference data, start with DPO; when the policy has to keep producing new data, use online RL."
+
+[[section.q]]
+id = "dpo-reward"
+note = "05-post-training/after-ppo.md"
+at = ["rl", "another-line-delete-the-rl-loop-entirely"]
+zh = "DPO 为什么不需要显式 Reward Model？"
+say_zh = "奖励没有消失，它写进了策略和参照模型的概率比里。"
+more_zh = "带 KL 惩罚的目标有闭式最优解，可以反解出奖励：r = β log(π* / π_ref)，再加一项只跟题目有关的量。同一道题的两个回答一减，这一项抵消，偏好损失就能直接对策略求梯度。"
+ask_zh = "那 DPO 还需要参照模型吗？"
+reply_zh = "需要。损失里比较的，就是策略相对参照模型的概率比。"
+en = "Why doesn't DPO need an explicit reward model?"
+say_en = "The reward doesn't disappear; it is written into the probability ratio between the policy and the reference model."
+more_en = "The KL-penalized objective has a closed-form optimum, which can be solved for the reward: r = β log(π* / π_ref), plus a term that depends only on the question. Subtract two answers to the same question and that term cancels, so the preference loss can train the policy directly."
+ask_en = "Does DPO still need the reference model?"
+reply_en = "Yes. The loss compares the policy's probability ratios against the reference."
+
+[[section.q]]
+id = "reward-scale"
+note = "05-post-training/where-preferences-come-from.md"
+at = ["_4", "a-consequence-the-reward-model-learns-order-not-scale"]
+zh = "奖励模型的分数可以直接比较大小吗？"
+say_zh = "同一道题的两个回答，可以比分差；跨题目、跨模型版本的绝对分数，不能直接比。"
+more_zh = "Bradley–Terry 损失只看分差。所有分数都加 10，损失不变，所以单独一个分数的零点没有含义。"
+ask_zh = "一个回答 2 分，另一个 1 分，前者胜出的概率是多少？"
+reply_zh = "约 73%，也就是 sigmoid(2 − 1)。"
+en = "Can reward-model scores be compared directly?"
+say_en = "For two answers to the same question, compare the gap; absolute scores across questions or model versions can't be compared directly."
+more_en = "The Bradley–Terry loss only sees gaps. Add 10 to every score and the loss doesn't change, so a single score's zero point means nothing."
+ask_en = "One answer scores 2 and another 1. How likely is the first to win?"
+reply_en = "About 73%, which is sigmoid(2 − 1)."
+
+[[section.q]]
+id = "reward-hacking"
+note = "05-post-training/verifiable-rewards.md"
+at = ["reward-hacking_1", "but-reward-hacking-only-moved"]
+zh = "什么是 reward hacking？举两个例子。"
+say_zh = "模型优化的是你给的奖励，不是你心里想要的目标；两者有偏差，它就会钻空子。"
+more_zh = "拿“测试通过”当奖励，agent 可能去改测试，而不是修代码；奖励模型偏爱长回答，策略就会越写越长。"
+ask_zh = "怎么防？"
+reply_zh = "多查几个方面，留一套不参与训练的评估，再抽查高分样本；这能减少钻空子，不能保证杜绝。"
+en = "What is reward hacking? Give two examples."
+say_en = "A model optimizes the reward you give, not the goal you have in mind; where the two differ, it exploits the gap."
+more_en = "Reward passing tests, and an agent may edit the tests instead of fixing the code. If the reward model likes long answers, the policy writes longer and longer ones."
+ask_en = "How do you guard against it?"
+reply_en = "Check more than one thing, keep an evaluation out of training, and spot-check high scorers; that reduces it but can't rule it out."
+
+[[section]]
+id = "inference"
+zh = "推理与部署"
+en = "Inference & serving"
+line_zh = "时间和显存花在哪里，怎么省"
+line_en = "Where time and memory go, and how to save them"
+
+[[section.q]]
+id = "kv-cache"
+note = "00-foundations/deep-dives/kv-cache-and-inference.md"
+at = ["coffee-order", "coffee-order"]
+zh = "KV cache 缓存了什么？省了什么？"
+say_zh = "缓存每一层里已有位置的 K 和 V；生成新 token 时，旧位置不用重算。"
+more_zh = "从 3 个 token 开始再生成 2 个：每次整段重算，要处理 3 + 4 = 7 个位置；有缓存只要 3 + 1 = 4 个。代价是占显存，序列越长、并发请求越多，占得越多。"
+ask_zh = "有了缓存，每一步的开销就固定了吗？"
+reply_zh = "没有。新 token 还要和所有历史位置的 K 比较，上下文越长，要读的越多。"
+en = "What does the KV cache store, and what does it save?"
+say_en = "It stores K and V for every earlier position at every layer, so old positions aren't recomputed for each new token."
+more_en = "Start from 3 tokens and generate 2 more: recomputing everything processes 3 + 4 = 7 positions, while with the cache it is 3 + 1 = 4. The price is memory, which grows with sequence length and the number of concurrent requests."
+ask_en = "Does the cache make every step cost the same?"
+reply_en = "No. A new token still compares with K at every earlier position, so a longer context means more to read."
+
+[[section.q]]
+id = "prefill-decode"
+note = "06-systems/runtime-reading/prefill-decode.md"
+at = ["cost", "cost"]
+zh = "为什么要把 prefill 和 decode 分开看？"
+say_zh = "prefill 一次并行处理整段输入，decode 一次只推进一个 token，两者的瓶颈常常不同。"
+more_zh = "prefill 能组成大矩阵乘法，往往更容易用满算力，影响的是首 token 延迟（TTFT）。小批量 decode 每步都要读大量权重和历史 KV，却只算很少的位置，常常卡在显存带宽，影响的是后面每个 token 的间隔。"
+ask_zh = "输入并行处理，算不算偷看答案？"
+reply_zh = "不算。因果 mask 让每个位置只看得到自己和前面的内容。"
+en = "Why look at prefill and decode separately?"
+say_en = "Prefill processes the whole input at once, while decode moves forward one token at a time, and their bottlenecks often differ."
+more_en = "Prefill forms large matrix multiplies, tends to fill the compute more easily, and drives time to first token (TTFT). Small-batch decode reads lots of weights and past KV at each step but computes few positions, so it is often limited by memory bandwidth, and it drives the gap between later tokens."
+ask_en = "Is processing the input in parallel peeking at the answer?"
+reply_en = "No. The causal mask lets each position see only itself and what came before."
+
+[[section.q]]
+id = "decode-bandwidth"
+note = "12-infra/performance.md"
+at = ["three-ops", "three-ops"]
+zh = "batch 为 1 时，decode 为什么受显存带宽限制？"
+say_zh = "每生成一个 token，都要把全部权重读一遍，每个权重却只做一次乘加。"
+more_zh = "BF16 下，每读 1 字节大约只做 1 次运算，而 H100 要到约 295 次才用得满算力。7B 模型的权重约 14 GB，按 3,352 GB/s 读一遍至少 4.18 ms，所以单条请求最多约每秒 239 个 token。"
+ask_zh = "加大 batch 有什么用？"
+reply_zh = "读一次权重可以分给多条请求，吞吐上升；但每条请求的 KV 各读各的，分摊不了。"
+en = "Why is batch-1 decode limited by memory bandwidth?"
+say_en = "Every generated token reads all the weights once, yet each weight does only one multiply-add."
+more_en = "In BF16 that is about 1 operation per byte read, while an H100 needs about 295 to fill its compute. A 7B model has about 14 GB of weights; at 3,352 GB/s one pass takes at least 4.18 ms, so a single request tops out near 239 tokens per second."
+ask_en = "What does a larger batch change?"
+reply_en = "One read of the weights serves many requests, so throughput rises; but each request still reads its own KV, which can't be shared out."
+
+[[section.q]]
+id = "temperature"
+note = "00-foundations/core/decoding.md"
+at = ["temperature", "temperature-adjusting-how-steep-the-distribution-is"]
+zh = "temperature 作用在 logits 上还是概率上？"
+say_zh = "作用在 logits 上，在 softmax 之前：先把 logits 除以 T，再算概率。"
+more_zh = "T 小于 1，分布更尖；T 大于 1，分布更平。它改变各个 token 的相对概率，不改变它们的排序。"
+ask_zh = "temperature = 0 就是 greedy 吗？"
+reply_zh = "很多接口这样约定，但公式里不能真的除以 0；最高分并列时，两者也不完全一样。"
+en = "Does temperature act on logits or probabilities?"
+say_en = "On the logits, before the softmax: divide the logits by T, then compute the probabilities."
+more_en = "T below 1 sharpens the distribution and T above 1 flattens it. It changes the relative probabilities of tokens, not their order."
+ask_en = "Is temperature = 0 the same as greedy?"
+reply_en = "Many APIs define it that way, but the formula can't divide by 0, and the two can differ when top scores tie."
+
+[[section.q]]
+id = "top-k-top-p"
+note = "00-foundations/core/decoding.md"
+at = ["top-p", "top-p-nucleus-sampling-truncate-by-cumulative-probability"]
+zh = "top-k 和 top-p 有什么区别？"
+say_zh = "top-k 固定留 k 个候选；top-p 留下累积概率刚达到 p 的最少几个。"
+more_zh = "所以 top-p 的候选数会变：分布陡，只剩几个；分布平，可能留很多。概率是 [0.6, 0.3, 0.1] 时，k = 2 和 p = 0.8 碰巧都留下前两个。"
+ask_zh = "和 temperature 一起用，先后顺序有影响吗？"
+reply_zh = "对 top-k 留下谁没有影响；对 top-p 有，因为温度改变了累积概率。"
+en = "How do top-k and top-p differ?"
+say_en = "Top-k always keeps k candidates; top-p keeps the fewest whose probabilities add up to p."
+more_en = "So top-p's count varies: a few when the distribution is steep, many when it is flat. With [0.6, 0.3, 0.1], k = 2 and p = 0.8 both happen to keep the first two."
+ask_en = "Combined with temperature, does the order matter?"
+reply_en = "Not for which tokens top-k keeps; for top-p it does, because temperature changes the cumulative probabilities."
+
+[[section.q]]
+id = "beam-search"
+note = "00-foundations/core/decoding.md"
+at = ["beam-search-llm", "beam-search-why-generative-llms-rarely-use-it"]
+zh = "beam search 分数更高，回答为什么未必更好？"
+say_zh = "因为模型给的概率高，不等于回答的质量高。"
+more_zh = "beam search 找的是模型打分高的序列；开放式生成里，这样的序列要特别留意重复和缺少变化。它也只是宽度有限的近似搜索，不保证找到全局最优。"
+ask_zh = "怎样公平地和采样比较？"
+reply_zh = "给两边同样的计算预算，再看任务指标，而不是比模型自己的分数。"
+en = "Why can beam search score higher yet answer worse?"
+say_en = "Because a high probability under the model isn't the same as a good answer."
+more_en = "Beam search looks for sequences the model scores highly; in open-ended generation, watch those for repetition and lack of variety. It is also only an approximate search with a limited width, so it may miss the best sequence."
+ask_en = "How do you compare it fairly with sampling?"
+reply_en = "Give both the same compute budget and compare task metrics, not the model's own scores."
+
+[[section.q]]
+id = "fp8-int8"
+note = "12-infra/quantization/formats-and-error.md"
+at = ["_2", "floating-point-formats-a-proportional-grid"]
+zh = "FP8 和 INT8 的误差有什么不同？"
+say_zh = "INT8 的格子等距，绝对误差有上限；FP8 的格子随数值变疏，正常范围内相对误差有上限。"
+more_zh = "E4M3 格式在正常范围内舍入，相对误差不超过约 6.25%，小数值保得更好。有明显离群值时，FP8 通常更合适；分布规整时，INT8 可能更准。"
+ask_zh = "0.02 和 12 放在同一个张量里量化，会怎样？"
+reply_zh = "按整个张量定缩放，INT8 会把 0.02 变成 0；E4M3 的误差只有约 0.45%。"
+en = "How do FP8 and INT8 errors differ?"
+say_en = "INT8 levels are evenly spaced, so absolute error is bounded; FP8 levels spread out as values grow, so relative error is bounded within the normal range."
+more_en = "Rounding to E4M3 within its normal range costs at most about 6.25% relative error, which protects small values. With clear outliers FP8 usually fits better; with a well-behaved distribution INT8 can be more accurate."
+ask_en = "What happens when 0.02 and 12 share one tensor?"
+reply_en = "With one scale for the tensor, INT8 turns 0.02 into 0, while E4M3 is off by only about 0.45%."
+
+[[section.q]]
+id = "gptq-awq"
+note = "12-infra/quantization/weight-only-and-ptq.md"
+at = ["_1", "the-methods-side-by-side"]
+zh = "GPTQ 和 AWQ 的思路有什么不同？"
+say_zh = "GPTQ 每量化一个权重，就调整还没量化的权重来补偿；AWQ 先放大重要通道的权重，再量化。"
+more_zh = "GPTQ 借助 Hessian，把误差推给相关的权重，让这一层的输出尽量不变。AWQ 按激活大小判断哪些通道重要，把权重放大、输入相应缩小，重要通道的舍入误差就小了。"
+ask_zh = "两者都要校准数据吗？"
+reply_zh = "都要；AWQ 需要得更少。"
+en = "How do GPTQ and AWQ differ?"
+say_en = "GPTQ adjusts the weights not yet quantized to make up for each one it rounds; AWQ scales up the weights of important channels before quantizing."
+more_en = "GPTQ uses the Hessian to push the error onto related weights, keeping the layer's output as close as possible. AWQ judges which channels matter from activation size, scales their weights up and the inputs down to match, and so shrinks the rounding error there."
+ask_en = "Do both need calibration data?"
+reply_en = "Yes; AWQ needs less."
+
+[[section]]
+id = "moe"
+zh = "MoE"
+en = "MoE"
+line_zh = "存了多少，这次用了多少"
+line_en = "What is stored, and what is used this time"
+
+[[section.q]]
+id = "moe-parameters"
+note = "00-foundations/moe/README.md"
+at = ["_1", "total-versus-active-parameters"]
+zh = "MoE 的总参数和激活参数分别由什么决定？"
+say_zh = "总参数看存了多少个专家，激活参数看每个 token 选了几个。"
+more_zh = "Mixtral 8x7B 复制的是 FFN，不是 8 个完整模型，所以总参数是 46.7B，不是 56B；每个 token 选 2 个专家，激活 12.9B。"
+ask_zh = "router 的开销也只跟选几个有关吗？"
+reply_zh = "不是。它要给全部专家打分，只是这部分通常很小。"
+en = "What sets an MoE's total and active parameters?"
+say_en = "Total depends on how many experts are stored; active depends on how many each token picks."
+more_en = "Mixtral 8x7B copies the FFN, not eight whole models, so it has 46.7B parameters in total rather than 56B; each token picks 2 experts and activates 12.9B."
+ask_en = "Does the router's cost depend only on how many are picked?"
+reply_en = "No. It scores every expert, though that part is usually small."
+
+[[section.q]]
+id = "moe-router"
+note = "00-foundations/moe/router.md"
+at = ["top-k-router", "top-k-has-no-gradient-how-does-the-router-learn"]
+zh = "top-k 选择不可导，router 怎么学？"
+say_zh = "选谁不可导，但选中专家的门控权重是连续的，梯度从那里传回 router。"
+more_zh = "router 先用线性层打分，再取 top-k；选中专家的输出要乘上门控权重，任务的梯度就能更新这些分数。没选中的专家，这个 token 不会更新它的参数。"
+ask_zh = "没选中的专家，它在 router 里的分数会更新吗？"
+reply_zh = "可能会：如果 softmax 算在全体专家上，或者加了负载均衡的辅助 loss。"
+en = "Top-k isn't differentiable: how does the router learn?"
+say_en = "Which experts get picked isn't differentiable, but their gate weights are continuous, and the gradient reaches the router through those."
+more_en = "The router scores experts with a linear layer and takes the top k; each picked expert's output is multiplied by its gate weight, so the task gradient can update those scores. An expert that isn't picked gets no parameter update from this token."
+ask_en = "Can the router's score for an unpicked expert still change?"
+reply_en = "It can, if the softmax runs over all experts or a load-balancing loss is added."
+
+[[section.q]]
+id = "moe-balance"
+note = "00-foundations/moe/load-balancing.md"
+at = ["_1", "left-alone-it-collapses"]
+zh = "MoE 为什么需要负载均衡？"
+say_zh = "不加约束，热门专家会越来越热门，其他专家学不到东西，有的设备还要干等。"
+more_zh = "被选得多，就训练得多，也就更容易再被选中。Switch 的辅助 loss 把每个专家分到的比例和 router 给它的平均概率相乘再求和，梯度从可导的平均概率传回去。"
+ask_zh = "DeepSeek-V3 也靠辅助 loss 吗？"
+reply_zh = "主要靠动态调整每个专家的偏置，但仍保留了一项很小的辅助 loss。"
+en = "Why does MoE need load balancing?"
+say_en = "Left alone, popular experts get more popular, the rest learn little, and some devices sit waiting."
+more_en = "Being picked more means being trained more, which means being picked again. Switch's auxiliary loss multiplies each expert's share of tokens by the average probability the router gives it and sums; the gradient flows back through that average probability."
+ask_en = "Does DeepSeek-V3 rely on an auxiliary loss too?"
+reply_en = "It mainly adjusts a bias for each expert as it goes, but still keeps a very small auxiliary loss."
+
+[[section.q]]
+id = "moe-memory"
+note = "00-foundations/moe/README.md"
+at = ["_2", "sparsity-saves-compute-not-memory"]
+zh = "MoE 省显存吗？"
+say_zh = "省的是计算，不是存储：全部专家都要放在某个地方，每个 token 只算其中几个。"
+more_zh = "Mixtral 每个 token 只激活 12.9B 参数，46.7B 却一个也不能少存。专家分在不同的卡上时，还要把 token 送过去，再收回来。"
+ask_zh = "能把不常用的专家放到内存里吗？"
+reply_zh = "可以，但临时搬过来要时间；batch 一大，往往很多专家都会用到。"
+en = "Does MoE save memory?"
+say_en = "It saves compute, not storage: every expert has to live somewhere, while each token runs only a few."
+more_en = "Mixtral activates only 12.9B parameters per token, yet all 46.7B have to be stored. With experts spread over several GPUs, tokens also have to be sent out and collected again."
+ask_en = "Can rarely used experts be moved to CPU memory?"
+reply_en = "Yes, but fetching them takes time, and a large batch often ends up using many experts."
+
+[[section]]
+id = "retrieval-agents"
+zh = "检索与 Agent"
+en = "Retrieval & agents"
+line_zh = "找得到、读得对，再动手"
+line_en = "Find it, read it right, then act"
+
+[[section.q]]
+id = "bm25-vector"
+note = "04-search/hybrid-and-reranking.md"
+at = ["1", "1-what-does-each-source-miss"]
+zh = "BM25 和向量检索各擅长什么？"
+say_zh = "BM25 擅长原词、编号、报错这类字面匹配；向量检索擅长意思相近、用词不同的内容。"
+more_zh = "搜 `attention mask shape mismatch`：原样引用报错的笔记，BM25 排第一；写着 `align dimensions before padding` 的那篇，一个词也没对上，BM25 给 0 分，向量检索却能找到。"
+ask_zh = "BM25 比单纯数词多考虑了什么？"
+reply_zh = "同一个词重复出现，加分越来越少；还会按文档长度调整，常见词的分量也更轻。"
+en = "What are BM25 and vector search each good at?"
+say_en = "BM25 is good at literal matches such as exact terms, IDs and error messages; vector search is good at similar meaning in different words."
+more_en = "Search for `attention mask shape mismatch`: a note that quotes the error ranks first in BM25, while one that says `align dimensions before padding` shares no word with the query and scores 0, yet vector search can find it."
+ask_en = "What does BM25 add over counting words?"
+reply_en = "Repeating a word adds less and less, scores are adjusted for document length, and common words count for less."
+
+[[section.q]]
+id = "rerank"
+note = "04-search/hybrid-and-reranking.md"
+at = ["4", "4-what-does-reranking-add"]
+zh = "召回以后，为什么还要重排？"
+say_zh = "召回要快，问题和文档只能分开编码；重排只看少量候选，可以把两者放在一起细读。"
+more_zh = "文档向量能提前算好，查得快，但比较得粗。交叉编码器把问题和每篇候选一起读，更能看出版本、条件对不对，代价是每一对都要单独算一次。"
+ask_zh = "重排能补救漏召回吗？"
+reply_zh = "不能。它只能给收到的候选重新排序，没召回的那篇轮不到。"
+en = "Why rerank after retrieval?"
+say_en = "Retrieval has to be fast, so it encodes the question and documents separately; reranking sees only a few candidates and can read both together."
+more_en = "Document vectors can be computed in advance, which makes search fast but the comparison coarse. A cross-encoder reads the question with each candidate, so it is better at spotting the wrong version or condition, at the cost of one pass per pair."
+ask_en = "Can reranking make up for a missed document?"
+reply_en = "No. It only reorders the candidates it receives; a document that wasn't retrieved never gets a turn."
+
+[[section.q]]
+id = "rag-wrong"
+note = "04-search/rag-evidence.md"
+at = ["4", "4-correct-retrieval-does-not-guarantee-correct-generation"]
+zh = "RAG 找到了文档，为什么还会答错？"
+say_zh = "找到不等于用对：可能是旧版本，可能没放进 prompt，也可能那段话并不支持结论。"
+more_zh = "可以按顺序查：当前生效的版本在不在候选里；它有没有真的放进 prompt；回答里的每个结论，能不能在引用的原文里找到。"
+ask_zh = "有引用链接，就说明答案可靠吗？"
+reply_zh = "不能说明。链接打得开，不代表那段话支持这个结论。"
+en = "RAG found the document. Why is the answer still wrong?"
+say_en = "Found isn't used correctly: it may be an old version, it may never have reached the prompt, or the passage may not support the claim."
+more_en = "Check in order: is the version currently in force among the candidates; did it actually make it into the prompt; and can each claim in the answer be found in the cited text?"
+ask_en = "Does a citation link make an answer reliable?"
+reply_en = "No. A link that opens doesn't mean the passage supports the claim."
+
+[[section.q]]
+id = "workflow-agent"
+note = "10-agents/README.md"
+at = ["agent_1", "first-ask-do-you-need-an-agent"]
+zh = "Workflow 和 agent 有什么区别？"
+say_zh = "Workflow 的步骤由代码事先写好；agent 由模型看了结果，再决定下一步。"
+more_zh = "步骤能提前列清楚，就写成 workflow。要看了上一步的结果才知道下一步，又有办法检查对错，才值得用 agent，因为它更慢，也更贵。"
+ask_zh = "哪些动作不该让 agent 自己做？"
+reply_zh = "发邮件、付款、删数据这类不可逆的动作，要有人确认。"
+en = "What separates a workflow from an agent?"
+say_en = "A workflow's steps are written in code in advance; in an agent, the model looks at each result and decides the next step."
+more_en = "If the steps can be listed in advance, write a workflow. An agent is worth it when the next step depends on the last result and there is a way to check the work, because it is slower and costs more."
+ask_en = "What shouldn't an agent do on its own?"
+reply_en = "Irreversible actions such as sending email, paying or deleting data need a person to confirm."
+
+[[section.q]]
+id = "agent-steps"
+note = "10-agents/model-choice.md"
+at = ["_1", "first-check-the-capability"]
+zh = "单步只差几个点，agent 里为什么差很多？"
+say_zh = "因为每一步都得对，成功率是连乘的。"
+more_zh = "20 步、各步独立、出错不能重试时：单步 95%，全程约 36%；单步 99%，全程约 82%。单步差 4 个百分点，全程差了约 46 个。"
+ask_zh = "真实任务也这么糟吗？"
+reply_zh = "不一定，能检查、重试和恢复就会好一些；所以还要记下错在哪一步、有没有补救回来。"
+en = "Why do small per-step gaps grow large in agents?"
+say_en = "Because every step has to be right, and the success rates multiply."
+more_en = "With 20 independent steps and no retries, 95% per step gives about 36% for the whole task, and 99% gives about 82%. A gap of 4 points per step becomes about 46 for the task."
+ask_en = "Is it really that bad in practice?"
+reply_en = "Not always: checking, retrying and recovering help, so also record which step failed and whether it was repaired."
+
+[[section]]
+id = "evaluation"
+zh = "评估"
+en = "Evaluation"
+line_zh = "分数在数什么，能不能信"
+line_en = "What a score counts, and whether to trust it"
+
+[[section.q]]
+id = "judge-bias"
+note = "07-evaluation/llm-as-a-judge/bias-and-workflow.md"
+at = ["_1", "change-one-thing-at-a-time"]
+zh = "LLM-as-a-Judge 有哪些偏差？怎么查？"
+say_zh = "常见的有位置、篇幅和格式偏好，也可能偏爱自己写的回答；一次只改一处，看判断变不变。"
+more_zh = "交换 A、B 的顺序，加几句没有信息的客套话，去掉漂亮的排版，判断都应该尽量不变。反过来，把“7 天”改成“30 天”，judge 就该发现这个错误。"
+ask_zh = "换个更大的模型当 judge 就行了吗？"
+reply_zh = "不够。要在同一批人工标注的样本上，比较误放、漏判和费用。"
+en = "Which biases does LLM-as-a-Judge have? How do you test?"
+say_en = "Common ones favor position, length or formatting, and a judge may prefer its own writing; change one thing at a time and see whether the verdict moves."
+more_en = "Swapping A and B, adding a few empty pleasantries or stripping nice formatting should leave the verdict mostly unchanged. Changing “7 days” to “30 days”, on the other hand, is an error the judge should catch."
+ask_en = "Is a bigger model as the judge enough?"
+reply_en = "No. Compare false passes, misses and cost on the same human-labeled samples."
+
+[[section.q]]
+id = "perplexity"
+note = "07-evaluation/text-metrics.md"
+at = ["perplexity", "perplexity-evaluates-a-fixed-text-not-the-models-own-essay"]
+zh = "perplexity 在测什么？换了 tokenizer 还能比吗？"
+say_zh = "测模型给一段固定文本的真实 token 分了多少概率，越低越好；tokenizer 不同，数字不能直接比。"
+more_zh = "先算平均负对数概率，再取指数。两个 token 的概率是 0.5 和 0.25 时，PPL 约 2.83。换一种切法，token 的个数和每个 token 的概率都变了，平均的对象也就不同了。"
+ask_zh = "PPL 更低，回答就更好吗？"
+reply_zh = "不一定。它只说明模型更能预测这份测试文本。"
+en = "What does perplexity measure? Can you compare across tokenizers?"
+say_en = "How much probability the model gives the actual tokens of a fixed text, lower being better; with different tokenizers the numbers aren't directly comparable."
+more_en = "Average the negative log-probabilities, then exponentiate. Two tokens with probabilities 0.5 and 0.25 give a PPL of about 2.83. Split the text differently and both the number of tokens and their probabilities change, so the average is over different things."
+ask_en = "Does a lower PPL mean better answers?"
+reply_en = "Not necessarily. It only says the model predicts this test text better."
+
+[[section.q]]
+id = "majority-vote"
+note = "11-frontier/test-time-compute/parallel-and-verify.md"
+at = ["_2", "majority-voting-work-it-once"]
+zh = "多数投票什么时候反而降低准确率？"
+say_zh = "当错误都集中在同一个答案上，而且它比正确答案更常出现时。"
+more_zh = "单次答对的概率是 0.4，错的 0.6 都是同一个答案。投 3 票，正确答案至少要拿 2 票，概率是 0.064 + 0.288 = 0.352，比只答一次的 0.4 还低。"
+ask_zh = "如果错误答案各不相同呢？"
+reply_zh = "投票就有用了：同样是 0.4，3 票约 0.496，5 票约 0.715。"
+en = "When does majority voting lower accuracy?"
+say_en = "When the errors pile up on one wrong answer that comes up more often than the right one."
+more_en = "Say one attempt is right with probability 0.4, and the other 0.6 is always the same wrong answer. With 3 votes the right answer needs at least 2, with probability 0.064 + 0.288 = 0.352, lower than the 0.4 of a single attempt."
+ask_en = "What if the wrong answers all differ?"
+reply_en = "Then voting helps: from the same 0.4, 3 votes give about 0.496 and 5 give about 0.715."
+
+[[section.q]]
+id = "verifier-evaluation"
+note = "05-post-training/verifiable-rewards.md"
+at = ["reward-entropy-example", "reward-entropy-example"]
+zh = "有了 verifier，为什么仍要独立评估？"
+say_zh = "verifier 只检查写进去的条件，没写进去的地方，模型可能学会钻空子。"
+more_zh = "只拿 `[3, 1, 2]` 测一个排序函数，永远返回 `[1, 2, 3]` 的代码也能通过。所以要另留一套不参与训练的题和不同类型的测试，再加必要的人工抽查。"
+ask_zh = "训练奖励一直涨，真实能力也一定在涨吗？"
+reply_zh = "不一定。奖励在涨、独立评估却不涨，就要怀疑它在钻检查的空子。"
+en = "With a verifier, why still evaluate separately?"
+say_en = "A verifier checks only the conditions written into it, and a model can learn to exploit whatever was left out."
+more_en = "Test a sorting function on `[3, 1, 2]` alone, and code that always returns `[1, 2, 3]` passes. So keep a set of problems out of training, use different kinds of tests, and add human spot checks where needed."
+ask_en = "If the training reward keeps rising, is real ability rising too?"
+reply_en = "Not necessarily. If the reward rises while an independent evaluation doesn't, suspect it is exploiting the checker."

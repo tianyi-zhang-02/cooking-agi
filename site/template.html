@@ -37,7 +37,8 @@
 <link rel="stylesheet" href="{{prefix}}static/study-desk.css?v={{built}}"><!-- /if -->
 <link rel="stylesheet" href="{{prefix}}static/reading-tone.css?v={{built}}">
 <link rel="stylesheet" href="{{prefix}}static/search-desk.css?v={{built}}">
-<!-- if:data-study-plan|plan-catalog --><link rel="stylesheet" href="{{prefix}}static/plans.css?v={{built}}"><!-- /if -->
+<!-- if:data-study-plan|plan-catalog|data-interview-plan --><link rel="stylesheet" href="{{prefix}}static/plans.css?v={{built}}"><!-- /if -->
+<!-- if:data-interview-plan --><link rel="stylesheet" href="{{prefix}}static/interview.css?v={{built}}"><!-- /if -->
 <!-- if:data-notes-list --><link rel="stylesheet" href="{{prefix}}static/notes-list.css?v={{built}}"><!-- /if -->
 <!-- if:path-badge --><link rel="stylesheet" href="{{prefix}}static/note-path.css?v={{built}}"><!-- /if -->
 <!-- if:data-plan-context --><link rel="stylesheet" href="{{prefix}}static/plan-context.css?v={{built}}"><!-- /if -->
@@ -208,6 +209,7 @@
 <script defer src="{{prefix}}static/sidebar.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/library.js?v={{built}}"></script>
 <script defer src="{{prefix}}static/note-reading.js?v={{built}}"></script>
+<!-- if:data-interview-plan|data-iq-card --><script defer src="{{prefix}}static/interview.js?v={{built}}"></script><!-- /if -->
 <!-- if:path-badge --><script defer src="{{prefix}}static/note-path.js?v={{built}}"></script><!-- /if -->
 <script defer src="{{prefix}}static/page-feedback.js?v={{built}}"></script>
 <!-- if:data-clip-lab --><script defer src="{{prefix}}static/clip-lab.js?v={{built}}"></script><!-- /if -->

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "site"))
 
 import agent_api  # noqa: E402
 import build  # noqa: E402
+import interview  # noqa: E402
 
 INTERVIEW = re.compile(r"面试|interview", re.I)
 # records, not notes: the release log keeps the names sections had when they shipped
@@ -43,6 +44,9 @@ class PlainWordingTest(unittest.TestCase):
 
     def test_no_heading_or_answer_label_frames_a_note_as_interview_prep(self):
         for rel, text in notes():
+            # the interview list is a page about interviews (site/interview.py); notes explain the subject itself
+            if rel in {interview.SOURCE, interview.SOURCE.replace(".md", ".en.md")}:
+                continue
             with self.subTest(note=rel):
                 for line in re.findall(r"(?m)^#{1,6} .+$", text):
                     # custom anchors ({#common-interview-questions}) are addresses and stay
