@@ -4,21 +4,21 @@
 
 > Reading time: ~11 min · Type: chapter · Last reviewed: 2026-10
 
-On the first day back, the teacher checks each summer workbook by flipping to the last three pages to see that they're filled in. Word gets around, and some students leave the front blank and fill the last three pages to the edges. **If the teacher flipped through and ticked it, is the workbook done?**
+School starts again. The teacher checks only the last three pages of each summer workbook. Word gets around, and some students fill those three pages and leave the rest blank. **What does a check mark on the cover actually certify?**
 
 ![A summer workbook fanned out as a row of pages: the first seven are blank, the last three are full of writing. A bracket above says the teacher checks these, with a tick for done; a bracket below says nobody looks at the rest](assets/scene-last-pages.en.svg)
 
-The tick only says the last three pages have writing on them. Wherever the check stays fixed, shortcuts go there. Flipping to a few more places, or picking a page at random, closes some of the gap; to know whether a student has actually learned it, you still have to ask a question on the spot.
+The check mark tells you there’s writing on the last three pages. Spot checks earlier in the book might expose the blanks. To find out whether a student can solve the problems, try a fresh one. **Those are three different tests.**
 
 ## Replace a learned reward with a checkable rule {#replace-a-learned-reward-with-a-checkable-rule}
 
 <!-- path:step -->
 
-Scoring a model works the same way. A model writes a sorting function. You could ask another model to assess it, or run tests. Tests turn part of that assessment into a repeatable check.
+Now you’re grading a sorting function submitted by a model. You could ask another model to assess it, or run tests. Tests turn part of that assessment into a repeatable check.
 
 If the only test is `[3, 1, 2]`, always returning `[1, 2, 3]` passes. Empty lists, repeated elements, or negative values expose the error. Using such checks as rewards is called Reinforcement Learning with Verifiable Rewards (RLVR). The benefit is explicit, repeatable assessment, not immunity to loopholes.
 
-> The workbook analogy covers one thing: wherever the check stays fixed, shortcuts go there. Checking only the last three pages is like a test suite with only `[3, 1, 2]`, which a function that always returns `[1, 2, 3]` still passes. What it leaves out is that a model can dig further than a student: reinforcement learning keeps pushing the reward up, and if any easy path earns the score, training may find it.
+> Try `[9, 0]` instead of `[3, 1, 2]` and the function that always returns `[1, 2, 3]` fails immediately. Training can reinforce a shortcut that happens to score well. Check the result on fresh cases that never supplied training rewards.
 
 ## What gets swapped out {#what-gets-swapped-out}
 

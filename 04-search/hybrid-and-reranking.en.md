@@ -8,13 +8,13 @@ You want a good dinner out this weekend and ask two friends for three places eac
 
 ![Two handwritten lists: one friend wrote A, B, C; the other wrote B, C, D, where C is a chain and D a small place down an alley. On the right, two ways to choose: each friend's first pick gives A and B; merging the lists by rank gives B and C. Neither way picks D](assets/scene-two-lists.en.svg)
 
-Take each friend's first pick and you check A and B. Merge the two lists, adding points by rank, and you check B and C: C sits fairly high on both lists, so its points add up. Neither way includes D. However carefully you read the menus, you can only choose between the two you checked, and D never gets a look, however good its food.
+If you take each friend’s favorite, you visit A and B. Give a restaurant credit for appearing on both lists and C might edge out A. D is last on just one list. **If you never reach D’s door, no amount of menu reading will help you pick it.**
 
-Search works the same way. Back to `attention mask shape mismatch`. [BM25](tfidf-and-bm25.en.md#mask-keywords) puts A first: an old bug report that quotes the error. [The dual encoder](dual-encoder.en.md#mask-vectors) prefers B, the fix for the current version. If the reranker can read only two notes, should it get the winner from each list, or the top two from a combined list?
+Now give a reranker the same two-item budget. Search for `attention mask shape mismatch`. [BM25](tfidf-and-bm25.en.md#mask-keywords) puts A first: an old bug report that quotes the error. [The dual encoder](dual-encoder.en.md#mask-vectors) prefers B, the fix for the current version. If the reranker can read only two notes, should it get the winner from each list, or the top two from a combined list?
 
 Before choosing, look for D. It offers another fix, and vector search has already found it. Yet neither approach gets D in front of the reranker. Where does it drop out?
 
-> The two-friends analogy covers only merging lists: the two friends are the two retrievers, three places each is each returning its top three, reading the menus is reranking, and A to D are the notes below. What it leaves out is how the lists are merged: reciprocal rank fusion (RRF), below, looks only at ranks, not scores, and that is exactly how C gets into the top two.
+> Each friend returns three candidates, just like the two retrievers below. We merge the lists before checking menus (reranking). Reciprocal rank fusion (RRF) uses ranks rather than raw scores. Watch how much credit C gets for appearing twice.
 
 ## What does each source miss? {#1-what-does-each-source-miss}
 

@@ -4,13 +4,13 @@
 
 > Reading time: about 17 minutes · Last reviewed: 2026-10
 
-Before an exam you borrow a classmate's notes to photocopy. Their copy is itself a copy of a copy, passed along 10 times. The copier is set light, so each copy keeps only half the darkness of the one before. **Each copy looks fine next to the last one. So why is the writing gone by the 10th?**
+The notes you borrowed for an exam are almost illegible. The original was crisp, but each classmate copied the last person’s copy. Yours is the tenth. **If each pass halves the contrast, how much is left?**
 
 ![On the left, copies of copies: on a light setting each copy keeps half the darkness of the one before, so copies 1 and 2 fade and copy 10 is only a ghost. On the right, the 10th copy at three settings: light, a half each time, and the writing is gone; even, one each time, and it is still clear; dark, double each time, and it is all black](../assets/scene-photocopies.en.svg)
 
-Half of a half of a half, ten times over, is 1/1024: only a ghost is left on the page. Set the copier dark instead, twice as dark each time, and after 10 copies it is 1024 times darker; even the specks on the paper turn into a black sheet. Only an even setting keeps the copies clear however many times they are passed on. Copies that come out too dark can be fixed by turning the machine lighter, but strokes that have already faded won't come back, however you set it.
+Call the original contrast 1. Halve it twice and you’re at 1/4. After ten copies you’re down to 1/1024. Double it each time instead and even a speck gets amplified. **The arithmetic gives 1024; the page would turn black long before then.** A multiplier of 1 preserves the contrast.
 
-Gradients flowing back through a deep network work the same way, multiplied layer by layer. “Sigmoid causes vanishing gradients, so avoid it” leaves out the location and objective. A hidden-layer sigmoid is not the same as a binary-classification output. Initialization also takes more than remembering the names Xavier and He.
+Backpropagation involves a similar chain of multiplications. So why are we wary of sigmoid in hidden layers but happy to use it for binary classification? **It matters which factors the gradient actually picks up along the way.**
 
 Start with a confident wrong prediction, follow its gradient backward, then examine why weight scale must change with layer width.
 
@@ -91,7 +91,9 @@ A negative ReLU input on one example is not a permanently dead unit. The concern
 
 Inspect pre-activations, activations, and gradients by layer before blaming the learning rate, initialization, saturation, loss scale, or graph. Clipping limits large gradients; it cannot recover missing information.
 
-> The photocopy analogy covers one thing: multiply by the same factor again and again, and a small difference ends up a large one. Each copy corresponds to a layer, and the darkness factor to the per-layer factor w·φ′; light, even and dark are the table's ReLU rows with w = 0.5, 1 and 2, giving about 9.8×10⁻⁴, 1 and 1024 after 10 layers. A sigmoid is like a machine that stays light however you set it: each layer shrinks the gradient to at most a quarter. Turning the machine lighter when copies come out too dark corresponds to clipping, which limits large gradients; strokes that have already faded don't come back, just as clipping cannot recover missing information. It leaves out two things. A real layer is a matrix that can stretch some directions and shrink others, so a largest singular value above 1 in one layer does not guarantee explosion. And how dark to set the machine depends on how wide the layer is, which is what the Xavier and He sections below work out.
+> The three copier settings match the active ReLU rows above: w = 0.5, 1 and 2 give roughly 9.8×10⁻⁴, 1 and 1024 after ten layers. A sigmoid derivative is at most 1/4, but the layer contributes w·φ′. **The table sets w = 1.** That’s why the quarter bound applies there. Gradient clipping can limit a large gradient, but it can’t restore a signal that’s already vanished.
+>
+> A matrix can stretch some directions and shrink others. A largest singular value above 1 in one layer doesn’t guarantee that the whole chain will explode. How should we scale the initial weights when hundreds of inputs arrive at once? That’s where Xavier and He initialization come in.
 
 ## Xavier: Weight Scale Must Account for Width
 

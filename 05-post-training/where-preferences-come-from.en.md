@@ -4,17 +4,17 @@
 
 > Reading time: ~13 min · Type: chapter · Last reviewed: 2026-11
 
-Two bakeries on your street both sell fresh meat pies, one at the east end and one at the west end. You want to pick one to queue at, so you ask two neighbors to score them. Your upstairs neighbor gives East 8 and West 7; your next-door neighbor gives East 6 and West 4. **Their scores don't line up. Whose should you go by?**
+Two bakeries on your street sell meat pies. One neighbor gives the east bakery 8 and the west bakery 7. Another gives them 6 and 4. **Do your neighbors disagree about which line you should join?**
 
 ![On the left, each neighbor scores the two shops: upstairs gives East 8 and West 7, next door gives East 6 and West 4; below, the scores don't line up. On the right, asked which is better, both pick East](assets/scene-two-bakeries.en.svg)
 
-Your upstairs neighbor scores generously and your next-door neighbor scores strictly, so an 8 means something different to each of them, and setting their scores side by side doesn't tell you much. But on one thing they agree: East is better than West. So instead of asking for scores, just ask, “Which of these two is better?” If both shops are mediocre, or one has the better pastry and the other the better filling, a comparison can still start an argument. Then let people say “about the same”, or “neither is any good”.
+Both neighbors voted for East. One gave it a one-point lead, the other a two-point lead. If all you need is a place to queue, their rankings agree. But one pie might have better pastry and the other better filling. Make room for “about the same” and “neither” rather than forcing a winner.
 
 ## Preference data provides relative order {#preference-data-provides-relative-order}
 
 <!-- path:step -->
 
-Collecting preference data works the same way. A user asks how to fix an error. Response A gives a working fix; B gives a lengthy explanation without resolving it. Choosing A records a preference between these two answers to this prompt.
+Now compare two answers to a user who wants to fix an error. Response A gives a working fix; B gives a lengthy explanation without resolving it. Choosing A records a preference between these two answers to this prompt.
 
 That choice does not give A an objective quality score or establish what a different user would prefer. A reward model (RM) learns patterns across many comparisons and uses them to score new answers. The way those comparisons were collected shapes what the score means.
 
@@ -26,7 +26,7 @@ Two annotators may mean different things by a score of 8 out of 10. Asking them 
 
 Pairwise comparisons are not automatically reliable. Both answers may be poor, each may have different strengths, or annotators may have different priorities. Rather than forcing a winner, it can help to record ties, mark both answers as unacceptable, and retain reasons for disagreement.
 
-> The bakery analogy covers one thing: people use a score scale differently, and comparisons are easier to line up, which is the point this section opens with. What it leaves out is that a reward model still has to give each answer a single score. Bradley–Terry, in the next section, turns many comparisons back into scores and looks only at the gaps: a score of 2 against 1 wins with probability about 0.731; adding 10 to both leaves that unchanged; doubling both makes it about 0.881. So the scale of the scores isn't arbitrary; the section on score offsets and scale works through it.
+> Two votes for East preserve the ordering but discard the margins of 8–7 and 6–4. The Bradley–Terry model below works backward from many comparisons to learn scores. For learned scores of 2 and 1, the predicted win probability is about 0.731. Add 10 to both and nothing changes. Double both and the gap doubles, raising the probability to about 0.881. The origin is arbitrary; the scale matters.
 
 ## Bradley-Terry: turning comparisons into a score {#bradley-terry-turning-comparisons-into-a-score}
 

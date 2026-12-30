@@ -8,13 +8,13 @@ You and a friend both keep a running log. You ran 1 km on day 1 and 3 km on day 
 
 ![A running log: two days for you and a friend, with your 1 km on day 1 circled](../assets/scene-running-log.en.svg)
 
-Next to your own day 2, it is a little. Next to your friend's day 1, it is a lot. The same 1 gets opposite answers depending on what we compare it with. That is the first question a normalization layer answers: **what does each number get compared with?**
+Compared with your own 3 km the next day, 1 km looks short. Compared with your friend’s rest day, you ran farther. **Before you normalize a number, decide which other numbers belong in the comparison.**
 
-Write the log as a table. Each row is a person, which is one sample. Each column is a day, which is one feature. The rows are `[1, 3]` and `[0, 7]`.
+Write your distances as `[1, 3]` and your friend’s as `[0, 7]`. Each row is a runner (a sample), each column a day (a feature). Keep an eye on the 1 in the top left as you switch from rows to columns.
 
 <!-- widget:sketch-norm -->
 
-Set $\epsilon$ aside and leave out the learned scale and shift. Across the first row, comparing you with yourself, the mean is 2 and the standard deviation is 1. LayerNorm turns `[1, 3]` into `[-1, 1]`. Down the first column, comparing you with your friend on the same day, the mean and standard deviation are both 0.5. BatchNorm in training mode turns that same 1 into **+1**.
+Ignore $\epsilon$ and the learned scale and shift for now. Across `[1, 3]`, the mean is 2 and the standard deviation is 1. LayerNorm gives `(1 − 2) / 1 = −1`, turning the row into `[-1, 1]`. Down `[1, 0]`, the mean and standard deviation are both 0.5. In training mode, BatchNorm gives `(1 − 0.5) / 0.5 = +1`. **Changing the comparison group flips the sign.**
 
 ## Which values belong together? {#the-core-difference-normalization-axes}
 
@@ -22,7 +22,7 @@ Set $\epsilon$ aside and leave out the learned scale and shift. Across the first
 
 The 1 is below the mean of its row but above the mean of its column. BatchNorm compares the same feature across samples: the same day, different people. LayerNorm compares features within a sample: the same person, different days.
 
-> The analogy only covers what gets compared. The features in one row of a model are usually not the same kind of quantity, so they do not compare as directly as two days of running. LayerNorm still averages them together.
+> Both columns of the log measure kilometers. Features in a model can mean quite different things, yet LayerNorm still computes a shared mean and variance over the specified dimensions.
 
 RMSNorm uses the same row as LayerNorm but skips the subtraction. The root mean square of the first row is $\sqrt{(1^2+3^2)/2}=\sqrt5$, so the 1 becomes $1/\sqrt5\approx0.447$. The diagram shows which values go into each calculation for a larger batch.
 

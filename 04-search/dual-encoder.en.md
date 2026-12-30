@@ -4,21 +4,21 @@
 
 > Last reviewed: 2026-10
 
-Your bike chain keeps slipping off, so you go to a bookshop to find a book on fixing it. The assistant listens, then, without looking anything up, walks you straight to the Bicycles section. On the shelf is a book called *Two-Wheel Care*; the word “chain” isn't in the title at all. **The assistant didn't open a single book. How did they know to bring you here?**
+“My bike chain keeps slipping off. Have you got a book that explains how to fix it?” The bookseller takes you straight to the cycling shelf. There’s *Two-Wheel Care*, a promising title that never mentions a chain. **How did the bookseller know where to look without opening a book?**
 
 ![On the left, your question on a slip, heard once: my chain keeps slipping off, how do I fix it? On the right, three bookcases: Cooking, Bicycles, Gardening. An arrow goes straight to Bicycles, where a book called Two-Wheel Care faces out; its title doesn't mention chains. Below: each book is shelved once, when it arrives. Bottom left: picking the best one still means opening it](assets/scene-bookshop-shelves.en.svg)
 
-When the book arrived at the shop, someone looked through it and put it in the Bicycles section. That happened once; nobody has to look through it again, however many people ask. Your question only needs to be heard once too: work out which kind of question it is, and walk over. That's fast, but not every book in the section is about chains: to pick the best one, you still have to take a few down and open them.
+Someone did read the book, just not while you were waiting. They shelved it under Bicycles when it came in. The bookseller only needs to hear your question once to point you to that shelf. Finding the page about a slipping chain still takes a closer look.
 
-Vector search works the same way. Search for `attention mask shape mismatch`. Note D suggests a fix: `align dimensions before padding`. Not one word matches, so [keyword search gave it a score of zero](tfidf-and-bm25.en.md#mask-keywords). How could we get D into the results?
+The same vocabulary gap shows up in a bug report. Search for `attention mask shape mismatch`. Note D suggests a fix: `align dimensions before padding`. Not one word matches, so [keyword search gave it a score of zero](tfidf-and-bm25.en.md#mask-keywords). How could we get D into the results?
 
 A model might spot the connection if it read the error and the note together. But with a million passages, it would have to read a million pairs for every new question. Why keep reading the same notes?
 
-A **dual encoder** reads the two sides separately. Encode the passages when they enter the collection. As long as the text and the way you encode it stay the same, you can reuse those vectors. Each new question needs just one encoding, followed by a search for nearby document vectors.
+A **dual encoder** moves most of that reading out of the request. The document encoder turns each passage into a vector when it enters the collection. As long as the text and encoding stay the same, we can reuse those vectors. At query time we encode the question once and compare vectors instead of rereading a million passages.
 
 A vector dot product is enough background for this note. For a calculation, jump to [one training step](#training-step); if you already use a vector store, start with [model–index compatibility](#index-version). All numbers are teaching examples.
 
-> The bookshop analogy covers one thing: each book is shelved once when it arrives and each question is heard once, so finding the right section is fast. Shelving corresponds to computing document vectors in advance, hearing the question to encoding the query, walking over to the neighbor search, and opening the book to reranking. What it leaves out: a vector is a point in a space with hundreds of dimensions, with no shelf boundaries, and “near” is measured by a dot product. Where each book goes is learned in training, not assigned by a person. And if the whole shop switched to new categories, every book would have to be reshelved; the section on why a model upgrade can break search covers exactly this.
+> There’s no hard boundary around “Bicycles” in the learned vector space. Here a dot product measures similarity. Nearest-neighbor search gives us a shortlist; reranking is the closer read. Switch to an incompatible encoder and you may need to re-encode the whole collection, like reshelving every book under a new system.
 
 ## What does separate encoding buy? {#1-what-does-separate-encoding-buy}
 

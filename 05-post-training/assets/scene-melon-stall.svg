@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 278" width="560" height="278" role="img" aria-labelledby="t d">
   <title id="t">菜场西瓜摊和老法师的三种教法</title>
-  <desc id="d">左边一个西瓜摊：木箱上堆着西瓜，旁边插着「西瓜」的牌子。右边三张卡片，是老法师对同一只瓜能交给你的三种东西：一、只说结论：熟了；二、说清几成：熟透六成、欠点火候三成五、生的五分，按比例画成三根横条；三、你先挑一只，老法师看你挑的这只。</desc>
+  <desc id="d">左边一个西瓜摊：木箱上堆着西瓜，旁边插着「西瓜」的牌子。右边三张卡片，展示了三种教法：一、只说结论：熟了；二、说清几成：熟透六成、欠点火候三成五、生的半成，按比例画成三根横条；三、你先挑一只，老法师看你挑的这只。</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. The bars on the middle card are to scale (0.60 / 0.35 / 0.05). -->
   <defs>
@@ -64,7 +64,7 @@
   <text x="330" y="158" text-anchor="end" class="hand" style="font-size:15px">欠点火候</text>
   <text x="396.5" y="158" class="hand" style="font-size:15px;fill:#5e6a73">三成五</text>
   <text x="330" y="173" text-anchor="end" class="hand" style="font-size:15px">生的</text>
-  <text x="351.5" y="173" class="hand" style="font-size:15px;fill:#5e6a73">五分</text>
+  <text x="351.5" y="173" class="hand" style="font-size:15px;fill:#5e6a73">半成</text>
   <text x="314" y="262" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d">你挑的</text>
   <text x="376" y="238" class="hand" style="font-size:16px">看你挑的这只哪里不对</text>
 </svg>

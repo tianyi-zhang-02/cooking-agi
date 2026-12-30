@@ -4,13 +4,13 @@
 
 > Reading time: ~5 min · Last reviewed: 2026-10
 
-On Monday morning you go to a hospital clinic. It has eight departments. At the front desk, a triage nurse asks a few questions and ticks two on a slip: general medicine and digestive. You visit only those two; the doctors in the other six are at work too, just not seeing you this time. **The hospital staffs eight departments. How many did your visit use?**
+A hospital has eight departments. After a few questions, the triage nurse marks two on your slip: internal medicine and gastroenterology. **How many departments does the hospital need to equip? How many do you visit?**
 
 ![Left, a triage slip with Medicine and Digestive ticked. Right, a clinic corridor with eight department doors, where only the Medicine and Digestive signs are lit](../assets/scene-triage-slip.en.svg)
 
-Two. The hospital runs eight departments so that different patients each find the right doctor, not so that everyone sees all eight. Yet all eight are still paid, and if your two departments are in different buildings, you walk between them.
+The hospital needs space and equipment for all eight. You visit just two. If they’re in different buildings, getting between them takes time.
 
-MoE works the same way. Suppose a layer stores eight equally sized FFNs but each token uses only two. Different tokens can access different parameters without running all eight each time. The eight sets of weights still need storage, and tokens may travel between devices. To understand MoE, separate what is stored from what is used on one pass.
+Now count the costs in a mixture of experts (MoE) layer. Suppose it has eight equally sized feed-forward networks (FFNs). The router selects two for each token. **Store eight sets of weights; run two experts for this token.** If the experts live on other devices, sending the token out and collecting the results also takes time.
 
 ## Most of a dense block's parameters sit in the FFN
 
@@ -24,7 +24,7 @@ $$y = \sum_{i \in \mathrm{TopK}(x)} g_i(x)\, E_i(x)$$
 
 In this replacement, attention, embeddings, and norms remain shared. Models need not replace every FFN with MoE, and MoE is not restricted to Transformers. This series focuses on the sparse FFNs commonly used in language models.
 
-> The triage analogy covers only the bookkeeping: eight stored, two used. A hospital plans its departments in advance, by illness. In MoE the router and the experts are trained together, nobody assigns the experts a specialty, and the split they learn need not match any category people would name. And routing happens for each token, not for a whole sentence.
+> Hospital departments have names. The experts learned alongside a router needn’t map neatly to labels like “math” or “translation.” Even two tokens in the same sentence can get different referrals.
 
 <!-- widget:tx-moe -->
 

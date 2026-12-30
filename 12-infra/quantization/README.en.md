@@ -4,13 +4,13 @@
 
 > Reading time: ~7 min · Last reviewed: 2026-10
 
-You're moving to a new phone. The photos on the old one take 140 GB; the new one has only 80 GB, and the system takes 4 GB of that, so the photos won't fit as they are. Saved at half size, they take 70 GB and leave 6 GB for new pictures. One step further, at a little over a quarter of the original size, they take 36.1 GB and leave 39.9 GB. **Squeezed that small, are the photos still clear?**
+You have 140 GB of photos to move onto an 80 GB phone. The system takes up 4 GB. Two compressed versions of your library are available, one at 70 GB and one at 36.1 GB. **Both fit. Which would you keep?**
 
 ![On the left, the old phone full of photos, 140 GB in all, and an arrow to the 80 GB new phone. On the right, three storage bars, each the new phone's 80 GB, with a small gray part for the system's 4 GB: the photos as they are, 140 GB, spilling past the bar, 64 GB short; at half size, 70 GB, 6 GB left; at a little over a quarter, 36.1 GB, 39.9 GB left for new pictures](../assets/scene-phone-photos.en.svg)
 
-Whether they fit can be worked out in advance; whether they are still clear means going through them. A landscape shrunk this way usually looks the same; a photo of small print or a screenshot of a table may turn blurry. The space saved is exact; where the lost detail went has to be checked on the pictures you care about most.
+Subtract the 4 GB for the system first. Of the 76 GB available, a 70 GB library leaves 6 GB free. A 36.1 GB library leaves 39.9 GB. To choose between them, go beyond landscapes. Zoom in on a photo of a timetable. **Can you still read the last departure time?**
 
-A large model works the same way. A 70B-parameter dense model needs 140 GB just for its BF16 weights—too much for one 80 GB GPU. Even with enough memory, reading the weights at every decode step takes time, especially when generating one token at a time with batch size 1.
+Now budget an 80 GB GPU. Reserve 4 GB for the runtime. The remaining 76 GB has to fit both the weights and the KV cache. At two bytes per parameter, a dense 70B model needs 140 GB for BF16 weights alone. One byte per weight gets the model onto the card. How long a conversation will the spare 6 GB support?
 
 Quantization stores values in fewer bits. Compressing weights reduces memory use and traffic; quantizing activations too may enable lower-precision Tensor Cores. At long context lengths, quantizing the KV cache can also save substantial memory. The appropriate choice depends on the bottleneck and hardware support.
 
@@ -32,7 +32,7 @@ The calculation assumes all weights are stored in the same format, with no separ
 
 The 4.125 bits include a 4-bit integer and one 16-bit scale shared by every 128 weights ($16/128=0.125$). The last column divides weight bytes by bandwidth, assuming 100% bandwidth utilization, so it is a theoretical lower bound. BF16 split across two GPUs has the same 20.9 ms bound; see [NVIDIA generations](../nvidia-generations.en.md). These estimates help with capacity and speed, but do not tell us how quantization affects answers. The second half of the series covers that evaluation.
 
-> The photo analogy covers only the storage ledger. Photo compression drops detail the eye barely notices. Every weight in a model takes part in the computation, and the error from compressing it is passed on layer after layer, so the same set of questions has to be run to see which tasks got worse. One thing a phone doesn't show: a model reads all its weights for every token it generates, so smaller weights are also read faster.
+> Small print might be the first thing to go in a compressed photo. To find the model’s equivalent, compare answers on the same inputs task by task. Unlike stored photos, the weights get read repeatedly during batch-one decode. Fewer bytes lower the theoretical read time; actual speed also depends on dequantization and the kernels available.
 
 ## Three things can be compressed, and each buys something different
 

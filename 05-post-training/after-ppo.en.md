@@ -4,17 +4,17 @@
 
 > Reading time: ~25 min · Type: chapter · Last reviewed: 2026-10
 
-Your child comes home from school and says the teacher set 17 × 24 today, and they got it right. **One sum right: does that deserve praise?**
+Your child brings home a worksheet. For 17 × 24 they wrote 408. It’s correct. But if you say they did well, **compared with what?**
 
-![Three cards: against the usual, six in ten on sums like this, so today's right answer is better than usual; against the group, two right and two wrong makes a right answer stand out, while all four right shows no difference; just one pair, no scores, only that yours beat the deskmate](assets/scene-test-score.en.svg)
+![Three ways to compare a correct answer: against a usual score of six in ten, against a group where two of four got it right, or against one other student’s work. If all four answers score the same, the group scores can’t rank them.](assets/scene-test-score.en.svg)
 
-It depends on what you compare it with. On sums like this, your child usually gets six in ten right, so today beat the usual. In a group of four children, two got it right and two didn't, so the right answers stand out; but if all four got it right, this sum shows nobody doing better. Sometimes the teacher gives no scores at all and just says your child worked it more clearly than their deskmate, and even that tells you which way to improve.
+Give one point for a correct answer and zero otherwise. If they usually get six out of ten right, today’s point beats their average by 0.4. If two of four children got this question right, it beats the group average by 0.5. If all four got it right, the scores tell you nothing about who explained it best. The teacher could also compare two solutions and simply pick the clearer one.
 
 ## Start with how feedback enters training {#start-with-what-each-algorithm-removes}
 
 <!-- path:step -->
 
-Training a model works the same way. The model solves a problem and earns one point. Is that good? If you expected 0.6 points, it beat your prediction. But if all four attempts earned a point, the score gives you no reason to prefer one over another.
+Now give a model the same problem. The score is still 1, but we just calculated two different margins: 0.4 above an expectation we had before seeing the answer, or 0.5 above the average of this group.
 
 That's one way to tell PPO and GRPO apart: **what do you compare the score with?** Now suppose you have no scores at all, just a record that someone preferred A to B. DPO can train on that pair directly.
 
@@ -30,7 +30,7 @@ Ask for $17\times24$. Suppose we get four answers: A says “408,” B says “3
 
 What about C? It shows the arithmetic; A just gives the number. The checker awards them the same score, and the A-vs-B label says nothing about C. If showing the steps matters, none of this feedback tells the model so.
 
-> The child analogy covers one thing: whether a right answer is good depends on what it is compared with. Six in ten as usual corresponds to the critic's prediction of 0.6, so a right answer gives R − V = 0.4; two right and two wrong in the group corresponds to GRPO's [1, −1, 1, −1]; all four right is four tied scores that can't be told apart; and the teacher saying only who did better corresponds to one DPO preference record. It leaves out three things. GRPO's group is the same model answering the same question four times, not four different children. An advantage of 0.4 doesn't mean the chance of a right answer next time rises by 40 percentage points. And if your child shows the working while the deskmate writes only 408, a teacher who checks only the final number scores them the same: that is the A-versus-C case above, and if the working matters, the checker has to look at it.
+> Here the four children become **four samples from the same model on the same problem**. In the PPO example, 0.4 is the margin above the critic’s prediction, not a 40-point jump in accuracy. GRPO gets [1, −1, 1, −1] from the group scores; a tie gives no such signal. Offline DPO sees only “A beats B.” That pair alone tells us nothing about the teacher’s preference between A and C.
 
 An advantage isn't the size of a probability change. Token-level PPO also estimates values for individual prefixes, computes returns and GAE, and [clips the policy update](rlhf/ppo-clipping.en.md#worked-update). For the DPO probability ratios, [work through the numerical example](#dpo-example).
 

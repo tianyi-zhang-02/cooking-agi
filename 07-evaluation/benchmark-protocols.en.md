@@ -6,13 +6,13 @@ You're helping your parents choose a new phone. Two models cost about the same, 
 
 ![On the left, two phones, A and B, with benchmark bars below: A's is clearly longer. On the right, what the parents use the phone for most: photos, video calls, and a day out with no charger, each marked “not tested”](assets/scene-phone-score.en.svg)
 
-The benchmark score measures how fast a few computations run. It can't tell you whether photos are sharp or whether the battery lasts a day. To choose, compare the things you care about one by one, under the same conditions: shoot the same scene, and use the same screen brightness through a whole day.
+A processor score won’t tell you which phone uses more battery on a video call. Try an hour-long call on each, with the same screen brightness and network conditions, and compare the battery drain. For the cameras, photograph the same street at night.
 
-Choosing a model works the same way. A knowledge-question score may be a poor way to choose an assistant for long reports. Knowledge, evidence retrieval, reasoning across sections, citation, and abstention are different capabilities. One attractive average cannot establish them all.
+Choosing an assistant for long reports starts with the same decision. Do you need it to find a line in the report, or notice that the appendix corrects that line? The second task takes two pieces of evidence. A high knowledge score alone tells you little about citations or when the assistant will decline to answer.
 
 This page is not a latest-model leaderboard. It gives a reusable process: choose the question, fix the protocol, then interpret scores. Checked 2026-10-16. Historical benchmarks remain useful for comparison, but age and familiarity do not establish present-day discriminative power.
 
-> The phone analogy covers one thing: decide what to compare first, then compare under the same conditions. Model evaluation has two problems phones don't: the test questions may already be in the training data, so a high score may not mean real skill; and changing the prompt template can move the score. Both come up later on this page.
+> Matching screen brightness has a counterpart here: check that prompt templates and test conditions allow a fair comparison. Also look for test questions in the training data. Recognizing an old question and solving a new one can earn the same score.
 
 ## What question does each test answer? {#1-what-question-does-each-test-answer}
 

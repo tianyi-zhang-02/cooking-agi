@@ -4,15 +4,15 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-What's for lunch today? There are three small shops on your block. Over ten days, you'd want noodles on about six, wontons on three and pan-fried buns on one. You could decide in three ways: always have your favorite; pick by mood between your top two; or go down from your favorite, stop once you have covered 80%, and pick by mood among those. **Same appetite, three rules: how many options does each one leave?**
+Imagine keeping track of ten lunches. You order noodles six times, wontons three times and pan-fried buns once. **If you narrow the menu to your two favorites, do noodles still have a 60% chance?**
 
 ![Three small shops: noodles, wontons, pan-fried buns. Below, an appetite bar: noodles 60%, wontons 30%, buns 10%, with a dashed line at 80% inside the wontons part. Always the favorite keeps noodles only; the top two, or stopping at 80%, keeps noodles and wontons, picked 2/3 to 1/3](../assets/scene-lunch-pick.en.svg)
 
-The first rule leaves only noodles: the same bowl every day. The second leaves noodles and wontons. With the third, noodles alone cover 60%, short of 80%; adding wontons brings it to 90%, so the same two remain. Split the two in their original 6-to-3 ratio and noodles get 2/3, wontons 1/3: about two days of noodles for every day of wontons. None of the three rules ever reaches the buns.
+Cross out the buns. Of the nine orders left, six are noodles and three are wontons. Keep those relative odds and the chance of noodles jumps to **6/9, or 2/3**. Wontons get the remaining 1/3. That’s renormalization.
 
-Choosing a token works the same way. Suppose the next-token probabilities are `0.6, 0.3, 0.1`. Greedy always chooses the first. Top-k with k=2 keeps the first two; top-p with p=0.8 also needs the first two to reach its probability-mass threshold. Sampling then uses the renormalized distribution. The model has not changed, but its selection rule has. **The model only supplies a distribution; truncate the same distribution differently and the candidate pool changes.**
+Suppose the model has three possible next tokens, ranked by probability: `0.6, 0.3, 0.1`. Greedy decoding always picks the first. Top-k fixes the count: `k=2` keeps the first two. Top-p fixes a threshold: for `p=0.8`, the first token covers only 0.6, so we include the second to reach 0.9. Here both samplers draw from the same renormalized pair. **Raise p to 0.95** and top-p needs the third token too. Top-k still keeps two.
 
-> The lunch analogy covers one thing only: keep the appetite, change the rule, and the options change. Your appetite stays about the same from day to day. A model computes a fresh distribution at every step from what it has written so far, over a whole vocabulary of tens of thousands of tokens, not three dishes. And whichever token it picks changes the next step's distribution.
+> The lunch menu represents a single step. Once you pick a token, it joins the prefix. The model then computes a new distribution over the entire vocabulary.
 
 ## The model outputs a probability distribution; the decoding strategy does the choosing {#the-model-outputs-a-probability-distribution-the-decoding-strategy-does-the-choosing}
 

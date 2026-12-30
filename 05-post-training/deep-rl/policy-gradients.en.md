@@ -4,13 +4,13 @@
 
 > Reading time: ~9–12 min · Last reviewed: 2026-11
 
-On Sundays you go fishing by the river, at one of two usual spots: under the willow or by the bridge. You go to each about equally often, and a usual trip brings in about 2 fish. Last week you spent an afternoon under the willow and caught 1; this week you tried the bridge and caught 3. **You did catch a fish under the willow. Should you keep going there as often?**
+You split your Sunday fishing trips about evenly between the willow and the bridge. You usually catch two fish. Last week you caught one under the willow, this week three by the bridge. **You caught something both times. Would you go back equally often?**
 
 ![On the left, two fishing spots by the river: 1 fish under the willow, 3 by the bridge. On the right, each catch compared with a usual trip of 2: the willow's bar is below the dashed line and says go less; the bridge's bar is above it and says go more](../assets/scene-fishing-spots.en.svg)
 
-Catching a fish doesn't mean a spot deserves more visits. Compare with a usual trip: 1 fish under the willow is below usual, so go there a little less; 3 fish by the bridge is above usual, so go there a little more. You don't need to know why the fish gather by the bridge. Policy gradient methods do exactly this.
+Against your usual catch of two, the willow came up one short and the bridge beat it by one. You might shift a little of next week’s fishing time toward the bridge. You don’t have to know why the fish gathered there.
 
-Q-learning estimates which action is valuable and then takes an argmax. Another route changes action probabilities directly: if an outcome is better than expected, make the sampled behavior more likely. But the environment may not be differentiable. Where does the gradient come from?
+Q-learning estimates action values and uses them to choose an action. A policy gradient can adjust the odds of choosing each spot directly. We can’t differentiate through the river, but **we can differentiate the probability of choosing a spot**. Look for that probability in the expression for a trajectory.
 
 ## Differentiate trajectory probability, not the environment
 
@@ -64,7 +64,9 @@ $$
 
 Gradient ascent lowers the first logit and raises the second. Reward 1 is positive, but it is below the mean of 2. Positive raw reward does not mean an action's probability should always increase.
 
-> The fishing analogy covers one thing: whether to go more often depends on beating a usual trip, not on catching anything at all. 1 fish under the willow, 3 by the bridge, and 2 on a usual trip are the calculation above. It leaves out three things. One trip to each spot is mostly luck; real training averages over many trajectories. The “usual” has to be estimated too: that is the baseline, and it can't be fitted to the very trip it scores, for the reason given in the previous section. And how much each action changes is also scaled by the probability of choosing it.
+> In the calculation, the catches of one and three are fixed payoffs for the two spots. That lets us compute the exact gradient: `0.5 × (1 − 2)` and `0.5 × (3 − 2)`. On a real trip you see just one noisy catch. When you sample from the policy, popular spots already appear more often. Don’t multiply each sampled contribution by the selection probability a second time.
+>
+> Average over many trips and estimate the baseline separately. If this trip’s catch is its own baseline, every difference is zero.
 
 ## Why the mean return need not minimize variance {#variance-optimal-baseline}
 

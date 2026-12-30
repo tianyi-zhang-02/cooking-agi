@@ -4,13 +4,15 @@
 
 > Reading time: ~4 min · Last reviewed: 2026-10
 
-The first time you cook tomato and eggs for your parents, you beat the eggs, fry them, add the tomato, and finally add salt and sugar. They take one bite and say only: “Too salty.” **From “too salty”, can you tell which step went wrong?**
+You make stir-fried tomatoes and eggs for your parents. Beat the eggs, scramble them, add the tomatoes, season with salt and sugar. At dinner you get two words of feedback: “Too salty.” **Which step would you change next time?**
 
 ![On the left, the four steps of tomato and eggs: beat the eggs, fry them, add the tomato, add salt and sugar; no word after the first three, and only at the end the verdict, too salty. On the right, which step was it: too much salt, too little sugar, or too little tomato? Yours to work out](../assets/scene-tomato-eggs.en.svg)
 
-Not necessarily. Maybe there was too much salt, or too little sugar, or too little tomato to balance it. Nobody said anything after the earlier steps; the verdict lands on the last bite, and working out the rest is up to you. If someone stood beside you saying “half a spoon of salt” at each step, it would be much easier. And if the eggs burnt early on, no amount of good tomato later could save the dish.
+Too much salt? Too little sugar or tomato? If someone had said “half a spoonful of salt” as you cooked, you’d have known what to do next. A single verdict at dinner leaves you to figure out which step to change. And if you burned the eggs at the start, getting the tomatoes just right won’t save them.
 
-Generating an answer works the same way. A language model predicts one token at a time, so why can it be trained with reinforcement learning? Generation can be viewed as a sequence of decisions: at each step the model sees the current prefix and picks a token. At the end, a reward model, a test, or an environment scores the result. Supervised learning usually supplies a target answer. Reinforcement learning (**RL**) instead provides feedback on the model's actions. A rollout score does not necessarily tell the model which step caused the outcome or what it should have done instead.
+Ask a model for `2 + 3` and wait until it finishes before grading. It writes `5`, then chooses the end token `<EOS>`. Only then does the checker award one point. **Does the credit go to `5`, to `<EOS>`, or to both?**
+
+Supervised learning can provide a target answer. In reinforcement learning (RL), the model chooses tokens and gets feedback from a reward model, a test or the environment. To see how the final score bears on earlier choices, write out the steps of generation.
 
 <span id="environment-layer-how-the-world-works"></span>
 
@@ -66,7 +68,7 @@ $$
 
 Now look at the reward. Step 0 picked the right token, `5`, yet received 0 on the spot; the 1 lands on the last step. The model has to learn which step deserves that point: this is the credit-assignment problem of the [next note](value-and-advantage.en.md). Conversely, if step 0 had sampled `6`, every ending would score 0: one early token can decide the outcome of the whole answer.
 
-> The cooking analogy covers one thing: a string of decisions, with a verdict only at the end. Each step corresponds to generating a token, what is already in the pan to the current prefix (the state), what goes in next to the action, and “too salty” to the reward that comes only at the end; someone guiding every step is supervised learning with a target answer. Burnt eggs that nothing can rescue correspond to step 0 sampling `6`: every ending then scores 0. It leaves out two things. Cooking has heat and luck in it, but plain text generation has almost no outside randomness: the next state is just the prefix with the token appended. And how fine a step is depends on the tokenizer: the same number split into one token or two changes the number of steps.
+> The ingredients already in the pan stand for the prefix. What you add next is the action. In this one-digit task, an initial `6` can’t be fixed by ending the answer. In pure text generation, once the token is chosen, the next state is simply the prefix with that token appended. The tokenizer determines how many steps a number takes.
 
 ## Where does this mapping strain? {#where-mapping-strains}
 

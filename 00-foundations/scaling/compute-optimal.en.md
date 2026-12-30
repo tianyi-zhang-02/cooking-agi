@@ -4,13 +4,13 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-It's cold, and you want to make a pot of bone broth, but the gas canister is nearly empty and the refill won't arrive until tomorrow. There are three pots on the stove: big, middle and small. The big pot needs a big flame, so the gas left lasts only half an hour; the middle pot gets an hour; the small pot, on a small flame, gets two hours. **With this much gas, which pot makes the best soup?**
+You’re making broth on a cold night. The gas is nearly gone and the refill won’t arrive until tomorrow. With the fuel left, you could simmer a large pot for half an hour, a medium pot for an hour or a small one for two. **Which would make the best broth?**
 
 ![On the left, a nearly empty gas canister and three pots on the stove: a pot twice as big burns twice as fast, so the same gas lasts half an hour for the big pot, an hour for the middle one and two hours for the small one. On the right, how the soup turns out: the big pot is underdone, the middle one just right, the small one has too few bones](../assets/scene-soup-pots.en.svg)
 
-A pot twice as big burns roughly twice as much gas a minute, so the pot size times the burning time always comes to the same amount. The big pot holds plenty of bones, but half an hour isn't enough to cook them through. The small pot cooks through, but it holds only two or three bones, and no amount of simmering will make that soup rich. The middle pot balances the two and makes the best soup. A pot a little bigger or smaller hardly matters; only a pot far off the mark costs you.
+Suppose you turn the heat up with the size of the pot, so doubling the size doubles the fuel burned per minute. In this batch the big pot runs out of time, the small one fits too few bones, and the medium one wins. **The fuel gauge tells you how long you can cook. It can’t tell you which soup tastes best.**
 
-Allocating training compute works the same way. Suppose you can run 64 H100s for four or five days, which works out to roughly $10^{22}$ floating-point operations. That budget could train a 3B-parameter model on a lot of data, or a 30B-parameter model on very little. Which gives the lower loss?
+Under the utilization assumption below, 64 H100s running for four or five days give us about $10^{22}$ floating-point operations. A dense 30B model costs roughly ten times as much per token as a 3B model, so it can see only a tenth as many tokens. Which one ends up with lower loss? The budget alone can’t tell us.
 
 The Chinchilla fit offers a starting point: as the training budget grows, scale parameters and data in roughly equal proportion, with about 20 tokens per parameter. At that ratio, $10^{22}$ FLOPs corresponds to about 9B parameters and 180B tokens. The ratio is fitted on small runs and then extrapolated; it holds only when the data and optimization recipe are similar and the data is seen about once. The further you extrapolate, the more you should treat the result as a range rather than a precise point.
 
@@ -154,7 +154,9 @@ Below, Besiroglu et al.'s refit $L=1.82+482/N^{0.348}+2085/D^{0.366}$ serves as 
 
 Between half and twice the optimal size, the loss is only about 0.01 higher, and 15% to 26% more compute makes up the difference. Kaplan et al. (Figure 12) reached a similar conclusion: models between 0.6 and 2.2 times the optimal size need only about 20% more compute. [The Llama 3 report (2024-07)](https://arxiv.org/abs/2407.21783) also observed that IsoFLOP curves get flatter around the minimum as the budget grows, so the flagship's performance is not very sensitive to how compute is split between parameters and data. Read "20" as the center of a range.
 
-> The soup analogy covers one thing: once the total is fixed, two quantities trade off against each other, and the best split lies in between. The gas corresponds to the compute C, the pot size to the parameter count N, and how long it can burn to the number of training tokens D; “double the pot, double the burn” is C ≈ 6ND. The small pot's few bones are the loss formula's limited-capacity term; the big pot's underdone soup is its limited-data-and-optimization term. “A little bigger or smaller hardly matters” is the table above: between half and twice the optimal size, the loss is only about 0.01 higher. It leaves out two things. How big the middle pot is, about 20 tokens per parameter, holds only when the data and recipe are similar and the data is seen about once. And a pot of soup is eaten once, while a trained model pays for inference every time it is used, so in practice people often choose a smaller model trained on more tokens; [the next note](beyond-chinchilla.en.md) covers this.
+> Fuel is the compute budget C. The burn rate scales with model size N, and cooking time stands for training tokens D. A small model can run out of capacity; a large one can exhaust the compute budget before it’s seen enough data. **The medium pot won a taste test. The estimate of 20 tokens per parameter came from training runs.** Neither follows from C ≈ 6ND alone. In the table, halving or doubling the optimal size costs about 0.01 in loss.
+>
+> That rule of thumb assumes similar data and training recipes, with roughly one pass over the data. A deployed model also costs money on every request. [The next note](beyond-chinchilla.en.md) asks when it pays to train a smaller model on more tokens.
 
 ## How far to trust a small-model fit
 

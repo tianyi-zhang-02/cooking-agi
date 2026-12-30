@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
-  <title id="t">上班路上拐错一个路口：拐前导航说还要 20 分钟，绕了 3 分钟，拐完还要 21 分钟，这一拐多花 4 分钟</title>
-  <desc id="d">左边是从屋里开到公司的路线图。到一个路口时导航说还要 20 分钟，拐错了，绕了 3 分钟回到大路，导航说还要 21 分钟；后面一路绿灯。右边算这一拐：开了 3 分钟，加上还要 21 分钟，减去原来还要 20 分钟，多花 4 分钟。可全程还是早到了 10 分钟。</desc>
+  <title id="t">上班路上拐错一个路口：拐前导航说还要 20 分钟，绕了 3 分钟，拐完还要 21 分钟，预计晚到 4 分钟</title>
+  <desc id="d">左边是从屋里开到公司的路线图。到一个路口时导航说还要 20 分钟，拐错了，绕了 3 分钟回到大路，导航说还要 21 分钟；后面一路绿灯。右边算这一拐：开了 3 分钟，加上还要 21 分钟，减去原来还要 20 分钟，预计晚到 4 分钟。可全程还是早到了 10 分钟。</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. The navigation's "minutes to go" plays the Critic: 3 + 21 - 20 = 4. -->
   <defs>
@@ -38,6 +38,6 @@
   <text x="445" y="46" text-anchor="middle" class="hand" style="font-size:18px">这一拐，算一算</text>
   <text x="400" y="84" text-anchor="end" class="hand" style="font-size:19px">3</text><text x="410" y="84" class="hand" style="font-size:16px">开了这一段</text><text x="400" y="114" text-anchor="end" class="hand" style="font-size:19px">+ 21</text><text x="410" y="114" class="hand" style="font-size:16px">拐完：还要</text><text x="400" y="144" text-anchor="end" class="hand" style="font-size:19px">− 20</text><text x="410" y="144" class="hand" style="font-size:16px">拐前：还要</text>
   <text x="400" y="190" text-anchor="end" class="hand" style="font-size:19px;fill:#7a4a00;font-weight:600">= 4</text>
-  <text x="410" y="190" class="hand" style="font-size:16px;fill:#7a4a00;font-weight:600">多花的分钟</text>
+  <text x="410" y="190" class="hand" style="font-size:16px;fill:#7a4a00;font-weight:600">预计晚到（分）</text>
   <text x="445" y="232" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">全程还是早到 10 分钟</text>
 </svg>

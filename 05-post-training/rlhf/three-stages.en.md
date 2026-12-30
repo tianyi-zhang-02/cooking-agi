@@ -4,13 +4,13 @@
 
 > Reading time: ~3 min · Last reviewed: 2026-10
 
-As a child you learned brush writing in three steps. First you traced over the copybook's characters, stroke by stroke. Later the teacher set two of your sheets side by side and circled the better one in red. Later still, with too many sheets to mark, the teacher had a classmate who had seen plenty of those circles score your sheets first, and you practiced by their scores. **If your tracing was already close, why bother with the next two steps?**
+When you learned calligraphy, you started by tracing characters stroke by stroke. Then your teacher would put two attempts side by side and circle the better one. Eventually a classmate who’d seen hundreds of those choices helped grade the pile. **If you could already trace the characters, what did the other two steps add?**
 
-![Three cards: trace the copybook, which teaches nothing beyond the book; compare, with the teacher circling the better of two sheets and giving no scores; then a classmate scores the teacher's way, an 8 on top: quick, but fallible](../assets/scene-red-circles.en.svg)
+![First you trace a character. A teacher then circles the better of two attempts. A classmate uses those comparisons to give a new attempt 8 points, but can misjudge it.](../assets/scene-red-circles.en.svg)
 
-Tracing only teaches the characters in the copybook; it can't show you a character the book doesn't have, or how to rescue a stroke that went wrong. Circling the better sheet needs no account of what each is worth, just a comparison, so the teacher marks quickly and stays consistent. After seeing plenty of circles, the classmate has a rough idea of what the teacher likes and can score sheet after sheet, so you can write new characters and improve by the score. But the classmate isn't the teacher: if they only look at how thick the strokes are, your strokes will just keep getting thicker.
+A copybook gives you an example to aim for. But when one of your attempts has better spacing and the other has cleaner strokes, which would the teacher pick? A classmate who has seen enough of those choices might learn to score new work. If they mistake thicker strokes for better writing, practicing for their score will make your strokes thicker and thicker.
 
-Training a model works the same way. To teach a model to summarize a long email in three sentences, we can first show it good summaries, then train a reward model on people's comparisons of two summaries, and finally let it write new summaries and learn from the reward model's feedback. These roughly correspond to the three stages of classic RLHF.
+Replace the copybook with an email and a three-sentence summary. The model writes two versions of its own. One reads beautifully but drops the deadline. The other keeps it. **Which would you circle?** In classic RLHF, that choice teaches a reward model something different from what a demonstration teaches the writer.
 
 Step through the figure or read on. This page describes a common PPO-style pipeline; other post-training methods need not retain every stage.
 
@@ -26,7 +26,7 @@ Step through the figure or read on. This page describes a common PPO-style pipel
 
 **RL: generate new attempts.** The Actor writes a summary, the reward model scores it, and the policy updates from that feedback. This adds an active attempt: training evaluates what the current model writes, rather than only imitating summaries already in the dataset.
 
-> The brush-writing analogy covers one thing: imitate first, then learn to compare, then write on your own and improve by a learned score. Tracing corresponds to SFT, the teacher's circles to people's comparisons of two summaries, the classmate to the reward model that learns to score from those comparisons, and practicing by the score to RL. It leaves out two things. The RL stage has more than two roles: the table in the next section adds the Critic and the Reference. The Reference is like the copybook kept at hand, a reminder not to drift too far; the Critic has no counterpart here. And the reward model is usually frozen at this stage, as if the classmate stopped learning from the teacher, so whatever the classmate misjudges, the writer keeps drifting toward.
+> Tracing stands for SFT. The teacher’s choices provide preference data. The classmate acts as the reward model, and practicing for that score is the RL step. By then the reward model is usually frozen, mistakes and all. Two more roles appear below: the reference policy supplies probabilities for comparison, and the critic estimates expected return. Neither is the grader.
 
 <details markdown="1">
 <summary>How can “the first is better” train a numerical score?</summary>

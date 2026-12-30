@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
-  <title id="t">烧红烧肉：上礼拜五勺糖，大家说好吃</title>
-  <desc id="d">左边是上礼拜那锅红烧肉，放了五勺糖，家里人都说好吃。右边是今天想放的糖，一勺一勺排开：前五勺是大家尝过的，第六勺是多放两成，那句好吃管到这里；第七、八勺已经在外面，要再加，得再烧一锅尝尝。</desc>
+  <title id="t">上礼拜那锅红烧肉：五勺糖，大家说好吃</title>
+  <desc id="d">左边是上礼拜那锅红烧肉，放了五勺糖，家里人都说好吃。右边是今天想放的糖，一勺一勺排开：前五勺是大家尝过的，第六勺多了两成，正好到自己定的界线。第七、第八勺画成虚线，提醒自己先尝尝。</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. One compliment covers a little more sugar, not any amount. -->
   <defs>
@@ -41,8 +41,8 @@
   <text x="164" y="214" class="hand" style="font-size:17px">五勺糖</text>
   <text x="140" y="180" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">家里人：好吃</text>
   <text x="412" y="44" text-anchor="middle" class="hand" style="font-size:18px">今天想放几勺？</text>
-  <text x="384" y="86" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">那句“好吃”管到这里</text>
+  <text x="384" y="86" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">自己定的两成</text>
   <text x="370" y="190" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">尝过的</text>
   <text x="448" y="190" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">多两成</text>
-  <text x="412" y="216" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">再往上，得再烧一锅尝尝</text>
+  <text x="412" y="216" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">还想加？先尝一口</text>
 </svg>

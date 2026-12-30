@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
   <title id="t">两家鲜肉月饼，问邻居：打分对不上，问哪家好却一致</title>
-  <desc id="d">左边是两位邻居给东头、西头两家店打的分：阿姨打 8 分和 7 分，爷叔打 6 分和 4 分，两人的分数放在一起比不了。右边问两人哪家好，两个人都选东头。</desc>
+  <desc id="d">左边是两位邻居给东头、西头两家店打的分：阿姨打 8 分和 7 分，爷叔打 6 分和 4 分，一位给两家打分差 1 分，另一位差 2 分。右边问两人哪家好，两个人都选东头。</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. Scores on different rulers vs one shared comparison. -->
   <defs>
@@ -33,7 +33,7 @@
   <text x="500" y="98" text-anchor="middle" class="hand" style="font-size:16px">西头</text>
   <text x="40" y="138" class="hand" style="font-size:17px">阿姨</text><text x="40" y="188" class="hand" style="font-size:17px">爷叔</text>
   <text x="176" y="140" text-anchor="middle" class="hand" style="font-size:22px">8</text><text x="244" y="140" text-anchor="middle" class="hand" style="font-size:22px">7</text><text x="176" y="190" text-anchor="middle" class="hand" style="font-size:22px">6</text><text x="244" y="190" text-anchor="middle" class="hand" style="font-size:22px">4</text>
-  <text x="157" y="232" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">两人的分，放一起比不了</text>
+  <text x="157" y="232" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">两家相差 1 分或 2 分</text>
   <text x="424" y="44" text-anchor="middle" class="hand" style="font-size:18px">问：哪家好？</text>
   <text x="326" y="138" class="hand" style="font-size:17px">阿姨</text><text x="326" y="188" class="hand" style="font-size:17px">爷叔</text>
   <text x="436" y="138" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">东头</text><text x="436" y="188" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">东头</text>

@@ -4,15 +4,15 @@
 
 > Last reviewed: 2026-10 · Prerequisites: [Supervised fine-tuning (SFT)](sft-and-its-ceiling.en.md), [Language-model objectives](../00-foundations/deep-dives/language-model-objective.en.md)
 
-On a Saturday you go to the market for a watermelon and learn to pick one from an experienced grocer. About the same melon, the grocer can just tell you "ripe". They can say more: "60% it's fully ripe, 35% not quite there, 5% unripe." Or they can let you pick one yourself and then check what is off with your pick. **About one melon, how many kinds of things can the grocer hand over?**
+You’re learning to pick watermelons at the market. The grocer picks one up and says, “Ripe.” You ask, “How sure are you?” This time you get odds: 60% ripe, 35% almost there, 5% unripe. **What did you learn by asking that second question?**
 
-![A market stall with melons piled on a crate. On the right, three cards: one, just the verdict, ripe; two, how sure, in parts: ripe 60%, not quite 35%, unripe 5%; three, you pick first and the grocer checks yours](assets/scene-melon-stall.en.svg)
+![The grocer can give a verdict, give probabilities (60% ripe, 35% almost ripe, 5% unripe), or ask you to choose a melon first and then evaluate your choice.](assets/scene-melon-stall.en.svg)
 
-Three, and you learn something different from each. "Ripe" is the quickest, but "it might not be quite there" gets lost. The percentages show you how the grocer weighs it up. Letting you pick first looks at melons you would actually choose, the closest thing to buying on your own later, but the grocer has to look again every time you pick.
+“Ripe” hides a close call. The 35% tells you which alternative deserves a second look. The grocer can change the lesson in another way, too: “Pick one yourself and I’ll check it.” Now you get feedback on the kind of melon you might actually take home.
 
-Distillation works the same way. A large model answers a question correctly, and you train a smaller model on its answer. That is one form of distillation. You could also train the student to match the teacher's probabilities over possible answers, or let the student generate first and ask the teacher to evaluate continuations along that path.
+Distillation gives us two choices. **What does the teacher provide?** A single answer or probabilities over alternatives. **Whose steps does the teacher evaluate?** We can follow a fixed demonstration or ask the student to generate its own text and get feedback along the way. We can mix these choices.
 
-Each approach requires different interfaces, data, and compute. Before choosing a Kullback–Leibler (KL) divergence to compare distributions, ask: **what can the teacher actually provide?**
+Before picking a KL divergence, check what the teacher’s API exposes and how often you can afford to call it. We’ll reuse the melon probabilities in a customer support example.
 
 Start with the supervision table and the soft-target calculation. If you are implementing training, continue to tokenizer alignment and the gradients for student-generated data. These details determine whether your code optimizes the intended objective.
 
@@ -30,7 +30,7 @@ Consider a fictional support classifier with three labels: refund, shipping, and
 
 The probabilities are illustrative; we are not assuming the teacher's confidence is calibrated. A more detailed target can still be wrong. The teacher may misunderstand the question or pass its biases on to the student.
 
-> The melon analogy covers only what a teacher can hand over. A grocer can judge a melon with a tap; what a model teacher can hand over depends on its interface: some return only the answer text, others give the probability of every token. A grocer can also misjudge, and a teacher's bias is taught along with everything else. And a model learns a distribution over a whole vocabulary at each position, not a choice among three.
+> Some APIs return only text. Others give next-token probabilities, sometimes just the top few. Check which you have before computing a loss over the full vocabulary. A detailed prediction can still be wrong.
 
 ## Calculate a soft-target loss
 

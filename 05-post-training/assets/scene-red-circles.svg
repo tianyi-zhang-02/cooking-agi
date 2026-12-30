@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
   <title id="t">小时候练毛笔字的三步：先描红，再让老师在两张里圈出好的那张，最后课代表照老师的眼光打分，自己照着分数练</title>
-  <desc id="d">三张卡片。第一张是描红：照着字帖上的红字一笔一笔描，帖上没有的字学不到。第二张是老师把两张字摆在一起，在好一点的那张上画个圈，只比一比，不用打分。第三张是一叠字，课代表照老师的眼光打了 8 分，批得快，也会看走眼。</desc>
+  <desc id="d">三张卡片。第一张是描红：照着字帖上的红字一笔一笔描，有范字可照着写。第二张是老师把两张字摆在一起，在好一点的那张上画个圈，只比一比，不用打分。第三张是一叠字，课代表照老师的眼光打了 8 分，批得快，也会看走眼。</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. Three steps: trace, compare, practise by a learned score. -->
   <defs>
@@ -23,5 +23,5 @@
   </g>
 
   <!-- the writing, crisp on top -->
-  <text x="103.0" y="46" text-anchor="middle" class="hand" style="font-size:17px">先描红</text><text x="103.0" y="182" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">照着帖描</text><text x="103.0" y="226" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">帖上没有的字学不到</text><text x="280.0" y="46" text-anchor="middle" class="hand" style="font-size:17px">再比一比</text><text x="280.0" y="182" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">老师圈好的那张</text><text x="280.0" y="226" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">比一比，不用打分</text><text x="457.0" y="46" text-anchor="middle" class="hand" style="font-size:17px">课代表打分</text><text x="457.0" y="182" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">照老师的眼光打分</text><text x="457.0" y="226" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">批得快，也会看走眼</text><text x="492" y="80" text-anchor="end" class="hand" style="font-size:16px;fill:#2c6ba6">8 分</text>
+  <text x="103.0" y="46" text-anchor="middle" class="hand" style="font-size:17px">先描红</text><text x="103.0" y="182" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">照着帖描</text><text x="103.0" y="226" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">有范字可照着写</text><text x="280.0" y="46" text-anchor="middle" class="hand" style="font-size:17px">再比一比</text><text x="280.0" y="182" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">老师圈好的那张</text><text x="280.0" y="226" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">比一比，不用打分</text><text x="457.0" y="46" text-anchor="middle" class="hand" style="font-size:17px">课代表打分</text><text x="457.0" y="182" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">照老师的眼光打分</text><text x="457.0" y="226" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">批得快，也会看走眼</text><text x="492" y="80" text-anchor="end" class="hand" style="font-size:16px;fill:#2c6ba6">8 分</text>
 </svg>

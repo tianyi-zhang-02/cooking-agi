@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
-  <title id="t">Two bakeries: the neighbours' scores don't match, but they agree on which is better</title>
-  <desc id="d">On the left, two neighbours score the east and west bakeries out of 10: the neighbour upstairs gives 8 and 7, the neighbour next door 6 and 4, and the two sets of scores can't be compared. On the right, asked which bakery is better, both pick the east one.</desc>
+  <title id="t">Two bakeries: the neighbors' scores don't match, but they agree on which is better</title>
+  <desc id="d">On the left, two neighbors score the east and west bakeries out of 10: the neighbor upstairs gives 8 and 7, the neighbor next door 6 and 4, so the margins are one and two points. On the right, asked which bakery is better, both pick the east one.</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. Scores on different rulers vs one shared comparison. -->
   <defs>
@@ -33,7 +33,7 @@
   <text x="500" y="98" text-anchor="middle" class="hand" style="font-size:15px">West</text>
   <text x="40" y="138" class="hand" style="font-size:15px">Upstairs</text><text x="40" y="188" class="hand" style="font-size:15px">Next door</text>
   <text x="176" y="140" text-anchor="middle" class="hand" style="font-size:22px">8</text><text x="244" y="140" text-anchor="middle" class="hand" style="font-size:22px">7</text><text x="176" y="190" text-anchor="middle" class="hand" style="font-size:22px">6</text><text x="244" y="190" text-anchor="middle" class="hand" style="font-size:22px">4</text>
-  <text x="157" y="232" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">The scores don't line up</text>
+  <text x="157" y="232" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">Margins: 1 and 2 points</text>
   <text x="424" y="44" text-anchor="middle" class="hand" style="font-size:16px">Ask: which is better?</text>
   <text x="326" y="138" class="hand" style="font-size:15px">Upstairs</text><text x="326" y="188" class="hand" style="font-size:15px">Next door</text>
   <text x="436" y="138" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">East</text><text x="436" y="188" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">East</text>

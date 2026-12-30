@@ -4,17 +4,17 @@
 
 > Reading time: ~18 min · Type: chapter · Last reviewed: 2026-10
 
-A barbershop takes on a new apprentice, who stands by every day watching the senior barber work. Every customer is a regular: they sit down, say “the usual”, and the barber starts cutting without a single question. After a month, the apprentice has the moves down. Today a new customer comes in and sits down without a word, and the apprentice picks up the scissors and starts cutting. **Did the apprentice learn how to cut, or when to ask first?**
+For a month, a barber’s apprentice watches regulars sit down, say “the usual” and get a haircut. Today a new customer sits down. Before they say a word, the apprentice reaches for the scissors. **What was missing from a month of perfectly good demonstrations?**
 
-![On the left, the apprentice's notes after a month of watching: “Regular sits down: cut” has a long row of tally marks, and “New customer: ask first” was never once seen. On the right, today's chair, tagged as a new customer: the apprentice cuts without asking](assets/scene-barber-notes.en.svg)
+![The apprentice saw many regulars get haircuts without a question and never saw a first-time customer asked what they wanted. When a new customer arrives, the apprentice starts cutting straight away.](assets/scene-barber-notes.en.svg)
 
-The barber never asks because they know the regulars and what each one wants. That reason isn't in the hand movements, so the apprentice can't see it. In a whole month, the apprentice never once saw anyone ask first, so with a new customer they don't ask either. To teach it, the apprentice needs to watch it a few times: a new customer sits down, and the barber first asks, “How would you like it?” But the lesson can't simply be “always ask first”, or the regulars get questioned every time they sit down too.
+The barber remembers each regular’s cut. All the apprentice sees is “sit down, start cutting.” Now show two customers back to back. One has a cut on file and asks for the usual. The other is new and hasn’t said how short to go. **Only the second customer gets a question: “How much would you like off?”**
 
 ## SFT learns a conditional distribution {#sft-learns-a-conditional-distribution}
 
 <!-- path:step -->
 
-Teaching a model with demonstrations works the same way. Give a model support conversations that demonstrate citing a return policy and asking for an order number, and it can learn similar behavior. If every example answers immediately and none asks for missing information, it may learn that habit too.
+Look at a set of customer support transcripts. A model can learn to cite a return policy or ask for an order number by following the examples it sees. If every example answers immediately and none asks for missing information, it may learn that habit too.
 
 Training on these demonstrations is supervised fine-tuning (SFT). When preparing the data, consider both how many examples it contains and what behavior they teach. The model may apply what it learns to new situations and acquire new knowledge. Testing on unseen tasks tells us how far those improvements extend.
 
@@ -22,7 +22,7 @@ For a closer look at the data, [What data teaches the model](../01-data-and-feed
 
 First follow one conversation through training, then consider what the data can teach. If you already run experiments, jump to [checking loss masks](#mask-example) or [deciding whether to try RL](#rl-readiness).
 
-> The barbershop analogy covers one thing: a behavior that never appears in the demonstrations gets little practice. The section on when to ask a question, later on this page, picks this up: you can add examples that ask first, but they must match the information available at the time. What it leaves out is that the model learns the conditional probability of each token, so the wording, length, and tone of the demonstrations come along too, not just what to do.
+> Give the model the cue that makes the difference. If the order number is present, look it up. If it’s missing, ask. A number visible only in the support agent’s dashboard can’t guide a model that sees just the chat. SFT learns token probabilities, so it also picks up the examples’ wording, length and tone.
 
 ## What it does {#what-it-does}
 

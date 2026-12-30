@@ -6,9 +6,9 @@ On a Sunday you go to a used-car lot. The inspection sheet has three items: look
 
 ![On the left, a used car, washed and waxed. On the right, an inspection sheet: looks pass, test drive passes, brakes fail. Under it, two rules: two of three pass, so it's OK; brakes must pass, so don't buy](../assets/scene-car-check.en.svg)
 
-No. The brakes have to pass: however good the other two look, if the brakes fail, the car can't go on the road. A rule of "two out of three passes" lets exactly the worst problem through. Each judgment on the sheet is right; the rule that turns them into a decision is wrong.
+Suppose a car has to pass the brake check. This one fails. Switch to “pass any two out of three” and the same report gets it through. **Nobody changed a score. Only the decision rule changed.**
 
-Judging an answer works the same way. You change a prompt. The answers read better, and the average score goes up. Are users actually getting better answers?
+Now read a reply to a customer. It’s friendly, the steps are clear, and the return deadline is wrong. Can the first two passes make up for that last mistake?
 
 LLM-as-a-Judge means asking a model to evaluate another model's output against a set of criteria. It can help review large numbers of answers, but it can also miss mistakes or reject acceptable responses. Before using its scores, we need to understand where it makes errors and how those errors affect the final decision.
 
@@ -28,7 +28,7 @@ There are three distinct jobs:
 
 The same judgment may serve different purposes. Comparing two prompts offline and automatically sending an answer to a user have different error costs. One passing answer doesn't establish that a system is ready to ship.
 
-> The car analogy covers only why judgments and decisions are kept apart. An inspector can press the brake pedal; a judge sees only the material you give it, and without the return policy it can't tell whether an answer made the policy up. Inspectors sometimes misjudge, and so do judges, so the judge itself needs spot checks.
+> An inspector can test the brakes. This judge has only the evidence provided. Without the return policy it can’t verify the deadline, even if the reply happens to be right. Check the evidence, audit individual judgments, then decide which checks must pass.
 
 ## Three parts, one learning path
 

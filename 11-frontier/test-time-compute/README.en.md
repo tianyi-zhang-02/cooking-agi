@@ -4,17 +4,17 @@
 
 > Reading time: ~7 min · Last reviewed: 2026-10
 
-Eight old classmates get together and agree to split the bill evenly. Over the evening there's dinner, karaoke, a late snack and a bubble tea: four receipts, and you're the one adding them up. You can add them once in your head and say a number. You can ask everyone to add them up and take the number said most often. Or you can go through them again slowly, one receipt at a time. **Of these ways to spend extra effort, which one makes the total more reliable?**
+Eight friends, four receipts: dinner, karaoke, a late snack and bubble tea. You add them up in your head before splitting the bill, but you’re not quite sure of the total. **Would you trust a vote from eight people doing the same sum, or go back through the receipts yourself?**
 
 ![Four receipts on the table: dinner 862, karaoke 288, late snack 136, and a fourth, bubble tea 64, half under a plate. On the right, three ways: add it once and say a number; all eight add it and the most common number wins, with five saying 1,286 and three saying 1,350; go through it again yourself, which can catch a slip or add one](../assets/scene-split-bill.en.svg)
 
-None of them for sure. Taking the most common number works only if most people get it right: the bubble-tea receipt is half under a plate, several people miss it, and the most common answer, 1,286, is wrong; the right total is 1,350. Going through it again can catch a carrying slip, but it can also turn a right total wrong. The extra effort is real either way. Whether it helps depends on how the mistakes happen, and on whether the way you pick can recognize the right number.
+Five people get 1,286. Three get 1,350. Before voting, lift the plate: the receipt for 64 was underneath it. `1,286 + 64 = 1,350`. The majority missed it. If everyone had overlooked that receipt, no vote could have recovered the right answer. A second pass can catch a missing item or a carry error, but it can also spoil a correct total.
 
-A model answering a question works the same way. For the same question, a model can generate one answer, produce 64 candidates and vote, or use a longer reasoning process to check and revise its answer. Each option uses more computation, but accuracy does not necessarily improve.
+With extra compute, a model could generate 64 answers and vote, or take more steps to check one draft. A vote is vulnerable to a shared blind spot. A longer draft only helps if the extra steps uncover something useful.
 
 With multiple candidates, the model needs to produce a correct answer and the selection method needs to recognize it. With a longer reasoning chain, later steps may correct an error, repeat earlier work, or overturn a correct answer. Reasoning models since 2024 have made these capabilities a training target and exposed inference budgets as settings. We examine where the extra computation goes and when it helps.
 
-> The bill analogy covers only whether extra effort pays off. For a model, the extra effort is extra generated tokens. Eight people can add at once, and 64 candidates can be generated in parallel: the wait barely grows, while the cost grows with each copy. Going through it again yourself is like a longer reasoning chain: later steps can use what earlier ones found, and the wait grows with the length.
+> Eight people can add receipts at once. Whether 64 model outputs finish nearly as fast as one depends on spare compute, memory and scheduling. A revision depends on earlier steps and may also require a verifier. Track total work and elapsed time separately.
 
 ## What test-time compute means
 

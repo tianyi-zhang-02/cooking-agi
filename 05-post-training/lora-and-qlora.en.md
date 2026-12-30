@@ -4,17 +4,17 @@
 
 > Last reviewed: 2026-10 · Prerequisites: [One training step](../00-foundations/deep-dives/training-step.en.md), [Model adaptation](model-adaptation.en.md)
 
-You borrow a thick workbook from the library, and you can't write in it. So you put your notes on sticky notes along the page edges. The book has hundreds of pages and you've used about a dozen sticky notes, yet the desk is still full: the book has to stay open, and scratch paper covers the rest, more of it the longer the problem. **You've written so little. Why is the desk still full?**
+You borrow a thick workbook from the library. You can’t mark the pages, so you put your annotations on a dozen sticky notes. The book stays open while you work, and the longer the problem, the more scratch paper you need. **If all your edits fit on a few sticky notes, why is the desk full?**
 
 ![A desk seen from above: on the left, a thick borrowed workbook lies open, with a few sticky notes along its edge because you may not write in it; on the right, scratch paper covers the rest of the desk. Labels: the book can't be written in but stays open; the sticky notes are all you add; the scratch paper grows with longer problems](assets/scene-library-desk.en.svg)
 
-The sticky notes only save the space of writing in the book. The book still takes up the desk, and none of the scratch paper went away. To clear room, borrow a pocket edition, or spread out less scratch paper: do fewer problems at a time, or put each step away once it's done and work it out again when you need it.
+Peel off every sticky note. How much desk space do you get back? The book and the scratch paper still take up most of it. Try a smaller edition, work on fewer problems at once, or save just a few intermediate results and redo the missing steps when you need them.
 
-Training a model with LoRA works the same way. You want a model to organize support records into a fixed format. The data and loss for supervised fine-tuning (SFT) are ready, but full fine-tuning exceeds your GPU memory budget. You switch to low-rank adaptation (LoRA), training only a small set of added parameters. Memory use drops, but longer sequences still trigger out-of-memory (OOM) errors.
+Suppose you’re fine-tuning a model to format customer support records. You have the demonstrations and the loss, but full fine-tuning won’t fit in memory. Low-rank adaptation (LoRA) lets you train a small set of new parameters instead. It works until you try longer conversations and run out of memory again. **The trainable parameter count hasn’t changed. What grew?**
 
 LoRA saves training memory by freezing the original weights. Only the small set of trainable parameters needs gradients and optimizer states, but intermediate results for the forward and backward passes still take up space. A single linear layer is enough to see where the savings come from.
 
-> The library analogy covers only where the memory goes: the book is the frozen base weights, the sticky notes are the added LoRA parameters, the scratch paper is the activations kept for the backward pass, the pocket edition is QLoRA's quantized weights, and putting a step away to redo later is gradient checkpointing. What it leaves out: the sticky notes, few as they are, still need their own gradients and optimizer states, and the pocket edition has to be expanded again before use, which costs some extra computation.
+> The frozen weights are the book. The LoRA parameters are the sticky notes, and they still need gradients and optimizer state. Activations are the scratch paper that piles up with longer inputs. Activation checkpointing saves fewer of them and recomputes the rest during backpropagation. QLoRA tackles the book instead: it stores quantized base weights and pays for dequantization as needed during computation.
 
 ## SFT and LoRA answer different questions
 

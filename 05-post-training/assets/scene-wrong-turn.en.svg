@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
-  <title id="t">A wrong turn on the drive to work: 20 minutes to go before it, a 3-minute loop, 21 minutes to go after, so the turn cost 4 minutes</title>
-  <desc id="d">On the left, the route from home to work. At one junction the navigation says 20 minutes to go; a wrong turn loops for 3 minutes back to the main road, where it says 21 minutes to go. The rest of the way is green lights. On the right, that turn worked out: 3 minutes driven, plus 21 to go, minus the 20 that were to go before, is 4 minutes lost. The whole trip is still 10 minutes early.</desc>
+  <title id="t">A wrong turn on the drive to work: 20 minutes to go before it, a 3-minute loop, 21 minutes to go after, moving the estimated arrival 4 minutes later</title>
+  <desc id="d">On the left, the route from home to work. At one junction the navigation says 20 minutes to go; a wrong turn loops for 3 minutes back to the main road, where it says 21 minutes to go. The rest of the way is green lights. On the right, that turn worked out: 3 minutes driven, plus 21 to go, minus the 20 that were to go before, adds 4 minutes to the estimate. The whole trip is still 10 minutes early.</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. The navigation's "minutes to go" plays the Critic: 3 + 21 - 20 = 4. -->
   <defs>
@@ -35,9 +35,9 @@
   <text x="220" y="204" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d">20 min to go</text>
   <text x="120" y="204" text-anchor="middle" class="hand" style="font-size:14px;fill:#1f4f7d">21 min to go</text>
   <text x="258" y="156" text-anchor="middle" class="hand" style="font-size:14px;fill:#2c6ba6">Green lights</text>
-  <text x="445" y="46" text-anchor="middle" class="hand" style="font-size:16px">That turn, worked out</text>
+  <text x="445" y="46" text-anchor="middle" class="hand" style="font-size:16px">Change in ETA</text>
   <text x="400" y="84" text-anchor="end" class="hand" style="font-size:19px">3</text><text x="410" y="84" class="hand" style="font-size:15px">min driven</text><text x="400" y="114" text-anchor="end" class="hand" style="font-size:19px">+ 21</text><text x="410" y="114" class="hand" style="font-size:15px">to go, after</text><text x="400" y="144" text-anchor="end" class="hand" style="font-size:19px">− 20</text><text x="410" y="144" class="hand" style="font-size:15px">to go, before</text>
   <text x="400" y="190" text-anchor="end" class="hand" style="font-size:19px;fill:#7a4a00;font-weight:600">= 4</text>
-  <text x="410" y="190" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">min lost</text>
+  <text x="410" y="190" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">min later</text>
   <text x="445" y="232" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Whole trip: 10 min early</text>
 </svg>

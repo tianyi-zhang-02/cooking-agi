@@ -4,13 +4,13 @@
 
 > Last reviewed: 2026-10 · Prerequisites: [one training step](../00-foundations/deep-dives/training-step.en.md), [precision and memory](../00-foundations/deep-dives/precision-and-memory.en.md)
 
-At the end of term, four teachers grade a stack of exam papers, four questions each. One way to split the work is for each teacher to take a stack and grade every paper from start to finish. The other is to grade in a line: each teacher grades one question only, then passes the paper on. **For each way, what do the teachers need to exchange?**
+Four teachers have a stack of exams to grade. Each paper has four questions. They could divide the papers and grade each one in full, or each take one question and pass the papers down the line. **What needs to travel between desks in each setup?**
 
 ![Two ways for four teachers to grade. On the left, a stack each, every paper graded from start to finish, with a dashed line joining the four stacks: they meet now and then to line up their standards. On the right, grading in a line: four desks for questions 1 to 4, papers passed along one by one, and the last desk still empty; a slow desk holds up the rest](assets/scene-exam-grading.en.svg)
 
-With a stack each, every teacher has to know how to grade all four questions, and since each grades different papers, they meet now and then to line up their standards; otherwise the same answer could get different marks from different teachers. Grading in a line, each teacher needs to know only one question, but papers have to be passed along one by one, and if the desk ahead is slow, everyone after it waits.
+Split by paper and everyone needs the full marking scheme. The papers stay put, but the teachers need to compare notes to keep their grading consistent. Split by question and the first teacher can pass a paper on and start the next. If question two takes twice as long, papers pile up at the second desk while the last two teachers wait.
 
-Training on many GPUs works the same way. “Multiple GPUs” does not describe the training system. **It could mean complete replicas seeing different data, or each device holding only part of a model; both communicate, for different reasons.**
+Replace the four teachers with four GPUs. **What does the next GPU need from the first?** With a full model on each device, the replicas can process different examples independently and combine gradients before updating. With consecutive parts of the model on different devices, the second stage needs the first stage’s output to start work.
 
 We will use a four-layer model. Sizes and costs below are teaching assumptions, not hardware benchmarks.
 
@@ -29,7 +29,7 @@ If the full model fits on one device but training is slow, distributing data may
 
 These can be combined. Explain a configuration by drawing data flow, state placement, and communication timing rather than only naming “3D parallelism.”
 
-> The grading analogy covers only what is split and what is passed. In DDP, what the replicas line up is not marks but gradients: each GPU computes the gradient for its own examples, the gradients are averaged, and every replica applies the same update, so the four copies stay identical. A pipeline passes intermediate results forward, and in the backward pass gradients travel all the way back. FSDP and tensor parallelism, also in the table, have no counterpart in grading.
+> In this equal-batch example, DDP averages gradients. Replicas that start with identical parameters and optimizer state can then apply the same update. A pipeline sends activations forward and their gradients back. The two grading arrangements don’t cover FSDP or tensor parallelism, also shown in the table.
 
 ## DDP computes local gradients, then synchronizes
 

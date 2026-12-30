@@ -4,13 +4,13 @@
 
 > Reading time: ~13 min · Last reviewed: 2026-10
 
-A laundromat on the corner has one attendant. Loading a washing machine and pressing start takes 3 minutes; then the machine washes on its own for 30 minutes, and the attendant can't help with that part. **For the attendant always to have something to do, how many machines must the shop keep running in turn?**
+One attendant runs the neighborhood laundromat. It takes 3 minutes to load and start a machine. For the next 30 minutes it washes on its own. **How many machines would keep the attendant busy without a break?**
 
 ![On the left, one washing machine: loading it takes the attendant 3 minutes, then it washes on its own for 30 minutes and needs no one. On the right, 11 machines loaded in turn: each row is a machine taking 3 minutes of the attendant's time in every 33, and the attendant's row is busy from start to finish](assets/scene-laundry-machines.en.svg)
 
-Each machine needs the attendant for only 3 minutes out of every 33. The attendant loads one machine and moves on to the next; by the time the 11th is loaded, the 1st has finished and is ready again. So it takes 33 ÷ 3 = 11 machines. With fewer, the attendant stands around waiting, however quick their hands. With more, the attendant can't keep up, and the extra machines just wait their turn. And the shop has room for only so many machines.
+At minute 3 the attendant starts the first machine. It’ll be another 30 minutes before that machine is free, enough time to load `30 ÷ 3 = 10` others. That makes **11 machines** in all. With a steady supply of laundry and no time lost walking or unloading, the attendant can go straight back to the first machine at minute 33. A twelfth machine won’t add a second pair of hands.
 
-GPUs work the same way. An H100 SXM has a dense BF16 Tensor Core peak of 989.4 TFLOPS for large matrix multiplies. Yet when the same card generates tokens one at a time for a large model, it spends most of its time waiting for data. Why can generation remain slow despite so much peak compute?
+Now put an instruction scheduler in the attendant’s place. When one warp is waiting for data, can the scheduler issue an instruction from another? An H100 SXM peaks at 989.4 TFLOPS for dense BF16 Tensor Core math. Why can small-batch generation still spend so much time waiting on memory?
 
 A GPU's design emphasizes total throughput. It keeps many warps resident and schedules a ready warp while another waits on memory. Tensor Cores also need a steady supply of data, so the rate at which data reaches the SMs can limit their utilization.
 
@@ -105,7 +105,9 @@ This ignores register allocation granularity and shared memory limits; the full 
 
 The last row helps explain why a kernel can be fast at modest occupancy. High-performance matrix multiply kernels often use many registers per thread, hiding waits through instruction-level parallelism and asynchronous data movement. The CUDA guide likewise describes async copies as a way to overlap movement and compute beyond what warp switching provides ([asynchronous execution](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html#asynchronous-execution-features)). These methods can hide latency, but they cannot exceed the bandwidth limit, which the next section examines.
 
-> The laundromat analogy covers one thing: when every job involves a long wait, keep many jobs going at once so the waits are filled. The attendant corresponds to the warp scheduler's issue slot, a machine to a warp, the 3 minutes of loading to the W = 30 issue cycles, and the 30 minutes of washing to the L = 300 cycles spent waiting on memory (both teaching assumptions from above); the 11 machines are the N ≥ 330/30 = 11 worked out above. The room the shop has for machines corresponds to the registers that limit how many warps can be resident. It leaves out two things. The attendant has to walk over to the next machine, but switching warps costs nothing, because each warp's registers stay on chip. And hiding the wait doesn't raise how much data memory can deliver each second.
+> Swap 3 minutes of loading for 30 cycles of issuing instructions from one warp, and 30 minutes of washing for 300 cycles of memory latency. This example needs `N ≥ (30 + 300) / 30 = 11` such warps per scheduler. Registers and shared memory limit residency, and a resident warp isn’t necessarily ready to issue.
+>
+> Switching to another resident warp doesn’t require saving and restoring its register state. That hides latency without increasing the number of bytes memory can deliver per second.
 
 ## The memory hierarchy: closer is smaller and faster
 

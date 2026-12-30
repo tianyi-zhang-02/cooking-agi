@@ -8,9 +8,9 @@ A breakfast cart sells a bagel for 2 dollars and a coffee for 3. This week a not
 
 ![A breakfast cart's price board, bagel 2.00 and coffee 3.00, with a note taped to it: bagel +0.10, coffee −0.20](../assets/scene-price-change.en.svg)
 
-Add the note to the board: 2.10 and 2.80. The note lists only **what changes**. The old prices stay on the board, and a week with no change needs no note, or a note of zeros.
+The bagel is now 2.10 and the coffee 2.80. Cover the price board and you can’t work that out from the note alone. **The note gives you the changes. You still need the original prices.** In a quiet week, the note could just say zero for both.
 
-A residual connection passes numbers on the same way. A sublayer takes `[2, 3]` and returns `[0.1, -0.2]`, and the next layer sees `[2.1, 2.8]`. The sublayer tells us **what to change**: add 0.1 to the first number and subtract 0.2 from the second. To leave the input alone, the sublayer can simply return two zeros.
+A residual connection sends `[2, 3]` along two paths. One carries the input unchanged. On the other, a sublayer computes `[0.1, -0.2]`. Add the two vectors element by element and the next layer receives `[2.1, 2.8]`.
 
 ## The residual path provides an identity map {#the-residual-path-provides-an-identity-map}
 
@@ -22,7 +22,7 @@ $$y = x + f(x)$$
 
 If $f$ is zero, the layer is the identity. An added layer can learn what needs changing rather than relearning how to copy the input. But uncertainty does not automatically make the branch output zero; initialization and optimization still determine what it learns.
 
-> The analogy covers only what gets added. Someone else writes the price note, but a sublayer computes its change from the very numbers it changes. In training, the direct path also carries the gradient back; that is the next section.
+> The shopkeeper writes the note separately. A sublayer computes its update $f(x)$ from the input $x$ itself. During training, gradients can travel back along the direct path too.
 
 ## Why the gradient gets through {#why-the-gradient-gets-through}
 
