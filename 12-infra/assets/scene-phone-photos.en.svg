@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 250" width="560" height="250" role="img" aria-labelledby="t d">
   <title id="t">A new phone: 140 GB of photos and an 80 GB phone</title>
-  <desc id="d">On the left, the old phone full of photos, 140 GB in all, and an arrow to the new phone, 80 GB. On the right, three storage bars, each the new phone's 80 GB drawn to scale, with the system's 4 GB as a small grey part on the left. First, the photos as they are: 140 GB, spilling past the bar, 64 GB short. Second, saved at half size: 70 GB, 6 GB left. Third, a little over a quarter of the size: 36.1 GB, 39.9 GB left for new pictures.</desc>
+  <desc id="d">On the left, the old phone full of photos, 140 GB in all, and an arrow to the new phone, 80 GB. On the right, three storage bars, each the new phone's 80 GB drawn to scale, with the system's 4 GB as a small gray part on the left. First, the photos as they are: 140 GB, spilling past the bar, 64 GB short. Second, saved at half size: 70 GB, 6 GB left. Third, a little over a quarter of the size: 36.1 GB, 39.9 GB left for new pictures.</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. Each bar is the new phone's 80 GB, to scale (1 GB = 3.5 px). -->
   <defs>
@@ -77,5 +77,5 @@
   <text x="520.0" y="112" text-anchor="end" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">6 GB left</text>
   <text x="520.0" y="180" text-anchor="end" class="hand" style="font-size:15px;fill:#1f4f7d;font-weight:600">39.9 GB left</text>
   <text x="450.2" y="205" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">for new pictures</text>
-  <text x="240" y="236" class="hand" style="font-size:14px;fill:#5e6a73">Small grey part: the system's 4 GB</text>
+  <text x="240" y="236" class="hand" style="font-size:14px;fill:#5e6a73">Small gray part: the system's 4 GB</text>
 </svg>

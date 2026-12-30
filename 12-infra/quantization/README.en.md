@@ -6,7 +6,7 @@
 
 You're moving to a new phone. The photos on the old one take 140 GB; the new one has only 80 GB, and the system takes 4 GB of that, so the photos won't fit as they are. Saved at half size, they take 70 GB and leave 6 GB for new pictures. One step further, at a little over a quarter of the original size, they take 36.1 GB and leave 39.9 GB. **Squeezed that small, are the photos still clear?**
 
-![On the left, the old phone full of photos, 140 GB in all, and an arrow to the 80 GB new phone. On the right, three storage bars, each the new phone's 80 GB, with a small grey part for the system's 4 GB: the photos as they are, 140 GB, spilling past the bar, 64 GB short; at half size, 70 GB, 6 GB left; at a little over a quarter, 36.1 GB, 39.9 GB left for new pictures](../assets/scene-phone-photos.en.svg)
+![On the left, the old phone full of photos, 140 GB in all, and an arrow to the 80 GB new phone. On the right, three storage bars, each the new phone's 80 GB, with a small gray part for the system's 4 GB: the photos as they are, 140 GB, spilling past the bar, 64 GB short; at half size, 70 GB, 6 GB left; at a little over a quarter, 36.1 GB, 39.9 GB left for new pictures](../assets/scene-phone-photos.en.svg)
 
 Whether they fit can be worked out in advance; whether they are still clear means going through them. A landscape shrunk this way usually looks the same; a photo of small print or a screenshot of a table may turn blurry. The space saved is exact; where the lost detail went has to be checked on the pictures you care about most.
 

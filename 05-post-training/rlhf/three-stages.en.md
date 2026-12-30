@@ -4,7 +4,7 @@
 
 > Reading time: ~3 min · Last reviewed: 2026-10
 
-As a child you learned brush writing in three steps. First you traced over the copybook's characters, stroke by stroke. Later the teacher set two of your sheets side by side and circled the better one. Later still, with too many sheets to mark, the teacher had a classmate who had seen plenty of those circles score your sheets first, and you practised by their scores. **If your tracing was already close, why bother with the next two steps?**
+As a child you learned brush writing in three steps. First you traced over the copybook's characters, stroke by stroke. Later the teacher set two of your sheets side by side and circled the better one in red. Later still, with too many sheets to mark, the teacher had a classmate who had seen plenty of those circles score your sheets first, and you practiced by their scores. **If your tracing was already close, why bother with the next two steps?**
 
 ![Three cards: trace the copybook, which teaches nothing beyond the book; compare, with the teacher circling the better of two sheets and giving no scores; then a classmate scores the teacher's way, an 8 on top: quick, but fallible](../assets/scene-red-circles.en.svg)
 
@@ -26,7 +26,7 @@ Step through the figure or read on. This page describes a common PPO-style pipel
 
 **RL: generate new attempts.** The Actor writes a summary, the reward model scores it, and the policy updates from that feedback. This adds an active attempt: training evaluates what the current model writes, rather than only imitating summaries already in the dataset.
 
-> The brush-writing analogy covers one thing: imitate first, then learn to compare, then write on your own and improve by a learned score. Tracing corresponds to SFT, the teacher's circles to people's comparisons of two summaries, the classmate to the reward model that learns to score from those comparisons, and practising by the score to RL. It leaves out two things. The RL stage has more than two roles: the table in the next section adds the Critic and the Reference. The Reference is like the copybook kept at hand, a reminder not to drift too far; the Critic has no counterpart here. And the reward model is usually frozen at this stage, as if the classmate stopped learning from the teacher, so whatever the classmate misjudges, the writer keeps drifting toward.
+> The brush-writing analogy covers one thing: imitate first, then learn to compare, then write on your own and improve by a learned score. Tracing corresponds to SFT, the teacher's circles to people's comparisons of two summaries, the classmate to the reward model that learns to score from those comparisons, and practicing by the score to RL. It leaves out two things. The RL stage has more than two roles: the table in the next section adds the Critic and the Reference. The Reference is like the copybook kept at hand, a reminder not to drift too far; the Critic has no counterpart here. And the reward model is usually frozen at this stage, as if the classmate stopped learning from the teacher, so whatever the classmate misjudges, the writer keeps drifting toward.
 
 <details markdown="1">
 <summary>How can “the first is better” train a numerical score?</summary>

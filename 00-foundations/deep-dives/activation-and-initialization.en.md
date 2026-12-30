@@ -6,7 +6,7 @@
 
 Before an exam you borrow a classmate's notes to photocopy. Their copy is itself a copy of a copy, passed along 10 times. The copier is set light, so each copy keeps only half the darkness of the one before. **Each copy looks fine next to the last one. So why is the writing gone by the 10th?**
 
-![On the left, copies of copies: on a light setting each copy keeps half the darkness of the one before, so copies 1 to 3 fade and copy 10 is only a ghost. On the right, the 10th copy at three settings: light, a half each time, and the writing is gone; even, one each time, and it is still clear; dark, double each time, and it is all black](../assets/scene-photocopies.en.svg)
+![On the left, copies of copies: on a light setting each copy keeps half the darkness of the one before, so copies 1 and 2 fade and copy 10 is only a ghost. On the right, the 10th copy at three settings: light, a half each time, and the writing is gone; even, one each time, and it is still clear; dark, double each time, and it is all black](../assets/scene-photocopies.en.svg)
 
 Half of a half of a half, ten times over, is 1/1024: only a ghost is left on the page. Set the copier dark instead, twice as dark each time, and after 10 copies it is 1024 times darker; even the specks on the paper turn into a black sheet. Only an even setting keeps the copies clear however many times they are passed on. Copies that come out too dark can be fixed by turning the machine lighter, but strokes that have already faded won't come back, however you set it.
 
