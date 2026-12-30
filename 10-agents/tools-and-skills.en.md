@@ -4,11 +4,11 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-On Saturday a house cleaner comes to tidy your flat. They have the key, and the vacuum, mop and bucket are all there. Yet last time they threw out a pile of drafts from your desk as scrap paper. **Every tool was there. So how did it go wrong?**
+On Saturday a house cleaner comes to tidy your apartment. They have the key, and the vacuum, mop and bucket are all there. Yet last time they threw out a pile of drafts from your desk as scrap paper. **Every tool was there. So how did it go wrong?**
 
-![On the left, a vacuum, a mop and a bucket: every tool is there, yet the drafts on the desk went into the bin. On the right, a note on the fridge: don't bin desk papers, wash darks apart, water plants on Saturdays; beside it the study door is locked and the key isn't handed over](assets/scene-fridge-note.en.svg)
+![On the left, a vacuum, a mop and a bucket: every tool is there, yet the drafts on the desk went into the trash. On the right, a note on the fridge: keep the desk papers, wash darks apart, water plants on Saturdays; beside it the study door is locked and the key isn't handed over](assets/scene-fridge-note.en.svg)
 
-The tools only show what they can do; they don't say how this household wants things done. Stick a note on the fridge: don't bin the papers on the desk, wash darks apart, water the plants on Saturdays. They read it at the start of each visit, and you don't have to explain everything from scratch each time. The study stays locked and you keep its key, so nothing written on the note can open it.
+The tools only show what they can do; they don't say how this household wants things done. Stick a note on the fridge: don't throw out the papers on the desk, wash darks apart, water the plants on Saturdays. They read it at the start of each visit, and you don't have to explain everything from scratch each time. The study stays locked and you keep its key, so nothing written on the note can open it.
 
 An AI assistant works the same way. Ask an assistant to review a learning note, and it may need to read files, check sources, and suggest changes. Access to those tools does not ensure a good review. It might reach a conclusion before finishing the note, or publish something you only wanted to review.
 

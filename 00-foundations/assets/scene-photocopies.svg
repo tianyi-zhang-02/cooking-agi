@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
   <title id="t">复印件的复印件：机器偏淡，每印一道只剩一半，到第 10 道字就没了；不深不淡才印得清楚</title>
-  <desc id="d">左边是同一份笔记一道道复印下去：机器调得偏淡，每印一道，字的颜色只剩上一道的一半，第 1 到第 3 道越来越淡，第 10 道只剩一点影子，一半乘 10 次约是千分之一。右边是第 10 道在三种设定下的样子：偏淡、每道乘二分之一，字没了；不深不淡、每道乘一，还是清楚；偏深、每道乘二，10 道后深了 1024 倍，印成一片黑。</desc>
+  <desc id="d">左边是同一份笔记一道道复印下去：机器调得偏淡，每印一道，字的颜色只剩上一道的一半，从原件到第 2 道越来越淡，第 10 道只剩一点影子，一半乘 10 次约是千分之一。右边是第 10 道在三种设定下的样子：偏淡、每道乘二分之一，字没了；不深不淡、每道乘一，还是清楚；偏深、每道乘二，10 道后深了 1024 倍，印成一片黑。</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. Each copy multiplies the darkness by the same factor. -->
   <defs>
@@ -25,7 +25,7 @@
 
   <!-- the writing, crisp on top -->
   <text x="168" y="46" text-anchor="middle" class="hand" style="font-size:18px">复印件的复印件</text>
-  <text x="52.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">第 1 道</text><text x="114.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">第 2 道</text><text x="176.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">第 3 道</text><text x="280.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">第 10 道</text>
+  <text x="52.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">原件</text><text x="114.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">第 1 道</text><text x="176.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">第 2 道</text><text x="280.0" y="164" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">第 10 道</text>
   <text x="83" y="109.0" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">×½</text><text x="145" y="109.0" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">×½</text><text x="208" y="109.0" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">×½</text>
   <text x="168" y="214" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">每道只剩一半：10 道后约千分之一</text>
   <text x="435" y="46" text-anchor="middle" class="hand" style="font-size:18px">到了第 10 道</text>

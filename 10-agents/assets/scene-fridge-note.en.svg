@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
-  <title id="t">A house cleaner: every tool is there, yet the drafts were binned as scrap; a note on the fridge says how things are done, and the key to the study stays with you</title>
-  <desc id="d">On the left, a vacuum, a mop and a bucket: every tool is there, yet the drafts on the desk still went into the wastepaper bin. On the right, a note on the fridge door: don't bin the desk papers, wash darks apart, water the plants on Saturdays. Beside it the study door is locked, and the key isn't handed over, so nothing written on the note can open it.</desc>
+  <title id="t">A house cleaner: every tool is there, yet the drafts were thrown out; a note on the fridge says how things are done, and the key to the study stays with you</title>
+  <desc id="d">On the left, a vacuum, a mop and a bucket: every tool is there, yet the drafts on the desk still went into the wastebasket. On the right, a note on the fridge door: keep the desk papers, wash darks apart, water the plants on Saturdays. Beside it the study door is locked, and the key isn't handed over, so nothing written on the note can open it.</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. Tools (what can be done), the note (how), the lock (what is allowed). -->
   <defs>
@@ -27,10 +27,10 @@
 
   <!-- the writing, crisp on top -->
   <text x="145" y="46" text-anchor="middle" class="hand" style="font-size:16px">Every tool is here</text>
-  <text x="145" y="216" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">Drafts binned as scrap</text>
+  <text x="145" y="216" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">Drafts thrown out</text>
   <text x="145" y="238" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">Able to do it, not told how</text>
   <text x="412" y="46" text-anchor="middle" class="hand" style="font-size:16px">A note on the fridge</text>
-  <text x="313" y="98" class="hand" style="font-size:13px">Don't bin desk papers</text><text x="313" y="124" class="hand" style="font-size:13px">Wash darks apart</text><text x="313" y="150" class="hand" style="font-size:13px">Water plants Saturdays</text>
+  <text x="313" y="98" class="hand" style="font-size:13px">Keep the desk papers</text><text x="313" y="124" class="hand" style="font-size:13px">Wash darks apart</text><text x="313" y="150" class="hand" style="font-size:13px">Water plants Saturdays</text>
   <text x="500" y="70" text-anchor="middle" class="hand" style="font-size:14px">Study</text>
   <text x="500" y="196" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">Locked</text>
   <text x="412" y="236" text-anchor="middle" class="hand" style="font-size:13px;fill:#1f4f7d">The note says how; you keep the keys</text>

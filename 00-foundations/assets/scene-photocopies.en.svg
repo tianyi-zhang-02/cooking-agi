@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
   <title id="t">Copies of copies: on a light setting each copy keeps half the darkness, so by the 10th the writing is gone; only an even setting keeps it clear</title>
-  <desc id="d">On the left, the same notes copied again and again on a machine set light: each copy keeps half the darkness of the one before, so copies 1 to 3 fade and copy 10 is only a ghost; half, ten times over, is about one thousandth. On the right, the 10th copy at three settings: light, a half each time, and the writing is gone; even, one each time, and it is still clear; dark, double each time, 1024 times darker after ten copies, and it is all black.</desc>
+  <desc id="d">On the left, the same notes copied again and again on a machine set light: each copy keeps half the darkness of the one before, so copies 1 and 2 fade and copy 10 is only a ghost; half, ten times over, is about one thousandth. On the right, the 10th copy at three settings: light, a half each time, and the writing is gone; even, one each time, and it is still clear; dark, double each time, 1024 times darker after ten copies, and it is all black.</desc>
   <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
        the writing on top stays crisp. Each copy multiplies the darkness by the same factor. -->
   <defs>
@@ -25,7 +25,7 @@
 
   <!-- the writing, crisp on top -->
   <text x="168" y="46" text-anchor="middle" class="hand" style="font-size:16px">Copies of copies</text>
-  <text x="52.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Copy 1</text><text x="114.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Copy 2</text><text x="176.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Copy 3</text><text x="280.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Copy 10</text>
+  <text x="52.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Original</text><text x="114.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Copy 1</text><text x="176.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Copy 2</text><text x="280.0" y="164" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">Copy 10</text>
   <text x="83" y="109.0" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">×½</text><text x="145" y="109.0" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">×½</text><text x="208" y="109.0" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">×½</text>
   <text x="168" y="214" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">Half each time: about 1/1000 by copy 10</text>
   <text x="435" y="46" text-anchor="middle" class="hand" style="font-size:16px">By the 10th copy</text>
