@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 270" width="560" height="270" role="img" aria-labelledby="t d">
+  <title id="t">A word puzzle with four blanks, filled in two ways</title>
+  <desc id="d">On the left, filled left to right: as, as cold, as cold as, as cold as ice; each step sees only what is on its left. On the right, the surest blanks first: four blanks, then as in the first and third, then as cold as ice. The bottom row shows two blanks guessed apart, giving as busy as ice, marked with a cross.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The same four blanks: in order, or the surest first; two guessed apart may not fit. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="14" y="12" width="258" height="246" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="286" y="12" width="260" height="246" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="26" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <rect x="72" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="118" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="164" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="26" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="72" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <rect x="118" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="164" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="26" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="72" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="118" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <rect x="164" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="26" y="186" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="72" y="186" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="118" y="186" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="164" y="186" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <rect x="324" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="370" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="416" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="462" y="54" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="324" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <rect x="370" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="416" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <rect x="462" y="98" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="324" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="370" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <rect x="416" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="462" y="142" width="46" height="34" rx="1" class="ink thin" style="fill:#dbe8f3;"/>
+    <path d="M300 184 H532" class="ink thin" style="stroke:#aab4bb;stroke-width:1;stroke-dasharray:4 4"/>
+    <rect x="324" y="192" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="370" y="192" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="416" y="192" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="462" y="192" width="46" height="34" rx="1" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="370" y="192" width="46" height="34" rx="1" class="ink thin" style="fill:#f2dcae;"/>
+    <rect x="462" y="192" width="46" height="34" rx="1" class="ink thin" style="fill:#f2dcae;"/>
+    <path d="M519 203 L531 215 M531 203 L519 215" style="fill:none;stroke:#7a4a00;stroke-width:2.4;stroke-linecap:round"/>
+    <g transform="rotate(12 236 136)"><rect x="229" y="78" width="14" height="104" rx="1" class="ink thin" style="fill:#f2dcae;"/><rect x="229" y="66" width="14" height="12" rx="2" class="ink thin" style="fill:#dbe8f3;"/><path d="M229 182 L236 204 L243 182 Z" class="ink thin" style="fill:#fffdf8"/><path d="M233.6 196 L236 204 L238.4 196 Z" style="fill:#33414b"/></g>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="143" y="40" text-anchor="middle" class="hand" style="font-size:16px;fill:#33414b">Left to right, one by one</text>
+  <text x="416" y="40" text-anchor="middle" class="hand" style="font-size:16px;fill:#33414b">Surest blanks first</text>
+  <text x="49.0" y="78" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="49.0" y="122" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="95.0" y="122" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">cold</text>
+  <text x="49.0" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="95.0" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">cold</text>
+  <text x="141.0" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="49.0" y="210" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="95.0" y="210" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">cold</text>
+  <text x="141.0" y="210" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="187.0" y="210" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">ice</text>
+  <text x="347.0" y="122" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="439.0" y="122" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="347.0" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="393.0" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">cold</text>
+  <text x="439.0" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">as</text>
+  <text x="485.0" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">ice</text>
+  <text x="347.0" y="216" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">as</text>
+  <text x="393.0" y="216" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">busy</text>
+  <text x="439.0" y="216" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">as</text>
+  <text x="485.0" y="216" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">ice</text>
+  <text x="143" y="246" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">Each step sees only the left</text>
+  <text x="416" y="246" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">Two guessed apart: a mismatch</text>
+</svg>

@@ -4,7 +4,13 @@
 
 > Reading time: ~8 min · Last reviewed: 2026-10
 
-Autoregressive (AR) generation usually predicts the next token from an existing prefix. A diffusion language model (dLLM) instead starts from a noisy state and progressively recovers text.
+A word puzzle on a diner placemat has four blanks and one clue: “a comparison, as something as something.” **Would you have to start at the first blank and work rightward?**
+
+![On the left, as cold as ice filled in left to right, each step seeing only the left. On the right, the two sure blanks first, as and as, then the rest; at the bottom, two blanks guessed apart give as busy as ice, marked with a cross](../assets/scene-fill-in.en.svg)
+
+Probably not. You'd fill in what you're sure of: “as” in the first blank and “as” in the third. The other two have to be read together. “As cold as ice”, “as white as snow” and “as busy as bees” all work, and if the second blank is “cold”, the fourth is most likely “ice”. Rush, guess the two separately, and each word looks fine on its own, but the line may read “as busy as ice”.
+
+A language model can write a sentence in either way. Autoregressive (AR) generation usually predicts the next token from an existing prefix. A diffusion language model (dLLM) instead starts from a noisy state and progressively recovers text.
 
 This series mainly covers masked diffusion: start with blanks, predict missing words, and commit some according to a sampling rule.
 
@@ -37,6 +43,8 @@ The derivations start with masked diffusion, where adding noise means replacing 
 Continuous image diffusion commonly starts from Gaussian noise; see [flow matching in the Qwen-Image note](../../03-multimodal-learning/image-generation.en.md). Text models can also diffuse over continuous word vectors. The main large models discussed here—LLaDA, Dream, LLaDA2.0, and DiffusionGemma—model discrete tokens instead.
 
 Parallel prediction and committing output are also different. A model may predict many positions at once without the sampler keeping every prediction. Even committing several tokens does not necessarily save computation: the step may still reprocess the whole block.
+
+> The puzzle analogy covers one thing: you don't have to go left to right, and blanks already settled help the ones beside them. A blank corresponds to `[M]`; filling in the two “as” first corresponds to revealing `the` and `is` in the first round; “as busy as ice” corresponds to committing two tokens in the same round, each plausible alone but contradictory together, which the [MDLM note](mdlm-walkthrough.en.md) works out by hand with two sentences. It leaves out two things. A blank you've filled in just stays there, while a model may reprocess the whole block every round. And people fill in what they're surest of first; which tokens a model keeps in a round depends on the sampling rule, not necessarily on confidence.
 
 ## Timeline
 
