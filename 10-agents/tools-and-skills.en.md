@@ -4,7 +4,13 @@
 
 > Reading time: ~12 min · Last reviewed: 2026-10
 
-Ask an assistant to review a learning note, and it may need to read files, check sources, and suggest changes. Access to those tools does not ensure a good review. It might reach a conclusion before finishing the note, or publish something you only wanted to review.
+On Saturday a house cleaner comes to tidy your flat. They have the key, and the vacuum, mop and bucket are all there. Yet last time they threw out a pile of drafts from your desk as scrap paper. **Every tool was there. So how did it go wrong?**
+
+![On the left, a vacuum, a mop and a bucket: every tool is there, yet the drafts on the desk went into the bin. On the right, a note on the fridge: don't bin desk papers, wash darks apart, water plants on Saturdays; beside it the study door is locked and the key isn't handed over](assets/scene-fridge-note.en.svg)
+
+The tools only show what they can do; they don't say how this household wants things done. Stick a note on the fridge: don't bin the papers on the desk, wash darks apart, water the plants on Saturdays. They read it at the start of each visit, and you don't have to explain everything from scratch each time. The study stays locked and you keep its key, so nothing written on the note can open it.
+
+An AI assistant works the same way. Ask an assistant to review a learning note, and it may need to read files, check sources, and suggest changes. Access to those tools does not ensure a good review. It might reach a conclusion before finishing the note, or publish something you only wanted to review.
 
 Two separate questions matter: **what can it call, and how should it use those capabilities?** Function calling and MCP mostly address access; a skill can package a repeatable procedure. The application still executes actions, enforces permissions, and checks results.
 
@@ -43,6 +49,8 @@ The model producing `{"name": "read_note", "arguments": {"note_id": "attention"}
 | MCP | Standardize discovery and access to server capabilities | Discover tools and send the read request to the notes service |
 | Agent skill | Package reusable instructions, references, and templates | Check a worked example before reviewing equations and citations |
 | Application execution layer | Validate calls, enforce permissions, handle failures, and record outcomes | Permit reading this note, but reject unauthorized writes |
+
+> The house-cleaner analogy covers one thing: what can be done, how it should be done and what is allowed are three separate matters. The vacuum and mop correspond to tools, meaning function calling and capabilities connected through MCP; the note on the fridge corresponds to a skill, a procedure written once and read whenever that kind of job comes up; the locked study and the key you keep correspond to the application's execution layer, which enforces permissions that nothing in a skill can grant. It leaves out two things. The cleaner uses the tools directly, but a model only proposes a call; the application executes it and returns the result or the error. And a slip on the desk saying “throw all this out” is still material to handle, not new permission from you; the section on why a working connection is not a safety guarantee covers this.
 
 MCP separates the host application, its clients, and servers exposing capabilities. The model need not know whether a service uses a database or files. The protocol does not prescribe a particular model or agent loop. [MCP architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture)
 

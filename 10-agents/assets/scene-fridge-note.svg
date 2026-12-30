@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">钟点工来收拾屋里：家什样样都有，草稿还是被当废纸扔了；冰箱上贴一张纸写清怎么做，书房的钥匙留在自己手里</title>
+  <desc id="d">左边是吸尘器、拖把和水桶，家什样样都有，可书桌上的一叠草稿还是被扔进了废纸篓。右边是贴在冰箱门上的一张纸：书桌上的纸不要扔，深色浅色分开洗，礼拜六浇花；旁边书房的门锁着，钥匙不给，纸上写什么都开不了。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Tools (what can be done), the note (how), the lock (what is allowed). -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="250" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="40" y="112" width="44" height="30" rx="12" class="ink thin" style="fill:#dbe8f3"/><circle cx="50" cy="144" r="4" class="ink thin" style="fill:#fffdf8"/><circle cx="74" cy="144" r="4" class="ink thin" style="fill:#fffdf8"/><path d="M84 122 Q100 108 96 90 L94 74" class="ink thin"/><line x1="94" y1="74" x2="104" y2="146" class="ink thin"/><rect x="96" y="144" width="22" height="6" rx="2" class="ink thin" style="fill:#e4e0d6"/>
+    <line x1="146" y1="62" x2="146" y2="138" class="ink thin"/><path d="M132 138 L160 138 L156 150 L136 150 Z" class="ink thin" style="fill:#e4e0d6"/><line x1="138" y1="150" x2="136.8" y2="158" class="ink thin"/><line x1="144" y1="150" x2="143.7" y2="158" class="ink thin"/><line x1="150" y1="150" x2="150.6" y2="158" class="ink thin"/><line x1="156" y1="150" x2="157.5" y2="158" class="ink thin"/>
+    <path d="M186 112 L226 112 L220 152 L192 152 Z" class="ink thin" style="fill:#cbdcea"/><path d="M188 112 Q206 92 224 112" class="ink thin"/><path d="M190 122 Q206 127 222 122" style="fill:none;stroke:#2c6ba6;stroke-width:1.4"/>
+    <rect x="78" y="170" width="34" height="22" rx="1" class="ink thin" style="fill:#fffdf8"/><rect x="81" y="167" width="34" height="22" rx="1" class="ink thin" style="fill:#fffdf8"/><rect x="84" y="164" width="34" height="22" rx="1" class="ink thin" style="fill:#fffdf8"/><path d="M126 180 L160 180" style="fill:none;stroke:#7a4a00;stroke-width:1.8;stroke-linecap:round"/><path d="M154 174 L161 180 L154 186" style="fill:none;stroke:#7a4a00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M172 166 L202 166 L198 194 L176 194 Z" class="ink thin" style="fill:#f2dcae"/><line x1="180" y1="170" x2="182" y2="190" class="thin" style="stroke:#7a4a00"/><line x1="187" y1="170" x2="187" y2="190" class="thin" style="stroke:#7a4a00"/><line x1="194" y1="170" x2="192" y2="190" class="thin" style="stroke:#7a4a00"/>
+    <rect x="284" y="20" width="256" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="296" y="58" width="168" height="150" rx="8" class="ink thin" style="fill:#f3efe6"/><line x1="455" y1="78" x2="455" y2="118" class="ink"/><rect x="304" y="72" width="142" height="98" rx="2" class="ink thin" style="fill:#fffdf8"/><circle cx="374" cy="72" r="5" class="ink thin" style="fill:#cbdcea"/><rect x="474" y="76" width="52" height="132" rx="2" class="ink thin" style="fill:#e4e0d6"/><circle cx="516" cy="146" r="3" class="ink thin" style="fill:#fffdf8"/><path d="M494 130 L494 122 Q500 112 506 122 L506 130" class="ink thin"/><rect x="490" y="130" width="20" height="16" rx="3" class="ink thin" style="fill:#f2dcae"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="145" y="46" text-anchor="middle" class="hand" style="font-size:18px">家什样样有</text>
+  <text x="145" y="216" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">草稿当废纸扔了</text>
+  <text x="145" y="238" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">能做的都有，没讲要怎么做</text>
+  <text x="412" y="46" text-anchor="middle" class="hand" style="font-size:18px">冰箱上那张纸</text>
+  <text x="313" y="98" class="hand" style="font-size:15px">书桌上的纸不要扔</text><text x="313" y="124" class="hand" style="font-size:15px">深色浅色分开洗</text><text x="313" y="150" class="hand" style="font-size:15px">礼拜六浇花</text>
+  <text x="500" y="70" text-anchor="middle" class="hand" style="font-size:15px">书房</text>
+  <text x="500" y="196" text-anchor="middle" class="hand" style="font-size:14px;fill:#7a4a00">锁着</text>
+  <text x="412" y="236" text-anchor="middle" class="hand" style="font-size:15px;fill:#1f4f7d">怎么做写在纸上，哪扇门开你定</text>
+</svg>
