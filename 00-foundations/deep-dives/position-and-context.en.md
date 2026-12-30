@@ -4,7 +4,13 @@
 
 > Last reviewed: 2026-10 · Prerequisite: [multi-head attention](../core/multi-head-attention.en.md)
 
-Changing a context-length setting from 8K to 128K without crashing establishes that the program can accommodate those positions. **Whether the model learned such distances or retrieves evidence from the middle requires separate tests.**
+Along a lane, the houses are numbered in a single row. Two doors past number 3 is number 5, and two doors past number 8 is number 10: subtract the numbers and you know how far to walk. The lane used to have 8 houses, and the mail carrier knows them by heart. This year it was extended, and the numbers now run all the way to 128. **The numbers are up, but does the mail carrier know the way?**
+
+![A row of doors numbered in order: 3 to 5 and 8 to 10 are both two doors; the first 8 are on the usual round, while 9 to 128 are new and never walked, with a letter and a question mark in the middle](../assets/scene-door-numbers.en.svg)
+
+Not necessarily. Counting doors works the same in the new part as in the old. But the mail carrier has never walked past those hundred-odd new houses, and whether a letter for the middle of the lane arrives is something you only learn by sending one.
+
+Long context works the same way. Changing a context-length setting from 8K to 128K without crashing establishes that the program can accommodate those positions. **Whether the model learned such distances or retrieves evidence from the middle requires separate tests.**
 
 Absolute position embeddings typically add a position vector to each input. RoPE rotates queries and keys before the attention dot product. Hold the content vectors fixed and move the pair from positions 3 and 5 to positions 8 and 10. The gap stays at two, so the positional contribution to the dot product stays the same.
 
@@ -93,6 +99,8 @@ assert math.isclose(original, relative, abs_tol=1e-12)
 Short-distance training does not establish reliable behavior at every larger distance. Rotations are periodic: different distances can resemble one another in some dimensions. Multiple frequencies and learned representations jointly determine distinguishability.
 
 “RoPE uses relative position, so any length works” is too strong. So is “one frequency completed a rotation, so the model fails.” Computing the formula and generalizing learned behavior are different claims.
+
+> The lane analogy covers exactly those two claims. House numbers correspond to positions: 3 to 5 and 8 to 10 both differ by 2, just as the rotation angle depends only on $r-p$. Extending the lane from 8 houses to 128 corresponds to raising the context length from 8K to 128K, and the familiar stretch to the lengths seen in training. It leaves out two things. House numbers only go up and never repeat, but rotations come back around, so different distances can look alike in some dimensions. And a mail carrier visits one house at a time, while attention scores every visible position at once, so more positions also mean more distractors.
 
 Test evidence position, distractors, and dependency span as well as total length. A conspicuous keyword near the end is a weak test of whole-document integration.
 

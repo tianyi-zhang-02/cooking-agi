@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 246" width="560" height="246" role="img" aria-labelledby="t d">
+  <title id="t">A lane extended from 8 houses to 128: every number is up, but the mail carrier has never walked the new part</title>
+  <desc id="d">A row of doors numbered in order. Two doors past 3 is 5, and two doors past 8 is 10: the same walk. The first 8 are on the usual round; from 9 up to 128 the numbers are new and never walked. In the middle, a letter with a question mark: will it get there?</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Same step count on the old doors and the new ones; only the old ones are familiar. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <path d="M8 190 H552" class="ink thin" style="stroke-width:2.2"/>
+    <path d="M14 104 C20 91 43 91 49 104" class="ink thin" style="fill:#fffdf8;"/><rect x="14" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="19" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M31.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M35.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M55 104 C61 91 84 91 90 104" class="ink thin" style="fill:#fffdf8;"/><rect x="55" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="60" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M72.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M76.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M96 104 C102 91 125 91 131 104" class="ink thin" style="fill:#fffdf8;"/><rect x="96" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="101" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M113.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M117.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M137 104 C143 91 166 91 172 104" class="ink thin" style="fill:#fffdf8;"/><rect x="137" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="142" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M154.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M158.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M178 104 C184 91 207 91 213 104" class="ink thin" style="fill:#fffdf8;"/><rect x="178" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="183" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M195.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M199.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M219 104 C225 91 248 91 254 104" class="ink thin" style="fill:#fffdf8;"/><rect x="219" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="224" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M236.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M240.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M260 104 C266 91 289 91 295 104" class="ink thin" style="fill:#fffdf8;"/><rect x="260" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="265" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M277.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M281.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M301 104 C307 91 330 91 336 104" class="ink thin" style="fill:#fffdf8;"/><rect x="301" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;"/><rect x="306" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#cbdcea;"/><path d="M318.5 130 V190" class="ink thin" style="stroke-width:1;"/><path d="M322.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M342 104 C348 91 371 91 377 104" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><rect x="342" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><rect x="347" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><path d="M359.5 130 V190" class="ink thin" style="stroke-width:1;stroke-dasharray:5 4;"/><path d="M363.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M383 104 C389 91 412 91 418 104" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><rect x="383" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><rect x="388" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><path d="M400.5 130 V190" class="ink thin" style="stroke-width:1;stroke-dasharray:5 4;"/><path d="M404.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M511 104 C517 91 540 91 546 104" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><rect x="511" y="104" width="35" height="86" rx="1" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><rect x="516" y="130" width="25" height="60" rx="1" class="ink thin" style="fill:#fffdf8;stroke-dasharray:5 4;"/><path d="M528.5 130 V190" class="ink thin" style="stroke-width:1;stroke-dasharray:5 4;"/><path d="M532.5 156 v10" class="ink thin" style="stroke-width:2"/>
+    <path d="M113.5 86 C125.5 56 183.5 56 195.5 86" class="ink thin" style="stroke:#2c6ba6;stroke-width:2.2"/><path d="M186.5 79 L195.5 87 L199.5 76" class="ink thin" style="stroke:#2c6ba6;stroke-width:2.2"/>
+    <path d="M318.5 86 C330.5 56 388.5 56 400.5 86" class="ink thin" style="stroke:#2c6ba6;stroke-width:2.2"/><path d="M391.5 79 L400.5 87 L404.5 76" class="ink thin" style="stroke:#2c6ba6;stroke-width:2.2"/>
+    <rect x="442" y="154" width="50" height="34" rx="3" class="ink thin" style="fill:#f2dcae;"/>
+    <path d="M442 155 L467 175 L492 155" class="ink thin"/>
+    <path d="M14 200 V208 H336 V200" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M343 200 V208 H546 V200" class="ink thin" style="stroke:#5e6a73"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="31.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">1</text>
+  <text x="72.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">2</text>
+  <text x="113.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">3</text>
+  <text x="154.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">4</text>
+  <text x="195.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">5</text>
+  <text x="236.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">6</text>
+  <text x="277.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">7</text>
+  <text x="318.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">8</text>
+  <text x="359.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">9</text>
+  <text x="400.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">10</text>
+  <text x="528.5" y="123" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">128</text>
+  <text x="154.5" y="50" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">two doors</text>
+  <text x="359.5" y="50" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">two doors</text>
+  <text x="467" y="146" text-anchor="middle" class="hand" style="font-size:22px;fill:#7a4a00">?</text>
+  <text x="467" y="122" text-anchor="middle" class="hand" style="font-size:20px;fill:#5e6a73">· · ·</text>
+  <text x="175" y="232" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">The 8 on the usual round</text>
+  <text x="444.5" y="232" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">New, never walked</text>
+</svg>
