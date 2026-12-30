@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 290" width="560" height="290" role="img" aria-labelledby="t d">
+  <title id="t">Four lost-and-found slips, checked against the four words you gave</title>
+  <desc id="d">At the top, a long plaid umbrella and the four words you gave: black, long, plaid, initials. Below, four slips. Slip A matches all four, and only it says initials, but it is last month's slip and that umbrella was already returned. Slip B matches long and plaid; slip C matches only black. Slip D says dark, straight, checked, monogram: no word matches, yet it is your umbrella.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Four slips: the best word match is an old one, the right one matches nothing. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <path d="M18 42 H36" class="ink thin" style="stroke-width:3"/><path d="M34 42 L52 37 C90 27 120 24 150 23 L158 42 L150 61 C120 60 90 57 52 47 Z" class="ink thin" style="fill:#4d5a64"/><path d="M70 33 L75 51" class="ink thin" style="stroke:#cbdcea;stroke-width:1.3"/><path d="M88 30 L93 54" class="ink thin" style="stroke:#cbdcea;stroke-width:1.3"/><path d="M106 28 L111 56" class="ink thin" style="stroke:#cbdcea;stroke-width:1.3"/><path d="M124 26 L129 58" class="ink thin" style="stroke:#cbdcea;stroke-width:1.3"/><path d="M142 24 L147 60" class="ink thin" style="stroke:#cbdcea;stroke-width:1.3"/><path d="M56 40 C95 34 125 33 154 33" class="ink thin" style="stroke:#cbdcea;stroke-width:1.3"/><path d="M56 45 C95 50 125 52 154 52" class="ink thin" style="stroke:#cbdcea;stroke-width:1.3"/><path d="M158 42 H222" class="ink thin" style="stroke-width:3"/><path d="M222 42 H232 C248 42 248 66 232 66 C225 66 222 62 222 58" class="ink thin" style="stroke:#7a4a00;stroke-width:6"/><rect x="172" y="31" width="34" height="22" rx="4" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="14" y="80" width="127" height="176" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M26 110 H129" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+    <rect x="34" y="116" width="87" height="23" rx="5" style="fill:#dbe8f3"/>
+    <rect x="34" y="142" width="87" height="23" rx="5" style="fill:#dbe8f3"/>
+    <rect x="34" y="168" width="87" height="23" rx="5" style="fill:#dbe8f3"/>
+    <rect x="34" y="194" width="87" height="23" rx="5" style="fill:#f2dcae"/>
+    <path d="M26 221 H129" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+    <rect x="149" y="80" width="127" height="176" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M161 110 H264" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+    <rect x="169" y="142" width="87" height="23" rx="5" style="fill:#dbe8f3"/>
+    <rect x="169" y="168" width="87" height="23" rx="5" style="fill:#dbe8f3"/>
+    <path d="M161 221 H264" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+    <rect x="284" y="80" width="127" height="176" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M296 110 H399" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+    <rect x="304" y="116" width="87" height="23" rx="5" style="fill:#dbe8f3"/>
+    <path d="M296 221 H399" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+    <rect x="419" y="80" width="127" height="176" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M431 110 H534" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+    <path d="M431 221 H534" class="ink thin" style="stroke:#aab4bb;stroke-width:1"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="189" y="48" text-anchor="middle" class="hand" style="font-size:14px;fill:#33414b">KC</text>
+  <text x="262" y="48" text-anchor="start" class="hand" style="font-size:16px;fill:#33414b">You say: black, long, plaid, initials</text>
+  <text x="77.5" y="102" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">A</text>
+  <text x="77.5" y="133" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">black</text>
+  <text x="77.5" y="159" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">long</text>
+  <text x="77.5" y="185" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">plaid</text>
+  <text x="77.5" y="211" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">initials</text>
+  <text x="77.5" y="244" text-anchor="middle" class="hand" style="font-size:15px;fill:#33414b">4 match</text>
+  <text x="212.5" y="102" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">B</text>
+  <text x="212.5" y="133" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">blue</text>
+  <text x="212.5" y="159" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">long</text>
+  <text x="212.5" y="185" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">plaid</text>
+  <text x="212.5" y="211" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">wooden</text>
+  <text x="212.5" y="244" text-anchor="middle" class="hand" style="font-size:15px;fill:#33414b">2 match</text>
+  <text x="347.5" y="102" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">C</text>
+  <text x="347.5" y="133" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">black</text>
+  <text x="347.5" y="159" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">folding</text>
+  <text x="347.5" y="185" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">plain</text>
+  <text x="347.5" y="211" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">automatic</text>
+  <text x="347.5" y="244" text-anchor="middle" class="hand" style="font-size:15px;fill:#33414b">1 match</text>
+  <text x="482.5" y="102" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">D</text>
+  <text x="482.5" y="133" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">dark</text>
+  <text x="482.5" y="159" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">straight</text>
+  <text x="482.5" y="185" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">checked</text>
+  <text x="482.5" y="211" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">monogram</text>
+  <text x="482.5" y="244" text-anchor="middle" class="hand" style="font-size:15px;fill:#33414b">0 match</text>
+  <text x="77.5" y="278" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">Already returned</text>
+  <text x="482.5" y="278" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00;font-weight:600">This one is yours</text>
+</svg>
