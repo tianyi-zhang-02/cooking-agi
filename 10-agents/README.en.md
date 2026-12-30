@@ -4,7 +4,13 @@
 
 > Reading time: ~5 min · Last reviewed: 2026-10
 
-Explaining an error message may take one response. Opening files, changing code, running tests, and reacting to the next failure needs a loop. The result of each action informs the next one. We start there to decide when an agent is useful and when a fixed workflow is simpler.
+Your bicycle tire is flat, so you wheel it to the repair stall on the corner. The mechanic pumps it up; a little later it's flat again. They take out the inner tube, dunk it in a basin of water to see where it bubbles, patch it, dunk it again, and only put it back once the bubbling stops. **Did the mechanic know all the steps from the start?**
+
+![On the left, fixing a flat: the inner tube in a basin of water, bubbling at the hole, beside the steps: pump it up, flat again soon, dunk it to find bubbles, patch and dunk again, no bubbles so done; below, a new tube needs the owner's say first. On the right, the monthly tune-up: oil, tighten, pump, fixed steps](assets/scene-bike-repair.en.svg)
+
+No. After each step they looked at the result, then chose the next: still flat after pumping, so take the tube out; bubbles in the water, so that's where the hole is; no bubbles after patching, so done. The basin is how they check; without it, whether the patch held would be a guess. Fitting a whole new tube would need the owner's say first. At the same stall, a regular's monthly tune-up (oil, tighten the bolts, pump the tires) follows fixed steps, with nothing to decide along the way.
+
+Tasks given to a model work the same way. Explaining an error message may take one response. Opening files, changing code, running tests, and reacting to the next failure needs a loop. The result of each action informs the next one. We start there to decide when an agent is useful and when a fixed workflow is simpler.
 
 ## First: the word keeps moving
 
@@ -57,6 +63,8 @@ An agent trades higher latency and cost for the ability to adapt to open-ended t
 1. **Can the steps be listed in advance?** If so, write a workflow.
 2. **Is there a verification signal?** Can the tests run, can the answer be checked, can the order be looked up? An agent without one can hardly tell when it got something right.
 3. **What does a wrong step cost?** Irreversible actions such as sending email, paying, or deleting data should either stay out of an agent's hands or require a person to confirm.
+
+> The repair analogy covers one thing: looking before each next step pays off only when the steps can't be listed in advance. Pumping, removing the tube and patching correspond to tools; choosing the next step from the last result to the loop; bubbles or none in the basin to the verification signal; stopping once there are no bubbles to the stop condition; asking the owner before a new tube to irreversible actions needing a person's confirmation; and the fixed monthly tune-up to a workflow. It leaves out two things. The mechanic wants the bicycle fixed, but an agent optimizes the signal it is given: rewarded for passing tests, it may edit the tests instead of fixing the code, as described above. And the stop condition covers more than being done: when the budget runs out, the agent has to stop.
 
 ## ReAct: think a step, take a step
 

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">A bicycle repair stall: fixing a flat means looking before each next step, with the water basin deciding; the monthly tune-up follows fixed steps</title>
+  <desc id="d">On the left, fixing a flat: the inner tube sits in a basin of water, bubbling where the hole is. Beside it are the steps, each chosen after seeing the last result: pump it up, flat again soon, dunk it to find the bubbles, patch it and dunk again, no bubbles so it is done. Below: a new tube needs the owner's say first. On the right, the monthly tune-up: oil, tighten, pump, fixed steps with no deciding as you go.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Each next step depends on what the last one showed. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="320" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M40 130 L150 130 L140 186 L50 186 Z" class="ink thin" style="fill:#fffdf8"/><path d="M44 146 L146 146 L140 186 L50 186 Z" style="fill:#cbdcea"/><path d="M44 146 Q70 141 95 146 Q120 151 146 146" style="fill:none;stroke:#2c6ba6;stroke-width:1.4"/><ellipse cx="95" cy="150" rx="38" ry="14" style="fill:none;stroke:#33414b;stroke-width:5"/><ellipse cx="95" cy="150" rx="38" ry="14" style="fill:none;stroke:#5e6a73;stroke-width:2"/><circle cx="122" cy="132" r="3.2" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:1.2"/><circle cx="126" cy="122" r="2.6" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:1.2"/><circle cx="120" cy="113" r="2.2" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:1.2"/><circle cx="127" cy="105" r="1.8" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:1.2"/><circle cx="122" cy="141" r="3" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/>
+    <line x1="166" y1="78" x2="166" y2="194" class="thin" style="stroke:#c9c3b6"/><circle cx="166" cy="78" r="4" style="fill:#fffdf8;stroke:#5e6a73;stroke-width:1.4"/><circle cx="166" cy="107" r="4" style="fill:#fffdf8;stroke:#5e6a73;stroke-width:1.4"/><circle cx="166" cy="136" r="4" style="fill:#fffdf8;stroke:#5e6a73;stroke-width:1.4"/><circle cx="166" cy="165" r="4" style="fill:#fffdf8;stroke:#5e6a73;stroke-width:1.4"/><circle cx="166" cy="194" r="4" style="fill:#2c6ba6;stroke:#5e6a73;stroke-width:1.4"/>
+    <rect x="354" y="20" width="186" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="368" y="72" width="16" height="16" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M371 80 L375 85 L382 75" style="fill:none;stroke:#2c6ba6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><rect x="368" y="112" width="16" height="16" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M371 120 L375 125 L382 115" style="fill:none;stroke:#2c6ba6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><rect x="368" y="152" width="16" height="16" rx="2" class="ink thin" style="fill:#fffdf8"/><path d="M371 160 L375 165 L382 155" style="fill:none;stroke:#2c6ba6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="180" y="46" text-anchor="middle" class="hand" style="font-size:16px">A flat: look, then decide</text>
+  <text x="180" y="83" class="hand" style="font-size:13px;fill:#33414b">Pump it up</text><text x="180" y="112" class="hand" style="font-size:13px;fill:#33414b">Flat again soon</text><text x="180" y="141" class="hand" style="font-size:13px;fill:#33414b">Dunk it: find bubbles</text><text x="180" y="170" class="hand" style="font-size:13px;fill:#33414b">Patch, dunk again</text><text x="180" y="199" class="hand" style="font-size:13px;fill:#1f4f7d">No bubbles: done</text>
+  <text x="180" y="228" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">New tube? Ask the owner first</text>
+  <text x="447" y="46" text-anchor="middle" class="hand" style="font-size:16px">Monthly tune-up</text>
+  <text x="396" y="88" class="hand" style="font-size:14px">Oil</text><text x="396" y="128" class="hand" style="font-size:14px">Tighten</text><text x="396" y="168" class="hand" style="font-size:14px">Pump</text>
+  <text x="447" y="228" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">Fixed steps, no deciding</text>
+</svg>
