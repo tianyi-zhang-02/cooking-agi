@@ -104,7 +104,7 @@ async function test(browser,language,width,theme){
       assert((await (await page.request.get(target.href)).text()).includes('id="'+target.hash.slice(1)+'"'));
       await page.keyboard.press('Escape');
     }
-    await start(en?'What does the KV cache store? How do I fry an egg?':'KV cache 缓存了什么？番茄炒蛋怎么做？');
+    await start(en?'What does the KV cache store? How do I knit a sweater?':'KV cache 缓存了什么？毛衣怎么织？');
     assert.equal(await loc('.step-gap').count(),1);
     await start(en?'What is the difference between BERT and GPT?':'BERT 和 GPT 有什么区别？');
     await follow(en?'Why can’t the latter see the right side?':'为什么后者不能看到右边？');

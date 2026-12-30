@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">烧番茄炒蛋：一步一步烧下去，只有最后一口才听到一句偏咸，到底怪哪一步要自己琢磨</title>
+  <desc id="d">左边是烧番茄炒蛋的四步：打蛋、炒蛋、下番茄、加盐糖。前三步做完都没人讲好坏，只有最后端上桌，才听到一句偏咸了。右边问偏咸怪哪一步：盐放多了，糖放少了，还是番茄放少了，要自己琢磨。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Several choices in a row, one verdict at the end. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="310" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M40 94 Q64 126 88 94 Z" class="ink thin" style="fill:#fffdf8"/><ellipse cx="64" cy="94" rx="24" ry="5" class="ink thin" style="fill:#f8f4ec"/><circle cx="66" cy="93" r="5" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><ellipse cx="134" cy="100" rx="22" ry="11" class="ink thin" style="fill:#e4e0d6"/><line x1="155" y1="98" x2="172" y2="90" class="ink"/><ellipse cx="125" cy="101" rx="6" ry="3.6" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.1"/><ellipse cx="136" cy="97" rx="7" ry="4.2" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.1"/><ellipse cx="147" cy="102" rx="5" ry="3.0" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.1"/><ellipse cx="208" cy="100" rx="22" ry="11" class="ink thin" style="fill:#e4e0d6"/><line x1="229" y1="98" x2="246" y2="90" class="ink"/><path d="M-6 0 A6 6 0 0 1 6 0 Z" transform="translate(199 102) rotate(-20)" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M-6 0 A6 6 0 0 1 6 0 Z" transform="translate(211 98) rotate(15)" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M-6 0 A6 6 0 0 1 6 0 Z" transform="translate(222 103) rotate(160)" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><ellipse cx="278" cy="102" rx="14" ry="8" class="ink thin" style="fill:#fffdf8"/><line x1="288" y1="99" x2="312" y2="88" class="ink"/><circle cx="274" cy="101" r="1.4" style="fill:#5e6a73"/><circle cx="278" cy="102" r="1.4" style="fill:#5e6a73"/><circle cx="282" cy="101" r="1.4" style="fill:#5e6a73"/>
+    <path d="M94 100 L108 100" class="thin" style="stroke:#5e6a73;stroke-linecap:round"/><path d="M103 96 L108 100 L103 104" class="thin" style="fill:none;stroke:#5e6a73;stroke-linecap:round;stroke-linejoin:round"/><path d="M168 100 L182 100" class="thin" style="stroke:#5e6a73;stroke-linecap:round"/><path d="M177 96 L182 100 L177 104" class="thin" style="fill:none;stroke:#5e6a73;stroke-linecap:round;stroke-linejoin:round"/><path d="M242 100 L256 100" class="thin" style="stroke:#5e6a73;stroke-linecap:round"/><path d="M251 96 L256 100 L251 104" class="thin" style="fill:none;stroke:#5e6a73;stroke-linecap:round;stroke-linejoin:round"/>
+    <rect x="250" y="160" width="72" height="28" rx="8" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.4"/>
+    <rect x="344" y="20" width="196" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="175" y="46" text-anchor="middle" class="hand" style="font-size:18px">一步一步烧</text>
+  <text x="64" y="140" text-anchor="middle" class="hand" style="font-size:15px">打蛋</text><text x="138" y="140" text-anchor="middle" class="hand" style="font-size:15px">炒蛋</text><text x="212" y="140" text-anchor="middle" class="hand" style="font-size:15px">下番茄</text><text x="286" y="140" text-anchor="middle" class="hand" style="font-size:15px">加盐糖</text>
+  <text x="64" y="179" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">没人讲</text><text x="138" y="179" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">没人讲</text><text x="212" y="179" text-anchor="middle" class="hand" style="font-size:14px;fill:#5e6a73">没人讲</text>
+  <text x="286" y="179" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">偏咸了</text>
+  <text x="175" y="226" text-anchor="middle" class="hand" style="font-size:15px;fill:#7a4a00">评价只落在最后一口</text>
+  <text x="442" y="46" text-anchor="middle" class="hand" style="font-size:18px">偏咸，怪哪一步？</text>
+  <circle cx="370" cy="92" r="7" class="ink thin" style="fill:#fffdf8"/><text x="386" y="97" class="hand" style="font-size:15px">盐放多了？</text><circle cx="370" cy="132" r="7" class="ink thin" style="fill:#fffdf8"/><text x="386" y="137" class="hand" style="font-size:15px">糖放少了？</text><circle cx="370" cy="172" r="7" class="ink thin" style="fill:#fffdf8"/><text x="386" y="177" class="hand" style="font-size:15px">番茄少了？</text>
+  <text x="442" y="226" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">要自己琢磨</text>
+</svg>

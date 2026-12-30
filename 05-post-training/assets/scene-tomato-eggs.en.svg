@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 262" width="560" height="262" role="img" aria-labelledby="t d">
+  <title id="t">Cooking tomato and eggs: one step after another, and only the last bite brings a verdict, too salty; which step caused it is yours to work out</title>
+  <desc id="d">On the left, the four steps of tomato and eggs: beat the eggs, fry them, add the tomato, add salt and sugar. Nobody says anything after the first three; only when the dish reaches the table does the verdict come: too salty. On the right, which step was it: too much salt, too little sugar, or too little tomato? You have to work it out.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Several choices in a row, one verdict at the end. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="20" y="20" width="310" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M40 94 Q64 126 88 94 Z" class="ink thin" style="fill:#fffdf8"/><ellipse cx="64" cy="94" rx="24" ry="5" class="ink thin" style="fill:#f8f4ec"/><circle cx="66" cy="93" r="5" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><ellipse cx="134" cy="100" rx="22" ry="11" class="ink thin" style="fill:#e4e0d6"/><line x1="155" y1="98" x2="172" y2="90" class="ink"/><ellipse cx="125" cy="101" rx="6" ry="3.6" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.1"/><ellipse cx="136" cy="97" rx="7" ry="4.2" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.1"/><ellipse cx="147" cy="102" rx="5" ry="3.0" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.1"/><ellipse cx="208" cy="100" rx="22" ry="11" class="ink thin" style="fill:#e4e0d6"/><line x1="229" y1="98" x2="246" y2="90" class="ink"/><path d="M-6 0 A6 6 0 0 1 6 0 Z" transform="translate(199 102) rotate(-20)" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M-6 0 A6 6 0 0 1 6 0 Z" transform="translate(211 98) rotate(15)" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><path d="M-6 0 A6 6 0 0 1 6 0 Z" transform="translate(222 103) rotate(160)" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.2"/><ellipse cx="278" cy="102" rx="14" ry="8" class="ink thin" style="fill:#fffdf8"/><line x1="288" y1="99" x2="312" y2="88" class="ink"/><circle cx="274" cy="101" r="1.4" style="fill:#5e6a73"/><circle cx="278" cy="102" r="1.4" style="fill:#5e6a73"/><circle cx="282" cy="101" r="1.4" style="fill:#5e6a73"/>
+    <path d="M94 100 L108 100" class="thin" style="stroke:#5e6a73;stroke-linecap:round"/><path d="M103 96 L108 100 L103 104" class="thin" style="fill:none;stroke:#5e6a73;stroke-linecap:round;stroke-linejoin:round"/><path d="M168 100 L182 100" class="thin" style="stroke:#5e6a73;stroke-linecap:round"/><path d="M177 96 L182 100 L177 104" class="thin" style="fill:none;stroke:#5e6a73;stroke-linecap:round;stroke-linejoin:round"/><path d="M242 100 L256 100" class="thin" style="stroke:#5e6a73;stroke-linecap:round"/><path d="M251 96 L256 100 L251 104" class="thin" style="fill:none;stroke:#5e6a73;stroke-linecap:round;stroke-linejoin:round"/>
+    <rect x="250" y="160" width="72" height="28" rx="8" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:1.4"/>
+    <rect x="344" y="20" width="196" height="228" rx="10" class="ink thin" style="fill:#fffdf8"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="175" y="46" text-anchor="middle" class="hand" style="font-size:16px">One step at a time</text>
+  <text x="64" y="140" text-anchor="middle" class="hand" style="font-size:13px">Beat eggs</text><text x="138" y="140" text-anchor="middle" class="hand" style="font-size:13px">Fry eggs</text><text x="212" y="140" text-anchor="middle" class="hand" style="font-size:13px">Tomato</text><text x="286" y="140" text-anchor="middle" class="hand" style="font-size:13px">Salt, sugar</text>
+  <text x="64" y="179" text-anchor="middle" class="hand" style="font-size:12px;fill:#5e6a73">no word</text><text x="138" y="179" text-anchor="middle" class="hand" style="font-size:12px;fill:#5e6a73">no word</text><text x="212" y="179" text-anchor="middle" class="hand" style="font-size:12px;fill:#5e6a73">no word</text>
+  <text x="286" y="179" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">Too salty</text>
+  <text x="175" y="226" text-anchor="middle" class="hand" style="font-size:13px;fill:#7a4a00">The only verdict comes at the end</text>
+  <text x="442" y="46" text-anchor="middle" class="hand" style="font-size:16px">Too salty: which step?</text>
+  <circle cx="370" cy="92" r="7" class="ink thin" style="fill:#fffdf8"/><text x="386" y="97" class="hand" style="font-size:13px">Too much salt?</text><circle cx="370" cy="132" r="7" class="ink thin" style="fill:#fffdf8"/><text x="386" y="137" class="hand" style="font-size:13px">Too little sugar?</text><circle cx="370" cy="172" r="7" class="ink thin" style="fill:#fffdf8"/><text x="386" y="177" class="hand" style="font-size:13px">Too little tomato?</text>
+  <text x="442" y="226" text-anchor="middle" class="hand" style="font-size:13px;fill:#5e6a73">Yours to work out</text>
+</svg>
