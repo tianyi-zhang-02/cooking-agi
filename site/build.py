@@ -23,6 +23,7 @@ import functools
 import hashlib
 import math
 import html
+import itertools
 import json
 import os
 import re
@@ -2747,6 +2748,49 @@ SEARCH_LAB = re.compile(r'<figure\b[^>]*\bid="((?:step|sketch)-[a-z0-9-]+)"[^>]*
                         r'<figcaption[^>]*>\s*<span class="widget-title"[^>]*>([^<]+)</span>')
 
 
+ASKED_FOLD = re.compile(r"<summary>(.*?)</summary>(.*?)(?=<details\b|</details>)", re.S)
+ASKED_LENGTH = {"zh": 260, "en": 560}
+
+
+def asked_answers(page) -> list:
+    """Questions this note answers outright, for search to match a reader's question against:
+    [question, section anchor, first sentence, the rest, follow-up, its answer, other wordings by line]. The interview list's short
+    answers (site/interview.toml) come first, then the note's own Q&A, cut at a sentence."""
+    source, lang = note_source(page), page.lang
+    index = 0 if lang == "zh" else 1
+    rows = [[text.replace("`", "") for text in (q[lang], q["at"][index] if "at" in q else "", q["say_" + lang], q["more_" + lang],
+                                                q["ask_" + lang], q["reply_" + lang], "\n".join(q.get("also_" + lang, [])))]
+            for q in interview.questions() if q["note"] == source]
+    folds = {re.sub(r"\W", "", search_prose(q)): body for q, body in ASKED_FOLD.findall(getattr(page, "body", "") or "")}
+    heading = next((t["id"] for t in page.toc or [] if agent_api.QA_HEADING.search(t["name"])), "")
+    for kind, _, _, question, answer in agent_api.questions(page.src.read_text(encoding="utf-8")):
+        if kind != "interview" or not answer:
+            continue
+        plain = search_prose(markdown.markdown(question) if "`" in question else question)
+        body = next((text for key, text in folds.items() if key and key == re.sub(r"\W", "", plain)), None)
+        if body is None:
+            continue
+        sentences = []
+        for paragraph in re.findall(r"<p\b[^>]*>(.*?)</p>", body, re.S):
+            text = search_prose(paragraph).strip()
+            if not text:
+                continue
+            sentences += [s for s in re.split(r"(?<=[。！？])|(?<=[.!?])(?<!al\.)(?<!e\.g\.)(?<!i\.e\.)(?<!vs\.)\s+", text) if s.strip()]
+            if not re.search(r"[。！？.!?][)）”\"]?$", text):     # runs on into a formula or a list, which plain text would lose
+                sentences.pop()
+                break
+        sentences = list(itertools.takewhile(lambda s: not re.search(r"\^\*|_[A-Z{]", s), sentences))    # leftover TeX
+        kept = []
+        for sentence in sentences:
+            if kept and sum(map(len, kept)) + len(sentence) > ASKED_LENGTH[lang]:
+                break
+            kept.append(sentence.strip())
+        if kept:
+            joiner = "" if lang == "zh" else " "
+            rows.append([re.split(r"\s*(?:题设：|Given: )", plain)[0], heading, kept[0], joiner.join(kept[1:]), "", "", ""])
+    return rows
+
+
 def search_index(pages, language):
     """One language's index, and a version that changes only when the index does."""
     connections = search_connections(pages, language)
@@ -2763,6 +2807,9 @@ def search_index(pages, language):
                for page in pages if page.lang == language]
     seen_terms = set()
     for entry, page in zip(entries, (p for p in pages if p.lang == language)):
+        asked = asked_answers(page) if page.kind != "home" else []
+        if asked:
+            entry["asked"] = asked
         labs = SEARCH_LAB.findall(SEARCH_TERM.sub(r"\1", getattr(page, "body", "")))
         if labs:
             entry["labs"] = [(anchor, html.unescape(title)) for anchor, title in labs]
