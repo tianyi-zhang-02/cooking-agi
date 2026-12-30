@@ -65,6 +65,9 @@
           return Array.isArray(pair) && pair.length === 2 && pair.every(function (word) { return typeof word === "string"; });
         }) : [],
         connections: Array.isArray(item.connections) ? item.connections : [],
+        asked: Array.isArray(item.asked) ? item.asked.filter(function (row) {
+          return Array.isArray(row) && row.length === 7 && row.every(function (cell) { return typeof cell === "string"; }) && row[0] && row[2];
+        }) : [],
         // where the note sits in reading order, and whether it is a deep dive under a core note
         o: typeof item.o === "number" ? item.o : 10000, x: item.x === 1,
         // the other language's title too, so an English term finds the Chinese note
@@ -392,8 +395,103 @@
   const passages = typeof module !== "undefined" && module.exports ? require("./search-passages.js") : window.NotePassages;
   const readers = new WeakMap();
 
+  // ------------------------------------------------------------------ questions the notes already answer
+  // A reader's question is first compared with the questions the notes answer outright (build.py asked_answers).
+  // Two questions are the same one when they name the same things and share most of their weighted words; anything
+  // less goes on to the passage search below. Passage search alone follows loose words ("limit", "why") off topic.
+  const SAME_QUESTION = 0.62;
+  const AMOUNT = /多少|几倍|多大|多久|how (?:much|many|long|large|big)|number of|count/i;
+  const askedBanks = new WeakMap();
+  const FILLER_ZH = /为什么|为何|怎么样|怎么|怎样|如何|什么时候|什么|哪些|哪里|哪个|哪|是不是|到底|究竟|其实|一般|通常|常见|请问|解释一下|讲讲|说说|分别|可以|能不能|能否|需要|应该|还要|还是|还|会|能|要|吗|呢|了|的|地|得|是|有|把|被|让|给|在|和|与|跟|或|也|都|就|又|才|它|他们|这|那|一个|用|做|来|去|对|从|到/g;
+  const FILLER_EN = new Set(("a an the is are was were be been do does did can could should would will may might must to of in on at for from by with " +
+    "and or but if then than as it its this that these those you your i we they what why how when where which who whose not no so " +
+    "about between into over under up out off each other their there here just really actually exactly please explain describe tell me").split(" "));
+  const SAME_WORD = {differs: "differ", difference: "differ", differences: "differ", different: "differ", saves: "save", saving: "save", saved: "save",
+    uses: "use", used: "use", using: "use", needs: "need", needed: "need", weights: "weight", models: "model", matrices: "matrix", gradients: "gradient",
+    experts: "expert", scores: "score", tokens: "token", answers: "answer", parameters: "parameter", params: "parameter", param: "parameter",
+    routers: "router", reduce: "save", reduces: "save", reducing: "save", vs: "differ", versus: "differ", compare: "differ", rerankers: "rerank", reranker: "rerank", encoding: "encode", encodes: "encode", encoded: "encode", clipping: "clip", clips: "clip", masked: "mask", masking: "mask", masks: "mask", means: "mean", regularisation: "regularization", transformers: "transformer", agents: "agent", workflows: "workflow", judges: "judge", causes: "cause", divided: "divide", dividing: "divide", scaling: "scale", scaled: "scale", solves: "solve", helps: "help", reranking: "rerank",
+    vanishing: "vanish", exploding: "explode", limits: "limit", limited: "limit", learns: "learn", works: "work", stores: "store", stored: "store",
+    postnorm: "post norm", prenorm: "pre norm", bn: "batchnorm", batchnormalization: "batchnorm", residuals: "residual", connections: "connection", biases: "bias"};
+
+  // terms a Chinese question may write either way
+  const EITHER_WAY = [[/(?:self[- ]?)?attention|自注意力/g, "注意力"], [/dot[- ]product/g, "点积"], [/cross[- ]entropy/g, "交叉熵"],
+    [/perplexity/g, "困惑度"], [/rerank(?:er|ing)?/g, "重排"], [/\bbn\b/g, "batchnorm"], [/求导|导数/g, "梯度"], [/减少|降低|节省/g, "省"], [/算法|原理/g, " "]];
+
+  function questionWords(text, terms) {
+    let plain = text.normalize("NFKC").toLowerCase().replace(/[−–—]/g, "-").replace(/根号\s*/g, "√");
+    if (/[㐀-鿿]/.test(plain)) for (const [written, one] of EITHER_WAY) plain = plain.replace(written, " " + one + " ");
+    const named = new Set(), words = new Set();
+    // a term both questions must share: any Latin word inside Chinese, and in English a word written like a name (LoRA, KV, top-k)
+    const chinese = /[㐀-鿿]/.test(plain);
+    const written = new Set((text.normalize("NFKC").match(/[A-Za-z0-9]*[A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*|[A-Za-z]+\d+[A-Za-z0-9]*/g) || []).map(word => word.toLowerCase()));
+    for (const [raw] of plain.matchAll(/[a-z0-9]+(?:\+[a-z0-9]+)*/g)) {
+      if (FILLER_EN.has(raw)) continue;
+      for (const word of (SAME_WORD[raw] || raw).split(" ")) { words.add(word); if (!/^\d+$/.test(word) && (chinese || written.has(raw) || terms?.has(word))) named.add(word); }
+    }
+    for (const run of plain.replace(FILLER_ZH, " ").match(/[㐀-鿿]+/g) || []) {
+      if (run.length === 1) words.add(run);
+      for (let at = 0; at + 1 < run.length; at += 1) words.add(run.slice(at, at + 2));
+    }
+    return {named, words};
+  }
+
+  function askedBank(items, language) {
+    const root = items.find(note => note.l === language);
+    if (!root) return null;
+    if (!askedBanks.has(root)) {
+      const rows = items.filter(note => note.l === language).flatMap(note => (note.asked || []).flatMap(row =>
+        [row[0], ...row[6].split("\n")].filter(Boolean).map(wording => ({note, row, wording, amount: AMOUNT.test(wording), ...questionWords(wording)}))));
+      const seen = new Map();
+      rows.forEach(entry => entry.words.forEach(word => seen.set(word, (seen.get(word) || 0) + 1)));
+      // a word no listed question uses says little about which one is meant, so it counts like a common one
+      const weight = word => seen.has(word) ? Math.log(1 + (rows.length + 1) / (seen.get(word) + 0.5)) : 2;
+      const terms = new Set(rows.flatMap(entry => [...entry.named]));
+      rows.forEach(entry => { entry.named = questionWords(entry.wording, terms).named; });      // "kv cache" and "KV cache" name the same thing
+      askedBanks.set(root, {rows, weight, terms});
+    }
+    return askedBanks.get(root);
+  }
+
+  function directAnswer(entry, text) {
+    const [question, anchor, lead, rest, ask, reply] = entry.row;
+    const label = entry.note.sections.find(section => (section.anchor || "") === anchor)?.heading || entry.note.t;
+    const part = {note: entry.note, anchor: anchor || "content", label, text: text || (entry.row[4] ? lead : lead + rest), passages: [text || lead]};
+    const terms = [...entry.named];
+    return {parts: [part], lines: [text ? {emphasis: "", text, refs: [0]} : {emphasis: lead, text: rest, refs: [0]}], terms, subject: terms,
+      seen: [part.text], direct: question, next: text ? "" : ask, follow: text || !ask ? null : {ask, reply, entry}};
+  }
+
+  function askedAnswer(items, query, language, previous) {
+    if (previous?.follow && fold(previous.follow.ask) === fold(query)) return directAnswer(previous.follow.entry, previous.follow.reply);
+    if (previous) return null;
+    const bank = askedBank(items, language);
+    if (!bank?.rows.length) return null;
+    const mine = questionWords(query, bank.terms);
+    const amount = AMOUNT.test(query);
+    if (!mine.words.size) return null;
+    const several = query.split(/[?？]/).filter(part => part.trim()).length > 1;
+    const total = set => [...set].reduce((sum, word) => sum + bank.weight(word), 0);
+    const size = total(mine.words);
+    let best = null;
+    for (const entry of bank.rows) {
+      if (amount && !entry.amount || [...mine.named].some(word => !entry.named.has(word))) continue;        // it names something this question doesn't
+      const missing = [...entry.named].filter(word => !mine.named.has(word));
+      const shared = [...mine.words].filter(word => entry.words.has(word)).reduce((sum, word) => sum + bank.weight(word), 0);
+      const score = 2 * shared / (size + total(entry.words)) - 0.06 * missing.length + (entry.row[4] ? 0.03 : 0);
+      if (!best || score > best.score) best = {score, entry};
+    }
+    // two questions in one prompt are answered part by part (search-research.js), unless they are one entry's own wording
+    return best && best.score >= (several ? 0.97 : SAME_QUESTION) ? directAnswer(best.entry) : null;
+  }
+
   function explain(items, query, language, found, previous, selected) {
     if (practice.test(query)) return null;
+    if (!selected && !previous?.pinned) {
+      const asked = askedAnswer(items, query, language, previous);
+      // a comparison written by hand cites both notes, so it wins over a listed question that is only similar
+      const written = asked && !previous && comparison.test(query) && fold(asked.direct) !== fold(query) && connect(evidence(items, language), query, null, null);
+      if (asked && !(written && new Set(written.parts.map(part => part.note)).size > 1)) return asked;
+    }
     const exactOnly = !previous && !planQuery(query);
     if (exactOnly && (!passages || query.length < 8 || !/[。.]$/.test(query))) return null;
     const languages = new Set([previous?.parts[0]?.note.l || previous?.origin?.note.l || language, ...items.map(note => note.l)]);
@@ -488,7 +586,7 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { normalize: normalize, fold: fold, safePath: safePath, prepareIndex: prepareIndex,
       rankNotes: rankNotes, excerpt: excerpt, searchNotes: searchNotes, explain: explain, sourceExcerpt, exampleExcerpt,
-      modelRequest, checkedParagraphs };
+      modelRequest, checkedParagraphs, askedAnswer };
   }
   if (typeof document === "undefined") return;
   var dialog = document.querySelector(".note-search");

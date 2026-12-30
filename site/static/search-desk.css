@@ -214,7 +214,7 @@ dialog.study {
 .study .bar :is(.resume,.mode):hover{color:var(--blue-ink)}
 .study .compose-actions .small{font-size:12px;font-weight:440}
 .study .article h2{letter-spacing:-.01em}
-:root:root .topbar .search-toggle:not([hidden]) kbd{display:inline-flex;border:1px solid var(--rule);font-size:11px;font-weight:500;padding:4px 6px;border-radius:6px;white-space:nowrap}
+:root:root .topbar .search-toggle:not([hidden]) kbd{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule);font-size:11px;line-height:1;font-weight:500;padding:0 6px;border-radius:6px;white-space:nowrap}
 @media(max-width:1160px){
   .study .library{position:absolute}
   .study .tree-row{min-height:44px}
@@ -505,7 +505,7 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
 @media(min-width:871px){
   dialog.study:not(.reading):has(.answer.story){width:min(750px,calc(100vw - 60px));height:min(650px,calc(var(--desk-height) - 76px))}
   .study .answer.story>.evidence:not([open]):has(+.continue-line){display:inline-block;width:auto;border:0;margin:0;padding:0}
-  .study .answer.story>.evidence:not([open])+.continue-line{float:right}
+  .study .answer.story>.evidence:not([open])+.continue-line{float:right;min-height:33px}   /* as tall as the row on the left, so the two lines of text match */
 }
 @media(max-width:870px){
   .study .answer.story{padding:19px var(--sp) 12px}
@@ -523,3 +523,10 @@ dialog.study::backdrop{background:var(--veil);backdrop-filter:blur(8px) saturate
 }
 
 .study .hit .note-search-depth{display:inline-block;font:500 12px/1.5 var(--body);margin-right:8px;color:var(--link)}
+/* the results panel: "search this note" lines up with the rows above it, one × (it closes the panel; Esc does too),
+   and the button that asks is the site's button colour */
+.study .hit-list~.scope-link{width:100%;min-height:44px;padding:10px;gap:11px;font-size:14px;font-weight:450;color:var(--ink2)}
+.study .hit-list~.scope-link:hover{background:var(--muted);color:var(--blue-ink)}
+.study .hit-list~.scope-link .glyph{color:var(--subtle)}
+.study .lookup .send:not(:disabled),.study .lookup .send:not(:disabled):hover{background:var(--ember);color:var(--on-ember)}
+@media(min-width:871px){.study .bar:has(.lookup) .lookup input::-webkit-search-cancel-button,.study .bar:has(.lookup) .lookup:focus-within input::-webkit-search-cancel-button{display:none}}

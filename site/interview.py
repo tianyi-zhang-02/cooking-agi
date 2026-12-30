@@ -71,6 +71,8 @@ def problems(sections, has_page) -> list:
         found += [f"{name}: {part}{lang} is empty" for lang in ("zh", "en") for part in TEXT
                   if not str(q.get(part + lang, "")).strip()]
         found += [f"{name}: {q.get('note')} has no {lang} page" for lang in ("zh", "en") if not has_page(q.get("note", ""), lang)]
+        found += [f"{name}: also_{lang} must be a list of questions" for lang in ("zh", "en")
+                  if not all(isinstance(line, str) and line.strip() for line in q.get("also_" + lang, []))]
         if "at" in q and len(q["at"]) != 2:
             found.append(f"{name}: at needs the Chinese and the English anchor")
     total = len(questions(sections))

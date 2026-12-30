@@ -391,6 +391,10 @@
       }
     }
     if(answer?.steps?.some(step=>!step.parts.length)||answer?.remaining?.length||answer?.missing?.length)return answer;
+    // a question the notes answer outright (search.js askedAnswer) is not rewoven; a calculation or a comparison
+    // written for this topic still comes first, unless the reader asked the listed question itself
+    const plain=text=>normalize(text).replace(/[?？。.\s]/g,'');
+    if(answer?.direct&&plain(answer.direct)===plain(query))return answer;
     const lang=answer?.parts[0]?.note.l||language;
     const documents=documentIndex(items,lang);
     const tasks=[...Object.values(tools),explainSearch];
@@ -402,6 +406,7 @@
       const corpus=normalize(result.parts.map(part=>part.section?.text||part.text).join(' '));
       if(subjects.every(term=>has(corpus,term)||has(normalize(result.lines.map(line=>line.emphasis+' '+line.text).join(' ')),term)))return result;
     }
+    if(answer?.direct)return answer;
     return organize(engine,{...options,query,context,found},answer,documents,builder(lang,query,answer,carried,documents));
   }
   const api={...research,resolve};
