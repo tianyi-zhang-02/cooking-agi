@@ -1,0 +1,57 @@
+/* Interview 50 (learn/plans/interview-50, site/interview.py): the study plans' page (plans.css) with questions
+   that open in place. Only what a question adds is here: the arrow, the answer, the two buttons, the filter. */
+
+:root:root .prose .article-body .iq-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+:root:root .prose .article-body .iq-actions .plan-go { margin-top: 0; }
+:root:root .prose .article-body .interview-plan button {
+  min-height: 40px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 6px; background: var(--plan-box);
+  color: var(--ink); font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer;
+}
+:root:root .prose .article-body .interview-plan button:hover { border-color: var(--ember); color: var(--ember); }
+:root:root .prose .article-body .interview-plan :is(button, summary):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+:root:root .prose .article-body .iq-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+:root:root .prose .article-body .iq-filter button { min-height: 36px; padding: 0 14px; border-radius: 18px; color: var(--ink-soft); font-size: 13px; }
+:root:root .prose .article-body .iq-filter button[aria-pressed="true"] { border-color: var(--ember); background: var(--plan-next); color: var(--ember); }
+:root:root .prose .article-body .iq-empty { margin-top: 20px; color: var(--muted); font-size: 15px; line-height: 25px; }
+
+/* a question: the plans' row as a summary */
+:root:root .prose .article-body details.iq { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; scroll-margin-top: calc(var(--top-h, 60px) + 20px); }
+:root:root .prose .article-body .iq > summary.plan-row { grid-template-columns: 18px 26px minmax(0, 1fr) 12px; list-style: none; cursor: pointer; }
+:root:root .prose .article-body .iq > summary::-webkit-details-marker { display: none; }
+/* the site's folds draw a sign, a line under an open title and a side margin; this list has its own arrow and grid */
+:root:root .prose .article-body details.iq > summary:is(.plan-row)::before, :root:root .prose .article-body details.iq > summary:is(.plan-row)::after,
+:root:root .prose .article-body details.iq[open] > summary:is(.plan-row)::after { content: none; }
+:root:root .prose .article-body details.iq[open] > summary.plan-row { border-bottom: 0; }
+:root:root .prose .article-body .iq > summary:focus-visible { outline-offset: -2px; }
+:root:root .prose .article-body .iq[open] > summary .plan-title { color: var(--ember); }
+.iq-more { width: 8px; height: 8px; margin-top: -4px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); }
+.iq[open] > summary .iq-more { margin-top: 4px; transform: rotate(-135deg); }
+
+:root:root .prose .article-body details.iq > .iq-answer:last-child { margin: 0; }
+:root:root .prose .article-body details.iq > .iq-answer { padding: 0 44px 20px 88px; }
+:root:root .prose .article-body .iq-answer p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 25px; }
+:root:root .prose .article-body .iq-answer .iq-say { margin-bottom: 8px; color: var(--ink); font-weight: 600; }
+:root:root .prose .article-body .iq-follow { margin-top: 15px; padding: 12px 16px; border-radius: 8px; background: var(--panel); }
+:root:root .prose .article-body .iq-follow p { font-size: 14px; }
+:root:root .prose .article-body .iq-follow .iq-follow-label { color: var(--muted); font-size: 12px; line-height: 20px; font-weight: 600; }
+:root:root .prose .article-body .iq-follow .iq-ask { color: var(--ink); font-weight: 500; }
+:root:root .prose .article-body .iq-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; }
+:root:root .prose .article-body .iq-foot a { color: var(--ember); font-size: 14px; line-height: 20px; font-weight: 500; }
+:root:root .prose .article-body .iq-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+:root:root .prose .article-body .iq-marks { display: flex; gap: 8px; margin-left: auto; }
+:root:root .prose .article-body .iq-marks button { min-height: 36px; padding: 0 14px; font-size: 13px; }
+:root:root .prose .article-body .iq-marks [data-iq-got] { border-color: var(--ember); background: var(--ember); color: var(--on-ember); }
+:root:root .prose .article-body .iq-marks [data-iq-got]:hover { background: color-mix(in srgb, var(--ember) 88%, var(--ink)); color: var(--on-ember); }
+
+@container plan-list (max-width: 679px) {
+  :root:root .prose .article-body .iq > summary.plan-row { grid-template-columns: 18px 22px minmax(0, 1fr) 12px; column-gap: 10px; }
+  :root:root .prose .article-body .iq > summary .iq-more { margin-top: 6px; }
+  :root:root .prose .article-body .iq[open] > summary .iq-more { margin-top: 10px; }
+}
+@media (max-width: 640px) {
+  :root:root .prose .article-body .iq-actions .iq-random { width: 100%; }
+  :root:root .prose .article-body details.iq > .iq-answer { padding: 0 15px 16px; }
+  :root:root .prose .article-body .interview-plan button, :root:root .prose .article-body .iq-filter button { min-height: 44px; }
+  :root:root .prose .article-body .iq-filter button { border-radius: 22px; }
+}

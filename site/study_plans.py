@@ -17,6 +17,8 @@ import re
 import tomllib
 from pathlib import Path
 
+import interview
+
 HERE = Path(__file__).resolve().parent
 FOLDER = "learn/plans"
 CATALOG = f"{FOLDER}/README.md"
@@ -24,12 +26,12 @@ LABEL_EVERY = 5          # the route line names every fifth stop and the last on
 
 WORDS = {
     "zh": {"plans": "学习计划", "intro": "每个计划是一串排好顺序的笔记，照着读就行。读到哪儿，只记在这个浏览器里。",
-           "in_order": "按顺序读", "practice": "动手练习", "for": "适合谁", "after": "读完以后",
+           "in_order": "按顺序读", "interview": "面试复习", "practice": "动手练习", "for": "适合谁", "after": "读完以后",
            "start": "开始：", "continue": "继续：", "again": "再读一遍：", "kept": "只保存在这个浏览器里",
            "sections": "各节", "progress": "进度和各节"},
     "en": {"plans": "Study plans",
            "intro": "Each plan is a list of notes in reading order. How far you got is kept in this browser only.",
-           "in_order": "Read in order", "practice": "Worked practice", "for": "Who it is for", "after": "After this plan",
+           "in_order": "Read in order", "interview": "Interview review", "practice": "Worked practice", "for": "Who it is for", "after": "After this plan",
            "start": "Start: ", "continue": "Continue: ", "again": "Read again: ", "kept": "Kept in this browser only",
            "sections": "Sections", "progress": "Progress and sections"},
 }
@@ -52,8 +54,8 @@ def plan_at(source: str, plans=None):
     return next((plan for plan in (PLANS if plans is None else plans) if page_of(plan) == source), None)
 
 
-# the catalog and the plan pages: they list other notes, so search finds them by title and headings only
-SOURCES = {CATALOG} | {page_of(plan) for plan in PLANS}
+# the catalog, the plan pages and the interview list: they list other notes, so search finds them by title and headings only
+SOURCES = {CATALOG, interview.SOURCE} | {page_of(plan) for plan in PLANS}
 
 
 def notes(plan) -> list:
@@ -236,7 +238,7 @@ def steps(path: Path) -> int:
 
 
 def catalog_html(page_lang: str, plans, guides, note, link) -> str:
-    """learn/plans/: the plans, then the worked guides. guides are (name, line, steps, source) in the page's
+    """learn/plans/: the plans, the interview list (site/interview.py), then the worked guides. guides are (name, line, steps, source) in the page's
     language; note and link as for plan_html."""
     zh = page_lang == "zh"
     words = WORDS["zh" if zh else "en"]
@@ -259,6 +261,8 @@ def catalog_html(page_lang: str, plans, guides, note, link) -> str:
             f'<p class="plan-promise">{esc(words["intro"])}</p></header>'
             f'<section class="plan-group" aria-labelledby="plans-in-order"><h2 id="plans-in-order">{esc(words["in_order"])}</h2>'
             f'<ul class="plan-cards">{"".join(rows)}</ul></section>'
+            f'<section class="plan-group" aria-labelledby="plans-interview"><h2 id="plans-interview">{esc(words["interview"])}</h2>'
+            f'<ul class="plan-cards">{interview.card_html(page_lang, link(interview.SOURCE))}</ul></section>'
             f'<section class="plan-group" aria-labelledby="plans-practice"><h2 id="plans-practice">{esc(words["practice"])}</h2>'
             f'<ul class="plan-cards">{"".join(practice)}</ul></section></div>')
 

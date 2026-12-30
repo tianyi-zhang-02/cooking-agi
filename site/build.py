@@ -47,6 +47,7 @@ import agent_api
 import collaboration
 import curriculum
 import topics
+import interview
 import study_plans
 import choice_case
 import figures
@@ -1961,7 +1962,28 @@ def plan_catalog_html(page) -> str:
                                     lambda source: md_link(page, source))
 
 
-DYNAMIC_WIDGETS.update({"study-plan": study_plan_html, "plan-catalog": plan_catalog_html})
+def interview_plan_html(page) -> str:
+    """learn/plans/interview-50: the interview questions (site/interview.toml), each linked to its note's section."""
+    found = interview.problems(interview.SECTIONS, lambda note, lang: bool(BY_SRC.get(note, {}).get(lang)))
+    if page.title != interview.WORDS[page.lang]["title"]:
+        found.append(f"the {page.lang} page must be titled {interview.WORDS[page.lang]['title']!r}")
+    if found:
+        raise ValueError("site/interview.toml: " + "; ".join(found))
+    def link(q):
+        at = q.get("at")
+        return (md_link(page, q["note"]) + (f"#{at[0 if page.lang == 'zh' else 1]}" if at else ""),
+                toc_label(BY_SRC[q["note"]][page.lang].title))
+    return interview.page_html(page.lang, link, md_link(page, interview.CATALOG))
+
+
+def check_interview_sections():
+    """Every question opens a section its note really has: run once the pages, and so their contents, are built."""
+    found = interview.missing_sections(interview.SECTIONS, lambda note, lang: {t["id"] for t in BY_SRC[note][lang].toc})
+    if found:
+        raise ValueError("site/interview.toml: " + "; ".join(found))
+
+
+DYNAMIC_WIDGETS.update({"study-plan": study_plan_html, "plan-catalog": plan_catalog_html, "interview-plan": interview_plan_html})
 NOGLOSS_CLASSES |= {"study-plan", "plan-catalog"}
 
 
@@ -4110,6 +4132,8 @@ def main():
     if redirect_count:
         print(f"  {redirect_count} redirects")
     write_not_found(nav, sections, built, template)
+
+    check_interview_sections()
 
     # static assets + every section's figures
     shutil.copytree(SITE / "static", OUT / "static")

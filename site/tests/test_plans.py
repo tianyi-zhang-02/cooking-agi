@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "site"))
 
 import build  # noqa: E402
+import interview  # noqa: E402
 import leakcheck  # noqa: E402
 import study_plans  # noqa: E402
 import topics  # noqa: E402
@@ -196,6 +197,7 @@ class StudyPlanTests(unittest.TestCase):
                 self.assertEqual(re.findall(r"<h1>([^<]+)</h1>", page.body), ["学习计划" if zh else "Study plans"])
                 cards = [self.resolve(page, href) for kind, href in HREF.findall(page.body) if kind == "plan-card"]
                 expected = [build.BY_SRC[study_plans.page_of(plan)][language].url for plan in study_plans.PLANS]
+                expected += [build.BY_SRC[interview.SOURCE][language].url]
                 expected += [build.BY_SRC[route["guide"]][language].url for route in guides]
                 self.assertEqual(cards, expected)
                 core = self.built["learn/plans/core-75.md", language]
@@ -215,6 +217,8 @@ class StudyPlanTests(unittest.TestCase):
 
     def test_no_markdown_heading_frames_a_plan_as_interview_prep(self):
         for path in sorted((ROOT / study_plans.FOLDER).glob("*.md")):
+            if path.name.startswith(Path(interview.SOURCE).stem):      # the interview list says what it is
+                continue
             for line in re.findall(r"(?m)^#{1,6} .+$", path.read_text(encoding="utf-8")):
                 self.assertNotRegex(line, re.compile(r"面试|interview", re.I), path.name)
 
@@ -223,7 +227,7 @@ class StudyPlanTests(unittest.TestCase):
             self.assertTrue(topics.is_site_page(source))
             self.assertIsNone(topics.topic_of(source))
         template = (build.SITE / "template.html").read_text(encoding="utf-8")
-        self.assertIn("<!-- if:data-study-plan|plan-catalog -->", template)
+        self.assertIn("<!-- if:data-study-plan|plan-catalog|data-interview-plan -->", template)
         styles = (build.SITE / "static/plans.css").read_text(encoding="utf-8")
         for height in re.findall(r"line-height: (\d+)px", styles):
             self.assertEqual(int(height) % 5, 0, height)

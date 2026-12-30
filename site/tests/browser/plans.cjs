@@ -112,8 +112,8 @@ async function state(page) {
     await page.waitForFunction(() => !document.querySelector('.plan-card [data-plan-progress]').hidden);
     assert.match((await card.textContent()).replace(/\s+/g, ' '), /· 5 of 75 read/);
     assert.equal(await card.evaluate(link => link.href), urls.en);
-    assert.equal(await page.locator('.plan-card:not([data-plan-notes])').count(), 3);
-    assert.deepEqual((await page.locator('.plan-card:not([data-plan-notes]) .plan-card-meta').allTextContents()), ['6 steps', '6 steps', '6 steps']);
+    assert.equal(await page.locator('.plan-card:not([data-plan-notes], [data-iq-card])').count(), 3);
+    assert.deepEqual((await page.locator('.plan-card:not([data-plan-notes], [data-iq-card]) .plan-card-meta').allTextContents()), ['6 steps', '6 steps', '6 steps']);
 
     // the Chinese page: its own words, and notes read in English count as read in Chinese too
     await page.goto(urls.en);
