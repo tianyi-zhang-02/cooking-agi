@@ -34,7 +34,7 @@ LLM-as-a-Judge，就是让模型按给定标准检查另一个模型的输出。
 
 <div class="judge-route" aria-label="分成 3 段的阅读路线">
 <section><span class="jr-number">01 · 定义</span><h3>先说清楚，什么叫好</h3><p>把“回答不错”拆成能检查的条件；决定要类别、分数还是比较结果。</p><ul><li><a href="criteria.md">评分标准：评什么，凭什么？</a></li><li><a href="scoring.md">评分方式：通过、打分、二选一</a></li></ul><small>写出一份有边界例子的 rubric。</small></section>
-<section><span class="jr-number">02 · 验证</span><h3>再检查，裁判靠不靠谱</h3><p>不只看平均分。换顺序、藏证据、对照人工，看看它具体错在哪里。</p><ul><li><a href="probability-scores.md">概率分数：20 次评分说明什么？</a></li><li><a href="bias-and-workflow.md">偏差检查：哪些改动不该影响结果？</a></li><li><a href="calibration.md">人工校准：误放、误拦与复核</a></li></ul><small>拿出分项错误、样本数和不确定性。</small></section>
+<section><span class="jr-number">02 · 验证</span><h3>再检查，judge 靠不靠谱</h3><p>不只看平均分。换顺序、藏证据、对照人工，看看它具体错在哪里。</p><ul><li><a href="probability-scores.md">概率分数：20 次评分说明什么？</a></li><li><a href="bias-and-workflow.md">偏差检查：哪些改动不该影响结果？</a></li><li><a href="calibration.md">人工校准：误放、误拦与复核</a></li></ul><small>拿出分项错误、样本数和不确定性。</small></section>
 <section><span class="jr-number">03 · 使用</span><h3>最后，放回实际任务</h3><p>任务变了，证据也得变。把输出校验、失败处理和报告接起来。</p><ul><li><a href="case-studies.md">RAG、Agent、Memory 怎么评？</a></li><li><a href="implementation.md">跑通一个 Python 小实验</a></li></ul><small>交出可复查的记录，而不只是一个总分。</small></section>
 </div>
 
@@ -68,7 +68,7 @@ LLM-as-a-Judge，就是让模型按给定标准检查另一个模型的输出。
 | Reference · 参考答案 | 这道题的一份可接受答案；不一定是唯一表述 |
 | Few-shot examples · 评分示范 | 另外几道已经评过的题，展示如何应用标准 |
 | Verdict · 判断结果 | 每一项的 pass、fail 或 unknown |
-| Meta-evaluation · 评估裁判 | 对照人工，检查 judge 有没有漏掉错误 |
+| Meta-evaluation · 评估 judge | 对照人工，检查 judge 有没有漏掉错误 |
 
 Few-shot 决定给不给示范，reference-based 决定给不给当前题的参考答案。它们可以一起用，也可以分开用。[下一篇会展开](criteria.md)。
 

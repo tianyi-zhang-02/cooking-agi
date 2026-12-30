@@ -498,7 +498,7 @@ notes = [
 ]
 
 [[topic.group]]
-zh = "LLM 当裁判"
+zh = "LLM-as-a-Judge"
 en = "LLMs as judges"
 line_zh = "让模型打分：标准怎么写，分数怎么出，哪些变化不该影响评分，judge 怎样校准"
 line_en = "Models as graders: writing criteria, choosing a score, testing bias, calibrating the judge"

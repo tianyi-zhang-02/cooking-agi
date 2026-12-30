@@ -299,7 +299,7 @@ stops = [
   { note = "07-evaluation/benchmark-protocols.md", zh = "基准协议", en = "Benchmark protocols" },
   { note = "07-evaluation/ablation-and-slices.md", zh = "消融与切片", en = "Ablations & slices" },
   { note = "07-evaluation/metric-robustness.md", zh = "指标稳健性", en = "Metric robustness" },
-  { note = "07-evaluation/llm-as-a-judge/README.md", zh = "LLM 当裁判", en = "LLM as a judge" },
+  { note = "07-evaluation/llm-as-a-judge/README.md", zh = "LLM-as-a-Judge", en = "LLM as a judge" },
   { note = "07-evaluation/llm-as-a-judge/calibration.md", zh = "校准", en = "Calibration" },
 ]
 area = "works"
@@ -382,8 +382,8 @@ en = "Agents"
 summary_zh = "提示、工具和 Agent 模式，以及出错以后怎样恢复。"
 summary_en = "Prompts, tools and agent patterns, and how to recover when things go wrong."
 stops = [
-  { note = "10-agents/prompting.md", zh = "提示与思维链", en = "Prompts & CoT" },
-  { note = "10-agents/tools-and-skills.md", zh = "工具与技能", en = "Tools & skills" },
+  { note = "10-agents/prompting.md", zh = "Prompt 与 CoT", en = "Prompts & CoT" },
+  { note = "10-agents/tools-and-skills.md", zh = "工具、MCP 与 Skills", en = "Tools & skills" },
   { note = "10-agents/patterns.md", zh = "Agent 模式", en = "Agent patterns" },
   { note = "10-agents/single-vs-multi-agent.md", zh = "一个还是多个 agent", en = "One agent or many" },
   { note = "10-agents/deep-research.md", zh = "Deep Research", en = "Deep research" },
@@ -537,7 +537,7 @@ zone = "check"
 zh = "评估"
 en = "Evaluation"
 home = "07-evaluation/README.md"
-summary_zh = "先确定比较是否公平，再看指标、切片、统计误差与模型裁判。"
+summary_zh = "先确定比较是否公平，再看指标、切片、统计误差与 LLM-as-a-Judge。"
 summary_en = "Make comparisons meaningful, then examine metrics, slices, uncertainty, and model judges."
 
 [[group]]
@@ -1076,7 +1076,7 @@ order = ["README.md", "evaluation-stack.md", "text-metrics.md", "benchmark-proto
 [[section]]
 dir   = "07-evaluation/llm-as-a-judge"
 group = "eval"
-zh = "LLM 当裁判"
+zh = "LLM-as-a-Judge"
 en = "LLM judges"
 order = ["README.md", "criteria.md", "scoring.md", "probability-scores.md", "bias-and-workflow.md",
          "calibration.md", "case-studies.md", "implementation.md"]
