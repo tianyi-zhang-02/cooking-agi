@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 292" width="560" height="292" role="img" aria-labelledby="t d">
+  <title id="t">Will the sofa fit through the door? The tape measure gives sizes, the phone a picture, the mover one sentence</title>
+  <desc id="d">At the top: Will this sofa fit through the door? Three cards below. The first has tape-measure sizes: door 32 inches; sofa flat 36, crossed out; on end 30, ticked. The second is a phone showing the sofa stood on end, just clearing the doorway. The third is the mover's slip, which only says: It'll fit.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Same question; the answers differ in kind: numbers, a picture, one sentence. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="16.0" y="62" width="164" height="214" rx="6" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M28.0 100 H168.0" class="ink thin" style="stroke:#c3ccd3;stroke-width:1.2"/>
+    <rect x="198.0" y="62" width="164" height="214" rx="6" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M210.0 100 H350.0" class="ink thin" style="stroke:#c3ccd3;stroke-width:1.2"/>
+    <rect x="380.0" y="62" width="164" height="214" rx="6" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M392.0 100 H532.0" class="ink thin" style="stroke:#c3ccd3;stroke-width:1.2"/>
+    <rect x="58" y="254" width="106" height="13" rx="1" class="ink thin" style="fill:#f2dcae;"/><path d="M66 254 v8 M74 254 v5 M82 254 v5 M90 254 v5 M98 254 v8 M106 254 v5 M114 254 v5 M122 254 v5 M130 254 v8 M138 254 v5 M146 254 v5 M154 254 v5" class="ink thin" style="stroke-width:1"/><path d="M164 252 v18" class="ink thin" style="stroke-width:2.4"/><rect x="30" y="236" width="36" height="33" rx="8" class="ink thin" style="fill:#5f8bb2;"/><circle cx="48" cy="252" r="8" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="227" y="107" width="106" height="164" rx="12" class="ink thin" style="fill:#33414b;"/><rect x="233" y="116" width="94" height="146" rx="5" class="ink thin" style="fill:#eef3f7;stroke-width:1"/><path d="M233 252 H327" class="ink thin" style="stroke:#a9b2b8;stroke-width:1.2"/><rect x="248" y="116" width="64" height="136" rx="1" class="ink thin" style="fill:#d9c7a3;"/><rect x="254" y="122" width="52" height="130" rx="1" class="ink thin" style="fill:#fffdf8;"/><g transform="translate(255.5 252) rotate(-90)"><rect x="7" y="0" width="109" height="36" rx="6" class="ink thin" style="fill:#7fa3c4;stroke-width:1.2"/><rect x="15" y="17" width="31" height="15" rx="3" class="ink thin" style="fill:#a9c3da;stroke-width:1.1"/><rect x="46" y="17" width="31" height="15" rx="3" class="ink thin" style="fill:#a9c3da;stroke-width:1.1"/><rect x="77" y="17" width="31" height="15" rx="3" class="ink thin" style="fill:#a9c3da;stroke-width:1.1"/><rect x="9" y="31" width="105" height="12" rx="2" class="ink thin" style="fill:#7fa3c4;stroke-width:1.2"/><rect x="0" y="13" width="15" height="31" rx="5" class="ink thin" style="fill:#5f8bb2;stroke-width:1.2"/><rect x="108" y="13" width="15" height="31" rx="5" class="ink thin" style="fill:#5f8bb2;stroke-width:1.2"/><path d="M6 44 v5 M117 44 v5" class="ink thin" style="stroke-width:3"/></g>
+    <rect x="404" y="210" width="72" height="44" rx="3" class="ink thin" style="fill:#cbdcea;"/><path d="M476 222 H498 L514 238 V254 H476 Z" class="ink thin" style="fill:#dbe8f3"/><path d="M484 228 H495 L505 238 H484 Z" class="ink thin" style="fill:#fffdf8;stroke-width:1.1"/><circle cx="426" cy="255" r="9" class="ink thin" style="fill:#5e6a73"/><circle cx="426" cy="255" r="3" class="ink thin" style="fill:#fffdf8;stroke-width:1"/><circle cx="494" cy="255" r="9" class="ink thin" style="fill:#5e6a73"/><circle cx="494" cy="255" r="3" class="ink thin" style="fill:#fffdf8;stroke-width:1"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="280" y="34" text-anchor="middle" class="hand" style="font-size:21px;fill:#33414b;font-weight:600">Will this sofa fit through the door?</text>
+  <text x="98" y="89" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">tape measure</text>
+  <text x="280" y="89" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">phone</text>
+  <text x="462" y="89" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">mover</text>
+  <text x="98" y="130" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">door: 32 in</text>
+  <text x="90" y="166" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">flat: 36</text>
+  <text x="90" y="202" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">on end: 30</text>
+  <path d="M152 154 L164 166 M164 154 L152 166" style="fill:none;stroke:#7a4a00;stroke-width:2.4;stroke-linecap:round"/>
+  <path d="M151 196 l5 6 l10 -13" style="fill:none;stroke:#2c6ba6;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"/>
+  <text x="462" y="168" text-anchor="middle" class="hand" style="font-size:27px;fill:#1f4f7d;font-weight:600">It'll fit.</text>
+</svg>
