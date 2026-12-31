@@ -1,4 +1,4 @@
-# GradCheck
+# WarmStart
 
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>

@@ -1,4 +1,4 @@
-# GradCheck · Local search and model integration
+# WarmStart · Local search and model integration
 
 [中文](README.md)
 
@@ -24,7 +24,7 @@ For **Codex**, use `node services/notes/setup.mjs codex` for the last line. Run 
 
 Start a new conversation and try three separate turns:
 
-> 1. Use GradCheck to compare GQA and MHA. Link the relevant sections.
+> 1. Use WarmStart to compare GQA and MHA. Link the relevant sections.
 > 2. In that same example, how many fewer elements do we cache per token?
 > 3. New topic: how does RoPE encode relative position?
 
@@ -71,7 +71,7 @@ NOTES_CLI="$PWD/services/notes/cli.mjs"
 
 After reconnecting, try asking:
 
-> Use GradCheck to compare GQA and MHA. Check the examples in the Llama and KV cache notes. Why might total memory not fall fourfold? Link to the exact sections.
+> Use WarmStart to compare GQA and MHA. Check the examples in the Llama and KV cache notes. Why might total memory not fall fourfold? Link to the exact sections.
 
 The two default tools are read-only: `search_notes` finds evidence and `read_section` reads indexed sections by ID, not arbitrary paths or URLs. The MCP server doesn't call a model by default. A cloud-based assistant may still send questions and tool results to its own provider.
 
