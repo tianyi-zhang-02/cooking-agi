@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 284" width="560" height="284" role="img" aria-labelledby="t d">
+  <title id="t">Switch off the breaker labeled Kitchen: the kitchen light goes out, so does the hall, and the fridge keeps humming</title>
+  <desc id="d">On the left, a panel with four breakers. The third is labeled Kitchen and is switched off; the other three have no label. On the right, four rooms: the living room and bedroom lights are still on, the kitchen and hall lights are out, and a dashed line joins the third breaker to those two. The fridge in the kitchen is still humming on another circuit.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The label is a guess; switching the breaker off is the test. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="18" y="40" width="206" height="158" rx="8" class="ink thin" style="fill:#eef1f3;"/>
+    <rect x="32" y="62" width="36" height="88" rx="4" class="ink thin" style="fill:#fffdf8;"/><rect x="42" y="72" width="16" height="68" rx="3" class="ink thin" style="fill:#dbe8f3;"/><rect x="39" y="74" width="22" height="20" rx="3" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="80" y="62" width="36" height="88" rx="4" class="ink thin" style="fill:#fffdf8;"/><rect x="90" y="72" width="16" height="68" rx="3" class="ink thin" style="fill:#dbe8f3;"/><rect x="87" y="74" width="22" height="20" rx="3" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="128" y="62" width="36" height="88" rx="4" class="ink thin" style="fill:#fffdf8;"/><rect x="138" y="72" width="16" height="68" rx="3" class="ink thin" style="fill:#f2dcae;"/><rect x="135" y="108" width="22" height="20" rx="3" class="ink thin" style="fill:#e0b565;"/>
+    <rect x="176" y="62" width="36" height="88" rx="4" class="ink thin" style="fill:#fffdf8;"/><rect x="186" y="72" width="16" height="68" rx="3" class="ink thin" style="fill:#dbe8f3;"/><rect x="183" y="74" width="22" height="20" rx="3" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="254" y="24" width="146" height="104" rx="2" class="ink thin" style="fill:#fdf3d8;"/><path d="M294 24 V44" class="ink thin"/><path d="M285 44 H303 L311 60 H277 Z" class="ink thin" style="fill:#f2c55c"/><path d="M282 67 L276 77" class="ink thin" style="stroke:#7a4a00;stroke-width:1.6"/><path d="M294 67 L294 77" class="ink thin" style="stroke:#7a4a00;stroke-width:1.6"/><path d="M306 67 L312 77" class="ink thin" style="stroke:#7a4a00;stroke-width:1.6"/>
+    <rect x="400" y="24" width="146" height="104" rx="2" class="ink thin" style="fill:#fdf3d8;"/><path d="M440 24 V44" class="ink thin"/><path d="M431 44 H449 L457 60 H423 Z" class="ink thin" style="fill:#f2c55c"/><path d="M428 67 L422 77" class="ink thin" style="stroke:#7a4a00;stroke-width:1.6"/><path d="M440 67 L440 77" class="ink thin" style="stroke:#7a4a00;stroke-width:1.6"/><path d="M452 67 L458 77" class="ink thin" style="stroke:#7a4a00;stroke-width:1.6"/>
+    <rect x="254" y="128" width="146" height="104" rx="2" class="ink thin" style="fill:#dfe4e8;"/><path d="M294 128 V148" class="ink thin"/><path d="M285 148 H303 L311 164 H277 Z" class="ink thin" style="fill:#aeb8bf"/>
+    <rect x="400" y="128" width="146" height="104" rx="2" class="ink thin" style="fill:#dfe4e8;"/><path d="M440 128 V148" class="ink thin"/><path d="M431 148 H449 L457 164 H423 Z" class="ink thin" style="fill:#aeb8bf"/>
+    <rect x="104" y="160" width="84" height="28" rx="3" class="ink thin" style="fill:#fffdf8;stroke:#7a4a00"/>
+    <rect x="500" y="164" width="34" height="66" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M500 186 H534" class="ink thin"/>
+    <path d="M506 172 v7 M506 192 v12" class="ink thin" style="stroke-width:2"/>
+    <path d="M494 176 q-5 5 0 10 M487 172 q-9 9 0 18" class="ink thin" style="stroke:#2c6ba6;stroke-width:1.8"/>
+    <path d="M146 190 V252 H440 V234 M294 252 V234" class="ink thin" style="stroke:#7a4a00;stroke-width:2.2;stroke-dasharray:6 5"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="121" y="30" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">breaker panel</text>
+  <text x="146" y="180" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00;font-weight:600">Kitchen</text>
+  <text x="320" y="46" text-anchor="start" class="hand" style="font-size:16px;fill:#33414b">living room</text>
+  <text x="466" y="46" text-anchor="start" class="hand" style="font-size:16px;fill:#33414b">bedroom</text>
+  <text x="320" y="150" text-anchor="start" class="hand" style="font-size:16px;fill:#33414b">hall</text>
+  <text x="466" y="150" text-anchor="start" class="hand" style="font-size:16px;fill:#33414b">kitchen</text>
+  <text x="320" y="190" text-anchor="start" class="hand" style="font-size:16px;fill:#7a4a00">dark too</text>
+  <text x="538" y="246" text-anchor="middle" class="hand" style="font-size:10px;fill:#33414b"></text>
+  <text x="500" y="270" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">still humming</text>
+  <text x="72" y="252" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">switch it off</text>
+</svg>

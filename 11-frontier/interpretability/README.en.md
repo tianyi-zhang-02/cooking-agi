@@ -4,7 +4,13 @@
 
 > Reading time: ~7 min · Last reviewed: 2026-10
 
-You may have seen the “Golden Gate Bridge” experiment: amplifying an internal feature made Claude repeatedly mention the bridge, even claiming to be it. Other work examined how Claude 3.5 Haiku chooses rhyming words when writing poetry. How do researchers reach those conclusions?
+You've just moved into an old house. The breaker panel has a row of switches, and only the third has a label, left by the last owner: “Kitchen”. Every light in the house is on. **How do you find out whether the label is right?**
+
+![On the left, a panel with four breakers; the third, labeled Kitchen, is switched off. On the right, four rooms: the living room and bedroom lights are on, the kitchen and hall lights are out, and a dashed line joins the third breaker to those two. The fridge in the kitchen is still humming](../assets/scene-breaker-panel.en.svg)
+
+Switch it off and walk around. The kitchen light is out, so the label isn't wrong. The hall light is out too, so the label left a room off. The fridge is still humming, because it's on another circuit. **Neither the label nor a house full of working lights could have told you any of this.**
+
+Working out how a model computes something takes the same kind of test: guess what a part does, change it, and see how the result changes. You may have seen the “Golden Gate Bridge” experiment: amplifying an internal feature made Claude repeatedly mention the bridge, even claiming to be it. Other work examined how Claude 3.5 Haiku chooses rhyming words when writing poetry. How do researchers reach those conclusions?
 
 Mechanistic interpretability looks for features and circuits inside a model that could explain a specific behaviour, then tests the explanation by intervening on internal states. Alongside asking what the model answered, it asks which computations contributed to that answer.
 
@@ -22,6 +28,10 @@ Two key terms:
 
 - **Feature**: the unit inside a model that represents some concept. The most common working assumption is that a feature corresponds to a direction in activation space (the linear representation hypothesis; see note 1).
 - **Circuit**: a computational path connecting features through specific components (attention heads, MLPs), which can be tested by intervention.
+
+> All the lights being on is like an evaluation where every output is right. The label is like the name given to a feature, still only a guess; flipping the switch is the intervention. The kitchen light went out while the fridge kept humming, so one room can be on two circuits, just as there are two paths from Dallas to Austin above.
+>
+> But the switches in a panel are separate, while the features in a model often overlap. And a breaker is only on or off, while a feature can be turned up or down; “Golden Gate Bridge” came from turning one far up.
 
 | | Behavioural evaluation | Mechanistic interpretability |
 | --- | --- | --- |
