@@ -4,7 +4,13 @@
 
 > Reading time: ~8–10 min · Last reviewed: 2026-10
 
-The reward model scores an answer at 2, the Critic predicts 1, and the Reference produces a sequence of log-probabilities. All three return numbers, but they answer different questions. Separate the questions before working through the equations.
+Last week's braised pork had five spoonfuls of sugar. Before serving it, you guessed it would get 1 out of 3. Your family tasted it and gave it a 2. Grandma's recipe, it turns out, says three spoonfuls. **Which of these numbers tells you whether you got the dish right?**
+
+![Last week's pot had five spoonfuls of sugar, two over the recipe. Three cards below: the family's score is 2, asking whether they like it; your guess before was 1, asking what you expected; Grandma's recipe says 3 spoonfuls, asking how far you are from it](../assets/scene-grandma-recipe.en.svg)
+
+None of them can settle it alone. The 2 says how much your family liked it. Subtract your guess of 1, and the pot did 1 better than you expected. Grandma's three spoonfuls only say that you added two extra; more isn't always wrong, and following the recipe isn't always right. **So why keep the recipe?** If you chase the score alone and add sugar every time, one day what you serve will hardly be braised pork. Take off more points the further you get from the recipe, and you'll think twice before the next spoonful.
+
+Training a model involves three numbers like these. The reward model scores an answer at 2, the Critic predicts 1, and the Reference produces a sequence of log-probabilities. All three return numbers, but they answer different questions. Separate the questions before working through the equations.
 
 We use typical PPO-style RLHF as an example, not a mandatory template for every post-training method. For a numerical starting point, jump to the [two-answer example](#kl-example).
 
@@ -23,6 +29,10 @@ We use typical PPO-style RLHF as an example, not a mandatory template for every 
 These are five **roles**, not five full weight copies that must coexist in GPU memory. Rollout-policy information can be stored as sampled-token log-probabilities; Actor and Critic may share parameters. Memory depends on implementation, not box counts. [InstructGPT](https://arxiv.org/abs/2203.02155) is a classic instance of the three-stage pipeline.
 
 For example, ask, “Why does the model perform well on training data but poorly on test data?” Post-training may make the Actor more likely to give a clear, accurate explanation. The Reference retains its anchor parameters and assigns probabilities to **those same answers to the same question**, letting us measure how generation preferences changed. It may itself favor an inaccurate answer: **a reference model is not a reference answer or an oracle of correctness**.
+
+> Replace the family's 2 with the reward model, your guess of 1 with the Critic, and Grandma's recipe with the frozen Reference. You guessed once; the Critic makes an estimate at every position in the answer. Two extra spoonfuls describe one pot, while the KL below compares two distributions over answers; for a single answer, the deviation can even be negative.
+>
+> [The next note](ppo-clipping.en.md) stays with this pot, but compares against last week's five spoonfuls, the old policy that generated the samples, not Grandma's recipe.
 
 <span id="why-the-reference-is-mandatory"></span>
 
