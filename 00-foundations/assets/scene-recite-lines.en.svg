@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 282" width="560" height="282" role="img" aria-labelledby="t d">
+  <title id="t">Five covered strips can be guessed at once; reciting goes one word after another</title>
+  <desc id="d">On the left, five strips of “today the weather is nice”. The first shows nothing, the second shows “today”, the fifth shows “today the weather is”. Each has one box with a question mark, and a ruler covers the words after it. On the right, a blank sheet: “today, the, weather” are already recited from top to bottom, the fourth box is a question mark and the fifth is still empty.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The ruler is the causal mask; the sheet on the right has nothing to uncover. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="26" y="50" width="56" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="88" y="50" width="210" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M96 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M105 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M114 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M123 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M132 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M141 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M150 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M159 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M168 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M177 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M186 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M195 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M204 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M213 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M222 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M231 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M240 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M249 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M258 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M267 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M276 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M285 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M294 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="92" width="56" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="88" y="92" width="40" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="134" y="92" width="164" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M142 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M151 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M160 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M169 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M178 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M187 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M196 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M205 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M214 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M223 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M232 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M241 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M250 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M259 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M268 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M277 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M286 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="134" width="56" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="88" y="134" width="40" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="134" y="134" width="74" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="214" y="134" width="84" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M222 134 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M231 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M240 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M249 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M258 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M267 134 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M276 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M285 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M294 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="176" width="56" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="88" y="176" width="40" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="134" y="176" width="74" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="214" y="176" width="32" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="252" y="176" width="46" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M260 176 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M269 176 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M278 176 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M287 176 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="218" width="56" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="88" y="218" width="40" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="134" y="218" width="74" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="214" y="218" width="32" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="252" y="218" width="46" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="386" y="42" width="128" height="222" rx="6" class="ink thin" style="fill:#eef1f3;"/>
+    <rect x="408.0" y="50" width="84" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M450.0 81 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#5e6a73"/>
+    <rect x="408.0" y="92" width="84" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M450.0 123 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#5e6a73"/>
+    <rect x="408.0" y="134" width="84" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M450.0 165 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#5e6a73"/>
+    <rect x="408.0" y="176" width="84" height="30" rx="3" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:2"/>
+    <path d="M450.0 207 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#a9b2b8"/>
+    <rect x="408.0" y="218" width="84" height="30" rx="3" class="ink thin" style="fill:none;stroke:#8b969e;stroke-dasharray:5 5"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="162.0" y="30" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">five strips, all at once</text>
+  <text x="54.0" y="72" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="54.0" y="114" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">today</text>
+  <text x="108.0" y="114" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="54.0" y="156" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">today</text>
+  <text x="108.0" y="156" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">the</text>
+  <text x="171.0" y="156" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="54.0" y="198" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">today</text>
+  <text x="108.0" y="198" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">the</text>
+  <text x="171.0" y="198" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">weather</text>
+  <text x="230.0" y="198" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="54.0" y="240" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">today</text>
+  <text x="108.0" y="240" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">the</text>
+  <text x="171.0" y="240" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">weather</text>
+  <text x="230.0" y="240" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">is</text>
+  <text x="275.0" y="240" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="450.0" y="30" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">reciting alone</text>
+  <text x="450.0" y="72" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">today</text>
+  <text x="450.0" y="114" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">the</text>
+  <text x="450.0" y="156" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">weather</text>
+  <text x="450.0" y="198" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00;font-weight:600">?</text>
+</svg>
