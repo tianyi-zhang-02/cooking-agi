@@ -1,4 +1,4 @@
-# AGI 大锅烩
+# GradCheck
 
 <!-- repository-only -->
 
@@ -9,7 +9,7 @@
 
 <p><b><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html">中文阅读 →</a></b> &nbsp;·&nbsp; <a href="https://tianyi-zhang-02.github.io/cooking-agi/?lang=en">Read in English →</a> &nbsp;·&nbsp; <a href="README.md">English README</a></p>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.zh.dark.svg"><img src=".github/media/hero.zh.svg" width="100%" alt="AGI 大锅烩一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></picture></a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.zh.dark.svg"><img src=".github/media/hero.zh.svg" width="100%" alt="GradCheck 一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"></picture></a></p>
 
 免费阅读，无需登录。进度保存在浏览器里，换设备前可在[我的阅读](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.zh.html)导出备份。
 
@@ -109,6 +109,7 @@ python3 site/build.py
 
 | 日期 | 大更新 | 小更新 |
 | --- | --- | --- |
+| 2026-12-31 | 网站改名 GradCheck（原名 AGI 大锅烩）。gradient check 就是拿数值算出来的梯度，去核对反向传播给的梯度。网址、收藏和阅读进度都不变。 | — |
 | 2026-12-16 | 自测题按面试核心、岗位专项和进阶选读整理，原题仍可按专题查找。 | 归一化、残差连接、向量相似度和 MoE 负载均衡新增交互图解。 |
 | 2026-12-03 | 切换排序或筛选后，目录不再变空。从正文返回时，刚刚展开的组仍然开着；「下一篇核心笔记」和可选的深读也分开了（[#181](https://github.com/tianyi-zhang-02/cooking-agi/pull/181)）。 | — |
 | 2026-11-25 | 新专题：在混合模型上，同一个 prompt 的几个 GRPO 样本为什么没命中前缀缓存、各自把 prompt 重算一遍；配两个手算小例子和实测数字（[#154](https://github.com/tianyi-zhang-02/cooking-agi/pull/154)） | — |

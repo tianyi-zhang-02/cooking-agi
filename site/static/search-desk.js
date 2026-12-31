@@ -86,7 +86,7 @@ window.StudyDesk=function(engine){
   const tree=box('tree');
   const newQuestion=action('create',say('新问题','New question'),()=>start(),icon('pen'),say('新问题','New question'),make('kbd','',shortcut));
   const clear=tool('clear',say('清空本页提问','Clear questions on this page'),clearTurns);
-  const brand=box('brand',icon('book'),'Cooking AGI',gap(),tool('close',say('收起记录','Hide history'),()=>toggleDrawer(false)));
+  const brand=box('brand',icon('book'),'GradCheck',gap(),tool('close',say('收起记录','Hide history'),()=>toggleDrawer(false)));
   const sidebar=make('aside','library',brand,newQuestion,tree,box('local',
     label('small',''),clear));
   sidebar.querySelector('.local span').append(icon('lock'),say('仅在当前页保留','Only on this page'));

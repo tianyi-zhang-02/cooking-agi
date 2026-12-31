@@ -1,4 +1,4 @@
-# Releasing Cooking AGI
+# Releasing GradCheck
 
 No named release is planned. The proposed v1.0.0 interview-prep release was dropped on 2026-10-29: each merge to main goes live once deployed, and the README changelog lists merges by date. `community/updates.md` and `.en.md` explain how the site is updated and where reading records live; priorities live in the paired roadmap pages. The checks below apply to every merge. The tag-and-release steps apply only if a named release is proposed again.
 

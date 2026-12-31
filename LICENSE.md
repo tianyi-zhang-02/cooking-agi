@@ -8,7 +8,7 @@ This repository uses separate licenses for original code and original educationa
 - **Figures from papers** are listed in [site/paper_figures.toml](site/paper_figures.toml), one entry per figure with its paper, figure number, license and our changes. Only figures from papers under CC BY 4.0, CC BY-SA 4.0 or CC0 are copied (into `site/static/paper-figures/`) and shown with their credit; the rest appear as links to the paper. These images keep their own licenses.
 - **Interface icons** (menu, search, theme, chevron, close, bookmark, star) are from [Lucide](https://lucide.dev) 0.469.0 under the ISC License; the notice is in [site/static/LUCIDE-LICENSE.txt](site/static/LUCIDE-LICENSE.txt).
 
-For original notes, retain supplied creator credits, the source link, the CC BY 4.0 license link and notices, and indicate modifications. A suggested attribution is: “Adapted from Cooking AGI contributors, [source page], CC BY 4.0; changes: [brief description].” Preserve any more specific author and source notices on the material. The [repository history](https://github.com/tianyi-zhang-02/cooking-agi) and its [contributor list](https://github.com/tianyi-zhang-02/cooking-agi/graphs/contributors) identify contributors; no endorsement is implied.
+For original notes, retain supplied creator credits, the source link, the CC BY 4.0 license link and notices, and indicate modifications. A suggested attribution is: “Adapted from GradCheck (formerly Cooking AGI) contributors, [source page], CC BY 4.0; changes: [brief description].” Preserve any more specific author and source notices on the material. The [repository history](https://github.com/tianyi-zhang-02/cooking-agi) and its [contributor list](https://github.com/tianyi-zhang-02/cooking-agi/graphs/contributors) identify contributors; no endorsement is implied.
 
 The original material is provided as-is, without warranties, under the terms and limitations of the applicable license. Contributions must be material you have authority to license on these terms. Identify any third-party exceptions explicitly; maintainers must confirm permissions rather than treating a citation or an earlier unlicensed contribution as consent.
 
@@ -24,7 +24,7 @@ Keeping the official notes free is this project's publishing commitment, not an 
 - **论文原图**登记在 [site/paper_figures.toml](site/paper_figures.toml)，每张图写明论文、图号、许可证和我们做过的改动。只有 CC BY 4.0、CC BY-SA 4.0 或 CC0 论文的图会复制进仓库（`site/static/paper-figures/`）并附出处展示，其余只放链接。这些图片保留各自的许可。
 - **界面图标**（菜单、搜索、明暗切换、展开箭头、关闭、收藏、Star）来自 [Lucide](https://lucide.dev) 0.469.0，采用 ISC 许可，声明见 [site/static/LUCIDE-LICENSE.txt](site/static/LUCIDE-LICENSE.txt)。
 
-使用原创笔记时，请保留已有作者署名、来源链接、CC BY 4.0 许可链接及相关声明，并说明修改。可以写：“改编自 Cooking AGI 贡献者，[原文链接]，CC BY 4.0；修改：[简述]。”原材料中更具体的作者和来源声明也应保留，不表示作者为你的版本背书。
+使用原创笔记时，请保留已有作者署名、来源链接、CC BY 4.0 许可链接及相关声明，并说明修改。可以写：“改编自 GradCheck（原名 Cooking AGI）贡献者，[原文链接]，CC BY 4.0；修改：[简述]。”原材料中更具体的作者和来源声明也应保留，不表示作者为你的版本背书。
 
 材料按相应许可原样提供，不作保证。贡献者需确认有权按这些条款许可自己的贡献；第三方材料应单独标明。维护者需要核实已有贡献及素材的授权，不能把引用或过去未标许可的提交当成同意。
 

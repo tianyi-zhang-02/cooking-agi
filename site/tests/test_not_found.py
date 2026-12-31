@@ -63,7 +63,7 @@ class NotFoundPageTests(unittest.TestCase):
     def test_english_first_with_one_chinese_line(self):
         self.assertIn('<html lang="en"', self.output)
         self.assertIn('<h1>Page not found</h1>', self.output)
-        self.assertIn('<title>Page not found · Cooking AGI</title>', self.output)
+        self.assertIn('<title>Page not found · GradCheck</title>', self.output)
         chinese = re.findall(r'<p lang="zh-Hans">(.*?)</p>', self.body)
         self.assertEqual(len(chinese), 1)
         self.assertLess(self.body.index('<p>This page'), self.body.index('<p lang="zh-Hans">'))

@@ -2797,7 +2797,8 @@ def search_index(pages, language):
     published = {page.url for page in pages if page.lang == language and reading_order(page) < 10000}
     entries = [{"u": page.url, "t": page.title, "l": page.lang,
                 "s": search_place(page),
-                "a": getattr(getattr(page, "sibling", None), "title", ""),
+                "a": (" ".join(NAV["site"].get("former", [])) if page.kind == "home"
+                      else getattr(getattr(page, "sibling", None), "title", "")),
                 "d": written_summaries().get(note_source(page), {}).get(language, ""),
                 "p": practice_scope(page) or "",
                 "links": linked_notes(page, published) if page.url in published else [],

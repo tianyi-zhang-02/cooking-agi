@@ -1,4 +1,4 @@
-# Cooking AGI
+# GradCheck
 
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
