@@ -37,9 +37,11 @@ $$
 =q^\top R((r-p)\theta)k.
 $$
 
+RoPE encodes relative position through the difference between the query and key rotation angles. Shift both positions by ten steps and both arrows turn by the same extra amount, leaving the angle between them unchanged.
+
 In the picture we walk from No. 3 to No. 5. For causal attention, **stand at No. 5 and look back at No. 3**. The offset is $r-p=3-5=-2$. Looking back from No. 10 to No. 8 gives $8-10=-2$ too. The minus sign tells us which way we’re looking.
 
-Both pairs give $q^\top R(-2\theta)k$. Shift both positions by ten more steps and the angle difference still won’t change. That assumes the same $q,k$ before rotation. Moving a sentence into a different paragraph can change its hidden states, so the model needn’t give it the same scores.
+Both pairs give $q^\top R(-2\theta)k$. That assumes the same $q,k$ before rotation. Moving a sentence into a different paragraph can change its hidden states, so the model needn’t give it the same scores.
 
 <!-- path:result -->
 
