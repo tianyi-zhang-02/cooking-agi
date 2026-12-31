@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 292" width="560" height="292" role="img" aria-labelledby="t d">
+  <title id="t">记两班公交车：不归这一栏的填 0，才看得出差了几分钟；照写负数，两栏一加全是 0</title>
+  <desc id="d">上面一条时间线：第二班车比时刻表早 3 分钟，头一班晚 2 分钟。下面两张表。左边不归这一栏的填 0，头一班晚 2、早 0，差 2 分钟；第二班晚 0、早 3，差 3 分钟。右边照写负数，头一班 2 和 −2，第二班 −3 和 3，两栏加起来都是 0。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Same two buses in both tables; only the rule for the other column differs. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <path d="M20 84 H540" class="ink thin" style="stroke-width:2.2"/>
+    <rect x="350" y="32" width="92" height="42" rx="7" class="ink thin" style="fill:#cbdcea"/><rect x="358" y="39" width="15" height="15" rx="2" class="ink thin" style="fill:#fffdf8;"/><rect x="378" y="39" width="15" height="15" rx="2" class="ink thin" style="fill:#fffdf8;"/><rect x="398" y="39" width="15" height="15" rx="2" class="ink thin" style="fill:#fffdf8;"/><rect x="420" y="39" width="14" height="33" rx="2" class="ink thin" style="fill:#fffdf8;"/><circle cx="370" cy="76" r="7" class="ink thin" style="fill:#fffdf8"/><circle cx="408" cy="76" r="7" class="ink thin" style="fill:#fffdf8"/>
+    <rect x="90" y="32" width="92" height="42" rx="7" class="ink thin" style="fill:#cbdcea"/><rect x="98" y="39" width="15" height="15" rx="2" class="ink thin" style="fill:#fffdf8;"/><rect x="118" y="39" width="15" height="15" rx="2" class="ink thin" style="fill:#fffdf8;"/><rect x="138" y="39" width="15" height="15" rx="2" class="ink thin" style="fill:#fffdf8;"/><rect x="160" y="39" width="14" height="33" rx="2" class="ink thin" style="fill:#fffdf8;"/><circle cx="110" cy="76" r="7" class="ink thin" style="fill:#fffdf8"/><circle cx="148" cy="76" r="7" class="ink thin" style="fill:#fffdf8"/>
+    <path d="M292 34 V92" class="ink thin" style="stroke:#2c6ba6;stroke-width:2;stroke-dasharray:5 4"/>
+    <path d="M32 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M84 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M136 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M188 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M240 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M292 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M344 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M396 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M448 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <path d="M500 84 v6" class="ink thin" style="stroke:#5e6a73"/>
+    <rect x="14" y="164" width="258" height="118" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="198" y="200" width="66" height="74" rx="5" class="ink thin" style="fill:#dbe8f3;stroke:none"/>
+    <path d="M24 194 H262" class="ink thin" style="stroke:#5e6a73;stroke-width:1"/>
+    <path d="M194 172 V274" class="ink thin" style="stroke:#5e6a73;stroke-width:1"/>
+    <rect x="288" y="164" width="258" height="118" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="472" y="200" width="66" height="74" rx="5" class="ink thin" style="fill:#f2dcae;stroke:none"/>
+    <path d="M298 194 H536" class="ink thin" style="stroke:#5e6a73;stroke-width:1"/>
+    <path d="M468 172 V274" class="ink thin" style="stroke:#5e6a73;stroke-width:1"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="292" y="26" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d">时刻表</text>
+  <text x="408" y="116" text-anchor="middle" class="hand" style="font-size:18px;fill:#33414b">头一班晚 2 分钟</text>
+  <text x="136" y="116" text-anchor="middle" class="hand" style="font-size:18px;fill:#33414b">第二班早 3 分钟</text>
+  <text x="143" y="152" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">不归这一栏的，填 0</text>
+  <text x="118" y="186" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">晚</text>
+  <text x="170" y="186" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">早</text>
+  <text x="231" y="186" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">差几分</text>
+  <text x="56" y="224" text-anchor="middle" class="hand" style="font-size:16px;fill:#33414b">头一班</text>
+  <text x="118" y="224" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">2</text>
+  <text x="170" y="224" text-anchor="middle" class="hand" style="font-size:20px;fill:#5e6a73">0</text>
+  <text x="231" y="224" text-anchor="middle" class="hand" style="font-size:20px;fill:#1f4f7d;font-weight:600">2</text>
+  <text x="56" y="262" text-anchor="middle" class="hand" style="font-size:16px;fill:#33414b">第二班</text>
+  <text x="118" y="262" text-anchor="middle" class="hand" style="font-size:20px;fill:#5e6a73">0</text>
+  <text x="170" y="262" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">3</text>
+  <text x="231" y="262" text-anchor="middle" class="hand" style="font-size:20px;fill:#1f4f7d;font-weight:600">3</text>
+  <text x="417" y="152" text-anchor="middle" class="hand" style="font-size:18px;fill:#7a4a00;font-weight:600">照写负数</text>
+  <text x="392" y="186" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">晚</text>
+  <text x="444" y="186" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">早</text>
+  <text x="505" y="186" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">差几分</text>
+  <text x="330" y="224" text-anchor="middle" class="hand" style="font-size:16px;fill:#33414b">头一班</text>
+  <text x="392" y="224" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">2</text>
+  <text x="444" y="224" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00">−2</text>
+  <text x="505" y="224" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00;font-weight:600">0</text>
+  <text x="330" y="262" text-anchor="middle" class="hand" style="font-size:16px;fill:#33414b">第二班</text>
+  <text x="392" y="262" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00">−3</text>
+  <text x="444" y="262" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">3</text>
+  <text x="505" y="262" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00;font-weight:600">0</text>
+</svg>
