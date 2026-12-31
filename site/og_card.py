@@ -7,8 +7,8 @@ Run it by hand after changing the site title or tagline:
 
 The PNGs are committed, so the CI build needs neither Pillow nor a CJK font. Each
 card repeats the site's own look: a white page, the slate-blue brand tile from the
-top bar, the title in near-black and the tagline in grey. The Chinese card leads with
-the Chinese title; the English card with the English one.
+top bar, the title in near-black and the tagline in grey. The site has one name in both
+languages; the Chinese card adds the Chinese tagline above the English one.
 """
 from __future__ import annotations
 
@@ -69,14 +69,12 @@ def brand(draw, x, y, size):
         draw.line([point(outer, 6.5), point(14 - side * 2.7, 6.5), point(14, 9.2), point(14, 21.5)], fill="white", width=width, joint="curve")
 
 
-def card(out: Path, name, headline, lines) -> None:
-    """One card: the brand row (tile and the other language's name), the headline, the taglines.
-    Each text is (text, font)."""
+def card(out: Path, headline, lines) -> None:
+    """One card: the brand tile, the headline, the taglines. Each text is (text, font)."""
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
     x0 = 96
-    brand(d, x0, 96, 64)
-    d.text((x0 + 84, 110), name[0], font=name[1], fill=INK)
+    brand(d, x0, 112, 88)
     d.text((x0 - 6, 238), headline[0], font=headline[1], fill=INK)
     for (text, face), y in zip(lines, (404, 468)):
         d.text((x0, y), text, font=face, fill=MUTED)
@@ -86,17 +84,15 @@ def card(out: Path, name, headline, lines) -> None:
 
 def main() -> None:
     site = tomllib.loads((SITE / "nav.toml").read_text(encoding="utf-8"))["site"]
-    name = font(34, ("Helvetica Neue", "Helvetica", "Arial"), ("Medium", "Bold", "Regular"))
-    cjk_name = font(34, ("PingFang SC", "Hiragino Sans GB", "Noto Sans CJK"), ("Semibold", "Medium", "Bold", "Regular"))
     cjk_bold = font(112, ("PingFang SC", "Hiragino Sans GB", "Noto Sans CJK"), ("Semibold", "Medium", "Bold", "Regular"))
     cjk = font(40, ("PingFang SC", "Hiragino Sans GB", "Noto Sans CJK"), ("Regular", "Light"))
     latin = font(30, ("Helvetica Neue", "Helvetica", "Arial"), ("Regular",))
     latin_line = font(40, ("Helvetica Neue", "Helvetica", "Arial"), ("Regular",))
 
-    card(OUT, (site["title_en"], name), (site["title_zh"], cjk_bold),
+    card(OUT, (site["title_zh"], cjk_bold),
          [(site["tagline_zh"], cjk), (site["tagline_en"], latin)])
-    # the same headline face as the Chinese card, so "AGI" looks the same on both
-    card(OUT_EN, (site["title_zh"], cjk_name), (site["title_en"], cjk_bold),
+    # the same headline face as the Chinese card, so the name looks the same on both
+    card(OUT_EN, (site["title_en"], cjk_bold),
          [(site["tagline_en"], latin_line)])
 
 

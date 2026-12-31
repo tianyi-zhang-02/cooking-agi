@@ -8,11 +8,12 @@ const base = 'https://example.org/cooking-agi/';
 const keys = storageKeys(base);
 const {prepareIndex, rankNotes, safePath} = require('../static/search.js');
 const homes = prepareIndex([
-  {u: 'index.html', t: 'Cooking AGI', s: 'Home', l: 'en', a: 'AGI 大锅烩', h: [['', '', 'Start here', '']]},
-  {u: 'index.zh.html', t: 'AGI 大锅烩', s: '首页', l: 'zh', a: 'Cooking AGI', h: [['', '', '从这里开始', '']]}
+  {u: 'index.html', t: 'GradCheck', s: 'Home', l: 'en', a: 'Cooking AGI AGI 大锅烩', h: [['', '', 'Start here', '']]},
+  {u: 'index.zh.html', t: 'GradCheck', s: '首页', l: 'zh', a: 'Cooking AGI AGI 大锅烩', h: [['', '', '从这里开始', '']]}
 ]);
 assert.equal(homes.length, 2);
-assert.equal(rankNotes(homes, 'Cooking AGI', 'zh', false)[0].u, 'index.zh.html');
+assert.equal(rankNotes(homes, 'GradCheck', 'zh', false)[0].u, 'index.zh.html');
+assert.equal(rankNotes(homes, 'Cooking AGI', 'zh', false)[0].u, 'index.zh.html');   // an earlier name still finds it
 assert.equal(rankNotes(homes, '大锅烩', 'en', false)[0].u, 'index.html');
 for (const safe of ['index.zh.html', 'index.html', '04-search/rag-evidence.html', '04-search/rag-evidence.zh.html']) {
   assert.equal(safePath(safe), true, safe);

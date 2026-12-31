@@ -1,4 +1,4 @@
-# Cooking AGI
+# GradCheck
 
 <!-- repository-only -->
 
@@ -9,7 +9,7 @@
 <span id="si-study-notes"></span>
 <span id="agi-study-notes"></span>
 
-<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of Cooking AGI: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
+<p align="center"><a href="https://tianyi-zhang-02.github.io/cooking-agi/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/hero.en.dark.svg"><img src=".github/media/hero.en.svg" width="100%" alt="A tour of GradCheck: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search"></picture></a></p>
 
 Free to read, no sign-up. Progress stays in your browser. Export a backup from [My reading](https://tianyi-zhang-02.github.io/cooking-agi/my-reading.html) before switching devices.
 
@@ -119,6 +119,7 @@ Practice the [interview essentials](https://tianyi-zhang-02.github.io/cooking-ag
 
 | Date | Major | Minor |
 | --- | --- | --- |
+| 2026-12-31 | The site is now called GradCheck (formerly Cooking AGI), after the check that compares a computed gradient with a numerical one. The address, bookmarks and reading progress stay the same. | — |
 | 2026-12-16 | Self-check now separates interview essentials, role-specific practice and deep dives. All questions are still available by topic. | Interactive examples for normalization, residual connections, vector similarity and MoE load balancing. |
 | 2026-12-03 | Topic filters keep the full list of notes, and returning from a note restores the expanded group. Core notes and optional deep dives now have distinct next links ([#181](https://github.com/tianyi-zhang-02/cooking-agi/pull/181)). | — |
 | 2026-11-25 | Why a prompt's GRPO samples miss the prefix cache on a hybrid model, with two small examples and measured numbers ([#154](https://github.com/tianyi-zhang-02/cooking-agi/pull/154)) | — |

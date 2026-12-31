@@ -49,10 +49,10 @@ class LanguageEntryTests(unittest.TestCase):
     def test_repository_default_and_home_are_english(self):
         self.assertEqual(self.home['en'].src, build.ROOT / 'README.md')
         self.assertEqual(self.home['en'].url, 'index.html')
-        self.assertEqual(self.home['en'].title, 'Cooking AGI')
+        self.assertEqual(self.home['en'].title, 'GradCheck')
         self.assertEqual(self.home['zh'].src, build.ROOT / 'README.zh.md')
         self.assertEqual(self.home['zh'].url, 'index.zh.html')
-        self.assertEqual(self.home['zh'].title, 'AGI 大锅烩')
+        self.assertEqual(self.home['zh'].title, 'GradCheck')
         self.assertTrue(all(page.kind == 'home' for page in self.home.values()))
         self.assertEqual(len([page for page in self.pages if page.kind == 'home']), 2)
 
@@ -85,7 +85,7 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertFalse(any(anchor.startswith('_') for anchor in shared))
 
     def test_brand_matches_navigation_readmes_and_hero_assets(self):
-        for language, name in [('en', 'Cooking AGI'), ('zh', 'AGI 大锅烩')]:
+        for language, name in [('en', 'GradCheck'), ('zh', 'GradCheck')]:
             self.assertEqual(self.nav['site']['title_' + language], name)
             self.assertEqual(self.home[language].title, name)
             self.assertEqual(readme_hero.BRAND[language], name)
@@ -130,7 +130,7 @@ class LanguageEntryTests(unittest.TestCase):
                     self.assertIn(('meta', {'property': 'og:title', 'content': expected}), elements)
                     self.assertIn(('meta', {'name': 'twitter:title', 'content': expected}), elements)
                     self.assertIn(f'<span class="brand-full">{name}</span>', output)
-                    self.assertIn('<span class="brand-short" aria-hidden="true">AGI</span>', output)
+                    self.assertIn(f'<span class="brand-short" aria-hidden="true">{name}</span>', output)
 
     def test_published_notes_do_not_use_legacy_brand_names(self):
         legacy = re.compile(r'\b(?:SI\s*(?:Study\s+Notes|学习笔记)|(?:AGI|AI)\s*(?:Study\s+Notes|学习笔记|大杂烩))', re.I)

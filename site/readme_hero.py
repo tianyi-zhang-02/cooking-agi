@@ -67,7 +67,7 @@ SCENES = [  # name, page path (en, zh), caption (label, title lines, subtitle li
 ]
 FOOTER = {"en": "Free to read · open source · tianyi-zhang-02.github.io/cooking-agi",
           "zh": "免费阅读 · 开源 · tianyi-zhang-02.github.io/cooking-agi"}
-BRAND = {"en": "Cooking AGI", "zh": "AGI 大锅烩"}
+BRAND = {"en": "GradCheck", "zh": "GradCheck"}
 
 
 # ---------------------------------------------------------------- capture
@@ -125,9 +125,9 @@ class Chrome:
         self.proc.terminate()
 
 
-# a scene that frames one figure hides the top bar, the sidebar and the contents rail, so only the note shows
+# a scene that frames one figure hides the top bar, the step bar, the sidebar and the contents rail, so only the note shows
 HIDE = ("(() => { const s = document.createElement('style'); s.textContent = '.language-guide,.study-buddy,"
-        "[class*=buddy],.reading-progress{display:none!important}' + (%s ? '.topbar,.shell>.side,.shell>.rail{display:none!important}"
+        "[class*=buddy],.reading-progress{display:none!important}' + (%s ? '.topbar,.path-bar,.shell>.side,.shell>.rail{display:none!important}"
         ".shell{grid-template-columns:minmax(0,1fr)!important}.shell>main{grid-column:1!important}' : '');"
         " document.head.append(s); document.documentElement.dataset.theme = '%s'; return 1 })()")
 TOUR = ("figure", "paper", "frontier")  # the three-column table under the hero, in both themes
@@ -151,6 +151,7 @@ SEED = """(async () => { const lang = document.documentElement.lang.startsWith('
 def clip_around(chrome, pad, min_w, center):
     r = chrome.js("""(() => { const el = document.getElementById('hero-target'); el.scrollIntoView({block: 'center'});
         const b = el.getBoundingClientRect(); return {x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height} })()""", 0.8)
+    chrome.js("(() => { scrollTo(0, 0); return 1 })()")   # taken while scrolled, a long page jumps and the crop misses
     w = min(1280, max(min_w, r["w"] + 2 * pad))
     h = w / RATIO
     x = max(0, min(r["x"] + r["w"] / 2 - w / 2, 1280 - w))
@@ -322,8 +323,8 @@ def compose(shots, lang, theme="light"):
     body.append(f'<text x="56" y="486" font-size="12.5" fill="{muted}">{esc(FOOTER[lang])}</text>')
     defs = '<defs><filter id="shadow" x="-40%" y="-20%" width="180%" height="160%"><feGaussianBlur stdDeviation="18"/></filter></defs>'
     font = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif"
-    label = {"en": "A tour of Cooking AGI: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search",
-             "zh": "AGI 大锅烩一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"}[lang]
+    label = {"en": "A tour of GradCheck: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search",
+             "zh": "GradCheck 一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"}[lang]
     # without animation (reduced motion, or a renderer that ignores CSS) only the first scene shows
     base = (".scene,.cap,.ph{opacity:0}.s0,.c0{opacity:1}"
             ".pg{transform:scaleX(0);transform-box:fill-box;transform-origin:left center}.p0{transform:scaleX(1)}")
