@@ -4,7 +4,13 @@
 
 > Reading time: ~15 min · Last reviewed: 2026-10
 
-When generating “It is raining,” the model needs the prefix before choosing what follows it. During training, the complete sentence is available, so predictions at several positions can be computed together. During generation, future tokens do not exist yet. This distinction explains the decoder-only structure, causal mask, and KV cache.
+In class, the teacher copies “today the weather is nice” onto five strips and covers each one from a different point. Five students take a strip each and guess the next word. They all guess at once, and it's over in seconds. Then you have to recite the line alone with the book closed, and you can only go one word at a time. **It's the same five words. Why can't they all come out at once?**
+
+![On the left, five strips of “today the weather is nice”, each showing one more word than the last, with one word to guess and a ruler over the rest. On the right, reciting alone: today, the, weather are done, the fourth word is a question mark and the fifth box is empty](../assets/scene-recite-lines.en.svg)
+
+**The words on the strips are already there. The words you recite have to come from you.** If the student with strip two guesses wrong, strip three still shows “today the” from the book, so nobody waits for anybody. When you recite, you can't get to “nice” until you remember “is”, and if you say a wrong word, you carry on from the wrong word.
+
+For a language model, training is like the strips and generating is like reciting. When generating “It is raining,” the model needs the prefix before choosing what follows it. During training, the complete sentence is available, so predictions at several positions can be computed together. During generation, future tokens do not exist yet. This distinction explains the decoder-only structure, causal mask, and KV cache.
 
 ## Everything goes into one sequence {#everything-goes-into-one-sequence}
 
@@ -30,6 +36,10 @@ target:  [today, the,   weather, is,      nice]
 ```
 
 Every position supplies one unit of supervision, so large-scale unlabeled text naturally turns into training examples.
+
+> These five positions are the teacher's five strips. The first shows no words, only BOS; the last shows “today the weather is”, and the word to guess is “nice”. The ruler is the causal mask.
+>
+> The model doesn't need five copies: one pass over one sequence computes all five positions. And each position gives a probability for every token in the vocabulary, not a single word.
 
 ## Why the encoder can be dropped {#why-the-encoder-can-be-dropped}
 

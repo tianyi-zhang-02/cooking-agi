@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 282" width="560" height="282" role="img" aria-labelledby="t d">
+  <title id="t">五张纸条各遮住一截，可以同时猜；合上书背，只能一个字接一个字</title>
+  <desc id="d">左边五行都是“今天天气好”。第一行一个字也没露，第二行露出“今”，第五行露出“今天天气”；每行都有一个问号格，问号后面的字被尺子遮住。右边是一张白纸，从上往下已经背出“今、天、天”，第四格是问号，第五格还空着。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The ruler is the causal mask; the sheet on the right has nothing to uncover. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="26" y="50" width="46" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="78" y="50" width="202" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M86 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M95 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M104 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M113 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M122 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M131 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M140 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M149 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M158 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M167 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M176 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M185 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M194 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M203 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M212 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M221 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M230 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M239 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M248 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M257 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M266 50 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M275 50 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="92" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="78" y="92" width="46" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="130" y="92" width="150" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M138 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M147 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M156 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M165 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M174 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M183 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M192 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M201 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M210 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M219 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M228 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M237 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M246 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M255 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M264 92 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M273 92 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="134" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="78" y="134" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="130" y="134" width="46" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="182" y="134" width="98" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M190 134 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M199 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M208 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M217 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M226 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M235 134 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M244 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M253 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M262 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M271 134 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="176" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="78" y="176" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="130" y="176" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="182" y="176" width="46" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="234" y="176" width="46" height="30" rx="2" class="ink thin" style="fill:#f2dcae;"/><path d="M242 176 v9" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M251 176 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M260 176 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/><path d="M269 176 v5" class="ink thin" style="stroke:#7a4a00;stroke-width:1.1"/>
+    <rect x="26" y="218" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="78" y="218" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="130" y="218" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="182" y="218" width="46" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="234" y="218" width="46" height="30" rx="3" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <rect x="386" y="42" width="128" height="222" rx="6" class="ink thin" style="fill:#eef1f3;"/>
+    <rect x="408.0" y="50" width="84" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M450.0 81 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#5e6a73"/>
+    <rect x="408.0" y="92" width="84" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M450.0 123 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#5e6a73"/>
+    <rect x="408.0" y="134" width="84" height="30" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M450.0 165 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#5e6a73"/>
+    <rect x="408.0" y="176" width="84" height="30" rx="3" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00;stroke-width:2"/>
+    <path d="M450.0 207 v9 m-4 -4 l4 4 l4 -4" class="ink thin" style="stroke:#a9b2b8"/>
+    <rect x="408.0" y="218" width="84" height="30" rx="3" class="ink thin" style="fill:none;stroke:#8b969e;stroke-dasharray:5 5"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="153.0" y="30" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d">五行一起猜</text>
+  <text x="49.0" y="72" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="49.0" y="114" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">今</text>
+  <text x="101.0" y="114" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="49.0" y="156" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">今</text>
+  <text x="101.0" y="156" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">天</text>
+  <text x="153.0" y="156" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="49.0" y="198" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">今</text>
+  <text x="101.0" y="198" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">天</text>
+  <text x="153.0" y="198" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">天</text>
+  <text x="205.0" y="198" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="49.0" y="240" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">今</text>
+  <text x="101.0" y="240" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">天</text>
+  <text x="153.0" y="240" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">天</text>
+  <text x="205.0" y="240" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">气</text>
+  <text x="257.0" y="240" text-anchor="middle" class="hand" style="font-size:20px;fill:#2c6ba6;font-weight:600">?</text>
+  <text x="450.0" y="30" text-anchor="middle" class="hand" style="font-size:18px;fill:#7a4a00">一个人背</text>
+  <text x="450.0" y="72" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">今</text>
+  <text x="450.0" y="114" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">天</text>
+  <text x="450.0" y="156" text-anchor="middle" class="hand" style="font-size:20px;fill:#33414b">天</text>
+  <text x="450.0" y="198" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00;font-weight:600">?</text>
+</svg>
