@@ -4,7 +4,13 @@
 
 > Last reviewed: 2026-10 · Prerequisites: [multi-head attention](../core/multi-head-attention.en.md), [KV cache](kv-cache-and-inference.en.md)
 
-The names are similar, but the problems differ. **FlashAttention addresses data movement during attention computation. PagedAttention addresses KV storage for concurrent requests.** One mainly changes computation and IO; the other mainly changes cache organization.
+You're making cherry jam, and the cherries come from three trips: 1 pound at 10 dollars a pound, then 2 pounds at 20 dollars a pound, then 3 pounds from a neighbor's tree for free. What did a pound cost on average? **To work that out, do you need to keep a record of every trip?**
+
+![Three trips on top: one basket at 10 a pound, two baskets at 20 a pound, three baskets free from a tree. The notebook below has two rows: total spent 10, 50, 50 and total pounds 1, 3, 6. The first two trips are crossed out, leaving 50 and 6, or about 8.33 a pound](../assets/scene-berry-trips.en.svg)
+
+No. Two numbers in a notebook are enough: total spent and total pounds. They're 10 and 1 after the first trip, 50 and 3 after the second, 50 and 6 after the third. Divide, and it's 8.33 dollars. **After each trip, add to both numbers and cross out the old ones.** Each trip's share of the pounds, though, isn't settled until the end: the second trip made up two thirds until those free 3 pounds arrived, and then only one third.
+
+What FlashAttention saves is those crossed-out records; PagedAttention saves something else. The names are similar, but the problems differ. **FlashAttention addresses data movement during attention computation. PagedAttention addresses KV storage for concurrent requests.** One mainly changes computation and IO; the other mainly changes cache organization.
 
 We will work through one small example of each before discussing when they help.
 
@@ -22,6 +28,10 @@ o&=\frac{1\cdot10+2\cdot20+3\cdot0}{1+2+3}\\
 $$
 
 A straightforward implementation materializes scores and softmax probabilities before multiplying by values. Across queries, that can produce $T\times T$ intermediates. We need the final weighted output, not necessarily a full probability matrix in device memory.
+
+> The pounds from each trip are 1, 2, 3, and the prices are 10, 20, 0. The numerator is the total spent, and the denominator is the total pounds.
+>
+> The real computation takes one more step. The “pounds” here are $e^{s}$, which overflows when a score is large, so the next section records everything relative to the largest score so far. When a larger one turns up, it first scales both old numbers down, then adds.
 
 ## Online softmax rescales old statistics when a new block arrives
 

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 268" width="560" height="268" role="img" aria-labelledby="t d">
+  <title id="t">Cherries from three trips; the notebook keeps two numbers, total spent and total pounds</title>
+  <desc id="d">Three trips on top: one basket at 10 a pound, two baskets at 20 a pound, and three baskets free from a neighbor's tree. The notebook below has two rows: total spent 10, 50, 50 and total pounds 1, 3, 6. The numbers from the first two trips are crossed out, leaving 50 and 6. At the bottom, 50 divided by 6 is about 8.33 a pound.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Only the last pair of numbers is kept: numerator and denominator. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <circle cx="160.0" cy="45" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="168.0" cy="40" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="177.0" cy="40" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="184.0" cy="45" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="172.0" cy="46" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><path d="M152.0 48 H192.0 L187.0 72 H157.0 Z" class="ink thin" style="fill:#e9cf9a"/><path d="M154.0 56 H190.0 M156.0 64 H188.0" class="ink thin" style="stroke-width:1"/>
+    <circle cx="256.0" cy="45" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="264.0" cy="40" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="273.0" cy="40" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="280.0" cy="45" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="268.0" cy="46" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><path d="M248.0 48 H288.0 L283.0 72 H253.0 Z" class="ink thin" style="fill:#e9cf9a"/><path d="M250.0 56 H286.0 M252.0 64 H284.0" class="ink thin" style="stroke-width:1"/>
+    <circle cx="304.0" cy="45" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="312.0" cy="40" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="321.0" cy="40" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="328.0" cy="45" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="316.0" cy="46" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><path d="M296.0 48 H336.0 L331.0 72 H301.0 Z" class="ink thin" style="fill:#e9cf9a"/><path d="M298.0 56 H334.0 M300.0 64 H332.0" class="ink thin" style="stroke-width:1"/>
+    <circle cx="386.0" cy="45" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="394.0" cy="40" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="403.0" cy="40" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="410.0" cy="45" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="398.0" cy="46" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><path d="M378.0 48 H418.0 L413.0 72 H383.0 Z" class="ink thin" style="fill:#e9cf9a"/><path d="M380.0 56 H416.0 M382.0 64 H414.0" class="ink thin" style="stroke-width:1"/>
+    <circle cx="434.0" cy="45" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="442.0" cy="40" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="451.0" cy="40" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="458.0" cy="45" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="446.0" cy="46" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><path d="M426.0 48 H466.0 L461.0 72 H431.0 Z" class="ink thin" style="fill:#e9cf9a"/><path d="M428.0 56 H464.0 M430.0 64 H462.0" class="ink thin" style="stroke-width:1"/>
+    <circle cx="482.0" cy="45" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="490.0" cy="40" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="499.0" cy="40" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><circle cx="506.0" cy="45" r="6" class="ink thin" style="fill:#b03a3a;stroke-width:1"/><circle cx="494.0" cy="46" r="6" class="ink thin" style="fill:#cc6a62;stroke-width:1"/><path d="M474.0 48 H514.0 L509.0 72 H479.0 Z" class="ink thin" style="fill:#e9cf9a"/><path d="M476.0 56 H512.0 M478.0 64 H510.0" class="ink thin" style="stroke-width:1"/>
+    <rect x="18" y="118" width="524" height="102" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M30 169 H530" class="ink thin" style="stroke:#c3ccd3;stroke-width:1.2"/>
+    <path d="M155 148 L189 140" class="ink thin" style="stroke:#8b969e;stroke-width:1.3"/>
+    <path d="M206 144 H254 m-6 -5 l6 5 l-6 5" class="ink thin" style="stroke:#a9b2b8"/>
+    <path d="M275 148 L309 140" class="ink thin" style="stroke:#8b969e;stroke-width:1.3"/>
+    <path d="M326 144 H408 m-6 -5 l6 5 l-6 5" class="ink thin" style="stroke:#a9b2b8"/>
+    <rect x="420" y="127" width="52" height="34" rx="4" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+    <path d="M155 199 L189 191" class="ink thin" style="stroke:#8b969e;stroke-width:1.3"/>
+    <path d="M206 195 H254 m-6 -5 l6 5 l-6 5" class="ink thin" style="stroke:#a9b2b8"/>
+    <path d="M275 199 L309 191" class="ink thin" style="stroke:#8b969e;stroke-width:1.3"/>
+    <path d="M326 195 H408 m-6 -5 l6 5 l-6 5" class="ink thin" style="stroke:#a9b2b8"/>
+    <rect x="420" y="178" width="52" height="34" rx="4" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="172" y="98" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">10 a pound</text>
+  <text x="292" y="98" text-anchor="middle" class="hand" style="font-size:16px;fill:#7a4a00">20 a pound</text>
+  <text x="446" y="98" text-anchor="middle" class="hand" style="font-size:16px;fill:#1f4f7d">free, from a tree</text>
+  <text x="32" y="151" text-anchor="start" class="hand" style="font-size:17px;fill:#33414b">total spent</text>
+  <text x="172" y="152" text-anchor="middle" class="hand" style="font-size:22px;fill:#5e6a73">10</text>
+  <text x="292" y="152" text-anchor="middle" class="hand" style="font-size:22px;fill:#5e6a73">50</text>
+  <text x="446" y="152" text-anchor="middle" class="hand" style="font-size:22px;fill:#1f4f7d;font-weight:600">50</text>
+  <text x="32" y="202" text-anchor="start" class="hand" style="font-size:17px;fill:#33414b">total pounds</text>
+  <text x="172" y="203" text-anchor="middle" class="hand" style="font-size:22px;fill:#5e6a73">1</text>
+  <text x="292" y="203" text-anchor="middle" class="hand" style="font-size:22px;fill:#5e6a73">3</text>
+  <text x="446" y="203" text-anchor="middle" class="hand" style="font-size:22px;fill:#1f4f7d;font-weight:600">6</text>
+  <text x="432" y="252" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">50 ÷ 6 ≈ 8.33 a pound</text>
+</svg>
