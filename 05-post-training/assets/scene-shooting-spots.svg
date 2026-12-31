@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 310" width="560" height="310" role="img" aria-labelledby="t d">
+  <title id="t">四个位置各投四个球，只有罚球线和三分线有进有没进</title>
+  <desc id="d">上面是球场，从左到右标着四个位置：篮下、罚球线、三分线、中场。下面四张卡片：篮下四个全进，罚球线第二、第四个进，三分线第三个进，中场一个没进。罚球线和三分线两张卡片用蓝线框起来，写着“有进有没进，才比得出差别”。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The two middle cards are the prompts that dynamic sampling keeps. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="22" y="18" width="516" height="130" rx="4" class="ink thin" style="fill:#f6ecd6;"/>
+    <rect x="22" y="55" width="142" height="56" rx="0" class="ink thin" style="fill:#efdfba;stroke:#7f8d97;stroke-width:1.6"/>
+    <path d="M164 55 a28 28 0 0 1 0 56" class="ink thin" style="stroke:#7f8d97;stroke-width:1.6"/>
+    <path d="M22 28 H150 C 330 32, 330 134, 150 138 H22" class="ink thin" style="stroke:#7f8d97;stroke-width:1.6"/>
+    <path d="M470 18 V148" class="ink thin" style="stroke:#7f8d97;stroke-width:1.6"/>
+    <circle cx="470" cy="83" r="28" class="ink thin" style="stroke:#7f8d97;stroke-width:1.6"/>
+    <path d="M42 65 V101" class="ink thin" style="stroke-width:3"/>
+    <path d="M42 83 H48" class="ink thin"/>
+    <circle cx="58" cy="83" r="10" class="ink" style="stroke:#7a4a00;fill:#fffdf8"/>
+    <circle cx="92" cy="83" r="7" class="ink thin" style="fill:#8b969e;stroke:#fffdf8;stroke-width:2"/>
+    <path d="M92 92 L83 172" class="ink thin" style="stroke:#8b969e;stroke-dasharray:4 5"/>
+    <rect x="22" y="174" width="123" height="88" rx="5" class="ink thin" style="fill:#eef1f3;stroke:#8b969e;stroke-width:1.4"/>
+    <circle cx="43" cy="214" r="11" class="ink thin" style="fill:#e0a558"/><path d="M32 214 H54 M43 203 V225" class="ink thin" style="stroke-width:1"/><path d="M36 206 q6 8 0 16 M50 206 q-6 8 0 16" class="ink thin" style="stroke-width:1"/>
+    <circle cx="70" cy="214" r="11" class="ink thin" style="fill:#e0a558"/><path d="M59 214 H81 M70 203 V225" class="ink thin" style="stroke-width:1"/><path d="M63 206 q6 8 0 16 M77 206 q-6 8 0 16" class="ink thin" style="stroke-width:1"/>
+    <circle cx="97" cy="214" r="11" class="ink thin" style="fill:#e0a558"/><path d="M86 214 H108 M97 203 V225" class="ink thin" style="stroke-width:1"/><path d="M90 206 q6 8 0 16 M104 206 q-6 8 0 16" class="ink thin" style="stroke-width:1"/>
+    <circle cx="124" cy="214" r="11" class="ink thin" style="fill:#e0a558"/><path d="M113 214 H135 M124 203 V225" class="ink thin" style="stroke-width:1"/><path d="M117 206 q6 8 0 16 M131 206 q-6 8 0 16" class="ink thin" style="stroke-width:1"/>
+    <circle cx="184" cy="83" r="7" class="ink thin" style="fill:#2c6ba6;stroke:#fffdf8;stroke-width:2"/>
+    <path d="M184 92 L214 172" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:4 5"/>
+    <rect x="153" y="174" width="123" height="88" rx="5" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2.2"/>
+    <circle cx="174" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="201" cy="214" r="11" class="ink thin" style="fill:#e0a558"/><path d="M190 214 H212 M201 203 V225" class="ink thin" style="stroke-width:1"/><path d="M194 206 q6 8 0 16 M208 206 q-6 8 0 16" class="ink thin" style="stroke-width:1"/>
+    <circle cx="228" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="255" cy="214" r="11" class="ink thin" style="fill:#e0a558"/><path d="M244 214 H266 M255 203 V225" class="ink thin" style="stroke-width:1"/><path d="M248 206 q6 8 0 16 M262 206 q-6 8 0 16" class="ink thin" style="stroke-width:1"/>
+    <circle cx="308" cy="83" r="7" class="ink thin" style="fill:#2c6ba6;stroke:#fffdf8;stroke-width:2"/>
+    <path d="M308 92 L345 172" class="ink thin" style="stroke:#2c6ba6;stroke-dasharray:4 5"/>
+    <rect x="284" y="174" width="123" height="88" rx="5" class="ink thin" style="fill:#dbe8f3;stroke:#2c6ba6;stroke-width:2.2"/>
+    <circle cx="305" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="332" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="359" cy="214" r="11" class="ink thin" style="fill:#e0a558"/><path d="M348 214 H370 M359 203 V225" class="ink thin" style="stroke-width:1"/><path d="M352 206 q6 8 0 16 M366 206 q-6 8 0 16" class="ink thin" style="stroke-width:1"/>
+    <circle cx="386" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="470" cy="83" r="7" class="ink thin" style="fill:#8b969e;stroke:#fffdf8;stroke-width:2"/>
+    <path d="M470 92 L476 172" class="ink thin" style="stroke:#8b969e;stroke-dasharray:4 5"/>
+    <rect x="415" y="174" width="123" height="88" rx="5" class="ink thin" style="fill:#eef1f3;stroke:#8b969e;stroke-width:1.4"/>
+    <circle cx="436" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="463" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="490" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <circle cx="517" cy="214" r="11" class="ink thin" style="fill:#fffdf8;stroke:#8b969e;stroke-dasharray:4 3"/>
+    <path d="M158 268 v8 H402 v-8" class="ink thin" style="stroke:#2c6ba6;stroke-width:1.8"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="83" y="195" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">篮下</text>
+  <text x="83" y="251" text-anchor="middle" class="hand" style="font-size:18px;fill:#5e6a73">4 中 4</text>
+  <text x="214" y="195" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">罚球线</text>
+  <text x="214" y="251" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">4 中 2</text>
+  <text x="345" y="195" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">三分线</text>
+  <text x="345" y="251" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">4 中 1</text>
+  <text x="476" y="195" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">中场</text>
+  <text x="476" y="251" text-anchor="middle" class="hand" style="font-size:18px;fill:#5e6a73">4 中 0</text>
+  <text x="280" y="298" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d">有进有没进，才比得出差别</text>
+</svg>
