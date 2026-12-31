@@ -4,7 +4,13 @@
 
 > Last reviewed: 2026-10-08 · Prerequisite: [GRPO's group-relative signal](after-ppo.en.md#grpos-group-relative-advantage)
 
-Two training scripts both say GRPO, yet behave very differently. What should we inspect besides learning rate and model size? Small batches make it easier to see when an apparent implementation detail changes the objective itself.
+You spend a Sunday practicing shots from four spots, four shots each. From half court, none go in. From the free-throw line, two do. From the three-point line, one does. Under the hoop, all four go in. Now you want to fix your form. **Which spots' shots do you compare?**
+
+![On top, a basketball court with four spots: under the hoop, the free-throw line, the three-point line and half court. Four cards below: all four go in under the hoop, two from the free-throw line, one from the three-point line, none from half court. The free-throw and three-point cards are framed in blue: some in, some out, these you can compare](assets/scene-shooting-spots.en.svg)
+
+The free-throw line and the three-point line. From the same spot, some went in and some didn't, and side by side they show what your hands did differently. Half court gives you no make to copy, and under the hoop there's no miss to avoid. **Keep the misses too: the makes alone won't tell you what went wrong.** And those other eight shots tell you nothing, though they took just as much effort.
+
+Which shots to compare sounds like a detail, yet it decides what you change. Training has details like this too. Two training scripts both say GRPO, yet behave very differently. What should we inspect besides learning rate and model size? Small batches make it easier to see when an apparent implementation detail changes the objective itself.
 
 ## DAPO's 4 changes
 
@@ -44,6 +50,10 @@ With 4 samples per prompt, binary rewards might be:
 | D | `[0, 0, 1, 0]` | Yes |
 
 If the target is 4 informative prompt groups, this round supplies only 2. More generation is needed. Sampling cost already spent on A and C still counts.
+
+> A, B, C, and D are half court, the free-throw line, under the hoop, and the three-point line; 1 is a make and 0 a miss. To get four spots you can compare, you'd have to pick new ones and keep shooting.
+>
+> A player can see their own hands. The model only gets a 0 or 1 for each answer. It uses the gap between that score and the group average to raise or lower the probability of every token in the answer.
 
 For $G$ independent binary samples with equal success probability $p$, the probability of a mixed group is:
 
