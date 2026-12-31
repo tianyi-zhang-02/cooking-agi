@@ -49,10 +49,10 @@ class LanguageEntryTests(unittest.TestCase):
     def test_repository_default_and_home_are_english(self):
         self.assertEqual(self.home['en'].src, build.ROOT / 'README.md')
         self.assertEqual(self.home['en'].url, 'index.html')
-        self.assertEqual(self.home['en'].title, 'GradCheck')
+        self.assertEqual(self.home['en'].title, 'WarmStart')
         self.assertEqual(self.home['zh'].src, build.ROOT / 'README.zh.md')
         self.assertEqual(self.home['zh'].url, 'index.zh.html')
-        self.assertEqual(self.home['zh'].title, 'GradCheck')
+        self.assertEqual(self.home['zh'].title, 'WarmStart')
         self.assertTrue(all(page.kind == 'home' for page in self.home.values()))
         self.assertEqual(len([page for page in self.pages if page.kind == 'home']), 2)
 
@@ -85,7 +85,7 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertFalse(any(anchor.startswith('_') for anchor in shared))
 
     def test_brand_matches_navigation_readmes_and_hero_assets(self):
-        for language, name in [('en', 'GradCheck'), ('zh', 'GradCheck')]:
+        for language, name in [('en', 'WarmStart'), ('zh', 'WarmStart')]:
             self.assertEqual(self.nav['site']['title_' + language], name)
             self.assertEqual(self.home[language].title, name)
             self.assertEqual(readme_hero.BRAND[language], name)

@@ -5,8 +5,8 @@
 #                  alphabetically, so you only name the ones you care about.
 [site]
 repo        = "tianyi-zhang-02/cooking-agi"
-title_zh    = "GradCheck"
-title_en    = "GradCheck"
+title_zh    = "WarmStart"
+title_en    = "WarmStart"
 # earlier names, so that searching one still finds the home page
 former      = ["Cooking AGI", "AGI 大锅烩"]
 tagline_zh  = "从基础开始，理解模型怎么工作"

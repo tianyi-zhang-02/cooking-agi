@@ -153,14 +153,14 @@ function answer(request, items = index) {
   assert.equal(warm.status.textContent, '1 篇笔记');
 
   const homes = [
-    {u: 'index.html', t: 'GradCheck', s: 'Home', l: 'en', h: [['', '', 'Study notes', '']]},
-    {u: 'index.zh.html', t: 'GradCheck', s: '首页', l: 'zh', h: [['', '', '学习笔记', '']]}
+    {u: 'index.html', t: 'WarmStart', s: 'Home', l: 'en', h: [['', '', 'Study notes', '']]},
+    {u: 'index.zh.html', t: 'WarmStart', s: '首页', l: 'zh', h: [['', '', '学习笔记', '']]}
   ];
   for (const language of ['zh', 'en']) {
     for (const prefix of ['', '../', '../../']) {
       const homeSearch = mount(language, prefix);
       homeSearch.opener.click();
-      homeSearch.type('GradCheck');
+      homeSearch.type('WarmStart');
       answer(homeSearch.requests[0], homes);
       await tick();
       const ownLink = homeSearch.results.querySelectorAll('a')[0].href;

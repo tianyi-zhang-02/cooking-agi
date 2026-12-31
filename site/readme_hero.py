@@ -67,7 +67,7 @@ SCENES = [  # name, page path (en, zh), caption (label, title lines, subtitle li
 ]
 FOOTER = {"en": "Free to read · open source · tianyi-zhang-02.github.io/cooking-agi",
           "zh": "免费阅读 · 开源 · tianyi-zhang-02.github.io/cooking-agi"}
-BRAND = {"en": "GradCheck", "zh": "GradCheck"}
+BRAND = {"en": "WarmStart", "zh": "WarmStart"}
 
 
 # ---------------------------------------------------------------- capture
@@ -323,8 +323,8 @@ def compose(shots, lang, theme="light"):
     body.append(f'<text x="56" y="486" font-size="12.5" fill="{muted}">{esc(FOOTER[lang])}</text>')
     defs = '<defs><filter id="shadow" x="-40%" y="-20%" width="180%" height="160%"><feGaussianBlur stdDeviation="18"/></filter></defs>'
     font = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif"
-    label = {"en": "A tour of GradCheck: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search",
-             "zh": "GradCheck 一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"}[lang]
+    label = {"en": "A tour of WarmStart: the Core 75 study plan, step-by-step figures, the papers' own figures, frontier watch, two languages, the tech-history chronicle and search",
+             "zh": "WarmStart 一览：核心 75 篇学习计划、分步动画、论文原图、前沿观察、中英双语、技术编年史与全文搜索"}[lang]
     # without animation (reduced motion, or a renderer that ignores CSS) only the first scene shows
     base = (".scene,.cap,.ph{opacity:0}.s0,.c0{opacity:1}"
             ".pg{transform:scaleX(0);transform-box:fill-box;transform-origin:left center}.p0{transform:scaleX(1)}")

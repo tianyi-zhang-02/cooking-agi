@@ -26,7 +26,7 @@ async function main([client, flag, ...extra]) {
   if (indexDirectory() === site) {
     console.log('Using _site. To refresh local notes, rerun python3 site/build.py.');
   } else if (flag || !indexDirectory()) {
-    console.log('Downloading the two public GradCheck search indexes…');
+    console.log('Downloading the two public WarmStart search indexes…');
     await downloadIndexes();
   }
   if (!['zod', '@modelcontextprotocol/server'].every(pkg => existsSync(directory + 'node_modules/' + pkg + '/package.json'))) {
@@ -49,7 +49,7 @@ async function main([client, flag, ...extra]) {
   }
   const scope = client === 'claude' ? ['--transport', 'stdio', '--scope', 'user'] : [];
   run(client, ['mcp', 'add', ...scope, name, '--', process.execPath, cli, 'mcp']);
-  console.log('Open a new session and ask: Using GradCheck, compare GQA and MHA and cite the sections.');
+  console.log('Open a new session and ask: Using WarmStart, compare GQA and MHA and cite the sections.');
 }
 
 main(process.argv.slice(2)).catch(error => {

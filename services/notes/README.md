@@ -1,4 +1,4 @@
-# GradCheck · 本地检索与模型接入
+# WarmStart · 本地检索与模型接入
 
 [English](README.en.md)
 
@@ -24,7 +24,7 @@ node services/notes/setup.mjs claude
 
 新开一次对话，试着分三次问：
 
-> 1. 用 GradCheck 查一下 GQA 和 MHA 差在哪，给我小节链接。
+> 1. 用 WarmStart 查一下 GQA 和 MHA 差在哪，给我小节链接。
 > 2. 沿用这个例子，每个 token 能少存多少个数？
 > 3. 换个话题，RoPE 为什么能表示相对位置？
 
@@ -71,7 +71,7 @@ NOTES_CLI="$PWD/services/notes/cli.mjs"
 
 重新连接后，可以直接问：
 
-> 用 GradCheck 查一下 GQA 和 MHA。先核对 Llama 和 KV cache 两篇的算例，再解释为什么总显存不一定降四倍。给我对应的小节链接。
+> 用 WarmStart 查一下 GQA 和 MHA。先核对 Llama 和 KV cache 两篇的算例，再解释为什么总显存不一定降四倍。给我对应的小节链接。
 
 默认只有两个只读工具：`search_notes` 找出处，`read_section` 读具体小节。后者只认索引里的 ID，不能拿任意文件路径或网址当参数。MCP 服务本身不调用模型；如果助手用的是云端模型，提问和检索结果仍可能发到助手的服务商。
 
