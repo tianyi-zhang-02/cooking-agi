@@ -4,7 +4,13 @@
 
 > Reviewed: 2026-10 · Prerequisites: [multi-head attention](multi-head-attention.en.md), [residuals](residual-connections.en.md)
 
-Transformer diagrams often give attention the prominent position and reduce the FFN to a small box. That box usually holds a large share of the parameters and compute. Rather than reading the context again, it applies a nonlinear transformation to each position's existing representation.
+You're logging how punctual the number 71 bus is. The first one came 2 minutes late, the second 3 minutes early. Your log has two columns, “late” and “early”. You write 0 in the one that doesn't apply, and the two add up to how far off the bus was. **What if you wrote −3 under “late” for the early bus instead?**
+
+![A timeline on top: the second bus is 3 minutes ahead of the timetable, the first 2 minutes behind. Two tables below: with 0 where a column doesn't apply, the buses are off by 2 and 3 minutes; with negatives allowed, both rows add up to 0](../assets/scene-bus-log.en.svg)
+
+The −3 and the 3 cancel, and the log says it was off by 0 minutes. The first bus goes the same way: 2 and −2 make 0. Neither bus was on time, and the log can't tell you. **A second column isn't enough. You need the “write 0” step too.**
+
+So does the FFN in a Transformer. Transformer diagrams often give attention the prominent position and reduce the FFN to a small box. That box usually holds a large share of the parameters and compute. Rather than reading the context again, it applies a nonlinear transformation to each position's existing representation.
 
 We will use one token and column vectors, omitting batch dimensions, biases, and normalization.
 
@@ -33,6 +39,10 @@ Work it through with a one-dimensional input and two intermediate features. Let 
 With ReLU, this FFN computes $\lvert x\rvert$: one intermediate feature handles the positive half-line, the other the negative half-line. Without ReLU, $W_{\mathrm{down}}W_{\mathrm{up}}=1-1=0$, so every input maps to 0; other weights still collapse to a single line through the origin, $y=ax$, which cannot make the corner in $\lvert x\rvert$.
 
 Tokens share FFN weights but do not directly exchange information inside an ordinary dense FFN. Earlier attention has already made their representations contextual. Position-wise does not mean context-free.
+
+> Let $x$ be how many minutes late a bus was: 2 for the first, −3 for the second. That's the table above. “Write 0” is ReLU, and adding the columns is $W_{\mathrm{down}}$. Each bus gets its own row under one shared set of columns, and so does each token.
+>
+> A real FFN often has thousands of intermediate features. Training decides what each one records, and most have no obvious name. SwiGLU, below, doesn't write 0 either: it computes a second number and multiplies the column by it.
 
 ## SwiGLU adds an input-dependent multiplicative branch
 
