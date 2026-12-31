@@ -225,32 +225,32 @@ points = ["Why BN gives different train and eval outputs on one batch", "Why Pre
 "the-30-second-mental-model" = "Normalization controls the scale fed into each sublayer so deep networks optimize well; it does not keep representations at mean 0 and variance 1."
 
 ["00-foundations/deep-dives/position-and-context.md".zh]
-answers = "RoPE 怎样把位置放进 attention，上下文调长以后，模型为什么不一定读得懂。"
-points = ["RoPE 怎样让点积只取决于相对距离", "位置插值和 YaRN 各改了哪些频率", "生成中途改频率，旧 KV cache 为什么不再对"]
+answers = "从 5 号看 3 号，从 10 号看 8 号，都是回看两格。RoPE 怎么把这两格算进点积？"
+points = ["两次旋转为什么只剩角度差", "位置插值和 YaRN 各改了哪些频率", "中途改频率后，旧 KV 缓存为什么会失效"]
 
 ["00-foundations/deep-dives/position-and-context.md".zh.lines]
-"_1" = "q、k 各按自己的位置旋转后，点积只取决于两者的距离。这对固定的 q、k 成立，不等于整个模型对平移不变。"
+"_1" = "从 5 回看 3 和从 10 回看 8，位置差都是 −2。旋转前的 q、k 相同，旋转后的点积就相同。换了上下文，q、k 也可能变。"
 "_2" = "每对维度用一个频率，不同频率感知不同尺度的距离。维度怎样配对必须和 Q/K 权重一致，shape 对了也可能算错。"
 "_3" = "只在短距离上训练，不保证远处也好用：旋转是周期的，能算不等于能推广。测长文要移动证据、加干扰。"
 "_4" = "插值把位置压回训练范围，可能影响短距离关系；YaRN 按频段调整；继续训练能适应新长度，但要花数据和算力，还要复查短文本。"
 "yarn" = "YaRN 让低频维度插值、高频维度保留原频率，并调整 attention 尺度。生成中途改频率，只重转旧 K 不等于重新 prefill。"
 "dca-chunk" = "DCA 区分同一 chunk、前一个 chunk 和更早的 chunk，把位置差限制在训练过的范围内，代价是远处的距离不再精确。"
 "_5" = "从 8K 到 128K，KV 存储约涨 16 倍，dense prefill 的 attention 配对约涨 256 倍。能读长文，也不代表全文都该塞进去。"
-"_6" = "把同一证据放到开头、中间、结尾，加干扰，再问需要两处证据的问题；同时报成本和短文本回归。"
+"_6" = "林阿姨住 64 号，信却要送到 10 号。把住址和代收说明分开放，看模型能不能找到两条记录，再把它们用对。"
 
 ["00-foundations/deep-dives/position-and-context.md".en]
-answers = "How RoPE puts position into attention, and why a longer context window does not mean the model can use it."
-points = ["How RoPE makes the dot product depend on relative distance", "Which frequencies position interpolation and YaRN change", "Why the KV cache goes stale if frequencies change mid-generation"]
+answers = "From 5 to 3 or 10 to 8, you look back two steps. How does RoPE get that offset into a dot product?"
+points = ["Why only the difference between the two angles matters", "Which frequencies position interpolation and YaRN change", "Why the KV cache goes stale if frequencies change mid-generation"]
 
 ["00-foundations/deep-dives/position-and-context.md".en.lines]
-"start-with-a-two-dimensional-rotation" = "Rotate q and k by their positions and their dot product depends only on the distance. That holds for fixed q and k, not for the whole model."
+"start-with-a-two-dimensional-rotation" = "Both pairs have offset −2. With the same q and k before rotation, the dot products match. A new context can change q and k."
 "why-use-multiple-frequencies" = "Each dimension pair gets its own frequency and tracks a different distance scale. The pairing must match the Q/K weights, whatever the shapes say."
 "why-can-extrapolation-fail" = "Short-distance training does not make long distances reliable: rotations repeat, and a formula that runs is not behavior that generalizes."
 "interpolation-frequency-scaling-and-continued-training" = "Interpolation squeezes positions into the trained range and may blur short distances; YaRN adjusts per band; continued training costs data and compute."
 "yarn-which-frequencies-should-change" = "YaRN interpolates low frequencies, keeps high ones and rescales attention. If frequencies change mid-generation, rerotating old keys is not a fresh prefill."
 "dca-what-happens-across-a-chunk-boundary" = "DCA treats the same chunk, the previous chunk and earlier chunks differently, keeping distances in the trained range; far distances lose precision."
 "position-handling-does-not-remove-compute-costs" = "From 8K to 128K, KV storage grows about 16-fold and dense prefill attention pairs about 256-fold. Not every task should use the full context."
-"a-useful-long-context-test" = "Move the same evidence to the start, middle and end, add distractors, ask questions that need two pieces, and report cost and short-input regressions."
+"a-useful-long-context-test" = "Lin lives at No. 64, but the letter goes to No. 10. Separate the address and the delivery instructions. Can the model find and use both?"
 
 ["00-foundations/deep-dives/latent-and-sparse-attention.md".zh]
 answers = "MLA 让每个 token 少存一点，稀疏注意力让每次少读一点：各省什么，各冒什么风险。"

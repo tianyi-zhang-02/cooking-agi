@@ -4,23 +4,31 @@
 
 > Reading time: ~8 min · Last reviewed: 2026-10
 
-A word puzzle on a diner placemat has four blanks and one clue: “a comparison, as something as something.” **Would you have to start at the first blank and work rightward?**
+<span id="word-puzzle" data-language-landmark></span>You and a friend are working on a word puzzle on a diner placemat. You’ve got `as ___ as ___` so far. You pick the adjective, your friend picks the noun, and neither of you gets to peek. **You write “busy.” What did your friend write?**
 
 ![On the left, as cold as ice filled in left to right, each step seeing only the left. On the right, the two sure blanks first, as and as, then the rest; at the bottom, two blanks guessed apart give as busy as ice, marked with a cross](../assets/scene-fill-in.en.svg)
 
-Probably not. You'd fill in what you're sure of: “as” in the first blank and “as” in the third. The other two have to be read together. “As cold as ice”, “as white as snow” and “as busy as bees” all work, and if the second blank is “cold”, the fourth is most likely “ice”. Rush, guess the two separately, and each word looks fine on its own, but the line may read “as busy as ice”.
+“Ice.” You were thinking *as busy as bees*. Your friend had *as cold as ice* in mind. Both of you knew a perfectly good expression. Together you wrote *as busy as ice*. A third person might have gone for *as white as snow*.
 
-A language model can write a sentence in either way. Autoregressive (AR) generation usually predicts the next token from an existing prefix. A diffusion language model (dLLM) instead starts from a noisy state and progressively recovers text.
+<span id="paired-blanks" data-language-landmark></span>How often would you get a mismatch? Suppose the answer key accepts just two phrases: *as cold as ice* and *as busy as bees*. Each of you flips a fair coin, picks the first phrase on heads or the second on tails, and writes only your own word.
 
-This series mainly covers masked diffusion: start with blanks, predict missing words, and commit some according to a sampling rule.
+You have a $1/2$ chance of writing “busy.” Your friend has a $1/2$ chance of writing “ice.” The coins are independent, so the chance of that particular mismatch is $1/2\times1/2=1/4$. The other mismatch is *as cold as bees*. **Two of the four equally likely combinations miss the answer key.**
 
-Both can use Transformers. The differences go beyond how many words appear per step: what the training target is, what context generation can see, and which computations can be reused. Start with two ways to generate the same sentence, then work through those differences.
+Now change one rule. Let your friend read your word before filling in the last blank. Given “busy,” the only choice on the answer key is “bees.” Given “cold,” it’s “ice.”
 
-Diffusion language models include Google's Gemini Diffusion demo from May 2025, Inception's Mercury series, and DiffusionGemma, released with open weights in June 2026. Their noise processes and decoding methods differ, and some details remain unpublished. This series starts with masked diffusion methods whose details are public.
+Call the adjective $A$ and the noun $B$. Take the two visible words, “as” and “as,” as given throughout. The two independent guesses use $P(A)P(B)$. Let the second choice depend on the first and you get the chain rule:
 
-The masked diffusion objective can be written as an upper bound on negative log-likelihood (NLL). LLaDA's authors also report that their 8B model, trained from scratch, is comparable to similarly sized AR models on many benchmarks. But parallel prediction does not guarantee faster decoding: training covers different generation orders, decoding repeatedly processes a whole block, and committing too many tokens together can introduce inconsistencies. Vendor comparisons within model families have also reported quality gaps. We examine these trade-offs and why speedups often appear at low concurrency, when memory bandwidth is the bottleneck.
+$$
+P(A,B)=P(A)\,P(B\mid A).
+$$
+
+Before seeing your word, your friend had a $1/2$ chance of picking “ice.” After seeing “busy,” that probability is zero. The 50% error rate belongs to our coin game, not to language models.
+
+Autoregressive (AR) generation usually writes left to right, so each step sees the choices already made. A diffusion language model (dLLM) starts with noisy text and refines it over several rounds. We’ll start with masked diffusion, where a blank is a mask token, `[M]`. In one pass the model can suggest a word for every blank. **Which suggestions should we keep right away?**
 
 ## Two ways to write the same sentence
+
+<span id="tea-steps" data-language-landmark></span>Let’s generate `the tea is cold`. To count steps, assume each word is one token and ignore the end marker. Both approaches can use a Transformer.
 
 ```text
 Autoregressive: one token per step, looking only left
@@ -30,31 +38,49 @@ Masked diffusion: predict every blank, reveal some according to the sampler
 [M] [M] [M] [M] → the [M] is [M] → the tea is cold
 ```
 
+The first trace takes four steps. The second takes two rounds in this example. Keeping `the` and `is` first is like filling in both instances of “as.” When predicting `tea` in the next round, the model sees `the` to the left and `is` to the right. But if we sample `tea` and `cold` independently in the same round, neither choice can take the other into account.
+
+**Making two predictions together doesn’t mean we have to accept both.** The sampler could keep `tea` and leave the final blank for another round. That gives the last word one more clue at the cost of another pass. The [MDLM walkthrough](mdlm-walkthrough.en.md) works through the probabilities for two short sentences.
+
 | | Autoregressive | Masked diffusion (whole sequence) | Block diffusion |
 | --- | --- | --- | --- |
 | What a step does | Predicts the next token from the left | Reads the whole span bidirectionally and predicts every blank | Left to right across blocks; within a block, like whole-sequence diffusion |
 | Tokens committed per step | 1 with ordinary decoding | Set by the step budget or adaptive sampling rule | One or more within the active block |
-| KV cache | Processed prefix can be reused exactly | Changing context prevents direct reuse of the whole old cache | Finished blocks can be reused exactly; the active block needs separate treatment |
-| Output length | Until EOS | Fixed in advance | Extends block by block |
+| KV cache | Processed prefix can be reused exactly | Changing context prevents direct reuse of the whole old cache | With block-causal attention, finished blocks can be reused exactly; the active block needs separate treatment |
+| Output length | Until EOS or a length limit | Usually fixed in advance | Extends block by block |
 | Examples | GPT, LLaMA | LLaDA 8B | BD3-LM, LLaDA2.0, DiffusionGemma |
 
-The derivations start with masked diffusion, where adding noise means replacing tokens with `[M]`. This is one type of discrete diffusion. DiffusionGemma also generates in blocks, but Google describes its noise as random token replacement, or uniform-state diffusion. The masked-diffusion formulas therefore do not all apply unchanged. See [where noise is added](masked-diffusion.en.md) for the distinction.
+> On paper you never have to rewrite the two instances of “as.” A model may have to process the whole block again on each pass. The sampling rule decides which blanks to keep, and it needn’t pick the most confident ones first. Four steps versus two rounds doesn’t tell us how much faster the second trace runs.
 
-Continuous image diffusion commonly starts from Gaussian noise; see [flow matching in the Qwen-Image note](../../03-multimodal-learning/image-generation.en.md). Text models can also diffuse over continuous word vectors. The main large models discussed here—LLaDA, Dream, LLaDA2.0, and DiffusionGemma—model discrete tokens instead.
+Imagine doing that extra work for a whole paragraph. Block diffusion splits the text into chunks and finishes one before starting the next. If earlier blocks can’t attend to later ones, adding text won’t change their representations. We can reuse those keys and values exactly. The current block still has blanks whose context can change.
 
-Parallel prediction and committing output are also different. A model may predict many positions at once without the sampler keeping every prediction. Even committing several tokens does not necessarily save computation: the step may still reprocess the whole block.
+**Block size tells you how much text to work on at once. The noise process tells you how to corrupt it.** Replacing tokens with `[M]` is one option. DiffusionGemma also generates in blocks, but Google describes drawing replacement tokens uniformly from the vocabulary, so the draw might even give you the original token. That’s uniform-state diffusion. Not all the masked-diffusion formulas carry over. See [where noise is added](masked-diffusion.en.md).
 
-> The puzzle analogy covers one thing: you don't have to go left to right, and blanks already settled help the ones beside them. A blank corresponds to `[M]`; filling in the two “as” first corresponds to revealing `the` and `is` in the first round; “as busy as ice” corresponds to committing two tokens in the same round, each plausible alone but contradictory together, which the [MDLM note](mdlm-walkthrough.en.md) works out by hand with two sentences. It leaves out two things. A blank you've filled in just stays there, while a model may reprocess the whole block every round. And people fill in what they're surest of first; which tokens a model keeps in a round depends on the sampling rule, not necessarily on confidence.
+Continuous image diffusion commonly starts from Gaussian noise. For a related approach, see [flow matching in the Qwen-Image note](../../03-multimodal-learning/image-generation.en.md). Text models can also diffuse over continuous word vectors. LLaDA, Dream, LLaDA2.0, and DiffusionGemma work with discrete tokens instead.
+
+<span id="tea-loss" data-language-landmark></span>Now run the same example in the other direction. In training we already know the answer: `the tea is cold`. Mask each position independently with probability $t=0.5$. This time we happen to get `the [M] is [M]`. Suppose the model assigns probability 0.4 to `tea` and 0.5 to `cold`. How much loss does it incur?
+
+Only the two blanks count. Their cross-entropies sum to $-\ln 0.4-\ln 0.5\approx1.609$. With a linear masking schedule we also multiply by $1/t=2$, giving a total loss of **3.219** for the sentence, rounding only at the end.
+
+Why double it? With four words and a masking probability of one half, only two words contribute on average. Lower that probability to $1/4$ and on average just one word counts, so its weight goes up to 4. The weight compensates for how many positions are scored, not how hard they are to predict.
+
+The [training objective](masked-diffusion.en.md) shows how averaging over different masks relates to averaging over word orders and gives an upper bound on negative log-likelihood (NLL).
+
+**How well does it work on full answers?** LLaDA’s authors report that their 8B model, trained from scratch, was competitive with similarly sized AR models on many benchmarks. Vendors have also reported quality gaps within their own model families.
+
+**When is it faster?** With few requests in flight, an AR decoder can spend much of each step waiting for weights to arrive from memory. Predicting several positions per read can put idle compute to work. At higher concurrency, AR can batch many requests together too. A useful comparison then is **tokens delivered per second at the same output quality**.
 
 ## Timeline
+
+Google demonstrated Gemini Diffusion in May 2025 and released open weights for DiffusionGemma in June 2026. Those models and Inception’s Mercury series differ in how they add noise and decode, and some details aren’t public. Two questions help make sense of the timeline: how did these models learn to fill blanks, and how did people cut down the number of passes?
 
 | Date | Event | In one sentence |
 | --- | --- | --- |
 | 2019-04 | [Mask-Predict](https://arxiv.org/abs/1904.09324) | For translation, predict all target words in parallel, then repeatedly mask and refill the least confident ones (EMNLP 2019) |
-| 2021-07 | [D3PM](https://arxiv.org/abs/2107.03006) | A discrete diffusion framework, including the absorbing state: once `[M]`, never back |
+| 2021-07 | [D3PM](https://arxiv.org/abs/2107.03006) | A discrete diffusion framework, including the absorbing state: once a token becomes `[M]` during forward noising, it stays masked for the rest of that process |
 | 2021-10 | [ARDM](https://arxiv.org/abs/2110.02037) | Any-order autoregressive models and absorbing diffusion are special cases of one model family (ICLR 2022) |
 | 2023-10 | [SEDD](https://arxiv.org/abs/2310.16834) | Score entropy; perplexity 25–75% lower than earlier diffusion LMs, better than GPT-2 (ICML 2024) |
-| 2024-06 | [MDLM](https://arxiv.org/abs/2406.07524), [RADD](https://arxiv.org/abs/2406.03736) | The objective simplifies to a weighted average of masked language modeling (MLM) losses; the model need not know the time |
+| 2024-06 | [MDLM](https://arxiv.org/abs/2406.07524), [RADD](https://arxiv.org/abs/2406.03736) | The objective simplifies to a weighted average of masked language modeling (MLM) losses; in this setting, predicting the original token need not require an explicit time input |
 | 2024-10 | [SMDM scaling law](https://arxiv.org/abs/2410.18514) | About 16 times the AR compute at equal validation loss in this experiment, not a constant across diffusion models |
 | 2025-02 | [LLaDA](https://arxiv.org/abs/2502.09992) | 8B trained from scratch on 2.3T tokens; the authors report scaling comparable to same-data AR baselines |
 | 2025-03 | [Block Diffusion](https://arxiv.org/abs/2503.09573) | Autoregressive across blocks, diffusion within; finished blocks can be cached exactly (ICLR 2025) |
@@ -72,34 +98,36 @@ Parallel prediction and committing output are also different. A model may predic
 
 ## What is fairly settled and what is still moving
 
-Each cell corresponds to a dated public record. "Signals to watch" describes the kind of result that would change the assessment, not a prediction that it will happen.
+When a paper reports four tokens per step, look for the score at one token per step. Did both runs use the same model, task, output length, and block size? How many questions did the faster run still get right? The table separates direct comparisons from the experiments we’d still like to see.
 
 | Fairly settled | Still moving | Signals to watch |
 | --- | --- | --- |
-| The masked diffusion objective is an upper bound on the negative log-likelihood and equals the any-order autoregressive loss: RADD (2024-06), ARDM (2021-10) | Whether masked or uniform-state diffusion is better: Sahoo et al. (2026-02) found at 1.7B that uniform-state has worse perplexity but better GSM8K; Google's developer guide says DiffusionGemma uses uniform-state diffusion, while the third-party Asaria et al. (2026-06) call it masked diffusion | Larger-scale, same-data comparisons across families; a technical report for DiffusionGemma |
+| With independent masking at a common rate $t$ in continuous time, the $1/t$-weighted objective bounds negative log-likelihood from above and equals the AR loss averaged over all generation orders: RADD (2024-06), ARDM (2021-10) | Whether masked or uniform-state diffusion is better: Sahoo et al. (2026-02) found at 1.7B that uniform-state has worse perplexity but better GSM8K; Google's developer guide says DiffusionGemma uses uniform-state diffusion, while the third-party Asaria et al. (2026-06) call it masked diffusion | Larger-scale, same-data comparisons across families; a technical report for DiffusionGemma |
 | To reach a comparable validation loss, masked diffusion used about 16 times the AR training compute in [SMDM](https://arxiv.org/pdf/2410.18514#page=5) ($6\times10^{18}$–$10^{20}$ FLOPs) | Scaling on downstream tasks: LLaDA self-reports parity with same-data AR models up to $10^{23}$ FLOPs; with data repeated over many epochs, diffusion pulls ahead (Prabhudesai et al., 2025-07) | Comparisons above 10B with the same data, the same compute and public checkpoints |
-| Fixed parallel commits can cost quality: Kim et al. (2025-10), at generation length 128 and block size 32, saw GSM8K go 73.6 → 61.7 at 4 per step. Separately, Feng et al. prove a linear-step lower bound for a worst-case HMM under their reverse-process and learning-error assumptions—not for every reasoning task ([scope](decoding-and-speed.en.md)) | Adaptive commits and editing: Fast-dLLM's confidence threshold, LLaDA2.1's edits, DiffusionGemma's self-reported 15–20 tokens per forward pass | Third-party measurements of "average tokens per step at equal quality" |
+| Choosing a fixed number of tokens per step can hurt accuracy: Kim et al. (2025-10), at generation length 128 and block size 32, saw GSM8K go 73.6 → 61.7 at 4 per step. Separately, Feng et al. prove a linear-step lower bound for a worst-case HMM under their reverse-process and learning-error assumptions—not for every reasoning task ([scope](decoding-and-speed.en.md)) | Choosing how many tokens to keep and when to revise them: Fast-dLLM's confidence threshold, LLaDA2.1's edits, DiffusionGemma's self-reported 15–20 tokens per forward pass | Third-party measurements of "average tokens per step at equal quality" |
 | Changing bidirectional context generally changes KV too; block-causal attention isolates a completed prefix for exact reuse: [cache example](ar-and-diffusion.en.md) | What block size is right, and how much error approximate caching adds inside the active block | Stable interfaces and public benchmarks in mainstream engines: SGLang (since 2025-12), vLLM (the DiffusionGemma guide gives a `vllm serve` command) |
 | At low concurrency, diffusion can use compute left underused by AR decode; Kim et al. measured a shrinking advantage as concurrency grew | This is not universal: Fast-dLLM v2 reports gains at large batches too; [conditions](ar-and-diffusion.en.md) | Third-party comparisons on the same hardware and engine, across several concurrency levels, at equal quality |
 | Quality is lower in the vendors' own same-family comparisons: on the DiffusionGemma model card, AIME 2026 is 69.1% against 88.3% for the same-size Gemma 4; Gemini Diffusion's GPQA Diamond is 40.4% against 56.5% for 2.0 Flash-Lite | Whether converting from AR weights closes the gap: LLaDA2.0-flash self-reports an average of 73.18 against 72.15 for the original Ling-flash-2.0 | The gap between converted models and their originals on reasoning and long-context tasks |
 
-"Fairly settled" means there is a primary result that holds in the original paper's setting; it does not mean it holds for other tasks or scales.
+Take the run with generation length 128 and block size 32. Going from one token per step to four cost 11.9 percentage points on GSM8K, from 73.6 to 61.7. That’s a result for one decoding rule on one task. The coin game explains how a mismatch can happen; it can’t predict the size of that drop.
 
-The training-cost row retains SMDM's historical result. An October 2026 preprint revisits scoring and architecture; see [AR comparisons and recent progress](ar-and-diffusion.en.md). None of these compute multiples should yet be treated as universal.
+Training costs need the same care. SMDM’s 16-fold figure compares the compute needed to reach a similar validation loss. An October 2026 preprint revisits the scoring method and architecture; see [AR comparisons and recent progress](ar-and-diffusion.en.md). There’s no reason to assume the same multiple under a different evaluation protocol.
 
 ## What to watch next
 
-These are open questions, and the kinds of results that would change the current assessment; they are not predictions.
+If you’re planning a comparison, here are five ways to make “Is diffusion faster?” a more useful question.
 
-- **Speed comparisons under equal conditions.** As of October 2026, most published speedups are at batch size 1 or self-reported by vendors. Seeing which concurrency range the advantage holds in requires a third party to sweep concurrency on the same hardware and engine at equal quality.
-- **The quality gap at frontier scale.** Whether the gap between DiffusionGemma and Gemma 4 can be closed by conversion training and RL: [d1](https://arxiv.org/abs/2504.12216) (2025-04) designed diffu-GRPO for masked diffusion, and LLaDA2.1 (2026-02) added large-scale RL. Watch reasoning and long context in particular.
-- **The serving stack.** SGLang's dLLM scheduler uses FDFO by default: a request leaves the batch as soon as its current block is resolved, instead of waiting for slower requests in the same batch ([SGLang documentation](https://lmsysorg.mintlify.app/docs/supported-models/diffusion_language_models), as of October 2026). Its throughput and tail latency at high concurrency, and those of vLLM's support for DiffusionGemma, have not been measured publicly.
-- **The advantage when data is limited.** Prabhudesai et al. (2025-07) found diffusion more efficient when data is repeated over many epochs; whether this holds for larger models once high-quality data becomes the bottleneck.
-- **Diffusion as a draft model.** DFlash-style "diffusion drafts, AR verifies" leaves the output distribution unchanged; whether it becomes mainstream in deployment before native diffusion LMs do.
+- **At what load does the speedup hold?** As of October 2026, many of the speedups cited here come from batch-size-one runs or vendors’ own tests. An independent comparison could hold hardware, engine, and output quality fixed and raise concurrency until the advantage disappears, if it does.
+- **Can conversion training and RL close the quality gap?** [d1](https://arxiv.org/abs/2504.12216) (2025-04) designed diffu-GRPO for masked diffusion, and LLaDA2.1 (2026-02) added large-scale RL. Look for changes in the gap between DiffusionGemma and Gemma 4 on reasoning and long-context tasks.
+- **Do requests wait for one another?** SGLang's dLLM scheduler uses first-done-first-out (FDFO) scheduling by default: a request leaves the batch as soon as its current block is resolved, instead of waiting for slower requests in the same batch ([SGLang documentation](https://lmsysorg.mintlify.app/docs/supported-models/diffusion_language_models), as of October 2026). The sources here don’t give a matched comparison of SGLang and vLLM serving DiffusionGemma at high concurrency. We’d want both throughput and tail latency under the same load.
+- **What if data is scarce?** Prabhudesai et al. (July 2025) found diffusion more efficient when the same data was reused for many epochs. Does that hold for larger models when high-quality data is the bottleneck?
+- **What if diffusion only drafts?** DFlash proposes several tokens at once and lets an AR model verify them. With an exact verification rule, the final samples still follow the AR model’s distribution. Will this approach catch on in deployment before standalone diffusion LMs do?
 
 ## How to read this series
 
-It helps to read these first: [BERT](../../00-foundations/core/bert.en.md) (masking and the bidirectional encoder), [the language model objective](../../00-foundations/deep-dives/language-model-objective.en.md) (autoregressive likelihood and the mismatch between training and generation), [decoding strategies](../../00-foundations/core/decoding.en.md), [the KV cache](../../00-foundations/deep-dives/kv-cache-and-inference.en.md) and [the roofline and decode batching](../../12-infra/performance.en.md#decode-batching). Neighbouring notes: [DFlash](../../00-foundations/deep-dives/dflash.en.md) uses block diffusion as a draft model for an AR model; [MTP](../../00-foundations/deep-dives/multi-token-prediction.en.md) covers training objectives that predict several tokens at once; [test-time compute](../test-time-compute/README.en.md) covers spending more inference compute for quality, and samplers like ReMDM, where more steps help, belong to the same question.
+If masking is new to you, start with [BERT](../../00-foundations/core/bert.en.md) (masking and the bidirectional encoder), [the language model objective](../../00-foundations/deep-dives/language-model-objective.en.md) (autoregressive likelihood and the mismatch between training and generation). For the speed comparison, read about [decoding strategies](../../00-foundations/core/decoding.en.md), [the KV cache](../../00-foundations/deep-dives/kv-cache-and-inference.en.md) and [the roofline and decode batching](../../12-infra/performance.en.md#decode-batching).
+
+Three related ideas are worth distinguishing. [DFlash](../../00-foundations/deep-dives/dflash.en.md) uses block diffusion as a draft model for an AR model; [MTP](../../00-foundations/deep-dives/multi-token-prediction.en.md) covers training objectives that predict several tokens at once; [test-time compute](../test-time-compute/README.en.md) asks how much extra inference work can improve quality. Samplers like ReMDM, which can mask tokens again and try a different answer, are one way to study that question.
 
 1. [What masked diffusion trains](masked-diffusion.en.md): forward masking, the $1/t$ weighting and how it differs from BERT's MLM; a two-token calculation showing that the objective is the average over all orders; how to read LLaDA's scale and scaling claims
 2. [MDLM: from training to generation](mdlm-walkthrough.en.md): calculate a loss and reveal probabilities with two sentences; see why correct marginals can still produce conflicting words

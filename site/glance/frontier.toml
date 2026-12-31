@@ -55,22 +55,22 @@ points = ["Why tool tokens stay out of the loss, and what happens if not", "How 
 "self-check" = "Five items: why tool tokens get no gradient, three advantage conventions, when GiGPO adds information, what a weak checker rewards, scoring cut-off runs."
 
 ["11-frontier/diffusion-lm/README.md".zh]
-answers = "掩码扩散怎样整块去噪生成文本，和自回归差在哪，并行预测为什么不一定更快。"
-points = ["和自回归在训练目标、可见上下文、缓存上差在哪", "为什么一步落多个 token 可能出错", "速度优势为什么多出现在低并发"]
+answers = "填「七□八□」时，怎么会拼出「七上八舌」？掩码扩散也会碰上这个问题。"
+points = ["同时猜两个空，为什么可能搭错", "一轮预测几个词，最后留下几个", "什么时候能复用缓存，什么时候得重算"]
 
 ["11-frontier/diffusion-lm/README.md".zh.lines]
-"_1" = "掩码扩散每步预测所有空位、只确定一部分；分块扩散能精确复用已完成块的 KV。一次确定多个 token 也不等于少算。"
+"_1" = "先填一个空再猜另一个，多一条线索，也多算一轮。前面的块看不到后面的块时，就能复用旧块的 KV。"
 "_2" = "2025 年起出现大规模扩散 LM 和分块缓存，速度数字多为自报；2025-10 第三方测到 batch 大时 AR 吞吐更高。"
 "_3" = "较确定：固定并行落 token 可能掉质量，厂商同族对比里质量更低。还在变：从 AR 权重转换能否补上差距。"
 "_4" = "截至 2026-10，公开加速多是 batch 1 或厂商自报，还缺第三方在同硬件、同质量下扫并发的对照。"
 "_5" = "先熟悉 BERT、KV cache 和 roofline；系列从训练目标读到解码速度，再到和 AR 的比较与缓存复用。"
 
 ["11-frontier/diffusion-lm/README.md".en]
-answers = "How masked diffusion writes text by denoising, how it differs from AR, and why parallel isn't always faster."
-points = ["How training, visible context and caching differ from AR", "Why committing several tokens per step can go wrong", "Why speedups mostly show up at low concurrency"]
+answers = "How can two good guesses give you “as busy as ice”? Masked diffusion faces the same puzzle."
+points = ["How two plausible words can clash", "Which predictions to keep after each pass", "When a block can reuse cached keys and values"]
 
 ["11-frontier/diffusion-lm/README.md".en.lines]
-"two-ways-to-write-the-same-sentence" = "Masked diffusion predicts all blanks and commits some; block diffusion reuses finished blocks' KV exactly. Committing more per step need not save compute."
+"two-ways-to-write-the-same-sentence" = "Keeping one word gives the next a clue but costs another pass. Finished blocks can reuse their KV cache if they cannot see later blocks."
 "timeline" = "Large diffusion LMs and block caching arrived from 2025. Speeds are mostly self-reported; a 2025-10 third-party study found AR ahead at large batch."
 "what-is-fairly-settled-and-what-is-still-moving" = "Settled: fixed parallel commits can cost quality, and vendors' own comparisons show lower quality. Open: whether converting AR weights closes the gap."
 "what-to-watch-next" = "As of October 2026, most speedups are batch-1 or vendor-reported; third-party concurrency sweeps at equal quality are still missing."

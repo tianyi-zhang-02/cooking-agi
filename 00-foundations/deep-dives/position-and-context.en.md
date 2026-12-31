@@ -4,21 +4,21 @@
 
 > Last reviewed: 2026-10 · Prerequisite: [multi-head attention](../core/multi-head-attention.en.md)
 
-Along a lane, the houses are numbered in a single row. Two doors past number 3 is number 5, and two doors past number 8 is number 10: subtract the numbers and you know how far to walk. The lane used to have 8 houses, and the mail carrier knows them by heart. This year it was extended, and the numbers now run all the way to 128. **The numbers are up, but does the mail carrier know the way?**
+<span id="two-doors" data-language-landmark></span>The mail carrier knows every house on a lane that used to end at No. 8. Now the numbers go all the way to 128. On the first delivery to No. 10, the carrier stops at No. 8 to ask for directions. **“Two doors farther down. Same walk as from No. 3 to No. 5.”**
 
 ![A row of doors numbered in order: 3 to 5 and 8 to 10 are both two doors; the first 8 are on the usual round, while 9 to 128 are new and never walked, with a letter and a question mark in the middle](../assets/scene-door-numbers.en.svg)
 
-Not necessarily. Counting doors works the same in the new part as in the old. But the mail carrier has never walked past those hundred-odd new houses, and whether a letter for the middle of the lane arrives is something you only learn by sending one.
+Different addresses, same walk: $5-3=2$ and $10-8=2$. Now suppose the letter needs forwarding. Somewhere in a thick delivery log there’s a note about where to leave it. Counting doors won’t help you find that note.
 
-Long context works the same way. Changing a context-length setting from 8K to 128K without crashing establishes that the program can accommodate those positions. **Whether the model learned such distances or retrieves evidence from the middle requires separate tests.**
+That distinction matters when we extend a model’s context window from 8K to 128K. First, how does attention tell how far apart two tokens are? Then, even if the entire log fits, **can the model find the forwarding instructions and use them?**
 
-Absolute position embeddings typically add a position vector to each input. RoPE rotates queries and keys before the attention dot product. Hold the content vectors fixed and move the pair from positions 3 and 5 to positions 8 and 10. The gap stays at two, so the positional contribution to the dot product stays the same.
+A common way to encode absolute position is to add a position vector to each input. Rotary position embeddings (RoPE) instead rotate the query and key just before attention takes their dot product. Each rotation depends on a particular address. How do we end up with just the difference between addresses?
 
 ## Start with a two-dimensional rotation
 
 <!-- path:step -->
 
-The rotation matrix is
+<span id="rotation-example" data-language-landmark></span>Picture a vector as an arrow starting at the origin. Turn it counterclockwise by $\phi$ and its length stays the same. This matrix gives its new coordinates:
 
 $$
 R(\phi)=
@@ -28,34 +28,40 @@ R(\phi)=
 \end{bmatrix}.
 $$
 
-A query at position $p$ becomes $R(p\theta)q$ and a key at $r$ becomes $R(r\theta)k$. Therefore
+Let each step turn the arrow by $\theta$. The query at $p$ becomes $R(p\theta)q$ and the key at $r$ becomes $R(r\theta)k$.
+
+Here’s where the subtraction comes from. The dot product transposes the matrix on the left. For a rotation, transposing reverses the turn: $R(p\theta)^\top=R(-p\theta)$. Turn by $r\theta$, then back by $p\theta$, and the angles add:
 
 $$
 (R(p\theta)q)^\top R(r\theta)k
 =q^\top R((r-p)\theta)k.
 $$
 
-RoPE encodes relative position through the difference between two rotation angles. Shift both positions by ten and both angles increase by the same amount, so the dot product stays the same for fixed $q,k$. The model's hidden states still depend on context, so this doesn't make the whole model translation invariant.
+In the picture we walk from No. 3 to No. 5. For causal attention, **stand at No. 5 and look back at No. 3**. The offset is $r-p=3-5=-2$. Looking back from No. 10 to No. 8 gives $8-10=-2$ too. The minus sign tells us which way we’re looking.
+
+Both pairs give $q^\top R(-2\theta)k$. Shift both positions by ten more steps and the angle difference still won’t change. That assumes the same $q,k$ before rotation. Moving a sentence into a different paragraph can change its hidden states, so the model needn’t give it the same scores.
 
 <!-- path:result -->
 
-For illustration, take $\theta=\pi/2$ and $q=k=[1,0]$. Positions 0 and 1 have dot product zero; positions 3 and 4 also give zero. A separation of two gives -1.
+Start with two arrows pointing right, $q=k=[1,0]$. Pick a quarter turn per step, $\theta=\pi/2$, to make the arithmetic easy. Looking back from 1 to 0 puts the arrows at right angles, so the dot product is zero. From 4 to 3 it’s still zero.
 
-Rotation preserves individual norms while changing their relative orientation. This is not a real model's frequency configuration.
+Both pairs of houses are two steps apart. A turn of $-2\times\pi/2=-\pi$ points the second arrow left: $[1,0]\cdot[-1,0]=-1$.
+
+We picked that angle for the example. Try looking back six steps instead of two. One extra full turn puts the arrow right back where it was.
 
 ## Why use multiple frequencies?
 
 <!-- path:step -->
 
-Split the head into two-dimensional pairs with different frequencies. A common base form is
+That pair of coordinates can’t tell two steps from six. Give a second arrow a slower turn and it can still be partway around when the first one repeats. RoPE groups the coordinates it rotates in each head into pairs, each with its own frequency. A common choice is
 
 $$
 \theta_j=b^{-2j/d},\quad j=0,\ldots,d/2-1.
 $$
 
-Here $d$ is the rotated dimension and $b$ the base. With $d=4,b=10000$, the two frequencies are 1 and 0.01. A distance of ten creates angle differences of 10 and 0.1 radians. Different frequencies expose different scales of positional variation.
+Here $d$ counts the rotated dimensions and $b$ is the base. With $d=4,b=10000$, the first pair turns by 1 radian per step and the second by just $10000^{-1/2}=0.01$. Over the same ten steps, one turns through 10 radians and the other through 0.1.
 
-[RoFormer](https://arxiv.org/abs/2104.09864) develops rotary position embeddings. Implementations must also match pair layout, partial versus full rotation, frequency conventions, and cache position offsets. A layout mismatch can preserve shapes while breaking checkpoint semantics.
+[RoFormer](https://arxiv.org/abs/2104.09864) describes the construction. To reproduce a checkpoint, check how many dimensions rotate, how the frequencies are defined, and where positions start when using a cache. There’s one more easy mistake: **which two coordinates make a pair?** Get it wrong and every tensor can still have the right shape.
 
 ### Adjacent pairs or split halves? {#rotary-layout}
 
@@ -70,7 +76,9 @@ Reordering an interleaved vector `[x0,x1,x2,x3]` to `[x0,x2,x1,x3]` lets a split
 
 Take `q=[1,2,3,4]` at position 1 and `k=[4,3,2,1]` at position 0, with frequencies `[1,0.01]`. Switching layouts without reordering changes the dot product from about 11.1452 to 6.8878. Both layouts still satisfy the relative-position identity, so a test that only checks equal relative distances will miss this checkpoint mismatch.
 
-“The Llama convention” is not specific enough: the pinned [Meta Llama 3 implementation](https://github.com/meta-llama/llama3/blob/a0940f9cf7065d45bb6675660f80d305c041a754/llama/model.py#L65-L75) pairs adjacent channels. The [Transformers v4.44.2 converter](https://github.com/huggingface/transformers/blob/v4.44.2/src/transformers/models/llama/convert_llama_weights_to_hf.py#L148-L150) permutes Q/K weights for its split-half layout. This site's [`apply_rope`](../code/model.py) uses the latter; that does not make raw checkpoints interchangeable without conversion.
+For example, the pinned [Meta Llama 3 implementation](https://github.com/meta-llama/llama3/blob/a0940f9cf7065d45bb6675660f80d305c041a754/llama/model.py#L65-L75) pairs adjacent channels. The [Transformers v4.44.2 converter](https://github.com/huggingface/transformers/blob/v4.44.2/src/transformers/models/llama/convert_llama_weights_to_hf.py#L148-L150) permutes Q/K weights for its split-half layout. This site's [`apply_rope`](../code/model.py) uses the latter. Check whether the weights have already been converted before loading them.
+
+The code below tests the rotation identity on its own, without a causal mask. It compares $(2,5)$ with $(9,12)$, both with $r-p=3$. To catch a layout error, also compare against the original implementation using the same weights.
 
 ```python
 import math
@@ -96,19 +104,19 @@ assert math.isclose(original, relative, abs_tol=1e-12)
 
 <!-- path:step -->
 
-Short-distance training does not establish reliable behavior at every larger distance. Rotations are periodic: different distances can resemble one another in some dimensions. Multiple frequencies and learned representations jointly determine distinguishability.
+When No. 10 looks back at No. 8, the addresses are new but the two-step gap is familiar. **Now look back from No. 128 to No. 3.** A model trained on sequences of length eight has never seen a gap of 125.
 
-“RoPE uses relative position, so any length works” is too strong. So is “one frequency completed a rotation, so the model fails.” Computing the formula and generalizing learned behavior are different claims.
+We can calculate the angle just fine. Will the scoring rule the model learned still work at that distance? Some coordinate pairs may have wrapped around many times and look much as they did at a short distance. Others can still tell the two apart. A single frequency completing a full turn doesn’t settle the question.
 
-> The lane analogy covers exactly those two claims. House numbers correspond to positions: 3 to 5 and 8 to 10 both differ by 2, just as the rotation angle depends only on $r-p$. Extending the lane from 8 houses to 128 corresponds to raising the context length from 8K to 128K, and the familiar stretch to the lengths seen in training. It leaves out two things. House numbers only go up and never repeat, but rotations come back around, so different distances can look alike in some dimensions. And a mail carrier visits one house at a time, while attention scores every visible position at once, so more positions also mean more distractors.
+> House numbers never repeat on this lane, but rotations do. And where a mail carrier looks for one address at a time, attention scores all visible positions and normalizes them together. Extending the window from 8K to 128K can add many more plausible but wrong addresses.
 
-Test evidence position, distractors, and dependency span as well as total length. A conspicuous keyword near the end is a weak test of whole-document integration.
+A conspicuous keyword at the end of a document makes for a very forgiving test. Try moving the evidence to the middle, adding lookalike entries, or separating two clues that only make sense together. We’ll do that with the delivery log at the end.
 
 ## Interpolation, frequency scaling, and continued training
 
 <!-- path:step -->
 
-Simple position interpolation replaces $p$ with $p/s$. For a fourfold extension, $s=4$ keeps the expanded positions within the range seen during training. Adjacent positions are now separated by 0.25, so the angular separation between them is also reduced.
+Position interpolation replaces $p$ with $p/s$. For a fourfold extension, take $s=4$. Nos. 8 and 10 now sit at $8/4=2$ and $10/4=2.5$. A gap of two has shrunk to half a step. That brings distant positions back into familiar territory, but even next-door neighbors are now only 0.25 steps apart. Their angles shrink accordingly.
 
 | Method | What changes | What is not guaranteed |
 | --- | --- | --- |
@@ -117,13 +125,13 @@ Simple position interpolation replaces $p$ with $p/s$. For a fourfold extension,
 | Frequency-dependent methods such as YaRN | Different frequency-band adjustments and associated attention scaling | Equivalence to an arbitrary base change |
 | Long-context continued training | Adaptation to new lengths and position settings | Free compute or preserved short-input quality |
 
-[Position Interpolation](https://arxiv.org/abs/2306.15595) and [YaRN](https://arxiv.org/abs/2309.00071) describe concrete schemes. We are comparing design purposes, not promising their reported gains for another model.
+[Position Interpolation](https://arxiv.org/abs/2306.15595) and [YaRN](https://arxiv.org/abs/2309.00071) take different approaches to that tradeoff. On a new model, test whether nearby words in short sentences are still easy to distinguish as well as whether longer inputs work.
 
 ## YaRN: which frequencies should change?
 
 <!-- path:step -->
 
-For a fourfold extension, dividing every frequency by four is simple, but also changes high-frequency local relationships. YaRN uses frequency-dependent adjustments rather than learning a new frequency set for every token.
+Dividing each position by four is equivalent to dividing every frequency by four. But why slow down the fast turns that help distinguish neighbors? YaRN changes some frequencies more than others. Each pair of coordinates still uses the same frequency across tokens.
 
 A useful reference is the number of rotations within the original training length $L$:
 
@@ -155,9 +163,9 @@ assert yarn_frequency_multiplier(8.0) == 1.0
 assert yarn_frequency_multiplier(2.5, scale=1.0) == 1.0
 ```
 
-This illustrates the frequency blend. Implementations may express the transition in dimension indices, with rounding and checkpoint-specific choices. It is not drop-in model code.
+In the middle row, 2.5 turns is halfway between 1 and 4, so $\gamma=0.5$. The multiplier is $0.5/4+0.5=0.625$. Real implementations may blend over dimension indices and round the boundaries. Check the original training length and checkpoint settings before using this toy calculation in model code.
 
-YaRN also adjusts attention scaling. Multiplying both Q and K by $a$ multiplies their dot product by $a^2$, changing softmax sharpness. Scores `[0,1]` give probabilities near `[0.269,0.731]`; doubling scores gives `[0.119,0.881]`. This acts inside attention, not at output-token sampling temperature.
+YaRN also adjusts the scale of attention scores. Multiply Q and K by $a$ each and their dot product grows by a factor of $a^2$. For example, softmax takes `[0,1]` to about `[0.269,0.731]`. Double the scores and you get `[0.119,0.881]`: the second position gets more weight. That changes which parts of the context the model reads. Sampling temperature acts later, on the distribution over the next token.
 
 Check frequency rules, attention scaling, training length, and cache behavior together. A `rope_theta` setting alone does not specify the full extension method.
 
@@ -199,7 +207,7 @@ Let the original window be $c$, chunk size $s<c$, query position $i$, and visibl
 | Previous chunk | $\min(s+i\bmod s,c-1)$ | Continuity near the boundary |
 | Earlier chunk | $c-1$ | Avoiding unfamiliar large position differences |
 
-Subtract the local key position to obtain the RoPE distance. Clamping to $c-1$ loses fine-grained separation for more distant positions in the previous chunk and for earlier chunks. DCA does not preserve exact distances indefinitely.
+The table measures how far back we look: local query position minus local key position. A look back of one step counts as $+1$ here and as $r-p=-1$ in the rotation formula above. Once the query position hits the cap at $c-1$, we lose some distance information for the far end of the previous chunk and for earlier chunks.
 
 Take $c=8,s=5$. Position 5 attending to 4 should see distance 1. Resetting both positions modulo the chunk size gives $0-4=-4$. The adjacent-chunk rule gives $5-4=1$. Later, position 8 attending to 4 gets $7-4=3$, not the true distance 4: restricting the position range has a cost.
 
@@ -236,20 +244,29 @@ DCA is not restricted to reading a few chunks: it can still read the entire hist
 
 <!-- path:result -->
 
-At fixed model and batch size, moving from 8K to 128K multiplies length by 16. Ordinary KV storage grows roughly 16-fold; dense prefill attention pair counts grow roughly 256-fold.
+Hold the model and batch size fixed. Going from 8K to 128K makes the sequence 16 times as long. An ordinary KV cache stores keys and values per position, so it takes roughly 16 times the space.
 
-Runtime need not follow those exact ratios because FFNs, kernels, parallelism, and memory access also matter.
+What about attention scores during prefill? With dense causal attention, the first position can see one position, the second can see two, and so on. That gives $1+2+\cdots+L=L(L+1)/2$ pairs. Multiply length by 16 and the pair count grows by roughly $16^2=256$.
 
-Access to a long context does not mean every task should include all available text. Retrieval is cheaper but can omit jointly necessary evidence; summarization is shorter but can lose details. The choice depends on the task.
+That doesn’t predict a 256-fold increase in runtime. FFNs, kernel implementations, parallelism, and memory access all affect the time you actually measure.
+
+For a single address lookup, retrieving a few entries from the log first can save a lot of work. But if you need two entries, retrieval might miss one. A summary might leave out a house number. Either way, a crucial part of the answer never reaches the model.
 
 ## A useful long-context test
 
 <!-- path:step -->
 
-Fix model version, RoPE configuration, tokenizer, and decoding. Move the same evidence between beginning, middle, and end, add similar distractors, and include questions requiring two separated pieces of evidence.
+<span id="forwarding-address" data-language-landmark></span>Put two entries in the delivery log, dozens of pages apart:
 
-Report correctness, citation support, TTFT, peak memory, and short-input regressions. Cached and uncached logits should also agree within tolerance, especially around padding, position offsets, and multi-token decode masks.
+1. “Lin moved from No. 5 to No. 64.”
+2. “Leave mail for No. 64 with the neighbors at No. 10.”
 
-Then distinguish increased input capacity, usable retrieval distance, and genuine long-document task ability.
+Ask “Where does Lin live?” The first entry alone gives you **No. 64**. Then ask “Where should I leave Lin’s letter?” The answer is **No. 10**. Ask for both supporting entries. If it answers 64 again, ask whether it found the delivery instructions.
+
+Hold the model version, RoPE settings, tokenizer, and decoding settings fixed. Move the first entry between the beginning, middle, and end. Then add similar entries for other residents. Change one thing at a time so you can tell what tripped the model up.
+
+Track accuracy and whether the cited entries support the answer. Also record time to first token (TTFT), peak memory, and any drop in short-input performance. Check that logits with and without the cache agree within tolerance, especially around padding, position offsets, and masks for multi-token decoding.
+
+You can now tell three outcomes apart: fitting the whole log, finding a distant address, and getting the letter to the right door.
 
 What if a model does not use explicit positional encoding? Continue with [NoPE and sequence order](nope-and-order.en.md). It starts with a reordering example, then covers the causal mask, recurrent state, and Kimi K3's hybrid design.
