@@ -4,7 +4,13 @@
 
 > Reading time: ~13 min · Last reviewed: 2026-10
 
-When you write `c = a + b` in PyTorch, what actually happens on the GPU? The CPU hands the GPU a function called a kernel. One launch can schedule thousands of threads, each computing one or two elements. The addition itself is cheap, but how the data moves can have a large effect on performance.
+For history class, 32 students go to the library to look at old newspapers, one day's paper each. The papers are boxed by date, eight days to a box, and the library only brings out whole boxes. On the first visit the class follows one news story for 32 days in a row: four boxes come out, and every paper gets read. On the second visit they look up the price of bread, and each student takes the first day of a different month, 32 months in all. **It's still 32 papers. How many boxes come out this time?**
+
+![On top, 4 boxes of newspapers with all 8 papers in blue: 32 days in a row, 4 boxes, every paper read. Below, 32 boxes with one blue paper each: the 1st of 32 months, 32 boxes, one paper read in each](assets/scene-newspaper-boxes.en.svg)
+
+Thirty-two. No two of those days share a box, so each box has one paper somebody reads and seven that came along for nothing. **How many papers you need is one thing; how many boxes have to come out is another.**
+
+A GPU gets data from its memory by the box, too. When you write `c = a + b` in PyTorch, what actually happens on the GPU? The CPU hands the GPU a function called a kernel. One launch can schedule thousands of threads, each computing one or two elements. The addition itself is cheap, but how the data moves can have a large effect on performance.
 
 For this kind of kernel, start with two questions: does each warp use the bytes it fetches, and is the same data read from device memory again and again? This note works through both with a vector add and a 4×4 matrix multiply, then connects them to cuBLAS, CUTLASS, and Triton.
 
@@ -149,6 +155,10 @@ Global memory is transferred in **32-byte** units. When a warp executes one load
 <!-- path:result -->
 
 With stride 32, neighboring threads are 128 bytes apart and each thread gets a 32-byte segment to itself: 1024 bytes are moved and only 128 are used.
+
+> The 32 students are the 32 threads of a warp, a newspaper is one float32, and a box of eight is exactly 32 bytes. Thirty-two days in a row is stride 1. The first days of the months are about 30 days apart, so as with stride 32, everyone needs a box of their own. And if the 32 days start on the second day of a box, one more box has to come out: that's the row shifted by one element.
+>
+> Eight times the boxes doesn't have to mean eight times the wait. Boxes stay in the reading room for a while, and if another class wants the other seven papers, nobody has to fetch them again. That's what the cache does.
 
 Reading a column of a row-major matrix with at least 32 floats per row produces exactly this pattern; in the Guide's [matrix transpose example](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#matrix-transpose-example-using-global-memory), the writes of the unoptimized version look like this.
 
