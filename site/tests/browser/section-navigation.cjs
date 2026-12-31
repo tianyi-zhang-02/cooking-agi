@@ -19,6 +19,8 @@ async function check(browser, base, english, mobile) {
     }
     await page.goto(new URL('topics/agents' + suffix + '#all-topic-notes', base).href);
     await choose(english ? 'Self-check' : '自测题');
+    // The menu button only works once the page's deferred scripts have run.
+    await page.waitForURL(url => url.pathname.endsWith('/learn/self-check' + suffix));
     assert.equal(await page.locator('.side .lib-topic').count(), 0);
     if (mobile) await page.locator('.topbar .menu').tap();
     await page.locator('.check-tracks > summary').click();
