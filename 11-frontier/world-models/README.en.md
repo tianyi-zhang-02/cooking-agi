@@ -4,7 +4,15 @@
 
 > Reading time: ~7 min · Last reviewed: 2026-10
 
-“World model” appears in reinforcement learning, interactive video, and robotics, but it does not always mean the same kind of model. One predicts the state after an action; another generates the next frames; another predicts only the features needed for a task.
+You've found a sofa you like. You live on the fourth floor, and there's no elevator. Before anyone carries it up, you want to know: **will it fit through the door?**
+
+The tape measure says the door is 32 inches wide, and the sofa is 36 carried flat, 30 stood on end. Your phone, pointed at the doorway, shows the sofa on end just clearing it. The mover takes one look and says, “It'll fit.”
+
+![At the top: Will this sofa fit through the door? Three cards below. Tape measure: door 32 inches, flat 36 crossed out, on end 30 ticked. Phone: the sofa stood on end, just clearing the doorway. Mover: It'll fit](../assets/scene-sofa-door.en.svg)
+
+None of them moved the sofa, and none of them is wrong. But one gives you sizes, one a picture, and one a single sentence. **Which one you want depends on what you need it for.** To plan how to carry it, use the sizes. To see how it looks, use the picture. To decide whether to buy it, the mover's word is enough.
+
+A world model also tries the move before anyone makes it, and what it gives you varies just as much. “World model” appears in reinforcement learning, interactive video, and robotics, but it does not always mean the same kind of model. One predicts the state after an action; another generates the next frames; another predicts only the features needed for a task.
 
 These methods often aim to reduce the need for real-world trials. An agent can practice inside a model, a planner can compare actions, and a test system can generate scenarios. We organize the series by what each model predicts and how that prediction is used, then examine its capabilities and limits.
 
@@ -34,6 +42,10 @@ The whole series uses one teaching example: **a robot arm is about to push a cup
 | Video world model | The next few frames: the cup slides, maybe tips over | A person watching, a scoring evaluator, a policy using it as training data |
 | JEPA | The embedding of the future clip, then its distance to the embedding of a "goal image" | A planner such as CEM |
 | Interactive video world | A person presses keys to push the cup and sees the scene respond in real time | A player, or an agent under test |
+
+> Pushing 2 cm or 5 cm is like carrying the sofa flat or on end: a different action gets a different answer. The tape measure is like the first row, the mover's “It'll fit” is like MuZero, and the phone's picture is like a video world model.
+>
+> But anyone can read a tape measure. A latent state is a list of numbers the model learned for itself, and none of them is labeled “door width”.
 
 ## 6 meanings
 
