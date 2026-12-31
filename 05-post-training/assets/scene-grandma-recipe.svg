@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 292" width="560" height="292" role="img" aria-labelledby="t d">
+  <title id="t">同一锅红烧肉有三个数：大家打 2 分，你事先估 1 分，外婆的方子写三勺糖，各回答一个问题</title>
+  <desc id="d">上面一锅红烧肉，旁边五把糖勺，后两把是比方子多放的。下面三张卡片。第一张：大家尝了，打 2 分，问的是合不合口味。第二张：端上桌前，估 1 分，问的是原来指望几分。第三张：外婆的方子，写 3 勺糖，问的是离方子多远。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. Three numbers about one pot; the questions under them are the point. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <path d="M66 54 H196 V86 C196 104 182 108 170 108 H92 C80 108 66 104 66 86 Z" class="ink thin" style="fill:#cbdcea"/><rect x="86" y="42" width="22" height="15" rx="4" class="ink thin" style="fill:#c98d5a;stroke:#7a4a00"/><rect x="116" y="38" width="22" height="15" rx="4" class="ink thin" style="fill:#c98d5a;stroke:#7a4a00"/><rect x="148" y="43" width="22" height="15" rx="4" class="ink thin" style="fill:#c98d5a;stroke:#7a4a00"/><path d="M62 55 H200" class="ink thin" style="stroke-width:2.6"/><path d="M66 70 h-14 M196 70 h14" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="292" cy="58" rx="10" ry="7.5" class="ink thin" style="fill:#cbdcea"/><path d="M292 66 V98" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="326" cy="58" rx="10" ry="7.5" class="ink thin" style="fill:#cbdcea"/><path d="M326 66 V98" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="360" cy="58" rx="10" ry="7.5" class="ink thin" style="fill:#cbdcea"/><path d="M360 66 V98" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="394" cy="58" rx="10" ry="7.5" class="ink thin" style="fill:#f2dcae"/><path d="M394 66 V98" class="ink thin" style="stroke-width:3"/>
+    <ellipse cx="428" cy="58" rx="10" ry="7.5" class="ink thin" style="fill:#f2dcae"/><path d="M428 66 V98" class="ink thin" style="stroke-width:3"/>
+    <path d="M384 108 V114 H438 V108" class="ink thin" style="stroke:#7a4a00;stroke-width:1.8"/>
+    <rect x="14" y="154" width="170" height="128" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M28 246 H170" class="ink thin" style="stroke:#5e6a73;stroke-width:1"/>
+    <rect x="195" y="154" width="170" height="128" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M209 246 H351" class="ink thin" style="stroke:#5e6a73;stroke-width:1"/>
+    <rect x="376" y="154" width="170" height="128" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M390 246 H532" class="ink thin" style="stroke:#5e6a73;stroke-width:1"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="360" y="32" text-anchor="middle" class="hand" style="font-size:18px;fill:#33414b">上礼拜那锅：五勺糖</text>
+  <text x="411" y="134" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00">比方子多两勺</text>
+  <text x="99" y="182" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">大家尝了，打</text>
+  <text x="99" y="224" text-anchor="middle" class="hand" style="font-size:28px;fill:#1f4f7d;font-weight:600">2 分</text>
+  <text x="99" y="270" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">合不合口味？</text>
+  <text x="280" y="182" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">端上桌前，估</text>
+  <text x="280" y="224" text-anchor="middle" class="hand" style="font-size:28px;fill:#1f4f7d;font-weight:600">1 分</text>
+  <text x="280" y="270" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">原来指望几分？</text>
+  <text x="461" y="182" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">外婆的方子，写</text>
+  <text x="461" y="224" text-anchor="middle" class="hand" style="font-size:28px;fill:#7a4a00;font-weight:600">3 勺糖</text>
+  <text x="461" y="270" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">离方子多远？</text>
+</svg>
