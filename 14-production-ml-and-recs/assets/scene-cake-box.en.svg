@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 278" width="560" height="278" role="img" aria-labelledby="t d">
+  <title id="t">The kitchen's slip was changed to 8 inches, the packing slip still says 6, and the cake won't fit the box</title>
+  <desc id="d">On the left, the kitchen's slip has 6 inches crossed out and 8 inches written in, above an 8-inch cake. On the right, the packing slip says 6 inches, above a 6-inch box. A dashed outline of the 8-inch cake over the box sticks out on both sides.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The cake and the box are drawn to scale: 8 inches against 6. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <path d="M54 14 H230 V88 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 Z" class="ink thin" style="fill:#fffdf8"/><path d="M66 45 H218" class="ink thin" style="stroke:#c3ccd3;stroke-width:1.2"/>
+    <path d="M332 14 H508 V88 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 l-11 -6 l-11 6 Z" class="ink thin" style="fill:#fffdf8"/><path d="M344 45 H496" class="ink thin" style="stroke:#c3ccd3;stroke-width:1.2"/>
+    <rect x="54.0" y="144" width="176" height="62" rx="6" class="ink thin" style="fill:#f2dcae;"/><path d="M57.0 182 H227.0" class="ink thin" style="stroke:#c98a7c;stroke-width:4"/><path d="M54.0 160 V148 Q54.0 140 62.0 140 H222.0 Q230.0 140 230.0 148 V160 q-11.0 7 -22.0 0 q-11.0 12 -22.0 0 q-11.0 7 -22.0 0 q-11.0 12 -22.0 0 q-11.0 7 -22.0 0 q-11.0 12 -22.0 0 q-11.0 7 -22.0 0 q-11.0 12 -22.0 0 Z" class="ink thin" style="fill:#fffdf8"/><circle cx="66.6" cy="134" r="6.5" class="ink thin" style="fill:#b03a3a;stroke-width:1.1"/><circle cx="91.7" cy="134" r="6.5" class="ink thin" style="fill:#b03a3a;stroke-width:1.1"/><circle cx="116.9" cy="134" r="6.5" class="ink thin" style="fill:#b03a3a;stroke-width:1.1"/><circle cx="142.0" cy="134" r="6.5" class="ink thin" style="fill:#b03a3a;stroke-width:1.1"/><circle cx="167.1" cy="134" r="6.5" class="ink thin" style="fill:#b03a3a;stroke-width:1.1"/><circle cx="192.3" cy="134" r="6.5" class="ink thin" style="fill:#b03a3a;stroke-width:1.1"/><circle cx="217.4" cy="134" r="6.5" class="ink thin" style="fill:#b03a3a;stroke-width:1.1"/><path d="M40.0 207 H244.0 l-10 9 H50.0 Z" class="ink thin" style="fill:#dbe8f3"/>
+    <path d="M354.0 132 l-22 -20 H466.0 L486.0 132 Z" class="ink thin" style="fill:#dbe8f3"/><rect x="354.0" y="132" width="132" height="84" rx="2" class="ink thin" style="fill:#cbdcea;"/>
+    <path d="M332 204 V152 Q332 144 340 144 H500 Q508 144 508 152 V204 Z" class="ink thin" style="stroke:#2c6ba6;stroke-width:2;stroke-dasharray:7 5"/>
+    <path d="M54.0 230 v12 M230.0 230 v12 M54.0 236 H230.0" class="ink thin" style="stroke:#1f4f7d;stroke-width:2"/>
+    <path d="M354.0 230 v12 M486.0 230 v12 M354.0 236 H486.0" class="ink thin" style="stroke:#7a4a00;stroke-width:2"/>
+    <path d="M82 66 L126 60" class="ink thin" style="stroke:#5e6a73;stroke-width:2"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="142" y="37" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">kitchen's slip</text>
+  <text x="420" y="37" text-anchor="middle" class="hand" style="font-size:17px;fill:#5e6a73">packing slip</text>
+  <text x="104" y="71" text-anchor="middle" class="hand" style="font-size:21px;fill:#5e6a73">6 in</text>
+  <text x="176" y="72" text-anchor="middle" class="hand" style="font-size:25px;fill:#1f4f7d;font-weight:600">8 in</text>
+  <text x="420" y="72" text-anchor="middle" class="hand" style="font-size:25px;fill:#7a4a00;font-weight:600">6 in</text>
+  <text x="142" y="264" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">8-inch cake</text>
+  <text x="420" y="264" text-anchor="middle" class="hand" style="font-size:18px;fill:#7a4a00;font-weight:600">6-inch box</text>
+</svg>
