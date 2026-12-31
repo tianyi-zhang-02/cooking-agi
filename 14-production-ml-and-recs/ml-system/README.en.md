@@ -4,7 +4,13 @@
 
 > Original teaching design, checked 2026-10-11. The product, data, and budgets are hypothetical, not a company's architecture or production measurements.
 
-“I work on the model” can mean the objective, retrieval embeddings, online ranking, or serving performance. Different teams may own each. Understanding the whole system does not mean building everything yourself; it means knowing where your inputs come from and who consumes your outputs.
+You order a 6-inch cake for your kid's birthday. Then more people say they're coming, so you call and change it to 8 inches. At the bakery, the cake is 8 inches and looks great. The box isn't a mix-up either: the packing slip says 6 inches. **But the cake won't go in. Whose mistake is it?**
+
+![On the left, the kitchen's slip has 6 inches crossed out and 8 inches written in, above an 8-inch cake. On the right, the packing slip still says 6 inches, above a 6-inch box; a dashed outline of the 8-inch cake sticks out on both sides](../assets/scene-cake-box.en.svg)
+
+Not the baker's, and not the packer's. When the size changed, nobody told the packing table. **Everyone did their own part right, and it still came out wrong.**
+
+ML systems often go wrong in the same place. “I work on the model” can mean the objective, retrieval embeddings, online ranking, or serving performance. Different teams may own each. Understanding the whole system does not mean building everything yourself; it means knowing where your inputs come from and who consumes your outputs.
 
 We follow a **document search product**. A user submits a question and optionally a screenshot. The system returns accessible sources and, when useful, a cited summary. If search results satisfy the need, stop there. An LLM is not required to complete the diagram.
 
@@ -69,6 +75,10 @@ This is **one possible division of work**, not a universal organization chart. A
 | Release, reliability, security | Service owner, SRE, security | Rollout controls, alerts, runbooks, authorization | Relevant data and model owners |
 
 If the model team changes embeddings from 768 to 1024 dimensions, “the new model is better” is not a sufficient handoff. Indexes need rebuilding, requests need version identification, rollback needs the old index, and evaluation needs migration coverage. **Interfaces and acceptance are shared work, not a one-way transfer of a weights file.**
+
+> 768 dimensions is the 6-inch cake, 1024 is the 8-inch one, and the old index is the 6-inch box.
+>
+> A cake that won't fit is obvious on the spot, and mismatched dimensions usually raise an error right away too. The harder case is a new model version with the same dimension: new query vectors still get scores against the old index, but those scores no longer mean anything reliable.
 
 ## Six questions for a module handoff {#handoff}
 
