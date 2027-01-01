@@ -34,6 +34,17 @@
     return 'deeper';
   }
 
+  // On Back or a reload the browser returns the reader to their place, more than once while the page loads. That
+  // is not a move to watch: with the site's smooth scrolling (style.css) a slow page would glide there, from the
+  // top or from near by. So nothing glides until the reader's first click; a jump inside the page starts with one.
+  try {
+    if (performance.getEntriesByType('navigation')[0].type !== 'navigate') {
+      const root = document.documentElement;
+      root.style.scrollBehavior = 'auto';
+      addEventListener('click', () => { root.style.scrollBehavior = ''; }, {capture: true, once: true});
+    }
+  } catch (error) {}
+
   addEventListener('pageswap', event => {
     unname();
     const transition = event.viewTransition;

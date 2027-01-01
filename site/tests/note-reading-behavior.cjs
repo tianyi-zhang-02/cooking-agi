@@ -20,7 +20,7 @@ assert.equal(furthestOf(order, 'summary', 'intro'), 'summary');
 assert.equal(furthestOf(order, 'middle', undefined), 'middle');
 assert.equal(furthestOf(order, 'middle', 'removed-section'), 'middle');
 
-function mount(saved, blocked = false, library = null) {
+function mount(saved, blocked = false, library = null, left = null) {
   const events = {}, documentEvents = {}, timers = new Map(), writes = [];
   let value = JSON.stringify(saved), nextTimer = 0;
   const resume = {hidden: true, listeners: {}, removeAttribute(name) { delete this[name]; },
@@ -37,7 +37,9 @@ function mount(saved, blocked = false, library = null) {
   const storage = {getItem: () => { if (blocked) throw Error('blocked'); return value; },
     setItem: (key, data) => { if (blocked) throw Error('blocked'); value = data; writes.push(JSON.parse(data)); }};
   vm.runInNewContext(source, {document, window:{addEventListener:(name, callback) => { events[name] = callback; },
-    ...(library ? {PreparationProgress: {library}} : {})},
+    ...(library ? {PreparationProgress: {library}} : {}),
+    ...(left ? {performance: {getEntriesByType: () => [{type: left.navigation}]}} : {})},
+    sessionStorage: {getItem: () => left && left.anchor, setItem: (key, data) => { if (left) left.anchor = data; }},
     localStorage:storage, setTimeout: callback => { const id = ++nextTimer; timers.set(id, callback); return id; },
     clearTimeout: id => timers.delete(id)});
   function scroll() { events.scroll(); Array.from(timers.values()).forEach(callback => callback()); timers.clear(); }
@@ -112,4 +114,19 @@ shared.headings[0].top = 120;
 shared.scroll();
 assert.deepEqual(remembered, [['note-0123456789abcdef', 'zh', 'intro', 'attention-matrix']]);
 assert.equal(shared.writes.length, 0);
+// Back keeps the line as the reader left it, also when the page they come from reports its own place (storage)
+const back = mount([entry], false, null, {navigation: 'back_forward', anchor: ''});
+assert.equal(back.resume.hidden, true);
+back.events.storage({key: 'cooking-agi:positions:v1'});
+assert.equal(back.resume.hidden, true);
+const elsewhere = {navigation: 'back_forward', anchor: 'intro'};
+const backWithLine = mount([entry], false, null, elsewhere);
+assert.equal(backWithLine.resume.href, '#intro');
+backWithLine.events.pagehide();
+assert.equal(elsewhere.anchor, 'intro');
+backWithLine.events['notes:reading-cleared']();   // the reader's own change still counts
+assert.equal(backWithLine.resume.href, '#attention-matrix');
+// with nothing known about the last visit, and on any other way in, the saved place shows
+assert.equal(mount([entry], false, null, {navigation: 'back_forward', anchor: null}).resume.hidden, false);
+assert.equal(mount([entry], false, null, {navigation: 'reload', anchor: ''}).resume.hidden, false);
 console.log('Reading positions: persistence, explicit resume, language isolation, clearing, safe fallback, furthest section OK');

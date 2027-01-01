@@ -51,6 +51,18 @@
   var timer = null;
   var moved = false;
   var lastAnchor = null;
+  var shown = "";
+  var headKey = "cooking-agi:note-resume:" + window.location?.pathname;
+
+  // Back puts the reader at the offset they left, in the page as it was then. On a phone this line, and how much
+  // was read (library.js), take rows of their own above the text, so a head that says more than it did moves the
+  // text away from that offset. On Back both stay as the reader left them, as in a page the browser kept, also
+  // when the page they come back from saves its own place as it closes (a storage event here).
+  function leftWith() {
+    try {
+      return window.performance.getEntriesByType("navigation")[0].type === "back_forward" ? sessionStorage.getItem(headKey) : null;
+    } catch (error) { return null; }
+  }
 
   function load() {
     if (library && identifier) {
@@ -60,9 +72,11 @@
     catch (error) { return []; }
   }
 
-  function showResume() {
-    var saved = load().find(function (entry) { return entry.note === note && entry.lang === lang; });
+  function showResume(left) {
+    var saved = typeof left === "string" ? {anchor: left} :
+      load().find(function (entry) { return entry.note === note && entry.lang === lang; });
     var heading = saved && headings.find(function (item) { return item.id === saved.anchor; });
+    shown = heading ? heading.id : "";
     resume.hidden = !heading;
     if (!heading) {
       resume.removeAttribute("href");
@@ -93,14 +107,18 @@
     } catch (error) {}
   }
 
-  showResume();
-  resume.addEventListener("click", function () { resume.hidden = true; });
+  var left = leftWith();
+  showResume(left);
+  resume.addEventListener("click", function () { resume.hidden = true; shown = ""; });
   window.addEventListener("scroll", function () {
     moved = true;
     clearTimeout(timer);
     timer = setTimeout(remember, 250);
   }, {passive: true});
-  window.addEventListener("pagehide", remember);
+  window.addEventListener("pagehide", function () {
+    remember();
+    try { sessionStorage.setItem(headKey, shown); } catch (error) {}
+  });
   document.addEventListener("visibilitychange", function () { if (document.hidden) remember(); });
   window.addEventListener("notes:reading-cleared", function () {
     clearTimeout(timer);
@@ -113,7 +131,7 @@
       clearTimeout(timer);
       moved = false;
       lastAnchor = null;
-      showResume();
+      showResume(left);
     }
   });
 })();
