@@ -94,6 +94,71 @@
     return;
   }
 
+  function inlineExample(id) {
+    var marker = document.getElementById(id);
+    return marker && marker.matches(".article-body p > span[data-language-landmark]") ? marker : null;
+  }
+
+  // The switch keeps the reader's place in the example in this page's history entry, for Back. The
+  // example may have begun above the screen. A reader who scrolls on because the other page never
+  // opened (a stopped or failed load) has a newer place, so the saved one goes.
+  var watching = null;
+  function rememberExample(link) {
+    var marker = inlineExample(link.hash.slice(1));
+    if (!marker || !marker.getClientRects().length) return;
+    var top = marker.getBoundingClientRect().top;
+    if (top >= window.innerHeight) return;
+    var position = {id: marker.id, top: top, hash: window.location.hash};
+    try {
+      window.history.replaceState({...window.history.state, languageReturn: position}, "");
+    } catch (error) { return; }
+    if (watching) watching.abort();
+    var listeners = watching = new AbortController();
+    window.addEventListener("scroll", function () {
+      if (Math.abs(marker.getBoundingClientRect().top - top) <= 1) return;
+      listeners.abort();
+      takeExample();
+    }, {signal: listeners.signal, passive: true});
+  }
+
+  function takeExample() {
+    var state = window.history.state;
+    if (!state || !state.languageReturn) return null;
+    var {languageReturn: position, ...rest} = state;
+    try {
+      window.history.replaceState(Object.keys(rest).length ? rest : null, "");
+    } catch (error) {}
+    return position;
+  }
+
+  function restoreExample(event) {
+    if (watching) watching.abort();
+    var position = takeExample();
+    if (!position || event.persisted || navigation !== "back_forward" || position.hash !== window.location.hash ||
+        !Number.isFinite(position.top) || position.top >= window.innerHeight) return;
+    var marker = inlineExample(position.id);
+    if (!marker) return;
+
+    var listeners = new AbortController();
+    function align() {
+      if (listeners.signal.aborted || !marker.getClientRects().length) return;
+      var delta = marker.getBoundingClientRect().top - position.top;
+      if (Math.abs(delta) > 1) window.scrollBy({top: delta, behavior: "instant"});
+    }
+    var changes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
+    function stop() {
+      if (changes) changes.disconnect();
+      listeners.abort();
+    }
+    ["pointerdown", "wheel", "keydown", "touchstart", "hashchange", "pagehide"].forEach(function (type) {
+      window.addEventListener(type, stop, {signal: listeners.signal, passive: true});
+    });
+    if (changes) changes.observe(marker.closest("article") || marker.closest(".article-body"));
+    window.addEventListener("scroll", align, {signal: listeners.signal, passive: true});   // the browser's own late restoring
+    requestAnimationFrame(align);
+    setTimeout(stop, 1800);
+  }
+
   // A click on a link into the other language (the switch in the top bar, the line on the home
   // cover, the logo) remembers that language: plain addresses open in it from then on.
   function ready() {
@@ -101,6 +166,7 @@
     if (languageSwitch) languageSwitch.href = carryQuery(languageSwitch.href, window.location.href);
     var switcher = document.querySelector(".topbar [data-shared-anchors]");
     if (switcher) {
+      window.addEventListener("pageshow", restoreExample);
       var shared = new Set(switcher.dataset.sharedAnchors.split(" "));
       var original = switcher.href;
       var assigned = original;
@@ -150,6 +216,7 @@
       if (!link || event.defaultPrevented || event.button !== 0 ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       var language = linkLanguage(link.href, link.dataset.languageSwitch, base.href);
+      if (language && link === switcher && link.hash) rememberExample(link);
       if (language) save(keys.choice, language);
     });
   }

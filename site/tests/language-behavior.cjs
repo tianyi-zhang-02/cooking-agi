@@ -122,6 +122,8 @@ function simulate(options = {}) {
   const window = {
     location: {href, hash: new URL(href).hash, replace: value => { redirected = value; }},
     performance: {getEntriesByType: () => options.navigation ? [{type: options.navigation}] : []},
+    history: options.history,
+    addEventListener: (type, handler) => { handlers[type] = handler; },
     innerHeight: 640,
     localStorage: storage(local, options.blockLocal),
     sessionStorage: storage(session, options.blockSession)
@@ -184,6 +186,15 @@ const taps = {};
 const switcher = {href: base + 'note.zh.html', dataset: {sharedAnchors: 'weather-pack'},
   closest: () => ({getBoundingClientRect: () => ({bottom: 60})}),
   addEventListener: (type, listener) => { taps[type] = listener; }};
+for (const [navigation, persisted] of [['navigate', true], ['reload', false], ['back_forward', false]]) {
+  const history = {
+    state: {exercise: 4, languageReturn: {id: 'weather-pack', hash: '', top: 100}},
+    replaceState(state) { this.state = state; }
+  };
+  const visit = simulate({href: note, switcher, history, navigation});
+  visit.handlers.pageshow({persisted});
+  assert.deepEqual({...history.state}, {exercise: 4});
+}
 const section = {id: 'weather-pack', tagName: 'SPAN', getClientRects: () => [{}], hasAttribute: () => false,
   getBoundingClientRect: () => ({top: 96})};
 const following = {...section, tagName: 'H2', id: 'translated-heading',
