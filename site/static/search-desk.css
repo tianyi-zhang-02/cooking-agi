@@ -192,6 +192,11 @@ dialog.study {
 .study .result-label span{color:var(--subtle);font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .study .result-label mark{color:inherit;background:var(--underline);padding:0}
 .study .suggest{color:var(--blue-ink);padding:12px;background:color-mix(in srgb,var(--blue-bg) 46%,transparent);margin-bottom:10px}
+.study .known{display:grid;gap:3px;width:100%;margin-bottom:10px;padding:13px 15px;border-radius:10px;color:var(--ink2);background:color-mix(in srgb,var(--blue-bg) 46%,transparent);overflow-wrap:anywhere}
+.study .known strong{color:var(--panel-ink);font-size:15px;font-weight:600;line-height:1.6}
+.study .known span{font-size:13px;line-height:1.55}
+.study .known span:last-child{margin-top:3px;color:var(--blue-ink);font-weight:510}
+.study .known:hover{background:var(--blue-bg)}
 .study .scope-link,.study .subhit,.study .more,.study .retry,.study .resume,.study .suggestion,.study .ancestor{min-height:40px;font-size:13px;font-weight:510;color:var(--blue-ink);max-width:100%;text-wrap:pretty}
 .study .subhit{display:flex;padding-left:30px}
 .study .ancestor{color:var(--subtle);margin-bottom:8px;min-height:30px;width:100%}
