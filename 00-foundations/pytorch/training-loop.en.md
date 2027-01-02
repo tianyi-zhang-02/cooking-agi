@@ -4,7 +4,13 @@
 
 > Reading time: about 18 minutes · Prerequisites: autograd and cross-entropy · Last reviewed: 2026-10
 
-A `Linear` layer producing two scores is not yet a trained classifier. A falling loss does not show that it handles unseen data. Beyond forward and backward, a training loop must handle data splits, parameter registration, metric aggregation, and what gets restored after an interruption.
+A new pizza place has a sign on the door: “Average wait: 5 min.” Here's how the owner got there. At lunch, 16 people came in, the slices were ready, and each of them waited 1 minute. Just before closing, 1 more person came in and waited 9 minutes for a fresh pie. (1 + 9) ÷ 2 = 5, and there's nothing wrong with the arithmetic. **But 16 of the 17 people waited only 1 minute. Is the sign right?**
+
+![On the left, the shop's notebook: lunch, 16 people, drawn as 16 plates of pizza, 1 min each; closing, 1 person, drawn as one plate, 9 min; underneath, (1 + 9) ÷ 2 = 5. On the right, the sign on the door: “Average wait, 5 min”](../assets/scene-wait-sign.en.svg)
+
+The trouble isn't the adding or the dividing. It's what you divide by. Five minutes is the average of two times of day, not of 17 people. Count people instead: 16 × 1 + 1 × 9 = 25 minutes of waiting in all, and over 17 people that's less than a minute and a half. **Getting a number out doesn't mean it's the number you were asking for.**
+
+A training loop can do the same: it runs from start to finish without a single error, and the number it prints answers some other question. A `Linear` layer producing two scores is not yet a trained classifier. A falling loss does not show that it handles unseen data. Beyond forward and backward, a training loop must handle data splits, parameter registration, metric aggregation, and what gets restored after an interruption.
 
 We will follow those steps in a tiny binary-classification experiment. It uses synthetic data and downloads nothing; numerical checks use CPU / PyTorch 2.8.0. This is a test of training logic, **not a model-quality or performance benchmark**.
 
@@ -146,6 +152,10 @@ $$
 $$
 
 The training code’s `loss * count` reconstructs each batch’s loss total before dividing by the total sample count. Evaluation directly accumulates losses with `reduction="sum"`.
+
+> Each person is a sample, lunch and closing are two batches, and the minutes waited are the loss. The 5 on the sign is what you get by averaging the two batch averages again.
+>
+> A pizza place only has to count heads. In training, the thing to divide by isn't always a head count: some labels are ignored, some samples carry weights, and language models count tokens.
 
 That conversion relies on this example’s conditions: no class weights, no ignored labels, and one loss per sample. With `ignore_index`, class weights, or variable-length token masks, the denominator may be a valid-token count or weight sum rather than `labels.numel()`. Nor should evaluation use `drop_last=True` merely to make batches tidy.
 
