@@ -117,6 +117,15 @@
   const base = new URL((scope.SITE && scope.SITE.prefix) || './', location.href);
   let headings = null, headingsLoading = null, otherHeadings = null, otherLoading = null;
 
+  // On Back a note's head says how much was read as it did when the reader left, so the text under it stays at
+  // the offset the browser returns them to (static/note-reading.js does the same for the line beside it). The page
+  // they come back from saves its own place as it closes; that news (storage) arrives here and must not count.
+  const headKey = 'cooking-agi:note-read:' + location.pathname;
+  let headRead = null, headLeft;
+  try {
+    if (performance.getEntriesByType('navigation')[0].type === 'back_forward') headLeft = JSON.parse(sessionStorage.getItem(headKey)) || undefined;
+  } catch {}
+
   function records() {
     try { return (progress && progress.getState && progress.getState()?.workspace?.records) || {}; } catch (error) { return {}; }
   }
@@ -279,8 +288,7 @@
     const tools = doc.querySelector('.note-tools[data-progress-id]');
     const readState_ = doc.querySelector('[data-read-state]');
     if (tools && readState_) {
-      const id = tools.dataset.progressId;
-      const p = pOf(id);
+      const p = headRead = headLeft ? headLeft.read : pOf(tools.dataset.progressId);
       readState_.hidden = p === null;
       if (p !== null) {
         readState_.replaceChildren();
@@ -806,8 +814,12 @@
   render();
   loadHeadings().then(render);
   scope.addEventListener('pageshow', event => { if (event.persisted && doc.getElementById('shelf-resume')) render(); });
+  scope.addEventListener('pagehide', () => {
+    if (!doc.querySelector('.note-tools[data-progress-id]')) return;
+    try { sessionStorage.setItem(headKey, JSON.stringify({read: headRead})); } catch {}
+  });
   scope.addEventListener('notes:prep-storage', render);
-  scope.addEventListener('notes:prep-restored', render);
+  scope.addEventListener('notes:prep-restored', () => { headLeft = undefined; render(); });
   scope.addEventListener('notes:bookmark-action', () => setTimeout(render, 0));
   scope.addEventListener('storage', render);
 }(typeof window !== 'undefined' ? window : globalThis));
