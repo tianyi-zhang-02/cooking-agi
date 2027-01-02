@@ -1,9 +1,89 @@
 // A note's path (site/note_path.py, static/note-path.js): the steps in the head, the slim bar and the rail follow the
 // reader; the answer opens behind its button; the optional sections stay folded until a link, a landing address or
-// the reader opens one; nothing scrolls sideways on a phone.
+// the reader opens one; nothing scrolls sideways on a phone. Where the rail has no room, the bar opens its contents.
 const assert = require('node:assert/strict');
 const {chromium, devices} = require('playwright');
 const base = process.argv[2].replace(/\/?$/, '/');
+
+// the contents under the bar: the rail's list with the reader's place marked, one tap from anywhere in the note
+async function contents(browser, lang, width, theme) {
+  const tag = `contents ${lang} ${width}px ${theme}`;
+  const context = await browser.newContext({...(width < 700 ? devices['Pixel 7'] : {}), viewport: {width, height: 780}, reducedMotion: 'reduce'});
+  await context.addInitScript(value => localStorage.setItem('theme', value), theme);
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const scrolled = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(scrollY)))));
+  try {
+    await page.goto(new URL('00-foundations/core/multi-head-attention' + (lang === 'en' ? '.html' : '.zh.html'), base).href);
+    const opener = page.locator('.path-bar-open');
+    const list = page.locator('.path-contents');
+    assert.equal(await opener.isVisible(), false, tag + ' nothing to open before the bar shows');
+    await page.evaluate(() => scrollTo({top: document.querySelector('.path-badge[data-path-step="3"]').getBoundingClientRect().top + scrollY - 80, behavior: 'instant'}));
+    await page.waitForFunction(() => document.querySelector('.path-bar').classList.contains('is-on'));
+    if (width >= 1280) {
+      assert.equal(await opener.isVisible(), false, tag + ' the rail is there');
+      return;
+    }
+    await opener.waitFor();
+    const box = await opener.boundingBox();
+    assert.ok(box.height >= 44 && box.width > width * .5, `${tag}: the bar is ${box.width} by ${box.height}`);
+    assert.ok(await page.locator('.path-bar-title').isVisible(), tag + ' the bar names the step');
+
+    // opens with the third step marked, lists what the rail lists, and covers the text
+    const at = await scrolled();
+    await opener.click();
+    assert.equal(await opener.getAttribute('aria-expanded'), 'true', tag);
+    const links = await list.locator('li a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+    assert.deepEqual(links, await page.locator('.rail .toc a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))), tag);
+    assert.equal(await list.locator('li.toc-step').count(), 6, tag);
+    assert.equal(await list.locator('[aria-current] i').textContent(), '3', tag);
+    for (const link of await list.locator('a').all()) assert.ok((await link.boundingBox()).height >= 44, tag + ' rows big enough to tap');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tag + ' scrolls sideways');
+    const bounds = await list.boundingBox();
+    assert.ok(bounds.y + bounds.height < 780 && Math.abs(bounds.y - box.y - box.height) <= 2, tag + ' hangs under the bar, inside the screen');
+    if (process.env.SCREENSHOT_DIR) await page.screenshot({path: `${process.env.SCREENSHOT_DIR}/contents-${lang}-${width}-${theme}.png`});
+
+    // Esc, a tap beside it and the button itself close it; the page has not moved
+    await page.keyboard.press('Escape');
+    assert.equal(await list.isVisible(), false, tag);
+    assert.ok(await opener.evaluate(node => node === document.activeElement), tag + ' focus returns to the bar');
+    await opener.click();
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height + 40);
+    assert.equal(await list.isVisible(), false, tag);
+    await opener.press('Enter');
+    await opener.press('Enter');
+    assert.equal(await list.isVisible(), false, tag);
+    assert.equal(await scrolled(), at, tag + ' the page stays where it was');
+
+    // a step, then an optional section, which opens; each lands under the bar, and Back returns
+    const landed = async id => {
+      await page.waitForFunction(target => {
+        const top = document.getElementById(target).getBoundingClientRect().top;
+        return top >= document.querySelector('.path-bar').getBoundingClientRect().bottom - 1 && top < innerHeight / 2;
+      }, id);
+      assert.equal(await list.isVisible(), false, tag);
+    };
+    const fifth = (await page.locator('.rail .toc li[data-path-stop="5"] a').getAttribute('href')).slice(1);
+    await opener.click();
+    await list.locator('li[data-path-stop="5"] a').click();
+    await landed(fifth);
+    await opener.click();
+    assert.equal(await list.locator('[aria-current] i').textContent(), '5', tag);
+    await list.locator('a[href="#compare-heads"]').click();
+    await landed('compare-heads');
+    assert.ok(await page.evaluate(() => document.getElementById('compare-heads').closest('details').open), tag);
+    await page.goBack();
+    await landed(fifth);
+
+    // and the top, where the bar goes away
+    await opener.click();
+    await list.locator('.path-contents-top').click();
+    await page.waitForFunction(() => scrollY < 200 && !document.querySelector('.path-bar').classList.contains('is-on'));
+    assert.deepEqual(errors, [], tag);
+  } finally { await context.close(); }
+}
 
 async function check(browser, lang, mobile) {
   const suffix = lang === 'en' ? '.html' : '.zh.html';
@@ -105,6 +185,8 @@ async function check(browser, lang, mobile) {
     await check(browser, 'en', false);
     await check(browser, 'zh', false);
     await check(browser, 'en', true);
+    await Promise.all([['zh', 320, 'light'], ['en', 390, 'dark'], ['zh', 820, 'light'], ['en', 1180, 'light'], ['en', 1280, 'light']]
+      .map(([lang, width, theme]) => contents(browser, lang, width, theme)));
   } finally {
     await browser.close();
   }

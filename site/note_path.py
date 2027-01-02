@@ -25,12 +25,12 @@ TEXT = {
                optional="Optional · {m} min", more="+{n} optional", label="Optional", done="Main path done",
                fork_b="Main path done.", fork="The rest is optional. Open what you need.",
                result="Result", turn="Your turn", show="Show the answer", road="This note’s path",
-               stop="Step {i}: {title}", rest="Optional sections"),
+               stop="Step {i}: {title}", rest="Optional sections", contents="On this page", top="Back to the top"),
     "zh": dict(step="第 {i} / {n} 步", of="第 {i} / {n} 步", min="{m} 分钟", main="主线约 {m} 分钟",
                optional="选读 · {m} 分钟", more="+{n} 节选读", label="选读", done="主线读完了",
                fork_b="主线读完了。", fork="下面是选读，按需要打开。",
                result="结果", turn="你来试试", show="看答案", road="这篇的路线",
-               stop="第 {i} 步：{title}", rest="选读小节"),
+               stop="第 {i} 步：{title}", rest="选读小节", contents="本页目录", top="回到开头"),
 }
 
 # blocks whose insides are not the note's own sections: an h2 or h3 inside one of them is left alone
@@ -253,15 +253,21 @@ def road_html(path: dict, lang: str) -> str:
             f'<ol class="path-road-stops">{stops}{rest}</ol></nav>')
 
 
-def bar_html(path: dict, name: str) -> str:
-    """The slim bar that keeps the path in view once the head has scrolled away (note-path.js)."""
+def bar_html(path: dict, name: str, lang: str) -> str:
+    """The slim bar that keeps the path in view once the head has scrolled away (note-path.js). On a screen without
+    the rail, the whole bar is a button that opens the rail's contents under it."""
     if not path:
         return ""
+    t = TEXT[lang]
     stops = "".join(f'<li data-path-stop="{i}"><i></i></li>' for i in range(1, len(path["steps"]) + 1))
     rest = '<li class="path-stop-rest"><i></i></li>' if path["fork"] else ""
-    return (f'<div class="path-bar" data-path-bar aria-hidden="true"><div class="path-bar-in">'
-            f'<b class="path-bar-name">{html.escape(name)}</b><ol class="path-bar-stops">{stops}{rest}</ol>'
-            f'<span class="path-bar-step" data-path-label></span><span class="path-bar-title" data-path-name></span></div></div>')
+    return (f'<div class="path-bar" data-path-bar><div class="path-bar-in">'
+            f'<b class="path-bar-name" aria-hidden="true">{html.escape(name)}</b><ol class="path-bar-stops" aria-hidden="true">{stops}{rest}</ol>'
+            f'<span class="path-bar-step" data-path-label aria-hidden="true"></span><span class="path-bar-title" data-path-name aria-hidden="true"></span>'
+            f'<button type="button" class="path-bar-open" data-path-open aria-expanded="false" aria-controls="path-contents" aria-label="{t["contents"]}">'
+            f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>'
+            f'<nav class="path-contents" id="path-contents" aria-label="{t["contents"]}" data-path-contents hidden>'
+            f'<a class="path-contents-top" href="#content">{t["top"]}</a></nav><div class="path-cover" data-path-cover hidden></div></div>')
 
 
 def toc_marks(path: dict, lang: str) -> dict:
