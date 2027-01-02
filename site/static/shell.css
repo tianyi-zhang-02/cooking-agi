@@ -24,7 +24,7 @@
 }
 :root:root body { background: var(--paper); }
 :root:root .reading-progress { display: none; }
-:root:has(.page-reading :is(h2, h3):target) { scroll-behavior: auto; }
+:root:has(.page-reading :is(h2, h3, p > span[data-language-landmark]):target) { scroll-behavior: auto; }
 
 /* ---------------------------------------------------------------- top bar */
 :root:root .topbar {

@@ -94,6 +94,53 @@
     return;
   }
 
+  function inlineExample(id) {
+    var marker = document.getElementById(id);
+    return marker && marker.matches(".article-body p > span[data-language-landmark]") ? marker : null;
+  }
+
+  function rememberExample(link) {
+    var marker = inlineExample(link.hash.slice(1));
+    if (!marker || !marker.getClientRects().length) return;
+    var top = marker.getBoundingClientRect().top;
+    if (top < 0 || top >= window.innerHeight) return;
+    var position = {id: marker.id, top: top, hash: window.location.hash};
+    try {
+      window.history.replaceState({...window.history.state, languageReturn: position}, "");
+    } catch (error) {}
+  }
+
+  function restoreExample(event) {
+    var state = window.history.state;
+    if (!state || !state.languageReturn) return;
+    var {languageReturn: position, ...rest} = state;
+    try {
+      window.history.replaceState(Object.keys(rest).length ? rest : null, "");
+    } catch (error) {}
+    if (event.persisted || navigation !== "back_forward" || position.hash !== window.location.hash ||
+        !Number.isFinite(position.top) || position.top < 0 || position.top >= window.innerHeight) return;
+    var marker = inlineExample(position.id);
+    if (!marker) return;
+
+    var listeners = new AbortController();
+    function align() {
+      if (listeners.signal.aborted || !marker.getClientRects().length) return;
+      var delta = marker.getBoundingClientRect().top - position.top;
+      if (Math.abs(delta) > 1) window.scrollBy({top: delta, behavior: "instant"});
+    }
+    var changes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
+    function stop() {
+      if (changes) changes.disconnect();
+      listeners.abort();
+    }
+    ["pointerdown", "wheel", "keydown", "touchstart", "hashchange", "pagehide"].forEach(function (type) {
+      window.addEventListener(type, stop, {signal: listeners.signal, passive: true});
+    });
+    if (changes) changes.observe(marker.closest("article") || marker.closest(".article-body"));
+    requestAnimationFrame(align);
+    setTimeout(stop, 1800);
+  }
+
   // A click on a link into the other language (the switch in the top bar, the line on the home
   // cover, the logo) remembers that language: plain addresses open in it from then on.
   function ready() {
@@ -101,6 +148,7 @@
     if (languageSwitch) languageSwitch.href = carryQuery(languageSwitch.href, window.location.href);
     var switcher = document.querySelector(".topbar [data-shared-anchors]");
     if (switcher) {
+      window.addEventListener("pageshow", restoreExample);
       var shared = new Set(switcher.dataset.sharedAnchors.split(" "));
       var original = switcher.href;
       var assigned = original;
@@ -150,6 +198,7 @@
       if (!link || event.defaultPrevented || event.button !== 0 ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       var language = linkLanguage(link.href, link.dataset.languageSwitch, base.href);
+      if (language && link === switcher && link.hash) rememberExample(link);
       if (language) save(keys.choice, language);
     });
   }
