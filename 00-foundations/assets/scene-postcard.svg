@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 250" width="560" height="250" role="img" aria-labelledby="t d">
+  <title id="t">明信片已经写好，可以整张看；译文写到“这里的”，下一个词还空着</title>
+  <desc id="d">左边是一张写好的英文明信片：The spring here is lovely. I soak in it every night. I love you. 其中 spring 和 soak 底下画了线。右边是译文纸，刚写到“这里的”，后面一格是问号，旁边猜着：春天？温泉？下面几行还空着。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The card can be read in any order; the translation only has what is already on the sheet. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+    .card { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="16" y="44" width="290" height="196" rx="4" class="ink thin" style="fill:#d9c7a3;"/>
+    <rect x="12" y="38" width="290" height="196" rx="4" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="244" y="50" width="44" height="50" rx="1" class="ink thin" style="fill:#cbdcea;"/>
+    <path d="M250 90 L262 72 L270 82 L276 74 L284 90 Z" style="fill:#a9c3da;stroke:#1f4f7d;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;"/>
+    <ellipse cx="232" cy="76" rx="20" ry="20" style="fill:none;stroke:#8b969e;stroke-width:1.3;"/>
+    <ellipse cx="232" cy="76" rx="14" ry="14" style="fill:none;stroke:#8b969e;stroke-width:1.3;"/>
+    <path d="M30 128 H286" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M30 166 H286" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M30 204 H286" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M66 125 Q84 129 103 124" style="fill:none;stroke:#7a4a00;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M42 163 Q58 167 74 162" style="fill:none;stroke:#7a4a00;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="330" y="46" width="216" height="196" rx="3" class="ink thin" style="fill:#d9c7a3;"/>
+    <rect x="326" y="40" width="216" height="196" rx="3" class="ink thin" style="fill:#fffefb;"/>
+    <path d="M342 118 H528" style="fill:none;stroke:#c3ccd3;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M342 166 H528" style="fill:none;stroke:#c3ccd3;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M342 204 H528" style="fill:none;stroke:#c3ccd3;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="408" y="88" width="30" height="28" rx="3" class="ink thin" style="fill:#f2dcae;"/>
+    <path d="M470 196 L520 132 L530 140 L480 203 L467 207 Z" style="fill:#f2dcae;stroke:#33414b;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M470 196 L480 203" style="fill:none;stroke:#33414b;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M467 207 L472 201" style="fill:none;stroke:#33414b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M338 138 C318 156 286 160 246 155" style="fill:none;stroke:#7a4a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:5 5"/>
+    <path d="M256 149 L244 155 L255 162" style="fill:none;stroke:#7a4a00;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="157" y="24" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">寄来的卡片，写好了</text>
+  <text x="434" y="24" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">你的译文，还没写完</text>
+  <text x="30" y="121" class="card" style="font-size:19px;fill:#2c6ba6">The spring here is lovely.</text>
+  <text x="30" y="159" class="card" style="font-size:19px;fill:#2c6ba6">I soak in it every night.</text>
+  <text x="30" y="197" class="card" style="font-size:19px;fill:#2c6ba6">I love you.</text>
+  <text x="346" y="110" text-anchor="start" class="hand" style="font-size:18px;fill:#33414b">这里的</text>
+  <text x="423" y="109" text-anchor="middle" class="hand" style="font-size:20px;fill:#7a4a00;font-weight:600">?</text>
+  <text x="346" y="150" text-anchor="start" class="hand" style="font-size:17px;fill:#5e6a73">春天？</text>
+  <text x="416" y="150" text-anchor="start" class="hand" style="font-size:17px;fill:#5e6a73">温泉？</text>
+</svg>
