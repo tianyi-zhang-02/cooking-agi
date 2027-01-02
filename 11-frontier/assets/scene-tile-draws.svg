@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 304" width="560" height="304" role="img" aria-labelledby="t d">
+  <title id="t">一副麻将的经过：摸来的牌是牌墙给的，打出去的牌是自己定的</title>
+  <desc id="d">麻将桌上方是一排牌墙。上面一排是摸来的三张：九筒、二条、五万，写着牌墙给的。下面一排是打出去的三张：九筒、五万、西风，写着自己定的。虚线从牌墙到摸来的牌，再到打出去的牌，一张接一张，最后别人胡了。下面一排底下写着：回头能改的，只有这一排。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The upper row is what the world handed over; only the lower row was the player's to choose. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="12" y="12" width="536" height="280" rx="12" class="ink thin" style="fill:#e9eee4;"/>
+    <rect x="28" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="28" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="59.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="59.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="91" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="91" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="122.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="122.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="154" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="154" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="185.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="185.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="217" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="217" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="248.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="248.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="280" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="280" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="311.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="311.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="343" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="343" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="374.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="374.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="406" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="406" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="437.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="437.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="469" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="469" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="500.5" y="24" width="31" height="24" rx="3" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="500.5" y="42" width="31" height="7" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="24" y="176" width="400" height="106" rx="10" class="ink thin" style="fill:#dbe8f3;stroke:#6f8fae;"/>
+    <path d="M182 54 V74" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 4"/>
+    <path d="M182 152 V174 M177 168 L182 175 L187 168" style="fill:none;stroke:#2c6ba6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M212 196 C234 186 226 128 248 114 M240 112 L249 113 L246 122" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M280 54 V74" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 4"/>
+    <path d="M280 152 V174 M275 168 L280 175 L285 168" style="fill:none;stroke:#2c6ba6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M310 196 C332 186 324 128 346 114 M338 112 L347 113 L344 122" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M378 54 V74" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 4"/>
+    <path d="M378 152 V174 M373 168 L378 175 L383 168" style="fill:none;stroke:#2c6ba6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M412 200 C436 196 436 140 452 126 M443 126 L453 125 L451 134" style="fill:none;stroke:#7a4a00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="458" y="82" width="76" height="66" rx="8" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00;"/>
+    <rect x="162" y="86" width="46" height="60" rx="5" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="159" y="82" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <ellipse cx="169" cy="95" rx="5" ry="5" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:2;"/>
+    <ellipse cx="169" cy="95" rx="1.2" ry="1.2" style="fill:#2c6ba6;stroke:#2c6ba6;stroke-width:1;"/>
+    <ellipse cx="169" cy="112" rx="5" ry="5" style="fill:#fffdf8;stroke:#b03a3a;stroke-width:2;"/>
+    <ellipse cx="169" cy="112" rx="1.2" ry="1.2" style="fill:#b03a3a;stroke:#b03a3a;stroke-width:1;"/>
+    <ellipse cx="169" cy="129" rx="5" ry="5" style="fill:#fffdf8;stroke:#7d8b6b;stroke-width:2;"/>
+    <ellipse cx="169" cy="129" rx="1.2" ry="1.2" style="fill:#7d8b6b;stroke:#7d8b6b;stroke-width:1;"/>
+    <ellipse cx="182" cy="95" rx="5" ry="5" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:2;"/>
+    <ellipse cx="182" cy="95" rx="1.2" ry="1.2" style="fill:#2c6ba6;stroke:#2c6ba6;stroke-width:1;"/>
+    <ellipse cx="182" cy="112" rx="5" ry="5" style="fill:#fffdf8;stroke:#b03a3a;stroke-width:2;"/>
+    <ellipse cx="182" cy="112" rx="1.2" ry="1.2" style="fill:#b03a3a;stroke:#b03a3a;stroke-width:1;"/>
+    <ellipse cx="182" cy="129" rx="5" ry="5" style="fill:#fffdf8;stroke:#7d8b6b;stroke-width:2;"/>
+    <ellipse cx="182" cy="129" rx="1.2" ry="1.2" style="fill:#7d8b6b;stroke:#7d8b6b;stroke-width:1;"/>
+    <ellipse cx="195" cy="95" rx="5" ry="5" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:2;"/>
+    <ellipse cx="195" cy="95" rx="1.2" ry="1.2" style="fill:#2c6ba6;stroke:#2c6ba6;stroke-width:1;"/>
+    <ellipse cx="195" cy="112" rx="5" ry="5" style="fill:#fffdf8;stroke:#b03a3a;stroke-width:2;"/>
+    <ellipse cx="195" cy="112" rx="1.2" ry="1.2" style="fill:#b03a3a;stroke:#b03a3a;stroke-width:1;"/>
+    <ellipse cx="195" cy="129" rx="5" ry="5" style="fill:#fffdf8;stroke:#7d8b6b;stroke-width:2;"/>
+    <ellipse cx="195" cy="129" rx="1.2" ry="1.2" style="fill:#7d8b6b;stroke:#7d8b6b;stroke-width:1;"/>
+    <rect x="162" y="188" width="46" height="60" rx="5" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="159" y="184" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <ellipse cx="169" cy="197" rx="5" ry="5" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:2;"/>
+    <ellipse cx="169" cy="197" rx="1.2" ry="1.2" style="fill:#2c6ba6;stroke:#2c6ba6;stroke-width:1;"/>
+    <ellipse cx="169" cy="214" rx="5" ry="5" style="fill:#fffdf8;stroke:#b03a3a;stroke-width:2;"/>
+    <ellipse cx="169" cy="214" rx="1.2" ry="1.2" style="fill:#b03a3a;stroke:#b03a3a;stroke-width:1;"/>
+    <ellipse cx="169" cy="231" rx="5" ry="5" style="fill:#fffdf8;stroke:#7d8b6b;stroke-width:2;"/>
+    <ellipse cx="169" cy="231" rx="1.2" ry="1.2" style="fill:#7d8b6b;stroke:#7d8b6b;stroke-width:1;"/>
+    <ellipse cx="182" cy="197" rx="5" ry="5" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:2;"/>
+    <ellipse cx="182" cy="197" rx="1.2" ry="1.2" style="fill:#2c6ba6;stroke:#2c6ba6;stroke-width:1;"/>
+    <ellipse cx="182" cy="214" rx="5" ry="5" style="fill:#fffdf8;stroke:#b03a3a;stroke-width:2;"/>
+    <ellipse cx="182" cy="214" rx="1.2" ry="1.2" style="fill:#b03a3a;stroke:#b03a3a;stroke-width:1;"/>
+    <ellipse cx="182" cy="231" rx="5" ry="5" style="fill:#fffdf8;stroke:#7d8b6b;stroke-width:2;"/>
+    <ellipse cx="182" cy="231" rx="1.2" ry="1.2" style="fill:#7d8b6b;stroke:#7d8b6b;stroke-width:1;"/>
+    <ellipse cx="195" cy="197" rx="5" ry="5" style="fill:#fffdf8;stroke:#2c6ba6;stroke-width:2;"/>
+    <ellipse cx="195" cy="197" rx="1.2" ry="1.2" style="fill:#2c6ba6;stroke:#2c6ba6;stroke-width:1;"/>
+    <ellipse cx="195" cy="214" rx="5" ry="5" style="fill:#fffdf8;stroke:#b03a3a;stroke-width:2;"/>
+    <ellipse cx="195" cy="214" rx="1.2" ry="1.2" style="fill:#b03a3a;stroke:#b03a3a;stroke-width:1;"/>
+    <ellipse cx="195" cy="231" rx="5" ry="5" style="fill:#fffdf8;stroke:#7d8b6b;stroke-width:2;"/>
+    <ellipse cx="195" cy="231" rx="1.2" ry="1.2" style="fill:#7d8b6b;stroke:#7d8b6b;stroke-width:1;"/>
+    <rect x="260" y="86" width="46" height="60" rx="5" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="257" y="82" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="276" y="90" width="8" height="20" rx="3" class="ink thin" style="fill:#cfd8c0;stroke:#7d8b6b;stroke-width:1.8"/>
+    <path d="M276 100 H284" style="fill:none;stroke:#7d8b6b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="276" y="115" width="8" height="20" rx="3" class="ink thin" style="fill:#cfd8c0;stroke:#7d8b6b;stroke-width:1.8"/>
+    <path d="M276 125 H284" style="fill:none;stroke:#7d8b6b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="260" y="188" width="46" height="60" rx="5" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="257" y="184" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="358" y="86" width="46" height="60" rx="5" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="355" y="82" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="358" y="188" width="46" height="60" rx="5" class="ink thin" style="fill:#cfd8c0;"/>
+    <rect x="355" y="184" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="280" y="210" text-anchor="middle" class="hand" style="font-size:22px;fill:#1f4f7d;font-weight:600">五</text>
+  <text x="280" y="235" text-anchor="middle" class="hand" style="font-size:23px;fill:#b03a3a;font-weight:600">萬</text>
+  <text x="378" y="108" text-anchor="middle" class="hand" style="font-size:22px;fill:#1f4f7d;font-weight:600">五</text>
+  <text x="378" y="133" text-anchor="middle" class="hand" style="font-size:23px;fill:#b03a3a;font-weight:600">萬</text>
+  <text x="378" y="225" text-anchor="middle" class="hand" style="font-size:32px;fill:#33414b;font-weight:600">西</text>
+  <text x="88" y="106" text-anchor="middle" class="hand" style="font-size:18px;fill:#5e6a73">摸来的</text>
+  <text x="88" y="130" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">牌墙给的</text>
+  <text x="88" y="210" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">打出去的</text>
+  <text x="88" y="234" text-anchor="middle" class="hand" style="font-size:16px;fill:#2c6ba6">自己定的</text>
+  <text x="496" y="110" text-anchor="middle" class="hand" style="font-size:19px;fill:#7a4a00">别人</text>
+  <text x="496" y="135" text-anchor="middle" class="hand" style="font-size:19px;fill:#7a4a00;font-weight:600">胡了</text>
+  <text x="224" y="272" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">回头能改的，只有这一排</text>
+</svg>

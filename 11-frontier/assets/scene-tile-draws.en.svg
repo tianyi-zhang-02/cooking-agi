@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 304" width="560" height="304" role="img" aria-labelledby="t d">
+  <title id="t">One hand of gin rummy: the cards you draw come off the deck, the cards you throw out are your choice</title>
+  <desc id="d">A card table with the deck spread along the top. The upper row shows three cards drawn, 9 of clubs, 2 of hearts and 5 of diamonds, labeled off the deck. The lower row shows three cards thrown out, 9 of clubs, 5 of spades and king of diamonds, labeled your choice. Dashed lines run from the deck to each card drawn, to each card thrown out, one after another, until the other side goes gin. Under the lower row: The only row you could have changed.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The upper row is what the world handed over; only the lower row was the player's to choose. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="12" y="12" width="536" height="280" rx="12" class="ink thin" style="fill:#e9eee4;"/>
+    <rect x="28" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="45.6" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="63.2" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="80.8" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="98.4" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="116" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="133.6" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="151.2" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="168.8" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="186.4" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="204" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="221.6" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="239.2" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="256.8" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="274.4" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="292" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="309.6" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="327.2" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="344.8" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="362.4" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="380" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="397.6" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="415.2" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="432.8" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="450.4" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="468" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <rect x="485.6" y="22" width="42" height="30" rx="4" class="ink thin" style="fill:#cbdcea;"/>
+    <path d="M492 28 L520 46 M520 28 L492 46" style="fill:none;stroke:#6f8fae;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="24" y="176" width="400" height="106" rx="10" class="ink thin" style="fill:#dbe8f3;stroke:#6f8fae;"/>
+    <path d="M182 54 V74" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 4"/>
+    <path d="M182 152 V174 M177 168 L182 175 L187 168" style="fill:none;stroke:#2c6ba6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M212 196 C234 186 226 128 248 114 M240 112 L249 113 L246 122" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M280 54 V74" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 4"/>
+    <path d="M280 152 V174 M275 168 L280 175 L285 168" style="fill:none;stroke:#2c6ba6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M310 196 C332 186 324 128 346 114 M338 112 L347 113 L344 122" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M378 54 V74" style="fill:none;stroke:#8b969e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 4"/>
+    <path d="M378 152 V174 M373 168 L378 175 L383 168" style="fill:none;stroke:#2c6ba6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M412 200 C436 196 436 140 452 126 M443 126 L453 125 L451 134" style="fill:none;stroke:#7a4a00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="458" y="82" width="76" height="66" rx="8" class="ink thin" style="fill:#f2dcae;stroke:#7a4a00;"/>
+    <rect x="161" y="85" width="46" height="60" rx="5" class="ink thin" style="fill:#e4e0d6;"/>
+    <rect x="159" y="82" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="161" y="187" width="46" height="60" rx="5" class="ink thin" style="fill:#e4e0d6;"/>
+    <rect x="159" y="184" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="259" y="85" width="46" height="60" rx="5" class="ink thin" style="fill:#e4e0d6;"/>
+    <rect x="257" y="82" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="259" y="187" width="46" height="60" rx="5" class="ink thin" style="fill:#e4e0d6;"/>
+    <rect x="257" y="184" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="357" y="85" width="46" height="60" rx="5" class="ink thin" style="fill:#e4e0d6;"/>
+    <rect x="355" y="82" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+    <rect x="357" y="187" width="46" height="60" rx="5" class="ink thin" style="fill:#e4e0d6;"/>
+    <rect x="355" y="184" width="46" height="60" rx="5" class="ink thin" style="fill:#fffdf8;"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="182" y="109" text-anchor="middle" class="hand" style="font-size:23px;fill:#33414b;font-weight:600">9</text>
+  <path transform="translate(182 125) scale(1.05)" d="M-1.4 3 C-9 8 -13 -3 -4.4 -2.4 C-9 -12 9 -12 4.4 -2.4 C13 -3 9 8 1.4 3 L3.5 10 H-3.5Z" style="fill:#33414b"/>
+  <text x="182" y="211" text-anchor="middle" class="hand" style="font-size:23px;fill:#33414b;font-weight:600">9</text>
+  <path transform="translate(182 227) scale(1.05)" d="M-1.4 3 C-9 8 -13 -3 -4.4 -2.4 C-9 -12 9 -12 4.4 -2.4 C13 -3 9 8 1.4 3 L3.5 10 H-3.5Z" style="fill:#33414b"/>
+  <text x="280" y="109" text-anchor="middle" class="hand" style="font-size:23px;fill:#b03a3a;font-weight:600">2</text>
+  <path transform="translate(280 125) scale(1.05)" d="M0 8 C-14 -2 -7 -11 0 -4 C7 -11 14 -2 0 8Z" style="fill:#b03a3a"/>
+  <text x="280" y="211" text-anchor="middle" class="hand" style="font-size:23px;fill:#33414b;font-weight:600">5</text>
+  <path transform="translate(280 227) scale(1.05)" d="M0 -10 C14 1 7 9 1.4 4 L3.5 10 H-3.5 L-1.4 4 C-7 9 -14 1 0 -10Z" style="fill:#33414b"/>
+  <text x="378" y="109" text-anchor="middle" class="hand" style="font-size:23px;fill:#b03a3a;font-weight:600">5</text>
+  <path transform="translate(378 125) scale(1.05)" d="M0 -10 L7.5 0 L0 10 L-7.5 0Z" style="fill:#b03a3a"/>
+  <text x="378" y="211" text-anchor="middle" class="hand" style="font-size:23px;fill:#b03a3a;font-weight:600">K</text>
+  <path transform="translate(378 227) scale(1.05)" d="M0 -10 L7.5 0 L0 10 L-7.5 0Z" style="fill:#b03a3a"/>
+  <text x="88" y="106" text-anchor="middle" class="hand" style="font-size:18px;fill:#5e6a73">Drawn</text>
+  <text x="88" y="130" text-anchor="middle" class="hand" style="font-size:16px;fill:#5e6a73">off the deck</text>
+  <text x="88" y="210" text-anchor="middle" class="hand" style="font-size:18px;fill:#1f4f7d;font-weight:600">Thrown out</text>
+  <text x="88" y="234" text-anchor="middle" class="hand" style="font-size:16px;fill:#2c6ba6">your choice</text>
+  <text x="496" y="110" text-anchor="middle" class="hand" style="font-size:19px;fill:#7a4a00">They</text>
+  <text x="496" y="135" text-anchor="middle" class="hand" style="font-size:19px;fill:#7a4a00;font-weight:600">go gin</text>
+  <text x="224" y="272" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d">The only row you could have changed</text>
+</svg>
