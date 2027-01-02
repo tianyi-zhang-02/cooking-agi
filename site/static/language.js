@@ -94,6 +94,15 @@
     return;
   }
 
+  if (navigation === "back_forward" && window.history?.state?.languageReturn) {
+    var rootStyle = document.documentElement.style;
+    var previousBehavior = rootStyle.scrollBehavior;
+    rootStyle.scrollBehavior = "auto";
+    window.addEventListener("pageshow", function () {
+      requestAnimationFrame(function () { rootStyle.scrollBehavior = previousBehavior; });
+    }, {once: true});
+  }
+
   function inlineExample(id) {
     var marker = document.getElementById(id);
     return marker && marker.matches(".article-body p > span[data-language-landmark]") ? marker : null;
@@ -154,7 +163,6 @@
       window.addEventListener(type, stop, {signal: listeners.signal, passive: true});
     });
     if (changes) changes.observe(marker.closest("article") || marker.closest(".article-body"));
-    window.addEventListener("scroll", align, {signal: listeners.signal, passive: true});   // the browser's own late restoring
     requestAnimationFrame(align);
     setTimeout(stop, 1800);
   }

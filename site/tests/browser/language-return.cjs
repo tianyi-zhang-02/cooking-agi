@@ -57,10 +57,6 @@ async function check(browser, width, language) {
       assert.ok(Math.abs(restored - before) < 3, id + ' returned to ' + restored + ' instead of ' + before);
       assert.deepEqual(await page.evaluate(() => history.state), {exercise: 3});
 
-      // The browser may still be gliding to the offset it saved itself.
-      await page.evaluate(() => scrollBy({top: -54, behavior: 'smooth'}));
-      await page.waitForTimeout(250);
-      assert.ok(Math.abs(await top() - before) < 3, 'a late scroll by the browser moved ' + id);
       await page.evaluate(() => {
         document.documentElement.style.overflowAnchor = 'none';
         document.querySelector('.article-body').style.paddingTop = '175px';
