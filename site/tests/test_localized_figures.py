@@ -92,7 +92,8 @@ class LocalizedFigureTests(unittest.TestCase):
     def test_article_images_match_the_page_language(self):
         references = 0
         for section in ("00-foundations", "04-search", "05-post-training", "06-systems", "07-evaluation", "10-agents",
-                        "11-frontier", "12-infra", "14-production-ml-and-recs"):
+                        "11-frontier", "12-infra", "14-production-ml-and-recs",
+                        "15-ai-infrastructure-and-distributed-systems"):
             for source in (ROOT / section).rglob("*.md"):
                 for relative in re.findall(r"!\[[^\]]*\]\(([^)\s]+\.svg)\)", source.read_text()):
                     if "://" in relative:
