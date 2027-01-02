@@ -4,9 +4,15 @@
 
 > Reading time: ~12 min · Type: overview · Last reviewed: 2026-10
 
+There's a crust of white scale in the bottom of your kettle. You type “how to get scale” into a search box, and three lines drop down at once: “out of a kettle,” “off a shower head,” “off taps.” **Every one of them finishes your sentence nicely, and the scale is still in the kettle. What's missing?**
+
+![On the left, a search box with “how to get scale” typed in; three lines drop down, ending in “out of a kettle”, “off a shower head” and “off taps”, with the words “Every line fits”. On the right, a kettle cut open to show a crust of white scale on the bottom, with the words “Still there”](assets/scene-kettle-scale.en.svg)
+
+The box knows how a sentence like yours usually goes on. It hasn't told you what to do. What you wanted was something else: add a splash of white vinegar, fill it with water, bring it to a boil, leave it for half an hour, rinse. There are a few ways to teach it to answer like that. Write out a good answer for it to copy. Show it two answers and say which one is better. Or actually clean a kettle that way, and see whether the scale comes off. **Finishing your sentence isn't the same as helping you.**
+
 ## Post-training changes how the model behaves
 
-Pretraining lets a model learn language, knowledge, and general capabilities from large amounts of data. Post-training further teaches it how to complete tasks: follow instructions, produce suitable responses, and adjust its behavior based on feedback.
+A model fresh out of pretraining is a bit like that search box: ask it something, and it may just carry on with another question. Pretraining lets a model learn language, knowledge, and general capabilities from large amounts of data. Post-training further teaches it how to complete tasks: follow instructions, produce suitable responses, and adjust its behavior based on feedback.
 
 Want the RL foundations first? Start with the separate [Deep RL route](deep-rl/README.en.md): MDPs, Bellman, policy gradients, DQN, SAC, and model-based RL. Then return here for their language-model applications.
 
@@ -53,6 +59,10 @@ Use the contents to jump to a specific problem; there is no need to finish every
 - **SFT**: learn instruction following and target behavior from high-quality demonstrations.
 - **Preference Learning**: learn preferences from comparisons between responses.
 - **RL**: adjust the policy according to task outcomes or reward signals.
+
+> Finishing sentences the way the search box does takes only pretraining. Copying a good answer that somebody wrote out is SFT. Being told which of two answers is better is preference learning. Actually cleaning the kettle and seeing whether the scale comes off is RL.
+>
+> A search box mostly suggests things other people have typed. A pretrained model writes its own, one token after another, and sometimes lands on a useful answer anyway. And you can see at a glance whether a kettle is clean. Many tasks have no check that easy.
 
 These methods serve different purposes and are not interchangeable. The choice depends on the available data and what the model needs to learn.
 

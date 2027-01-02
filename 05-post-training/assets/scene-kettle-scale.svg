@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" viewBox="0 0 560 280" width="560" height="280" role="img" aria-labelledby="t d">
+  <title id="t">搜索框把“水壶水垢怎么”接成了三句话，壶底的水垢还在</title>
+  <desc id="d">左边是搜索框，打着“水壶水垢怎么”，下面跳出三行：水壶水垢怎么去除、水壶水垢怎么来的、水壶水垢怎么这么多，底下写着：句句接得上。右边是一把切开来看的热水壶，壶底结着一层白色水垢，写着：水垢还在。</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The box knows how the sentence goes on; the kettle is where you can see whether anything helped. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="18" y="26" width="322" height="42" rx="20" class="ink thin" style="fill:#fffdf8;"/>
+    <ellipse cx="42" cy="46" rx="7" ry="7" style="fill:none;stroke:#33414b;stroke-width:1.8;"/>
+    <path d="M47 51 L53 58" style="fill:none;stroke:#33414b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="18" y="76" width="322" height="138" rx="8" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M34 122 H324" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M34 168 H324" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <ellipse cx="42" cy="98" rx="5" ry="5" style="fill:none;stroke:#a9b2b8;stroke-width:1.4;"/>
+    <path d="M45.5 102 L50 107" style="fill:none;stroke:#a9b2b8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"/>
+    <ellipse cx="42" cy="144" rx="5" ry="5" style="fill:none;stroke:#a9b2b8;stroke-width:1.4;"/>
+    <path d="M45.5 148 L50 153" style="fill:none;stroke:#a9b2b8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"/>
+    <ellipse cx="42" cy="190" rx="5" ry="5" style="fill:none;stroke:#a9b2b8;stroke-width:1.4;"/>
+    <path d="M45.5 194 L50 199" style="fill:none;stroke:#a9b2b8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M392 92 C388 46 506 46 502 92" style="fill:none;stroke:#33414b;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M392 92 C388 46 506 46 502 92" style="fill:none;stroke:#8b969e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M384 112 C360 112 362 138 348 146 L356 158 C378 152 372 142 386 138 Z" style="fill:#dfe5ea;stroke:#33414b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M388 96 H506 C520 132 528 172 528 206 Q528 222 512 222 H384 Q368 222 368 206 C368 172 376 132 388 96 Z" style="fill:#dfe5ea;stroke:#33414b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M394 132 H500 C510 158 516 184 516 204 Q516 210 508 210 H388 Q380 210 380 204 C380 184 386 158 394 132 Z" style="fill:#cbdcea;stroke:#8b969e;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M381 196 L390 189 L400 195 L412 187 L424 194 L436 186 L449 194 L462 187 L474 195 L487 188 L499 195 L515 190 L515 204 Q515 210 508 210 H388 Q381 210 381 204 Z" style="fill:#fffdf8;stroke:#33414b;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;"/>
+    <ellipse cx="396" cy="203" rx="2.2" ry="1.6" style="fill:#d8d2c4;stroke:#b9b2a2;stroke-width:0.7;"/>
+    <ellipse cx="418" cy="200" rx="2.2" ry="1.6" style="fill:#d8d2c4;stroke:#b9b2a2;stroke-width:0.7;"/>
+    <ellipse cx="442" cy="204" rx="2.2" ry="1.6" style="fill:#d8d2c4;stroke:#b9b2a2;stroke-width:0.7;"/>
+    <ellipse cx="468" cy="201" rx="2.2" ry="1.6" style="fill:#d8d2c4;stroke:#b9b2a2;stroke-width:0.7;"/>
+    <ellipse cx="494" cy="204" rx="2.2" ry="1.6" style="fill:#d8d2c4;stroke:#b9b2a2;stroke-width:0.7;"/>
+    <rect x="426" y="84" width="42" height="12" rx="4" class="ink thin" style="fill:#a9b2b8;"/>
+    <rect x="362" y="222" width="172" height="12" rx="4" class="ink thin" style="fill:#a9b2b8;"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="64" y="53" class="hand" style="font-size:17px;fill:#33414b">水壶水垢怎么<tspan dx="2" style="fill:#2c6ba6;font-weight:600">|</tspan></text>
+  <text x="64" y="105" class="hand" style="font-size:17px;fill:#5e6a73">水壶水垢怎么<tspan style="font-weight:600;fill:#2c6ba6">去除</tspan></text>
+  <text x="64" y="151" class="hand" style="font-size:17px;fill:#5e6a73">水壶水垢怎么<tspan style="font-weight:600;fill:#2c6ba6">来的</tspan></text>
+  <text x="64" y="197" class="hand" style="font-size:17px;fill:#5e6a73">水壶水垢怎么<tspan style="font-weight:600;fill:#2c6ba6">这么多</tspan></text>
+  <text x="179" y="250" text-anchor="middle" class="hand" style="font-size:19px;fill:#1f4f7d;font-weight:600">句句接得上</text>
+  <text x="448" y="262" text-anchor="middle" class="hand" style="font-size:19px;fill:#7a4a00;font-weight:600">水垢还在</text>
+</svg>
