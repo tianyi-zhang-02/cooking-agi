@@ -2,7 +2,13 @@
 
 [中文](serving-system.md) · **English**
 
-Suppose a generative assistant already has weights and can answer one request. The next questions are operational: who accepts a request, decides how long it waits, allocates its cache, stops wasted work after a failure, and safely replaces the model?
+You're a wonderful cook, and your friends keep saying you should open a restaurant. So you do. On Saturday night a sea bass comes out of the oven, done just right. You carry it out, and table 5 is empty: they got tired of waiting and left fifteen minutes ago. **Nothing is wrong with the fish. So what went wrong?**
+
+![On the left, the host's book has table 5 crossed out, with the note “7:40, left”. The message stops at the kitchen door: “Nobody told them”. On the right, the ticket for table 5's sea bass is still up in the kitchen, and under it is a steaming fish: “7:55, done just right”](assets/scene-late-fish.en.svg)
+
+Table 5 was crossed out in the host's book long ago. Nobody told the kitchen. At home, cooking well is the whole job. In a restaurant, somebody has to take the orders, somebody has to work out how long the wait is, and somebody has to decide what goes on the stove next. And when a table walks out, the kitchen needs to hear about it right away. **Cooking well and running a restaurant well are two different jobs.**
+
+Turning a model into a service is the same kind of step. Suppose a generative assistant already has weights and can answer one request. The next questions are operational: who accepts a request, decides how long it waits, allocates its cache, stops wasted work after a failure, and safely replaces the model?
 
 This is a teaching system, not a company's internal architecture. Every calculation states its assumptions; none is a measured result for a particular GPU or framework.
 
@@ -32,6 +38,10 @@ Start with one request, then separate the decisions happening alongside it. Thes
 | Engine scheduling | Which tokens run this step, and where does KV live? | Computed tokens, sampling state, cancellation | Queue time, cache occupancy, preemption, batch composition |
 | Workers | Which operators and collectives execute? | Tensors, execution plans, parallel groups | Kernel time, bandwidth, communication waits, failures |
 | Deployment control | Load, warm up, shift traffic, drain, roll back | Ready versions, health, resource requests | Time to readiness, failed releases, capacity shortfalls |
+
+> The host is the entry, whoever decides what goes on the stove next is the engine scheduler, and the stove is a worker. Table 5's fish is a cancellation that stopped at the entry: crossed out at the front, still cooking in the back. And on the day the menu changes, you take no new orders from the old one but finish those already in. That's draining.
+>
+> Another table might still want the fish. Tokens computed for a client that has disconnected are rarely any use to anyone else, and if the engine never hears about it, it keeps computing and keeps holding the KV cache.
 
 For example, the [vLLM V1 architecture](https://docs.vllm.ai/en/stable/design/arch_overview/) separates HTTP/input handling, engine-core scheduling and KV management, and GPU-worker model execution. These responsibilities provide useful source-reading entry points; process layouts and options should match the deployed version. How one engine batches each round and handles cancellation is in [What happens between an LLM request and the answer on screen?](../06-systems/llm-serving.en.md).
 

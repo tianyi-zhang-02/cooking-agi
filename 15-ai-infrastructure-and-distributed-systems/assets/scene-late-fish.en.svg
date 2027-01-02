@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 560 286" width="560" height="286" role="img" aria-labelledby="t d">
+  <title id="t">Table 5 left at 7:40, the kitchen never heard, and the fish came out at 7:55 anyway</title>
+  <desc id="d">On the left, the host&#x27;s book at the front: table 5 is crossed out, with the note 7:40, left. In the middle, a door to the kitchen; the message stops there, with the words Nobody told them. On the right, the kitchen: a ticket for table 5, sea bass, and under it a steaming fish, with the words 7:55, done just right.</desc>
+  <!-- A scene illustration: see "Everyday scenes" in EDITORIAL. Shapes take a slight hand-drawn wobble;
+       the writing on top stays crisp. The cancellation is written down at the front and never reaches the kitchen. -->
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+  <style>
+    .ink { fill: none; stroke: #33414b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.4; }
+    .hand { font-family: "Noteworthy", "Bradley Hand", "Segoe Print", cursive; fill: #33414b; }
+  </style>
+
+  <g filter="url(#wobble)">
+    <rect x="18" y="44" width="196" height="226" rx="6" class="ink thin" style="fill:#d9c7a3;"/>
+    <rect x="26" y="38" width="188" height="224" rx="3" class="ink thin" style="fill:#fffdf8;"/>
+    <path d="M36 76 H204" style="fill:none;stroke:#c3ccd3;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M36 116 H204" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M36 196 H204" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M36 236 H204" style="fill:none;stroke:#e4e0d6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M38 141 L202 137" style="fill:none;stroke:#7a4a00;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="244" y="46" width="66" height="226" rx="3" class="ink thin" style="fill:#efe6d4;"/>
+    <ellipse cx="277" cy="96" rx="17" ry="17" style="fill:#cbdcea;stroke:#33414b;stroke-width:1.4;"/>
+    <path d="M268 102 L282 86 M275 106 L287 92" style="fill:none;stroke:#fffdf8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="252" y="134" width="9" height="34" rx="2" class="ink thin" style="fill:#d9c7a3;"/>
+    <path d="M206 160 H236" style="fill:none;stroke:#7a4a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:5 5"/>
+    <path d="M232 154 L244 166 M244 154 L232 166" style="fill:none;stroke:#7a4a00;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;"/>
+    <rect x="334" y="52" width="208" height="8" rx="3" class="ink thin" style="fill:#a9b2b8;"/>
+    <rect x="462" y="58" width="70" height="54" rx="2" class="ink thin" style="fill:#f3efe6;"/>
+    <rect x="346" y="58" width="104" height="74" rx="2" class="ink thin" style="fill:#fffdf8;"/>
+    <ellipse cx="398" cy="57" rx="4" ry="4" style="fill:#33414b;stroke:#33414b;stroke-width:1.4;"/>
+    <ellipse cx="497" cy="57" rx="4" ry="4" style="fill:#33414b;stroke:#33414b;stroke-width:1.4;"/>
+    <rect x="330" y="226" width="214" height="46" rx="3" class="ink thin" style="fill:#ebe6dc;"/>
+    <ellipse cx="437" cy="218" rx="98" ry="17" style="fill:#dfe5ea;stroke:#33414b;stroke-width:1.4;"/>
+    <ellipse cx="437" cy="214" rx="98" ry="17" style="fill:#fffdf8;stroke:#33414b;stroke-width:1.4;"/>
+    <ellipse cx="437" cy="213" rx="82" ry="12" style="fill:#f3efe6;stroke:#c3ccd3;stroke-width:1.1;"/>
+    <path d="M366 208 C388 182 446 180 478 203 L506 188 C500 200 500 210 508 222 L478 211 C446 226 388 228 366 208 Z" style="fill:#a9c3da;stroke:#33414b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M392 192 C400 202 400 212 392 219" style="fill:none;stroke:#33414b;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;"/>
+    <ellipse cx="380" cy="204" rx="2.2" ry="2.2" style="fill:#33414b;stroke:#33414b;stroke-width:1.4;"/>
+    <path d="M420 188 C426 184 432 183 438 187" style="fill:none;stroke:#33414b;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M405 213 L421 196" style="fill:none;stroke:#7d8b6b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M423 213 L439 196" style="fill:none;stroke:#7d8b6b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M441 213 L457 196" style="fill:none;stroke:#7d8b6b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M404 176 c-7 -8 7 -14 0 -23 c-4 -5 -1 -9 1 -11" style="fill:none;stroke:#a9b2b8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M437 176 c-7 -8 7 -14 0 -23 c-4 -5 -1 -9 1 -11" style="fill:none;stroke:#a9b2b8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+    <path d="M470 176 c-7 -8 7 -14 0 -23 c-4 -5 -1 -9 1 -11" style="fill:none;stroke:#a9b2b8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"/>
+  </g>
+
+  <!-- the writing, crisp on top -->
+  <text x="120" y="65" text-anchor="middle" class="hand" style="font-size:18px;fill:#5e6a73">Front</text>
+  <text x="437" y="40" text-anchor="middle" class="hand" style="font-size:18px;fill:#5e6a73">Kitchen</text>
+  <text x="277" y="34" text-anchor="middle" class="hand" style="font-size:17px;fill:#7a4a00;font-weight:600">Nobody told them</text>
+  <text x="40" y="105" text-anchor="start" class="hand" style="font-size:16px;fill:#5e6a73">Table 4, party of 2</text>
+  <text x="40" y="145" text-anchor="start" class="hand" style="font-size:16px;fill:#5e6a73">Table 5, party of 3</text>
+  <text x="120" y="180" text-anchor="middle" class="hand" style="font-size:19px;fill:#7a4a00;font-weight:600">7:40, left</text>
+  <text x="40" y="225" text-anchor="start" class="hand" style="font-size:16px;fill:#5e6a73">Table 6, party of 4</text>
+  <text x="398" y="86" text-anchor="middle" class="hand" style="font-size:17px;fill:#33414b">Table 5</text>
+  <text x="398" y="114" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">Sea bass</text>
+  <text x="497" y="90" text-anchor="middle" class="hand" style="font-size:15px;fill:#5e6a73">Table 6</text>
+  <text x="437" y="256" text-anchor="middle" class="hand" style="font-size:17px;fill:#1f4f7d;font-weight:600">7:55, done just right</text>
+</svg>
