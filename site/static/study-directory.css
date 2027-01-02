@@ -32,6 +32,8 @@
 .page-reading:has(.practice-focused) .article-head .head-meta > span:first-child { display:none; }
 :root:root .prose details.practice-options { margin:0; padding:0; background:none; box-shadow:none; border:0; }
 :root:root .prose details.practice-options > summary { min-height:44px; display:list-item; align-content:center; padding:7px 12px; font:14px/1.5 var(--body); color:var(--shelf-accent); cursor:pointer; }
+:root:root .prose details.practice-options > summary { padding-right:30px; }
+:root:root .prose details.practice-options > summary::after { top:50%; right:10px; transform:translateY(-50%); line-height:1; }
 :root:root .practice-options .qb-show { margin:0; }
 .practice-one-note .practice-set { margin-top:16px; }
 :root:root .prose .practice-set > h2 { margin:1em 0 .45em; }

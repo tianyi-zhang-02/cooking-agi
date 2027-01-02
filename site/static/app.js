@@ -425,7 +425,9 @@
         (row.dataset.unit && "set-" + row.dataset.unit === key);
     }
     bar.hidden = false;                           // the controls need this script; without it every question is listed
+    var before = history.state && history.state.drawn;
     function show(which) {
+      leaveDraw();
       root.setAttribute("data-qb-showing", which);
       shows.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-qb-show") === which)); });
       if (!select) return;
@@ -439,7 +441,6 @@
         else if (matches) hasPrompt = true;
         row.hidden = !matches || (which === "ask" && row.tagName === "DETAILS") || (which === "answered" && row.tagName !== "DETAILS");
         if (!row.hidden) total++;
-        if (row.hidden) row.classList.remove("is-picked");
       });
       shows.forEach(function (button) {
         button.disabled = (button.dataset.qbShow === "ask" && !hasPrompt) ||
@@ -458,26 +459,107 @@
         : (LANG === "zh" ? "没有这一类题，试试「全部」。" : "No questions of this kind. Try All.");
       $(".qb-random", bar).disabled = !total;
     }
-    function draw() {
-      var which = root.getAttribute("data-qb-showing") || "all";
-      var pool = which === "ask" ? asks : which === "answered" ? cards : cards.concat(asks);
-      pool = pool.filter(function (row) { return !row.hidden; });
-      if (!pool.length) return;
-      cards.concat(asks).forEach(function (c) { c.classList.remove("is-picked"); });
-      $$(".qb-picked-label", root).forEach(function (old) { old.parentNode.removeChild(old); });
-      var pick = pool[Math.floor(Math.random() * pool.length)];
+    /* One question at a time, right under the buttons: the others step aside until the reader goes back to the list.
+       Questions answered on this page come first, each once, in a new order; the ones a note answers only when the
+       reader asked for them or nothing else is left in view. */
+    var deck = [], drawn = 0, decked = 0, parts = null;
+    function make(tag, css, text) {
+      var node = document.createElement(tag);
+      node.className = css;
+      if (text) node.textContent = text;
+      if (tag === "button") node.type = "button";
+      return node;
+    }
+    function remember(index) {
+      try {
+        var state = Object.assign({}, history.state);
+        if (index === null) delete state.drawn; else state.drawn = index;
+        history.replaceState(state, "");
+      } catch (error) {}
+    }
+    function clearDrawn() {
+      if (!parts) return;
+      parts.row.classList.remove("is-picked");
+      parts.row.removeEventListener("toggle", parts.update);
+      parts.head.remove();
+      parts.acts.remove();
+      parts = null;
+    }
+    function leaveDraw() {
+      if (!parts) return false;
+      clearDrawn();
+      deck = [];
+      root.classList.remove("qb-drawing");
+      remember(null);
+      return true;
+    }
+    function draw(again) {
+      if (!parts || !deck.length) {
+        var which = root.getAttribute("data-qb-showing") || "all";
+        var inView = function (row) { return !row.hidden; };
+        deck = which === "ask" || (again && again.tagName !== "DETAILS") ? [] : cards.filter(inView);
+        if (!deck.length) deck = asks.filter(inView);
+        for (var i = deck.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), held = deck[i];
+          deck[i] = deck[j];
+          deck[j] = held;
+        }
+        // a new round doesn't open with the question that closed the last one
+        if (parts && deck.length > 1 && deck[deck.length - 1] === parts.row) deck.unshift(deck.pop());
+        decked = deck.length;
+        drawn = 0;
+      }
+      if (again && deck.indexOf(again) >= 0) deck.push(deck.splice(deck.indexOf(again), 1)[0]);
+      var pick = deck.pop();
+      if (!pick) return;
+      drawn++;
+      clearDrawn();
       var folded = pick.tagName === "DETAILS";
       if (folded) pick.open = false;                // answer in your head first
+      var quick = folded && pick.querySelector(".quick-exercise");
+      var from = pick.querySelector(".qa-from");
+      var source = pick.querySelector(".qa-open") || pick.querySelector("a[href]");
+      var tag = pick.parentNode.tagName === "UL" ? "li" : "div";
+      var head = make(tag, "qb-drawn-head"), acts = make(tag, "qb-drawn-acts");
+      var back = make("button", "qb-text", LANG === "zh" ? "回到题目列表" : "Back to the list");
+      head.append(make("span", "qb-drawn-count", (LANG === "zh" ? "第 " + drawn + " / " + decked + " 题" : "Question " + drawn + " of " + decked) +
+        (from ? " · " + from.textContent.replace("↗", "").trim() : "")), back);
+      var reveal = make("button", "lab-btn", quick ? (LANG === "zh" ? "作答" : "Answer it") : (LANG === "zh" ? "看答案" : "Show the answer"));
+      var next = make("button", "lab-btn", LANG === "zh" ? "换一题" : "Another question");
+      if (folded) acts.append(reveal);
+      if (decked > 1) acts.append(next);
+      if (source) {
+        var link = make("a", "qb-text", LANG === "zh" ? "打开笔记 →" : "Open the note →");
+        link.href = source.href;
+        acts.append(link);
+      }
+      var update = function () {
+        reveal.hidden = folded && pick.open;
+        reveal.classList.toggle("is-primary", !reveal.hidden);
+        next.classList.toggle("is-primary", reveal.hidden || !folded);
+      };
+      reveal.addEventListener("click", function () {
+        pick.open = true;
+        update();                                   // at once: the toggle event comes a moment later
+        pick.querySelector("summary").focus({ preventScroll: true });
+      });
+      next.addEventListener("click", function () { draw(); });
+      back.addEventListener("click", function () {
+        leaveDraw();
+        $(".qb-random", bar).focus({ preventScroll: true });
+        bar.scrollIntoView({ block: "nearest", behavior: "instant" });
+      });
+      pick.addEventListener("toggle", update);
+      parts = { row: pick, head: head, acts: acts, update: update };
+      update();
+      pick.before(head);
+      pick.after(acts);
       pick.classList.add("is-picked");
-      // a line above the question says it was the one drawn, and what to do with it
-      var label = document.createElement("span");
-      label.className = "qb-picked-label";
-      label.textContent = LANG === "zh"
-        ? (folded ? "随机抽到这一题 · 先在心里答，再展开" : "随机抽到这一题 · 先在心里答，再打开笔记")
-        : (folded ? "Picked at random · answer it in your head, then open it" : "Picked at random · answer it in your head, then open the note");
-      var row = pick.querySelector(folded ? "summary" : "a");
-      if (row) row.insertBefore(label, row.firstChild);
-      pick.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      root.classList.add("qb-drawing");
+      remember(rows.indexOf(pick));
+      // the question is under the buttons already, unless the reader came from the end of a long answer
+      var top = head.getBoundingClientRect().top;
+      if (top < 64 || top > innerHeight * .8) (top < 64 ? head : bar).scrollIntoView({ block: "start", behavior: "instant" });
       var focus = pick.querySelector("summary, a");
       if (focus) focus.focus({ preventScroll: true });
     }
@@ -487,6 +569,7 @@
       if (target.hasAttribute("data-qb-show")) return show(target.getAttribute("data-qb-show"));
       var action = target.getAttribute("data-qb");
       if (action === "random") return draw();
+      leaveDraw();
       if (action === "open" || action === "close") cards.forEach(function (c) { if (!c.hidden) c.open = action === "open"; });
     });
     if (select) {
@@ -614,7 +697,9 @@
       window.addEventListener("hashchange", syncScope);
       syncScope();
     } else show("all");
-    if (location.hash === "#random") draw();       // links to self-check.html#random land on a drawn question
+    // links to self-check.html#random land on a drawn question; Back from its note, on the same one
+    if (Number.isInteger(before) && rows[before] && !rows[before].hidden) draw(rows[before]);
+    else if (location.hash === "#random") draw();
   });
 
   /* ---- block tabs: on a narrow screen the strip scrolls, so bring the current block into view ---- */
