@@ -108,26 +108,43 @@
     return marker && marker.matches(".article-body p > span[data-language-landmark]") ? marker : null;
   }
 
+  // The switch keeps the reader's place in the example in this page's history entry, for Back. The
+  // example may have begun above the screen. A reader who scrolls on because the other page never
+  // opened (a stopped or failed load) has a newer place, so the saved one goes.
+  var watching = null;
   function rememberExample(link) {
     var marker = inlineExample(link.hash.slice(1));
     if (!marker || !marker.getClientRects().length) return;
     var top = marker.getBoundingClientRect().top;
-    if (top < 0 || top >= window.innerHeight) return;
+    if (top >= window.innerHeight) return;
     var position = {id: marker.id, top: top, hash: window.location.hash};
     try {
       window.history.replaceState({...window.history.state, languageReturn: position}, "");
-    } catch (error) {}
+    } catch (error) { return; }
+    if (watching) watching.abort();
+    var listeners = watching = new AbortController();
+    window.addEventListener("scroll", function () {
+      if (Math.abs(marker.getBoundingClientRect().top - top) <= 1) return;
+      listeners.abort();
+      takeExample();
+    }, {signal: listeners.signal, passive: true});
   }
 
-  function restoreExample(event) {
+  function takeExample() {
     var state = window.history.state;
-    if (!state || !state.languageReturn) return;
+    if (!state || !state.languageReturn) return null;
     var {languageReturn: position, ...rest} = state;
     try {
       window.history.replaceState(Object.keys(rest).length ? rest : null, "");
     } catch (error) {}
-    if (event.persisted || navigation !== "back_forward" || position.hash !== window.location.hash ||
-        !Number.isFinite(position.top) || position.top < 0 || position.top >= window.innerHeight) return;
+    return position;
+  }
+
+  function restoreExample(event) {
+    if (watching) watching.abort();
+    var position = takeExample();
+    if (!position || event.persisted || navigation !== "back_forward" || position.hash !== window.location.hash ||
+        !Number.isFinite(position.top) || position.top >= window.innerHeight) return;
     var marker = inlineExample(position.id);
     if (!marker) return;
 
