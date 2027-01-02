@@ -116,9 +116,6 @@
 :root .page-reading .article-body details:not(.atlas-chapter) > summary :is(b, strong) { font-weight: 600; }
 :root .page-reading .article-body details[open]:not(.atlas-chapter) > :not(summary):last-child { margin-bottom: 18px; }
 :root .page-reading .article-body details:not(.atlas-chapter) > summary:hover { color: var(--ember); }
-/* the question "随机抽一题" drew: an ember rule at its left, and the line saying so on its own row above it */
-:root .page-reading .article-body :is(details.qa, .qa-ask li).is-picked { padding-left: 14px; border-left: 2px solid var(--ember); }
-:root .page-reading .article-body .qb-picked-label { display: block; margin-bottom: 2px; }
 :root .page-reading .article-body :is(.study-route a, details > summary):focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; border-radius: var(--r-2); }
 /* code: a tint, no frame */
 :root .page-reading .prose pre { margin: 0; padding: 16px 20px; border: 0; border-radius: var(--r-6); background: var(--code-bg); box-shadow: none;

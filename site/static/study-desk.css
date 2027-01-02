@@ -123,3 +123,26 @@
   .check-edition .review-modes a > span:first-child { display:none; }
   .check-edition .review-modes a > span:last-child { display:inline; }
 }
+
+/* one drawn question at a time (app.js): the rest of the list steps aside, and the question sits in a card of its own */
+.qb-drawing :is(.qb-index, .mask-check, .practice-set:not(:has(.is-picked)), .practice-set > h2, .q-sub, .q-meta),
+.qb-drawing .practice-set > :is(.qa-list, .qa-ask):not(:has(.is-picked)),
+.qb-drawing .practice-set [data-practice-note]:not(.is-picked),
+.qb-drawing .is-picked :is(.qa-from, .qa-source .qa-open) { display:none !important; }
+:root:root .check-edition .prose .qb-drawing .practice-set { margin:14px 0 0; padding:0; border:0; }
+:root:root .check-edition .prose .qb-drawing .practice-set > :is(.qa-list, .qa-ask) {
+  margin:0; padding:14px 18px 18px; border:1px solid var(--rule); border-radius:12px; background:var(--surface,var(--paper));
+}
+:root:root .check-edition .prose .qb-drawing ul { margin:0; padding:0; border:0; list-style:none; }
+:root:root .check-edition .prose .qb-drawn-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 14px; margin:0; padding:0; border:0; color:var(--soft); font:400 13px/1.5 var(--body); scroll-margin-top:calc(var(--top-h,56px) + 12px); }
+:root:root .check-edition .prose .qb-drawn-acts { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin:14px 0 0; padding:0; border:0; }
+:root:root .check-edition .prose :is(.qb-drawn-head, .qb-drawn-acts)::before { content:none; }
+:root:root .check-edition .prose .qb-drawn-acts .lab-btn { min-height:44px; padding-inline:16px; border-radius:7px; }
+:root:root .check-edition .prose .qb-drawn-acts .lab-btn.is-primary { background:var(--tint-ink); color:var(--paper); border-color:var(--tint-ink); }
+:root:root .check-edition .prose .qb-text { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; border:0; background:none; color:var(--tint-ink); font:500 14px/1.4 var(--body); text-decoration:none; cursor:pointer; }
+:root:root .check-edition .prose .qb-text:hover { text-decoration:underline; text-underline-offset:3px; }
+:root:root .check-edition .prose .qb-drawing .is-picked { margin:0; padding:0; border:0; background:none; }
+:root:root .check-edition .prose .qb-drawing .is-picked > :is(summary, a) { display:block; min-height:0; padding:4px 0; border:0; text-decoration:none; }
+:root:root .check-edition .prose .qb-drawing .is-picked > summary::after { content:none; }
+:root:root .check-edition .prose .qb-drawing .is-picked .qa-q { color:var(--ink); font:600 19px/1.5 var(--body); text-decoration:none; }
+:root:root .check-edition .prose .qb-drawing .is-picked .qa-answer { margin:10px 0 0; padding:10px 0 0; border:0; border-top:1px solid var(--rule); background:none; }
