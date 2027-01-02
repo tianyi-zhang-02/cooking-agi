@@ -136,9 +136,16 @@
     }).map(function (ranked) { return ranked.hit; });
   }
 
+  // the words of a query worth marking in a result: "by" and "the" are everywhere, so they count only on their own
+  function telling(query) {
+    var words = fold(query).split(" ").filter(Boolean);
+    var kept = words.filter(function (word) { return !FILLER_EN.has(word); });
+    return kept.length ? kept : words;
+  }
+
   function excerpt(text, query) {
     var clean = text.replace(/\s+/g, " ").trim();
-    var terms = fold(query).split(" ").filter(Boolean);
+    var terms = telling(query).filter(function (word, index, all) { return all.length === 1 || !/^[a-z0-9]$/.test(word); });
     var positions = terms.map(function (term) { return clean.toLowerCase().indexOf(term); })
       .filter(function (position) { return position >= 0; });
     var start = Math.max(0, (positions.length ? Math.min(...positions) : 0) - 16);
@@ -222,7 +229,7 @@
     if (!plan.compare.length && words.length > 1 && !hits.some(function (hit) { return hit.titleMatch; })) {
       var concepts = terms.match(/[a-z][a-z0-9]*(?: cache| attention| learning| search| training| tuning| models?)?|[\u4e00-\u9fff]{2,}/g) || [];
       var focus = concepts.filter(function (part) {
-        return items.some(function (item) { return (allLanguages || item.l === language) && names(item.title, part); });
+        return part.length > 1 && !FILLER_EN.has(part) && items.some(function (item) { return (allLanguages || item.l === language) && names(item.title, part); });
       }).sort(function (left, right) { return right.length - left.length; })[0];
       if (focus) {
         var found = hits.find(function (hit) { return names(fold(hit.t), focus); }) ||
@@ -484,6 +491,11 @@
     return best && best.score >= (several ? 0.97 : SAME_QUESTION) ? directAnswer(best.entry) : null;
   }
 
+  // The listed question a reader is typing, with its answer, or null. Bare words ("KV cache") are a search, not a question.
+  function typedAnswer(items, query, language) {
+    return question.test(normalize(query)) && !practice.test(query) ? askedAnswer(items, query, language, null) : null;
+  }
+
   function explain(items, query, language, found, previous, selected) {
     if (practice.test(query)) return null;
     if (!selected && !previous?.pinned) {
@@ -586,7 +598,7 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { normalize: normalize, fold: fold, safePath: safePath, prepareIndex: prepareIndex,
       rankNotes: rankNotes, excerpt: excerpt, searchNotes: searchNotes, explain: explain, sourceExcerpt, exampleExcerpt,
-      modelRequest, checkedParagraphs, askedAnswer };
+      modelRequest, checkedParagraphs, askedAnswer, typedAnswer };
   }
   if (typeof document === "undefined") return;
   var dialog = document.querySelector(".note-search");
@@ -644,7 +656,7 @@
   var status = dialog.querySelector("[role=status]");
   var scopeButtons = Array.from(dialog.querySelectorAll("[data-search-scope]"));
   var openers = Array.from(document.querySelectorAll("[data-search-open]"));
-  var indexes = {}, ready = {}, allLanguages = false, request = 0, composing = false, opener = null, active = -1;
+  var indexes = {}, titles = {}, ready = {}, allLanguages = false, request = 0, composing = false, opener = null, active = -1;
   var body = dialog.querySelector(".note-search-body");
   var thread = dialog.querySelector(".note-search-thread");
   var preview = null;
@@ -675,14 +687,18 @@
 
   // One file per language, versioned by its content: the other language loads only when asked
   // for, and a reader keeps the cached copy until the notes change.
+  function fetchNotes(name, lang) {
+    var version = (window.SITE.search && window.SITE.search[lang]) || window.SITE.built || "";
+    return fetch((window.SITE.prefix || "") + name + "." + lang + ".json?v=" + encodeURIComponent(version))
+      .then(function (response) {
+        if (!response.ok) throw new Error("Search unavailable");
+        return response.json();
+      });
+  }
+
   function loadIndex(lang) {
     if (!indexes[lang]) {
-      var version = (window.SITE.search && window.SITE.search[lang]) || window.SITE.built || "";
-      indexes[lang] = fetch((window.SITE.prefix || "") + "search-index." + lang + ".json?v=" + encodeURIComponent(version))
-        .then(function (response) {
-          if (!response.ok) throw new Error("Search unavailable");
-          return response.json();
-        }).then(prepareBatches).then(function (entries) {
+      indexes[lang] = fetchNotes("search-index", lang).then(prepareBatches).then(function (entries) {
           ready[lang] = true;
           return entries;
         }).catch(function (error) {
@@ -691,6 +707,15 @@
         });
     }
     return indexes[lang];
+  }
+
+  // The same notes without the text of their sections (build.py search_titles): small enough to come first
+  function loadTitles(lang) {
+    titles[lang] = titles[lang] || fetchNotes("search-titles", lang).then(prepareIndex).catch(function (error) {
+      delete titles[lang];
+      throw error;
+    });
+    return titles[lang];
   }
 
   function loadIndexes() {
@@ -707,12 +732,14 @@
 
   function highlighted(tag, className, text, query) {
     var node = element(tag, className);
-    var words = fold(query).split(" ").filter(Boolean).sort(function (left, right) { return right.length - left.length; });
+    var words = telling(query).sort(function (left, right) { return right.length - left.length; });
     if (!words.length) { node.textContent = text; return node; }
     var pattern = new RegExp(words.map(function (word) { return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|"), "gi");
     var offset = 0;
     for (var match of text.matchAll(pattern)) {
-      if (/^[a-z0-9]/i.test(match[0]) && match.index > 0 && /[a-z0-9]/i.test(text[match.index - 1])) continue;
+      // from the start of a word; a single letter (the d of √d) only where it stands alone
+      if (/^[a-z0-9]/i.test(match[0]) && (/[a-z0-9]/i.test(text.charAt(match.index - 1)) ||
+        (match[0].length === 1 && /[a-z0-9]/i.test(text.charAt(match.index + 1))))) continue;
       node.append(document.createTextNode(text.slice(offset, match.index)), element("mark", "", match[0]));
       offset = match.index + match[0].length;
     }
@@ -1315,7 +1342,8 @@
   var platform = typeof navigator === "undefined" ? "" : navigator.platform || navigator.userAgent || "";
   var apple = /Mac|iPhone|iPad/.test(platform);
   if (window.StudyDesk && window.StudyWeave && window.StudyArt && window.StudyResearch && window.StudyTools) {
-    window.StudyDesk({dialog, openers, language, copy, apple, loadIndex, searchNotes, searchSections,
+    window.StudyDesk({dialog, openers, language, copy, apple, loadIndex, loadTitles, hasIndex: lang => Boolean(ready[lang]),
+      searchNotes, searchSections, typedAnswer,
       explain, pinnedContext, sourceExcerpt, exampleExcerpt, passageText, noteLink, excerpt, highlighted, modelRequest, checkedParagraphs});
     return;
   }

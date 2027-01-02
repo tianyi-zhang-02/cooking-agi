@@ -252,6 +252,11 @@ window.StudyDesk=function(engine){
     bar.append(closer);
     layout();
   }
+  // Start fetching the moment a reader reaches for search: the titles, then the index, so a slow connection has
+  // something to list early (typeQuery)
+  function warm(){
+    (engine.hasIndex(language)?Promise.resolve():engine.loadTitles(language).catch(()=>{})).then(()=>engine.loadIndex(language)).catch(()=>{});
+  }
   async function load(){
     const primary=engine.loadIndex(language);
     return both?(await Promise.all([primary,engine.loadIndex(en?'zh':'en')])).flat():await primary;
@@ -344,59 +349,105 @@ window.StudyDesk=function(engine){
     if(!query&&!within){intro();return}
     live.replaceChildren();
     status.textContent=copy.loading;
-    delay=setTimeout(async()=>{
+    delay=setTimeout(()=>list(query,ticket),115);
+  }
+  async function list(query,ticket){
+    const rows=box('hit-list');
+    rows.id='study-hits';
+    rows.setAttribute('role','listbox');
+    rows.setAttribute('aria-label',copy.related);
+    let match=null,shown=0;
+    function add(row){
+      const node=row.querySelector('.hit')||row;
+      node.id='option-'+choices.length;
+      node.setAttribute('role','option');
+      node.setAttribute('aria-selected','false');
+      choices.push(node);
+      rows.append(row);
+    }
+    // a row listed by its title alone still previews the text, once that is here
+    async function peek(hit){
       try{
         const index=await load();
         if(ticket!==serial)return;
         items=index;
-        const match=within?engine.searchSections(within.note,query):engine.searchNotes(items,query,language,both);
-        status.textContent=match.hits.length+(within?copy.section:match.hits.length===1?copy.single:copy.count);
-        const list=box('hit-list');
-        list.id='study-hits';
-        list.setAttribute('role','listbox');
-        list.setAttribute('aria-label',copy.related);
-        function add(row){
-          const node=row.querySelector('.hit')||row;
-          node.id='option-'+choices.length;
-          node.setAttribute('role','option');
-          node.setAttribute('aria-selected','false');
-          choices.push(node);
-          list.append(row);
-        }
-        if(query&&!within)add(action('suggest',say('提问：','Ask: ')+query,()=>ask(query),icon('message'),label('single',say('问笔记：','Ask: ')+query),make('kbd','','↵')));
-        if(!match.hits.length)list.append(make('p','tree-hint',within?copy.again:copy.emptyHint));
-        const build=limit=>{
-          const hits=match.hits.slice(limit,limit+6);
-          for(const hit of hits){
-            const row=resultLink(hit,match.terms,()=>browse(match,hit,query||within?.note.t));
-            add(row);
-          }
-          const next=limit+hits.length;
-          if(next<match.hits.length){
-            const more=action('more',say('更多笔记','More notes'),()=>{
-              more.remove();
-              const prev=choices.length;
-              build(next);
-              focus(choices[prev]);
-            });
-            list.append(more);
-          }
-        };
-        build(0);
-        live.replaceChildren(list);
-        const first=items.find(item=>item.u===match.hits[0]?.u);
-        if(!within&&first?.sections.length>1){
-          live.append(action('scope-link',copy.within+': '+first.t,()=>start('',{note:first,origin:query}),icon('search'),copy.within+' · '+first.t));
-        }
-        search.setAttribute('aria-expanded',String(choices.length>0));
-      }catch{if(ticket===serial)fail(typeQuery)}
-    },115);
+        browse(match,hit,query||within?.note.t);
+      }catch{if(ticket===serial)partial()}
+    }
+    const more=action('more',say('更多笔记','More notes'),()=>{
+      const next=choices.length;
+      build(6);
+      focus(choices[next]);
+    });
+    function build(size){
+      more.remove();
+      const hits=match.hits.slice(shown,shown+size);
+      for(const hit of hits)add(resultLink(hit,match.terms,()=>peek(hit)));
+      shown+=hits.length;
+      if(shown<match.hits.length)rows.append(more);
+    }
+    // the notes whose titles and headings match, then those whose text does: rows already listed stay where they are
+    function show(index,whole){
+      const found=within?engine.searchSections(within.note,query):engine.searchNotes(index,query,language,both);
+      if(!whole&&found.partial)found.hits=[];      // a near match by title alone: the text may hold a better one
+      const known=query&&!within&&engine.typedAnswer(index,query,language);
+      if(known)cite(found,known);
+      if(match){
+        const listed=match.hits.slice(0,shown);
+        found.hits=[...listed,...found.hits.filter(hit=>!listed.some(row=>row.u===hit.u))];
+      }else if(known)add(answerRow(known));
+      else if(query&&!within)add(action('suggest',say('提问：','Ask: ')+query,()=>ask(query),icon('message'),label('single',say('问笔记：','Ask: ')+query),make('kbd','','↵')));
+      match=found;
+      if(whole&&!match.hits.length)rows.append(make('p','tree-hint',within?copy.again:copy.emptyHint));
+      build(6-shown);
+      status.textContent=whole?match.hits.length+(within?copy.section:match.hits.length===1?copy.single:copy.count):say('正文加载中…','Loading the text…');
+      if(!rows.isConnected)live.replaceChildren(rows);
+      search.setAttribute('aria-expanded',String(choices.length>0));
+    }
+    // the text did not load: what the titles found stays, with a way to try again
+    function partial(){
+      status.textContent=say('只搜了标题','Titles only');
+      if(!live.querySelector('.retry'))live.append(action('retry',copy.retry,typeQuery));
+    }
+    if(!within&&!both&&!engine.hasIndex(language)){
+      const titles=await engine.loadTitles(language).catch(()=>null);
+      if(ticket!==serial)return;
+      if(titles)show(titles,false);
+    }
+    try{
+      const index=await load();
+      if(ticket!==serial)return;
+      items=index;
+      show(index,true);
+      const first=items.find(item=>item.u===match.hits[0]?.u);
+      if(!within&&first?.sections.length>1){
+        live.append(action('scope-link',copy.within+': '+first.t,()=>start('',{note:first,origin:query}),icon('search'),copy.within+' · '+first.t));
+      }
+    }catch{
+      if(ticket!==serial)return;
+      if(match)partial();
+      else fail(typeQuery);
+    }
+  }
+  // the question a note answers outright, with the first sentence of its answer; the rest is a click away
+  function answerRow(known){
+    const line=known.lines[0];
+    return action('known',known.direct+' '+(line.emphasis||line.text),()=>ask(known.direct),
+      label('',known.direct),make('strong','',line.emphasis||line.text),label('',say('看完整回答 →','Read the full answer →')));
+  }
+  // and the note it comes from leads the list
+  function cite(found,known){
+    const part=known.parts[0],note=part.note;
+    const hit=found.hits.find(row=>row.u===note.u)||{u:note.u,t:note.t,s:note.s,l:note.l,d:note.d,deep:note.x,
+      anchor:part.anchor==='content'?'':part.anchor,heading:part.anchor==='content'?'':part.label,preview:''};
+    found.hits=[hit,...found.hits.filter(row=>row!==hit)];
   }
   function resultLink(hit,terms,open){
     const result=engine.noteLink(hit);
     result.className='hit';
     const title=engine.highlighted('strong','',hit.t,terms);
-    const summary=hit.heading?hit.heading+' · '+engine.excerpt(hit.preview||'',terms):hit.d||engine.excerpt(hit.preview||'',terms);
+    const text=engine.excerpt(hit.preview||'',terms);
+    const summary=hit.heading?[hit.heading,text].filter(Boolean).join(' · '):hit.d||text;
     result.lang=hit.l;
     result.title=hit.t;
     if(hit.deep)title.prepend(label('note-search-depth',say('深读','Deep dive')));
@@ -982,7 +1033,7 @@ window.StudyDesk=function(engine){
     document.documentElement.classList.add('search-is-open');
     if(current)visit(current);
     else start(search.value,within);
-    engine.loadIndex(language).catch(()=>{});
+    warm();
   }
   function dismiss(){
     if(drawer)toggleDrawer(false);
@@ -998,7 +1049,7 @@ window.StudyDesk=function(engine){
     const key=trigger.querySelector('kbd');
     if(key)key.textContent=shortcut;
     trigger.onclick=()=>open(trigger);
-    trigger.onpointerenter=()=>engine.loadIndex(language).catch(()=>{});
+    trigger.onpointerenter=warm;
   }
   dialog.oncancel=event=>{event.preventDefault();dismiss()};
   dialog.onclose=()=>{
@@ -1057,7 +1108,7 @@ window.StudyDesk=function(engine){
       if(text)ask(text);
     };
     form.onsubmit=event=>{event.preventDefault();launch(field.value)};
-    field.onfocus=()=>engine.loadIndex(language).catch(()=>{});
+    field.onfocus=warm;
     field.onkeydown=event=>{
       if(!event.isComposing&&event.key==='ArrowDown'){
         event.preventDefault();

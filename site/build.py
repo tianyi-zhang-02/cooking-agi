@@ -2824,6 +2824,20 @@ def search_index(pages, language):
     return text, hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
+def search_titles(index: str) -> str:
+    """The index without the text of the sections, under a tenth of its size: what search lists on a slow connection
+    until the index itself has arrived (static/search-desk.js). Titles, headings, each note's one line, and the
+    questions the notes answer, with the first sentence of each answer."""
+    entries = []
+    for entry in json.loads(index):
+        kept = {key: entry[key] for key in ("u", "t", "l", "s", "a", "d", "p", "o", "x")}
+        kept["h"] = [[section[0], section[1], "", ""] for section in entry["h"]]
+        if "asked" in entry:      # question, section, first sentence, (the rest), follow-up, (its answer), other wordings
+            kept["asked"] = [[*row[:3], "", row[4], "", row[6]] for row in entry["asked"]]
+        entries.append(kept)
+    return json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
+
+
 def build_page(page: Page, terms, repo: str, known: set):
     raw = page.src.read_text(encoding="utf-8")
     # A NUL byte means some editing pass left a placeholder behind and ate the
@@ -4169,6 +4183,7 @@ def main():
     for language in ("zh", "en"):
         text, SEARCH_VERSIONS[language] = search_index(pages, language)
         (OUT / f"search-index.{language}.json").write_text(text, encoding="utf-8")
+        (OUT / f"search-titles.{language}.json").write_text(search_titles(text), encoding="utf-8")
     for page in pages:
         dest = OUT / page.out_rel
         dest.parent.mkdir(parents=True, exist_ok=True)

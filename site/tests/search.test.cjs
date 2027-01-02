@@ -265,7 +265,7 @@ test('broad searches start with six results and can reach the last match without
 });
 
 // ranking: the title decides, spacing does not matter, a deep dive follows the core notes, ties keep reading order
-const {prepareIndex, rankNotes, searchNotes, explain, sourceExcerpt, exampleExcerpt, modelRequest, checkedParagraphs} = require('../static/search.js');
+const {prepareIndex, rankNotes, searchNotes, explain, excerpt, typedAnswer, sourceExcerpt, exampleExcerpt, modelRequest, checkedParagraphs} = require('../static/search.js');
 const ranked = (items, query) => rankNotes(prepareIndex(items), query, 'en', false).map(hit => hit.u);
 const note = (u, t, body, extra = {}) => ({u, t, s: 'Topic', l: 'en', h: [['', '', body, '']], ...extra});
 
@@ -582,6 +582,18 @@ test('model input excludes URLs, full notes and long history; only cited local s
   }
   const answer = checkedParagraphs({paragraphs:[{text:'Summary.', citations:[1], url:'https://example.com'}]}, parts);
   assert.deepEqual(answer, [{text:'Summary.', sources:parts}]);
+});
+
+test('a question is not about its "by" or a single letter, and a bare word is not a question', () => {
+  const asked = [['Why divide by √dₖ?', 'scale', 'To keep the softmax from getting too sharp.', '', 'Why not d?', '', 'why divide by sqrt dk']];
+  const items = prepareIndex([note('modules.html', 'Modules to implement by hand', 'divide the loss by d and take the sqrt'),
+                              {...note('attention.html', 'Multi-head attention', 'divide the scores by the sqrt of d'), asked}]);
+  const hits = searchNotes(items, 'why divide by sqrt d', 'en', false);
+  assert.equal(hits.partial, false);
+  assert.equal(hits.terms, 'divide by sqrt d');
+  assert.equal(excerpt('It is done by adding d, and then we divide by sqrt d.', 'divide by sqrt d').startsWith('…'), true);
+  assert.equal(typedAnswer(items, 'why do we divide by sqrt dk', 'en').direct, 'Why divide by √dₖ?');
+  assert.equal(typedAnswer(items, 'divide by sqrt dk', 'en'), null);
 });
 
 test('an exact title beats a broader core note with the same opening words', () => {

@@ -49,10 +49,11 @@ const other = {
     });
     assert.ok(off <= 1, `the shortcut is ${off}px off the middle of its key cap`);
     await page.keyboard.press('Control+k');
-    await page.locator('.lookup input').fill('KV cache 缓存了什么');
+    await page.locator('.lookup input').fill('KV cache');
     await page.locator('.scope-link').waitFor();
     const edges = await page.evaluate(() => ['.suggest .glyph', '.scope-link .glyph'].map(name => document.querySelector('.study ' + name).getBoundingClientRect().left));
     assert.ok(Math.abs(edges[0] - edges[1]) <= 1, `the rows start at ${edges}`);
+    await page.locator('.lookup input').fill('KV cache 缓存了什么');
     await page.locator('.lookup input').press('Enter');
     await page.locator('.study .story strong').first().waitFor();
     assert.match(await page.locator('.study .story').innerText(), /K 和 V/);
