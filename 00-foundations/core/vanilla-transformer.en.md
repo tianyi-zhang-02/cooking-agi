@@ -4,7 +4,13 @@
 
 > Reading time: ~15 min · Last reviewed: 2026-10
 
-For translation, an encoder can read the entire source sentence at once. A decoder predicting the next word cannot look ahead at the unwritten translation. The original Transformer uses different attention paths and masks for those two conditions. Following one sentence through the encoder and decoder gives each block a concrete role. **The original Transformer moves information between positions with attention and transforms each position with an FFN; the encoder and decoder differ mainly in their masks and in where attention reads from.**
+A postcard has come for your grandmother. It's in English, she reads only German, so she's asked you to translate. The first line is “The spring here is lovely.” You've just written *Hier ist*, “here is,” when your pen stops. **Which spring: the season, or a hot spring?**
+
+![On the left, the finished postcard: “The spring here is lovely. I soak in it every night. I love you.” On the right, the translation, which has got as far as “Hier ist”; the next word is a question mark, with two guesses beside it, “season?” and “hot spring?”, and an arrow leads from there back to the card's second line](../assets/scene-postcard.en.svg)
+
+The next line settles it: “I soak in it every night.” Nobody soaks in a season. Everything on the card is already written, so you can read it back and forth as often as you like. Your translation is blank from here on, and all you have to build on is what you've put down so far. For every new word, your eyes go back to the card. **The original can be read all at once. The translation gets written one word at a time.**
+
+The original Transformer splits translation the same way. An encoder can read the entire source sentence at once. A decoder predicting the next word cannot look ahead at the unwritten translation. The two conditions get different attention paths and masks. Following one sentence through the encoder and decoder gives each block a concrete role. **The original Transformer moves information between positions with attention and transforms each position with an FFN; the encoder and decoder differ mainly in their masks and in where attention reads from.**
 
 ## Move information, then transform it {#move-information-then-transform-it}
 
@@ -40,6 +46,10 @@ $M$ is the mask: it adds 0 at allowed positions and $-\infty$ at forbidden posit
 Padding and a padding mask are different operations. For input lengths 3 and 5, a collator can pad both to 5; the mask then excludes the first input's two placeholder keys. The mask does not add tokens, and the batch need not use the model's maximum length.
 
 For valid decoder self-attention queries, a key must be both non-padding and not in the future. With query rows and key columns, the **strictly upper triangle** is blocked; the diagonal stays visible because the current input predicts the next token. Cross-attention can read the full source sentence, not just a source prefix matching the translation position. These are the original architecture's rules; packing and local attention can impose further restrictions. [Transformer §3.2.3](https://arxiv.org/html/1706.03762v7#S3.SS2.SSS3)
+
+> Reading the card's two lines against each other, until “spring” turns out to be a hot spring, is encoder self-attention. Looking back at the *Hier ist* you've already written is decoder self-attention. Going back to the card for the next word is cross-attention.
+>
+> You can go back and fix a word you got wrong; a decoder that is generating doesn't revise the words it has already written. Training differs in one more way: the correct translation is there from the start, and only the mask makes the rest of it look unwritten.
 
 <div class="encoder-lab" data-encoder-lab="attention" data-lang="en" id="attention-lab" markdown="1">
 
@@ -77,7 +87,7 @@ This describes attention without order constraints, not a causal decoder with no
 
 ## From token IDs to the next token: the complete path {#from-token-ids-to-the-next-token-the-complete-path}
 
-Use a tiny English-to-German example to connect the entire forward path of the 2017
+The card's last line is “I love you.” Use it as a tiny English-to-German example to connect the entire forward path of the 2017
 Transformer. The 512-dimensional states, 8 heads, and 2048-dimensional FFN below refer to the paper's **base configuration**, not every original configuration. Look only at shapes first, then at each module's job.
 
 ### 1. How the source enters the encoder {#1-how-the-source-enters-the-encoder}

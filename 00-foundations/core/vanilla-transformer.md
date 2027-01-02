@@ -4,7 +4,13 @@
 
 > 阅读时间：约 15 分钟 · 最近审阅：2026-10
 
-仍然以翻译为例：encoder 可以同时读整句原文，decoder 生成下一个词时，却不能偷看尚未写出的译文。原始 Transformer 用不同的 attention 和 mask 处理这两种条件。沿着一句话走过 encoder、decoder，再回来看每个 block，结构就不只是几排重复的方框了。**原版 Transformer 用 attention 在位置之间搬信息、用 FFN 在每个位置内部做变换；encoder 和 decoder 的区别，主要在 mask 和 attention 从哪里读。**
+小囡（孩子）在国外读书，寄来一张明信片。外婆看不懂英文，请你翻一翻。第一句是 `The spring here is lovely`，你刚写下“这里的”，笔就停住了。**spring 是春天，还是温泉？**
+
+![左边是写好的明信片：The spring here is lovely. I soak in it every night. I love you. 右边是译文纸，刚写到“这里的”，下一格是问号，旁边猜着“春天？温泉？”，一个箭头从这里指回卡片上的第二句](../assets/scene-postcard.svg)
+
+再看下一句就晓得了：`I soak in it every night`。天天夜里去泡的，只能是温泉。卡片上的字全写好了，前前后后随便看。你自己的译文，后面还是空的，只能接着已经写下的往下写；每写一个词，眼睛都要回到卡片上找一找。**原文能整张看，译文只能一个词一个词写。**
+
+原始 Transformer 做翻译，也分成这两边：encoder 可以同时读整句原文，decoder 生成下一个词时，却不能偷看尚未写出的译文。它用不同的 attention 和 mask 处理这两种条件。沿着一句话走过 encoder、decoder，再回来看每个 block，结构就不只是几排重复的方框了。**原版 Transformer 用 attention 在位置之间搬信息、用 FFN 在每个位置内部做变换；encoder 和 decoder 的区别，主要在 mask 和 attention 从哪里读。**
 
 <div class="bilingual-note bilingual-intro">
   <span>逐概念双语 · CONCEPT-BY-CONCEPT</span>
@@ -103,6 +109,10 @@ For valid decoder self-attention queries, a key must be both non-padding and not
 </div>
 </section>
 
+> 卡片上两句对着看，弄清 spring 是温泉，这是 encoder self-attention。回看自己已经写下的“这里的”，是 decoder self-attention。眼睛再回到卡片上找下一个词，是 cross-attention。
+>
+> 人翻错了，可以回头改前面的字；decoder 往下生成时，不会再改已经写出的词。训练时还有一点不同：标准译文早就摆在那里，要靠 mask 把后面遮住，才像是还没写出来。
+
 <div class="encoder-lab" data-encoder-lab="attention" data-lang="zh" id="attention-lab" markdown="1">
 
 **这个 query 到底能读哪些位置？**
@@ -173,7 +183,7 @@ This describes attention without order constraints, not a causal decoder with no
 
 ## 从 token ID 到下一个 token：完整走一遍 {#token-id-token}
 
-用英译中的小例子，把 2017 原版 Transformer 的整条前向路径串起来。下文的 512 维、8 个头、2048 维 FFN 指论文的 **base 配置**，不是所有原版配置。先只看 shape，再看每个模块的职责。
+卡片上最后一句是 `I love you`。就拿它做英译中的小例子，把 2017 原版 Transformer 的整条前向路径串起来。下文的 512 维、8 个头、2048 维 FFN 指论文的 **base 配置**，不是所有原版配置。先只看 shape，再看每个模块的职责。
 
 <section class="concept-card" data-concept-card markdown="1">
 <div class="concept-face concept-zh" data-concept-zh markdown="1">
