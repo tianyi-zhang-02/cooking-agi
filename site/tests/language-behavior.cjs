@@ -107,6 +107,7 @@ function simulate(options = {}) {
   if (options.anchors) dataset.zhAnchors = options.anchors;
   const document = {
     currentScript: {dataset},
+    documentElement: {style: {scrollBehavior: ''}},
     readyState: 'complete',
     referrer: options.referrer || '',
     getElementById: () => null,
@@ -123,13 +124,16 @@ function simulate(options = {}) {
     location: {href, hash: new URL(href).hash, replace: value => { redirected = value; }},
     performance: {getEntriesByType: () => options.navigation ? [{type: options.navigation}] : []},
     history: options.history,
-    addEventListener: (type, handler) => { handlers[type] = handler; },
+    addEventListener: (type, handler) => {
+      const previous = handlers[type];
+      handlers[type] = event => { previous?.(event); handler(event); };
+    },
     innerHeight: 640,
     localStorage: storage(local, options.blockLocal),
     sessionStorage: storage(session, options.blockSession)
   };
-  vm.runInNewContext(source, {URL, Set, Array, String, document, window});
-  return {local, session, handlers, redirected};
+  vm.runInNewContext(source, {URL, Set, Array, String, document, window, requestAnimationFrame: run => run()});
+  return {local, session, handlers, redirected, style: document.documentElement.style};
 }
 const saved = language => new Map([[keys.choice, language]]);
 const plain = {href: note, prefix: '../', edition: '../04-search/rag-evidence.zh.html', anchors: '1 2 3-5'};
@@ -192,9 +196,13 @@ for (const [navigation, persisted] of [['navigate', true], ['reload', false], ['
     replaceState(state) { this.state = state; }
   };
   const visit = simulate({href: note, switcher, history, navigation});
+  assert.equal(visit.style.scrollBehavior, navigation === 'back_forward' ? 'auto' : '');
   visit.handlers.pageshow({persisted});
+  assert.equal(visit.style.scrollBehavior, '');
   assert.deepEqual({...history.state}, {exercise: 4});
 }
+assert.equal(simulate({href: note, switcher, history: {state: {exercise: 4}},
+  navigation: 'back_forward'}).style.scrollBehavior, '');
 const section = {id: 'weather-pack', tagName: 'SPAN', getClientRects: () => [{}], hasAttribute: () => false,
   getBoundingClientRect: () => ({top: 96})};
 const following = {...section, tagName: 'H2', id: 'translated-heading',
