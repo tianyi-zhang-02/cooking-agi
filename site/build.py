@@ -3609,7 +3609,7 @@ def page_header_html(page):
                  f'{study_edition.illustration()}<p class="edition-intro">{getattr(page, "edition_intro", "")}</p></div>')
     road = note_path.road_html(getattr(page, "path", None), page.lang)
     if road:
-        road += note_path.bar_html(page.path, nav_label(page))
+        road += note_path.bar_html(page.path, nav_label(page), page.lang)
     return f"""
 <header class="article-head">
   {crumbs}

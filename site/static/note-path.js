@@ -1,6 +1,7 @@
 /* A note's path (site/note_path.py): which main step the reader is in, shown in the head, the slim bar,
-   the rail and the stepper; the bar once the head's path has scrolled away; and an optional section
-   opened when a link, a search result or a saved place points inside it. */
+   the rail and the stepper; the bar once the head's path has scrolled away, which opens the note's contents
+   where the rail has no room; and an optional section opened when a link, a search result or a saved place
+   points inside it. */
 (function () {
   "use strict";
   var road = document.querySelector("[data-path-road]");
@@ -35,7 +36,46 @@
     inner.style.left = Math.max(16, box.left - left) + "px";
     inner.style.right = "auto";
     inner.style.width = Math.max(0, Math.min(box.width, innerWidth - left - 32)) + "px";
+    bar.style.setProperty("--path-inset", inner.style.left);
+    if (opener && !opener.getClientRects().length) shut();      // the rail is back
   }
+
+  /* the contents under the bar: the rail's list as it stands, its steps numbered, the reader's place marked */
+  var opener = bar.querySelector("[data-path-open]");
+  var contents = bar.querySelector("[data-path-contents]");
+  var cover = bar.querySelector("[data-path-cover]");
+  function shut(back) {
+    if (contents.hidden) return;
+    contents.hidden = cover.hidden = true;
+    opener.setAttribute("aria-expanded", "false");
+    if (back) opener.focus({preventScroll: true});
+  }
+  function open() {
+    var list = document.querySelector(".rail .toc ul").cloneNode(true);
+    list.querySelectorAll("[id]").forEach(function (node) { node.removeAttribute("id"); });
+    list.querySelectorAll("li.toc-step > a").forEach(function (link) {
+      var title = document.createElement("span"), number = document.createElement("i");
+      title.append.apply(title, Array.prototype.slice.call(link.childNodes));
+      number.textContent = link.parentNode.dataset.pathStop;
+      link.append(number, title);
+    });
+    var here = list.querySelector("li.is-current > a") || list.querySelector("a.active");
+    list.querySelectorAll("a.active").forEach(function (link) { link.classList.remove("active"); });
+    if (here) here.setAttribute("aria-current", "true");
+    contents.replaceChildren(contents.querySelector(".path-contents-top"), list);
+    contents.hidden = cover.hidden = false;
+    opener.setAttribute("aria-expanded", "true");
+    contents.scrollTop = 0;
+    if (here) contents.scrollTop = Math.max(0, here.offsetTop + here.offsetHeight + 60 - contents.clientHeight);
+  }
+  if (opener && document.querySelector(".rail .toc ul")) {
+    opener.addEventListener("click", function () { if (contents.hidden) open(); else shut(); });
+    contents.addEventListener("click", function (event) { if (event.target.closest("a")) shut(); });
+    cover.addEventListener("click", function () { shut(); });
+    document.addEventListener("pointerdown", function (event) { if (!bar.contains(event.target)) shut(); });
+    bar.addEventListener("focusout", function (event) { if (event.relatedTarget && !bar.contains(event.relatedTarget)) shut(); });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape") shut(true); });
+  } else if (opener) { opener.remove(); opener = null; }
 
   function update() {
     pending = false;
@@ -61,6 +101,7 @@
     // the bar takes over once the head's path has scrolled away, or, where the head shows none, at the first step
     var on = road.getClientRects().length ? road.getBoundingClientRect().bottom < top : badges[0].getBoundingClientRect().top <= line;
     bar.classList.toggle("is-on", on);
+    if (!on && opener) shut();
     document.body.classList.toggle("path-bar-on", on);
     steppers.forEach(function (list) {
       var steps = Array.prototype.slice.call(list.children);

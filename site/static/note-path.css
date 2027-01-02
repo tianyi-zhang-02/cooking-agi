@@ -66,6 +66,42 @@ html:has(> body.page-path) { scroll-padding-top: calc(var(--site-header-height, 
 :root:root .page-path .path-bar .path-bar-stops li.path-stop-rest.is-current i { border-color: var(--path-acc); }
 .page-path .path-bar-step { flex: none; color: var(--path-acc); font: 600 13px/20px var(--body); }
 .page-path .path-bar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font: 400 13px/20px var(--body); }
+/* where the rail has no room (shell.css), the whole bar opens the note's contents under it */
+.page-path .path-bar-open, .page-path :is(.path-contents, .path-cover) { display: none; }
+@media (max-width: 1279px) {
+  .page-path .path-bar-in { box-sizing: border-box; padding-right: 30px; }
+  .page-path .path-bar-open {
+    position: absolute; inset: 0 -8px -1px; display: flex; align-items: center; justify-content: flex-end; margin: 0; padding: 0 8px;
+    border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer;
+  }
+  .page-path .path-bar-open:focus-visible { outline: 2px solid var(--link); outline-offset: -3px; }
+  .page-path .path-bar-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .page-path .path-bar-open[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .page-path .path-contents:not([hidden]) {
+    position: absolute; z-index: 1; top: 100%; left: 0; right: 0; display: block; max-height: min(64vh, 540px); max-height: min(64dvh, 540px);
+    box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 8px calc(var(--path-inset, 16px) - 8px) 14px;
+    border-bottom: 1px solid var(--rule); background: var(--paper); box-shadow: 0 14px 28px rgb(0 0 0 / .1);
+  }
+  .page-path .path-cover:not([hidden]) { position: absolute; top: 100%; left: 0; right: 0; display: block; height: 100vh; background: rgb(0 0 0 / .2); touch-action: none; }
+  :root:root .page-path .path-contents :is(ul, li) { max-width: 640px; margin: 0; padding: 0; border: 0; list-style: none; }
+  :root:root .page-path .path-contents li::before, :root:root .page-path .path-contents li::marker { content: none; }
+  :root:root .page-path .path-contents a {
+    display: flex; align-items: center; gap: 12px; min-height: 44px; box-sizing: border-box; padding: 8px 8px 8px 42px; border: 0; border-radius: 8px;
+    color: var(--ink); font: 400 15px/22px var(--body); text-decoration: none; overflow-wrap: anywhere;
+  }
+  :root:root .page-path .path-contents a::before { content: none; }
+  :root:root .page-path .path-contents .path-contents-top { max-width: 640px; padding-left: 8px; color: var(--muted); }
+  :root:root .page-path .path-contents li.toc-step a { padding-left: 8px; }
+  .page-path .path-contents li.toc-step i {
+    display: flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; box-sizing: border-box;
+    border: 1.5px solid var(--rule); border-radius: 50%; color: var(--muted); font: 600 12px/1 var(--body);
+  }
+  .page-path .path-contents li.toc-step.is-done i { border-color: var(--path-acc); color: var(--path-acc); }
+  .page-path .path-contents li.toc-step.is-current i { border-color: var(--path-acc); background: var(--path-acc); color: var(--paper); }
+  :root:root .page-path .path-contents a[aria-current] { background: var(--path-acc-bg); font-weight: 600; }
+  :root:root .page-path .path-contents li.toc-label { padding: 12px 8px 4px; color: var(--muted); font: 500 13px/20px var(--body); }
+  @media (hover: hover) { :root:root .page-path .path-contents a:hover { background: var(--path-acc-bg); } }
+}
 /* while the bar shows, the rail's contents start under it */
 :root:root .page-path .shell > .rail { transition: top .18s; }
 :root:root .page-path.path-bar-on .shell > .rail { top: calc(var(--top-h, 56px) + var(--path-bar-h)); }
@@ -191,7 +227,9 @@ html:has(> body.page-path) { scroll-padding-top: calc(var(--site-header-height, 
   :root:root .page-path .prose .path-road .path-stop-rest span { display: none; }
   :root:root .page-path .prose .path-road-stops i { width: 24px; height: 24px; }
   :root:root .page-path .prose .path-road-stops > li[data-path-stop]::after { margin: 0 3px; }
-  .page-path .path-bar-title { display: none; }
+  /* the bar names the step; its place among the others is in the contents it opens */
+  :root:root .page-path ol.path-bar-stops { display: none; }
+  .page-path .path-bar-title { color: var(--ink); font-size: 14px; }
   :root:root .page-path .prose .path-badge { margin-top: 44px; }
   :root:root .page-path .prose .article-body ol.path-steps > li.path-s { padding-left: 40px; }
   :root:root .page-path .prose .article-body details.path-opt > summary { padding: 12px 14px; }
@@ -207,8 +245,6 @@ html:has(> body.page-path) { scroll-padding-top: calc(var(--site-header-height, 
   /* up to ten steps still fit a 320px screen: the joins give way before the 24px stops do */
   :root:root .page-path .prose .path-road-stops a { min-width: 24px; min-height: 24px; }
   :root:root .page-path .prose .path-road-stops > li[data-path-stop]::after { min-width: 0; margin: 0; }
-  :root:root .page-path .path-bar .path-bar-stops i { width: 14px; }
-  :root:root .page-path ol.path-bar-stops { gap: 3px; }
 }
 @media (max-width: 360px) {
   /* the smallest phones keep the first screen for the note itself: the bar alone shows the path */
