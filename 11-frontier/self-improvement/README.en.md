@@ -4,7 +4,13 @@
 
 > Reading time: ~7 min · Last reviewed: 2026-10
 
-A model retrains on its correct answers, an agent edits its own code, or researchers use AI to run experiments faster. All three may be called “self-improvement,” though they automate different parts of the work and require different evidence of success.
+Your kid is learning a piano piece. A week ago it was all stumbles. Tonight it goes from start to finish without a wrong note, and Grandma claps: “You've gotten so much better!” **What got better, exactly?**
+
+![A piano. On the stand, the sheet music on the left has fingerings penciled over the notes, labeled “Fingerings added?”. On the right, a practice notebook has “Top to bottom, 10x” crossed out and “First, the 2 bad bars” written in, labeled “New routine?”. Over the keys: “Better hands?”](../assets/scene-piano-practice.en.svg)
+
+Maybe it's the hands: the teacher said ten times a day, and ten times a day it was. Maybe they're the same hands as ever, and a few fingerings penciled on the page made the hard part easy. Or maybe the practicing itself changed: no more playing from the top every time, just the two bars that kept going wrong, until they don't. Grandma hears the same piece either way. **But if it's the practicing that got better, the next piece may come faster too.**
+
+When you hear that an AI system “improves itself,” start with the same question. A model retrains on its correct answers, an agent edits its own code, or researchers use AI to run experiments faster. All three may be called “self-improvement,” though they automate different parts of the work and require different evidence of success.
 
 To understand a system, follow one proposed change. What changes? Who proposes and implements it? Who decides to keep it, and based on what result? We use these questions to compare the approaches without treating them all as systems that build their own successors.
 
@@ -34,6 +40,10 @@ Both (a) and (d) change weights. The difference is who designs the update: in (d
 <!-- paper-figure:rsi-survey-taxonomy -->
 
 This series uses one teaching example throughout: **a model that writes Python functions, plus a test suite that accepts or rejects them.** "Generate solutions, keep the ones the tests accept, fine-tune on them" is type (d). An agent rewriting its own code for calling tests and splitting tasks is type (b). Agents helping researchers tune training kernels are type (c). Only when the model itself decides how to build data, change the loss and when to retrain itself is it type (a). Once the tests start accepting wrong solutions, every one of these loops is affected; the later notes keep coming back to that point.
+
+> Hands that got better by repetition are like (d): the weights change, but somebody else set the ten times a day. Fingerings on the page are like (b): same hands, so frozen weights, and what changed is what the hands work from. Changing the routine yourself is a step toward (a). As for (c), that's the kid copying out music for the teacher: lessons get prepared faster, and the teacher still decides what to teach.
+>
+> Somebody also has to hear the difference. If you can't hear your own wrong notes, ten times a day only makes them stick, which is what happens when the tests let wrong solutions through. But however the routine changes, it still trains the same pair of hands. The full form of (a) builds the next generation as well.
 
 ## Where things stand as of October 2026
 
